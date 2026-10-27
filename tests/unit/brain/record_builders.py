@@ -38,17 +38,19 @@ from trader_domain.brain_records import (
     AiCallRecord,
     AiDispatchRecord,
     BrainAdminRecord,
-    BrainRecord,
     CalibrationSnapshotRecord,
     CandidateRecord,
     CheckpointRecord,
     CheckStatus,
     CycleAbortedRecord,
+    CycleFinishedRecord,
+    CycleFinishState,
     CycleSkippedRecord,
     CycleStartedRecord,
     DayAnchorRecord,
     DecisionRecord,
     ForecastCall,
+    JournalRecord,
     KindCount,
     OutcomeLabelRecord,
     PoolRecord,
@@ -177,7 +179,7 @@ def direction_label(status: LabelStatus = LabelStatus.RESOLVED) -> DirectionLabe
     )
 
 
-def sample_records() -> dict[RecordKind, BrainRecord]:
+def sample_records() -> dict[RecordKind, JournalRecord]:
     """One valid record of every kind, in the order of ``RecordKind``."""
     result = pooled()
     verdict = candidate_gate(result, VerdictStatus.PASS, PackSession.CONTINUOUS, NO_COUNTERS)
@@ -188,7 +190,7 @@ def sample_records() -> dict[RecordKind, BrainRecord]:
         horizon_s=3_600,
         at_utc_ns=AT_NS,
     )
-    records: list[BrainRecord] = [
+    records: list[JournalRecord] = [
         CycleStartedRecord(
             at_utc_ns=AT_NS,
             cycle_id=CYCLE,
@@ -293,6 +295,17 @@ def sample_records() -> dict[RecordKind, BrainRecord]:
             context_generation=1,
             context_sha256=OTHER_SHA,
             deadline_utc_ns=AT_NS + 100_000_000_000,
+        )
+    )
+    records.append(
+        CycleFinishedRecord(
+            at_utc_ns=AT_NS,
+            cycle_id=CYCLE,
+            started_record_hash=OTHER_SHA,
+            pack_sha256=PACK_SHA,
+            state=CycleFinishState.INCOMPLETE,
+            requests=(),
+            prediction_ids=(),
         )
     )
     return {record.kind: record for record in records}

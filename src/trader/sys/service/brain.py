@@ -7,6 +7,7 @@ remain explicit unavailable capabilities. No secret/vault/DB or provider call.
 
 from __future__ import annotations
 
+import asyncio
 import grp
 import os
 import stat
@@ -21,7 +22,10 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.config.brain_keys import PACK_BAR_KEYS
 from trader.config.secret_scan import looks_like_secret
 from trader.marketdata.session import MarketHub
+from trader.marketdata.events import MarketEventKind
+from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
+from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
@@ -30,6 +34,8 @@ from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
 
 if TYPE_CHECKING:
+    from trader.agent.brain.cycle import BrainCycleEngine
+    from trader.marketdata.events import EventSubscription
     from trader.config.settings import Settings
     from trader_domain.clock import Clock
     from trader_domain.clock_service import OwnedExchangeTime
@@ -126,11 +132,16 @@ class BrainService:
         *,
         packs: PackStore | None = None,
         admin: BrainAdmin | None = None,
+        settings_file: SettingsFile | None = None,
     ) -> None:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._packs = packs
         self.admin = admin
+        self._settings_file = settings_file
+        self._cycle: BrainCycleEngine | None = None
+        self._events: EventSubscription | None = None
+        self._event_task: asyncio.Task[None] | None = None
         self._closed = False
         self.pack_builder: PackBuilder | None = None
         self._exchange_time: OwnedExchangeTime | None = None
@@ -145,6 +156,18 @@ class BrainService:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         self.pack_builder = PackBuilder(HubFacts(hub), policy)
         self._exchange_time = exchange_time
+        if self._settings_file is not None:
+            self._cycle = production_cycle(
+                self.runtime, self._settings_file, self.build_pack, exchange_time
+            )
+            if self.admin is not None:
+                self.admin.bind_cycle_wake(self._cycle.wake)
+            # Notifications only wake a fresh owned-clock/Hub read. No event DTO
+            # is interpreted as readiness or evidence; queue loss stays counted.
+            self._events = hub.subscribe_events(
+                (MarketEventKind.HEALTH, MarketEventKind.GLOBAL, MarketEventKind.INVALIDATED),
+                None, 8, FeedPolicy.CONFLATE_BY_KEY,
+            )
 
     def build_current_pack(self, symbols: tuple[str, ...]) -> PackBuild:
         if self._closed or self._exchange_time is None:
@@ -162,10 +185,25 @@ class BrainService:
             self._packs.put(result.pack)
         return result
 
+    async def _market_events(self) -> None:
+        events, cycle = self._events, self._cycle
+        if events is None or cycle is None:
+            raise RuntimeRefusedError("CYCLE_EVENT_OWNER_UNAVAILABLE")
+        try:
+            while not self._closed:
+                await events.get()
+                cycle.wake()
+        except FeedClosedError:
+            self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
+            await cycle.close()
+
     async def start(self) -> None:
         try:
             await self.runtime.start()
             await self.server.start()
+            if self._cycle is not None:
+                await self._cycle.start()
+                self._event_task = asyncio.create_task(self._market_events())
             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
         except BaseException:
             await self.close()
@@ -177,7 +215,15 @@ class BrainService:
         self._closed = True
         self.pack_builder = None
         self._exchange_time = None
+        if self._events is not None:
+            self._events.close()
+        task, self._event_task = self._event_task, None
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
         try:
+            if self._cycle is not None:
+                await self._cycle.close()
             await self.runtime.close()
         finally:
             try:
@@ -210,7 +256,9 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
-        return BrainService(runtime, server, journal, log, packs=packs, admin=admin)
+        return BrainService(
+            runtime, server, journal, log, packs=packs, admin=admin, settings_file=settings_file
+        )
     except BaseException:
         try:
             if packs is not None:

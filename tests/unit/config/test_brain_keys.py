@@ -6,6 +6,11 @@ from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from trader.config import ConfigError, build_settings, default_registry
 from trader.config.brain_keys import (
     AI_EARLY_ENABLED,
+        AI_EARLY_CYCLE_OFFSET_S,
+        AI_EARLY_FORECAST_DEADLINE_S,
+        AI_EARLY_HORIZONS_S,
+        AI_EARLY_SYMBOLS,
+
     BRAIN_KEYS,
     CALL_CAP_KEYS,
     MODEL_KEYS,
@@ -106,3 +111,33 @@ def test_pack_bar_counts_are_the_published_bounded_human_defaults(
         registry.parse_value(key, "201")
     with pytest.raises(ConfigError):
         registry.parse_value(key, "true")
+
+
+def test_published_forecast_cycle_defaults_and_literal_bounds() -> None:
+
+    settings = build_settings(valid_bootstrap(), ())
+    assert settings.get(AI_EARLY_SYMBOLS) == ("BTCUSDT", "ETHUSDT", "XAUUSDT")
+    assert settings.get(AI_EARLY_HORIZONS_S) == (3600, 14400)
+    assert settings.get(AI_EARLY_CYCLE_OFFSET_S) == 20
+    assert settings.get(AI_EARLY_FORECAST_DEADLINE_S) == 300
+    registry = default_registry()
+    for key, low, high in (
+        (AI_EARLY_CYCLE_OFFSET_S, 5, 120),
+        (AI_EARLY_FORECAST_DEADLINE_S, 120, 600),
+    ):
+        assert registry.parse_value(key, str(low)) == low
+        assert registry.parse_value(key, str(high)) == high
+        for text in (str(low - 1), str(high + 1), "true", "null"):
+            with pytest.raises(ConfigError):
+                registry.parse_value(key, text)
+    for list_key, text in (
+        (AI_EARLY_SYMBOLS, '["BTCUSDT","BTCUSDT"]'),
+        (AI_EARLY_SYMBOLS, '["btcusdt"]'),
+        (AI_EARLY_SYMBOLS, "[]"),
+        (AI_EARLY_HORIZONS_S, "[true]"),
+        (AI_EARLY_HORIZONS_S, "[3600,900]"),
+        (AI_EARLY_HORIZONS_S, "[1800]"),
+    ):
+        with pytest.raises(ConfigError):
+            registry.parse_value(list_key, text)
+    assert registry.parse_value(AI_EARLY_HORIZONS_S, "[900,3600]") == (900, 3600)

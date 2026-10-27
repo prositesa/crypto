@@ -17,6 +17,7 @@ from trader_domain.lab_stats import (
     dsr,
     empirical_quantile,
     expected_max_sharpe,
+    grouped_returns,
     matched_baseline_p,
     max_drawdown,
     pbo_cscv,
@@ -24,6 +25,7 @@ from trader_domain.lab_stats import (
     psr,
     raw_moments,
     stationary_indices,
+    time_under_water,
 )
 from trader_domain.learn_seq import ELondBudget
 from trader_domain.learn_stats import LEARN_CTX, design_effect, n_eff, normal_cdf
@@ -303,3 +305,98 @@ def test_sequential_thresholds_reuse_existing_elond_instead_of_a_second_process(
         state, passed = state.advance(log_e_value=D(0))
         assert passed is False
     assert actual == list(map(D, (40, 120, 240, 400)))
+
+
+def test_observed_step_underwater_duration_matches_independent_interval_union() -> None:
+    points = tuple(
+        (time, D(value)) for time, value in ((0, 0), (10, 2), (20, 1), (30, 0), (40, 2), (50, 1))
+    )
+    result = time_under_water(points, as_of_ns=60)
+    assert result is not None
+    assert (result.total_ns, result.longest_ns, result.ongoing_ns, result.underwater_now) == (
+        30,
+        20,
+        10,
+        True,
+    )
+    assert result.method == "OBSERVED_STEP_EQUITY"
+    assert result.observations == 6
+    assert result.as_of_ns == 60
+    recovery = time_under_water((*points, (60, D(2))), as_of_ns=70)
+    assert recovery is not None
+    assert recovery.total_ns == 30
+    assert recovery.ongoing_ns == 0
+    assert recovery.underwater_now is False
+    assert recovery.longest_ns == 20
+
+
+def test_time_underwater_does_not_invent_a_peak_before_the_first_observation() -> None:
+    result = time_under_water(((10, D(-1)), (20, D(-2))), as_of_ns=30)
+    assert result is not None
+    assert result.total_ns == 10
+    assert result.longest_ns == 10
+    assert time_under_water((), as_of_ns=30) is None
+    fresh = time_under_water(((10, D(0)), (20, D(-1))), as_of_ns=20)
+    assert fresh is not None
+    assert fresh.underwater_now is True
+    assert fresh.ongoing_ns == 0
+
+
+def test_exact_regime_group_additivity_preserves_negative_groups_and_labels() -> None:
+    values = tuple(map(D, ("0.1", "-0.2", "0.3", "0.4")))
+    result = grouped_returns(values, ("up", "down", "up", "down"))
+    assert result == (("down", Fraction(1, 5)), ("up", Fraction(2, 5)))
+    assert (
+        sum((value for _, value in result), Fraction())
+        == sum(map(Fraction, values), Fraction())
+        == Fraction(3, 5)
+    )
+    assert grouped_returns((D(-1), D(2)), ("UP", "up")) == (
+        ("UP", Fraction(-1)),
+        ("up", Fraction(2)),
+    )
+    assert grouped_returns((), ()) == ()
+
+
+@pytest.mark.parametrize("bad", [0.5, True, "0.5", D("NaN"), D("1e-1000000")])
+def test_new_duration_and_additivity_methods_reject_corruption_before_fraction_work(
+    bad: Any,
+) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        time_under_water(((0, D(0)), (10, bad)), as_of_ns=20)
+    with pytest.raises((TypeError, ValueError)):
+        grouped_returns((bad,), ("regime",))
+
+
+def test_duration_chronology_and_group_identity_missingness_are_not_repaired() -> None:
+    for points, end in (
+        (((0, D(0)), (0, D(1))), 10),
+        (((10, D(0)), (5, D(1))), 20),
+        (((0, D(0)), (10, D(1))), 9),
+    ):
+        with pytest.raises(ValueError, match="times"):
+            time_under_water(points, as_of_ns=end)
+    bad_time: Any = True
+    with pytest.raises(ValueError, match="integer"):
+        time_under_water(((bad_time, D(0)),), as_of_ns=20)
+    with pytest.raises(ValueError, match="bounded"):
+        time_under_water(((0, D(0)),) * 10_001, as_of_ns=20)
+    with pytest.raises(ValueError, match="exactly one"):
+        grouped_returns((D(1), D(2)), ("missing-one",))
+    bad_group: Any = None
+    with pytest.raises(ValueError, match="labels"):
+        grouped_returns((D(1),), (bad_group,))
+
+
+def test_duration_and_group_sums_are_invariant_to_ambient_decimal_precision() -> None:
+    levels = ((0, D("1000000000000000000.0000000001")), (10, D("1000000000000000000.0000000000")))
+    returns = (D("1000000000000000000.0000000001"), D("-1000000000000000000.0000000000"))
+    expected = time_under_water(levels, as_of_ns=20)
+    with localcontext() as ctx:
+        ctx.prec = 6
+        result = time_under_water(levels, as_of_ns=20)
+        total = grouped_returns(returns, ("same", "same"))
+    assert result == expected
+    assert result is not None
+    assert result.total_ns == 10
+    assert total == (("same", Fraction(1, 10_000_000_000)),)

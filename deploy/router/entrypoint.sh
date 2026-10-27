@@ -271,7 +271,7 @@ for name in core core-logs; do
     mkdir -p "$path"
     set_owner_mode "$path" 1001:1001 700 || fail "$REASON"
 done
-for item in logs:0:1003:750 portal:1002:1002:700 releases:1003:1003:755 inbox:1003:1003:700; do
+for item in logs:0:1003:750 portal:1002:1002:700 releases:1003:1004:755 inbox:1003:1003:700; do
     old_ifs=$IFS; IFS=:; set -- $item; IFS=$old_ifs
     path=$DATA_DIR/$1
     [ ! -L "$path" ] || fail "managed data path is a symbolic link"

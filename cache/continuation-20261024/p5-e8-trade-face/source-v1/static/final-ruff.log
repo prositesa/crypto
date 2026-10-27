@@ -1,0 +1,41 @@
+redefined-while-unused: Redefinition of unused `WriteOperation` from line 20
+  --> tests\unit\adapters\binance\test_trade_face.py:61:47
+   |
+59 | )
+60 | from trader_domain.venue_ports import DispatchToken
+61 | from trader_domain.venue_write_binding import WriteOperation, WriteRow
+   |                                               ^^^^^^^^^^^^^^ `WriteOperation` redefined here
+62 | from trader_domain.venues import InstrumentKey, VenueId
+   |
+  ::: tests\unit\adapters\binance\test_trade_face.py:20:66
+   |
+18 | from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, SignedVenueClient
+19 | from trader.adapters.binance.license import software_live_lock
+20 | from trader.adapters.binance.trade_endpoints import WRITE_TABLE, WriteOperation, WriteRow, row_for
+   |                                                                  -------------- previous definition of `WriteOperation` here
+21 | from trader.adapters.binance.trade_face import (
+22 |     BinanceTradeFace,
+   |
+help: Remove definition: `WriteOperation`
+
+redefined-while-unused: Redefinition of unused `WriteRow` from line 20
+  --> tests\unit\adapters\binance\test_trade_face.py:61:63
+   |
+59 | )
+60 | from trader_domain.venue_ports import DispatchToken
+61 | from trader_domain.venue_write_binding import WriteOperation, WriteRow
+   |                                                               ^^^^^^^^ `WriteRow` redefined here
+62 | from trader_domain.venues import InstrumentKey, VenueId
+   |
+  ::: tests\unit\adapters\binance\test_trade_face.py:20:82
+   |
+18 | from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, SignedVenueClient
+19 | from trader.adapters.binance.license import software_live_lock
+20 | from trader.adapters.binance.trade_endpoints import WRITE_TABLE, WriteOperation, WriteRow, row_for
+   |                                                                                  -------- previous definition of `WriteRow` here
+21 | from trader.adapters.binance.trade_face import (
+22 |     BinanceTradeFace,
+   |
+help: Remove definition: `WriteRow`
+
+Found 2 errors.

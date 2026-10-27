@@ -1,0 +1,50 @@
+{
+  "src/trader/labdata/universe.py": {
+    "before": "14aadb97df53d27f2054b24a315271b89b4d9312af8c070eebcf142fa05a375f",
+    "after": "4f7cb236f55d9445201dc84acda4d46b2a1a6a399b6c5659e955e4f01cefb984",
+    "whole_module_inverse_AST_exact": true,
+    "changed_nodes": [
+      "CoverageEstimate",
+      "coverage_estimate"
+    ],
+    "preserved_nodes": [
+      "_timestamp",
+      "_manifest",
+      "UniverseSelection",
+      "InstrumentSelection",
+      "UniverseIndex",
+      "ObservedFundingSpacing",
+      "observed_funding_spacing",
+      "_ids"
+    ],
+    "asserts_before": 0,
+    "asserts_after": 0,
+    "edit": "removeunfitserializedmodeldependency/useactualstdlibFraction; testassertionnumericsemantics unchanged viaexactmethodsyntaxreplacement"
+  },
+  "tests/unit/lab/test_universe.py": {
+    "before": "05de34e012fac2511515720e72a6bce3da9c94403026b69eabccacadbe17a286",
+    "after": "0f94aeae518035e96413a64048935540cbb67e85eab98f8ccc179c5d5dd6250b",
+    "whole_module_inverse_AST_exact": true,
+    "changed_nodes": [
+      "test_monthly_coverage_counts_actual_missing_identities_with_exact_two_percent_boundary"
+    ],
+    "preserved_nodes": [
+      "_epoch",
+      "_manifest",
+      "test_delisted_archive_epoch_is_selected_before_end_without_current_status_filter",
+      "test_new_listing_boundary_and_other_contract_segment_are_exact",
+      "test_appending_future_epoch_does_not_change_the_past_membership_or_snapshot",
+      "test_index_owns_deep_snapshot_and_returns_isolated_rows_and_source_flags",
+      "test_unknown_or_incomplete_snapshot_does_not_claim_current_authenticated_coverage",
+      "test_query_timestamps_never_coerce_native_corruption",
+      "test_old_rawdecimal_epoch_cannot_be_coerced_through_new_lookup_boundary",
+      "test_existing_manifest_overlap_and_reference_validators_are_reused",
+      "test_funding_spacing_comes_from_actual_past_rows_without_eight_hour_assumption",
+      "test_irregular_funding_jitter_and_continuous_hourly_are_not_rounded_into_fake_schedule",
+      "test_coverage_threshold_rejects_corruption_and_bounds_before_fraction_allocation"
+    ],
+    "asserts_before": 44,
+    "asserts_after": 44,
+    "edit": "removeunfitserializedmodeldependency/useactualstdlibFraction; testassertionnumericsemantics unchanged viaexactmethodsyntaxreplacement"
+  }
+}

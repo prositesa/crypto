@@ -1,0 +1,18 @@
+{
+  "status": "FIRST_RED_26PASS_1REAL_IMPORT_FAILURE",
+  "source": "1a3889bfa301ee0f51697636f2d4e6ec420153f4",
+  "files": 1527,
+  "zip": "1fee9304adf4ca6f5472739f5e42b8254f55b80050b4cd7eb86a76e7fd6f538d",
+  "result_sha256": "97200f4218ecc6ebe03c337687f9b8778534b3a1b4d21cebca8d55f2d871ce71",
+  "log_sha256": "054edf25831c5c10a42dd1343abd42107104a747e659fcc96e523289784be835",
+  "source_unchanged": true,
+  "outcomes": {
+    "failed": 1,
+    "passed": 26
+  },
+  "failed_nodeids": [
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "cause": "Core labdata -> L0 learn_records.ExactRatio -> brain_outputs -> brain_wire -> urllib violates strict AR-P-12 indirect network boundary; genuine source dependency finding, no policy waiver",
+  "fix_plan": "internal CoverageEstimate returns actual stdlibFraction instead of importing serializedLE2ExactRatio model. No newratio/class/serializer/aliaspath; preserve numerical predicates and allotherfunctions. Re-run failedactualgraph +affectedcoverageconsumer +scope only, retainother25passes."
+}

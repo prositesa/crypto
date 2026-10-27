@@ -1,0 +1,12 @@
+{
+  "ruff": {
+    "code": 2,
+    "stdout": "",
+    "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\p9-ensemble\\CRYPTO\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p9-ensemble\\\\CRYPTO\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmpuJRoap\"\n"
+  },
+  "mypy": {
+    "code": 1,
+    "stdout": "src\\trader\\agent\\brain\\pool.py:75: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]\nsrc\\trader\\agent\\brain\\pool.py:104: error: Argument 1 to \"loads_strict\" has incompatible type \"str\"; expected \"bytes\"  [arg-type]\nsrc\\trader\\agent\\brain\\pool.py:126: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]\nsrc\\trader\\agent\\brain\\pool.py:146: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\agent\\brain\\pool.py:175: error: \"JournalRecord\" has no attribute \"cycle_id\"  [attr-defined]\nsrc\\trader\\agent\\brain\\pool.py:194: error: Missing positional argument \"finish\" in call to \"_predictions\"  [call-arg]\nsrc\\trader\\agent\\brain\\pool.py:203: error: Missing positional argument \"pack\" in call to \"_snapshots\"  [call-arg]\nFound 7 errors in 1 file (checked 8 source files)\n",
+    "stderr": ""
+  }
+}

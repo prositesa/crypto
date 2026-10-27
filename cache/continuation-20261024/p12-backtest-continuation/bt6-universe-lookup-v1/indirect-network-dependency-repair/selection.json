@@ -1,0 +1,18 @@
+{
+  "selectors": [
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/unit/lab/test_universe.py::test_monthly_coverage_counts_actual_missing_identities_with_exact_two_percent_boundary",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "reason": "failedactualgraph +coverageconsumerchangedfromserializedmodeltomathFraction +scope afterchangedimport; retainother24unitpasses, not26replay",
+  "literal_AST_check": true,
+  "reserved_request_check": true,
+  "reuse": {
+    "first_passed": 26,
+    "first_failed": 1,
+    "affected_old_passes_rerun": 2,
+    "retained_unaffected_unit_passes": 24,
+    "fixed_run_cases": 3,
+    "distinct_if_fixed_green": 27
+  }
+}

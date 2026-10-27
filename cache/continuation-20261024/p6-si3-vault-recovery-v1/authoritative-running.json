@@ -1,0 +1,30 @@
+{
+  "source": "87d6b0c84747c1d56fbab5f01630180dd3186824",
+  "files": 1513,
+  "archive_sha256": "891b89235e7b57ded3dff0c55a223186f363ba5c9c3cb413eaaa6fe08231c7ed",
+  "label": "P6-SI3-AUTHORITATIVE-20261027",
+  "exec_session": 9838,
+  "official_gate_process": {
+    "pid": 12824,
+    "head": "87d6b0c84747c1d56fbab5f01630180dd3186824",
+    "command": [
+      "C:\\Python314\\python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI3-AUTHORITATIVE-SOURCE-20261027\\source\\scripts\\linux_gate.py",
+      "gate",
+      "--label",
+      "P6-SI3-AUTHORITATIVE-20261027"
+    ],
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI3-AUTHORITATIVE-SOURCE-20261027\\gate-P6-SI3-AUTHORITATIVE-20261027.log"
+  },
+  "actual_jobs_started": [
+    "tools",
+    "pytest-A",
+    "pytest-B"
+  ],
+  "observed_image": "trader-linux-test:c4c2f8cdce5c",
+  "status": "RUNNING_NO_VERDICT",
+  "source_qualification": "1512 non-HANDOFF source files same as native8/927d; only updated outcome documentation",
+  "wrapper_identity_exit": "run_pinned_gate.py e8e7565725cb42e1fc4e39adc8ba89f532152c0742d31da7f266c8fa2de56230; original actual exit preserved and acceptance_exit nonzero on afterrun drift",
+  "remaining": "ARM/mutation evidence, actual final verdict/independent reviewed-source qualification, verified merge; no phase release claim"
+}

@@ -1,0 +1,12 @@
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> src\trader\adapters\binance\trade_face.py:356:9
+    |
+354 |     """One LIVE-book Binance listing segment; only the service composes production ports."""
+355 |
+356 |     def __init__(
+    |         ^^^^^^^^
+357 |         self,
+358 |         scope: VenueScope,
+    |
+
+Found 2 errors (1 fixed, 1 remaining).

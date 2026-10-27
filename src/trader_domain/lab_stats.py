@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, pairwise
 from math import comb
 from typing import Annotated, Literal
 
@@ -27,7 +27,7 @@ from pydantic import Field, StrictInt, model_validator
 
 from trader_domain.exchange_models import to_decimal
 from trader_domain.lab_rng import SplitMix64Stream
-from trader_domain.lab_vocab import INT64_MAX, UINT64_MAX, LabModel, Ref
+from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS, UINT64_MAX, LabModel, Ref
 from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal
 from trader_domain.learn_stats import (
     LEARN_CTX,
@@ -506,3 +506,77 @@ def bootstrap_estimate(
         return BootstrapEstimate(
             draws, block_length, lcb, quantize(D(sum(x <= 0 for x in means)) / draws), dd
         )
+
+
+_EQUITY_POINT_FIELDS = 2
+
+
+@dataclass(frozen=True, slots=True)
+class UnderwaterDuration:
+    """Duration of an observed step curve below its running observed peak.
+
+    First observed equity establishes the initial peak; no earlier equity/history is
+    invented. The value at each timestamp holds until the next observation/explicit
+    as_of. This is not a claim about an unobserved continuous market-equity path.
+    """
+
+    method: Literal["OBSERVED_STEP_EQUITY"]
+    observations: int
+    as_of_ns: int
+    total_ns: int
+    longest_ns: int
+    ongoing_ns: int
+    underwater_now: bool
+
+
+def time_under_water(
+    points: tuple[tuple[int, Decimal], ...], *, as_of_ns: int
+) -> UnderwaterDuration | None:
+    """Exact integer durations; equality with the observed peak ends an episode."""
+    _integer(as_of_ns, low=0)
+    if type(points) is not tuple or len(points) > MAX_SERIES:
+        raise ValueError("equity observations form a bounded immutable curve")
+    if any(type(row) is not tuple or len(row) != _EQUITY_POINT_FIELDS for row in points):
+        raise ValueError("each equity point has an explicit native time and value")
+    if not points:
+        return None
+    times = tuple(_integer(row[0], low=0) for row in points)
+    values = _values(tuple(row[1] for row in points))
+    if any(a >= b for a, b in pairwise(times)) or as_of_ns < times[-1]:
+        raise ValueError("equity times increase and explicit asof reaches the last observation")
+    peak = values[0]
+    start = None
+    total = longest = 0
+    for index, (time, value) in enumerate(zip(times, values, strict=True)):
+        peak = max(peak, value)
+        end = times[index + 1] if index + 1 < len(times) else as_of_ns
+        if value < peak:
+            total += end - time
+            if start is None:
+                start = time
+            longest = max(longest, end - start)
+        else:
+            start = None
+    ongoing = 0 if start is None else as_of_ns - start
+    return UnderwaterDuration(
+        "OBSERVED_STEP_EQUITY", len(values), as_of_ns, total, longest, ongoing, start is not None
+    )
+
+
+def grouped_returns(
+    values: Sequence[Decimal], groups: tuple[str, ...]
+) -> tuple[tuple[str, Fraction], ...]:
+    """Exact additivity by supplied point-in-time labels, retaining negative contributions.
+
+    Labels are data. This kernel neither classifies regimes nor applies concentration
+    or promotion policy. No timestamp/source authenticity is inferred from a label.
+    """
+    rows = _values(values)
+    if type(groups) is not tuple or len(groups) != len(rows):
+        raise ValueError("every supplied return has exactly one immutable group label")
+    if any(type(name) is not str or not 0 < len(name) <= MAX_REF_CHARS for name in groups):
+        raise ValueError("group labels are bounded native references, never missing/coerced")
+    totals: dict[str, Fraction] = {}
+    for value, name in zip(rows, groups, strict=True):
+        totals[name] = totals.get(name, Fraction()) + Fraction(value)
+    return tuple((name, totals[name]) for name in sorted(totals))

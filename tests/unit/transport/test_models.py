@@ -10,6 +10,7 @@ from trader.adapters.base.transport import (
     HttpMethod,
     HttpRequest,
     HttpResponse,
+    HttpTarget,
     Secret,
     TransportSettings,
 )
@@ -23,11 +24,11 @@ def request(**overrides: object) -> HttpRequest:
     return HttpRequest(**fields)  # type: ignore[arg-type]
 
 
-# --- the live lock: no method but GET exists -------------------------------------------------
+# --- E7 typed method data; wire target admission is separate -------------------------------
 
 
-def test_the_only_method_is_get() -> None:
-    assert [member.value for member in HttpMethod] == ["GET"]
+def test_e7_methods_are_append_only_and_get_stays_first() -> None:
+    assert [member.value for member in HttpMethod] == ["GET", "POST", "PUT", "DELETE"]
 
 
 @pytest.mark.parametrize(
@@ -325,3 +326,46 @@ def test_the_repr_of_a_response_never_shows_the_body() -> None:
 def test_a_status_must_be_a_real_http_status(status: int) -> None:
     with pytest.raises(ValidationError):
         make_response(status=status)
+
+
+def test_e7_write_target_defaults_are_empty_and_are_data_not_authority() -> None:
+    chosen = settings()
+    assert chosen.write_targets == chosen.stream_session_targets == ()
+    assert request(method=HttpMethod.POST).method is HttpMethod.POST
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["read-method", "raw-method", "wildcard", "encoded", "other-origin", "mutable-set", "overlap"],
+)
+def test_e7_target_shape_and_settings_are_closed(fault: str) -> None:
+    with pytest.raises(ValidationError):
+        _bad_e7_target_case(fault)
+
+
+def _bad_e7_target_case(fault: str) -> None:
+    target = HttpTarget(origin=ORIGIN, path="/control", method=HttpMethod.POST)
+    if fault == "read-method":
+        HttpTarget(origin=ORIGIN, path="/control", method=HttpMethod.GET)
+    elif fault == "raw-method":
+        HttpTarget.model_validate({"origin": ORIGIN, "path": "/control", "method": "POST"})
+    elif fault == "wildcard":
+        HttpTarget(origin=ORIGIN, path="/control/*", method=HttpMethod.POST)
+    elif fault == "encoded":
+        HttpTarget(origin=ORIGIN, path="/%63ontrol", method=HttpMethod.POST)
+    elif fault == "other-origin":
+        settings(
+            write_targets=tuple(
+                {
+                    HttpTarget(
+                        origin="https://synthetic.invalid",
+                        path="/control",
+                        method=HttpMethod.POST,
+                    )
+                }
+            )
+        )
+    elif fault == "mutable-set":
+        settings(write_targets={target})
+    else:
+        settings(write_targets=(target,), stream_session_targets=(target,))

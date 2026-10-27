@@ -3,8 +3,9 @@
 Owner document: ARCHITECTURE.md AR-D-06 (the seam), AR-T-05 and AR-RV-06 (httpx2 and the stdlib
     fallback), EXECUTION.md EX-41 (phase to outcome), SECURITY.md sections 4, 11 and 12 (secrets,
     supply chain, redaction), research/binance.md BX-SEC-01/02, BX-TIME-01 and BX-RL-02.
-Filled in: Phase 2 (AR-P-02), READ SIDE ONLY. No method but GET exists in this package; the
-    package holds no endpoint, no order and no user-stream code, and reads no secret from the
+Filled in: Phase 2 (AR-P-02), reads; Phase 5 E7 adds exact target-checked writes with empty
+    default target sets and fresh connections. No endpoint or order default is present. The
+    package holds no user-stream code, and reads no secret from the
     environment, a file or the Credential Manager (the Vault hands a key object in).
     Phase 3 (AR-P-03) adds the WebSocket stream transport, PUBLIC streams only (see below).
 
@@ -51,6 +52,7 @@ from trader.adapters.base.transport.model import (
     HttpMethod,
     HttpRequest,
     HttpResponse,
+    HttpTarget,
     TransportSettings,
 )
 from trader.adapters.base.transport.protocol import HttpSession, HttpTransport, SessionTransport
@@ -145,6 +147,7 @@ __all__ = [
     "HttpRequest",
     "HttpResponse",
     "HttpSession",
+    "HttpTarget",
     "HttpTransport",
     "PatternScrubber",
     "RateLimitHeaders",

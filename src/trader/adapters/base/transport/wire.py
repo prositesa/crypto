@@ -66,7 +66,12 @@ from trader.adapters.base.transport.faults import (
     RequestRefusedError,
     TransportFault,
 )
-from trader.adapters.base.transport.model import HttpRequest, TransportSettings
+from trader.adapters.base.transport.model import (
+    HttpMethod,
+    HttpRequest,
+    TransportSettings,
+    native_model_fields,
+)
 from trader.adapters.base.transport.secret import Secret
 
 _CHUNKED = "chunked"
@@ -115,6 +120,7 @@ class PreparedRequest:
     headers: tuple[tuple[str, str], ...]
     max_response_bytes: int
     description: str
+    method: HttpMethod = HttpMethod.GET
 
     @property
     def url(self) -> str:
@@ -135,6 +141,29 @@ def prepare_request(
         RequestRefusedError: the origin is not allowed, or plaintext HTTP names a host that is not
             loopback. Nothing has been sent.
     """
+    validated: tuple[HttpRequest, TransportSettings] | None = None
+    try:
+        validated = (
+            HttpRequest.model_validate(native_model_fields(request, HttpRequest), strict=True),
+            TransportSettings.model_validate(
+                native_model_fields(settings, TransportSettings), strict=True
+            ),
+        )
+    except (ValueError, TypeError, AttributeError):
+        validated = None
+    if validated is None:
+        # Outside the except block: no validator exception chain can carry a caller value.
+        raise RequestRefusedError("native transport inputs refused")
+    request, settings = validated
+    if request.method is not HttpMethod.GET:
+        if keep_alive:
+            raise RequestRefusedError("a kept session admits reads only")
+        identity = request.origin, request.method, request.path
+        if not any(
+            target.identity == identity
+            for target in (*settings.write_targets, *settings.stream_session_targets)
+        ):
+            raise RequestRefusedError("write target is not allowed")
     if request.origin not in settings.allowed_origins:
         raise RequestRefusedError(f"origin {request.origin} is not in the allowed origins")
     scheme, host, port = split_origin(request.origin)
@@ -153,6 +182,7 @@ def prepare_request(
         headers=wire_headers(request, settings.user_agent, keep_alive=keep_alive),
         max_response_bytes=cap,
         description=request.describe(),
+        method=request.method,
     )
 
 

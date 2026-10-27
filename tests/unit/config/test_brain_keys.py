@@ -12,6 +12,7 @@ from trader.config.brain_keys import (
     AI_EARLY_SYMBOLS,
     BRAIN_KEYS,
     CALL_CAP_KEYS,
+    ENSEMBLE_POOL_MIN_OK,
     EPISODE_MAX_REPAIR,
     MODEL_KEYS,
     PACK_BAR_KEYS,
@@ -155,5 +156,20 @@ def test_published_repair_setting_is_human_only_and_native_zero_or_one() -> None
     assert registry.parse_value(key, "0") == 0
     assert registry.parse_value(key, "1") == 1
     for text in ("true", "false", "null", "-1", "2", '"1"', "1.0"):
+        with pytest.raises(ConfigError):
+            registry.parse_value(key, text)
+
+
+def test_published_pool_minimum_is_human_never_default_one_and_exact_range() -> None:
+    key = ENSEMBLE_POOL_MIN_OK
+    registry = default_registry()
+    settings = build_settings(valid_bootstrap(), ())
+    assert key.name == "ensemble.pool.min_ok"
+    assert key.cls is KeyClass.H
+    assert registry.rule_for(key.name).ai_reach is AiReach.NEVER
+    assert settings.get(key) == 1
+    assert registry.parse_value(key, "1") == 1
+    assert registry.parse_value(key, "9") == 9
+    for text in ("0", "10", "true", "1.0"):
         with pytest.raises(ConfigError):
             registry.parse_value(key, text)

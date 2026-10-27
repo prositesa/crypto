@@ -47,6 +47,7 @@ from trader_domain.brain_records import (
     CycleFinishedRecord,
     CycleFinishState,
     CycleStartedRecord,
+    CycleStartedRecordV2,
     DayAnchorRecord,
     DecisionMode,
     DecisionRecord,
@@ -1029,3 +1030,23 @@ def test_mixed_revision_metadata_keeps_old_observations_and_all_raw_coverage() -
     assert type(declared_counts) is tuple
     assert ("CYCLE_FINISHED", 1) in declared_counts
     assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(mixed.observations[0].flags)
+
+
+def test_start_policy_v2_keeps_original_observation_flags_and_raw_context_coverage() -> None:
+    pack, records = source_records()
+    original = audit(records, (pack,))
+    before = records[0]
+    fields = {
+        name: getattr(before, name) for name in CycleStartedRecord.model_fields if name != "v"
+    }
+    start = CycleStartedRecordV2.model_validate(
+        {**fields, "horizons_s": (3600, 14400), "pool_min_ok": 1}, strict=True
+    )
+    result = audit((start, *records[1:]), (pack,))
+    assert result.observations[0].flags == original.observations[0].flags
+    assert result.observations[0].facts == original.observations[0].facts
+    assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(result.observations[0].flags)
+    assert count(result, "raw_lines", "all") == 4
+    assert count(result, "logical_groups", "all") == 4
+    assert len(result.observations[0].cycle_refs) == 1
+    assert dict(result.requested_scopes[0].facts) == dict(original.requested_scopes[0].facts)

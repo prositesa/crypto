@@ -1220,3 +1220,10 @@ Each pull request must have one concrete goal and a smaller reviewable scope. Fi
 User: «شوف المراحل من 5 الى 20 وشوف وش معلق كل اللي يشتغلون الثانيين وقفو وابدا حاول تقفلهم وحده ورا الثانيه للنهايه بدون اخطاء».
 
 Kimi Code resumes the stopped work in the existing branches and shared project state, starting with the actual Phase 5 E11 failures and then Phase 6 prerequisites. Preserve accepted work, original failures and unfinished Phases 7–20 for dependency-ordered completion; do not treat a component, focused check or draft PR as a completed phase. The existing autonomous goal now covers Phases 5–20 and continues without routine user intervention while model calls are accepted. No quota purchase, LIVE or paid-provider request, real secret access, gate waiver or unreviewed deployment is authorized.
+
+
+## 2026-10-27 — Autonomous qualified router deployment while the user is away
+
+User: «دايما ارفع عالراوتر من حالك ووافق على كل شئ من حالك لان انا الحين بكون اجازه وحطيتكم اثنينكم اون لاين شغالين الى ان تنجزو المشروع وتنشرونه».
+
+Continue implementation, ordinary commits and pushes, required reviews, verified merges and release work autonomously without routine hand-over questions. Deploy eligible components to the router only through `scripts/sync_state.py deploy` after their required scope, authoritative checks, independent integrated review and release prerequisites are complete, with the existing self-check and rollback evidence. Do not infer permission for unqualified final deployment, LIVE trading, paid provider calls, secret access, lock breaking, destructive shortcuts, gate waivers or bypassing mandatory human risk decisions. This decision changes no acceptance requirement and authorizes no deployment by itself.

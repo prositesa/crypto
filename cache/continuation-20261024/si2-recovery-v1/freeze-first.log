@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\freeze_managed_source_v3.py", line 19, in <module>
+    assert hashlib.sha256(subprocess.check_output(['git','show',expected+':'+name],cwd=tree)).hexdigest()==sha,name
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: docs/HANDOFF.md

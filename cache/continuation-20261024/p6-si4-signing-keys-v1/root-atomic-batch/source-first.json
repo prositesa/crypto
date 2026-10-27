@@ -1,0 +1,17 @@
+{
+  "owner": "ROOT/win-naji",
+  "base_filevault_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+  "scope": [
+    "vault/filevault.py",
+    "vault/errors.py",
+    "NEWtests/safebox/vault/test_atomic_batch.py"
+  ],
+  "status": "SOURCE_WIP_NOT_NATIVE",
+  "public_api": "batch(expected_generation, *, stores, deletes)->CommitReceipt",
+  "errors": [
+    "VaultGenerationChangedError(GENERATION_CHANGED)",
+    "VaultUnavailableError(INVALID_BATCH)"
+  ],
+  "clock_lock_crypto_publication_backup_algorithms_reused": true,
+  "parent_owns_git_handoff_manifest": true
+}

@@ -1,0 +1,48 @@
+{
+  "status": "CLAIM_BEFORE_SOURCE",
+  "owner": "phase9_ensemble/win-naji",
+  "base_head": "a1dbca41c0da6c8cbb873b7112835bc851cae314",
+  "new": [
+    "src/trader_domain/venue_amend.py",
+    "src/trader/store/repos/amendments.py",
+    "tests/unit/store/test_amendments.py"
+  ],
+  "existing": [
+    "src/trader/adapters/binance/trade_face.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "src/trader/store/runtime.py"
+  ],
+  "effective_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "sections": [
+    "5.3",
+    "4.4",
+    "C21",
+    "E8",
+    "E11",
+    "AMEND5"
+  ],
+  "primary_sources": [
+    {
+      "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/Modify-Order",
+      "fact": "LIMIT, symbol/side/quantity/price required; optional native integer modifyId pass-through without uniqueness guarantee; no STP parameter"
+    },
+    {
+      "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/faq/stp-faq",
+      "fact": "Futures modify resets STP to NONE; P5 prohibits protective/reduce-only amend"
+    },
+    {
+      "url": "https://developers.binance.com/docs/derivatives/coin-margined-futures/trade/rest-api/Modify-Order",
+      "fact": "CM post-migration quantity and price required; modifyId optional pass-through"
+    }
+  ],
+  "design": "Actual FULL single-writer existing audited order_event +per-core audit sequence as persistent monotonically increasing modifyId, no new schema/counter/opener; request id/body idempotency, actual stored native normal primary LIMIT observations only; versioned pure DATA binding consumed by face, no capability; missing runtime facts remains refused",
+  "before_pins": {
+    "src/trader/adapters/binance/trade_face.py": "bdaba5eccc67012e7f1b8079640b5501f5a5f91ac5ba1d832f0fca5de9f2b857",
+    "tests/unit/adapters/binance/test_trade_face.py": "05f02152d16a0f37504bd323f62fed071e01f1eadef9c5757fc10b288ecad98e",
+    "src/trader/store/runtime.py": "caa923845ab28e758b1e1718bc0e6cac5febbdd3558ba5d4247e98aadde88f5a"
+  },
+  "remaining": [
+    "service composition and current observed-order producer",
+    "real SI2/SI5/read admission and full E8/E11/P5 acceptance"
+  ]
+}

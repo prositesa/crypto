@@ -1,0 +1,23 @@
+{
+  "head": "ea1b69c51fde63b162186d9873b4346e7e296187",
+  "selectors": [
+    "tests/safebox/frozen/test_allowlist_pins_binance.py",
+    "tests/safebox/frozen/test_allowlist_pins_bybit.py",
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py",
+    "tests/safebox/frozen/test_allowlist_pins_okx.py",
+    "tests/safebox/frozen/test_deny_pins.py",
+    "tests/safebox/frozen/test_gate_properties.py",
+    "tests/safebox/test_request_builders.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "new_modules": 7,
+  "affected_modules_or_functions": 6,
+  "literal_ast_preflighted": true,
+  "reserved_request": false,
+  "reason": "First adopted SI2 new modules and real boundary/manifest/module-graph/scope/side-effect inputs; old candidate798 and44x2 remain historical."
+}

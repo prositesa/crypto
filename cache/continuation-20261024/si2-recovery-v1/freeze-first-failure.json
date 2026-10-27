@@ -1,0 +1,17 @@
+{
+  "status": "FREEZE_REFUSED_BEFORE_ARCHIVE_OR_NATIVE",
+  "head": "b9663fc942e5ba7bb0b15d3817dbe11ea37c6597",
+  "exit": 1,
+  "cause": "Python write_text default newline translation created CRLF in owned HANDOFF; Git blob is LF. Correct explicit byte serialization only.",
+  "mismatches": [
+    {
+      "path": "docs/HANDOFF.md",
+      "worktree_sha256": "04106002a76b38628a02b5fcbcb54499ccaa2c91bf80758c970c819527319d66",
+      "git_blob_sha256": "5c115b58f0af2b8f57a892b68d3da8a9111202018a5e4c5071b08fc7b52be6c2",
+      "lf_normalization_only": true
+    }
+  ],
+  "native_started": false,
+  "archive_created": false,
+  "failing_helper_guards_unchanged": true
+}

@@ -10,19 +10,20 @@ from dataclasses import dataclass
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
 from trader_domain.brain_catalog import ProviderId, Role
-from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_ids import MAX_INT64, request_id_of
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
     BrainAdminRecord,
+    CheckStatus,
     JournalEntry,
     ProviderBookState,
     ProviderStateRecord,
     read_entry,
 )
-from trader_domain.brain_wire import BrainReason, CallPurpose
+from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose
 from trader_domain.clock import (
     DEFAULT_DRIFT_BOUND_PPM,
     NS_PER_S,
@@ -98,6 +99,98 @@ def _debits(
                 raise JournalBrokenError
             completed[record.request_id] = record
     return dispatched, completed
+
+
+def _repair_scope(record: AiDispatchRecord) -> tuple[object, ...]:
+    return (
+        record.provider_id,
+        record.account_id,
+        record.model_id,
+        record.cycle_id,
+        record.episode_id,
+        record.symbol,
+        record.role,
+        record.purpose,
+        record.round_no,
+        record.output_schema_id,
+        record.pack_sha256,
+        record.pack_ref,
+        record.charter_sha256,
+        record.context_ref,
+        record.context_generation,
+        record.context_sha256,
+        record.deadline_utc_ns,
+    )
+
+
+def _checked_original(debit: AiDispatchRecord, result: AiCallRecord) -> bool:
+    declared = (
+        result.request_id,
+        result.cycle_id,
+        result.episode_id,
+        result.symbol,
+        result.role,
+        result.purpose,
+        result.round_no,
+        result.attempt,
+        result.output_schema_id,
+        result.pack_sha256,
+        result.pack_ref,
+        result.prompt_sha256,
+        result.deadline_utc_ns,
+    )
+    original = (
+        debit.request_id,
+        debit.cycle_id,
+        debit.episode_id,
+        debit.symbol,
+        debit.role,
+        debit.purpose,
+        debit.round_no,
+        debit.attempt,
+        debit.output_schema_id,
+        debit.pack_sha256,
+        debit.pack_ref,
+        debit.prompt_sha256,
+        debit.deadline_utc_ns,
+    )
+    return (
+        declared == original
+        and result.result.outcome is CallOutcome.OK
+        and result.check is CheckStatus.ABSTAIN
+        and result.check_reason is BrainReason.INVALID_OUTPUT
+        and bool(result.check_message)
+        and debit.at_utc_ns
+        <= result.result.started_utc_ns
+        <= result.result.received_utc_ns
+        <= result.at_utc_ns
+        <= debit.deadline_utc_ns
+    )
+
+
+def _invalid_repair(
+    record: AiDispatchRecord,
+    dispatches: dict[str, AiDispatchRecord],
+    completed: dict[str, AiCallRecord],
+) -> bool:
+    # An attempt number supplied by a caller is never enough. Only the actual
+    # native journal's real debit + Core-checked invalid result can exempt this
+    # same-context repair from the cycle cadence. This is accounting, not auth.
+    if (
+        record.attempt != 1
+        or record.role is not Role.FORECASTER
+        or record.purpose is not CallPurpose.DECISION
+    ):
+        return False
+    first_id = request_id_of(record.cycle_id, Role.FORECASTER, record.provider_id, 0)
+    debit, result = dispatches.get(first_id), completed.get(first_id)
+    if debit is None or result is None:
+        return False
+    return (
+        _repair_scope(record) == _repair_scope(debit)
+        and _checked_original(debit, result)
+        and result.at_utc_ns <= record.at_utc_ns
+    )
 
 
 def _ramp_stage(started: int, at: int, stage: int) -> tuple[int, int]:
@@ -280,6 +373,9 @@ class CallBudget:
         cadence = self._cadence(held.provider_id, limits, entries, now)
         if cadence is None:
             raise BudgetRefusedError(BrainReason.DISABLED)
+        repair = _invalid_repair(held, dispatched, completed)
+        if held.role is Role.FORECASTER and held.attempt == 1 and not repair:
+            raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
         forecasts = [
             row.at_utc_ns
             for row in dispatched.values()
@@ -292,6 +388,7 @@ class CallBudget:
             and held.role is Role.FORECASTER
             and forecasts
             and now - max(forecasts) < cadence * NS_PER_S
+            and not repair
         ):
             raise BudgetRefusedError(
                 BrainReason.PACING_DEFERRED, max(forecasts) + cadence * NS_PER_S

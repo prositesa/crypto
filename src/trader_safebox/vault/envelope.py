@@ -15,9 +15,6 @@ or wiping guarantee is made for those or caller-owned bytes.
 from collections.abc import Callable
 from typing import NoReturn, TypeGuard
 
-from cryptography.exceptions import InvalidTag
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-
 from trader_safebox.vault.errors import (
     VaultFileCorruptError,
     VaultFormatError,
@@ -45,6 +42,8 @@ _UINT64_MAX = 2**64 - 1
 
 
 def _valid_subkeys(value: object) -> TypeGuard[Subkeys]:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
+
     return (
         type(value) is Subkeys
         and type(value.key_id) is bytes
@@ -141,6 +140,8 @@ def open_payload(
     Matching candidates must authenticate the entire header/body or FILE_CORRUPT
     is returned. A key-id refusal itself authenticates no metadata or cause.
     """
+    from cryptography.exceptions import InvalidTag  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
+
     result = None
     problem = "OPEN_REFUSED"
     header = None

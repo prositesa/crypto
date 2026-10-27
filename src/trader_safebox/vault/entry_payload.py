@@ -16,8 +16,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import NoReturn
 
-from cryptography.exceptions import InvalidTag
-
 from trader_safebox.vault.envelope import _valid_subkeys
 from trader_safebox.vault.errors import (
     InvalidNameError,
@@ -140,6 +138,8 @@ def seal_value(
 
 def open_value(subkeys: Subkeys, namespace: str, name: str, sealed: SealedValue) -> Secret:
     """Refuse oversized ciphertext before decrypt; return authenticated nonempty Secret."""
+    from cryptography.exceptions import InvalidTag  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
+
     result = None
     problem, stage = "UNAVAILABLE", "SHAPE"
     key_id = entry_aead = aad = namespace_bytes = name_bytes = None

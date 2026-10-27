@@ -166,7 +166,7 @@ def test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped(
                 raise RuntimeError(PUBLIC_MASTER.hex())
             return result
 
-    monkeypatch.setattr(m, "HKDF", WatchedHKDF)
+    monkeypatch.setattr(m, "_new_hkdf", WatchedHKDF)
     key = VaultKey(PUBLIC_MASTER)
     if failure_at is None:
         result = m.derive(key)
@@ -218,7 +218,7 @@ def test_aead_constructor_failure_wipes_buffers_and_drops_foreign_text(
             raise RuntimeError(PUBLIC_MASTER.hex())
         return native(value)
 
-    monkeypatch.setattr(m, "AESGCM", failure)
+    monkeypatch.setattr(m, "_new_aead", failure)
     with pytest.raises(VaultUnavailableError) as caught:
         m.derive(VaultKey(PUBLIC_MASTER))
     assert str(caught.value) == "vault key derivation refused"

@@ -11,15 +11,18 @@ objects, immutable key-id and any interpreter/library copies cannot be promised
 to be wiped. There is no file/entry sealing, persistence or activation here.
 """
 
-from dataclasses import dataclass
-from typing import NoReturn
+from __future__ import annotations
 
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, NoReturn
 
 from trader_safebox.vault.errors import VaultUnavailableError
 from trader_safebox.vault.vaultkey import KEY_BYTES, VaultKey, VaultKeyWipedError
+
+if TYPE_CHECKING:
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 _INDEX_INFO = b"trader-vault/1/index"
 _ENTRY_INFO = b"trader-vault/1/entry"
@@ -38,6 +41,8 @@ class Subkeys:
     entry: AESGCM
 
     def __post_init__(self) -> None:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
+
         if (
             type(self.key_id) is not bytes
             or len(self.key_id) != _KEY_ID_BYTES
@@ -72,6 +77,22 @@ class Subkeys:
         raise TypeError(_NOT_COPYABLE)
 
 
+def _new_hkdf(
+    algorithm: hashes.HashAlgorithm, length: int, *, salt: bytes | None, info: bytes
+) -> HKDF:
+    """Load the locked native backend only at an actual derivation boundary."""
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
+
+    return HKDF(algorithm, length, salt=salt, info=info)
+
+
+def _new_aead(value: bytearray) -> AESGCM:
+    """Construct the original native AEAD without import-time backend loading."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
+
+    return AESGCM(value)
+
+
 def derive(key: VaultKey) -> Subkeys:
     """Derive exact HKDF-SHA256 salt=None domains into independently owned AEADs.
 
@@ -91,18 +112,22 @@ def derive(key: VaultKey) -> Subkeys:
     value: memoryview | None = None
     result = None
     try:
+        from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
+
         with key.view() as value:
             if value.nbytes == KEY_BYTES:
-                HKDF(hashes.SHA256(), KEY_BYTES, salt=None, info=_INDEX_INFO).derive_into(
+                _new_hkdf(hashes.SHA256(), KEY_BYTES, salt=None, info=_INDEX_INFO).derive_into(
                     value, index_material
                 )
-                HKDF(hashes.SHA256(), KEY_BYTES, salt=None, info=_ENTRY_INFO).derive_into(
+                _new_hkdf(hashes.SHA256(), KEY_BYTES, salt=None, info=_ENTRY_INFO).derive_into(
                     value, entry_material
                 )
-                HKDF(hashes.SHA256(), _KEY_ID_BYTES, salt=None, info=_KEY_ID_INFO).derive_into(
+                _new_hkdf(hashes.SHA256(), _KEY_ID_BYTES, salt=None, info=_KEY_ID_INFO).derive_into(
                     value, id_material
                 )
-                result = Subkeys(bytes(id_material), AESGCM(index_material), AESGCM(entry_material))
+                result = Subkeys(
+                    bytes(id_material), _new_aead(index_material), _new_aead(entry_material)
+                )
     except Exception:  # noqa: BLE001 -- Foreign cryptography text must never escape.
         # Raise outside the foreign handler: no arbitrary exception context/text.
         result = None

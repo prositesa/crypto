@@ -720,6 +720,12 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
     PINNED_SB_RESTRICTED, in order: none after SI0 (types and codecs only)."""
     earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS
     added = new_restricted_grants(earlier, SB_GRANTS)
+    assert PINNED_SB_RESTRICTED == (
+        ("src/trader_safebox/vault/entry_payload.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+    )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
 

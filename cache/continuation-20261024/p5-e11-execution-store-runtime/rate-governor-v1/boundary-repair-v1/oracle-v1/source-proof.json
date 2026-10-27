@@ -1,0 +1,13 @@
+{
+  "status": "ORACLE_ONLY_TEST_DELTA_NO_PRODUCT_CHANGE",
+  "source_head": "00317da3495b4920812ac2961bf0461fc886b86c",
+  "changed_test_sha256": "44472c56367605e49da1f09fce938cb7f62a335921d18c3684f03e096ce1ece5",
+  "product_pins_unchanged_from_boundary": {
+    "src/trader_domain/rate_budget.py": "529bb3f34236d2206ce807b72e6eaee16d8bea8d4a4ef28f92c075920d6f4844",
+    "src/trader/adapters/binance/budget.py": "3ecf102b83a2faaedbab2379841d34c0fe6545d3d406399d0f57cf95c7285a71",
+    "src/trader/adapters/base/transport/ratelimit.py": "a7bfcfc3f2edc2b1b0525ccc92622123b5458f82e03ca4636560929ace811f39",
+    "src/trader/execution/rate.py": "d2af16d917850d1bad85a33f7b7bbc647c988532f07b58a882989f96e4fa7d4b"
+  },
+  "retained_evidence": "Native budget and ratelimit_headers results on8b5947bd4 remain valid because those production inputs and their tests did not change. Only the governor refund oracle changed: valid second refund, then duplicate refusal.",
+  "next": "Changed governor and architecture cases plus tools on exact current source; no replay of those retained tests and no phase acceptance."
+}

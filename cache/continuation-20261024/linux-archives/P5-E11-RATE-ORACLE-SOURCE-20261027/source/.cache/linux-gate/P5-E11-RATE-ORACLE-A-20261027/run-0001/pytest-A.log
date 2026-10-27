@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_rate_governor.py tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+..F..............                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_weight_refund_restores_capacity_once ___________________
+
+    def test_weight_refund_restores_capacity_once() -> None:
+        governor, _ = make_governor((VenueId.BINANCE,))
+        first = governor.admit(VenueId.BINANCE, Lane.EXEC, 5, counts_as_order=False)
+        with pytest.raises(BudgetRefusal):
+            governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
+        governor.refund(first)
+        second = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
+        governor.refund(second)
+        with pytest.raises(ValueError, match="consumed"):
+            governor.refund(second)
+>       assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()).own_in_window
+E        +    where BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()) = VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=1, orders_observed_used=None, open_tickets=0).weight
+E        +      where VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=1, orders_observed_used=None, open_tickets=0) = snapshot(<VenueId.BINANCE: 'BINANCE'>)
+E        +        where snapshot = <trader.execution.rate.RateGovernor object at 0x74b58bf15cd0>.snapshot
+E        +        and   <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE
+
+tests/unit/execution/test_rate_governor.py:100: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once
+1 failed, 16 passed in 16.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T18:31:16.652032+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108956, "steps": {"snapshot": {"exit": 0, "seconds": 19.8, "tail": "{\"files\": 1573, \"directories\": 158, \"skipped\": 0}", "files": 1573, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 18.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once", "kind": "failed", "fingerprint": "f4e46163687537df9fa9d1145c4da14ba635c43251a1d1d9410791a7a552a87c", "lines": ["E       AssertionError: assert 0 == 1", "E        +  where 0 = BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()).own_in_window", "E        +    where BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()) = VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned", "E        +      where VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=1, orders_observed_used=None, open_tickets=0) = snapshot(<VenueId.BI", "E        +        where snapshot = <trader.execution.rate.RateGovernor object at 0x?>.snapshot", "E        +        and   <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE"]}], "skips": {}}}}}

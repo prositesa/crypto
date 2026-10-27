@@ -1,0 +1,30 @@
+{
+  "status": "BOUNDED_NATIVE_QUALIFIED_24_PASS_NOT_WHOLE_SI4",
+  "head": "324159383a8619119b2656860628d95bc37bbda2",
+  "files": 1514,
+  "zip_sha256": "d3806af4c65021bb462657b985ed4853ac655f11555a42d9b5fbaccdc4b37a1c",
+  "result_sha256": "a447ecc837925225096119be5e6b05337e6a95fc9f2e863b813eba9a42bc9f22",
+  "native": {
+    "head": "324159383a8619119b2656860628d95bc37bbda2",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "c71f1bd5ae078ef6b8e7d23520ca81332710973e1466e0a6b1b29fa847b4295b",
+    "acceptance_exit": 0
+  },
+  "cases": {
+    "new": 18,
+    "affected_old": 6,
+    "total_pass": 24,
+    "failed": 0,
+    "skipped": 0
+  },
+  "pins": {
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/errors.py": "04682c3a06df3430e6bd972f2675c2b03841574eead8e9b952c97e2593bdc2e6",
+    "tests/safebox/vault/test_atomic_batch.py": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6"
+  },
+  "old_algorithms_unchanged": 93,
+  "review": "ROOT managed independent review pending",
+  "keys_signers": "UNTRACKED_WIP_EXCLUDED_FROM_ARCHIVE",
+  "phase": "OPEN; SI3 full gate RED separate from bounded batch; no repeated batch checks"
+}

@@ -1,0 +1,21 @@
+{
+  "head": "324159383a8619119b2656860628d95bc37bbda2",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-ATOMIC-BATCH-FIRST-SOURCE-20261027\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SI4-ATOMIC-BATCH-FIRST-20261027",
+    "--",
+    "tests/safebox/vault/test_atomic_batch.py",
+    "tests/safebox/vault/test_writer_runtime.py::test_explicit_create_and_crud_preserve_the_vault_protocol",
+    "tests/safebox/vault/test_writer_runtime.py::test_rotation_reseals_all_entries_and_removes_managed_old_key_history",
+    "tests/safebox/vault/test_writer_runtime.py::test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header",
+    "tests/safebox/vault/test_writer_runtime.py::test_close_failure_after_commit_does_not_hide_commit_or_retry_a_descriptor",
+    "tests/safebox/vault/test_writer_runtime.py::test_native_replace_failure_preserves_possible_publication_truth"
+  ],
+  "literal_node_names_preflighted": true
+}

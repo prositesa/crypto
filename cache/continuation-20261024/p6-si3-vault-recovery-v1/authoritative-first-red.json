@@ -1,0 +1,54 @@
+{
+  "status": "RED",
+  "source": "87d6b0c84747c1d56fbab5f01630180dd3186824",
+  "files": 1513,
+  "archive_sha256": "891b89235e7b57ded3dff0c55a223186f363ba5c9c3cb413eaaa6fe08231c7ed",
+  "each_leg": {
+    "passed": 39306,
+    "errors": 137,
+    "failed": 1
+  },
+  "tools": "GREEN",
+  "source_unchanged": true,
+  "acceptance_exit": 1,
+  "outer_log_sha256": "664ae32292155d965aa8342338fe113c49ae392083d487691bbc1007ecf17740",
+  "failures_sha256": "8c9bf890439b2c2ef0c393e230b75d7b22f89f341f8bf5efdfbe29228c01d1da",
+  "causes": [
+    "137 fixture errors each leg: missing historic /vault-test mount; unchanged gate owns private tmp_path under /scratch",
+    "HYG-4 one failure each leg: clock.py has TID251 code suppressions; replace with exact independent native-clock per-file registration, no scanner change"
+  ],
+  "claim_before_source": [
+    "src/trader_safebox/vault/clock.py",
+    "pyproject.toml",
+    "tests/safebox/vault/test_file_vault_read.py",
+    "tests/safebox/vault/test_held_index_auth.py",
+    "tests/safebox/vault/test_atomic_file_replace.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "next": "Fix only fixture roots using existing native private tmp_path and exact clock registration; preserve all test assertion/param payloads/frozen; FIRST failed+affected architecture, no39306 replay before repairqualified; fullgate remainsRED.",
+  "observed_failure_group_counts": [
+    {
+      "kind": "failed",
+      "lines": [
+        "E       AssertionError: assert ['src/trader_safebox/vault/clock.py:N [HYG-4] noqa TID251', 'src/trader_safebox/vault/clock.py:N [HYG-4] noqa TID251'] == []",
+        "E",
+        "E         Left contains 2 more items, first extra item: 'src/trader_safebox/vault/clock.py:N [HYG-4] noqa TID251'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader_safebox/vault/clock.py:N [HYG-4] noqa TID251',",
+        "E         +     'src/trader_safebox/vault/clock.py:N [HYG-4] noqa TID251',",
+        "E         + ]"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "error",
+      "lines": [
+        "E       FileNotFoundError: [Errno 2] No such file or directory: '/vault-test'"
+      ],
+      "count": 274
+    }
+  ]
+}

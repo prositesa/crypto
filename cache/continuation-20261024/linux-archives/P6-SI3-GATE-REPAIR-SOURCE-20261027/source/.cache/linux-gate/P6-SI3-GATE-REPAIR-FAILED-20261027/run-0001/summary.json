@@ -1,0 +1,55 @@
+{
+ "label": "P6-SI3-GATE-REPAIR-FAILED-20261027",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication"
+ ],
+ "started_utc": "2026-10-27T03:40:31.409259+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 88624,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.8,
+   "tail": "{\"files\": 1513, \"directories\": 155, \"skipped\": 0}",
+   "files": 1513,
+   "directories": 155,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 14.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 141
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication",
+      "kind": "failed",
+      "fingerprint": "1dc343c9fcee84360c8873a3dd68bac25bebd15db162debad2e4ca87c83d346a",
+      "lines": [
+       "E       AssertionError: assert 'STORAGE' == 'PERMISSIONS'",
+       "E",
+       "E         - PERMISSIONS",
+       "E         + STORAGE"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

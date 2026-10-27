@@ -136,6 +136,16 @@ _SPEC: dict[str, tuple[str, tuple[tuple[str, str, int], ...]]] = {
             )
         ),
     ),
+    "state_fault": (
+        "BX-ERR / BX-SEC / BX-TIME / BX-RL; explicit E6 fault injection",
+        (
+            ("symbol-restrict", "SYMBOL_RESTRICT", -5024),
+            ("permission-flip", "PERMISSION_FLIP", -2015),
+            ("clock-skew", "CLOCK_SKEW", -1021),
+            ("rate-429", "RATE_429", -1003),
+            ("ban-418", "BAN_418", -1003),
+        ),
+    ),
     "trigger": (
         "BX-ALG-04; explicit immediate trigger code RV",
         tuple(

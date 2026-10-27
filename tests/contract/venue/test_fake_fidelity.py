@@ -709,3 +709,19 @@ def test_cumulative_commissions_do_not_add_different_currencies() -> None:
     last = event_order(venue.events["fapi"][-1])
     assert last["N"] == "USDT"
     assert last["n"] == "0.20000000"
+
+
+@pytest.mark.parametrize("case", cases("state_fault"), ids=cid)
+def test_injected_state_faults_refuse_before_execution(case: FidelityCase) -> None:
+    """New causal witnesses for the existing fault-plan branches, not a row-count waiver."""
+    venue, _ = world(require_signatures=True)
+    venue.faults.append(
+        Fault(FaultKind(case.value), value=10000 if case.value == "CLOCK_SKEW" else 0)
+    )
+    raw = request("POST", "order", dict(order_request().params), signed=True)
+    refused(venue, raw, case.expected)
+    assert not venue.orders
+    if case.value == "PERMISSION_FLIP":
+        assert not venue.permissions
+    elif case.value == "CLOCK_SKEW":
+        assert venue.server_offset_ms == 10000

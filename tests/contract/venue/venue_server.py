@@ -29,6 +29,12 @@ class VenueServer:
         return self.server.origin
 
     def _serve(self, conn: Conn) -> None:
+        try:
+            self._serve_request(conn)
+        finally:
+            conn.close()
+
+    def _serve_request(self, conn: Conn) -> None:
         head = conn.read_head()
         if head is None:
             return

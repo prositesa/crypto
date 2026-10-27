@@ -263,7 +263,7 @@ class FakeBinance:
         try:
             value = number(raw)
         except ValueError:
-            raise ModelRefusalError(-1111, "Precision or number format invalid") from None
+            raise ModelRefusalError(-1100, "Illegal numeric text") from None
         if value < 0:
             raise ModelRefusalError(-4003, "Quantity or price less than zero")
         return value
@@ -598,7 +598,7 @@ class FakeBinance:
             raise ModelRefusalError(-4120, "Order type not supported for this endpoint")
         if kind not in {"LIMIT", "MARKET"} | CONDITIONAL or side not in {"BUY", "SELL"}:
             raise ModelRefusalError(-1116, "Invalid order type or side")
-        if rule.row.get("status") != "TRADING":
+        if rule.row.get("contractStatus" if segment == "dapi" else "status") != "TRADING":
             raise ModelRefusalError(-5024, "Symbol not trading")
         cid = self._cid(p.get("newClientOrderId", f"SYNTHETIC_AUTO_{self._order_id + 1}"))
         if any(

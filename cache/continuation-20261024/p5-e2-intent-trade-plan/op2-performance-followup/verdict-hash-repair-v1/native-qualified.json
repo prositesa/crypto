@@ -1,0 +1,15 @@
+{
+  "status": "ACTUAL27PASS_EACH_LEG_AND_TOOLS_GREEN_TIMING_PENDING",
+  "source_head": "3c7fb04ccae5dd52af65c49499d0d6b6bac0a7d6",
+  "files": 1570,
+  "archive_sha256": "f2b0b782848ce184fa8db730aef8a33f048629d7383079ec6f77cd171faf6785",
+  "selector_count": 11,
+  "new_compatibility_cases": 2,
+  "legs": {
+    "A": {"label": "P5-E2-VERDICT-HASH-FOCUSED-A-20261027", "passed": 27, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0, "raw_sha256": "cd0aa4386d160b95eb9a909f3d0685b83c774e70c2a57e7a2031d5041f247edc", "source_unchanged": true},
+    "B": {"label": "P5-E2-VERDICT-HASH-FOCUSED-B-20261027", "passed": 27, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0, "raw_sha256": "4c5439cdf0de38b2e9e83d30389db97d42c3b0586a393833588740fe61920456", "source_unchanged": true}
+  },
+  "tools": {"label": "P5-E2-VERDICT-HASH-TOOLS-20261027", "raw_sha256": "30e38e53528005c3e958bf461cfcb0cefb7bf01d3dda26ab95926897d6150ea0", "ruff": "GREEN", "format_files": 1188, "mypy_files": 1163, "contracts_kept": 32, "contracts_broken": 0, "locks": "GREEN", "source_unchanged": true},
+  "proof": "Direct canonical_sha256 of declared plain verdict JsonObject preserves old content_hash(to_record()) with absent and present binding_scope. Existing approval, seal, wrong-hash, changed-seal, encoder and independent fixture checks pass.",
+  "next": "ONE cold whole P-file7 dev100 timing is running as P5-E2-PFILE7-DEV-VERDICT-HASH-20261027. No gain or phase acceptance asserted until its actual result. Remaining E11/fullP5 scope, whole gates, ARM, mutations, integrated independent review, verified merge and required release remain OPEN."
+}

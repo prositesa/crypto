@@ -46,6 +46,11 @@ _SettingName = Annotated[
 ]
 SettingValue = StrictBool | StrictInt | StrictStr | None
 
+SettingTextV2 = Annotated[StrictStr, StringConstraints(max_length=128)]
+SettingIntV2 = Annotated[StrictInt, Field(ge=-MAX_INT64, le=MAX_INT64)]
+SettingValueV2 = SettingValue | Annotated[tuple[SettingTextV2, ...], Field(max_length=8)] | Annotated[tuple[SettingIntV2, ...], Field(max_length=8)]
+PRIVATE_ADMIN_READER_REVISION: Final = 2
+
 
 class _Wire(BaseModel):
     model_config = ConfigDict(
@@ -55,8 +60,8 @@ class _Wire(BaseModel):
     @field_validator("v", mode="before", check_fields=False)
     @classmethod
     def native_version(cls, value: object) -> object:
-        if type(value) is not int or value != 1:
-            raise ValueError("native version one required")
+        if type(value) is not int or value not in {1, 2}:
+            raise ValueError("native private version one or two required")
         return value
 
 
@@ -128,12 +133,63 @@ class AdminRefused(_Wire):
     ]
 
 
-AdminRequest = AdminRead | AdminWrite
-AdminReply = AdminState | AdminRefused
+class SettingChangeV2(_Wire):
+    key: _SettingName
+    value: SettingValueV2
+
+    @field_validator('value')
+    @classmethod
+    def bounded_value(cls, value: SettingValueV2) -> SettingValueV2:
+        if type(value) is int and (not -MAX_INT64 <= value <= MAX_INT64):
+            raise ValueError('integer bound')
+        if type(value) is str and len(value) > MAX_SETTING_TEXT:
+            raise ValueError('text bound')
+        return value
+
+class AdminReadV2(_Wire):
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal['brain.status', 'brain.stream', 'brain.scoreboard', 'brain.calibration', 'brain.log', 'brain.discussion']
+
+class AdminWriteV2(_Wire):
+    v: Literal[2]
+    request_id: _RequestId
+    verb: AdminVerb
+    device_id: DeviceId
+    provider_id: ProviderId | None
+    if_settings_sha256: Sha256Hex
+    changes: Annotated[tuple[SettingChangeV2, ...], Field(max_length=64)]
+
+    @model_validator(mode='after')
+    def unique_changes(self) -> Self:
+        if len({row.key for row in self.changes}) != len(self.changes):
+            raise ValueError('duplicate setting')
+        return self
+
+class AdminStateV2(_Wire):
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal['brain.reply']
+    state: Literal['CURRENT', 'APPLIED']
+    generation: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
+    settings_sha256: Sha256Hex
+    journal_hash: Sha256Hex
+    values: Annotated[tuple[SettingChangeV2, ...], Field(max_length=128)]
+    dispatch_capability: Literal['UNVERIFIED']
+    storage_revision: Literal[1, 2]
+    settings_revision: Literal[2] = 2
+
+class AdminRefusedV2(_Wire):
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal['brain.refused']
+    code: Literal['CAPABILITY_UNAVAILABLE', 'STALE_SETTINGS', 'SETTINGS_REFUSED', 'PENDING_OR_BROKEN', 'CALLS_BUSY']
+
+
+AdminRequest = AdminRead | AdminWrite | AdminReadV2 | AdminWriteV2
+AdminReply = AdminState | AdminRefused | AdminStateV2 | AdminRefusedV2
 _REQUEST: Final[TypeAdapter[AdminRequest]] = TypeAdapter(AdminRequest)
-_REPLY: Final[TypeAdapter[AdminReply]] = TypeAdapter(
-    Annotated[AdminReply, Field(discriminator="verb")]
-)
+_REPLY: Final[TypeAdapter[AdminReply]] = TypeAdapter(AdminReply)
 
 
 def is_brain_frame(frame: bytes) -> bool:
@@ -184,7 +240,7 @@ def _decode[T: _Wire](frame: bytes, adapter: TypeAdapter[T]) -> T:
 
 
 def encode_request(value: AdminRequest) -> bytes:
-    return _encode(value, _REQUEST, (AdminRead, AdminWrite))
+    return _encode(value, _REQUEST, (AdminRead, AdminWrite, AdminReadV2, AdminWriteV2))
 
 
 def decode_request(frame: bytes) -> AdminRequest:
@@ -192,7 +248,7 @@ def decode_request(frame: bytes) -> AdminRequest:
 
 
 def encode_reply(value: AdminReply) -> bytes:
-    return _encode(value, _REPLY, (AdminState, AdminRefused))
+    return _encode(value, _REPLY, (AdminState, AdminRefused, AdminStateV2, AdminRefusedV2))
 
 
 def decode_reply(frame: bytes) -> AdminReply:

@@ -49,7 +49,6 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiDispatchRecord,
     BrainAdminRecord,
-    BrainRecord,
     CandidateRecord,
     ChainError,
     ChainFault,
@@ -57,6 +56,7 @@ from trader_domain.brain_records import (
     CycleStartedRecord,
     DecisionRecord,
     JournalEntry,
+    JournalRecord,
     OutcomeLabelRecord,
     OutcomeView,
     PoolRecord,
@@ -91,7 +91,7 @@ def entries() -> list[JournalEntry]:
 LINES: Final = [entry.line() for entry in entries()]
 
 
-def changed(record: BrainRecord, **fields: object) -> dict[str, Any]:
+def changed(record: JournalRecord, **fields: object) -> dict[str, Any]:
     """The fields of ``record`` with some replaced (for a model to validate again)."""
     data: dict[str, Any] = dict(record)
     data.update(fields)

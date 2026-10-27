@@ -144,6 +144,33 @@ def test_progress_cannot_have_terminal_next_gate() -> None:
         )
 
 
+def test_progress_requires_ordered_history_and_disarmed_activation() -> None:
+    with pytest.raises(ValueError, match="history"):
+        ReleaseProgress(
+            state=ReleaseState.ACTIVE,
+            next_gate=None,
+            update_hold=False,
+            brain_release=False,
+            brain_disarmed=False,
+        )
+    with pytest.raises(ValueError, match="brain_disarmed"):
+        ReleaseProgress(
+            state=ReleaseState.ACTIVATING,
+            next_gate=ReleaseGate.G1,
+            update_hold=False,
+            brain_release=True,
+            brain_disarmed=False,
+        )
+    with pytest.raises(ValueError, match="history"):
+        ReleaseProgress(
+            state=ReleaseState.HEALTH_WAIT,
+            next_gate=ReleaseGate.G2,
+            update_hold=False,
+            brain_release=False,
+            brain_disarmed=False,
+        )
+
+
 def test_release_model_is_stdlib_only() -> None:
     path = PROJECT_ROOT / "src" / "trader_domain" / "release_model.py"
     tree = ast.parse(path.read_bytes(), filename=str(path))

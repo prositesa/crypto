@@ -760,6 +760,7 @@ def test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_
             "ai.early.cycle_offset_s",
             "ai.early.forecast_deadline_s",
             "episode.max_repair",
+            "ensemble.pool.min_ok",
         }
         legacy_base = {k: v for k, v in files.effective_values(()).items() if k not in excluded}
         legacy_after = {**legacy_base, "ai.early.cadence_s": 1200}

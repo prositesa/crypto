@@ -13,6 +13,7 @@ from contextlib import suppress
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+from trader.agent.brain.pool import ForecastPool
 from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
 from trader_domain.brain_catalog import Role
@@ -33,6 +34,7 @@ from trader_domain.brain_records import (
     CycleRequestState,
     CycleSkippedRecord,
     CycleStartedRecord,
+    CycleStartedRecordV2,
     ForecastCall,
     JournalEntry,
     PredictionRecord,
@@ -149,11 +151,15 @@ class BrainCycleEngine:
         exchange_ms: Callable[[], int],
         policy: Callable[[], CyclePolicy],
         prepare: ForecastPreparer | None,
+        pool: ForecastPool | None = None,
     ) -> None:
         if type(runtime) is not BrainRuntime or not all(
             callable(p) for p in (build_pack, exchange_ms, policy)
         ):
             raise CycleRefusedError("CYCLE_OWNER_REQUIRED")
+        if pool is not None and type(pool) is not ForecastPool:
+            raise CycleRefusedError("NATIVE_FORECAST_POOL_REQUIRED")
+        self.pool = pool
         self.runtime, self.clock = runtime, clock
         self._build, self._exchange, self._policy, self._prepare = (
             build_pack,
@@ -181,12 +187,12 @@ class BrainCycleEngine:
 
     def recover(self) -> None:
         """Close durably open cycles as CRASH, never replay their model calls."""
-        starts: dict[str, tuple[JournalEntry, CycleStartedRecord]] = {}
+        starts: dict[str, tuple[JournalEntry, CycleStartedRecord | CycleStartedRecordV2]] = {}
         closed = set()
         prefix: list[JournalEntry] = []
         for entry in self._entries():
             row = entry.record
-            if type(row) is CycleStartedRecord:
+            if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2)):
                 if row.cycle_id in starts:
                     raise CycleRefusedError("DUPLICATE_CYCLE_START")
                 starts[row.cycle_id] = (entry, row)
@@ -213,9 +219,12 @@ class BrainCycleEngine:
                 )
             )
 
+        if self.pool is not None:
+            self.pool.recover()
+
     @staticmethod
     def _check_repair_origin(
-        outcome: CycleRequestFinish, start: CycleStartedRecord, prefix: tuple[JournalEntry, ...]
+        outcome: CycleRequestFinish, start: CycleStartedRecord | CycleStartedRecordV2, prefix: tuple[JournalEntry, ...]
     ) -> None:
         original_id = request_id_of(start.cycle_id, Role.FORECASTER, outcome.provider_id, 0)
         originals = [
@@ -242,7 +251,7 @@ class BrainCycleEngine:
             raise CycleRefusedError("CYCLE_REPAIR_ORIGIN_REFUSED")
 
     def _check_finished(
-        self, row: CycleFinishedRecord, start: CycleStartedRecord, prefix: tuple[JournalEntry, ...]
+        self, row: CycleFinishedRecord, start: CycleStartedRecord | CycleStartedRecordV2, prefix: tuple[JournalEntry, ...]
     ) -> None:
         if {r.provider_id for r in row.requests if r.attempt == 0} != set(start.providers):
             raise CycleRefusedError("CYCLE_TERMINAL_BINDING_REFUSED")
@@ -567,6 +576,7 @@ class BrainCycleEngine:
                     row,
                     (
                         CycleStartedRecord,
+                        CycleStartedRecordV2,
                         CheckStatus,
                         CycleSkippedRecord,
                         CycleAbortedRecord,
@@ -598,8 +608,7 @@ class BrainCycleEngine:
             pack = EvidencePack.model_validate(build.pack.model_dump(mode="python"), strict=True)
             if pack.as_of_exch_ms != now:
                 raise CycleRefusedError("ORIGINAL_PACK_CUT_REQUIRED")
-            start = self.runtime.journal.append(
-                CycleStartedRecord(
+            native_start = CycleStartedRecord(
                     at_utc_ns=self._utc(),
                     cycle_id=cycle_id,
                     boundary_exch_ms=boundary,
@@ -612,8 +621,13 @@ class BrainCycleEngine:
                             key=lambda provider: provider.value,
                         )
                     ),
-                )
             )
+            start_record: CycleStartedRecord | CycleStartedRecordV2 = native_start
+            if self.pool is not None:
+                fields = {name: getattr(native_start, name) for name in CycleStartedRecord.model_fields if name != "v"}
+                fields.update(horizons_s=policy.horizons_s, pool_min_ok=self.pool.minimum_ok())
+                start_record = CycleStartedRecordV2.model_validate(fields, strict=True)
+            start = self.runtime.journal.append(start_record)
             self._open = (cycle_id, start.record_hash, pack.content_sha256(), routes)
             self._attempts = {
                 request_id_of(cycle_id, Role.FORECASTER, r.provider_id, 0): (r, 0) for r in routes
@@ -654,6 +668,8 @@ class BrainCycleEngine:
             )
             self._open = None
             self._attempts = {}
+            if self.pool is not None:
+                self.pool.persist(cycle_id)
             return CycleRun(cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions)
 
     def wake(self) -> None:

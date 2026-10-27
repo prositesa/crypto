@@ -431,6 +431,44 @@ class CycleStartedRecord(BrainRecord):
         return self
 
 
+class CycleStartedRecordV2(JournalRecord):
+    """Version2 original pool policy; release readers need exact revision3.
+
+    Weight/calibration contents are already durable snapshot records. Selection
+    uses only this START's immutable journal prefix, never later RAM/settings.
+    Historical v1 cycles have no recoverable horizon policy and stay HOLD.
+    """
+
+    kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+    v: Literal[2] = 2
+    cycle_id: CycleId
+    boundary_exch_ms: ExchMs
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    symbols: Annotated[tuple[PackSymbol, ...], Field(min_length=1, max_length=MAX_PACK_SYMBOLS)]
+    providers: Annotated[tuple[ProviderId, ...], Field(min_length=1)]
+    horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1, max_length=2)]
+    pool_min_ok: Annotated[StrictInt, Field(ge=1, le=9)]
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("cycle policy requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse v1's native scope/member/pack validators without changing them.
+        CycleStartedRecord.model_validate(
+            {name: getattr(self, name) for name in CycleStartedRecord.model_fields if name != "v"},
+            strict=True,
+        )
+        if tuple(sorted(set(self.horizons_s))) != self.horizons_s or any(h not in (3600, 14400) for h in self.horizons_s):
+            raise ValueError("pool horizons are a sorted unique subset of native forecast v1")
+        return self
+
+
 class CycleSkippedRecord(BrainRecord):
     """A symbol (or, ``symbol`` None, the whole cycle) skipped before any call, and why."""
 
@@ -1397,10 +1435,12 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 2
+RECORD_READER_REVISION: Final = 3
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision3 also reads CYCLE_STARTED/version2 with original pool policy.
 Revision2 reads the18old kind/version1 pairs, CYCLE_FINISHED/version2 and CHECKPOINT/version2.
+A revision2 reader refuses BAD_VERSION on the new START pair; rollback is HOLD.
 A revision1 reader refuses UNKNOWN_KIND; real installer/rollback integration
 must bind this capability before accepting a release that writes terminals.
 """
@@ -1408,9 +1448,10 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
     {
         **{(kind, model.model_fields["v"].default): model for kind, model in RECORD_MODELS.items()},
         (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
+        (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
     }
 )
-"""Exact closed native pairs; no other old kind is admitted at version2."""
+"""Exact closed native pairs; only CHECKPOINT and CYCLE_STARTED gain version2."""
 
 
 def record_capability_sha256() -> str:

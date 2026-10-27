@@ -28,6 +28,7 @@ PUBLIC_ROWS = {
 
 
 class ProfileChanges(TypedDict, total=False):
+    immediate_trigger_error: Literal[-2021, -4142]
     coinm_conditional_route: Literal["ALGO", "ORDER"]
     closeposition_rule: Literal["DOC_OMIT_QTY_REDUCE", "ERROR_ZERO_QTY_REDUCE_TRUE"]
     openorders_includes_algo: bool
@@ -45,6 +46,7 @@ class ProfileChanges(TypedDict, total=False):
 def profile(**changes: Unpack[ProfileChanges]) -> Switches:
     """Explicit counterfactual choices; no RV row becomes a verified vendor fact."""
     base = Switches(
+        immediate_trigger_error=-2021,
         coinm_conditional_route="ALGO",
         closeposition_rule="DOC_OMIT_QTY_REDUCE",
         openorders_includes_algo=False,
@@ -155,8 +157,9 @@ def order_request(
         "side": "BUY",
         "type": "LIMIT",
         "timeInForce": "GTC",
+        "newOrderRespType": "RESULT",
         "quantity": "0.01" if segment == "fapi" else "1",
-        "price": "59900",
+        "price": "60000",
         "newClientOrderId": client_id,
     }
     params.update(changes)

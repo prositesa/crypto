@@ -136,6 +136,26 @@ def test_complete_outage_record_accepts_every_gap_event_kind() -> None:
     assert len(record.gap_events or ()) == len(OutageEventKind)
 
 
+def test_protection_evidence_cannot_postdate_recovery() -> None:
+    window = OutageWindow(start_ms=1_000, end_ms=2_000)
+    with pytest.raises(ValueError, match="verified_at_ms.*recovered_ms"):
+        OutageRecord(
+            boot_class=BootClass.HOST_REBOOT,
+            window=window,
+            recovered_ms=window.end_ms,
+            positions_after=(
+                PositionState(
+                    symbol="BTCUSDT",
+                    quantity=D("0.5"),
+                    entry_price=D("40000"),
+                    mark_price=D("41000"),
+                    protection=ProtectionState.VERIFIED,
+                    verified_at_ms=window.end_ms + 1,
+                ),
+            ),
+        )
+
+
 def test_temporal_inversions_and_out_of_window_events_are_refused() -> None:
     window = OutageWindow(start_ms=1_000, end_ms=2_000)
     with pytest.raises(ValueError, match="cannot precede protected_ms"):

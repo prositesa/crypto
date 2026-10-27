@@ -678,7 +678,7 @@ def _version_updates(current: AdaptationSet, lineage: str, old: str, new: str) -
             CellBinding(
                 cell=x.cell, state=RuleState.PROBATION, m_state=D("0.5"), m_regime=x.m_regime
             )
-            if x.cell.lineage_id == lineage and x.state is not RuleState.RETIRED
+            if x.cell.lineage_id == lineage and x.state in (RuleState.ACTIVE, RuleState.PROBATION)
             else x
             for x in current.cells
         ),

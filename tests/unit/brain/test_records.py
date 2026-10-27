@@ -46,6 +46,7 @@ from trader_domain.brain_outputs import ForecastStatus, PlanSide
 from trader_domain.brain_records import (
     GENESIS_HASH,
     RECORD_MODELS,
+    RECORD_PAIRS,
     AdminVerb,
     AiDispatchRecord,
     BrainAdminRecord,
@@ -488,9 +489,12 @@ GOLDEN_TIP: Final = "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46
 
 
 def test_dispatch_kind_is_appended_without_replacing_old_v1_corpus() -> None:
-    assert tuple(RecordKind)[-1] is RecordKind.AI_DISPATCH
+    legacy_kinds = tuple(RecordKind)[: LEGACY_KIND_COUNT + 1]
+    assert legacy_kinds[-1] is RecordKind.AI_DISPATCH
+    assert tuple(RecordKind)[LEGACY_KIND_COUNT + 1 :] == (RecordKind.CYCLE_FINISHED,)
+    assert tuple(kind for kind, version in RECORD_PAIRS if version == 1) == legacy_kinds
     assert len(entries()) == LEGACY_KIND_COUNT
-    assert len(RecordKind) == LEGACY_KIND_COUNT + 1
+    assert len(legacy_kinds) == LEGACY_KIND_COUNT + 1
     assert verify_chain(LINES)[-1].record_hash == GOLDEN_TIP
 
 

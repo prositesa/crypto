@@ -109,3 +109,13 @@ def test_native_journal_guard_refuses_string_kind_and_boolean_version(
         with pytest.raises(ValueError, match="native"):
             owner.append(record)
         assert owner.replay() == before
+
+
+def test_v1_count_preserves_native_python_enum_and_json_acceptance() -> None:
+    native = KindCount.model_validate({"kind": RecordKind.AI_CALL, "count": 1}, strict=True)
+    assert native.kind is RecordKind.AI_CALL
+    encoded = b'{"count":1,"kind":"AI_CALL"}'
+    assert KindCount.model_validate_json(encoded, strict=True) == native
+    assert canonical_bytes(native.model_dump(mode="python")) == encoded
+    with pytest.raises(ValidationError):
+        KindCount.model_validate({"kind": "AI_CALL", "count": 1}, strict=True)

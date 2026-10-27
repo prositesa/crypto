@@ -1,0 +1,9 @@
+{
+  "old_function_AST_held": 26,
+  "production2_metadata5_held": true,
+  "expected": "must actually qualify baseline; existing ordered_events detects duplicate ordering identity from offset0 across native sources",
+  "new_tests": [
+    "tests/unit/lab/test_tape_import.py::test_three_statistics_at_one_timestamp_have_unique_replay_ordering",
+    "tests/unit/lab/test_tape_import.py::test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision"
+  ]
+}

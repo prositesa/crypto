@@ -1,0 +1,49 @@
+{
+  "result": {
+    "head": "432da89d56e6d8ea21ab92afc40d6fc9c35c3b2c",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "18c3e0340967e9584147511a6defc298a828f81f053759d17a21485789876c03",
+    "acceptance_exit": 0
+  },
+  "official_summary": {
+    "label": "GROUP12-BT3-FIRST-BATCH",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-27T00:48:57.827395+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 98996,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.5,
+        "tail": "{\"files\": 1516, \"directories\": 159, \"skipped\": 0}",
+        "files": 1516,
+        "directories": 159,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 20.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 61
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualification": "actual61PASS firstNEWunit42+affected/newmetadata19; actualall34KEPT+violatingnewfixtures. Selectedpreflight1retained, NOTfresh62/wholeBT3."
+}

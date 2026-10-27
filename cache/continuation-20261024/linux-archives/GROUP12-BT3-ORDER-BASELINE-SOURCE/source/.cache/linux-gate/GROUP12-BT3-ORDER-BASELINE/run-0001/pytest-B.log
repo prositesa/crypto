@@ -1,0 +1,66 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/lab/test_tape_import.py::test_three_statistics_at_one_timestamp_have_unique_replay_ordering tests/unit/lab/test_tape_import.py::test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_three_statistics_at_one_timestamp_have_unique_replay_ordering ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_three_statistics_at_one_t0')
+
+    def test_three_statistics_at_one_timestamp_have_unique_replay_ordering(tmp_path: Path) -> None:
+        batch = importer(tmp_path).read_day(DAY, stats(tmp_path), closed_before_ns=END_NS)
+>       ordered = ordered_events(row.event for row in batch.rows)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/lab/test_tape_import.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+events = <generator object test_three_statistics_at_one_timestamp_have_unique_replay_ordering.<locals>.<genexpr> at 0x7f48d7f9e9b0>
+
+    def ordered_events(events: Iterable[ReplayEvent]) -> tuple[ReplayEvent, ...]:
+        ordered = tuple(sorted(events, key=event_order_key))
+        for previous, current in pairwise(ordered):
+            if event_order_key(previous) == event_order_key(current):
+>               raise ValueError(
+                    "duplicate replay ordering identity; merge needs a unique source sequence"
+                )
+E               ValueError: duplicate replay ordering identity; merge needs a unique source sequence
+
+src/trader_domain/replay_events.py:248: ValueError
+_ test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision _
+
+tmp_path = PosixPath('/scratch/basetemp/test_distinct_financial_snapsh0')
+
+    def test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision(
+        tmp_path: Path,
+    ) -> None:
+        first = frame()
+        second = frame()
+        second["m"]["o"].update(q="3", z="3", l="3")
+        um = source(tmp_path, f"liquidations/um/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [first])
+        cm = source(tmp_path, f"liquidations/cm/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [second])
+        batch = importer(tmp_path).read_day(DAY, (um, cm), closed_before_ns=END_NS)
+>       ordered = ordered_events(row.event for row in batch.rows)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/lab/test_tape_import.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+events = <generator object test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision.<locals>.<genexpr> at 0x7f48d7f9dcb0>
+
+    def ordered_events(events: Iterable[ReplayEvent]) -> tuple[ReplayEvent, ...]:
+        ordered = tuple(sorted(events, key=event_order_key))
+        for previous, current in pairwise(ordered):
+            if event_order_key(previous) == event_order_key(current):
+>               raise ValueError(
+                    "duplicate replay ordering identity; merge needs a unique source sequence"
+                )
+E               ValueError: duplicate replay ordering identity; merge needs a unique source sequence
+
+src/trader_domain/replay_events.py:248: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/lab/test_tape_import.py::test_three_statistics_at_one_timestamp_have_unique_replay_ordering
+FAILED tests/unit/lab/test_tape_import.py::test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision
+2 failed in 0.36s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T00:53:28.167164+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76196, "steps": {"snapshot": {"exit": 0, "seconds": 15.7, "tail": "{\"files\": 1516, \"directories\": 159, \"skipped\": 0}", "files": 1516, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/lab/test_tape_import.py::test_three_statistics_at_one_timestamp_have_unique_replay_ordering", "kind": "failed", "fingerprint": "675770e15be50b7f9a7ce60a1ce10dc973124d524ce0ea7623614c08da951885", "lines": ["E               ValueError: duplicate replay ordering identity; merge needs a unique source sequence"]}, {"id": "tests/unit/lab/test_tape_import.py::test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision", "kind": "failed", "fingerprint": "675770e15be50b7f9a7ce60a1ce10dc973124d524ce0ea7623614c08da951885", "lines": ["E               ValueError: duplicate replay ordering identity; merge needs a unique source sequence"]}], "skips": {}}}}}

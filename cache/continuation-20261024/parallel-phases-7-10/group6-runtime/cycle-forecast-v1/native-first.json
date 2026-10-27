@@ -1,0 +1,31 @@
+{
+  "head": "ebaf602849ff553315b7aa98db32f556346566ff",
+  "exit": 1,
+  "source_unchanged": true,
+  "log_sha256": "03bdc0a356b32cbf42c69afe8d1d16f2b6c4e331811513da96da71f709476792",
+  "archive_sha256": "0bd7c024e26a0edbb2e0813f537ed7273e2cf38b168840597d52d5f32c7c935d",
+  "files": 1497,
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 469
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus",
+        "kind": "failed",
+        "fingerprint": "b456381460d54d2b7fa1d506623d0aa7cc5fc56f0e387c65232c573e0855d0d2",
+        "lines": [
+          "E       AssertionError: assert <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'> is <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>",
+          "E        +  where <RecordKind.AI_DISPATCH: 'AI_DISPATCH'> = RecordKind.AI_DISPATCH"
+        ]
+      }
+    ],
+    "skips": {}
+  },
+  "seconds": 50.77,
+  "qualification": "469retained exactsource only;1oldglobalenumscopeFAIL notGREEN/wholeB8",
+  "next": "testonlylegacy18prefix scope +NEWnativeKindCount witness; sourceproduction held"
+}

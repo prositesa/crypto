@@ -1,0 +1,34 @@
+{
+  "recorder": {
+    "path": ".cache/recorder/tape_recorder.py",
+    "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+    "format_lines": {
+      "liquidation_rt_m": "12,433-485",
+      "gap_from_to": "468,480-483",
+      "metrics_path": "568-593"
+    },
+    "metrics_receive_time": "not recorded; stays unknown, no first-seen capture claim"
+  },
+  "primary": {
+    "observed_date": "2026-10-27",
+    "requested_um_url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/websocket-market-streams/All-Market-Liquidation-Order-Streams",
+    "resolved_um_url": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/market",
+    "supported_facts": "merged UM/CM; top-level st int1UM2CM; order s,S,z,ap,T; eventE; snapshot at mostoneper1000msper-symbol, hence SAMPLE",
+    "coin_old_url_redirect": "landing page only; no current independent COINpage proof claimed"
+  },
+  "engineering": {
+    "files": 256,
+    "source_compressed_bytes": 134217728,
+    "actual_uncompressed_bytes": 134217728,
+    "line_bytes": 65536,
+    "rows": 200000,
+    "checkpoint_offsets": "decompressed bytes at complete newline boundary, prefixhash verifies source prefix; explicit snapshot SHA/size rejects mutation",
+    "read_only": "Linux nofollow openat +nonblocking regularFD/nlink1, no writes or directoryscan",
+    "family": "existing InstrumentEpoch bynative symbol/segment/validity; stonlysegment notcontractfamily; neverfolder",
+    "statistics": "existing FuturesStat +fixed900savailability; no early data or guessed receive time",
+    "no_network_sql_credential_process_authority": true
+  },
+  "oi_fixture_sha256": "9e93f3eaf3671336b216422a9aabb11096688c396c89d290474ae729ae1d99ab",
+  "taker_fixture_sha256": "32a993ed1e69a69ed0ea27257034a6e119a078a2aab15a18885f29e4a8c5793e",
+  "basis_fixture_sha256": "b39222c607d96551e82f2fc839b5fba0ee11c0120f4baf7d1803f6718c777d02"
+}

@@ -1,0 +1,53 @@
+{
+ "label": "GROUP6-B8-CYCLE-COHERENT-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus"
+ ],
+ "started_utc": "2026-10-27T00:31:58.686234+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 169764,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.8,
+   "tail": "{\"files\": 1497, \"directories\": 153, \"skipped\": 0}",
+   "files": 1497,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 52.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 469
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus",
+      "kind": "failed",
+      "fingerprint": "b456381460d54d2b7fa1d506623d0aa7cc5fc56f0e387c65232c573e0855d0d2",
+      "lines": [
+       "E       AssertionError: assert <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'> is <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>",
+       "E        +  where <RecordKind.AI_DISPATCH: 'AI_DISPATCH'> = RecordKind.AI_DISPATCH"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

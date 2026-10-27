@@ -1,0 +1,298 @@
+{
+  "baseline": "2f96d88bac007ae6b07cacbcf3da561f0b3c70fa",
+  "source_checkpoint": "111f0215a (not native-qualified; final extra assertion formatting corrected next)",
+  "owned_changed": {
+    "src/trader/agent/brain/cycle.py": "b8563692ba6a0c9dfbfa84a2507c68b9af2fe884464e812787a7a05e8c7c2a56",
+    "src/trader/agent/brain/journal.py": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+    "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+    "src/trader/agent/brain/routing.py": "9d8ce9166d380ce646ef11a600324d3de95ecf775283fc40da38cf7d26c7be2f",
+    "src/trader/agent/brain/runtime.py": "b047f6bb25b23cb1a76f18ea1b3d9c2238db9c95d69aef384fcdb2d321d40895",
+    "src/trader/config/brain_keys.py": "392f2362700ca5f40bea24aea5f82b842ee8e219a0379845241c4c3cb342e53a",
+    "src/trader/sys/service/brain.py": "fb8ea46efd0a37c740a6d7cc2d4ee7828e3ea58b8636a71855627a0e88e398ca",
+    "src/trader/sys/service/brain_admin.py": "eeba02bd111106b5fdac8effcca04bb9b21531b6428161e568d110c471b3cd47",
+    "src/trader/sys/service/brain_cycle.py": "3799f64d56b97d4299954e6a8a8448eb202dfe4430306dee53cd0010d5d828dc",
+    "src/trader_domain/brain_adminwire.py": "299098cb9351f18147b80a59aecdd6db46fa88bc5e6d386f65dbd1347affd2b1",
+    "src/trader_domain/brain_records.py": "e6b0eb86492095ba194fedd3d9bd05401349ae28f8b243880debed30d0ee81d0",
+    "tests/unit/brain/record_builders.py": "5472028f5836592118e28cbe64a0eac25c9bc8f05e5ccfc2ed6f84d6ec19474d",
+    "tests/unit/brain/test_admin.py": "b3e5933c5bd3cdd314acd0cd4e83d0a66e51e7b8df0aec2aa26b0298b5229e7e",
+    "tests/unit/brain/test_adminwire.py": "34ab69918edac0e7f3095c138e7f5700208c9e0cb5708d9886a6d6a16dc1941f",
+    "tests/unit/brain/test_cycle.py": "c89a2d001710d55826ccfe6f08e4634d9ee95e82bf283ed39532502462c69f48",
+    "tests/unit/brain/test_cycle_runtime.py": "9a2b52f6508f60aeab158fb52e5296a5e1acbc9c39ffad4d654cc183ec9486d3",
+    "tests/unit/brain/test_provider_book.py": "4bf70d9afa440533c6cd42e82cb2dea1232166e60cedb5a444ed5980d1308924",
+    "tests/unit/brain/test_record_v2.py": "3980e524a73942fcddd94cdf609b3e0f13f50c2874a04a7997fde7354ae71c02",
+    "tests/unit/brain/test_records.py": "28f65513d0da89306130049555efaa772f9e575f10d07eb3924f6fd9dcc9ff8d",
+    "tests/unit/config/test_brain_keys.py": "d8768a8786bd839ea8d93baaadbf494a508fefcdd8f2693aa9830bfc677c8e11",
+    "tests/unit/config/test_properties.py": "0838e4f317ea2ec497eca24b5ab7c354042c74df961047f7ee5c12d7dbcdf0a7",
+    "src/trader/sys/service/server.py": "831b408a9a8280fde8df93a1a781583a4ffcc59e832f021a02ce15a11713725d",
+    "src/trader_domain/brain_calibration_cohort.py": "f0c53a50282f2116d1c40ca5eed62e9afd94c10bc7e5e13c6e0b2f8b1ee64ba0",
+    "tests/unit/brain/test_calibration_cohort.py": "8ca36276b0bd5e601993ae4103ec7e2b28c696ca6019b656783364c16869330a"
+  },
+  "protected_owned_bytes": {
+    "src/trader/agent/brain/budget.py": "2ef602ad7b4f50e0997b824e59db28703398229aaf14837dc36487b220944f4d",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+    "src/trader/sys/service/app.py": "6b54af29d031f049e6f20440aa9f840a840a8c63c8df412de0c7b6b0d34fcef1",
+    "src/trader/config/keys.py": "9a2d5f0994305b8dc2fef5563cc548ce3cafd7e6573df31bfa69974858e089a5",
+    "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+    "tests/unit/brain/test_runtime.py": "641b54720c2a146e06cb1c3c0f4361455ba31f987ba55858e28c1b3128f1e949",
+    "tests/unit/brain/test_link_server.py": "57edde6b3cac872c8dbc9f0be12d28808e75fb8427f3bd0d05a4f7852660ab14",
+    "tests/unit/service/test_app.py": "1c2f859edb6cd8849c8d82479c6764639eedc808f5f2ee22d462fcfa0f7e0899",
+    "src/trader/agent/brain/pack.py": "05a2e2fb3191d18786a0a9f9afeb514d8b1158cf7e95d297da0c8dd090968d96",
+    "src/trader/sys/service/brain_market.py": "9cfa0a03acb8c06481166f07f423d8cc571a568038fb41ac5cb42b26e04a5e52",
+    "tests/unit/brain/test_pack_builder.py": "0fcb04dc25c5ff8f4724791fc4836f365f5f1dbd0c2d5d9d418b442f4dcf8093",
+    "src/trader/sys/service/brain_packs.py": "b441a0ca6fa3f24f6a8a7286b1d218a3ea913dcf5e118577471138a1e38c7b98",
+    "tests/unit/brain/test_pack_store.py": "2add2ce8b8e6df5b0f8f192cf526bc32b30b8cccc714631a11fc0c991b274d95",
+    "src/trader/admin/ctl/market_wiring.py": "0d83500922eb2aac520faf128560ae7c4691a5ae1e029c20d789702b8d46ca4f",
+    "src/trader/admin/ctl/market_real_wiring.py": "7da3d5234c2424afe405b9fa729f4f7e554f0a8315ddd9ffdddf5a70cf82e186",
+    "tests/unit/ctl/test_market_real_wiring.py": "42b66a4ddd5bb5d38370c8f379d4f9e76377bb46fa1e207f6aff320f5e1156b3",
+    "tests/unit/ctl/market_support.py": "647898e200f7234dde8b00311ecba30441a51a96ad58531a4724936905c09fa5",
+    "tests/unit/ctl/test_market_watch.py": "4eca3fec82b97b268edc3408864a67abecb5ff39cf76058d18fa74b462ab2af1"
+  },
+  "ast_delta_inventory": {
+    "src/trader/agent/brain/journal.py": {
+      "modified": [
+        "BrainJournal",
+        "BrainJournal._append",
+        "BrainJournal._check_checkpoint",
+        "BrainJournal._checkpoint",
+        "BrainJournal._restore_day",
+        "BrainJournal.append",
+        "_kind_counts",
+        "_native_record"
+      ],
+      "added": [
+        "_kind_counts_v2"
+      ],
+      "removed": []
+    },
+    "src/trader/agent/brain/providers_state.py": {
+      "modified": [
+        "_native_line"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "modified": [
+        "BrainRuntime"
+      ],
+      "added": [
+        "BrainRuntime.forecast_routes"
+      ],
+      "removed": []
+    },
+    "src/trader/config/brain_keys.py": {
+      "modified": [],
+      "added": [
+        "_early_horizons",
+        "_early_symbols"
+      ],
+      "removed": []
+    },
+    "src/trader/sys/service/brain.py": {
+      "modified": [
+        "BrainService",
+        "BrainService.__init__",
+        "BrainService.bind_market",
+        "BrainService.close",
+        "BrainService.start",
+        "production_brain"
+      ],
+      "added": [
+        "BrainService._market_events"
+      ],
+      "removed": []
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "modified": [
+        "BrainAdmin",
+        "BrainAdmin.__init__",
+        "BrainAdmin._changes",
+        "BrainAdmin._refused",
+        "BrainAdmin._state",
+        "BrainAdmin._write_request",
+        "BrainAdmin.handle",
+        "SettingsFile",
+        "SettingsFile.__init__",
+        "SettingsFile.check",
+        "SettingsFile.digest",
+        "SettingsFile.effective_values",
+        "SettingsFile.preview",
+        "SettingsFile.publish",
+        "SettingsFile.validate_values",
+        "SettingsFile.values",
+        "_effective",
+        "_load_document",
+        "_merged",
+        "_overrides",
+        "_rows"
+      ],
+      "added": [
+        "BrainAdmin.bind_cycle_wake",
+        "SettingsFile.current_digest",
+        "SettingsFile.storage_revision",
+        "_DocumentV1",
+        "_DocumentV1.sorted_unique",
+        "_DocumentV2",
+        "_DocumentV2.sorted_unique",
+        "_scalar_rows",
+        "_scope"
+      ],
+      "removed": [
+        "_Document",
+        "_Document.sorted_unique"
+      ]
+    },
+    "src/trader_domain/brain_adminwire.py": {
+      "modified": [
+        "_Wire",
+        "_Wire.native_version",
+        "encode_reply",
+        "encode_request"
+      ],
+      "added": [
+        "AdminReadV2",
+        "AdminRefusedV2",
+        "AdminStateV2",
+        "AdminStateV2.native_revision",
+        "AdminWriteV2",
+        "AdminWriteV2.unique_changes",
+        "SettingChangeV2",
+        "SettingChangeV2.bounded_value"
+      ],
+      "removed": []
+    },
+    "src/trader_domain/brain_records.py": {
+      "modified": [
+        "BrainRecord",
+        "JournalEntry",
+        "JournalEntry.seal",
+        "KindCount",
+        "RecordKind",
+        "_record_of",
+        "chain"
+      ],
+      "added": [
+        "CheckpointRecordV2",
+        "CheckpointRecordV2._consistent",
+        "CheckpointRecordV2._native_v2",
+        "CycleFinishState",
+        "CycleFinishedRecord",
+        "CycleFinishedRecord._consistent",
+        "CycleFinishedRecord._native_v2",
+        "CycleRequestFinish",
+        "CycleRequestFinish._consistent",
+        "CycleRequestState",
+        "JournalKindCount",
+        "JournalRecord",
+        "JournalRecord.body",
+        "record_capability_sha256"
+      ],
+      "removed": [
+        "BrainRecord.body"
+      ]
+    },
+    "tests/unit/brain/record_builders.py": {
+      "modified": [
+        "sample_records"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "tests/unit/brain/test_admin.py": {
+      "modified": [
+        "request",
+        "status",
+        "test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch",
+        "test_changed_registry_or_supplied_base_cannot_rebind_an_old_settings_projection",
+        "test_configuration_preserves_budget_debits_and_original_clock_anchor",
+        "test_crash_after_durable_journal_before_materialization_refuses_restart_and_admission",
+        "test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+        "test_disable_is_explicit_false_without_resetting_any_provider_ledger",
+        "test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies",
+        "test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+        "test_open_call_queue_refuses_config_before_any_journal_or_materialized_effect",
+        "test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+        "test_real_core_socket_keeps_public_reads_but_brain_requires_exact_portal_uid",
+        "test_roles_select_only_explicit_native_provider_models_and_never_enable",
+        "test_settings_owner_reuses_one_actual_registry_without_skipping_value_validation",
+        "test_stale_portal_hash_never_overwrites_a_new_human_write_and_idempotent_value_noops",
+        "test_tamper_detected_on_status_disables_only_brain_admission",
+        "test_uncertain_postrename_fsync_never_acknowledges_but_fresh_owner_can_verify_and_resync",
+        "test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect"
+      ],
+      "added": [
+        "test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_prefix",
+        "test_scalar_v1_cannot_silently_drop_v2_settings_or_acknowledge_effect"
+      ],
+      "removed": []
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "modified": [],
+      "added": [
+        "test_private_v2_reply_rejects_boolean_revision",
+        "test_private_v2_tuple_roundtrip_does_not_expand_scalar_v1"
+      ],
+      "removed": []
+    },
+    "tests/unit/brain/test_provider_book.py": {
+      "modified": [],
+      "added": [
+        "test_native_mixed_revision_metadata_preserves_provider_projection"
+      ],
+      "removed": []
+    },
+    "tests/unit/brain/test_records.py": {
+      "modified": [
+        "changed"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "tests/unit/config/test_brain_keys.py": {
+      "modified": [],
+      "added": [
+        "test_published_forecast_cycle_defaults_and_literal_bounds"
+      ],
+      "removed": []
+    },
+    "tests/unit/config/test_properties.py": {
+      "modified": [],
+      "added": [],
+      "removed": []
+    }
+  },
+  "effective_input_qualification": {
+    "config": "4 published H/NEVER keys alter Registry/full C5 settings projection; literal keys/table/default/type-property consumers selected",
+    "journal": "exact20pairs/common strict base;18oldconcrete bodies held; original17 golden tip +AI_DISPATCH/v1 native roundtrip selected; KindCount accepted18 unchanged; mixedv2checkpoint counts/rotation/reopen selected",
+    "admin": "v2 DTO fixture type/version/current_digest CAS changes are necessary; original business data/predicates retained; health_wire staysv1; freshv1 read\u2192explicitv2write preserves actualoldjournal/fileprefix; oldunrepresentablereply refuses BEFOREeffect",
+    "provider_book": "native pair guard only; projection/transitions held; mixedmetadata witness selected",
+    "service": "sameL8 productionports, actualHub/OwnedExchangeTime/PackStore; bounded event/cycle lifecycle; SI6preparerNone production refuses; no callbacks treatedasauth",
+    "clock": "actualexchange cut/window\u2192remainingUTCdeadline; budgetclockanchor source held"
+  },
+  "open": [
+    "SI6 actual charter/authority/context owner",
+    "actual native auth/canary/release producers",
+    "B8 one repair attempt, pools/labels/scoring and whole B9/10 routing/opportunity runtime",
+    "readerrevision2/adminwire2/settingsfile2 actualrelease capability/oldreaderrollback HOLD",
+    "OP17 schema/role capability unavailable"
+  ],
+  "native": "NOT_RUN_NEW_PACKET",
+  "server_consumer": {
+    "outside_admin_frame_ast_exact": true,
+    "change": "only missing-admin capability refusal nowmatchesactualnativev1/v2",
+    "uidhealthguards": "unchanged",
+    "test": "test_unbound_admin_capability_refusal_matches_native_private_request_version[1,2]"
+  },
+  "cohort_consumer": {
+    "before_mypy": "RED2 genuine type dependency, frozen4b464 NOT_NATIVE_QUALIFIED",
+    "changed_defs": [
+      "_groups",
+      "_logical",
+      "_markers"
+    ],
+    "old9maps": "unchanged BrainRecord; native guard narrows only alreadyrecognizedold4logicaltypes",
+    "old_test_definitions": "all old AST exact",
+    "metadata": "v2checkpoint/Finished declarations explicitly METADATA_NOT_QUALIFICATION; rawcoverage preserved; no observations/labels/scoring/authority derived",
+    "output_effect": "oldv1input outputshape/values held; actualnewmetadata adds marker rows and rawcoverage counts, not oldreader bytecompat"
+  }
+}

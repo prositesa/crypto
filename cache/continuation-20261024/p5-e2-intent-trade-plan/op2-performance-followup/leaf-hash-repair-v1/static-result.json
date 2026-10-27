@@ -1,0 +1,11 @@
+{
+  "status": "STATIC4_GREEN_NATIVE_PENDING",
+  "ruff": {"exit": 0, "output": "All checks passed!"},
+  "format": {"exit": 0, "output": "4 files already formatted"},
+  "mypy": {"exit": 0, "output": "Success: no issues found in 4 source files"},
+  "scope": ["src/trader_domain/risk_book.py", "src/trader_domain/risk_verdict.py", "src/trader_domain/risk_scope.py", "tests/unit/risk/test_scope_leaf.py"],
+  "preserved_failures": ["static-initial.json", "static-intermediate.json", "static-mypy-initial.json"],
+  "reexport": "Explicit ScopeKind alias is retained for mypy/public API, with only local PLC0414 suppression. No wildcard export or global lint waiver.",
+  "pickle_test": "Only fixed enum bytes generated in the same test; no external or production deserialization. Narrow S301 suppression in the test only.",
+  "next": "NEW3 compatibility cases + affected13 + architecture2, immutable native source and full tools; timing only after native qualification."
+}

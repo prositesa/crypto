@@ -1,0 +1,19 @@
+{
+  "status": "SOURCE4_STATIC4_GREEN_NATIVE_PENDING",
+  "pins": {
+    "src/trader_domain/risk_book.py": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47",
+    "src/trader_domain/risk_verdict.py": "d9fdde3a847372db1eebdee66e3116e34a410c85b62a51eea31f297018b663d1",
+    "src/trader_domain/risk_scope.py": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85",
+    "tests/unit/risk/test_scope_leaf.py": "8437e248fd13a2c6db381939d36c7cd687e4a5b34e6404e9b45f87b19c9607d2"
+  },
+  "risk_book": "ScopeKind definition moved to leaf; explicit public re-export retained. All other top-level definition AST exact by UTF-8 comparison against HEAD before this change.",
+  "risk_verdict": "Imports canonical_sha256 and the leaf instead of whole risk_book. ApprovedOrderIntent.computed_hash changes only content_hash -> canonical_sha256 after the same plain_object; all other class methods and all other top-level definition AST exact.",
+  "new_files": "risk_scope.py contains only the enum and historical module binding; test_scope_leaf.py adds three compatibility cases without editing old tests.",
+  "static": "Ruff/format/mypy GREEN on exactly4 paths; initialRuff2, format1 and mypy1 failures preserved and causally repaired before native.",
+  "proof_orchestration_history": [
+    "Initial inspector used default Windows text decoding and reported base_equity; UTF-8 explicit re-read showed risk_book definitions unchanged outside ScopeKind. No source change resulted.",
+    "Next inspector compared whole ApprovedOrderIntent while allowing a method name; corrected member-level proof shows only computed_hash call name changed. No source/test failure or native execution was claimed from either inspector error."
+  ],
+  "native_runs": 0,
+  "next": "FIRST18 = NEW3 + affected13 + architecture2 on the immutable committed source; then full tools and only one new cold whole P-file7 dev100 timing if GREEN. No performance or phase acceptance claim."
+}

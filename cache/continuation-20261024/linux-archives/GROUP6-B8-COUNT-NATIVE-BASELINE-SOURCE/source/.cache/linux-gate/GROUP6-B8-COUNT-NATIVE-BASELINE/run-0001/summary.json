@@ -1,0 +1,52 @@
+{
+ "label": "GROUP6-B8-COUNT-NATIVE-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_record_v2.py::test_v1_count_preserves_native_python_enum_and_json_acceptance"
+ ],
+ "started_utc": "2026-10-27T00:36:28.440515+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79580,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.2,
+   "tail": "{\"files\": 1497, \"directories\": 153, \"skipped\": 0}",
+   "files": 1497,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_record_v2.py::test_v1_count_preserves_native_python_enum_and_json_acceptance",
+      "kind": "failed",
+      "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValidationError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

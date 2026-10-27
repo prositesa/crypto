@@ -1,0 +1,111 @@
+"""Explicit revision2 journal pairs; legacy bytes and release rollback stay separate."""
+
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from tests.unit.brain.record_builders import AT_NS, sample_records
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.providers_state import provider_state_digest
+from trader_domain.brain_records import (
+    GENESIS_HASH,
+    RECORD_PAIRS,
+    BrainRecord,
+    ChainError,
+    CheckpointRecord,
+    CheckpointRecordV2,
+    CycleFinishedRecord,
+    CycleFinishState,
+    JournalEntry,
+    KindCount,
+    RecordKind,
+    read_entry,
+    verify_chain,
+)
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY, ManualClock
+
+
+def terminal(at: int = 100) -> CycleFinishedRecord:
+    return CycleFinishedRecord(
+        at_utc_ns=at,
+        cycle_id="cyc_" + "0" * 26,
+        started_record_hash="a" * 64,
+        pack_sha256="b" * 64,
+        state=CycleFinishState.INCOMPLETE,
+        requests=(),
+        prediction_ids=(),
+    )
+
+
+def test_v2_terminal_has_an_independent_literal_golden_and_exact_pair() -> None:
+    record = terminal()
+    entry = JournalEntry.seal(GENESIS_HASH, record)
+    assert entry.record_hash == "3527fd4fd0f173f95087a59b5d911b04ce81952b23d1fdbe4eb9afe020037b6e"
+    assert read_entry(entry.line()) == entry
+    assert len(RECORD_PAIRS) == 20
+    assert RECORD_PAIRS[RecordKind.CYCLE_FINISHED, 2] is CycleFinishedRecord
+    assert (RecordKind.CYCLE_FINISHED, 1) not in RECORD_PAIRS
+    assert BrainRecord not in type(record).__mro__
+
+
+@pytest.mark.parametrize(
+    "attack", ["old_v2", "new_v1", "bool_version", "string_version", "unknown_kind"]
+)
+def test_exact_version_pairs_refuse_forged_envelopes(attack: str) -> None:
+    source = sample_records()[RecordKind.CYCLE_ABORTED] if attack == "old_v2" else terminal()
+    record = source.body()
+    if attack == "old_v2":
+        record["v"] = 2
+    elif attack == "new_v1":
+        record["v"] = 1
+    elif attack == "bool_version":
+        record["v"] = True
+    elif attack == "string_version":
+        record["v"] = "2"
+    else:
+        record["kind"] = "UNPUBLISHED"
+    line = canonical_bytes({"prev_hash": GENESIS_HASH, "record_hash": "0" * 64, "record": record})
+    with pytest.raises(ChainError):
+        read_entry(line)
+
+
+def test_v1_count_template_does_not_admit_the_new_kind() -> None:
+    with pytest.raises(ValidationError):
+        KindCount.model_validate({"kind": RecordKind.CYCLE_FINISHED, "count": 1}, strict=True)
+
+
+def test_mixed_history_checkpoint_rotation_and_actual_reopen(tmp_path: Path) -> None:
+    clock = ManualClock(AT_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as owner:
+        before = owner.checkpoint()
+        assert type(before.record) is CheckpointRecord
+        owner.append(terminal(clock.now_utc_ns()))
+        after = owner.checkpoint()
+        assert type(after.record) is CheckpointRecordV2
+        assert {r.kind: r.count for r in after.record.kind_counts}[RecordKind.CYCLE_FINISHED] == 1
+        assert sum(r.count for r in after.record.kind_counts) == after.record.records
+        clock.advance_ns(SECONDS_PER_DAY * NS_PER_S)
+        owner.append(terminal(clock.now_utc_ns()))
+        owner.checkpoint()
+        expected = owner.replay()
+        assert verify_chain(tuple(e.line() for e in expected)) == expected
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as reopened:
+        assert reopened.replay() == expected
+        assert provider_state_digest(expected) == provider_state_digest(())
+
+
+@pytest.mark.parametrize("field", ["kind", "v"])
+def test_native_journal_guard_refuses_string_kind_and_boolean_version(
+    tmp_path: Path, field: str
+) -> None:
+    record = sample_records()[RecordKind.CYCLE_ABORTED]
+    object.__setattr__(record, field, record.kind.value if field == "kind" else True)
+    with BrainJournal.open(
+        tmp_path, ManualClock(AT_NS), state_digest=provider_state_digest
+    ) as owner:
+        before = owner.replay()
+        with pytest.raises(ValueError, match="native"):
+            owner.append(record)
+        assert owner.replay() == before

@@ -1,0 +1,88 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+  --> src\trader\labdata\tape_import.py:83:27
+   |
+81 |         parts = self.name.split("/")
+82 |         if (
+83 |             len(parts) != 3
+   |                           ^
+84 |             or any(x in ("", ".", "..") for x in parts)
+85 |             or any(x in self.name for x in ("\\", ":", "\x00"))
+   |
+
+too-many-arguments: Too many arguments in function definition (10 > 7)
+   --> src\trader\labdata\tape_import.py:335:5
+    |
+335 | def _liquidation(
+    |     ^^^^^^^^^^^^
+336 |     data: dict[str, object],
+337 |     source: TapeFile,
+    |
+
+too-many-arguments: Too many arguments in function definition (9 > 7)
+   --> src\trader\labdata\tape_import.py:419:5
+    |
+419 | def _metric(
+    |     ^^^^^^^
+420 |     data: dict[str, object],
+421 |     source: TapeFile,
+    |
+
+zip-without-explicit-strict: `zip()` without an explicit `strict=` parameter
+   --> src\trader\labdata\tape_import.py:551:28
+    |
+549 |             source_ref="BT3-UM-silence",
+550 |         )
+551 |         for left, right in zip(timeline, timeline[1:])
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+552 |         if right - left > threshold_ns
+553 |     ]
+    |
+help: Add explicit value for parameter `strict=`
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> src\trader\labdata\tape_import.py:551:28
+    |
+549 |             source_ref="BT3-UM-silence",
+550 |         )
+551 |         for left, right in zip(timeline, timeline[1:])
+    |                            ^^^
+552 |         if right - left > threshold_ns
+553 |     ]
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+complex-structure: `read_day` is too complex (16 > 12)
+   --> src\trader\labdata\tape_import.py:584:9
+    |
+582 |         self.silence_alarm_ns = silence_alarm_ns
+583 |
+584 |     def read_day(
+    |         ^^^^^^^^
+585 |         self,
+586 |         day: str,
+    |
+
+too-many-branches: Too many branches (16 > 12)
+   --> src\trader\labdata\tape_import.py:584:9
+    |
+582 |         self.silence_alarm_ns = silence_alarm_ns
+583 |
+584 |     def read_day(
+    |         ^^^^^^^^
+585 |         self,
+586 |         day: str,
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable
+   --> src\trader\labdata\tape_import.py:628:52
+    |
+626 |             if (
+627 |                 offset > len(data)
+628 |                 or (offset and data[offset - 1] != 10)
+    |                                                    ^^
+629 |                 or (
+630 |                     cursor is not None
+    |
+
+Found 8 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

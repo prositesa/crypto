@@ -1,0 +1,54 @@
+{
+  "source_head": "0c1052c52b72cd5cdb623f42679996673c1bed21",
+  "source_path": "src/trader/store/runtime.py",
+  "source_sha256": "caa923845ab28e758b1e1718bc0e6cac5febbdd3558ba5d4247e98aadde88f5a",
+  "qualified_by": {
+    "status": "ACTUAL_BOUNDED23PASS",
+    "head": "0c1052c52b72cd5cdb623f42679996673c1bed21",
+    "archive_files": 1510,
+    "archive_sha256": "b63cc92ff3a3d3e077152008f04b90c8862719fa02bf539405e74bde37248aed",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "passed": 23,
+    "failed": 0,
+    "errors": 0,
+    "skips": 0,
+    "deselected": 0,
+    "selection": "21 new actual Store consumer cases plus changed whole graph and E0 source checks; no old cohorts replayed",
+    "raw_sha256": "6348a820ebe6620fa005ebe25ea526663978981af49bca2302d265e1d251efb4",
+    "pins_held": true,
+    "session": "78568_CONSUMED",
+    "result": {
+      "head": "0c1052c52b72cd5cdb623f42679996673c1bed21",
+      "exit": 0,
+      "source_unchanged": true,
+      "log_sha256": "6348a820ebe6620fa005ebe25ea526663978981af49bca2302d265e1d251efb4",
+      "acceptance_exit": 0
+    },
+    "full_E11_or_Phase5": false
+  },
+  "construction": "ExecutionStoreRuntime(clock, journal_timeout_ms=<validated registered exec.journal.db_timeout_ms value>)",
+  "StorePort": "open_writer(DatabaseSettings, *, wait_for_dead_holder=True) -> actual SchemaFact; grade() -> actual SqliteGradeRecord on owner thread; close() joins owned real writers",
+  "ports": [
+    "journal -> DbJournal",
+    "intents -> IntentRepository",
+    "risk -> SqlRiskStore",
+    "risk_audit -> RiskAuditSink",
+    "portfolio -> PortfolioRepository",
+    "reconciliation -> ReconciliationRepository",
+    "outbox -> Outbox"
+  ],
+  "schema_methods": [
+    "core_schema_fact() -> actual supported core1/checksums, requires open",
+    "open_paper(explicit paper FULL DatabaseSettings same parent) -> actual paper2/checksums",
+    "paper_schema_fact() -> None until explicit genuine open",
+    "market_schema_fact() -> None unsupported, not guessed0"
+  ],
+  "binding_owner": "Root/app owner replaces actual production_ports Store(clock) with this adapter and actual registered Settings key; no service app copied/edited here",
+  "authority": "No authority/capability/reconstructed permission; stored actor/context/history are data only",
+  "remaining": [
+    "actual production_ports adapter binding and its focused check",
+    "installer consumes actual opened schema facts/lifetime",
+    "modifyId/remaining E11/P5/ARM/mutations/whole gates/integrated review/merge/release"
+  ]
+}

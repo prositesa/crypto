@@ -15,7 +15,12 @@ from trader.labdata import tape_import as ti
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.data_manifest import InstrumentEpoch
 from trader_domain.lab_vocab import LabLabel
-from trader_domain.replay_events import AvailabilityPolicy, FuturesStat, LiquidationPrint
+from trader_domain.replay_events import (
+    AvailabilityPolicy,
+    FuturesStat,
+    LiquidationPrint,
+    ordered_events,
+)
 from trader_domain.venues import InstrumentKey
 
 D = Decimal
@@ -508,3 +513,27 @@ def test_appended_duplicate_with_earlier_availability_requires_a_rebuild(tmp_pat
     earlier = source(tmp_path, f"liquidations/cm/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [frame()])
     with pytest.raises(ti.TapeFormatError, match="rebuild"):
         reader.read_day(DAY, (old, earlier), closed_before_ns=END_NS, checkpoints=first.checkpoints)
+
+
+def test_three_statistics_at_one_timestamp_have_unique_replay_ordering(tmp_path: Path) -> None:
+    batch = importer(tmp_path).read_day(DAY, stats(tmp_path), closed_before_ns=END_NS)
+    ordered = ordered_events(row.event for row in batch.rows)
+    assert len(ordered) == 3
+    assert len({event.seq for event in ordered}) == 3
+
+
+def test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collision(
+    tmp_path: Path,
+) -> None:
+    first = frame()
+    second = frame()
+    second["m"]["o"].update(q="3", z="3", l="3")
+    um = source(tmp_path, f"liquidations/um/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [first])
+    cm = source(tmp_path, f"liquidations/cm/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [second])
+    batch = importer(tmp_path).read_day(DAY, (um, cm), closed_before_ns=END_NS)
+    ordered = ordered_events(row.event for row in batch.rows)
+    assert len(ordered) == 2
+    assert {event.quantity for event in ordered if isinstance(event, LiquidationPrint)} == {
+        D(2),
+        D(3),
+    }

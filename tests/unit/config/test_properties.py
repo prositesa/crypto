@@ -88,6 +88,7 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "setup.step",
     "runtime.db.busy_timeout_ms",
     "runtime.db.wal_autocheckpoint_pages",
+    "runtime.heartbeat.interval_s",  # Linux plan L8: heartbeat interval in seconds
     "exec.recv_window_ms",  # BX-CFG-02, BX-TIME-01 (milliseconds)
     "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
     "time.resync_interval_s",  # BX-CFG-03 (seconds)

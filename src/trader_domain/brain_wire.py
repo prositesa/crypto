@@ -23,6 +23,12 @@ Verbs (brain plan section 5.3, pinned by tests/unit/brain/test_wire.py):
 * core to runner (``LINK_VERBS_TO_RUNNER``): ``call.request``, ``call.cancel``, ``signin.start``,
   ``signin.code``, ``signin.cancel``, ``signout``, ``account.check``, ``probe.canary``.
 
+During B6 startup only, authenticated core uid1001 acknowledges the runner by echoing its exact
+canonical HELLO on the same connection. The client decodes only HELLO for that handshake, checks
+all four RunnerHello fields, then admits the application verbs above. A later HELLO is refused;
+no application frame or CLI call is allowed before acknowledgement. The application-direction
+tables remain disjoint (brain plan 5.3, B6 acknowledgement clarification 2026-10-26).
+
 No verb starts a cycle, touches configuration, the vault, a limit, GO LIVE or another provider.
 
 Messages are frozen, strict pydantic models with no unknown field and no default: every field is
@@ -763,7 +769,9 @@ def _body_model(verb: LinkVerb, body: dict[str, object]) -> WireModel:
 def decode_frame(frame: bytes, *, accept: frozenset[LinkVerb]) -> LinkFrame:
     """The message in ``frame`` (header and payload), if ``accept`` holds its verb.
 
-    Core decodes with ``LINK_VERBS_TO_CORE``, a runner with ``LINK_VERBS_TO_RUNNER``.
+    Core decodes application input with ``LINK_VERBS_TO_CORE``, a runner with
+    ``LINK_VERBS_TO_RUNNER``. The separate B6 startup acknowledgement decodes only HELLO
+    from authenticated core and verifies the exact original RunnerHello before any call.
 
     Raises:
         FrameError: the frame is refused; ``fault`` says why (see the module docstring).

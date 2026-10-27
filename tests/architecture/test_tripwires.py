@@ -19,6 +19,7 @@ from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppre
 from tests.architecture.rules.money import scan_money_floats
 from tests.architecture.rules.scope import (
     LINUX_PORT_GRANTS,
+    LINUX_RUNTIME_PACKAGES,
     PHASE_2_GRANTS,
     PHASE_2_PACKAGES,
     PHASE_3_GRANTS,
@@ -27,6 +28,11 @@ from tests.architecture.rules.scope import (
     PHASE_4_PACKAGES,
     PHASE_5_GRANTS,
     PHASE_5_PACKAGES,
+    PHASE_10_GRANTS,
+    PHASE_10_PACKAGES,
+    PHASE_11_GRANTS,
+    PHASE_11_PACKAGES,
+    RUNTIME_GRANTS,
     Grant,
     apply_grants,
     names_phase,
@@ -115,11 +121,21 @@ CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
 ALL_GRANTS += EARLY_BRAIN_GRANTS
 # L6: one separately pinned Linux file-vault credential import, no generic rule change.
 ALL_GRANTS += LINUX_PORT_GRANTS
+# L8: exact local Unix networking only; no signer, private stream or process grant.
+BEFORE_LINUX_RUNTIME_PACKAGES = CODE_PACKAGES
+BEFORE_LINUX_RUNTIME_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= LINUX_RUNTIME_PACKAGES
+ALL_GRANTS += RUNTIME_GRANTS
 # E0 has no grant. Later tasks change the exact identity pin below alongside their rows.
 BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
+# OP0: packages open, restricted capabilities remain closed.
+BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_10_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
+ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (
         "src/trader/adapters/binance/trade_endpoints.py",
@@ -943,6 +959,7 @@ def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
     # B6 owns supervisor; Phase 5 already owns execution. Brain cannot claim either core home.
     assert "trader.execution" in PHASE_5_PACKAGES
     assert not {"trader.execution", "trader.agent"} & EARLY_BRAIN_PACKAGES
+    assert "trader.agent.brain" in EARLY_BRAIN_PACKAGES
     assert _may_hold_code("trader_harness.supervisor")
 
 
@@ -2509,3 +2526,72 @@ def test_e8_shared_type_move_cannot_add_runtime_or_authority(fault: str) -> None
     assert changed != source
     with pytest.raises(AssertionError):
         _assert_e8_shared_data(changed)
+def test_linux_runtime_opens_only_the_named_service_package() -> None:
+    assert frozenset({"trader.sys.service"}) == LINUX_RUNTIME_PACKAGES
+    assert not LINUX_RUNTIME_PACKAGES & BEFORE_LINUX_RUNTIME_PACKAGES
+    assert set(_packages()) >= LINUX_RUNTIME_PACKAGES
+    assert _may_hold_code("trader.sys.service")
+    assert not _may_hold_code("trader.sys")
+    text = (SRC_ROOT / "trader/sys/service/__init__.py").read_text(encoding="utf-8")
+    assert ".cache/linux-design/PLAN.md" in text
+    assert "L8" in text
+
+
+def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() -> None:
+    rows = [(row.path, row.rule, row.detail) for row in RUNTIME_GRANTS]
+    assert rows == [
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
+    ]
+    assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == []
+    for row in RUNTIME_GRANTS:
+        assert (PROJECT_ROOT / row.path).is_file()
+        assert row.document == ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+        assert row.reason.strip()
+        assert sum(grant is row for grant in ALL_GRANTS) == 1
+    assert {row.rule for row in RUNTIME_GRANTS} == {"SCOPE-NET"}
+
+
+def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
+    from tests.architecture.rules.scope import PHASE_3_PATH_PREFIXES  # noqa: PLC0415
+
+    assert PHASE_3_PATH_PREFIXES == (
+        "src/trader/marketdata/",
+        "src/trader/sys/marketcheck/",
+        "src/trader/admin/ctl/marketcheck/",
+    )
+    assert "trader.admin.ctl.marketcheck" in PHASE_3_PACKAGES
+    assert "trader.sys.marketcheck" in PHASE_3_PACKAGES
+
+
+def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+    assert {"trader.intel", "trader.plans"} == PHASE_10_PACKAGES
+    assert frozenset() == PHASE_11_PACKAGES
+    assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
+    assert not PHASE_11_PACKAGES & (BEFORE_PHASE_10_PACKAGES | PHASE_10_PACKAGES)
+    assert set(_packages()) >= PHASE_10_PACKAGES
+    for name in PHASE_10_PACKAGES:
+        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 10), name
+        assert _may_hold_code(name), name
+
+
+def test_phase_10_and_11_add_no_restricted_grants() -> None:
+    assert PHASE_10_GRANTS == PHASE_11_GRANTS == ()
+    assert new_restricted_grants(BEFORE_PHASE_10_GRANTS, PHASE_10_GRANTS + PHASE_11_GRANTS) == []
+
+
+def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
+    for grants, owner in ((PHASE_10_GRANTS, "AR-P-10"), (PHASE_11_GRANTS, "AR-P-11")):
+        for grant in grants:
+            assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+            assert owner in grant.document
+            assert grant.rule not in {
+                "SCOPE-TRADE",
+                "SCOPE-CRED",
+                "SCOPE-PROC",
+                "SCOPE-NET",
+                "SCOPE-URL",
+                "SCOPE-STREAM",
+            }

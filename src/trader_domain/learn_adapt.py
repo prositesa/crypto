@@ -38,6 +38,7 @@ RuleId = Annotated[Ref, Field(pattern=r"^rv_" + IdBody)]
 AdaptId = Annotated[Ref, Field(pattern=r"^ads_" + IdBody)]
 ChangeId = Annotated[Ref, Field(pattern=r"^chg_" + IdBody)]
 ProposalId = Annotated[Ref, Field(pattern=r"^prp_" + IdBody)]
+VersionLabel = Annotated[Ref, Field(pattern=r"^v[0-9]+\.[0-9]+(?:\.[0-9]+)?$")]
 
 
 class ParamSpec(LabModel):
@@ -75,8 +76,19 @@ class ParamValue(LabModel):
     value: LearningRawDecimal
 
 
+class VersionResults(LabModel):
+    """M36/LR21 computed result pointers; absent stages remain explicit unknown."""
+
+    backtest_result_ref: Ref | None
+    out_of_sample_result_ref: Ref | None
+    paper_result_ref: Ref | None
+    shadow_result_ref: Ref | None
+    live_result_ref: Ref | None
+
+
 class RuleVersion(LabModel):
     rule_version_id: RuleId
+    version_label: VersionLabel
     release_id: Ref
     lineage_id: Ref
     parent_rule_version_id: RuleId | None
@@ -92,6 +104,13 @@ class RuleVersion(LabModel):
     created_utc_ns: Nanoseconds
     evidence_refs: tuple[Ref, ...]
     change_reason: ReasonCode
+    change_refs: tuple[Ref, ...]
+    created_by_ref: Ref
+    results: VersionResults
+    risk_characteristics_ref: Ref | None
+    supported_regimes: tuple[RegimeBucket, ...]
+    known_weakness_refs: tuple[Ref, ...]
+    stage_record_refs: tuple[Ref, ...]
 
     @model_validator(mode="after")
     def _params(self) -> Self:
@@ -100,6 +119,10 @@ class RuleVersion(LabModel):
             raise ValueError("rule parameters are distinct in sorted name order")
         if self.parent_rule_version_id == self.rule_version_id:
             raise ValueError("a rule version cannot parent itself")
+        if self.change_class == "MINOR" and self.parent_rule_version_id is None:
+            raise ValueError("a minor rule version names its parent")
+        if len(set(self.supported_regimes)) != len(self.supported_regimes):
+            raise ValueError("supported regimes occur once; empty means unspecified, not all")
         return self
 
 
@@ -293,6 +316,7 @@ class ParamChange(LabModel):
     kind: Literal["PARAM"] = "PARAM"
     rule_version_id: RuleId
     new_rule_version_id: RuleId
+    new_version_label: VersionLabel
     name: Ref
     old: LearningRawDecimal
     new: LearningRawDecimal
@@ -500,7 +524,11 @@ def _layer_of(payload: ChangePayload) -> LearnLayer:
 
 
 def _param_version(
-    payload: ParamChange, specs: tuple[ParamSpec, ...], versions: tuple[RuleVersion, ...]
+    payload: ParamChange,
+    specs: tuple[ParamSpec, ...],
+    versions: tuple[RuleVersion, ...],
+    *,
+    provenance: Proposal,
 ) -> RuleVersion:
     checked_specs = tuple(ParamSpec.model_validate(x) for x in specs)
     checked_versions = tuple(RuleVersion.model_validate(x) for x in versions)
@@ -524,6 +552,7 @@ def _param_version(
         current is None
         or current.value != payload.old
         or payload.new_rule_version_id == payload.rule_version_id
+        or payload.new_version_label == version.version_label
     ):
         raise ValueError("parameter old value and new version identity must bind exactly")
     delta = abs(Fraction(payload.new) - Fraction(payload.old))
@@ -539,18 +568,39 @@ def _param_version(
     ):
         raise ValueError("predicted frequency increase exceeds 50 percent or is incomplete")
     return RuleVersion(
-        **{
-            key: value
-            for key, value in version.model_dump(mode="python").items()
-            if key not in ("rule_version_id", "parent_rule_version_id", "params", "change_class")
-        },
         rule_version_id=payload.new_rule_version_id,
+        version_label=payload.new_version_label,
+        release_id=provenance.release_id,
+        lineage_id=version.lineage_id,
         parent_rule_version_id=version.rule_version_id,
         params=tuple(
             ParamValue(name=x.name, value=payload.new if x.name == payload.name else x.value)
             for x in version.params
         ),
         change_class="MINOR",
+        spec_hash=version.spec_hash,
+        objective_ref=version.objective_ref,
+        setup_ref=version.setup_ref,
+        universe_ref=version.universe_ref,
+        hypothesis_ref=version.hypothesis_ref,
+        risk_plan_ref=version.risk_plan_ref,
+        invalidation_ref=version.invalidation_ref,
+        created_utc_ns=provenance.effect_ns,
+        evidence_refs=(provenance.evidence.snapshot_id,),
+        change_reason=provenance.reason_code,
+        change_refs=(provenance.proposal_id,),
+        created_by_ref=provenance.proposer.actor_ref,
+        results=VersionResults(
+            backtest_result_ref=None,
+            out_of_sample_result_ref=None,
+            paper_result_ref=None,
+            shadow_result_ref=None,
+            live_result_ref=None,
+        ),
+        risk_characteristics_ref=None,
+        supported_regimes=version.supported_regimes,
+        known_weakness_refs=version.known_weakness_refs,
+        stage_record_refs=(),
     )
 
 
@@ -673,7 +723,7 @@ def _payload_updates(
     elif isinstance(payload, SymbolChange):
         updates = {"symbol_throttles": _symbol_update(current, p, payload)}
     elif isinstance(payload, ParamChange):
-        new_rule = _param_version(payload, specs, versions)
+        new_rule = _param_version(payload, specs, versions, provenance=p)
         updates = _version_updates(
             current, new_rule.lineage_id, payload.rule_version_id, payload.new_rule_version_id
         )

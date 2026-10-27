@@ -28,6 +28,7 @@ from trader_domain.learn_adapt import (
     RuleVersion,
     SymbolChange,
     SymbolThrottle,
+    VersionResults,
     apply_change,
     classify_change,
     m_learn_of,
@@ -151,6 +152,7 @@ def spec() -> ParamSpec:
 def version() -> RuleVersion:
     return RuleVersion(
         rule_version_id="rv_" + BODY,
+        version_label="v1.0",
         release_id="release-observed",
         lineage_id="lineage",
         parent_rule_version_id=None,
@@ -166,6 +168,19 @@ def version() -> RuleVersion:
         created_utc_ns=0,
         evidence_refs=(),
         change_reason=ReasonCode.STRATEGY_PROMOTED,
+        change_refs=(),
+        created_by_ref="creator",
+        results=VersionResults(
+            backtest_result_ref=None,
+            out_of_sample_result_ref=None,
+            paper_result_ref=None,
+            shadow_result_ref=None,
+            live_result_ref=None,
+        ),
+        risk_characteristics_ref=None,
+        supported_regimes=(RegimeBucket.RANGE_NORMAL,),
+        known_weakness_refs=(),
+        stage_record_refs=(),
     )
 
 
@@ -173,6 +188,7 @@ def param_change() -> ParamChange:
     return ParamChange(
         rule_version_id="rv_" + BODY,
         new_rule_version_id="rv_" + OTHER,
+        new_version_label="v1.1",
         name="threshold",
         old=D(10),
         new=D(11),
@@ -526,3 +542,105 @@ def test_closed_manifest_has_no_generic_config_or_hard_limit_slot() -> None:
                 ChallengerBinding(lineage_id="lineage", rule_version_ids=("rv_" + BODY,)),
             ),
         )
+
+
+def test_rule_version_records_the_m36_fields_without_an_invented_stage_gate() -> None:
+    required = {
+        "version_label",
+        "change_refs",
+        "change_reason",
+        "results",
+        "risk_characteristics_ref",
+        "supported_regimes",
+        "known_weakness_refs",
+        "stage_record_refs",
+        "release_id",
+    }
+    assert required <= set(RuleVersion.model_fields)
+    assert tuple(VersionResults.model_fields) == (
+        "backtest_result_ref",
+        "out_of_sample_result_ref",
+        "paper_result_ref",
+        "shadow_result_ref",
+        "live_result_ref",
+    )
+    assert RuleVersion.from_bytes(version().canonical_bytes()) == version()
+    assert all(value is None for value in version().results.model_dump().values())
+
+
+def test_new_rule_version_does_not_inherit_parent_result_qualifications() -> None:
+    parent = changed(
+        version(),
+        results=VersionResults(
+            backtest_result_ref="job-backtest",
+            out_of_sample_result_ref="job-oos",
+            paper_result_ref="paper-result",
+            shadow_result_ref="shadow-result",
+            live_result_ref="live-result",
+        ),
+        risk_characteristics_ref="computed-risk",
+        evidence_refs=("parent-evidence",),
+        stage_record_refs=("parent-stage",),
+        known_weakness_refs=("retained-weakness",),
+    )
+    p = proposal(param_change(), LearnLayer.RULE_PARAM, Direction.TIGHTEN)
+    candidate = apply_change(manifest(), p, specs=(spec(),), versions=(parent,))
+    child = candidate.new_rule_version
+    assert child is not None
+    assert child.version_label == "v1.1"
+    assert child.created_utc_ns == p.effect_ns
+    assert child.created_by_ref == p.proposer.actor_ref
+    assert child.change_refs == (p.proposal_id,)
+    assert child.evidence_refs == (p.evidence.snapshot_id,)
+    assert all(value is None for value in child.results.model_dump().values())
+    assert child.stage_record_refs == ()
+    assert child.risk_characteristics_ref is None
+    assert child.known_weakness_refs == parent.known_weakness_refs
+    assert parent.results.live_result_ref == "live-result"
+
+
+@pytest.mark.parametrize("old_state", [RuleState.OFF, RuleState.THROTTLED])
+def test_parameter_version_does_not_reenable_disabled_or_throttled_cells(
+    old_state: RuleState,
+) -> None:
+    factor = D(0) if old_state is RuleState.OFF else D("0.5")
+    current = changed(
+        manifest(),
+        cells=(CellBinding(cell=cell(), state=old_state, m_state=factor, m_regime=D(1)),),
+    )
+    p = proposal(
+        param_change(), LearnLayer.RULE_PARAM, Direction.TIGHTEN, before_hash=current.digest()
+    )
+    candidate = apply_change(current, p, specs=(spec(),), versions=(version(),))
+    assert candidate.manifest.cells[0].m_state <= current.cells[0].m_state
+    assert candidate.manifest.cells[0].state is old_state
+
+
+def test_champion_replacement_does_not_reenable_an_off_cell() -> None:
+    current = changed(
+        manifest(),
+        cells=(CellBinding(cell=cell(), state=RuleState.OFF, m_state=D(0), m_regime=D(1)),),
+    )
+    new_version = changed(
+        version(),
+        rule_version_id="rv_" + OTHER,
+        version_label="v2.0",
+        parent_rule_version_id=version().rule_version_id,
+    )
+    payload = RefChange(
+        slot="CHAMPION",
+        lineage_id="lineage",
+        old=version().rule_version_id,
+        new=new_version.rule_version_id,
+    )
+    p = proposal(
+        payload,
+        LearnLayer.STRATEGY_VERSION,
+        Direction.LOOSEN,
+        before_hash=current.digest(),
+        gate_verdict_ref="candidate-gate-reference",
+    )
+    candidate = apply_change(current, p, versions=(version(), new_version))
+    assert candidate.manifest.champions[0].rule_version_id == new_version.rule_version_id
+    assert candidate.manifest.cells[0].state is RuleState.OFF
+    assert candidate.manifest.cells[0].m_state == 0

@@ -1,0 +1,26 @@
+{
+  "status": "KIMI_CLAIM_BEFORE_SOURCE_EDIT_NATIVE_NONE",
+  "owner": "Kimi Code session_bf64e024-0103-4fc4-8e5a-23450d8276af/win-naji succeeding stopped ROOT/phase9 work",
+  "branch": "codex/p5-e2-order-state",
+  "base_head": "fbed248b1ef8b9f9fa664a4ff8b43749a590523c",
+  "p5_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "paths": ["src/trader_domain/risk_book.py", "src/trader_domain/risk_verdict.py", "src/trader_domain/risk_scope.py", "tests/unit/risk/test_scope_leaf.py"],
+  "before_pins": {
+    "src/trader_domain/risk_book.py": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_scope.py": null,
+    "tests/unit/risk/test_scope_leaf.py": null
+  },
+  "unchanged_inputs": {
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+  },
+  "measured_reason": "Current whole P-file7 dev100 is RED2.31s against strict1.5. Cold import attribution shows 0.716087238s setup and 0.954174015s profiled import. Current risk_verdict imports whole risk_book for ScopeKind and computes content_hash(plain_object(fields)), repeating traversal of an already plain value.",
+  "prior_review": "remaining-timing-analysis-v1/independent-review/source-review-v1.json reviewed this exact three-file idea on identical current input hashes. Static and native qualification were pending; its HOLD is not treated as an adopted source or performance proof. This claim authorizes only the narrow current implementation and new compatibility test.",
+  "preserved_diagnostics": "OP2 driver remains DIAGNOSTIC_REFUSED because flat pstats sees body1 not100 despite actual100valid/0fail. Its raw downstream hotspots are used only under the previously qualified limitation; no counter/oracle/status rewrite and no property/timing acceptance.",
+  "scope": "Move ScopeKind definition to a tiny L0 leaf, re-export the SAME enum from risk_book with historical module/qualname/pickle identity; risk_verdict imports that leaf. Use canonical_sha256 on plain_object(fields) only where content_hash(plain_object(fields)) previously repeated plain traversal. All native model_validate, verify, seal, tamper, policy, schema, dispatch and risk checks remain. Add NEW test_scope_leaf.py only; no old test edits.",
+  "must_not": "No timing threshold, dev100 profile, example, seed, database, oracle, verify call, native type widening, cache/trusted flag/unchecked clone, scope grant, LIVE/paid or authority change. No adoption of rejected verify deletion/micro-dump proposal or blanket old performance campaign replay.",
+  "next": "Implement exact four paths, static Ruff/format/mypy, NEW3 compatibility cases plus the11 named affected selectors, source/freeze proof. Only after GREEN run ONE new cold whole P-file7 dev100 timing on the new immutable source. Full E2/P5/ARM/mutations/integratedreview/merge/release remain OPEN."
+}

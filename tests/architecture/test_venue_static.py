@@ -125,6 +125,8 @@ GUARDED_BRANCHES: Final = frozenset(
         ("src/trader_domain/funding_history.py", "_instrument"),
         (_OUTCOMES, "_write_rejection"),
         (_EXEC_MACHINE, "_algo_binance_queries"),
+        ("src/trader/adapters/binance/trade_face.py", "_number"),
+        ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
     }
 )
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
@@ -1085,7 +1087,7 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     found = _typed_margin_branches(tree, _RISK_VERIFY)
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
-    assert len(GUARDED_BRANCHES) == 17
+    assert len(GUARDED_BRANCHES) == 19
 
 
 def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
@@ -1229,6 +1231,8 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
     assert GUARDED_BRANCHES - {
         (_OUTCOMES, "_write_rejection"),
         (_EXEC_MACHINE, "_algo_binance_queries"),
+        ("src/trader/adapters/binance/trade_face.py", "_number"),
+        ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
     } == {
         (_MARKET_ENDPOINTS, "_host_of"),
         (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
@@ -1246,7 +1250,7 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         ("src/trader_domain/market_models.py", "stream_host_for"),
         ("src/trader_domain/funding_history.py", "_instrument"),
     }
-    assert len(GUARDED_BRANCHES) == 17
+    assert len(GUARDED_BRANCHES) == 19
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
         "WRITE_INDETERMINATE_EXTRA",
@@ -1345,7 +1349,7 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         tree = ast.parse(path.read_bytes())
         seen.update((label, scope) for scope, _, _ in _branches(tree))
     assert GUARDED_BRANCHES - seen == set()
-    assert len(GUARDED_BRANCHES) == 17  # original16 sites + E2 guarded algo query
+    assert len(GUARDED_BRANCHES) == 19  # original16 sites + E2 guarded algo query
 
 
 def test_the_risk_inputs_branch_on_no_segment() -> None:
@@ -1487,7 +1491,13 @@ _E2_QUERY_SOURCE = (
 
 def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> None:
     assert (_EXEC_MACHINE, "_algo_binance_queries") in GUARDED_BRANCHES
-    assert len(GUARDED_BRANCHES - {(_EXEC_MACHINE, "_algo_binance_queries")}) == 16
+    assert len(
+        GUARDED_BRANCHES - {
+            (_EXEC_MACHINE, "_algo_binance_queries"),
+            ("src/trader/adapters/binance/trade_face.py", "_number"),
+            ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
+        }
+    ) == 16
     assert (_OUTCOMES, "_write_rejection") in GUARDED_BRANCHES
     assert scan_branches(ast.parse(_E2_QUERY_SOURCE), _EXEC_MACHINE) == []
 
@@ -1512,3 +1522,28 @@ def test_e2_query_row_still_requires_its_native_guard(fault: str) -> None:
     findings = scan_branches(ast.parse(source), label)
     assert len(findings) == 1
     assert findings[0].rule == "VEN-1"
+
+
+@pytest.mark.parametrize("function", ["_number", "_amend_params"])
+@pytest.mark.parametrize("mutation", ["missing", "wrong-operand", "late"])
+def test_e8_exact_binance_branch_registrations_require_the_early_native_guard(
+    function: str, mutation: str,
+) -> None:
+    source = (
+        "from trader_domain.contract_family import ContractVenue\n"
+        "from trader_domain.venues import require_binance_segment\n"
+        f"def {function}(segment, other):\n"
+        "    require_binance_segment(segment)\n"
+        "    return 1 if segment is ContractVenue.COIN_M else 0\n"
+    )
+    label = "src/trader/adapters/binance/trade_face.py"
+    assert scan_branches(ast.parse(source), label) == []
+    if mutation == "missing":
+        changed = source.replace("    require_binance_segment(segment)\n", "")
+    elif mutation == "wrong-operand":
+        changed = source.replace("require_binance_segment(segment)", "require_binance_segment(other)")
+    else:
+        changed = source.replace("    require_binance_segment(segment)\n", "")
+        changed += "    require_binance_segment(segment)\n"
+    assert changed != source
+    assert rules_of(scan_branches(ast.parse(changed), label)) == {"VEN-1"}

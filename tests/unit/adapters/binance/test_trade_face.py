@@ -29,7 +29,8 @@ from trader.config import Settings, build_settings
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType
-from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, client_id
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.exec_machine import EvidenceSource, OrderState
 from trader_domain.guard_wire import (
     GateEffect,
     GateEnvelope,
@@ -45,11 +46,13 @@ from trader_domain.guard_wire import (
 )
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_amend import DurableAmendContext, request_hash
 from trader_domain.venue_models import (
     AlgoRequest,
     AmendRequest,
     CancelRequest,
     OrderRequest,
+    OrderSide,
     OrderStore,
     OrderType,
     RespType,
@@ -592,3 +595,120 @@ def test_injected_private_table_must_select_exactly_one_row(kind: str) -> None:
     assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
     assert data.gate.calls == []
     assert data.registry.calls == []
+
+
+def amendment_request(*, quantity: Decimal | None = None) -> AmendRequest:
+    original = order(envelope=declared())
+    return AmendRequest(
+        scope=original.scope,
+        key=original.key,
+        dispatch_key=DispatchKey(original.dispatch_key.intent_id, DispatchPurpose.AMEND, 0, 0),
+        client_id=original.client_id,
+        venue_order_id=None,
+        quantity=quantity,
+        price=Decimal(101) if quantity is None else None,
+        envelope=original.envelope,
+    )
+
+
+def amendment_data(proposed: AmendRequest) -> DurableAmendContext:
+    assert proposed.client_id is not None
+    return DurableAmendContext(
+        v=1,
+        request_id=RID,
+        request_sha256=request_hash(proposed),
+        modify_id=17,
+        order_revision=3,
+        scope=proposed.scope,
+        key=proposed.key,
+        client_id=proposed.client_id,
+        order_id="123",
+        side=OrderSide.BUY,
+        kind=OrderStore.ORDER,
+        order_type=OrderType.LIMIT,
+        purpose=DispatchPurpose.PRIMARY,
+        state=OrderState.ACKED,
+        source=EvidenceSource.QUERY,
+        quantity=Decimal("0.125"),
+        price=Decimal(100),
+        cumulative_quantity=Decimal(0),
+        reduce_only=False,
+    )
+
+
+@pytest.mark.parametrize("quantity", [None, Decimal("0.25")], ids=["price-only", "quantity-only"])
+def test_amend_builds_both_native_fields_and_persistent_id_without_unsupported_stp(
+    quantity: Decimal | None,
+) -> None:
+    proposed = amendment_request(quantity=quantity)
+    expected = {
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "orderId": "123",
+        "quantity": "0.125" if quantity is None else "0.25",
+        "price": "101" if quantity is None else "100",
+        "modifyId": "17",
+    }
+    data = rig(proposed, expected, WriteOperation.ORDER_AMEND)
+    assert data.contexts.value is not None
+    data.contexts.value = replace(data.contexts.value, amendment=amendment_data(proposed))
+    outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
+    assert len(data.gate.calls) == 1
+    assert data.gate.calls[0].params == expected
+    assert "selfTradePreventionMode" not in data.gate.calls[0].params
+    assert outcome.snapshot is None
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"v": True},
+        {"modify_id": True},
+        {"price": "100"},
+        {"reduce_only": True},
+        {"purpose": DispatchPurpose.PROTECT_STOP},
+        {"source": EvidenceSource.REST},
+        {"state": OrderState.UNKNOWN},
+        {"request_id": "foreign"},
+        {"request_sha256": "0" * 64},
+        {"client_id": "foreign"},
+    ],
+    ids=[
+        "bool-v",
+        "bool-id",
+        "money-text",
+        "reduce",
+        "protect",
+        "place-response",
+        "unknown",
+        "id",
+        "hash",
+        "client",
+    ],
+)
+def test_amend_refuses_unchecked_or_cross_request_binding_before_rate_or_rpc(
+    changes: dict[str, object],
+) -> None:
+    proposed = amendment_request()
+    data = rig(proposed, {}, WriteOperation.ORDER_AMEND)
+    assert data.contexts.value is not None
+    data.contexts.value = replace(
+        data.contexts.value, amendment=amendment_data(proposed).model_copy(update=changes)
+    )
+    outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
+    assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.rates.calls == 0
+    assert data.gate.calls == []
+
+
+def test_amend_detaches_and_checks_native_nested_scope_before_any_rpc() -> None:
+    proposed = amendment_request()
+    facts = amendment_data(proposed)
+    malformed_scope = facts.scope.model_copy(update={"book": "LIVE"})
+    facts = facts.model_copy(update={"scope": malformed_scope})
+    data = rig(proposed, {}, WriteOperation.ORDER_AMEND)
+    assert data.contexts.value is not None
+    data.contexts.value = replace(data.contexts.value, amendment=facts)
+    outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
+    assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []

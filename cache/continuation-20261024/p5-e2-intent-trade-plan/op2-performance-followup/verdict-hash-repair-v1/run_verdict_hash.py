@@ -9,7 +9,7 @@ root = Path("C:/Users/NSDAA/CRYPTO")
 archive = Path(sys.argv[1]).resolve()
 label, leg, tree = sys.argv[2:5]
 tree = Path(tree).resolve()
-evidence = root / ".cache/continuation-20261024/p5-e2-intent-trade-plan/op2-performance-followup/leaf-hash-repair-v1"
+evidence = root / ".cache/continuation-20261024/p5-e2-intent-trade-plan/op2-performance-followup/verdict-hash-repair-v1"
 assert archive.is_relative_to(root / ".cache/continuation-20261024")
 assert tree.is_relative_to(root)
 assert label.replace("-", "").isalnum() and leg in ("A", "B", "tools")
@@ -19,8 +19,8 @@ proof = json.loads((root / ".cache/continuation-20261024/p5-e11-execution-store-
 source = archive / "source"
 pins = manifest["files"]
 selectors = json.loads((evidence / "first-selectors.json").read_text(encoding="utf-8"))
-assert len(selectors) == 14
-assert (ready["new_candidates"], ready["affected_candidates"], ready["architecture_candidates"]) == (3, 13, 2)
+assert len(selectors) == 11
+assert (ready["new_candidates"], ready["affected_selectors"]) == (2, 10)
 assert ready["native_runs"] == 0 and selectors == ready["selectors"]
 
 
@@ -79,7 +79,7 @@ if leg == "tools":
     command = [sys.executable, "-I", str(source / "scripts/linux_gate.py"), "tool", "all", "--label", label]
 else:
     command = [sys.executable, "-I", str(source / "scripts/linux_gate.py"), "pytest", "--leg", leg, "--label", label, "--", *selectors]
-selection = {"head": manifest["head"], "archive_sha256": manifest["archive_sha256"], "files": len(pins), "leg": leg, "expected_cases": 18 if leg != "tools" else None, "selectors": selectors, "argv": command, "literal_nodes_preflighted": True, "reserved_request_absent": True, "autoretry": False}
+selection = {"head": manifest["head"], "archive_sha256": manifest["archive_sha256"], "files": len(pins), "leg": leg, "expected_cases": ready["expected_cases"] if leg != "tools" else None, "selectors": selectors, "argv": command, "literal_nodes_preflighted": True, "reserved_request_absent": True, "autoretry": False}
 (out / "selection.json").write_text(json.dumps(selection, indent=2) + "\n", encoding="utf-8")
 log = out / "run.log"
 print(json.dumps({"source": manifest["head"], "files": len(pins), "leg": leg, "expected_cases": selection["expected_cases"]}), flush=True)

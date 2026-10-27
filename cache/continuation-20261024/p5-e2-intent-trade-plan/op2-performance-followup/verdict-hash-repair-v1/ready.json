@@ -1,0 +1,29 @@
+{
+  "status": "SOURCE_FROZEN_STATIC2_GREEN_NATIVE_PENDING",
+  "source_head": "3c7fb04ccae5dd52af65c49499d0d6b6bac0a7d6",
+  "files": 1570,
+  "archive_sha256": "f2b0b782848ce184fa8db730aef8a33f048629d7383079ec6f77cd171faf6785",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E2-VERDICT-HASH-SOURCE-20261027",
+  "pins": {
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "tests/unit/risk/test_verdict_hash_leaf.py": "55dfcdcabb88e0f14fa213b5a9c7ee1112a01f59a651c6a941d4f3bee30a0513"
+  },
+  "new_candidates": 2,
+  "affected_selectors": 10,
+  "expected_cases": null,
+  "native_runs": 0,
+  "selectors": [
+    "tests/unit/risk/test_verdict_hash_leaf.py",
+    "tests/unit/risk/test_records.py::test_a_sealed_approval_verifies_and_reads_back",
+    "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+    "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused",
+    "tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder",
+    "tests/unit/risk/test_one_encoder.py::test_the_risk_path_hashes_a_value_nested_max_nesting_deep",
+    "tests/unit/risk/test_one_encoder.py::test_the_risk_path_refuses_what_the_one_encoder_refuses",
+    "tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+    "tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+    "tests/unit/risk/test_one_encoder.py::test_the_risk_modules_import_the_one_encoder",
+    "tests/unit/execution/test_oms_property_inputs.py"
+  ],
+  "next": "Run these11 selectors on Linux A/B and tools. Read actual counts; do not infer a case count from parametrization or claim timing/phase acceptance."
+}

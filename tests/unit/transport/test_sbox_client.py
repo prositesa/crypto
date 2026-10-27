@@ -14,7 +14,8 @@ from typing import cast
 import pytest
 
 from tests.conftest import PROJECT_ROOT
-from trader.adapters.base.license import software_live_lock
+from tests.unit.config.support import valid_bootstrap
+from trader.adapters.base.license import software_phase_check
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
     ChannelLimits,
@@ -28,6 +29,8 @@ from trader.adapters.base.sbox_client import (
     decode_reply,
     request_frame,
 )
+from trader.adapters.binance.license import SoftwareLiveLock, software_live_lock
+from trader.config import Settings, build_settings
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, WriteRequest, decode
@@ -57,6 +60,18 @@ class SoftwarePhaseData:
         return tuple(range(1, 20))
 
 
+class SettingsData:
+    async def current_settings(self, *, deadline_ns: int) -> Settings:
+        assert deadline_ns > 0
+        return build_settings(valid_bootstrap())
+
+
+def _admission() -> SoftwareLiveLock | None:
+    return software_live_lock(
+        software_phase_check(SoftwarePhaseData(), live_requires=19), SettingsData()
+    )
+
+
 class ProfileData:
     def __init__(self, value: object) -> None:
         self.value = value
@@ -74,7 +89,7 @@ def _client(profile: ProfileData | None = None) -> SignedVenueClient:
     return SignedVenueClient(
         ManualClock(0),
         profile_source=profile,
-        live_lock=software_live_lock(SoftwarePhaseData(), live_requires=19),
+        live_lock=_admission(),
     )
 
 
@@ -411,7 +426,7 @@ def test_profile_source_timeout_refuses_before_rpc_and_has_no_payload_context(
     client = SignedVenueClient(
         ManualClock(0),
         profile_source=BlockedProfile(),
-        live_lock=software_live_lock(SoftwarePhaseData(), live_requires=19),
+        live_lock=_admission(),
     )
     with pytest.raises(ClientRefusedError, match="PRODUCER_DEADLINE") as caught:
         asyncio.run(client.write(_request(), deadline_ns=10000000))

@@ -557,8 +557,10 @@ producer/pin/limits and unsupported PA variants refuse locally. The exact v1 out
 `{v:1, verb:"gate.write", payload:<existing record>}`; its inner request ID is matched on reply.
 The 64 KiB request and one-second frame bounds come from SI4.4. A reply cap must come from the
 trusted producer; the initial 64 KiB client allocation ceiling is not an SI5 endpoint guarantee.
-`license.py` rereads the existing software phase predicate from its required producer for each
-call. This authenticates no HUMAN, peer or trading authority. A local transport/protocol/deadline
+`base/license.py` checks a fresh phase-data snapshot without minting a capability.
+`binance/license.py` alone mints `LiveLockOpen` from the native `phase_gate.live_lock_open`
+result and required actual `Settings` key, preserving the E0 constructor guard. Both producers
+are reread for every call. This authenticates no HUMAN, peer or trading authority. A local transport/protocol/deadline
 failure after bytes may have reached the gate remains unknown and requires reconciliation by ID;
 it never becomes a fabricated remote `GateOutcome` or a blind retry. The HTTP transports remain
 GET-only. Credentials, signing, exchange writes and private sessions belong to SafeBox. SI5's

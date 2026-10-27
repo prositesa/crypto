@@ -16,7 +16,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
-from trader.adapters.base.license import LiveLockOpen, SoftwareLockRefusedError
+from trader.adapters.base.license import SoftwareLockRefusedError
+from trader.adapters.binance.license import LiveLockOpen, SoftwareLiveLock
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import Clock
 from trader_domain.guard_wire import GateOutcome, WireError, WriteRequest, decode, encode
@@ -156,6 +157,11 @@ def decode_reply(data: bytes, request_id: str) -> GateOutcome:
     return result
 
 
+def _require_capability(capability: LiveLockOpen) -> None:
+    if type(capability) is not LiveLockOpen or capability.open is not True:
+        raise SoftwareLockRefusedError("SOFTWARE_LOCK_CLOSED")
+
+
 class SignedVenueClient:
     """One bounded authenticated local RPC; signing stays exclusively with the SafeBox."""
 
@@ -164,7 +170,7 @@ class SignedVenueClient:
         clock: Clock,
         *,
         profile_source: ChannelProfileSource | None,
-        live_lock: LiveLockOpen | None,
+        live_lock: SoftwareLiveLock | None,
     ) -> None:
         self._clock = clock
         self._profile_source = profile_source
@@ -211,7 +217,7 @@ class SignedVenueClient:
             raise ClientRefusedError("SBOX_DEADLINE_REFUSED")
         if sys.platform != "linux":
             raise ClientRefusedError("SBOX_PLATFORM_UNSUPPORTED")
-        if type(self._live_lock) is not LiveLockOpen:
+        if type(self._live_lock) is not SoftwareLiveLock:
             raise ClientRefusedError("SBOX_SOFTWARE_LOCK_MISSING")
         data, request_id = request_frame(request)
         try:
@@ -223,7 +229,8 @@ class SignedVenueClient:
         # Bound profile/phase producers too; they cannot manufacture a cached pass after timeout.
         try:
             async with asyncio.timeout(remaining):
-                await self._live_lock.require_open(deadline_ns=deadline_ns)
+                capability = await self._live_lock.require_open(deadline_ns=deadline_ns)
+                _require_capability(capability)
                 pin, limits = await self._profile(deadline_ns)
         except SoftwareLockRefusedError:
             reason = "SBOX_SOFTWARE_LOCK_CLOSED"

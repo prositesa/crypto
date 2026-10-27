@@ -23,7 +23,7 @@ class PassedPhaseSource(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
-class LiveLockOpen:
+class SoftwarePhaseCheck:
     """A software-lock checker, not evidence that any product phase actually passed."""
 
     source: PassedPhaseSource
@@ -38,7 +38,7 @@ class LiveLockOpen:
         if self.source is None:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_SOURCE_MISSING")
 
-    async def require_open(self, *, deadline_ns: int) -> None:
+    async def require_open(self, *, deadline_ns: int) -> tuple[int, ...]:
         self.__post_init__()
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_DEADLINE_REFUSED")
@@ -55,12 +55,13 @@ class LiveLockOpen:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_PHASES_REFUSED")
         if not live_lock_open(phases, self.live_requires):
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_CLOSED")
+        return phases
 
 
-def software_live_lock(
+def software_phase_check(
     source: PassedPhaseSource | None, *, live_requires: int
-) -> LiveLockOpen | None:
-    """The sole construction site. No default, cached pass, source label or real-phase claim."""
+) -> SoftwarePhaseCheck | None:
+    """Construct only the data checker. It never mints a LiveLockOpen capability."""
     if source is None:
         return None
-    return LiveLockOpen(source, live_requires)
+    return SoftwarePhaseCheck(source, live_requires)

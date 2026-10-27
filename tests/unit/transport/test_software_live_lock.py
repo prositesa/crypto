@@ -8,7 +8,9 @@ import pytest
 from trader.adapters.base.license import (
     PassedPhaseSource,
     SoftwareLockRefusedError,
-    software_live_lock,
+)
+from trader.adapters.base.license import (
+    software_phase_check as software_live_lock,
 )
 
 
@@ -83,3 +85,11 @@ def test_phase_twenty_requirement_is_not_satisfied_by_nineteen() -> None:
     assert checker is not None
     with pytest.raises(SoftwareLockRefusedError, match="SOFTWARE_LOCK_CLOSED"):
         asyncio.run(checker.require_open(deadline_ns=100))
+
+
+def test_base_checker_returns_phase_snapshot_without_minting_capability() -> None:
+    checker = software_live_lock(PhaseData(tuple(range(1, 20))), live_requires=19)
+    assert checker is not None
+    snapshot = asyncio.run(checker.require_open(deadline_ns=100))
+    assert type(snapshot) is tuple
+    assert snapshot == tuple(range(1, 20))

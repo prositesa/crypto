@@ -84,7 +84,7 @@ def test_wrong_gate_and_terminal_state_are_refused() -> None:
     progress = begin_activation(ReleaseFacts())
     with pytest.raises(ReleaseRefusalError, match=ReleaseRefusalCode.GATE_ORDER.value):
         _apply_gate(progress, ReleaseGate.G2)
-    progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None)
+    progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None, history=tuple(ReleaseGate))
     with pytest.raises(ReleaseRefusalError, match=ReleaseRefusalCode.ACTIVATION_STATE.value):
         _apply_gate(progress, ReleaseGate.G1)
 
@@ -138,6 +138,33 @@ def test_progress_cannot_have_terminal_next_gate() -> None:
         ReleaseProgress(
             state=ReleaseState.ACTIVE,
             next_gate=ReleaseGate.G1,
+            update_hold=False,
+            brain_release=False,
+            brain_disarmed=False,
+        )
+
+
+def test_progress_requires_ordered_history_and_disarmed_activation() -> None:
+    with pytest.raises(ValueError, match="history"):
+        ReleaseProgress(
+            state=ReleaseState.ACTIVE,
+            next_gate=None,
+            update_hold=False,
+            brain_release=False,
+            brain_disarmed=False,
+        )
+    with pytest.raises(ValueError, match="brain_disarmed"):
+        ReleaseProgress(
+            state=ReleaseState.ACTIVATING,
+            next_gate=ReleaseGate.G1,
+            update_hold=False,
+            brain_release=True,
+            brain_disarmed=False,
+        )
+    with pytest.raises(ValueError, match="history"):
+        ReleaseProgress(
+            state=ReleaseState.HEALTH_WAIT,
+            next_gate=ReleaseGate.G2,
             update_hold=False,
             brain_release=False,
             brain_disarmed=False,

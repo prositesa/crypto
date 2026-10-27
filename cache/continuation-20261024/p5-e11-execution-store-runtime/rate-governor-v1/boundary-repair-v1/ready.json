@@ -1,0 +1,28 @@
+{
+  "status": "BOUNDARY_SOURCE_FROZEN_STATIC5_GREEN_NATIVE_PENDING",
+  "source_head": "8b5947bd45a7d69c318553e1a5e739c36e6cc24f",
+  "files": 1573,
+  "archive_sha256": "b26793e846cc422a4c7020ee607abfa146b2857c96d642bbe3dc30e9d596a4b9",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E11-RATE-BOUNDARY-SOURCE-20261027",
+  "pins": {
+    "src/trader_domain/rate_budget.py": "529bb3f34236d2206ce807b72e6eaee16d8bea8d4a4ef28f92c075920d6f4844",
+    "src/trader/adapters/binance/budget.py": "3ecf102b83a2faaedbab2379841d34c0fe6545d3d406399d0f57cf95c7285a71",
+    "src/trader/adapters/base/transport/ratelimit.py": "a7bfcfc3f2edc2b1b0525ccc92622123b5458f82e03ca4636560929ace811f39",
+    "src/trader/execution/rate.py": "d2af16d917850d1bad85a33f7b7bbc647c988532f07b58a882989f96e4fa7d4b",
+    "tests/unit/execution/test_rate_governor.py": "38b4335913e38c92af2d3e214409ae62933b53103836d12f911c77493f201395"
+  },
+  "new_candidates": 13,
+  "affected_selectors": 6,
+  "expected_cases": null,
+  "native_runs": 0,
+  "selectors": [
+    "tests/unit/execution/test_rate_governor.py",
+    "tests/unit/binance_read/test_budget.py",
+    "tests/unit/transport/test_ratelimit_headers.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+    "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+  ],
+  "next": "Run changed governor+compat, native budget, ratelimit_headers and4 architecture cases on Linux A/B and tools. No E11/P5 acceptance or deployment."
+}

@@ -1,0 +1,14 @@
+{
+  "status": "BOUNDARY_SOURCE_STATIC5_GREEN_NATIVE_PENDING",
+  "pins": {
+    "src/trader_domain/rate_budget.py": "529bb3f34236d2206ce807b72e6eaee16d8bea8d4a4ef28f92c075920d6f4844",
+    "src/trader/adapters/binance/budget.py": "3ecf102b83a2faaedbab2379841d34c0fe6545d3d406399d0f57cf95c7285a71",
+    "src/trader/adapters/base/transport/ratelimit.py": "a7bfcfc3f2edc2b1b0525ccc92622123b5458f82e03ca4636560929ace811f39",
+    "src/trader/execution/rate.py": "d2af16d917850d1bad85a33f7b7bbc647c988532f07b58a882989f96e4fa7d4b",
+    "tests/unit/execution/test_rate_governor.py": "38b4335913e38c92af2d3e214409ae62933b53103836d12f911c77493f201395"
+  },
+  "proof": "UTF-8 AST comparison against8c358f424: all non-moved budget and ratelimit definitions are exact; every RateGovernor method except constructor is exact. Constructor now takes an explicit native WeightBudgetFactory. Shared types preserve old module identity for pickle/schema. No adapter import remains in execution.",
+  "test_expectations": "Two repeats after the first refund and expired own weight after120s match native60s semantics; original failures remain in native-first-result.json.",
+  "native_runs": 0,
+  "next": "Changed governor+compat, native budget, ratelimit_headers and4 architecture cases on immutable Linux source, then tools. No E11/P5 acceptance or deployment."
+}

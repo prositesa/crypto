@@ -424,8 +424,9 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 12
+    assert len(PHASE_5_GRANTS) == 13
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
+        "SCOPE-NET",
         "SCOPE-TRADE",
         "SCOPE-STREAM",
         "SCOPE-LATER",
@@ -1858,3 +1859,85 @@ def test_e3_expiry_consumer_grant_cannot_hide_execution_or_new_binding(fault: st
         )
     with pytest.raises(AssertionError):
         _assert_e3_expiry_consumer_context(source)
+
+
+# P5 AMENDMENT 5 E7: one local socket import, never a Core HTTP write/signing exception.
+def _assert_e7_keyless_unix_context(source: str) -> None:
+    tree = ast.parse(source)
+    plain_imports = [alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names]
+    assert plain_imports == ["asyncio", "re", "socket", "struct", "sys"]
+    assert all(alias.asname is None for node in ast.walk(tree) if isinstance(node, (ast.Import, ast.ImportFrom)) for alias in node.names)
+    allowed_from = {"dataclasses", "enum", "typing", "trader.adapters.base.license", "trader_domain.canonical_json", "trader_domain.clock", "trader_domain.guard_wire"}
+    assert all(node.module in allowed_from and node.level == 0 for node in ast.walk(tree) if isinstance(node, ast.ImportFrom))
+    assert not any(isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)) and node.id in {"asyncio", "socket", "struct", "_SOCKET_PATH"} for node in ast.walk(tree) if not (isinstance(node, ast.Name) and node.id == "_SOCKET_PATH" and node.lineno == next(n.lineno for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "_SOCKET_PATH" for t in n.targets))))
+    assignments = [node for node in tree.body if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "_SOCKET_PATH" for t in node.targets)]
+    assert len(assignments) == 1 and isinstance(assignments[0].value, ast.Constant)
+    assert assignments[0].value.value == "/run/trader-sbox/sbox.sock"
+    socket_attrs = [node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "socket"]
+    assert sorted(socket_attrs) == ["SOL_SOCKET", "SO_PEERCRED"]
+    asyncio_attrs = [node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "asyncio"]
+    assert set(asyncio_attrs) <= {"StreamReader", "StreamWriter", "timeout", "open_unix_connection"}
+    connections = [node for node in ast.walk(tree) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "asyncio" and node.func.attr == "open_unix_connection"]
+    assert len(connections) == 1
+    assert ast.dump(connections[0], include_attributes=False) == ast.dump(ast.parse("asyncio.open_unix_connection(_SOCKET_PATH)").body[0].value, include_attributes=False)
+    cls = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "SignedVenueClient")
+    peer = next(node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == "_check_peer")
+    expected = ast.parse('''def _check_peer(writer: asyncio.StreamWriter, pin: ImagePeerPin) -> None:
+        peer_socket = writer.get_extra_info("socket")
+        if peer_socket is None:
+            raise ClientRefusedError("SBOX_PEER_UNOBSERVED")
+        raw: object = peer_socket.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+        if type(raw) is not bytes or len(raw) != 12:
+            raise ClientRefusedError("SBOX_PEER_UNOBSERVED")
+        _pid, uid, _gid = struct.unpack("=iII", raw)
+        if uid != pin.uid:
+            raise ClientRefusedError("SBOX_PEER_REFUSED")
+''').body[0]
+    assert isinstance(expected, ast.FunctionDef)
+    assert [ast.dump(n, include_attributes=False) for n in peer.body] == [ast.dump(n, include_attributes=False) for n in expected.body]
+    exchange = next(node for node in cls.body if isinstance(node, ast.AsyncFunctionDef) and node.name == "_exchange")
+    calls = [node for node in ast.walk(exchange) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)]
+    peer_calls = [node for node in calls if node.func.attr == "_check_peer"]
+    frame_calls = [node for node in calls if node.func.attr == "_roundtrip"]
+    assert len(peer_calls) == len(frame_calls) == 1 and peer_calls[0].lineno < frame_calls[0].lineno
+    pin = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "ImagePeerPin")
+    assert "self.uid != 1010" in ast.unparse(pin)
+
+
+def test_e7_unix_grant_is_exact_live_and_context_bounded() -> None:
+    grants = [grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-NET"]
+    assert len(grants) == 1
+    grant = grants[0]
+    assert (grant.path, grant.rule, grant.detail) == ("src/trader/adapters/base/sbox_client.py", "SCOPE-NET", "imports socket")
+    assert "AMENDMENT 5" in grant.document and "SI4.4" in grant.document
+    source = (PROJECT_ROOT / grant.path).read_text(encoding="utf-8")
+    _assert_e7_keyless_unix_context(source)
+    findings = scan_scope_law(ast.parse(source), grant.path)
+    assert len([item for item in findings if item.rule == "SCOPE-NET"]) == 1
+    assert apply_grants(findings, grants) == []
+
+
+@pytest.mark.parametrize("fault", ["path", "tcp", "alias", "socket_call", "signing", "env", "uid", "peer_check", "peer_order"])
+def test_e7_socket_import_never_grants_other_network_or_authority(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/base/sbox_client.py").read_text(encoding="utf-8")
+    if fault == "path": changed = source.replace('/run/trader-sbox/sbox.sock', '/tmp/foreign.sock')
+    elif fault == "tcp": changed = source.replace('asyncio.open_unix_connection(_SOCKET_PATH)', 'asyncio.open_connection("localhost", 8080)')
+    elif fault == "alias": changed = source.replace('import socket', 'import socket as network')
+    elif fault == "socket_call": changed = source + "\nsocket.socket()\n"
+    elif fault == "signing": changed = source + "\nimport cryptography\n"
+    elif fault == "env": changed = source + "\nimport os\n"
+    elif fault == "uid": changed = source.replace('self.uid != 1010', 'self.uid != 1000')
+    elif fault == "peer_check": changed = source.replace('if uid != pin.uid:', 'if False:')
+    else: changed = source.replace('            self._check_peer(writer, pin)', '            pass')
+    assert changed != source
+    with pytest.raises(AssertionError): _assert_e7_keyless_unix_context(changed)
+
+
+def test_e7_software_live_lock_construction_is_confined_to_its_factory() -> None:
+    sites: list[str] = []
+    for path in SRC_CODE:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "LiveLockOpen":
+                sites.append(label_of(path))
+    assert sites == ["src/trader/adapters/base/license.py"]

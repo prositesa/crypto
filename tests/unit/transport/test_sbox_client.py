@@ -1,0 +1,251 @@
+"""E7 keyless client: strict DATA codecs/framing, closed admission and actual wrong-peer check.
+
+Synthetic phase/profile data never proves acceptance or authentication. Framing tests enter
+only _roundtrip (no peer claim); real SI5/PA1 positive interop remains a separate obligation.
+"""
+
+import asyncio
+import json
+import struct
+from dataclasses import replace
+from pathlib import Path
+from typing import cast
+
+import pytest
+
+from tests.conftest import PROJECT_ROOT
+from trader.adapters.base.license import software_live_lock
+from trader.adapters.base.sbox_client import (
+    ChannelFailureError, ChannelLimits, ChannelPhase, ChannelProfile, ClientRefusedError,
+    ImagePeerPin, PeerMode, ProtocolRefusedError, SignedVenueClient, decode_reply, request_frame,
+)
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import ManualClock
+from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, WriteRequest, decode
+
+
+def _golden() -> dict[str, object]:
+    return cast(dict[str, object], json.loads((PROJECT_ROOT / "tests/fixtures/sbox_gate_write_v1.json").read_text(encoding="utf-8")))
+
+
+def _request() -> WriteRequest:
+    outer = cast(dict[str, object], _golden()["request_outer"])
+    return decode(WriteRequest, canonical_bytes(outer["payload"]))
+
+
+def _reply() -> bytes:
+    return canonical_bytes(_golden()["reply_outer"])
+
+
+class SoftwarePhaseData:
+    async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+        return tuple(range(1, 20))
+
+
+class ProfileData:
+    def __init__(self, value: object) -> None:
+        self.value = value
+        self.calls = 0
+
+    async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
+        self.calls += 1
+        if isinstance(self.value, Exception):
+            raise self.value
+        return cast(ChannelProfile | None, self.value)
+
+
+def _client(profile: ProfileData | None = None) -> SignedVenueClient:
+    return SignedVenueClient(ManualClock(0), profile_source=profile,
+                             live_lock=software_live_lock(SoftwarePhaseData(), live_requires=19))
+
+
+def test_shared_golden_uses_existing_public_wire_without_new_payload_fields() -> None:
+    data, request_id = request_frame(_request())
+    assert data == canonical_bytes(_golden()["request_outer"])
+    outcome = decode_reply(_reply(), request_id)
+    assert type(outcome) is GateOutcome
+    assert outcome.outcome is GateOutcomeKind.REFUSED
+    assert outcome.refusal is not None
+    assert outcome.refusal.code.value == "GUARD.ALLOWLIST"
+    assert request_id == "SYNTHETIC_E7_REQUEST"
+    assert _golden()["fixture_kind"] == "SYNTHETIC_DATA_NOT_AUTHORITY"
+
+
+@pytest.mark.parametrize("fault", ["bool_version", "version", "verb", "extra", "peer_claim", "missing", "payload", "id"])
+def test_reply_outer_is_closed_and_inner_id_is_bound(fault: str) -> None:
+    outer = cast(dict[str, object], json.loads(_reply()))
+    if fault == "bool_version": outer["v"] = True
+    elif fault == "version": outer["v"] = 2
+    elif fault == "verb": outer["verb"] = "status"
+    elif fault == "extra": outer["request_id"] = "SYNTHETIC_E7_REQUEST"
+    elif fault == "peer_claim": outer["peer"] = {"uid": 1010}
+    elif fault == "missing": del outer["v"]
+    elif fault == "payload": outer["payload"] = []
+    else: cast(dict[str, object], outer["payload"])["request_id"] = "FOREIGN_REQUEST"
+    with pytest.raises(ProtocolRefusedError, match="^SBOX_REPLY_REFUSED$"):
+        decode_reply(canonical_bytes(outer), "SYNTHETIC_E7_REQUEST")
+
+
+@pytest.mark.parametrize("raw", [b'{"v":1,"v":1,"verb":"gate.write","payload":{}}',
+                                  b'{"v":1.0,"verb":"gate.write","payload":{}}', b'[]', b'\xff'])
+def test_malformed_or_duplicate_wire_data_never_echoes_payload(raw: bytes) -> None:
+    with pytest.raises(ProtocolRefusedError) as caught:
+        decode_reply(raw, "SYNTHETIC_E7_REQUEST")
+    assert str(caught.value) == "SBOX_REPLY_REFUSED"
+    assert caught.value.__context__ is None
+
+
+def test_request_is_a_native_fresh_mapping_snapshot_with_size_guard() -> None:
+    params = dict(_request().params)
+    request = replace(_request(), params=params)
+    data, _ = request_frame(request)
+    params["symbol"] = "SYNTHETIC_CHANGED"
+    assert b"SYNTHETIC_CHANGED" not in data
+    params["symbol"] = "x" * 65536
+    with pytest.raises(ProtocolRefusedError, match="OVERSIZE"):
+        request_frame(request)
+    with pytest.raises(ProtocolRefusedError):
+        request_frame(cast(WriteRequest, {"request_id": "SYNTHETIC_E7_REQUEST"}))
+
+
+@pytest.mark.parametrize("value", [True, 0, -1, "1"])
+def test_limits_require_native_positive_integers(value: object) -> None:
+    with pytest.raises(ClientRefusedError, match="LIMITS_REFUSED"):
+        ChannelLimits(cast(int, value), 1000, 65536)
+    with pytest.raises(ClientRefusedError): ChannelLimits(1, cast(int, value), 65536)
+    with pytest.raises(ClientRefusedError): ChannelLimits(1, 1000, cast(int, value))
+
+
+@pytest.mark.parametrize("frame,reply", [(1001, 65536), (1000, 65537)])
+def test_limits_cannot_exceed_normative_frame_or_client_allocation_guard(frame: int, reply: int) -> None:
+    with pytest.raises(ClientRefusedError): ChannelLimits(100, frame, reply)
+
+
+@pytest.mark.parametrize("mode,uid", [("uid", 1010), (PeerMode.UID, True), (PeerMode.UID, 1000), (PeerMode.UID, 65534)])
+def test_image_pin_data_does_not_accept_spoofed_or_overflow_identity(mode: object, uid: object) -> None:
+    with pytest.raises(ClientRefusedError): ImagePeerPin(cast(PeerMode, mode), cast(int, uid))
+
+
+@pytest.mark.parametrize("value", [None, {}, ChannelProfile(None, None),
+                                     ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), None),
+                                     ChannelProfile(ImagePeerPin(PeerMode.KEY, 1010), ChannelLimits(100, 1000, 65536)),
+                                     ChannelProfile(ImagePeerPin(PeerMode.TLS, 1010), ChannelLimits(100, 1000, 65536)),
+                                     ValueError("SYNTHETIC_PRIVATE_PROFILE_DETAIL")])
+def test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection(value: object, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        calls.append(path)
+        raise AssertionError("no connection permitted")
+    monkeypatch.setattr(asyncio, "open_unix_connection", prohibited_connect)
+    client = _client(ProfileData(value))
+    with pytest.raises(ClientRefusedError) as caught:
+        asyncio.run(client.write(_request(), deadline_ns=1000000000))
+    assert calls == []
+    assert "SYNTHETIC_PRIVATE" not in str(caught.value)
+    assert caught.value.__context__ is None
+
+
+def test_missing_profile_and_software_lock_are_closed_before_socket(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        raise AssertionError("no connection permitted")
+    monkeypatch.setattr(asyncio, "open_unix_connection", prohibited_connect)
+    with pytest.raises(ClientRefusedError, match="PROFILE_PRODUCER_MISSING"):
+        asyncio.run(_client().write(_request(), deadline_ns=1000000000))
+    client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=None)
+    with pytest.raises(ClientRefusedError, match="SOFTWARE_LOCK_MISSING"):
+        asyncio.run(client.write(_request(), deadline_ns=1000000000))
+
+
+def test_connect_failure_is_local_not_a_forged_remote_outcome(monkeypatch: pytest.MonkeyPatch) -> None:
+    paths: list[str] = []
+    async def unavailable(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        paths.append(path)
+        raise OSError("SYNTHETIC_PRIVATE_PATH")
+    monkeypatch.setattr(asyncio, "open_unix_connection", unavailable)
+    profile = ProfileData(ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(100, 1000, 65536)))
+    with pytest.raises(ChannelFailureError) as caught:
+        asyncio.run(_client(profile).write(_request(), deadline_ns=1000000000))
+    assert paths == ["/run/trader-sbox/sbox.sock"]
+    assert caught.value.phase is ChannelPhase.CONNECT
+    assert caught.value.may_have_reached_gate is False
+    assert str(caught.value) == "SBOX_CHANNEL_CONNECT_IO"
+    assert caught.value.__context__ is None
+
+
+def test_clock_regression_and_expired_deadline_refuse_without_phase_claim() -> None:
+    clock = ManualClock(0, 10)
+    client = SignedVenueClient(clock, profile_source=None, live_lock=None)
+    assert client._remaining(100) > 0
+    clock._monotonic_ns = 9
+    with pytest.raises(TimeoutError): client._remaining(100)
+    with pytest.raises(TimeoutError): _client()._remaining(0)
+
+
+def test_actual_unix_kernel_wrong_peer_is_rejected_before_any_bytes(tmp_path: Path) -> None:
+    async def check() -> None:
+        readers: list[asyncio.StreamReader] = []
+        writers: list[asyncio.StreamWriter] = []
+        accepted = asyncio.Event()
+        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            readers.append(reader); writers.append(writer); accepted.set()
+        path = tmp_path / "wrong-peer.sock"
+        listener = await asyncio.start_unix_server(server, path=str(path))
+        writer: asyncio.StreamWriter | None = None
+        try:
+            _, writer = await asyncio.open_unix_connection(str(path))
+            await asyncio.wait_for(accepted.wait(), timeout=1)
+            with pytest.raises(ClientRefusedError, match="PEER_REFUSED"):
+                SignedVenueClient._check_peer(writer, ImagePeerPin(PeerMode.UID, 1010))
+            writer.close(); await writer.wait_closed(); writer = None
+            assert await asyncio.wait_for(readers[0].read(), timeout=1) == b""
+        finally:
+            if writer is not None: writer.close(); await writer.wait_closed()
+            for peer in writers: peer.close(); await peer.wait_closed()
+            listener.close(); await listener.wait_closed()
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("fault", ["valid", "wrong_id", "duplicate", "oversize", "zero", "truncated", "first_timeout", "frame_timeout"])
+def test_actual_unix_framing_and_after_send_unknown_semantics(fault: str, tmp_path: Path) -> None:
+    """Framing DATA harness only: enters after the authentication seam, no fake peer proof."""
+    async def check() -> None:
+        seen: list[bytes] = []
+        server_done = asyncio.Event()
+        release = asyncio.Event()
+        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                size = struct.unpack("!I", await reader.readexactly(4))[0]
+                seen.append(await reader.readexactly(size))
+                reply = _reply()
+                if fault == "wrong_id": reply = reply.replace(b"SYNTHETIC_E7_REQUEST", b"FOREIGN_REQUEST")
+                if fault == "duplicate": reply = b'{"v":1,"v":1}'
+                if fault == "first_timeout": await release.wait()
+                elif fault == "frame_timeout": writer.write(b"\x00"); await writer.drain(); await release.wait()
+                elif fault == "oversize": writer.write(struct.pack("!I", 65537)); await writer.drain()
+                elif fault == "zero": writer.write(struct.pack("!I", 0)); await writer.drain()
+                elif fault == "truncated": writer.write(struct.pack("!I", len(reply)) + reply[:5]); await writer.drain()
+                else: writer.write(struct.pack("!I", len(reply)) + reply); await writer.drain()
+            finally:
+                writer.close(); await writer.wait_closed(); server_done.set()
+        listener = await asyncio.start_unix_server(server, path=str(tmp_path / "frame.sock"))
+        writer: asyncio.StreamWriter | None = None
+        try:
+            reader, writer = await asyncio.open_unix_connection(str(tmp_path / "frame.sock"))
+            data, request_id = request_frame(_request())
+            # A small caller deadline bounds idle reply too; 10ms frame deadline starts at FIRST byte.
+            call = _client()._roundtrip(reader, writer, data, request_id, ChannelLimits(100, 10, 65536), 100000000)
+            if fault == "valid":
+                assert (await call).outcome is GateOutcomeKind.REFUSED
+            else:
+                with pytest.raises(ChannelFailureError) as caught: await call
+                assert caught.value.phase is ChannelPhase.READ
+                assert caught.value.may_have_reached_gate is True
+                assert caught.value.reason == ("DEADLINE" if fault in {"first_timeout", "frame_timeout"} else "IO" if fault == "truncated" else "PROTOCOL")
+                assert caught.value.__context__ is None
+            assert seen == [data]
+        finally:
+            release.set()
+            if writer is not None: writer.close(); await writer.wait_closed()
+            await asyncio.wait_for(server_done.wait(), timeout=1)
+            listener.close(); await listener.wait_closed()
+    asyncio.run(check())

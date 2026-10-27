@@ -739,6 +739,14 @@ PHASE_5_PACKAGES = frozenset(
 )  # fmt: skip
 PHASE_5_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader/adapters/base/sbox_client.py",
+        "SCOPE-NET",
+        "imports socket",
+        _PHASE_5 + " E7; P5 AMENDMENT 5; SI4.4; keyless local Unix client",
+        "Only the fixed sbox.sock and actual SO_PEERCRED before bytes; "
+        "mandatory AST context guard excludes TCP, signing and credentials.",
+    ),
+    Grant(
         "src/trader_domain/recon_model.py",
         "SCOPE-STREAM",
         "identifier ListenKeyExpired",

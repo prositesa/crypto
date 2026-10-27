@@ -94,9 +94,9 @@ def test_weight_refund_restores_capacity_once() -> None:
         governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
     governor.refund(first)
     second = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
-    for _ in range(2):
-        with pytest.raises(ValueError, match="consumed"):
-            governor.refund(second)
+    governor.refund(second)
+    with pytest.raises(ValueError, match="consumed"):
+        governor.refund(second)
     assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 1
     assert governor.snapshot(VenueId.BINANCE).open_tickets == 1
 

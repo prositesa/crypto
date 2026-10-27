@@ -1,0 +1,12 @@
+line-too-long: Line too long (132 > 100)
+  --> src\trader\adapters\base\transport\signing.py:11:101
+   |
+ 9 |   as the maximum (BX-TIME-01).
+10 | * The signature is computed over the query string concatenated with the request body, and
+11 |   ``signature`` must be the LAST parameter (BX-SEC-02). Reads and E7 writes put parameters only in the query and send an empty body,
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |   so the
+13 |   payload is the query string. The signed string is the string that goes on the wire, percent-
+   |
+
+Found 1 error.

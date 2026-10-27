@@ -1,0 +1,97 @@
+{
+  "result": {
+    "head": "c1190d2e79a3039926efe8fe59360543c35329f5",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "a7eabcb85d2c31b6ff058ce666f103350f404d2475cf1a390bd2be197d1f7622"
+  },
+  "official_summary": {
+    "label": "GROUP14-LE2-OBSERVED-BASELINE",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes0]",
+      "failed: tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes1]",
+      "failed: tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes2]",
+      "failed: tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes3]",
+      "failed: tests/unit/learn/test_records.py::test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return"
+    ],
+    "started_utc": "2026-10-27T00:15:19.611376+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 84208,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.0,
+        "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}",
+        "files": 1513,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 5
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes0]",
+              "kind": "failed",
+              "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+              "lines": [
+                "E       Failed: DID NOT RAISE ValueError"
+              ]
+            },
+            {
+              "id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes1]",
+              "kind": "failed",
+              "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+              "lines": [
+                "E       Failed: DID NOT RAISE ValueError"
+              ]
+            },
+            {
+              "id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes2]",
+              "kind": "failed",
+              "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+              "lines": [
+                "E       Failed: DID NOT RAISE ValueError"
+              ]
+            },
+            {
+              "id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes3]",
+              "kind": "failed",
+              "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+              "lines": [
+                "E       Failed: DID NOT RAISE ValueError"
+              ]
+            },
+            {
+              "id": "tests/unit/learn/test_records.py::test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return",
+              "kind": "failed",
+              "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+              "lines": [
+                "E       Failed: DID NOT RAISE ValueError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualification": "actual5new genuine DID_NOT_RAISE; helper minpassed message is secondary to zero passed, not collection/fixture failure"
+}

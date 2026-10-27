@@ -1,0 +1,125 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return tests/unit/learn/test_records.py::test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_training_example_rejects_inconsistent_observed_cash_and_return[changes0] _
+
+changes = {'observed_pnl': Decimal('54')}
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"observed_pnl": D("54")},
+            {"observed_pnl_asset": "BTC"},
+            {"net_r": D("0.9")},
+            {"gross_r": D("0.8")},
+        ],
+    )
+    def test_training_example_rejects_inconsistent_observed_cash_and_return(
+        changes: dict[str, object],
+    ) -> None:
+        example = training_example()
+        inconsistent = changed(example.outcome, **changes)
+>       with pytest.raises(ValueError, match=r"observed|gross|ledger"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/learn/test_records.py:535: Failed
+_ test_training_example_rejects_inconsistent_observed_cash_and_return[changes1] _
+
+changes = {'observed_pnl_asset': 'BTC'}
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"observed_pnl": D("54")},
+            {"observed_pnl_asset": "BTC"},
+            {"net_r": D("0.9")},
+            {"gross_r": D("0.8")},
+        ],
+    )
+    def test_training_example_rejects_inconsistent_observed_cash_and_return(
+        changes: dict[str, object],
+    ) -> None:
+        example = training_example()
+        inconsistent = changed(example.outcome, **changes)
+>       with pytest.raises(ValueError, match=r"observed|gross|ledger"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/learn/test_records.py:535: Failed
+_ test_training_example_rejects_inconsistent_observed_cash_and_return[changes2] _
+
+changes = {'net_r': Decimal('0.9')}
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"observed_pnl": D("54")},
+            {"observed_pnl_asset": "BTC"},
+            {"net_r": D("0.9")},
+            {"gross_r": D("0.8")},
+        ],
+    )
+    def test_training_example_rejects_inconsistent_observed_cash_and_return(
+        changes: dict[str, object],
+    ) -> None:
+        example = training_example()
+        inconsistent = changed(example.outcome, **changes)
+>       with pytest.raises(ValueError, match=r"observed|gross|ledger"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/learn/test_records.py:535: Failed
+_ test_training_example_rejects_inconsistent_observed_cash_and_return[changes3] _
+
+changes = {'gross_r': Decimal('0.8')}
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"observed_pnl": D("54")},
+            {"observed_pnl_asset": "BTC"},
+            {"net_r": D("0.9")},
+            {"gross_r": D("0.8")},
+        ],
+    )
+    def test_training_example_rejects_inconsistent_observed_cash_and_return(
+        changes: dict[str, object],
+    ) -> None:
+        example = training_example()
+        inconsistent = changed(example.outcome, **changes)
+>       with pytest.raises(ValueError, match=r"observed|gross|ledger"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/learn/test_records.py:535: Failed
+_ test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return _
+
+    def test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return() -> None:
+        example = training_example()
+        missing = changed(
+            example.execution.shortfall_input, observed_net_pnl=None, observed_ledger_ref=None
+        )
+        outcome = changed(
+            example.outcome,
+            observed_pnl=None,
+            observed_pnl_asset=None,
+            shortfall=shortfall(missing),
+            excluded_from_learning=True,
+        )
+>       with pytest.raises(ValueError, match=r"observed|ledger"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/learn/test_records.py:551: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes0]
+FAILED tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes1]
+FAILED tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes2]
+FAILED tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes3]
+FAILED tests/unit/learn/test_records.py::test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return
+5 failed in 0.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T00:15:19.611376+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 84208, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}", "files": 1513, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes0]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes1]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes2]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return[changes3]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/learn/test_records.py::test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

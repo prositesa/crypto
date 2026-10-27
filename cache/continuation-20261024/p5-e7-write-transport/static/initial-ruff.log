@@ -1,0 +1,61 @@
+private-member-access: Private member accessed: `_path`
+   --> src\trader\adapters\base\transport\model.py:241:16
+    |
+239 |         if "*" in value or "%" in value:
+240 |             raise ValueError("literal unencoded target path required")
+241 |         return HttpRequest._path(value)
+    |                ^^^^^^^^^^^^^^^^^
+242 |
+243 |     @field_validator("method")
+    |
+
+line-too-long: Line too long (139 > 100)
+  --> src\trader\adapters\base\transport\signing.py:11:101
+   |
+ 9 | …
+10 | …catenated with the request body, and
+11 | …). Reads and E7 writes put parameters only in the query and send an empty body, so the
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 | …he string that goes on the wire, percent-
+13 | …ates that non-ASCII characters are encoded
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\transport\test_models.py:27:101
+   |
+27 | # --- E7 typed method data; wire target admission is separate -------------------------------------------------
+   |                                                                                                     ^^^^^^^^^^^
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\transport\test_models.py:343:5
+    |
+341 |   def test_e7_target_shape_and_settings_are_closed(fault: str) -> None:
+342 |       target = HttpTarget(origin=ORIGIN, path="/control", method=HttpMethod.POST)
+343 | /     with pytest.raises(ValidationError):
+344 | |         if fault == "read-method":
+345 | |             HttpTarget(origin=ORIGIN, path="/control", method=HttpMethod.GET)
+346 | |         elif fault == "raw-method":
+347 | |             HttpTarget.model_validate({"origin": ORIGIN, "path": "/control", "method": "POST"})
+348 | |         elif fault == "wildcard":
+349 | |             HttpTarget(origin=ORIGIN, path="/control/*", method=HttpMethod.POST)
+350 | |         elif fault == "encoded":
+351 | |             HttpTarget(origin=ORIGIN, path="/%63ontrol", method=HttpMethod.POST)
+352 | |         elif fault == "other-origin":
+353 | |             settings(
+354 | |                 write_targets=frozenset(
+355 | |                     {
+356 | |                         HttpTarget(
+357 | |                             origin="https://synthetic.invalid",
+358 | |                             path="/control",
+359 | |                             method=HttpMethod.POST,
+360 | |                         )
+361 | |                     }
+362 | |                 )
+363 | |             )
+364 | |         elif fault == "mutable-set":
+365 | |             settings(write_targets={target})
+366 | |         else:
+367 | |             settings(write_targets=frozenset({target}), stream_session_targets=frozenset({target}))
+    | |___________________________________________________________________________________________________^
+
+Found 18 errors (14 fixed, 4 remaining).

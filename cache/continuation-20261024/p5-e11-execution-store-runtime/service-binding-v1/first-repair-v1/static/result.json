@@ -1,0 +1,72 @@
+{
+  "results": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/store/repos/execution.py",
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/service/test_execution_store.py",
+        "src/trader/store/repos/risk.py",
+        "tests/unit/store/test_e4_risk.py",
+        "tests/architecture/test_working_limits_writers.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/store/repos/execution.py",
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/service/test_execution_store.py",
+        "src/trader/store/repos/risk.py",
+        "tests/unit/store/test_e4_risk.py",
+        "tests/architecture/test_working_limits_writers.py"
+      ],
+      "exit": 0,
+      "output": "10 files already formatted\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\service-binding-v1\\first-repair-v1\\static\\mypy-cache",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/store/repos/execution.py",
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/service/test_execution_store.py",
+        "src/trader/store/repos/risk.py",
+        "tests/unit/store/test_e4_risk.py",
+        "tests/architecture/test_working_limits_writers.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 10 source files\n"
+    }
+  ],
+  "format_all_AST_exact": true
+}

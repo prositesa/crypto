@@ -1,0 +1,110 @@
+line-too-long: Line too long (107 > 100)
+   --> tests\architecture\test_tripwires.py:898:101
+    |
+896 |     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+897 |     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+898 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+    |                                                                                                     ^^^^^^^
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\architecture\test_tripwires.py:899:101
+    |
+897 |     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+898 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+    |                                                                                                     ^^^^^^
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\architecture\test_tripwires.py:900:101
+    |
+898 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+    |                                                                                                     ^^^^^^^^
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\architecture\test_tripwires.py:901:101
+    |
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+    |                                                                                                     ^^^
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\architecture\test_tripwires.py:902:101
+    |
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+    |                                                                                                     ^^^^^^^
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\architecture\test_tripwires.py:903:101
+    |
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+    |                                                                                                     ^^^^^^
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+905 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\architecture\test_tripwires.py:904:101
+    |
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+    |                                                                                                     ^^^^^^^^
+905 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+906 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\architecture\test_tripwires.py:905:101
+    |
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+905 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    |                                                                                                     ^^^
+906 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+907 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+    |
+
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_venue_static.py:1544:101
+     |
+1542 |         changed = source.replace("    require_binance_segment(segment)\n", "")
+1543 |     elif mutation == "wrong-operand":
+1544 |         changed = source.replace("require_binance_segment(segment)", "require_binance_segment(other)")
+     |                                                                                                     ^^
+1545 |     else:
+1546 |         changed = source.replace("    require_binance_segment(segment)\n", "")
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_working_limits_writers.py:1159:101
+     |
+1158 | @pytest.mark.parametrize("extra", ["validate-again", "working-copy"])
+1159 | def test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutation(extra: str) -> None:
+     |                                                                                                     ^^^^
+1160 |     label = "src/trader/store/repos/risk.py"
+1161 |     source = (PROJECT_ROOT / label).read_text(encoding="utf-8")
+     |
+
+Found 12 errors (2 fixed, 10 remaining).

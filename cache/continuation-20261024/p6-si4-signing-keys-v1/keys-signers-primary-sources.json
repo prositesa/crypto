@@ -1,0 +1,15 @@
+{
+  "observed": "2026-10-27",
+  "official_urls": [
+    "https://bybit-exchange.github.io/docs/v5/guide",
+    "https://support.kraken.com/articles/360022635652-sign-challenge-websocket-api-derivatives",
+    "https://docs.kraken.com/exchange/guides/futures/rest"
+  ],
+  "retained_official_ws_rsa_audit": "canonical .cache/verify-20261023/mv-kr/MV-12_U-2_bybit-rsa-websocket.md (official Bybit sample, accessed2026-10-23)",
+  "retained_literals": [
+    "tests/unit/transport/test_signing.py DOC BinanceHMAC+RFC8032",
+    "tests/unit/vault/test_keypairs.py RFC8032/RFC8410/OpenSSL SPKI fingerprint",
+    "canonical .cache/kr-design/integration/kraken_key_check.py CHECK_SHORT=/api-keys/v3/check,HISTORY_SHORT=/account-log"
+  ],
+  "qualification": "Bybit DOC exact GET/POST preimages with synthetic HMAC/actual RSA standard verifier; DOC masked secret means its example signature is not claimed reproduced. Kraken exact public challenge KAT. Literal DOC request RSA/Ed fixture work remains explicitly open. No account/credential/inference/network request to exchange."
+}

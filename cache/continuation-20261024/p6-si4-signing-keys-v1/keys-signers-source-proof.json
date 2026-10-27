@@ -1,0 +1,65 @@
+{
+  "status": "SOURCE_STATIC_GREEN_NATIVE_NOT_RUN",
+  "supplier": "b44ae9029af1ad24911d951049a78c8b6d2f6bd5",
+  "root3_held": {
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/errors.py": "04682c3a06df3430e6bd972f2675c2b03841574eead8e9b952c97e2593bdc2e6",
+    "tests/safebox/vault/test_atomic_batch.py": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6"
+  },
+  "manifest_old_rows_held": 115,
+  "manifest_new_FILE_rows": 15,
+  "manifest_total": 130,
+  "manifest_lock_and_frozen_kinds_held": true,
+  "old_grants_literal_prefix_held": true,
+  "tripwire_changed_functions": [
+    "test_the_safe_box_adds_exactly_its_pinned_restricted_grants"
+  ],
+  "all_other_tripwire_definitions_AST_held": 73,
+  "native_test_candidates": {
+    "tests/safebox/vault/test_keys.py": {
+      "functions": 13,
+      "literal_cases": 20
+    },
+    "tests/safebox/sign/test_binance.py": {
+      "functions": 6,
+      "literal_cases": 18
+    },
+    "tests/safebox/sign/test_bybit.py": {
+      "functions": 3,
+      "literal_cases": 6
+    },
+    "tests/safebox/sign/test_custody.py": {
+      "functions": 6,
+      "literal_cases": 11
+    },
+    "tests/safebox/sign/test_kraken.py": {
+      "functions": 3,
+      "literal_cases": 11
+    },
+    "tests/safebox/sign/test_okx.py": {
+      "functions": 3,
+      "literal_cases": 6
+    },
+    "tests/safebox/sign/test_wsauth.py": {
+      "functions": 5,
+      "literal_cases": 7
+    }
+  },
+  "native_literal_cases_total": 79,
+  "native_test_functions_total": 39,
+  "private_key_scope": "SDK private objects only vault/keys.py; actual Secret buffers and generation CAS; no Core import/caller adapter callbacks",
+  "authority": "CanonicalRequest is data; SI5 must rebuild and bind allowlist/clock/key/transaction, caller key/native class is not admission",
+  "open": [
+    "sealed intake and HMAC publishing/safe-point activation owner",
+    "approval keys",
+    "backup keys",
+    "CA/TLS",
+    "persistent nonce and exchange-clock producers",
+    "SI5 sender/gate/service production consumers",
+    "literal DOC RSA/Ed request signature fixture qualification beyond primitive RFC+standard verifier",
+    "ARM/mutations/whole SI4 gates/integrated review/merge/release"
+  ],
+  "retained_evidence": "Root batch24 and SI2 original523+wheel11 retained source-pinned; no replay",
+  "native_holder_revalidation": "Fresh native record constructor before signing; API-id access validated; foreign Secret callback refused; two literal adversarial cases; no native run yet",
+  "static_qualification": "Ruff/format17 and mypy7 GREEN qualified:16/6 unchanged files reuse final-holder checks; changed keys.py fresh3GREEN keys-final-static.json. Earlier REDs retained."
+}

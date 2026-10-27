@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+Traceback (most recent call last):
+  File "/src/.cache/p17-portal-view/h1_boundary_probe.py", line 57, in <module>
+    stage.test_existing_native_listing_closure_blocks_collection_until_actual_composite_repair()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/ctl/test_stage_a_wiring.py", line 554, in test_existing_native_listing_closure_blocks_collection_until_actual_composite_repair
+    world = _world()
+  File "/src/.cache/p17-portal-view/h1_boundary_probe.py", line 49, in capture_world
+    world = original_world(*args, **kwargs)
+  File "/work/tests/unit/ctl/test_stage_a_wiring.py", line 304, in _world
+    asyncio.run(load())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/unit/ctl/test_stage_a_wiring.py", line 278, in load
+    observed = clock.read_bracket()
+               ^^^^^^^^^^^^^^^^^^
+AttributeError: 'ManualClock' object has no attribute 'read_bracket'
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T02:54:57.165156+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 109340, "steps": {"snapshot": {"exit": 0, "seconds": 17.3, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "run": {"exit": 1, "seconds": 3.3, "tail": ""}}}

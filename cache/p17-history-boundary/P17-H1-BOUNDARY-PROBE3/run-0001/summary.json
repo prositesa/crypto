@@ -1,0 +1,32 @@
+{
+ "label": "P17-H1-BOUNDARY-PROBE3",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-27T02:54:57.165156+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109340,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.3,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": ""
+  }
+ }
+}

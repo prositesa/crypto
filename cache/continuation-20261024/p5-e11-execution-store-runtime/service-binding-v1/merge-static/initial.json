@@ -1,0 +1,42 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--no-cache",
+      "--check",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "exit": 1,
+    "output": "unformatted: File would be reformatted\n    --> tests\\architecture\\test_tripwires.py:2529:1\n     |\n2528 |         _assert_e8_shared_data(changed)\n2529 +\n2530 +\n2531 | def test_linux_runtime_opens_only_the_named_service_package() -> None:\n     |\n\n1 file would be reformatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\service-binding-v1\\merge-static\\mypy-cache",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\n"
+  }
+]

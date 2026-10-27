@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+Traceback (most recent call last):
+  File "/src/.cache/p17-portal-view/h1_boundary_probe.py", line 67, in <module>
+    stage.test_existing_native_listing_closure_blocks_collection_until_actual_composite_repair()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/ctl/test_stage_a_wiring.py", line 554, in test_existing_native_listing_closure_blocks_collection_until_actual_composite_repair
+    world = _world()
+  File "/src/.cache/p17-portal-view/h1_boundary_probe.py", line 59, in capture_world
+    world = original_world(*args, **kwargs)
+  File "/work/tests/unit/ctl/test_stage_a_wiring.py", line 226, in _world
+    runtime = asyncio.run(
+        native.build_virtual_account_runtime(
+    ...<8 lines>...
+        )
+    )
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/src/trader/admin/ctl/virtual_account.py", line 2690, in build_virtual_account_runtime
+    await source._materialize(transport, clock, budgets)  # noqa: SLF001 - fixed native custody operation
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/admin/ctl/virtual_account.py", line 2156, in _materialize
+    result = account.initialize()
+  File "/work/src/trader/risk/virtual_account.py", line 335, in initialize
+    candidate, returned = self._prepare(base, current)
+                          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/work/src/trader/risk/virtual_account.py", line 282, in _prepare
+    snapshot, reading, observed, now_ns = _owned_reading(base, self._clock)
+                                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/risk/virtual_account.py", line 152, in _owned_reading
+    native_read()
+    ~~~~~~~~~~~^^
+  File "/src/.cache/p17-portal-view/h1_boundary_probe.py", line 23, in read_bracket
+    return ClockBracketRead(before, utc, after)
+TypeError: ClockBracketRead.__init__() takes 1 positional argument but 4 were given
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T02:58:31.853623+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 109412, "steps": {"snapshot": {"exit": 0, "seconds": 14.4, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "run": {"exit": 1, "seconds": 2.7, "tail": ""}}}

@@ -1,0 +1,55 @@
+{
+ "label": "GROUP14-LE2-FIXED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively"
+ ],
+ "started_utc": "2026-10-27T00:18:05.885462+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86360,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.2,
+   "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}",
+   "files": 1513,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 58
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively",
+      "kind": "failed",
+      "fingerprint": "d0098046c3e923258490a566adf26a21ab8a012300f512689578daed7f3bd339",
+      "lines": [
+       "E               AssertionError: assert 'balance' not in 'imbalance'",
+       "E",
+       "E                 'balance' is contained here:",
+       "E                   imbalance"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

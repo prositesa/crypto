@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively tests/unit/learn/test_learn_properties_authority.py::test_field_name_pin_still_catches_forbidden_direct_and_nested_fields tests/unit/learn/test_learn_properties_authority.py::test_field_name_pin_keeps_the_normative_imbalance_field
+......                                                                   [100%]
+6 passed in 0.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T00:20:59.324974+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85040, "steps": {"snapshot": {"exit": 0, "seconds": 23.1, "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}", "files": 1513, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}}}}}

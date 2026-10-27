@@ -1,0 +1,44 @@
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_cycle.py:316:5
+    |
+314 |     tmp_path: Path, tamper: str
+315 | ) -> None:
+316 |     from trader_domain.brain_catalog import Role
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+317 |     from trader_domain.brain_ids import request_id_of
+318 |     from trader_domain.brain_records import CycleRequestFinish
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_cycle.py:317:5
+    |
+315 | ) -> None:
+316 |     from trader_domain.brain_catalog import Role
+317 |     from trader_domain.brain_ids import request_id_of
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+318 |     from trader_domain.brain_records import CycleRequestFinish
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_cycle.py:318:5
+    |
+316 |     from trader_domain.brain_catalog import Role
+317 |     from trader_domain.brain_ids import request_id_of
+318 |     from trader_domain.brain_records import CycleRequestFinish
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+319 |
+320 |     clock = ManualClock(old.AT_NS)
+    |
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\unit\brain\test_cycle_runtime.py:10:21
+   |
+ 9 | import asyncio
+10 | from pathlib import Path
+   |                     ^^^^
+11 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+Found 4 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

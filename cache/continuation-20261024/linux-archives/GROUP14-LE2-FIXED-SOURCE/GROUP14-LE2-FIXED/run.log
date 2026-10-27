@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/learn/test_records.py::test_training_example_rejects_inconsistent_observed_cash_and_return tests/unit/learn/test_records.py::test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return tests/unit/learn/test_adapt.py::test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced tests/unit/learn/test_records.py::test_raw_money_rejects_native_coercion_and_unbounded_inputs tests/unit/learn/test_records.py::test_malformed_or_unbound_execution_facts_fail_closed tests/unit/learn/test_records.py::test_literal_linear_cost_components_and_rebate_are_exact tests/unit/learn/test_records.py::test_recurring_coin_ratio_and_observed_settlement_are_distinct tests/unit/learn/test_records.py::test_shortfall_is_independent_of_ambient_decimal_context tests/unit/learn/test_records.py::test_training_example_round_trip_confidence_and_original_references tests/unit/learn/test_records.py::test_manual_and_missing_quality_still_record_everything_but_are_excluded tests/unit/learn/test_records.py::test_training_example_revalidates_nested_native_tamper_without_json_rescue tests/unit/learn/test_adapt.py::test_parameter_step_creates_a_distinct_version_and_half_size_probation tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps tests/unit/learn/test_adapt.py::test_manifest_exact_golden_field_list_and_independent_digest tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry tests/unit/learn/test_records.py::test_c1_literal_single_cause_goldens tests/unit/learn/test_records.py::test_good_bad_loss_truth_table tests/unit/learn/test_learn_properties_authority.py
+..........................................................F              [100%]
+=================================== FAILURES ===================================
+___ test_training_example_field_names_exclude_balance_and_bench_recursively ____
+
+    def test_training_example_field_names_exclude_balance_and_bench_recursively() -> None:
+        # Includes nested model types, not just a top-level spelling test.
+        pending: list[type[BaseModel]] = [TrainingExample]
+        seen: set[type[BaseModel]] = set()
+        while pending:
+            model = pending.pop()
+            if model in seen:
+                continue
+            seen.add(model)
+            for name, field in model.model_fields.items():
+>               assert "balance" not in name.casefold()
+E               AssertionError: assert 'balance' not in 'imbalance'
+E                 
+E                 'balance' is contained here:
+E                   imbalance
+
+tests/unit/learn/test_learn_properties_authority.py:69: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively
+1 failed, 58 passed in 0.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T00:18:05.885462+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86360, "steps": {"snapshot": {"exit": 0, "seconds": 19.2, "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}", "files": 1513, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 58}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively", "kind": "failed", "fingerprint": "d0098046c3e923258490a566adf26a21ab8a012300f512689578daed7f3bd339", "lines": ["E               AssertionError: assert 'balance' not in 'imbalance'", "E", "E                 'balance' is contained here:", "E                   imbalance"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively
+RED GROUP14-LE2-FIXED: pytest-B: 2 finding(s)

@@ -1,0 +1,71 @@
+{
+  "reviewer": "phase9_ensemble",
+  "disposition": "CLOSED0_ROOT_ONE_LITERAL_GID_DELTA_ONLY",
+  "findings": [],
+  "source_commit": "f5eadf05f",
+  "source_image": "bb4d6d959/1490/ZIP634d20f0",
+  "pins_before": {
+    "entrypoint": "18bd415e7588a9f24a7ee128aad20640518a7322de2f37b90eaddcd6e7f98a96",
+    "receiver": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e"
+  },
+  "proof": {
+    "single_literal_inverse_byte_exact": true,
+    "before_sha256": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+    "before": "releases:1003:1003:755",
+    "after": "releases:1003:1004:755",
+    "native_RELEASE_GROUP": 1004,
+    "owner_mode_and_all_other_script_bytes_held": true
+  },
+  "authorship_limit": "Reviewer authored original IMAGE; independent scope ONLY ROOT one-literal delta, reuse separate prior peer evidence for original source.",
+  "reason": [
+    "Aligns real parent group with already-required receiver group; no validation relaxation.",
+    "Owner1003/mode0755/key-copy-unset/auth-fallback/traps/PID1/setpriv/TLS/other directories unchanged byte-exact.",
+    "Native role UID1003/primaryGID1003/supp1004 now binds existing group1004 without added capabilities.",
+    "Earlier wrong-group DIRECTORY_REFUSED remains correct historical evidence."
+  ],
+  "root_native_reused_not_reexecuted": {
+    "qualified": true,
+    "image": "sha256:1c551e40ec2dcb1698571494892206842a0fc281f2018fcf8c0ad3da606f0002",
+    "native": {
+      "native_root_bound": true,
+      "path": "/data/releases",
+      "owner": 1003,
+      "group": 1004,
+      "mode": "0o755",
+      "profile": {
+        "Uid": "1003\t1003\t1003\t1003",
+        "Gid": "1003\t1003\t1003\t1003",
+        "Groups": "1004",
+        "CapEff": "0000000000000000",
+        "CapBnd": "0000000000000000",
+        "NoNewPrivs": "1"
+      },
+      "scope": "ACTUAL_CONTROLLED_DEPLOY_ROLE_NOT_SSH",
+      "schema_or_install_authority": false,
+      "phase_complete": false
+    },
+    "raw_sha256": "e19a8b52bc22b644dac1bf916d56428d7ee64739fa91b0e1a331d6f5c5f7c7a6",
+    "image_ssh_health_after": 0,
+    "phase_complete": false,
+    "not_acceptance": [
+      "SSH_FORCECOMMAND_BINDING",
+      "ACTUAL_BROKER_AND_SCHEMA_PRODUCERS",
+      "INSTALL_ACTIVATE_ROLLBACK",
+      "CURRENT_B7_E4",
+      "ROUTER",
+      "FULL_PHASE6"
+    ],
+    "owned_container_cleanup_exit": 0,
+    "owned_volume_retained": "crypto-real-core-b4929fe618f0-data"
+  },
+  "limits": [
+    "Only controlled deploy-role binding, explicitly NOT SSH ForceCommand.",
+    "No schema/broker producer/installation/activation/rollback/router/fullPhase6 acceptance.",
+    "Historical source-proof native_after NOT_RUN superseded only by separate actual native-binding-after/result.json; not relabelled as earlier PASS.",
+    "No source/Docker/native/router mutation by reviewer."
+  ],
+  "pins_after": {
+    "entrypoint": "18bd415e7588a9f24a7ee128aad20640518a7322de2f37b90eaddcd6e7f98a96",
+    "receiver": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e"
+  }
+}

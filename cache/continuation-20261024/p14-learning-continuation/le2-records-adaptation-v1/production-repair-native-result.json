@@ -1,0 +1,64 @@
+{
+  "result": {
+    "head": "d84cd58445f84a7cd4771b33496a00d0582579cc",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "fd701a4ac38653654aa6539345d505826c1705ad4f600a552b1528f1219d9ea6"
+  },
+  "official_summary": {
+    "label": "GROUP14-LE2-FIXED",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively"
+    ],
+    "started_utc": "2026-10-27T00:18:05.885462+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86360,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.2,
+        "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}",
+        "files": 1513,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 58
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively",
+              "kind": "failed",
+              "fingerprint": "d0098046c3e923258490a566adf26a21ab8a012300f512689578daed7f3bd339",
+              "lines": [
+                "E               AssertionError: assert 'balance' not in 'imbalance'",
+                "E",
+                "E                 'balance' is contained here:",
+                "E                   imbalance"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualification": "failed6 repaired plus50concretelyaffected oldcases+2firstHypothesispropertiesPASS; remaining field-pin oracle falsepositive on normative imbalance. Not59fresh/allGREEN."
+}

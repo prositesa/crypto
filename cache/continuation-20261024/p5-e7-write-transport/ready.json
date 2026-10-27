@@ -1,0 +1,40 @@
+{
+  "status": "FROZEN_SOURCE_FOR_FIRST_E7_NEW_AND_INPUT_AFFECTED_NATIVE_ONLY",
+  "pins": {
+    "src/trader/adapters/base/transport/model.py": "8ebb04c884de4eeb38747f5d40b342886c41410e1c77c172a5a96189d36da4c0",
+    "src/trader/adapters/base/transport/wire.py": "a03491071993f29d3a157fe52a5e407353113c2b53c17b2b2cb0c0e33a5fe2f5",
+    "src/trader/adapters/base/transport/httpx2_transport.py": "f5888cbca7ffac84dd55cde5baf03ceb2ab65d3c7ef82c0ccd84f290473a12eb",
+    "src/trader/adapters/base/transport/stdlib_transport.py": "c876a9d79ee5f60f63775b4de986127bb622750e072967797235fffbdb8a3cd1",
+    "src/trader/adapters/base/transport/protocol.py": "5bd31a7a2cf9e19f5bfd6c1e7082eef08be1caf9361bb5d08e9a5bb07360a801",
+    "src/trader/adapters/base/transport/signing.py": "5b5e979f5d9ff5a06d0857d6aeac23851db550490928086500d215b2f0219d44",
+    "src/trader/adapters/base/transport/__init__.py": "88bf276b1b52da2cdbf22a42ff3ec8a3134a76b74dc72b824fc661b1d0cf9211",
+    "tests/unit/transport/test_models.py": "168a12285ffe789d72c3d1c61f4cdca905ef645ee067dc2080e96c3fa0957b04",
+    "tests/unit/transport/test_surface.py": "8c2705dee4553530df7d1413e2fd4235dac9edfd1b38a4777157b19ef2c5c486",
+    "tests/contract/transport/test_write_contract.py": "fa364415467cf3fe9437285cc0a945d757169951a954e0344fa40f286f2b7959",
+    "tests/architecture/rules/scope.py": "b232de395b18179fd35b9bf8392b3c0e55e54a71ea956bde4e77ea7ac47387f7",
+    "tests/architecture/test_tripwires.py": "d16d82cca30eec71ae8e23c5eddd46690ad904a5b9a86fb25ec4d309b3c2cebb",
+    "docs/ARCHITECTURE.md": "6c0f49b80e070cdc5685e86ef3a18abab535d77b243c7ec8b4ddc5f3a2d2a53d"
+  },
+  "proof_sha256": "7456956ed1f09184f3871f116e4f2e2b6026ae188d906e5c338521201ff086f5",
+  "static": {
+    "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format": "cfe5c6461b42a90595a492aed11f2c8e6eb98b7c4caf2cc9f47e3333185e3f33",
+    "mypy": "99774ae94d9c061d2ee8a3c00a79bb1c6dfd2b0998f7cb389be50e19a0dc7d15"
+  },
+  "selectors": [
+    "tests/contract/transport/test_write_contract.py",
+    "tests/unit/transport/test_models.py",
+    "tests/unit/transport/test_surface.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/contract/venue/test_fake_transport.py",
+    "tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth"
+  ],
+  "reason": "New actual E7 write scenarios on both implementations; model/default/header/signing/request wire inputs changed so full targeted model/surface and actual source-grant/guard tree must be qualified. No unchanged wider legacy transport/phase suites replayed. Nine concrete E6 native GET adapter/real transport consumers are affected by the new native method/settings/prepare inputs and are selected; other E6 wire truth/stream/scripted/meta inputs remain held.",
+  "remaining": [
+    "first native results/causal repairs",
+    "arm64 actual Ed25519 write and required E7 acceptance checks",
+    "E8 native table/licence and E11 registry/rate/time composition",
+    "wholeE7/fullPhase5 independent integrated review/gates/merge/release"
+  ],
+  "native": 0
+}

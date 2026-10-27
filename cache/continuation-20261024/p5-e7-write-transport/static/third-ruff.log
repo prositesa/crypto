@@ -1,0 +1,12 @@
+line-too-long: Line too long (154 > 100)
+  --> src\trader\adapters\base\transport\signing.py:12:101
+   |
+10 | …d with the request body, and
+11 | … and E7 writes put
+12 | … payload is the query string. The signed string is the string that goes on the wire, percent-
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 | …t non-ASCII characters are encoded
+14 | …y the transmitted string.
+   |
+
+Found 1 error.

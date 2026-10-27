@@ -1,0 +1,20 @@
+{
+  "head": "3f153891c6a7ee94f6fa407309ae2b2b363a64a5",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E7-NATIVE-WRITE-FIRST-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E7-FIRST-WRITES-AND-CHANGED-INPUTS",
+    "--",
+    "tests/contract/transport/test_write_contract.py",
+    "tests/unit/transport/test_models.py",
+    "tests/unit/transport/test_surface.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/contract/venue/test_fake_transport.py",
+    "tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth"
+  ]
+}

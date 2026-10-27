@@ -1,0 +1,10 @@
+tests\unit\config\test_brain_keys.py:134: error: Incompatible types in assignment (expression has type "Key[tuple[str, ...]]", variable has type "Key[int]")  [assignment]
+tests\unit\config\test_brain_keys.py:134: error: Incompatible types in assignment (expression has type "Key[tuple[int, ...]]", variable has type "Key[int]")  [assignment]
+tests\unit\brain\test_record_v2.py:50: error: Subclass of "CycleFinishedRecord" and "BrainRecord" cannot exist: would have incompatible method signatures  [unreachable]
+tests\unit\brain\test_cycle.py:66: error: Missing named argument "mode" for "prepare_grounded_context"  [call-arg]
+tests\unit\brain\test_cycle.py:66: note: "prepare_grounded_context" defined in "trader_domain.brain_context"
+tests\unit\brain\test_cycle.py:66: error: Missing named argument "symbol" for "prepare_grounded_context"  [call-arg]
+tests\unit\brain\test_cycle.py:79: error: Incompatible types in assignment (expression has type "tuple[str, str]", variable has type "int")  [assignment]
+tests\unit\brain\test_cycle.py:81: error: Incompatible types in assignment (expression has type "tuple[int, int]", variable has type "int")  [assignment]
+tests\unit\brain\test_admin.py:502: error: Argument "v" to "HealthRequest" has incompatible type "Literal[2]"; expected "Literal[1]"  [arg-type]
+Found 8 errors in 4 files (checked 20 source files)

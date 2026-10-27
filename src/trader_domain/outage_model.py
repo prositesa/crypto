@@ -60,7 +60,7 @@ def classify_boot(previous_boot_id: str, current_boot_id: str) -> BootClass:
 
 @dataclass(frozen=True, slots=True)
 class OutageWindow:
-    """Half-open observation window [start_ms, end_ms), with explicit precision."""
+    """Closed observation window [start_ms, end_ms], with explicit precision."""
 
     start_ms: int
     end_ms: int
@@ -79,7 +79,7 @@ class OutageWindow:
         return self.end_ms - self.start_ms
 
     def contains(self, moment_ms: int) -> bool:
-        return self.start_ms <= moment_ms < self.end_ms
+        return self.start_ms <= moment_ms <= self.end_ms
 
 
 class ProtectionState(StrEnum):

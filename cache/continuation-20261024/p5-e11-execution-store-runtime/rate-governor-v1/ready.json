@@ -1,0 +1,23 @@
+{
+  "status": "SOURCE_FROZEN_STATIC2_GREEN_NATIVE_PENDING",
+  "source_head": "8c358f424ab3d6b331d5b8bb8bbee57a16b2e5dd",
+  "files": 1572,
+  "archive_sha256": "0a08670a879acabe6dd4905ec22b87c4420ad9e4c939599bb846e97b3c684d26",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E11-RATE-GOVERNOR-SOURCE-20261027",
+  "pins": {
+    "src/trader/execution/rate.py": "0d076839e7d4552bd77bf64712b672ac49fbb3163f5064c1b97f8e24e41b753c",
+    "tests/unit/execution/test_rate_governor.py": "eb4916db98b306358c51b6c2d9b5f1da93e7ca27a69665beda7e021fbe8a4d84"
+  },
+  "new_candidates": 12,
+  "affected_selectors": 4,
+  "expected_cases": 16,
+  "native_runs": 0,
+  "selectors": [
+    "tests/unit/execution/test_rate_governor.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+    "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+  ],
+  "next": "Run12 new governor cases plus4 architecture cases on Linux A/B and tools. Read actual outcomes; no E11/P5 acceptance, deployment or LIVE/paid authority."
+}

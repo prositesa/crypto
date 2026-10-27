@@ -1,0 +1,139 @@
+{
+ "label": "P5-E11-RATE-FIRST16-B-20261027",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once",
+  "failed: tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything",
+  "failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+ ],
+ "started_utc": "2026-10-27T17:57:21.611887+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108860,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.2,
+   "tail": "{\"files\": 1572, \"directories\": 158, \"skipped\": 0}",
+   "files": 1572,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 28.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything",
+      "kind": "failed",
+      "fingerprint": "5f585fc6c26ef80e00b932f99bd1a3776522f532b7e0d166bc2d545a5b3e3d0e",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()).own_in_window",
+       "E        +    where BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()) = VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned",
+       "E        +      where VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=10, cap_non_protect=5, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=1, orders_cap_per_minute=1, orders_observed_used=None, open_tickets=3) = snapshot(<VenueId.BI",
+       "E        +        where snapshot = <trader.execution.rate.RateGovernor object at 0x?>.snapshot",
+       "E        +        and   <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "kind": "failed",
+      "fingerprint": "f9fe802e4b4a16327421285ec6db8c86c8d33b271e5fa5075483b5cec751a3f7",
+      "lines": [
+       "E       AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"tra",
+       "E",
+       "E         ---------",
+       "E         Contracts",
+       "E         ---------",
+       "E",
+       "E         Analyzed 476 files, 4052 dependencies.",
+       "E         --------------------------------------",
+       "E",
+       "E         AR-R-01: satellite processes never import the process core KEPT",
+       "E         AR-R-01: satellite processes do not import each other KEPT",
+       "E         AR-D-01: trader_domain (L0) imports no other project package KEPT",
+       "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+       "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+       "E         AR-R-01: engines never import adapters BROKEN",
+       "E         AR-R-01: SQL lives in the store package only KEPT",
+       "E         AR-B-01: credential backends stay within the admin package KEPT",
+       "E         AR-D-01: core sub-packages form no import cycle KEPT",
+       "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+       "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT",
+       "E         AR-D-06: only the transport package speaks WebSocket KEPT",
+       "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+       "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT",
+       "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+       "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+       "E         AR-MV: the four venue adapters do not import each other KEPT",
+       "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT",
+       "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT",
+       "E         AR-SB-01: the safe box imports no trader package KEPT",
+       "E         AR-SB-02: no trader package imports the safe box KEPT",
+       "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+       "E         AR-B-01: cipher and KDF primitives stay in admin KEPT",
+       "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT",
+       "E         AR-P-05: protection and reconciliation never call the risk engine KEPT",
+       "E         AR-P-05: only the service composes the private Binance faces KEPT",
+       "E         AR-P-05: simulation and paper never reach Binance or a database KEPT",
+       "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT",
+       "E         AR-B-10: the Core brain stays within its declared import boundary KEPT",
+       "E         AR-P-10: intelligence imports only its own package and L0 ports KEPT",
+       "E         AR-P-10: plans import only their own package and L0 ports KEPT",
+       "E         AR-P-10: only the service composes intelligence and plans KEPT",
+       "E",
+       "E         Contracts: 31 kept, 1 broken.",
+       "E",
+       "E",
+       "E         ----------------",
+       "E         Broken contracts",
+       "E         ----------------",
+       "E",
+       "E         AR-R-01: engines never import adapters",
+       "E         --------------------------------------",
+       "E",
+       "E         trader.execution is not allowed to import trader.adapters:",
+       "E",
+       "E         -   trader.execution.rate -> trader.adapters.base.transport.ratelimit (l.10)",
+       "E",
+       "E         -   trader.execution.rate -> trader.adapters.binance.budget (l.11)",
+       "E",
+       "E",
+       "E         AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).",
+       "E",
+       "E         LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_c",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared do"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

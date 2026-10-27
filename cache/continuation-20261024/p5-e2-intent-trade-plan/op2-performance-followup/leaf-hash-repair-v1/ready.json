@@ -1,0 +1,35 @@
+{
+  "status": "SOURCE_FROZEN_STATIC4_GREEN_NATIVE_PENDING",
+  "source_head": "e30c236a07931b9b7fc0a02faad6d55347297abf",
+  "files": 1569,
+  "archive_sha256": "4481de5556d86504489e91f50812f52340805244f7382109263546eb64eb7420",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E2-LEAF-HASH-SOURCE-20261027",
+  "pins": {
+    "src/trader_domain/risk_book.py": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47",
+    "src/trader_domain/risk_verdict.py": "d9fdde3a847372db1eebdee66e3116e34a410c85b62a51eea31f297018b663d1",
+    "src/trader_domain/risk_scope.py": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85",
+    "tests/unit/risk/test_scope_leaf.py": "8437e248fd13a2c6db381939d36c7cd687e4a5b34e6404e9b45f87b19c9607d2"
+  },
+  "new_candidates": 3,
+  "affected_candidates": 13,
+  "architecture_candidates": 2,
+  "expected_cases": 18,
+  "native_runs": 0,
+  "selectors": [
+    "tests/unit/risk/test_scope_leaf.py",
+    "tests/unit/risk/test_records.py::test_a_sealed_approval_verifies_and_reads_back",
+    "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+    "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused",
+    "tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder",
+    "tests/unit/risk/test_one_encoder.py::test_the_risk_path_hashes_a_value_nested_max_nesting_deep",
+    "tests/unit/risk/test_one_encoder.py::test_the_risk_path_refuses_what_the_one_encoder_refuses",
+    "tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+    "tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+    "tests/unit/risk/test_one_encoder.py::test_the_risk_modules_import_the_one_encoder",
+    "tests/unit/risk/test_book.py::test_a_scope_is_one_venue_or_the_aggregate",
+    "tests/unit/execution/test_oms_property_inputs.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_risk_static.py::test_set_1_real_risk_and_venue_helpers_never_add_different_units"
+  ],
+  "next": "Run this exact bounded selection on Linux A/B plus tools. No timing or full phase claim before actual results."
+}

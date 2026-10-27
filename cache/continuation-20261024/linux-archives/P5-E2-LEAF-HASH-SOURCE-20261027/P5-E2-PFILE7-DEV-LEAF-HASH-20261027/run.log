@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=dev --durations=0 tests/unit/execution/test_oms_properties.py
+.......                                                                  [100%]
+============================== slowest durations ===============================
+0.49s call     tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch
+0.25s call     tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules
+0.16s call     tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency
+0.13s call     tests/unit/execution/test_oms_properties.py::test_op4_raw_classifier_is_total_and_success_requires_clean_http_200
+0.11s call     tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes
+0.10s call     tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws
+0.09s call     tests/unit/execution/test_oms_properties.py::test_op4_native_sent_body_never_turns_parse_uncertainty_into_success
+
+(14 durations < 0.005s hidden.  Use -vv to show these durations.)
+7 passed in 2.03s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T13:05:28.422636+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89752, "steps": {"snapshot": {"exit": 0, "seconds": 15.9, "tail": "{\"files\": 1569, \"directories\": 158, \"skipped\": 0}", "files": 1569, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 7}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E2-PFILE7-DEV-LEAF-HASH-20261027: pytest-B

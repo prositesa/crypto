@@ -1,0 +1,20 @@
+{
+  "status": "ACTUAL31PASS_EACH_LEG_AND_TOOLS_GREEN_BOUNDED_TIMING_PENDING",
+  "source_head": "e30c236a07931b9b7fc0a02faad6d55347297abf",
+  "files": 1569,
+  "archive_sha256": "4481de5556d86504489e91f50812f52340805244f7382109263546eb64eb7420",
+  "selector_count": 14,
+  "planned_case_count": 18,
+  "actual_case_count_per_leg": 31,
+  "count_disposition": "The initial18 estimate omitted existing encoder parametrization. Actual31 includes the same14 preflighted selectors with no added selector; preserve FIRST18 labels as historical names, but record31 outcomes and never claim18 passed.",
+  "new_compatibility_cases": 3,
+  "legs": {
+    "A": {"label": "P5-E2-LEAF-HASH-FIRST18-A-20261027", "passed": 31, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0, "raw_sha256": "8f575e850d843391bac9d71767850fbaedf6cd58f331c5a915b582ba312b03cd", "source_unchanged": true},
+    "B": {"label": "P5-E2-LEAF-HASH-FIRST18-B-20261027", "passed": 31, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0, "raw_sha256": "486e2b5029877710938568eeb0822662a40c77945adcb822d3468d883c2cc4c9", "source_unchanged": true}
+  },
+  "tools": {"label": "P5-E2-LEAF-HASH-TOOLS-20261027", "raw_sha256": "922dbec43e7f5a4fd666fb5ae438813616efc5c5575994ca3538d0600f119ab6", "ruff": "GREEN", "format_files": 1187, "mypy_files": 1162, "contracts_kept": 32, "contracts_broken": 0, "locks": "GREEN", "source_unchanged": true},
+  "compatibility": "ScopeKind public identity/pickle/schema, both approval hash pipelines, changed-seal refusal, independent fixture equality and selected import/settlement contracts all pass on native Linux.",
+  "preserved": "Current timingRED2.31, old2.07, original1284+17 E11 failure, OP2 DIAGNOSTIC_REFUSED and static/format/mypy repair histories remain. No test/oracle/threshold/profile/grant or native verify change.",
+  "next": "ONE cold whole P-file7 dev100 timing is running on this same immutable source as P5-E2-PFILE7-DEV-LEAF-HASH-20261027. Read its actual result; no gain or phase acceptance asserted yet.",
+  "remaining": "Timing result, remaining E11/full Phase5 scope, whole gates, ARM, mutations, integrated independent review, verified merge and required release."
+}

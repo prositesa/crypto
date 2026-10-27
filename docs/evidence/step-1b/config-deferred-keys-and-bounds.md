@@ -77,7 +77,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `runtime.autostart.enabled` | 19 | true |  | DP section 6, DP 8.1 |
 | `runtime.restart.interval_s` | 19 | 60 |  | DP section 6, DP 8.1 |
 | `runtime.restart.count` | 19 | 3 |  | DP section 6, DP 8.1 |
-| `runtime.heartbeat.interval_s` | 19 | 10 |  | DP section 6, DP 8.1 |
 | `runtime.heartbeat.alert_after_s` | 19 | 120 |  | DP section 6, DP 8.1 |
 | `runtime.power.gap_detect_s` | 19 | 30 |  | DP section 6, DP 8.1 |
 | `runtime.backup.interval_h` | 19 | 6 |  | DP section 6, DP 8.1 |

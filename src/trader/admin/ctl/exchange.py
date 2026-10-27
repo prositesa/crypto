@@ -125,6 +125,9 @@ from pydantic import ValidationError
 
 from trader.adapters.base.readonly import ReadOnlyAdapterView
 from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_USAGE, exit_code_for
+from trader.admin.ctl.preflight import StatusOptions, run_exchange_status, run_public_probe
+from trader.admin.ctl.preflight.checks import LeverageCaps
+from trader.admin.ctl.preflight.report import ConfiguredStatusOptions
 from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
 from trader.admin.ctl.render import ping_report_lines, safe_text, status_report_lines
 from trader.admin.ctl.wiring import ExchangeWiring, KeyNotReadyError
@@ -137,9 +140,6 @@ from trader.config.keys import (
     RISK_MAX_LEVERAGE,
     family_limit_name,
 )
-from trader.sys.preflight import StatusOptions, run_exchange_status, run_public_probe
-from trader.sys.preflight.checks import LeverageCaps
-from trader.sys.preflight.report import ConfiguredStatusOptions
 from trader_domain.clock import MAX_SAMPLE_COUNT
 from trader_domain.guard_wire import CeilingKey, CeilingView
 from trader_domain.risk_ports import CeilingSource, GuardUnavailable

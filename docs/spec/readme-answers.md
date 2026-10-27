@@ -987,6 +987,11 @@ GitHub merge before marking MERGED. Bounded component acceptance is distinct fro
 acceptance; an invented CLOSED-versus-complete terminology does not replace reporting real
 unfinished work. AGENTS section3 carries this rule for all programmers; CLAUDE imports AGENTS.
 This is workflow/documentation discipline, not a product requirement or a gate waiver.
+User reaffirmation (2026-10-27): update the handoff after every completed step so the other
+assistants can continue from the actual result without repeating completed work. This applies
+to every active agent and branch immediately; source, proof, owner, remaining work and exact
+next step stay in the existing single current Now/work-board row and the same commit.
+
 
 
 ## 2026-10-25 — Reaffirm router-only production and correct Windows remnants
@@ -1106,3 +1111,105 @@ closed, without persistent trust or prompts. The user subsequently explicitly ap
 ## 2026-10-25 — Finish phases 5 and 6 completely, then continue through the final phase
 
 The user instructed: after finishing phases 5 and 6, continue phase 7 and every remaining phase until the final one; each phase must close completely. This authorizes continued implementation without another routine hand-over question. Full closure includes the actual phase scope, required authoritative gates and review, verified merges, required release/deployment, current HANDOFF and the existing shared memory. A component proof or merged PR alone does not close a phase. Existing LIVE authorization, secret-handling rules, router deploy mechanism and phase-gate requirements stay binding. Explicitly claimed independent work may continue in parallel without taking over another session's files.
+
+
+## 2026-10-26 — Continue locally while away from the home router
+
+قبل مغادرة البيت وأخذ اللابتوب، طلب المستخدم رفع كل ما هو معلق وجاهز ويحتاج الراوتر الآن. بعد الخروج يستمر العمل البرمجي والفحوص المحلية؛ تُؤجل تغييرات الراوتر الجديدة إلى العودة للشبكة المنزلية. يبقى النقل عبر scripts/sync_state.py deploy وفحوصه المطلوبة.
+
+
+## 2026-10-26 — Start phases 7, 8, 9 and 10 in parallel
+
+The user instructed: «ابدا مرحله 7 و 8 و 9 و 10 بالتوازي». Start phase 7 (Claude provider), phase 8 (Gemini provider), phase 9 (multi-AI routing and ensemble) and phase 10 (AI opportunity detection) concurrently on separately claimed branches with disjoint file ownership. This supersedes the earlier sequential-start instruction for these phases. Continue phases 5 and 6 and their running checks; preserve all accepted work and verification evidence. Parallel implementation does not waive dependency validation, complete phase scope, authoritative gates, independent integrated review, verified merges, required release/deployment or current HANDOFF/shared memory. No LIVE, paid provider requests, new sign-in or credential copying is authorized by this scheduling decision. Router writes remain through sync_state.py deploy and deferred while away.
+
+
+## 2026-10-26 — Validate changed dependency inputs before integration gates
+
+The user supplied an explicit AGENTS rule: unchanged test/function AST is not unchanged behaviour when package, grant, documentation or configuration inputs changed. Qualify the actual dependency inputs after a merge and run affected architecture checks before an expensive authoritative gate. Preserve failed or interrupted runs; focused passes never upgrade a RED whole gate to GREEN. This changes verification ordering, not product limits or phase acceptance.
+
+
+## 2026-10-26 — Router actions wait for explicit home-network confirmation
+
+The user reaffirmed that the laptop is still away from the home router and asked to defer router work until he says he is connected there. Defer actual router connections, inventory, transfers, deployment and on-router runtime checks. Continue programming and local Linux/Docker verification in parallel; an emulated ARM test on the laptop is not an on-router test. Preserve queued deployment evidence and the existing sync watcher/locks. No LIVE or provider-call permission changes.
+
+
+## 2026-10-26 - Home-router return confirmed; resume ready work
+
+The user explicitly reported being connected to the home router and directed continuing project closure and all pending work. This lifts the preceding off-home deferral for router connectivity, inventory, synchronization and ready deployment. Continue code branches in parallel. Actual Windows SSH now returns Linux/aarch64. Deploy only reviewed, gate-qualified manifest entries through sync_state.py deploy, with its tests/self-check/rollback. Do not promote unfinished PR23, E3 or L9, propagate the refused cache deletions, break sync locks, or infer LIVE/paid-provider permission.
+
+
+## 2026-10-26 - Specialists under each brain; traceable decisions and honest results
+
+The user supplied two trading-bot videos and an article and directed us to build a stronger system with many specialist agents under each connected brain while continuing the whole project. The first video marks trade-level detail illustrative; the second shows trader copying. Their figures are self-reported, not independently verified profit evidence.
+
+Implement this through the existing brain plan: Core-owned bounded worker graphs, explicit parent/context/work identity, existing seven canonical roles, closed judgment, sourced facts with UNKNOWN for missing evidence, finite WATCH, and a full decision/risk/order/fill/cost/exit audit join. Same-family children add no votes, diversity or effective sample size. Calls queue within existing account limits and native CLI isolation. Execution and logging remain deterministic services.
+
+Show actual provider/account/coordinator/worker states and financial provenance. Keep PREDICT/hypothetical, PAPER and LIVE distinct. Separate cashflows, fees, funding, slippage and missing conversion evidence from trading performance. Match calibration to a prospectively defined target: p(BUY) or stated confidence is not p(net profit). Preserve current B3 direction/barrier targets and risk authority.
+
+Do not adopt Jev, copy-trading/DeFi routes, example thresholds, per-order APPROVE workflow or any profit promise. Existing product scope, SafeBox ceilings, one human GO LIVE confirmation and phase gates remain binding. Existing .cache/brain-design/PLAN.md amended in place as BR-REF-20261026-1 through7. Implementation and acceptance remain open.
+
+
+### 2026-10-26 clarification: each brain owns its team and the desk runs continuously
+
+The user reaffirmed that EACH connected eligible brain has its own specialist agents and asked about repeated daily trading like the supplied videos. The required outcome is the full autonomous research, monitoring, independent challenge, decision, prepared plan, coded risk/execution, position/exit management and outcome-learning cycle, with a common operational screen. Identity data and logs alone do not satisfy it. This continues the existing 24/7 and conditional-plan/fast-layer decisions above; it does not authorize new venue/product scope, risk ceilings, a forced daily trade quota or a claim of video-level throughput/profit. Open-position capacity is distinct from trades per day. Measure end-to-end decision and execution latency, sustained throughput, quota saturation, slippage and net costs on the actual router before claiming a supported rate.
+
+
+### 2026-10-26 implementation reconciliation of the existing automatic-unlock approval
+
+No new user decision: the Linux port approvals2026-10-15 row already selects RouterOS container environment as the automatic vault-master bootstrap source. The derived Linux-plan global Config.Env prohibition contradicted that chosen source. ROOT reconciled the existing plan and precedence notes to distinguish trusted runtime bootstrap metadata from prohibited baked-image/application/log/child-environment secrets, after independent audits b6422cd1/498dbeba. Actual root/admin visibility and denial to other roles still need native evidence; old C3 is not relabelled PASS. This changes no SafeBox LOCKED/boundary assertion or vault backend, grants no AI access and does not authorize LIVE or paid calls.
+
+
+## 2026-10-26 — Start Phase 17 portal in isolated contract files
+
+User: «أفضل بداية لكيمي حاليًا المرحلة 17: البورتال، بملفات محددة وعقود بيانات واضحة، بينما نكمل التنفيذ وربط العقول. هذا أوفر من دخوله على ملفات نشتغل عليها الآن أو محاولة النشر النهائي قبل جاهزية التشغيل».
+
+Start Kimi Code on Phase 17 portal work in specifically claimed files with explicit data contracts while execution and brain wiring continue in their existing lanes. The first bounded slice is the pure L0 display kernel in NEW `src/trader_domain/portal_view.py` and NEW `tests/unit/domain/test_portal_view.py`, on a separate branch/worktree. It excludes contended execution/brain/config files, portal routes, credential handling, final deployment and production wiring.
+
+This scheduling choice does not mark earlier phases, FN0 or Phase 17 accepted and does not waive dependency validation, authoritative gates, ARM qualification, independent integrated review, verified merge or release/deployment requirements. No LIVE/paid request or secret access is authorized.
+
+
+## 2026-10-26 — Portal ownership and phases 5-16 continuation
+
+The user confirms Kimi owns Phase17 portal and directs ROOT to coordinate what each phase exposes there. ROOT continues5-16 toward requested completion today, with full scope, required gates, integrated independent review, verified merges/release and current documentation; no duplicated completed work or overlapping Kimi files. The deadline/continuation waive no acceptance, secret isolation or LIVE/paid-request gates. Current FN0 ownership remains in HANDOFF. Coordination uses existing P17PLAN and pinned interface packet.
+
+
+## 2026-10-26 — Start Phase 18 in parallel and preserve progress
+
+User: «طيب اشتغل ب مرحله 18 بالتوازي مع 17 ووثق وين وصلت فيها عشان لو وقفت ولا شئ».
+
+Start Phase 18 security hardening concurrently with Phase 17 on separately claimed files. The first bounded slice is FN15's pure secret-sink scanner in NEW `src/trader/obs/__init__.py`, `src/trader/obs/sink_scanner.py`, and `tests/security/test_secret_sinks.py`, using synthetic canaries only. It does not touch real secrets, Phase 17 files, brain guards, sink wiring, deployment or the router.
+
+Commit small and record actual progress, checks, evidence, remaining work and the exact next step in the existing HANDOFF and shared synchronization so an interruption does not lose work. Parallel work and continuation do not waive V17, FN15/Phase 18 scope, authoritative gates, independent integrated review, verified merge or deployment requirements. No LIVE/paid request or credential access is authorized.
+
+
+## 2026-10-27 — Parallel delivery groups and phase ownership
+
+The user confirms ROOT delivers phases5-16 and Kimi delivers17-20, accepting three parallel ROOT groups:5,6-10,11-16. Close and merge actually completed scopes with their required acceptance/review/source identity; keep full phase completion honest. The requested completion deadline does not waive plan scope, phase gates, secret isolation, verified merges/deployment or LIVE/paid-request gates. Existing shared cache/memory/HANDOFF and disjoint file ownership remain mandatory. Earlier portal-only ownership is expanded to17-20; currently claimed ROOT Linux/runtime foundation files stay owned until a concrete qualified handoff to prevent concurrent edits.
+
+
+## 2026-10-27 — Start Phases 19 and 20 in parallel with 17 and 18
+
+User: «خذ معاك مرحله 19 و 20».
+
+Start Phase 19 crash recovery and Phase 20 router deployment in separately claimed bounded slices alongside Phases 17 and 18. The first Phase 19 files are NEW `src/trader_domain/outage_model.py` and `tests/unit/domain/test_outage_model.py` on `kimi/p19-outage-model`; the first Phase 20 files are NEW `src/trader_domain/wizard_model.py` and `tests/unit/domain/test_wizard_model.py` on `kimi/p20-first-run-wizard`. These are pure typed data contracts, not runtime recovery, provider tests, release activation, router rollout or phase acceptance.
+
+Every meaningful result must update HANDOFF/evidence and sync so work resumes after interruption. Parallel scheduling does not waive full scope, earlier/current gates, independent integrated review, verified merge, required deployment or LIVE/paid-request restrictions.
+
+
+## 2026-10-27 — Autonomous continuation from the measured usage baseline
+
+The user requested autonomous continuation while sleeping, starting the five-hour count at 2026-10-27 00:05:36 +0300. An active goal covers complete Phases 17-20. The first one-shot continuation is `01M5X0HS1G0N97HXDZY504FJGN` at 05:06; its prompt creates the next one-shot five hours after each fire while the goal remains unfinished. Earlier fixed five-hour and hourly jobs were replaced, not duplicated.
+
+Continue from HANDOFF and saved evidence without routine user questions. Actual quota may be read only through an officially accessible `/usage` or Console route; if unavailable, record that limitation instead of inventing a counter or reset. Continue while model calls are accepted and use only product-enabled balances. No purchase, billing enablement, upgrade, LIVE/paid-provider request, real secret access or gate waiver is authorized. Full phase scope, acceptance, independent review, verified merges and required Linux deployment remain the completion contract.
+
+
+## 2026-10-27 — Continue with resume and release contracts
+
+Continuation under the existing parallel-phase and autonomous-continuation decisions: next bounded Phase 19 files are `src/trader_domain/resume_model.py` and `tests/unit/domain/test_resume_model.py` on `kimi/p19-resume-model`; next Phase 20 files are `src/trader_domain/release_model.py` and `tests/unit/domain/test_release_model.py` on `kimi/p20-release-model`. These are typed L0 resume/activation/rollback contracts, not runtime recovery, release activation, router rollout or phase acceptance. Existing Phase 17 RED and its unresolved cause remain open. HANDOFF/evidence must record each result and exact next step; full gates, independent review, verified merges and required deployment stay mandatory.
+
+
+## 2026-10-27 — Close Phases 5 and 6 before independent expansion
+
+The user explicitly prioritizes complete closure of Phases 5 and 6 first because they unlock later dependencies. Preserve the existing parallel team and all completed work, with exclusive file ownership; redirect available work to the actual prerequisites and producers blocking these two phases. Preserve unfinished Phases 7–16 on their current branches rather than discarding or repeating them.
+
+Each pull request must have one concrete goal and a smaller reviewable scope. Fix actual RED immediately (including Phase 17, still owned by Kimi), preserving the original failure and requiring a proven repair before another whole-gate run. Do not repeat GREEN checks without a changed, failed or concretely affected input. ROOT maintains one explicit merge-priority queue in the existing HANDOFF. Queue membership is tracking priority, not auto-merge authorization for unfinished work; scope, authoritative gates, integrated review, source identity, verified merge and required deployment remain the closure contract. Keep parallelism and strict ownership; do not relax risk, secret, LIVE or paid-call gates.

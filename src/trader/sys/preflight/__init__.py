@@ -22,12 +22,9 @@ change the verdict, which is why the verdict is never "the account is ready", on
 passed".
 """
 
-from trader.sys.preflight.facts import (
-    ExchangeFacts,
-    PublicFacts,
-    ReadFailure,
-    StatusOptions,
-)
+# Static compatibility exports; one implementation lives under trader.admin.ctl.
+
+from trader.sys.preflight.facts import ExchangeFacts, PublicFacts, ReadFailure, StatusOptions
 from trader.sys.preflight.model import (
     CheckResult,
     CheckStatus,

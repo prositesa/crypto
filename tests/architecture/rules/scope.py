@@ -146,7 +146,11 @@ NETWORK_CALL_NAMES = frozenset(
 # reasons: ``ctypes`` reads the console mode in the Vault and the volume flags in the Store). The
 # import contract AR-D-06-WS bars the same module from ``trader.adapters.binance`` as well.
 PHASE_3_BARRED_MODULES = frozenset({"ctypes"})
-PHASE_3_PATH_PREFIXES = ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
+PHASE_3_PATH_PREFIXES = (
+    "src/trader/marketdata/",
+    "src/trader/sys/marketcheck/",
+    "src/trader/admin/ctl/marketcheck/",
+)
 # Win32 credential names remain permanent bans after L7 removes their two old grants.
 CREDENTIAL_MODULES = frozenset(
     {
@@ -233,6 +237,8 @@ LATER_PHASE_CLASSES = frozenset(
         "OkxTradeFace", "TwoLegCoordinator", "VenueEventReader",
         # the Kraken build (.cache/kr-design/PLAN.md, task KR0): reserved for KR16 and KR17
         "KrakenTradeFace", "KrakenUserStream",
+        # Phase 10 OP0: reserve the single plan/arming/fire/exit ownership.
+        "TriggerEngine", "PlanBook", "ArmingBook", "FastLane", "ExitEngine",
     }
 )  # fmt: skip
 _FILLED_IN = re.compile(r"Filled in:(?P<text>.*?)(?:\n(?=\S)|\Z)", re.DOTALL)
@@ -694,7 +700,9 @@ PHASE_3_GRANTS: tuple[Grant, ...] = (
 # Packages whose docstring names Phase 3 as the owner and that may therefore hold code now.
 # `trader.sys` itself stays docstring-only; `trader.sys.marketcheck` does not exist yet (the task
 # that creates it gives it a docstring that names Phase 3, which the tripwire tests then check).
-PHASE_3_PACKAGES = frozenset({"trader.marketdata", "trader.sys.marketcheck"})
+PHASE_3_PACKAGES = frozenset(
+    {"trader.marketdata", "trader.sys.marketcheck", "trader.admin.ctl.marketcheck"}
+)
 
 # Phase 4 (AR-P-04, the risk engine: decision logic only, no order, no network, no new signed
 # request), taken on 2026-10-15 (docs/spec/readme-answers.md, row "Phase 4 plan and its
@@ -727,6 +735,14 @@ PHASE_4_GRANTS: tuple[Grant, ...] = (
 # The L0 risk modules live in trader_domain (a Step 1b package) as src/trader_domain/risk_*.py;
 # tests/architecture/test_risk_static.py scans both places.
 PHASE_4_PACKAGES = frozenset({"trader.risk"})
+
+# OP0 opens pure plan coordination homes, without any restricted capability.
+_PHASE_10 = "ARCHITECTURE AR-P-10"
+_PHASE_11 = "ARCHITECTURE AR-P-11"
+PHASE_10_PACKAGES = frozenset({"trader.intel", "trader.plans"})
+PHASE_11_PACKAGES: frozenset[str] = frozenset()
+PHASE_10_GRANTS: tuple[Grant, ...] = ()
+PHASE_11_GRANTS: tuple[Grant, ...] = ()
 
 # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
 # opening a package grants no trading, private-stream, credential or network operation.
@@ -958,6 +974,34 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         _PHASE_5 + " E2; canonical request forbids credentials; SC9.2; M56",
         "Immutable denylist element only; the mandatory AST guard rejects reads, "
         "storage and calls.",
+    ),
+)
+
+
+# L8 opens only the public service composition home. Diagnostics retain Phase 3
+# restrictions at their new Admin owner and static Sys compatibility paths above.
+LINUX_RUNTIME_PACKAGES = frozenset({"trader.sys.service"})
+RUNTIME_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader/sys/service/server.py",
+        "SCOPE-NET",
+        "imports socket",
+        ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "SO_PEERCRED on the local public Core socket; no remote or trading authority",
+    ),
+    Grant(
+        "src/trader/sys/service/server.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "No-body liveness probe before recovery of an owned stale local Core socket",
+    ),
+    Grant(
+        "src/trader/sys/service/server.py",
+        "SCOPE-NET",
+        "calls start_unix_server",
+        ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "Read-only health and market Unix listener for allowed kernel peer UIDs",
     ),
 )
 

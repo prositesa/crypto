@@ -497,6 +497,8 @@ Evidence integrity rules (D-12): E-01 backtests apply to deterministic Strategy 
 
 ### 2.2 Components (use exactly these names)
 
+In Phase 10/11 terminology, an Engine is deterministic code; a Manager is an AI role.
+
 | Name | Process | Responsibility | Owner doc |
 |---|---|---|---|
 | `Sys` | core | System State Manager: system state, ceiling, `live_authorization`, entry gate, AAL aggregation | ARCHITECTURE |
@@ -514,6 +516,12 @@ Evidence integrity rules (D-12): E-01 backtests apply to deterministic Strategy 
 | `MarketData` | core | Streams and REST ingestion, local order books, candle and series store | MARKET_INTELLIGENCE |
 | `Intel` | core | Features, multi-timeframe views, Regime Engine, news and on-chain adapters | MARKET_INTELLIGENCE |
 | `OppEngine` | core | Opportunity Engine: deterministic scanner and scorer | MARKET_INTELLIGENCE |
+| `TriggerEngine` | core | Single conditional-plan entry fire path through PlanIntake and the Risk Engine (OP11) | P10 PLAN |
+| `PlanBook` | core | Persists AI-authored conditional plans and their lifecycle (OP11) | P10 PLAN |
+| `ArmingBook` | core | Holds expiring brain-issued arming sheets; default DISARMED (OP11) | P10 PLAN |
+| `FastLane` | core | Coordinates fast rules under valid arming and budgets; never dispatches an entry itself (OP13) | P10 PLAN |
+| `ExitEngine` | core | Deterministic, risk-reducing management and exit evaluation (OP16) | P10 PLAN |
+| `ReviewDue` | core | Schedules bounded position-management reviews without manufacturing authority (OP17) | P10 PLAN |
 | `Scheduler` | core | Episode Scheduler: wake planner, cycle plans, priority queue | AI_AGENT |
 | `Evidence` | core | Evidence Pack Builder | AI_AGENT |
 | `Budget` | core | Budget Governor: per-provider caps, user reserve, coalescing | AI_PROVIDERS |
@@ -764,6 +772,13 @@ A regime is a vector, not one label, because the 21 names of M§14 describe diff
 
 `ExitReason`, group A (chosen by the AI, M§23 verbatim): `THESIS_INVALIDATED`, `REGIME_CHANGE`, `TARGET_REACHED`, `MOMENTUM_EXHAUSTION`, `REVERSAL`, `RISK_INCREASE`, `LIQUIDITY_CHANGE`, `BETTER_OPPORTUNITY`, `PORTFOLIO_RISK`, `EMERGENCY`. Group B (system or policy origin): `STOP_LOSS_HIT`, `TAKE_PROFIT_HIT`, `TRAILING_STOP_HIT`, `LIQUIDATION`, `ADL`, `WIND_DOWN` (after STOP LIVE), `AI_OUTAGE_POLICY`, `PROTECTION_UNVERIFIABLE`, `STAGE_DEMOTION` (the demoted version's trades flattened by `Guard`, EX-72), `ACCOUNT_BREACH` (`Guard` flattened after the daily, weekly or drawdown limit was breached and `breach_grace_s` ran out, RK-91, EX-71), `EXTERNAL_CLOSE` (the position was closed outside the system and found by reconciliation).
 
+Phase 10 OP3 appends these code-executed group B reasons without changing group A:
+`TIME_STOP_HIT` (MOMENTUM_EXHAUSTION), `PLAN_INVALIDATED` (THESIS_INVALIDATED),
+`FUNDING_AVOIDANCE` (RISK_INCREASE), `CLUSTER_DRIFT_REDUCE` (PORTFOLIO_RISK),
+`TRADFI_SESSION_CLOSE` (LIQUIDITY_CHANGE), and `BTC_SHOCK_TIGHTEN` (RISK_INCREASE).
+The last is recorded only for a stop move and is never a close reason. Names and mappings
+are fixed here; OP3/OP16 implementation still requires its tests.
+
 ### 2.9 Loss-cause codes (M§29, verbatim) and classification
 
 `BAD_ENTRY`, `BAD_EXIT`, `WRONG_REGIME`, `FALSE_BREAKOUT`, `LIQUIDITY_TRAP`, `TREND_REVERSAL`, `INSUFFICIENT_CONFIRMATION`, `OVERTRADING`, `LATE_ENTRY`, `EARLY_EXIT`, `STOP_TOO_TIGHT`, `STOP_TOO_WIDE`, `BAD_POSITION_SIZE`, `EXCESSIVE_LEVERAGE`, `SLIPPAGE`, `NEWS`, `ABNORMAL_VOLATILITY`, `DATA_QUALITY`, `EXECUTION_FAILURE`, `AI_REASONING_ERROR`, `RISK_ERROR`, `NORMAL_LOSS`, `UNKNOWN`. Each autopsy stores `loss_class` (`BAD_LOSS` = preventable mistake, `GOOD_LOSS` = reasonable thesis and controlled risk), one `primary_cause` and `secondary_causes[]`. Winning-trade autopsies (M§30) reuse the same record shape with `outcome=WIN` and free structured fields, not loss codes.
@@ -837,6 +852,12 @@ Style: `UPPER_SNAKE`. Alias column = the specification form; the canonical name 
 | `REPORT_READY` | | Learn | Dash, Notify | - |
 
 Sources of the Binance-origin events are in binance.md §15.4 (for example `STOP_TRIGGERED` from `ALGO_UPDATE`, positions from `ACCOUNT_UPDATE` confirmed by `positionRisk`).
+
+Phase 10 OP3 appends the outbox event names `SURGE_DETECTED`, `SHORTLIST_CHANGED`,
+`PLAN_CREATED`, `PLAN_ARMED`, `PLAN_TRIGGERED`, `PLAN_EXPIRED`, `PLAN_INVALIDATED`,
+`ARMING_CHANGED`, `FAST_BUDGET_EXHAUSTED` and `MANAGE_ACTION`. Existing
+`OPPORTUNITY_DETECTED` and `REGIME_CHANGED` keep their names. Producer/consumer wiring
+belongs to OP3 and OP11-OP17; declaring a name is not a delivery proof.
 
 ### 2.11 Order, position and intent states
 
@@ -1076,6 +1097,9 @@ ULID = 26 characters of Crockford base32 (10 for a millisecond timestamp taken f
 |---|---|---|---|
 | `event_id` | `evt_` + ULID | no | |
 | `opportunity_id` | `opp_` + first 26 characters of Crockford base32 of SHA-256 of canonical `{v:1, symbol, setup_id, timeframe, trigger_open_time_ms}` | yes | same trigger gives the same id |
+| `plan_id` | `pln_` + 26 Crockford characters of the canonical plan SHA-256 | yes | OP6 / plan_vocab owns the exact canonical inputs |
+| `surge_id`, `shortlist_id` | `srg_`, `shl_` + 26 Crockford characters of the canonical payload SHA-256 | yes | OP7 / scan_vocab owns the exact canonical inputs |
+| arming id | `arm_` (brain vocabulary) | content-addressed | OP10; not a second plan-id namespace |
 | `cycle_id`, `episode_id`, `session_id` | `cyc_`, `epi_`, `ses_` + ULID | no | one `session_id` per Form T episode |
 | `request_id`, `response_id` | `req_`, `rsp_` + ULID | no | `AIRequest`, `AIResponse` |
 | `decision_id` | `dec_` + ULID | no | reserved by Core at the start of every FINAL_DECISION and POSITION_MANAGER episode (a Form T session calls `submit_order` before any final output exists) and confirmed when the final output validates; attached to intents and orders (M§19). A reservation that never validates is closed with the episode outcome; a reconstructed Decision (origin SYSTEM, 2.1) takes the reserved id. A revision of a REJECTED or EXPIRED intent carries the `revision_decision_id` returned with that result (TOOLS 5.3). It is not an input of `trade_intent_id` |

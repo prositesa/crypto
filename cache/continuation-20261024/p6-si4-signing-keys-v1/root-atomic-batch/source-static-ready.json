@@ -1,0 +1,46 @@
+{
+  "owner": "ROOT/win-naji",
+  "status": "SOURCE_STATIC_READY_NATIVE_NOT_RUN",
+  "branch": "codex/p6-si4-signing-keys",
+  "pins": {
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/errors.py": "04682c3a06df3430e6bd972f2675c2b03841574eead8e9b952c97e2593bdc2e6",
+    "tests/safebox/vault/test_atomic_batch.py": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6"
+  },
+  "static": [
+    {
+      "step": "root-batch-final-ruff",
+      "exit": 0
+    },
+    {
+      "step": "root-batch-final-mypy",
+      "exit": 0
+    },
+    {
+      "step": "root-batch-final-format",
+      "exit": 0
+    }
+  ],
+  "original_definition_AST_changes_only": [
+    "_Operation",
+    "_prepare_update",
+    "_perform_owner",
+    "_run_owner",
+    "FileVault"
+  ],
+  "unchanged_old_algorithms": 93,
+  "reused": [
+    "_load_owner_current and original five-second flock",
+    "_store_index for every encrypted value",
+    "_next_generation and _written_time",
+    "seal_index_file and _publish",
+    "existing backup/prune/commit-uncertain/cleanup truth"
+  ],
+  "original_raise_owner_and_owner_reason_AST_held": true,
+  "cases_authored": 18,
+  "new_test_functions": 9,
+  "cases_not_yet_executed": true,
+  "metadata_git_handoff_owner": "phase8_gemini; Root touched only claimed3files",
+  "next": "ownerreviewpins/updateMANIFEST/commitNow-row-summary including staticfirst7+1style failures andfix; freeze thenFIRSTnewbatch+affectedoldwrapper paths only",
+  "case_count_basis": "9 test functions, one parameterized over10 cases:8+10=18; native not run"
+}

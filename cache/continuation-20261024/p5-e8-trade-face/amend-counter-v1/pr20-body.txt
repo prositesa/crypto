@@ -1,0 +1,5 @@
+This PR builds the durable, keyless execution foundation: native intent/reconciliation records, FULL single-writer repositories and audit/outbox transactions, emergency-journal recovery, independent venue tests, and a fail-closed SafeBox client/trade builder. The actual Store runtime exposes existing repositories and observed schema facts; amendment identities persist on the existing audit chain and bind one native request to stored order facts.
+
+Focused Linux/Python 3.14.8 validation includes the Store runtime FIRST23 and amend/counter FIRST36 on source 920249407985191ff5ca4704a4a6b85e83b9520b. Earlier source-bound passes and original failures remain saved; no whole passed cohorts were replayed. The current source has passed affected import-graph/E0 checks and Ruff/format/mypy.
+
+The PR remains draft. Actual service/dispatcher wiring and trusted SafeBox suppliers, authoritative scope gates, timing qualification, mutations, ARM, integrated independent review and required release work remain open. These bounded results do not establish full Phase 5 acceptance or LIVE authority. Detailed current evidence, ownership and next steps are in docs/HANDOFF.md.

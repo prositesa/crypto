@@ -1,0 +1,46 @@
+{
+  "source_head": "920249407985191ff5ca4704a4a6b85e83b9520b",
+  "qualified_by": {
+    "status": "ACTUAL_BOUNDED_FIRST36PASS",
+    "head": "920249407985191ff5ca4704a4a6b85e83b9520b",
+    "files": 1513,
+    "archive_sha256": "ac7d2588e038a4ec7b6f4c0cf3f350b988648a0fc8456aa158ccf663e6ede903",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "passed": 36,
+    "failed": 0,
+    "errors": 0,
+    "skips": 0,
+    "deselected": 0,
+    "selection": "31NEW actualSQL/counter/nativebuilder +5affected existingamendrefusal/normalbuilder/runtime/graph/E0; no oldcohorts replay",
+    "raw_sha256": "ec6c39027cc9f31fbaa3c3d0e09ab68024c5a0c16d20c9b7621985d5365aa553",
+    "pins_held": true,
+    "session": "68902_CONSUMED",
+    "result": {
+      "head": "920249407985191ff5ca4704a4a6b85e83b9520b",
+      "exit": 0,
+      "source_unchanged": true,
+      "log_sha256": "ec6c39027cc9f31fbaa3c3d0e09ab68024c5a0c16d20c9b7621985d5365aa553",
+      "acceptance_exit": 0
+    },
+    "full_E8_E11_or_Phase5": false
+  },
+  "pins": {
+    "src/trader_domain/venue_amend.py": "28ccc26c859f095f960bb2ffb8162f7d3a57deafd6b4c786ab4e3b3680968485",
+    "src/trader/store/repos/amendments.py": "136f8e7cc63014447faad0f40a36b6bbf9528bce82662bd4485d1d0c03126f18",
+    "tests/unit/store/test_amendments.py": "843e341306f31e0337a9a440683194688ad55d6742db4e67d1c97e1e969ad63b",
+    "src/trader/adapters/binance/trade_face.py": "286edbecccce334938b6662ffe98e67727bef4d6b191cd2ea554b1cdbb047938",
+    "tests/unit/adapters/binance/test_trade_face.py": "40e8d32ced3026e906a28a780f3a0a1d46a582377a1ccdb9478a09c1eabe58a6",
+    "src/trader/store/runtime.py": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09"
+  },
+  "runtime": "ExecutionStoreRuntime.amendments -> actual AmendmentRepository on same core WriterThread; existing open_writer/grade/close and repository ports unchanged",
+  "reserve": "AmendmentRepository.reserve(request_id: str, proposed: native AmendRequest) -> DurableAmendContext. Existing core FULL audit chain/order_event; no new schema/opener. Actual per-core audit sequence may have gaps; API itself has no uniqueness guarantee. Duplicate same id/canonical body returns original; mismatch rejects; no send/unknown retry permission",
+  "scope": "Only existing observed Q/S normal PRIMARY LIMIT order, native id/current qty/price/state/revision, no reduce-only/protective/unobserved/foreign home",
+  "builder": "DispatchContext.amendment: DurableAmendContext|None DATA only. Actual trusted durable context producer must supply request_id/body/gate request hash; face checks binding and only builds required symbol/side/orderId/quantity/price/modifyId. No unsupported STP parameter; CM entry still refused C11",
+  "remaining": [
+    "production_ports actual app binding owned by Root/app owner",
+    "actual order-observation +dispatch tx2 producer binds stored revision/context before RPC; no forgery from constructor/fixture",
+    "real approved registry/profile/SI5/read/rate supplies and phase authority",
+    "remaining E8/E11/P5/fullgates/ARM/mutations/integratedreview/merge/release"
+  ]
+}

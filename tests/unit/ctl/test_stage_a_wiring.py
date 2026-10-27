@@ -577,6 +577,30 @@ def test_existing_native_listing_closure_blocks_collection_until_actual_composit
     assert world.repository._capture_root() is repaired
 
 
+def test_world_replans_history_when_initial_plan_is_stale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_plan = plan_history
+    calls: list[int] = []
+
+    def stale_initial_plan(
+        tiers: tuple[HistoryTier, ...], now_ms: int, *, uncertainty_ms: int = 0
+    ) -> Any:
+        calls.append(now_ms)
+        age_ms = 7_200_000 if len(calls) == 1 else 0
+        return original_plan(tiers, now_ms - age_ms, uncertainty_ms=uncertainty_ms)
+
+    monkeypatch.setattr(
+        "tests.unit.ctl.test_stage_a_wiring.plan_history", stale_initial_plan
+    )
+    world = _world()
+    assert len(calls) >= 2
+    sample = world.source.collect_stage_a(world.intent())
+    coverage = world.hub._candle_store.coverage(BTC.symbol, Timeframe.H1)
+    assert coverage is not None
+    assert coverage.last_open_ms == sample.bar_clock.last_closed(Timeframe.H1)
+
+
 def test_actual_stale_handler_completion_retains_native_series_but_blocks_collection() -> None:
     world = _world()
     original = world.hub._owned_kline_handler

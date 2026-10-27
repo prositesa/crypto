@@ -547,3 +547,20 @@ Open items this pass did not decide (answers do not settle them; owners decide):
 | U-1 | Whether "real money from the first run" also removes the evidence gates before the first real order (observe, paper and shadow gate, INV-13, the GL 1.4 precondition "a version at SHADOW") | UNDECIDED-FIRST-LIVE (RD-Q-48, RD-Q-49). The answer text names A§21 and M§52 as departed from, but the answers do not say that INV-13 or the shadow precondition go; this pass first left those gates "as written" and the review (finding DA-01) showed that this and the GL 1.4 text that drops the precondition cannot both be built, so no reading is adopted now. Owners: GL, LR; the user decides |
 | U-2 | How the promotion keys (`promo.alloc.*`, the live gate of `Promo`) express "no staged allocation" | LR and RK own the keys; the rung enumeration is GL-owned |
 | U-3 | Alignment of documents this pass did not own: GL (D-27, Q-05, 1.4 package lines, DEP rows, step-up), SC (5, SC-D10, TOTP, step-up, `sec.target.*` for data-source keys), EX (EX-34, EX 9.5, EX-PRB-01, EX-65 values, Q-EX-02, Q-EX-07), BX (probe section 16 demo wording, BX-DC-18, BX-DC-20), LR, RK, MI (all-eligible universe versus stream load), AG (`ai.plan_class` mapping of Max and Plus) | Not edited here by scope. CLOSED 2026-10-09 (review finding DA-07) except the `ai.plan_class` mapping (AI_PROVIDERS P-1): GL, SC, EX, LR, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |
+
+
+AR-P-05 E7 / P5 AMENDMENT 5 (keyless client registration). Core's
+`src/trader/adapters/base/sbox_client.py` carries only framed `gate.write` over the fixed
+`/run/trader-sbox/sbox.sock`, using public L0 `guard_wire` and canonical codecs. The image-owned
+PA-1 expected UID is verified with actual `SO_PEERCRED` before sending bytes; unavailable
+producer/pin/limits and unsupported PA variants refuse locally. The exact v1 outer is
+`{v:1, verb:"gate.write", payload:<existing record>}`; its inner request ID is matched on reply.
+The 64 KiB request and one-second frame bounds come from SI4.4. A reply cap must come from the
+trusted producer; the initial 64 KiB client allocation ceiling is not an SI5 endpoint guarantee.
+`license.py` rereads the existing software phase predicate from its required producer for each
+call. This authenticates no HUMAN, peer or trading authority. A local transport/protocol/deadline
+failure after bytes may have reached the gate remains unknown and requires reconciliation by ID;
+it never becomes a fabricated remote `GateOutcome` or a blind retry. The HTTP transports remain
+GET-only. Credentials, signing, exchange writes and private sessions belong to SafeBox. SI5's
+actual producer, P0/PA interoperability, full E7/E8 runtime and authoritative acceptance remain
+open; synthetic codec/framing fixtures establish none of those facts.

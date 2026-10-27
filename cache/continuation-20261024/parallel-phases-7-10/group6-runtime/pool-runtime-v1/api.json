@@ -1,0 +1,24 @@
+{
+  "source": "937a7dfd2e5b25f438b4c9819c99d1fd536a59a1",
+  "class": "trader.agent.brain.pool.ForecastPool",
+  "composition": "BrainService.bind_market\u2192production_cycle(actualPackStore)\u2192BrainCycleEngine(pool=actualForecastPool). Production prepareNone remainsRefused untilSI6owner.",
+  "native_apis": [
+    "ForecastPool.minimum_ok() reads actual SettingsFile published ensemble.pool.min_ok at cycle start only.",
+    "BrainCycleEngine emits CycleStartedRecordV2 with horizons_s and pool_min_ok before dispatch; new exact(CYCLE_STARTED,2), reader3.",
+    "ForecastPool.persist(cycle_id) and recover() reload actual journal and original PackStore, join terminal/debit/AI_CALL/PREDICTION, consume snapshot records from strict START prefix, append existing PoolRecordv1 through fsync journal.",
+    "Restart/partial publication retains existing verified rows and appends only missing subjects; no currentSettings dependency."
+  ],
+  "snapshot_provenance": "Self-hashed WeightSnapshotRecord+CalibrationSnapshotRecord already in hash-linked START prefix; asof/record clocks bounded by original pack/start. Unknown or model/major/target/cell mismatch refuses; later snapshots excluded even with old asof. No fitted/zero-history snapshot invented.",
+  "versioning": "Old18classes and v1 bytes/validators/RECORD_MODELS unchanged; additional nativeSTARTv2pair only; independent goldenaded6c7c. Previousreader2 returnsBAD_RECORD unsupported nativekind/versionpair; release/rollbackHOLD. Historicalv1 missingpolicyHOLD.",
+  "C5_hygiene": "MappingProxyType wraps same old/current allowed-map expressions; no key/value/order/default/hash/schema change; wholemodule inverse exact excluding wrappers/annotation/type-onlyimport.",
+  "qualification": {
+    "fresh8": "bb71bce5a807148cf03a9858595346b4737175eb479ba2c77aaeab1baacd2679",
+    "qualified58distinct": "50 retained+8 fresh; no sum with C24 58 or B8 471"
+  },
+  "remaining": [
+    "Weights/calibration fitting and daily actual producer, labels/scores/readviews/B9-10 not supplied by this pool consumer.",
+    "SI6 authenticated charter/context/authority provider remains missing; production prepareNone refuses before calls.",
+    "History v1 no original policy HOLD; readerrevision3 release capability/olderreaderrollbackHOLD.",
+    "Full group/phase gates, integrated review, merge, IMAGE and deployment remainOPEN."
+  ]
+}

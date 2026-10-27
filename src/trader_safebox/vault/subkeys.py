@@ -11,8 +11,6 @@ objects, immutable key-id and any interpreter/library copies cannot be promised
 to be wiped. There is no file/entry sealing, persistence or activation here.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, NoReturn
 
@@ -37,8 +35,8 @@ class Subkeys:
     """A public identifier and two independent opaque AEAD owners, never raw keys."""
 
     key_id: bytes
-    index: AESGCM
-    entry: AESGCM
+    index: "AESGCM"
+    entry: "AESGCM"
 
     def __post_init__(self) -> None:
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
@@ -78,15 +76,15 @@ class Subkeys:
 
 
 def _new_hkdf(
-    algorithm: hashes.HashAlgorithm, length: int, *, salt: bytes | None, info: bytes
-) -> HKDF:
+    algorithm: "hashes.HashAlgorithm", length: int, *, salt: bytes | None, info: bytes
+) -> "HKDF":
     """Load the locked native backend only at an actual derivation boundary."""
     from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
 
     return HKDF(algorithm, length, salt=salt, info=info)
 
 
-def _new_aead(value: bytearray) -> AESGCM:
+def _new_aead(value: bytearray) -> "AESGCM":
     """Construct the original native AEAD without import-time backend loading."""
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: PLC0415 -- SI3 loads crypto only at an operation boundary.
 

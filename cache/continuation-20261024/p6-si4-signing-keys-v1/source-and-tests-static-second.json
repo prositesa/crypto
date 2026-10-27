@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "stdout": "import-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\safebox\\vault\\test_keys.py:237:5\n    |\n236 | def test_kraken_base64_is_decoded_only_inside_vault_holder(world: World) -> None:\n237 |     import hashlib\n    |     ^^^^^^^^^^^^^^\n238 |     import hmac\n    |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\safebox\\vault\\test_keys.py:238:5\n    |\n236 | def test_kraken_base64_is_decoded_only_inside_vault_holder(world: World) -> None:\n237 |     import hashlib\n238 |     import hmac\n    |     ^^^^^^^^^^^\n239 |\n240 |     world.store(\"key_kraken_keyid\", b\"public-kraken-key\")\n    |\n\nFound 2 errors.\n",
+  "stderr": ""
+}

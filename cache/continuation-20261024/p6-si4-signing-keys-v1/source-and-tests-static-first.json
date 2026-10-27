@@ -1,0 +1,70 @@
+[
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_safebox/vault/keys.py",
+      "src/trader_safebox/sign/binance.py",
+      "src/trader_safebox/sign/bybit.py",
+      "src/trader_safebox/sign/kraken.py",
+      "src/trader_safebox/sign/okx.py",
+      "src/trader_safebox/sign/wsauth.py",
+      "src/trader_safebox/sign/__init__.py",
+      "tests/safebox/vault/test_keys.py",
+      "tests/safebox/sign/test_binance.py",
+      "tests/safebox/sign/test_bybit.py",
+      "tests/safebox/sign/test_custody.py",
+      "tests/safebox/sign/test_kraken.py",
+      "tests/safebox/sign/test_okx.py",
+      "tests/safebox/sign/test_wsauth.py",
+      "tests/safebox/sign/__init__.py"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (127 > 100)\n  --> tests\\safebox\\sign\\test_binance.py:30:101\n   |\n28 |         result.query\n29 |         == original.query\n30 |         + \"&recvWindow=5000&timestamp=1591702613943&signature=3c661234138461fcc7a7d8746c6558c9842d4e10870d2ecbedf7777cad694af9\"\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n31 |     )\n32 |     assert original.query.endswith(\"timeInForce=GTC\")\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\safebox\\sign\\test_binance.py:48:5\n   |\n46 |         base64.b64decode(decoded), payload.encode()\n47 |     )\n48 |     assert result.host == original.host and result.path == original.path\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n49 |     assert dict(result.headers)[\"X-MBX-APIKEY\"] == \"A\" * 64\n50 |     assert original.query == \"\"\n   |\nhelp: Break down assertion into multiple parts\n   |\n47 |     )\n   -     assert result.host == original.host and result.path == original.path\n48 +     assert result.host == original.host\n49 +     assert result.path == original.path\n50 |     assert dict(result.headers)[\"X-MBX-APIKEY\"] == \"A\" * 64\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\safebox\\sign\\test_bybit.py:49:5\n   |\n47 |     assert headers[\"X-BAPI-SIGN\"] == want\n48 |     assert headers[\"X-BAPI-SIGN-TYPE\"] == \"2\"\n49 |     assert result.body == body and result.query == query\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n50 |     key.close()\n   |\nhelp: Break down assertion into multiple parts\n   |\n48 |     assert headers[\"X-BAPI-SIGN-TYPE\"] == \"2\"\n   -     assert result.body == body and result.query == query\n49 +     assert result.body == body\n50 +     assert result.query == query\n51 |     key.close()\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\safebox\\sign\\test_okx.py:33:5\n   |\n31 |     )\n32 |     assert dict(result.headers)[\"OK-ACCESS-PASSPHRASE\"] == \"public-passphrase\"\n33 |     assert result.query == original.query and result.body == b\"\"\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n34 |     assert \"public-passphrase\" not in repr(result)\n35 |     key.close()\n   |\nhelp: Break down assertion into multiple parts\n   |\n32 |     assert dict(result.headers)[\"OK-ACCESS-PASSPHRASE\"] == \"public-passphrase\"\n   -     assert result.query == original.query and result.body == b\"\"\n33 +     assert result.query == original.query\n34 +     assert result.body == b\"\"\n35 |     assert \"public-passphrase\" not in repr(result)\n   |\n\nline-too-long: Line too long (148 > 100)\n  --> tests\\safebox\\vault\\test_keys.py:29:101\n   |\n27 | \u2026UBLIC\n28 | \u2026e30e75b455f8e1b792fa9\"\n29 | \u2026eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b\"\n   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nline-too-long: Line too long (129 > 100)\n  --> tests\\safebox\\vault\\test_keys.py:47:101\n   |\n45 |     assert (\n46 |         public.public_key_pem\n47 |         == \"-----BEGIN PUBLIC KEY-----\\nMCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=\\n-----END PUBLIC KEY-----\\n\"\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n48 |     )\n49 |     assert world.fetch(\"key_binance_private\") == PRIVATE_DER\n   |\n\nmissing-return-type-private-function: Missing return type annotation for private function `race`\n   --> tests\\safebox\\vault\\test_keys.py:130:9\n    |\n128 |     observed = []\n129 |\n130 |     def race(expected_generation: int, *, stores: tuple, deletes: tuple):\n    |         ^^^^\n131 |         observed.extend(value for _, value in stores)\n132 |         world.store(\"concurrent\", b\"public-race\")\n    |\nhelp: Add return type annotation\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\safebox\\vault\\test_keys.py:138:5\n    |\n136 |     with pytest.raises(VaultGenerationChangedError):\n137 |         manager.generate(\"venue\")\n138 |     assert observed and all(value.is_wiped for value in observed)\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n139 |     assert world.vault.names() == (\"concurrent\",)\n    |\nhelp: Break down assertion into multiple parts\n    |\n137 |         manager.generate(\"venue\")\n    -     assert observed and all(value.is_wiped for value in observed)\n138 +     assert observed\n139 +     assert all(value.is_wiped for value in observed)\n140 |     assert world.vault.names() == (\"concurrent\",)\n    |\n\nFound 8 errors.\n[*] 4 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_safebox/vault/keys.py",
+      "src/trader_safebox/sign/binance.py",
+      "src/trader_safebox/sign/bybit.py",
+      "src/trader_safebox/sign/kraken.py",
+      "src/trader_safebox/sign/okx.py",
+      "src/trader_safebox/sign/wsauth.py",
+      "src/trader_safebox/sign/__init__.py",
+      "tests/safebox/vault/test_keys.py",
+      "tests/safebox/sign/test_binance.py",
+      "tests/safebox/sign/test_bybit.py",
+      "tests/safebox/sign/test_custody.py",
+      "tests/safebox/sign/test_kraken.py",
+      "tests/safebox/sign/test_okx.py",
+      "tests/safebox/sign/test_wsauth.py",
+      "tests/safebox/sign/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "15 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\mypy-cache",
+      "src/trader_safebox/vault/keys.py",
+      "src/trader_safebox/sign/binance.py",
+      "src/trader_safebox/sign/bybit.py",
+      "src/trader_safebox/sign/kraken.py",
+      "src/trader_safebox/sign/okx.py",
+      "src/trader_safebox/sign/wsauth.py",
+      "src/trader_safebox/sign/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 7 source files\n",
+    "stderr": ""
+  }
+]

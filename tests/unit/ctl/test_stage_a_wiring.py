@@ -282,24 +282,38 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
             watched = hub.watch(symbols)
             assert watched.added == symbols
             assert hub._candle_store.tracked == tuple(sorted(symbols))
-            plan = plan_history(
-                (
-                    HistoryTier(
-                        "native Stage A test",
-                        symbols,
-                        (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
-                    ),
-                ),
-                now_ms,
-                uncertainty_ms=uncertainty_ms,
+            tier = HistoryTier(
+                "native Stage A test",
+                symbols,
+                (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
             )
+            plan = plan_history((tier,), now_ms, uncertainty_ms=uncertainty_ms)
             venues = dict.fromkeys(symbols, USD)
             if coin_m:
                 venues[COIN_BTC.symbol] = ContractVenue.COIN_M
-            report = await hub._candle_keeper._bootstrap.run(plan, venues)
-            assert report.complete, (report, _history_failure_context(bundle))
-            assert report.pages_fetched > 0
-            assert report.bars_rejected == report.beyond_end == 0
+
+            def fresh_plan() -> Any:
+                estimate = bundle.service.estimate()
+                assert estimate.offset_ns is not None
+                assert estimate.uncertainty_ns is not None
+                observed = clock.read_bracket()
+                fresh_now_ms = (observed.host_utc_ns + estimate.offset_ns) // NS_PER_MS
+                fresh_uncertainty_ms = -(-estimate.uncertainty_ns // NS_PER_MS)
+                return plan_history(
+                    (tier,), fresh_now_ms, uncertainty_ms=fresh_uncertainty_ms
+                )
+
+            for _ in range(2):
+                report = await hub._candle_keeper._bootstrap.run(plan, venues)
+                assert report.complete, (report, _history_failure_context(bundle))
+                assert report.pages_fetched > 0
+                assert report.bars_rejected == report.beyond_end == 0
+                refreshed = fresh_plan()
+                if refreshed.pages[0].end_ms == plan.pages[0].end_ms:
+                    break
+                plan = refreshed
+            else:
+                raise AssertionError("native history did not settle at a bar boundary")
 
     asyncio.run(load())
     assert not hub.running
@@ -575,6 +589,30 @@ def test_existing_native_listing_closure_blocks_collection_until_actual_composit
     sample = world.source.collect_stage_a(world.intent())
     assert tuple(row.key for row in sample.series) == (BTC,)
     assert world.repository._capture_root() is repaired
+
+
+def test_world_replans_history_when_initial_plan_is_stale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_plan = plan_history
+    calls: list[int] = []
+
+    def stale_initial_plan(
+        tiers: tuple[HistoryTier, ...], now_ms: int, *, uncertainty_ms: int = 0
+    ) -> Any:
+        calls.append(now_ms)
+        age_ms = 7_200_000 if len(calls) == 1 else 0
+        return original_plan(tiers, now_ms - age_ms, uncertainty_ms=uncertainty_ms)
+
+    monkeypatch.setattr(
+        "tests.unit.ctl.test_stage_a_wiring.plan_history", stale_initial_plan
+    )
+    world = _world()
+    assert len(calls) >= 2
+    sample = world.source.collect_stage_a(world.intent())
+    coverage = world.hub._candle_store.coverage(BTC.symbol, Timeframe.H1)
+    assert coverage is not None
+    assert coverage.last_open_ms == sample.bar_clock.last_closed(Timeframe.H1)
 
 
 def test_actual_stale_handler_completion_retains_native_series_but_blocks_collection() -> None:

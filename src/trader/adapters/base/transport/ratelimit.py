@@ -18,14 +18,14 @@ listed name is cut to ``MALFORMED_NAME_MAX_CHARS``: a response head may carry a 
 """
 
 import re
-from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from trader.adapters.base.transport.constants import MAX_HEADER_NAME_CHARS
 from trader.adapters.base.transport.model import HttpResponse
+from trader_domain.rate_budget import RateLimitHeaders as RateLimitHeaders  # noqa: PLC0414
+from trader_domain.rate_budget import RateLimitKind as RateLimitKind  # noqa: PLC0414
+from trader_domain.rate_budget import RateLimitReading as RateLimitReading  # noqa: PLC0414
 
 INTERVAL_NUMBER_MAX_DIGITS: Final = 6
 """The ``(n)`` of ``X-MBX-USED-WEIGHT-(n)(letter)`` has at most this many digits (engineering bound;
@@ -41,41 +41,6 @@ _INTEGER: Final = re.compile(r"^[0-9]{1,15}$")
 _KIND_BY_NAME: Final = MappingProxyType(
     {"used-weight": "USED_WEIGHT", "order-count": "ORDER_COUNT"}
 )
-
-
-class RateLimitKind(StrEnum):
-    """Which counter a header carries."""
-
-    USED_WEIGHT = "USED_WEIGHT"
-    ORDER_COUNT = "ORDER_COUNT"
-
-
-class RateLimitReading(BaseModel):
-    """One counter: ``value`` used in the window of ``interval_number`` ``interval_unit``."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
-
-    kind: RateLimitKind
-    interval_number: int = Field(gt=0)
-    interval_unit: str
-    window_s: int = Field(gt=0)
-    value: int = Field(ge=0)
-
-
-class RateLimitHeaders(BaseModel):
-    """Every counter of one response, in header order, and the names of unreadable ones."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
-
-    readings: tuple[RateLimitReading, ...]
-    malformed: tuple[str, ...]
-
-    def value(self, kind: RateLimitKind, window_s: int) -> int | None:
-        """The counter of ``kind`` for a window of ``window_s`` seconds, or None if absent."""
-        for reading in self.readings:
-            if reading.kind is kind and reading.window_s == window_s:
-                return reading.value
-        return None
 
 
 def extract_rate_limit_headers(response: HttpResponse) -> RateLimitHeaders:

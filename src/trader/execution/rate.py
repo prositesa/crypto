@@ -7,16 +7,18 @@ from decimal import Decimal
 from math import isfinite
 from threading import Lock
 
-from trader.adapters.base.transport.ratelimit import RateLimitHeaders, RateLimitKind
-from trader.adapters.binance.budget import (
+from trader_domain.clock import NS_PER_S, Clock
+from trader_domain.rate_budget import (
     BudgetRefusal,
     BudgetSnapshot,
     Lane,
+    RateLimitHeaders,
+    RateLimitKind,
     RefusalReason,
     Ticket,
     WeightBudget,
+    WeightBudgetFactory,
 )
-from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.venues import VenueId
 
 _WINDOW_NS = 60 * NS_PER_S
@@ -159,7 +161,12 @@ class _VenueBudget:
 class RateGovernor:
     """Admission and response accounting for independent per-venue budgets."""
 
-    def __init__(self, policies: Mapping[VenueId, VenueRatePolicy], clock: Clock) -> None:
+    def __init__(
+        self,
+        policies: Mapping[VenueId, VenueRatePolicy],
+        clock: Clock,
+        budget_factory: WeightBudgetFactory,
+    ) -> None:
         if not policies:
             raise ValueError("at least one explicit venue policy is required")
         self._clock = clock
@@ -168,7 +175,7 @@ class RateGovernor:
             if type(venue) is not VenueId or type(policy) is not VenueRatePolicy:
                 raise ValueError("each rate policy must be bound to a VenueId")
             self._routes[venue] = _VenueBudget(
-                WeightBudget(
+                budget_factory(
                     clock,
                     limit_per_minute=policy.weight_limit_per_minute,
                     non_protect_fraction=policy.weight_fraction,

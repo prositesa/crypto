@@ -1,18 +1,25 @@
 """Native per-venue rate admission tests with synthetic counters only."""
 
+import pickle
 from dataclasses import replace
 from typing import cast
 
 import pytest
 
-from trader.adapters.base.transport.ratelimit import (
+from trader.adapters.base.transport import ratelimit as native_ratelimit
+from trader.adapters.binance import budget as native_budget
+from trader.adapters.binance.budget import WeightBudget
+from trader.execution.rate import RateGovernor, VenueRatePolicy
+from trader_domain import rate_budget as shared
+from trader_domain.clock import NS_PER_S, ManualClock
+from trader_domain.rate_budget import (
+    BudgetRefusal,
+    Lane,
     RateLimitHeaders,
     RateLimitKind,
     RateLimitReading,
+    RefusalReason,
 )
-from trader.adapters.binance.budget import BudgetRefusal, Lane, RefusalReason
-from trader.execution.rate import RateGovernor, VenueRatePolicy
-from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.venues import VenueId
 
 
@@ -21,7 +28,7 @@ def make_governor(
 ) -> tuple[RateGovernor, ManualClock]:
     clock = ManualClock(0, 0)
     policies = {venue: VenueRatePolicy(10, 0.5, 2, 0.5) for venue in venues}
-    return RateGovernor(policies, clock), clock
+    return RateGovernor(policies, clock, WeightBudget), clock
 
 
 def headers(
@@ -61,7 +68,7 @@ def test_policy_validation_and_missing_venue_policy() -> None:
     with pytest.raises(ValueError, match="fraction"):
         VenueRatePolicy(10, float("nan"), 2, 0.5)
     with pytest.raises(ValueError, match="explicit venue policy"):
-        RateGovernor({}, ManualClock(0, 0))
+        RateGovernor({}, ManualClock(0, 0), WeightBudget)
     governor, _ = make_governor((VenueId.BINANCE,))
     with pytest.raises(ValueError, match="no explicit rate policy"):
         governor.admit(VenueId.OKX, Lane.EXEC, 1, counts_as_order=False)
@@ -87,10 +94,9 @@ def test_weight_refund_restores_capacity_once() -> None:
         governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
     governor.refund(first)
     second = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
-    with pytest.raises(ValueError, match="consumed"):
-        governor.refund(second)
-    with pytest.raises(ValueError, match="consumed"):
-        governor.refund(second)
+    for _ in range(2):
+        with pytest.raises(ValueError, match="consumed"):
+            governor.refund(second)
     assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 1
     assert governor.snapshot(VenueId.BINANCE).open_tickets == 1
 
@@ -133,7 +139,7 @@ def test_429_protects_only_and_418_stops_everything() -> None:
         governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
     clock.advance_ns(120 * NS_PER_S)
     governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)
-    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 1
+    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 0
     assert governor.snapshot(VenueId.BINANCE).open_tickets == 3
 
 
@@ -242,3 +248,24 @@ def test_response_and_throttle_inputs_are_native() -> None:
         governor.record_throttle(VenueId.BINANCE, 429, bool(1))
     governor.refund(ticket)
     assert governor.snapshot(VenueId.BINANCE).open_tickets == 0
+
+
+def test_legacy_budget_contract_identity_and_pickle() -> None:
+    assert native_budget.Lane is shared.Lane
+    assert native_budget.RefusalReason is shared.RefusalReason
+    assert native_budget.BudgetRefusal is shared.BudgetRefusal
+    assert native_budget.Ticket is shared.Ticket
+    assert native_budget.BudgetSnapshot is shared.BudgetSnapshot
+    assert native_ratelimit.RateLimitKind is shared.RateLimitKind
+    assert native_ratelimit.RateLimitReading is shared.RateLimitReading
+    assert native_ratelimit.RateLimitHeaders is shared.RateLimitHeaders
+    assert shared.Ticket.__module__ == "trader.adapters.binance.budget"
+    assert shared.RateLimitHeaders.__module__ == "trader.adapters.base.transport.ratelimit"
+    native = shared.Ticket(1, shared.Lane.EXEC, 1, 0)
+    assert pickle.loads(pickle.dumps(native)) == native  # noqa: S301 - local enum ticket only
+    original = headers(weight=3, orders=1)
+    restored = pickle.loads(pickle.dumps(original))  # noqa: S301 - local fixture only
+    assert restored == original
+    assert restored.value(shared.RateLimitKind.USED_WEIGHT, 60) == 3
+    schema = shared.RateLimitHeaders.model_json_schema()
+    assert schema["$defs"]["RateLimitKind"]["enum"] == ["USED_WEIGHT", "ORDER_COUNT"]

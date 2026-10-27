@@ -34,14 +34,19 @@ asyncio loop of ``core``.
 """
 
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from decimal import Decimal
-from enum import StrEnum
 from typing import Final
 
 from trader.adapters.base.transport import RateLimitHeaders, RateLimitKind
 from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.outcomes import HTTP_TEAPOT_BAN
+from trader_domain.rate_budget import BudgetRefusal as BudgetRefusal  # noqa: PLC0414
+from trader_domain.rate_budget import BudgetSnapshot as BudgetSnapshot  # noqa: PLC0414
+from trader_domain.rate_budget import Lane as Lane  # noqa: PLC0414
+from trader_domain.rate_budget import RefusalReason as RefusalReason  # noqa: PLC0414
+from trader_domain.rate_budget import Ticket as Ticket  # noqa: PLC0414
+from trader_domain.rate_budget import _RefundReceipt
 
 WEIGHT_WINDOW_S: Final = 60
 """The weight pool is per minute (BX-RL-01: ``REQUEST_WEIGHT`` 2400 per minute)."""
@@ -59,74 +64,6 @@ RETRY_AFTER_MINIMUM_S: Final = 1
 ORDER_COUNT_WINDOWS_S: Final = (10, 60)
 """The windows of ``X-MBX-ORDER-COUNT-*`` that are recorded (BX-RL-02: 10S and 1M seen)."""
 _WEIGHT_HEADER_1M: Final = "x-mbx-used-weight-1m"
-
-
-class Lane(StrEnum):
-    """The four lanes of the RateGovernor (GLOSSARY.md, EXECUTION 12)."""
-
-    PROTECT = "PROTECT"
-    EXEC = "EXEC"
-    RECON = "RECON"
-    DATA = "DATA"
-
-
-class RefusalReason(StrEnum):
-    """Why a request was refused locally."""
-
-    BAN_ACTIVE = "ban_active"
-    THROTTLE_ACTIVE = "throttle_active"
-    WEIGHT_CAP = "weight_cap"
-
-
-class BudgetRefusal(Exception):  # noqa: N818 - a refusal, not an error of the program
-    """The request does not fit the budget now. Nothing was sent."""
-
-    def __init__(self, reason: RefusalReason, retry_after_ns: int) -> None:
-        """Create the refusal; ``retry_after_ns`` is a lower bound on the wait (never negative)."""
-        super().__init__(f"request refused locally: {reason.value}")
-        self.reason = reason
-        self.retry_after_ns = max(retry_after_ns, 0)
-
-
-@dataclass(slots=True)
-class _RefundMark:
-    refunded: bool = False
-
-
-@dataclass(frozen=True, slots=True)
-class _RefundReceipt:
-    owner: object
-    number: int
-    weight: int
-    mark: _RefundMark = field(default_factory=_RefundMark, repr=False, compare=False)
-
-
-@dataclass(frozen=True, slots=True)
-class Ticket:
-    """The reservation of one request. Hand it back to ``record_response`` or ``refund``."""
-
-    number: int
-    lane: Lane
-    weight: int
-    admitted_mono_ns: int
-    _refund: _RefundReceipt | None = field(default=None, repr=False, compare=False, kw_only=True)
-
-
-@dataclass(frozen=True, slots=True)
-class BudgetSnapshot:
-    """The state of the budget at one instant, for the status page and the tests."""
-
-    limit_per_minute: int | None
-    cap_non_protect: int | None
-    used_estimate: int
-    own_in_window: int
-    observed_used: int | None
-    banned_until_mono_ns: int | None
-    throttled_until_mono_ns: int | None
-    missing_weight_headers: int
-    unreadable_weight_headers: int
-    order_counts: tuple[tuple[int, int], ...]
-    """``(window_seconds, value)`` of the last ``X-MBX-ORDER-COUNT-*`` readings."""
 
 
 @dataclass(frozen=True, slots=True)

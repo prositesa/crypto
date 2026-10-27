@@ -1,0 +1,11 @@
+{
+  "source": "171196a3f2de7030b618ab35d090b6e563655eb8",
+  "archive_sha256": "c189c72b4c94d611453df4fe75f14f51c27490ab5ce77a0795d3dcad790d9543",
+  "actual_passed": 141,
+  "actual_failed": 1,
+  "errors": 0,
+  "raw": "abd5f529a459386ed18b5fcd529910f5fd9fb4dbf691e2a7079571d3cbf7e2fd",
+  "source_unchanged": true,
+  "classification": "One previously-unexecuted fault witness unlinks the already-closed temporary inode then creates another file. Immediate inode reuse is legal; unlike retained tmpfs, current gate filesystem can assign the same device/inode. Its second fsync callback then finds no temp after primary replacement and maps ENOENT to STORAGE. This test must positively establish a distinct replacement inode; no product same-UID isolation promise or assertion may be relaxed.",
+  "repair": "Create replacement while original inode is still named; assert distinct actual device/inode, then atomic path replacement in the original callback. Preserve original assertions and all other functions byte/AST."
+}

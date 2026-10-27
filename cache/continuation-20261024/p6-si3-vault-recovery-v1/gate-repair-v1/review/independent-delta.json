@@ -1,0 +1,148 @@
+{
+  "reviewer": "e2_nested_review / win-naji, independent of ROOT author",
+  "observed_utc": "2026-10-27T04:05:19.276437+00:00",
+  "disposition": "CLOSED0_INCREMENTAL_SI3_REPAIR_SOURCE_AND_SAVED_NATIVE_ONLY",
+  "reviewed_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "archive_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+  "all_1513_pins_match": true,
+  "baseline_head": "87d6b0c84747c1d56fbab5f01630180dd3186824",
+  "actual_changed_paths": [
+    "docs/HANDOFF.md",
+    "pyproject.toml",
+    "scripts/linux_gate.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/vault/clock.py",
+    "tests/safebox/vault/test_atomic_file_replace.py",
+    "tests/safebox/vault/test_file_vault_read.py",
+    "tests/safebox/vault/test_held_index_auth.py"
+  ],
+  "all_other_1505_file_pins_exact": true,
+  "source_pins": {
+    "src/trader_safebox/vault/clock.py": "118a167244a89537d1168e827c5fa8660c98aaa3c085076cfe65ded71ef5a6b3",
+    "pyproject.toml": "038993226157ac85e669821811aca42118619a0dd4182057e28223087d423ebb",
+    "tests/safebox/vault/test_file_vault_read.py": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+    "tests/safebox/vault/test_held_index_auth.py": "f961827086be4e47e1be35deab67c87aa2231f13b7a455a482e903cde39659fd",
+    "tests/safebox/vault/test_atomic_file_replace.py": "4f9757af454d9206881289f57a364562e36275a6744d069539f6bdb878516676",
+    "src/trader_safebox/data/MANIFEST.toml": "e44cdf35f5adce90ec90f0ed2021dc64fab6f4bd5f8031fc2f2d960574b5b394",
+    "scripts/linux_gate.py": "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949"
+  },
+  "findings": [],
+  "causal_assessment": [
+    {
+      "topic": "original full RED remains historical RED",
+      "evidence": "p6-si3-vault-recovery-v1/authoritative-first-red.json",
+      "assessment": "Each original leg had39306PASS+137 fixture ERROR from missing /vault-test and1 HYG failure for two inline noqaTID251. The repair supplies native private pytest tmp_path instead of requiring an undocumented mount; no production path permission is relaxed."
+    },
+    {
+      "topic": "fixture guarantees preserved",
+      "assessment": "directory/held/world use private native pytest temp roots. Existing real UID, mode0700, descriptor operations, cleanup and all315 original assertion predicates remain; only one distinct-inode precondition is added. All original test-function ASTs except that fault witness remain exact.",
+      "test_proof": {
+        "test_file_vault_read.py": {
+          "changed_definitions": [
+            "directory"
+          ],
+          "old_assertions": 64,
+          "new_assertions": 64,
+          "all_old_assertion_predicates_retained": true
+        },
+        "test_held_index_auth.py": {
+          "changed_definitions": [
+            "held"
+          ],
+          "old_assertions": 94,
+          "new_assertions": 94,
+          "all_old_assertion_predicates_retained": true
+        },
+        "test_atomic_file_replace.py": {
+          "changed_definitions": [
+            "world",
+            "test_substituted_temp_before_primary_guard_is_preserved_without_publication"
+          ],
+          "old_assertions": 157,
+          "new_assertions": 158,
+          "all_old_assertion_predicates_retained": true
+        }
+      }
+    },
+    {
+      "topic": "positive distinct-inode fault",
+      "source": "tests/safebox/vault/test_atomic_file_replace.py804-841",
+      "assessment": "The foreign file is created while original temp still exists, positively asserted dev/inode distinct, then atomically renamed over the temp. This prevents legal immediate inode recycling from defeating the intended substituted-inode fault. Original PERMISSIONS/NOT_ATTEMPTED/primary-preservation/foreign-temp assertions remain; production validator unchanged."
+    },
+    {
+      "topic": "own Clock and narrow lint registration",
+      "assessment": "Clock executable AST is identical. Exact per-file TID251 registration only for trader_safebox/vault/clock.py replaces two inline suppressions. Every other parsed TOML field and banned API rule remains exact; no Core/L0 import or generic exception. CLK scanner/scope contracts remain byte-identical to original archive."
+    },
+    {
+      "topic": "manifest/frozen/locks",
+      "assessment": "Same97 row paths and all kinds/bounds; only four FILE hashes track changed clock/test bytes. All4 original frozen files and4 lock rows unchanged.",
+      "frozen_pins": {
+        "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+        "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+        "tests/invariants/fakes/fake_guard.py": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c",
+        "tests/safebox/frozen/test_fsio.py": "1287de046d506c9a8b78c14050743ef51cf6b5c965d957c390cb1a1b20cedd45"
+      }
+    },
+    {
+      "topic": "ARM coverage append",
+      "assessment": "Original18 entries byte-value/order exact, append exactly20 actual SI3 test_*.py files, no duplicates. Replacing only ARM64_SPOT_TESTS AST with original yields whole original linux_gate AST; budgets, images, slots, commands, skip/ledger and acceptance judges unchanged. Helpers are not mislabeled as test modules."
+    }
+  ],
+  "saved_native_qualification": [
+    {
+      "head": "171196a3f2de7030b618ab35d090b6e563655eb8",
+      "raw_result_sha256": "32ded50f307ca96b10317096b36a8a0549be62cd3795443a624a29991170dcf7",
+      "raw_log_sha256": "abd5f529a459386ed18b5fcd529910f5fd9fb4dbf691e2a7079571d3cbf7e2fd",
+      "acceptance_exit": 1,
+      "outcomes": {
+        "failed": 1,
+        "passed": 141
+      },
+      "source_unchanged": true,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "failures": [
+        {
+          "id": "tests/safebox/vault/test_atomic_file_replace.py::test_substituted_temp_before_primary_guard_is_preserved_without_publication",
+          "kind": "failed",
+          "fingerprint": "1dc343c9fcee84360c8873a3dd68bac25bebd15db162debad2e4ca87c83d346a",
+          "lines": [
+            "E       AssertionError: assert 'STORAGE' == 'PERMISSIONS'",
+            "E",
+            "E         - PERMISSIONS",
+            "E         + STORAGE"
+          ]
+        }
+      ]
+    },
+    {
+      "head": "da7bbf5cdb8bf7e8a4e7f92a0acb8ef5a77df909",
+      "raw_result_sha256": "ab074c6d0569c9ce6fdc43c3f89ec9c2817742373d001bb586d3c6f9fc383c60",
+      "raw_log_sha256": "7e338a4818327269b3efc32487c85b3ec62f2d233cabeb4349823fb3a5d094e1",
+      "acceptance_exit": 0,
+      "outcomes": {
+        "passed": 2
+      },
+      "source_unchanged": true,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "failures": []
+    },
+    {
+      "head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+      "raw_result_sha256": "33024d8f96a27006fc28d55017b4db83e226168142994e484274b23f325120d7",
+      "raw_log_sha256": "9aba09a515778b1d153bc2aa8d933ed03dc376286938858b0d58d0b12948691c",
+      "acceptance_exit": 0,
+      "outcomes": {
+        "passed": 4
+      },
+      "source_unchanged": true,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "failures": []
+    }
+  ],
+  "count_qualification": "141PASS+1FAIL on171, then failedONE+manifest2PASS onda7, plus4 ARM-list preflight PASS on76df are separate source-bound runs, not one fresh aggregate.",
+  "whole_gate_and_ARM": "Still pending ROOT authoritative outcomes; no whole SI3/P6 acceptance or upgrade of original RED.",
+  "source_git_handoff_edits": false
+}

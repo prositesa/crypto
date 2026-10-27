@@ -1,0 +1,60 @@
+{
+  "status": "STATIC_GREEN_NATIVE_NOT_RUN",
+  "claim_sha256": "b2f091b065665de508cefdbdfc022fe093cdfef458139cc5157896df1049c5ff",
+  "claim_commit": "b56c8f2d3eee10751a2fb87c5df855c4fbfee9a3",
+  "supplier": "cfa701feed777bd5f81bc8acaa39cb3361b39551",
+  "before_sha256": "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949",
+  "after_sha256": "14363a47adea5f96ee8c83d166bca3c56f498d47e08f0af19254a3876717291f",
+  "prefix38_held": true,
+  "append_exact7": [
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_custody.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_wsauth.py"
+  ],
+  "all45_literal_paths_exist": true,
+  "whole_gate_inverse_AST_exact": true,
+  "whole_source_inverse_exact_except_native_line_endings": true,
+  "no_policy_timeout_comparison_change": true,
+  "static": [
+    {
+      "cmd": [
+        "ruff",
+        "check",
+        "--no-cache",
+        "scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\mypy-gate-cache",
+        "scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "root_batch_review_sha256": "21b36d64d4675f12666b2db988eff6ec003fa3a521445e46403f676be5f5a791",
+  "native": "none run here; batch24 retained, no replay79/24/523"
+}

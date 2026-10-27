@@ -1,0 +1,9 @@
+{
+  "source_head": "4e739afef7ce7f601f353f2a1e485ebb570bf442",
+  "provider": "SafeBox own vault, no Core crossimport",
+  "keys": "KeyManager(vault:FileVault,clock:Clock);generate(label,algorithm=ED25519,staged=False);set_api_key_id(label,id,staged=False);signer(label,staged=False);activate_next(label,expected_generation);hmac_signer(label,base64_secret=False,require_passphrase=False). No safe-point or approval assertion.",
+  "holders": "SigningKey/HmacSigningKey.sign(bytes)->bytes insidebox only; api_key_id,passphrase for in-boxsigner/sender; close wipes ownedSecret; caller may not export signatures/sessions. Native holder is not peer or permission evidence.",
+  "signers": "binance.sign(canonical,key,timestamp_ms,recv_window_ms);bybit.sign(same);okx.sign(canonical,key,timestamp_ms);kraken.sign(canonical,key,nonce);all return redacted SignedRequest; exactSI2CanonicalRequest is data, SI5 must rebuild/bindallowlist/clock/key/gate transaction. Kraken releaseconstantsFULL bydefault, notCoreflags.",
+  "ws": "wsauth.bybit(key,expires_ms);okx(key,timestamp_s);kraken(key,challenge);authvalues stayinbox, no network/nonce/clock authority supplied. Binance stream listenKey owner remainsSI5, notWSsigningauthop.",
+  "status": "source-only; firstnative pendingROOT; sealedintake/HMACpublisher/activation safe-point andSI5 service OPEN"
+}

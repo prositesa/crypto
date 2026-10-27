@@ -1,0 +1,89 @@
+{
+  "reviewer": "e2_nested_review / win-naji, independent of ROOT author",
+  "observed_utc": "2026-10-27T04:01:23.979744+00:00",
+  "disposition": "CLOSED0_BOUNDED_ATOMIC_BATCH_SOURCE_AND_SAVED_NATIVE",
+  "reviewed_head": "324159383a8619119b2656860628d95bc37bbda2",
+  "archive_sha256": "d3806af4c65021bb462657b985ed4853ac655f11555a42d9b5fbaccdc4b37a1c",
+  "all_1514_source_pins_match": true,
+  "source_pins": {
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/errors.py": "04682c3a06df3430e6bd972f2675c2b03841574eead8e9b952c97e2593bdc2e6",
+    "tests/safebox/vault/test_atomic_batch.py": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6"
+  },
+  "baseline_files": {
+    "filevault.before.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+    "errors.before.py": "47a2528bf1c16870ea83eb4033676456f0ba468209d5ddf78fa35c63faf57d4d"
+  },
+  "independent_delta_checks": {
+    "changed_old_top_level_definitions": [
+      "_Operation",
+      "_prepare_update",
+      "_perform_owner",
+      "_run_owner",
+      "FileVault"
+    ],
+    "unchanged_old_definitions": 93,
+    "old_FileVault_methods_AST_exact": 20,
+    "errors_original_prefix_bytes_exact": true,
+    "new_helpers": [
+      "_BatchInput",
+      "_raise_batch",
+      "_finish_batch",
+      "_batch_stores",
+      "_batch_deletes",
+      "_capture_batch",
+      "_check_batch_generation",
+      "_prepare_batch"
+    ]
+  },
+  "findings": [],
+  "correctness_evidence": [
+    {
+      "topic": "strict intake and reference ownership",
+      "source": "filevault.py1427-1466,2019-2039",
+      "assessment": "Exact int generation excludes bool, uint64 range, exact tuples/pairs/Secret class, validated names and no repeated/overlapping labels. Caller Secrets remain owned and unwiped; no shape refusal reaches filesystem owner."
+    },
+    {
+      "topic": "real flock and CAS",
+      "source": "filevault.py921-967,1311-1338,1469-1475,1729-1732",
+      "assessment": "The reused descriptor-identity-checked five-second flock is acquired before authenticating current index. CAS compares authenticated generation while lock remains held, before backup/nonce/publication; stale writers cannot both commit."
+    },
+    {
+      "topic": "single atomic publication",
+      "source": "filevault.py1478-1502,1750-1759",
+      "assessment": "All deletes and sealed stores build one private index, then one seal_index_file and one reused publication. Any value failure precedes publication; no partial update or compensating write exists."
+    },
+    {
+      "topic": "noop and exhausted generation",
+      "source": "filevault.py1484-1488,1741,1751-1753",
+      "assessment": "An empty or absent-delete batch returns current generation/committedFalse without nonce/new generation. A real edit at uint64 maximum refuses before sealing. Existing backup-rollback checks remain enforced."
+    },
+    {
+      "topic": "error truth and cleanup",
+      "source": "filevault.py1115-1124,1413-1424,1762-1792;errors.py161-165",
+      "assessment": "A conflict raises fixed GENERATION_CHANGED. Publication/close/history failures retain existing COMMIT_UNCERTAIN or COMMITTED_CLEANUP_FAILED truth. Original _owner_reason/_raise_owner and reader/writer algorithms stay exact; new batch references clear in owner finally."
+    }
+  ],
+  "native_qualification": {
+    "result_sha256": "a447ecc837925225096119be5e6b05337e6a95fc9f2e863b813eba9a42bc9f22",
+    "log_sha256": "c71f1bd5ae078ef6b8e7d23520ca81332710973e1466e0a6b1b29fa847b4295b",
+    "passed": 24,
+    "new_cases": 18,
+    "affected_old_cases": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "acceptance_exit": 0,
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "all_source_pins_held": true,
+    "new_tests_semantic": "Real publication count/complete index, stale CAS before nonce, ten malformed native cases, later-value failure, uint64 noops/overflow, backup retention, post-replace uncertainty, two actual contending flock writers."
+  },
+  "qualification_limits": [
+    "No fresh tests executed by reviewer. Saved 24-case result qualified only on this frozen source.",
+    "No whole SI3/SI4/phase acceptance, signing-key activation, producer/runtime admission, release, or deployment claim.",
+    "The concurrency witness covers actual local independent file descriptors/threads, not cross-host or physical power-cut recovery."
+  ],
+  "source_git_handoff_edits": false
+}

@@ -1,0 +1,39 @@
+{
+  "status": "FROZEN_SOURCE_STATIC_ONLY_NATIVE0",
+  "pins": {
+    "src/trader/adapters/base/sbox_client.py": "875e04fb36b27652fe07aab3e302835f200554dd4a757b86244f093eda7a9339",
+    "src/trader/adapters/base/license.py": "79d13063f1bbdbb2a7d24af4964f153e141b74caa8af11e145b5dca4953c22c3",
+    "tests/unit/transport/test_sbox_client.py": "c220ce7b8681b40243ee48293b666ade9d3fd8200d0b6f1357f51f43220111e6",
+    "tests/unit/transport/test_software_live_lock.py": "427be5ad6443fcf28227b86446c28172a2ee64b61e5d65a3d71f34bd9cc83a02",
+    "tests/fixtures/sbox_gate_write_v1.json": "93195ab22617563288d03fa168fe68a674ede5391f3a3e324a27c5671b1770c1",
+    "tests/architecture/rules/scope.py": "2169fa108be6b34f3731726ad2822021d92fd15c2a56862d970d83213d99c566",
+    "tests/architecture/test_tripwires.py": "d3752a401226130d7eab98dc730278e73bc2a1798b13689c80340cd363544593",
+    "docs/ARCHITECTURE.md": "58f71647e4e5a5e7db05060a1ea7521bb472b30fa031242a5db1d7525ae1d8d7"
+  },
+  "proof_sha256": "9ccf876325138723692940df4d49c7f96a1e3714cb73cdd8a99d3babbbd9908a",
+  "selectors_sha256": "7ef16e051aee71ec0d6e5304d6c553563715af5acf07302ede91447ff6ddbe3a",
+  "static": {
+    "format-ready": {
+      "exit": 0,
+      "sha256": "3926259571176267c7245e8c4a1e66910d34ad08ab95185aab4f02656f937034"
+    },
+    "ruff-ready": {
+      "exit": 0,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "mypy-ready": {
+      "exit": 0,
+      "sha256": "ab35ee42183d4d6d3ba483825ab037d18a5a15622d03be01d82220b1564851ff"
+    },
+    "format-ready-check": {
+      "exit": 0,
+      "sha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209"
+    }
+  },
+  "limitations": [
+    "No actual SI5/profile/phase supplier or PA1 positive peer proof. Framing tests DATA only.",
+    "No schema/authority/trading activation, P0/PA2/PA3 not implemented.",
+    "Prior Core-write experiment remains UNQUALIFIED, GET inverse121 retained.",
+    "Not fullE7/E8/ARM/wholephase acceptance."
+  ]
+}

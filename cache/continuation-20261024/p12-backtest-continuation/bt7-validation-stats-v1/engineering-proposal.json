@@ -1,0 +1,49 @@
+{
+  "observed_date": "2026-10-27",
+  "scope": "BT7 pure method data and estimates; no registered config, actual trial ledger, producer authentication or acceptance authority",
+  "primary_sources": [
+    {
+      "url": "https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf",
+      "version": "2014-07-31",
+      "use": "Eq1 expected maximum / Eq2 raw skew-kurtosis PSR; 250-day annualisation worked example"
+    },
+    {
+      "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
+      "use": "CSCV exhaustive half combinations, OOS rank/(N+1), logit sign"
+    },
+    {
+      "url": "https://public.econ.duke.edu/~ap172/Patton_Politis_White_2009.pdf",
+      "use": "corrected stationary bootstrap d=2*long_run_variance^2"
+    },
+    {
+      "url": "https://bashtage.github.io/arch/bootstrap/generated/arch.bootstrap.optimal_block_length.html",
+      "version": "arch8.0.0 observed",
+      "use": "flat-top covariance formula and finite-sample tuning; not imported dependency"
+    }
+  ],
+  "engineering_choices": {
+    "CPCV_paths": "fixed chronological occurrence assignment of every (fold,test-group) once; independent of returns; paths share data and are not independent experiments",
+    "CSCV_score": "equal chronological block mean-R scores; exhaustive subsets. CASH always appended. IS ties prefer CASH then lexical ref; OOS ties use midrank. These choices are disclosed and cannot hide CASH dominance.",
+    "stationary_bootstrap": "reuse actual SplitMix64Stream, unbiased uint64 rejection for index/restart; integer mean block length rounded upwards after PW clamp; no Python random or NumPy",
+    "PW_tuning": "sample autocovariance gamma(k) divided by gamma(0); k=max(5,floor(log10(n))); first k consecutive insignificant positive lags, m=min(2*max(first-1,1),mmax); full-sample gamma; corrected stationary formula; report exact selected tuning",
+    "bounds": {
+      "groups": 64,
+      "folds": 10000,
+      "labels": 1000000,
+      "series_observations": 10000,
+      "candidate_rows": 256,
+      "CSCV_combinations": 10000,
+      "bootstrap_draws": 100000,
+      "bootstrap_total_points": 50000000
+    },
+    "bounds_meaning": "allocation bounds only, no financial or trading limits",
+    "supplier_reuse": "lab_spec.TimeWindow, LabModel, bounded to_decimal raw input, learn_stats native_decimal/LEARN_CTX/normal_quantile/new public normal_cdf/n_eff, learn_seq ELondBudget/EbEProcess, lab_rng.SplitMix64Stream"
+  },
+  "open": [
+    "actual trial-ledger completeness including failures/aborts",
+    "equal-interval episode producer and actual matched baseline generation",
+    "real configuration registration and gate authority",
+    "actual funding/cost/regime producers and later BT tasks",
+    "ARM/full gate/mutations/integrated batch review/release"
+  ]
+}

@@ -49,7 +49,7 @@ from trader_domain.brain_records import GENESIS_HASH, AdminVerb, BrainAdminRecor
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from trader.config.registry import AnyKey, Key, Registry
@@ -80,10 +80,12 @@ _CYCLE_KEYS = (
     EPISODE_MAX_REPAIR,
     ENSEMBLE_POOL_MIN_OK,
 )
-_LEGACY_ALLOWED = {
-    key.name: key for key in (*_LEGACY_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)
-}
-_ALLOWED = {key.name: key for key in (*_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
+_LEGACY_ALLOWED = MappingProxyType(
+    {key.name: key for key in (*_LEGACY_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
+)
+_ALLOWED = MappingProxyType(
+    {key.name: key for key in (*_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
+)
 _sync = os.fsync
 _write = os.write
 
@@ -203,7 +205,7 @@ def _snapshot(
     )
 
 
-def _scope(revision: int) -> dict[str, AnyKey]:
+def _scope(revision: int) -> Mapping[str, AnyKey]:
     if type(revision) is not int or revision not in {1, 2}:
         raise SettingsRefusedError
     return _LEGACY_ALLOWED if revision == 1 else _ALLOWED

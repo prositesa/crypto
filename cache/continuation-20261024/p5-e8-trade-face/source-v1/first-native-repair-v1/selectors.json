@@ -1,0 +1,13 @@
+{
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_e8_builder_literal_grants_cannot_hide_another_route_or_io[alias]",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+    "tests/unit/store/test_e4_audit.py::test_anchor_primary_crash_survives_owned_cleanup_close_error",
+    "tests/unit/store/test_e4_audit.py::test_anchor_directory_success_returns_still_owned_open_descriptor",
+    "tests/unit/store/test_e4_audit.py::test_anchor_traversal_close_error_does_not_leak_new_child",
+    "tests/unit/store/test_e4_audit.py::test_external_anchor_is_real_fsynced_bytes_bound_to_database_head",
+    "tests/unit/store/test_e4_audit.py::test_anchor_refuses_symlink_and_partial_file_without_sql_ack"
+  ],
+  "reason": "failed2+NEW4+existingaffectedanchor only; no94/65/wholeaudit replay",
+  "native": "NOT_RUN"
+}

@@ -1,0 +1,24 @@
+{
+  "status": "FROZEN_FIRST_FIXED_PENDING",
+  "source_head": "937a7dfd2e5b25f438b4c9819c99d1fd536a59a1",
+  "changed3_pins": {
+    "src/trader/sys/service/brain_admin.py": "766e1957e34c80535a38dc01ed45ac31384e837d737a747a3e979fc2d0b0f07c",
+    "tests/unit/brain/test_pool_runtime.py": "0de444c0d34542967bccbc35469606ffb6fcd36b35be4e6e118fa229904f48d1",
+    "tests/unit/brain/test_admin.py": "bce110a1a3c19fe937c9feeb831801f90bfed15701d0477514ec8d2e884abe8a"
+  },
+  "protected_other_owned42_byte_held": true,
+  "static_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pool-runtime-v1\\hygiene-account-repair\\static.json",
+  "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pool-runtime-v1\\hygiene-account-repair\\proof.json",
+  "selectors": [
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/unit/brain/test_admin.py::test_actual_setting_scopes_are_read_only_without_changing_legacy_or_current_projection",
+    "tests/unit/brain/test_admin.py::test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_prefix",
+    "tests/unit/brain/test_admin.py::test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+    "tests/unit/brain/test_cycle_runtime.py::test_actual_human_settings_supply_pool_minimum_without_changing_budget",
+    "tests/unit/brain/test_admin.py::test_unreleased_file2_prior_scope_is_preserved_and_refused_without_reset",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_actual_core_cycle_records_native_start_policy_and_four_pools"
+  ],
+  "expected_cases_not_passes": 8,
+  "reuse": "Original55 source-bound; 5 overlap in this8 so ifgreen qualified58distinct=50retained+8fresh; no current acceptance until actualverdict."
+}

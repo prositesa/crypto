@@ -1,0 +1,97 @@
+{
+ "label": "P18-FN15-SECRET-SINKS",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "55d17543f3b35cadb4af52b44d8882d37fd0c937e34138107d543ebab8e57f30",
+   "lines": [
+    "E           AssertionError: trader.obs",
+    "E           assert False",
+    "E            +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55d17543f3b35cadb4af52b44d8882d37fd0c937e34138107d543ebab8e57f30",
+   "lines": [
+    "E           AssertionError: trader.obs",
+    "E           assert False",
+    "E            +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "f4b6340004cae5579eb886d65174871dcfb59788cb5e430c005502ec5275fe72",
+   "lines": [
+    "E           AssertionError: trader.obs",
+    "E           assert False",
+    "E            +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f4b6340004cae5579eb886d65174871dcfb59788cb5e430c005502ec5275fe72",
+   "lines": [
+    "E           AssertionError: trader.obs",
+    "E           assert False",
+    "E            +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "172b981d2eb774ba316176c15242fe1dda33e6da29a2c75cabfddd5491ee20c0",
+   "lines": [
+    "E       AssertionError: assert {'trader.adapters.base', 'trader.admin', 'trader.obs', 'trader', 'trader.adapters'} == frozenset({'trader.adapters.base', 'trader.adapters', 'trader', 'trader.admin'})",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'trader.obs'",
+    "E",
+    "E         Full diff:",
+    "E         - frozenset({",
+    "E         + {",
+    "E               'trader',",
+    "E               'trader.adapters',",
+    "E               'trader.adapters.base',",
+    "E               'trader.admin',",
+    "E         - })",
+    "E         +     'trader.obs',",
+    "E         + }"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "d89cf8879ede011d1007b6aa4b3bf80249b49459147ddb3e0761bfcb630c18e6",
+   "lines": [
+    "E       AssertionError: assert {'trader.adapters', 'trader', 'trader.adapters.base', 'trader.obs', 'trader.admin'} == frozenset({'trader.adapters', 'trader', 'trader.adapters.base', 'trader.admin'})",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'trader.obs'",
+    "E",
+    "E         Full diff:",
+    "E         - frozenset({",
+    "E         + {",
+    "E               'trader',",
+    "E               'trader.adapters',",
+    "E               'trader.adapters.base',",
+    "E               'trader.admin',",
+    "E         - })",
+    "E         +     'trader.obs',",
+    "E         + }"
+   ]
+  }
+ ]
+}

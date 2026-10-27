@@ -1,0 +1,76 @@
+{
+ "label": "P18-FN15-SECRET-SINKS",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-26T21:56:39.933832+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 169892,
+   "durations": {
+    "snapshot": 26.0,
+    "install": 2.7,
+    "ruff-check": 0.2,
+    "ruff-format": 0.1,
+    "mypy": 0.9,
+    "lint-imports": 1.6,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-26T21:56:40.167467+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1062440,
+   "durations": {
+    "snapshot": 25.7,
+    "install": 2.7,
+    "pytest-A": 4574.8
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-26T21:56:40.315710+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1062208,
+   "durations": {
+    "snapshot": 25.6,
+    "install": 2.7,
+    "pytest-B": 4580.0
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "failed": 3,
+   "passed": 37915
+  },
+  "pytest-B": {
+   "failed": 3,
+   "passed": 37915
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier",
+  "new pytest failed in leg B: tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier",
+  "new pytest failed in leg A: tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+  "new pytest failed in leg B: tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+  "new pytest failed in leg A: tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container",
+  "new pytest failed in leg B: tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container"
+ ],
+ "notes": []
+}

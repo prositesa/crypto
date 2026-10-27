@@ -165,6 +165,14 @@ and ask for access to the existing source, rather than claiming automatic contin
   same time; when both need one file, the later one waits or works on a branch/PR. Before starting,
   read the other assistant's latest "Now" entries and last messages (cross-memory rule below).
 
+- Current closure priority (user, 2026-10-27): close Phases 5 and 6 completely first.
+  Preserve later-phase work and existing parallel agents, but assign available capacity to
+  the actual prerequisites and producers blocking 5/6 instead of independent expansion.
+  Keep each PR to one concrete reviewable goal. Fix actual RED immediately under its owner,
+  including Kimi Phase 17; preserve failures and do not replay GREEN without a concrete cause.
+  ROOT owns the explicit priority merge queue in HANDOFF. A queued unfinished PR is not
+  ready for auto-merge; all existing acceptance/review/verified-merge rules still apply.
+
 - Independent review (user, 2026-10-24; readme-answers.md, "Cancel the per-slice
   independent-review blocking rule"): per-slice peer review is NOT a blocking requirement.
   Continue claimed source changes and their meaningful checks without waiting for another

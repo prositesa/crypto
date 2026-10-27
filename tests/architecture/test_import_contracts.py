@@ -35,6 +35,7 @@ from tests.architecture.rules.contracts import (
     P10_ROOT_ONLY_SOURCES,
     P11_FRONTIER_SOURCES,
     P11_POSITIONS_FORBIDDEN,
+    P12_LABDATA_FORBIDDEN,
     RISK_PACKAGE,
     ROOT_PACKAGES,
     SATELLITES,
@@ -97,6 +98,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-10-PLANS",
         "AR-P-10-ROOT-ONLY",
         "AR-P-11-POSITIONS",
+        "AR-P-12-LABDATA",
     }
 )
 
@@ -1095,5 +1097,84 @@ def test_positions_new_contract_preflights_actual_native_source(tmp_path: Path) 
     run = parse_output(done.stdout + done.stderr, done.returncode)
     assert run.returncode == 0, run.output
     assert run.verdicts == {_contract_name("AR-P-11-POSITIONS"): KEPT}, run.output
+    assert run.files > 0
+    assert run.edges > 0
+
+
+def test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions() -> None:
+    item = _configured_contracts()["AR-P-12-LABDATA"]
+    assert item["type"] == "forbidden"
+    assert set(item["source_modules"]) == {"trader.labdata"}
+    assert set(item["forbidden_modules"]) == P12_LABDATA_FORBIDDEN
+    assert (
+        CORE_PACKAGES | SATELLITES | {"trader.positions", "trader_safebox"} <= P12_LABDATA_FORBIDDEN
+    )
+    assert {"trader_domain", "trader.labdata"}.isdisjoint(P12_LABDATA_FORBIDDEN)
+    assert {"http", "socket", "subprocess", "sqlite3", "cryptography"} <= P12_LABDATA_FORBIDDEN
+    assert item["allow_indirect_imports"] is False
+    assert "ignore_imports" not in item
+
+
+def test_labdata_cannot_import_core_through_its_own_helper(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/labdata/leak.py": "from trader.labdata import bridge\n",
+            "trader/labdata/bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-12-LABDATA")}
+
+
+def test_labdata_indirect_core_bridge_breaks_both_new_and_l0_contract(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/labdata/leak.py": "from trader_domain import tape_bridge\n",
+            "trader_domain/tape_bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-12-LABDATA"), _contract_name("AR-D-01-L0")}
+
+
+def test_labdata_cannot_import_the_native_http_client(tmp_path: Path) -> None:
+    project = build_fixture_project(tmp_path, {"trader/labdata/leak.py": "import http.client\n"})
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-12-LABDATA")}
+
+
+def test_labdata_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
+    done = subprocess.run(
+        [
+            str(Path(sys.executable).with_name("lint-imports")),
+            "--config",
+            str(PROJECT_ROOT / "pyproject.toml"),
+            "--contract",
+            "AR-P-12-LABDATA",
+            "--cache-dir",
+            str(tmp_path / "cache"),
+        ],
+        cwd=PROJECT_ROOT,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join((str(PROJECT_ROOT / "src"), str(PROJECT_ROOT))),
+            "PYTHONIOENCODING": "utf-8",
+            "NO_COLOR": "1",
+            "COLUMNS": "1000",
+        },
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+        timeout=120,
+    )
+    run = parse_output(done.stdout + done.stderr, done.returncode)
+    assert run.returncode == 0, run.output
+    assert run.verdicts == {_contract_name("AR-P-12-LABDATA"): KEPT}, run.output
     assert run.files > 0
     assert run.edges > 0

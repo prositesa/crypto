@@ -1,0 +1,54 @@
+[
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_safebox/vault/keys.py",
+      "src/trader_safebox/sign/binance.py",
+      "src/trader_safebox/sign/bybit.py",
+      "src/trader_safebox/sign/kraken.py",
+      "src/trader_safebox/sign/okx.py",
+      "src/trader_safebox/sign/wsauth.py",
+      "src/trader_safebox/sign/__init__.py"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n --> src\\trader_safebox\\sign\\wsauth.py:3:1\n  |\n1 |   \"\"\"SI4 bounded private-stream authentication values, never a connection/admission.\"\"\"\n2 |\n3 | / import base64\n4 | | import hashlib\n5 | |\n6 | | from trader_safebox.sign import SigningRefusedError, integer\n7 | | from trader_safebox.vault.keys import HmacSigningKey, KeyAlgorithm, SigningKey\n  | |______________________________________________________________________________^\nhelp: Organize imports\n  |\n8 |\n  -\n9 | _MAX_CHALLENGE = 1024\n  |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_safebox/vault/keys.py",
+      "src/trader_safebox/sign/binance.py",
+      "src/trader_safebox/sign/bybit.py",
+      "src/trader_safebox/sign/kraken.py",
+      "src/trader_safebox/sign/okx.py",
+      "src/trader_safebox/sign/wsauth.py",
+      "src/trader_safebox/sign/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "7 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mypy",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-si4-signing-keys-v1/mypy-cache",
+      "src/trader_safebox/vault/keys.py",
+      "src/trader_safebox/sign/binance.py",
+      "src/trader_safebox/sign/bybit.py",
+      "src/trader_safebox/sign/kraken.py",
+      "src/trader_safebox/sign/okx.py",
+      "src/trader_safebox/sign/wsauth.py",
+      "src/trader_safebox/sign/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 7 source files\n",
+    "stderr": ""
+  }
+]

@@ -567,7 +567,7 @@ broken_contract_guidance = "AR-SB-02 (si-design C28, TW3): nothing in trader* im
 id = "AR-SB-03"
 name = "AR-SB-03: outside the safe box nothing signs, seals or mails"
 type = "forbidden"
-source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.plans"]
+source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.obs", "trader.plans"]
 forbidden_modules = ["cryptography", "smtplib"]
 # Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until
 # LX L6 moves it into the safe box. import-linter cannot forbid a sub-package of an external
@@ -608,7 +608,7 @@ broken_contract_guidance = "P5 E0 / P4 H5-06: protective Guard and Recon use the
 id = "AR-P-05-TRADEFACE"
 name = "AR-P-05: only the service composes the private Binance faces"
 type = "forbidden"
-source_modules = ["trader", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**", "trader.plans", "trader.plans.**"]
+source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**", "trader.plans", "trader.plans.**"]
 forbidden_modules = ["trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints", "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads", "trader.adapters.binance.license"]
 allow_indirect_imports = false
 as_packages = false

@@ -93,7 +93,7 @@ SB03_SOURCES = (
     | {
         "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
         "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim",
-        "trader.admin.ctl",
+        "trader.admin.ctl", "trader.obs",
     }
 )  # fmt: skip
 
@@ -130,6 +130,8 @@ P5_TRADE_FACE_SOURCES = (
     | frozenset(f"{name}.**" for name in CORE_PACKAGES - {"trader.sys"})
 ) | {
     "trader",
+    "trader.obs",
+    "trader.obs.**",
     "trader.sys",
     "trader.sys.preflight",
     "trader.sys.marketcheck",

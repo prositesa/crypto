@@ -35,27 +35,49 @@ class AnchorReceipt:
     file_sha256: str
 
 
+def _close_owned_after_failure(descriptor: int) -> None:
+    """Only an already-owned fd; an OSError cannot replace the primary failure."""
+    try:
+        os.close(descriptor)
+    except OSError:
+        return
+
+
 def _directory(path: Path) -> int:
     if not path.is_absolute() or ".." in path.parts:
         raise AuditIntegrityError("ANCHOR_DIRECTORY_REFUSED")
     descriptor = os.open(path.anchor, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    retained = False
     try:
         for part in path.parts[1:]:
             child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=descriptor)
-            os.close(descriptor)
-            descriptor = child
+            previous, descriptor = descriptor, child
+            os.close(previous)
         _check_directory(descriptor)
-    except BaseException:
-        os.close(descriptor)
-        raise
-    else:
+        retained = True
         return descriptor
+    finally:
+        if not retained:
+            _close_owned_after_failure(descriptor)
 
 
 def _check_directory(descriptor: int) -> None:
     info = os.fstat(descriptor)
     if info.st_uid != os.geteuid() or info.st_mode & 0o022:
         raise AuditIntegrityError("ANCHOR_DIRECTORY_OWNERSHIP_REFUSED")
+
+
+def _close_append(descriptor: int | None, parent: int, *, completed: bool) -> None:
+    if not completed:
+        if descriptor is not None:
+            _close_owned_after_failure(descriptor)
+        _close_owned_after_failure(parent)
+    else:
+        try:
+            if descriptor is not None:
+                os.close(descriptor)
+        finally:
+            os.close(parent)
 
 
 def _append(  # noqa: C901, PLR0912 - fixed native contract checks in one atomic operation
@@ -69,6 +91,7 @@ def _append(  # noqa: C901, PLR0912 - fixed native contract checks in one atomic
     parent = _directory(directory)
     name = database + ".audit-anchor.jsonl"
     descriptor = None
+    completed = False
     try:
         descriptor = os.open(
             name,
@@ -141,11 +164,11 @@ def _append(  # noqa: C901, PLR0912 - fixed native contract checks in one atomic
             view = view[count:]
         os.fsync(descriptor)
         os.fsync(parent)
-        return name, hashlib.sha256(bytes(data) + line).hexdigest()
+        result = name, hashlib.sha256(bytes(data) + line).hexdigest()
+        completed = True
+        return result
     finally:
-        if descriptor is not None:
-            os.close(descriptor)
-        os.close(parent)
+        _close_append(descriptor, parent, completed=completed)
 
 
 class Anchor:

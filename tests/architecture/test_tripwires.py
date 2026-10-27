@@ -1882,7 +1882,6 @@ def _assert_e7_keyless_unix_context(source: str) -> None:
         "enum",
         "typing",
         "trader.adapters.base.license",
-        "trader.adapters.binance.license",
         "trader_domain.canonical_json",
         "trader_domain.clock",
         "trader_domain.guard_wire",

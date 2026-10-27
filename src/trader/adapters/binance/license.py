@@ -41,7 +41,7 @@ class SoftwareLiveLock:
     phase_check: SoftwarePhaseCheck
     settings_source: SettingsSource
 
-    async def require_open(self, *, deadline_ns: int) -> LiveLockOpen:
+    async def mint(self, *, deadline_ns: int) -> LiveLockOpen:
         if type(self.phase_check) is not SoftwarePhaseCheck or self.settings_source is None:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_PRODUCER_MISSING")
         passed = await self.phase_check.require_open(deadline_ns=deadline_ns)
@@ -66,6 +66,11 @@ class SoftwareLiveLock:
         if result is None:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_CLOSED")
         return result
+
+    async def require_open(self, *, deadline_ns: int) -> bool:
+        """Base-layer port; native capability stays inside its owning producer module."""
+        capability = await self.mint(deadline_ns=deadline_ns)
+        return type(capability) is LiveLockOpen and _native_open(capability.open)
 
 
 def software_live_lock(

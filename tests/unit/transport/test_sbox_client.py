@@ -15,7 +15,7 @@ import pytest
 
 from tests.conftest import PROJECT_ROOT
 from tests.unit.config.support import valid_bootstrap
-from trader.adapters.base.license import software_phase_check
+from trader.adapters.base.license import SoftwareAdmission, software_phase_check
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
     ChannelLimits,
@@ -440,3 +440,39 @@ def test_incomplete_native_profile_and_request_are_closed_not_echoed() -> None:
     request = object.__new__(WriteRequest)
     with pytest.raises(ProtocolRefusedError, match="REQUEST_REFUSED"):
         request_frame(request)
+
+
+@pytest.mark.parametrize(
+    "value", [False, None, 1, "true", ValueError("SYNTHETIC_PRIVATE_ADMISSION_DETAIL")]
+)
+def test_non_native_or_failed_admission_producer_refuses_before_any_socket(
+    value: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class AdmissionData:
+        async def require_open(self, *, deadline_ns: int) -> bool:
+            assert deadline_ns > 0
+            if isinstance(value, Exception):
+                raise value
+            return cast("bool", value)
+
+    attempts: list[str] = []
+
+    async def no_connection(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        attempts.append(path)
+        raise AssertionError("RPC must not start")
+
+    monkeypatch.setattr(asyncio, "open_unix_connection", no_connection)
+    client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=AdmissionData())
+    with pytest.raises(ClientRefusedError, match="SOFTWARE_LOCK_CLOSED") as caught:
+        asyncio.run(client.write(_request(), deadline_ns=1000000000))
+    assert attempts == []
+    assert "SYNTHETIC_PRIVATE" not in str(caught.value)
+    assert caught.value.__context__ is None
+
+
+def test_missing_admission_method_is_closed_before_profile_or_socket() -> None:
+    client = SignedVenueClient(
+        ManualClock(0), profile_source=None, live_lock=cast("SoftwareAdmission", object())
+    )
+    with pytest.raises(ClientRefusedError, match="SOFTWARE_LOCK_CLOSED"):
+        asyncio.run(client.write(_request(), deadline_ns=1000000000))

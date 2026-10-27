@@ -69,7 +69,7 @@ def test_native_predicate_mints_and_settings_are_reread_without_cached_pass() ->
     data = SettingsData(settings)
     checker = software_live_lock(software_phase_check(PhaseData(), live_requires=19), data)
     assert checker is not None
-    capability = asyncio.run(checker.require_open(deadline_ns=100))
+    capability = asyncio.run(checker.mint(deadline_ns=100))
     assert type(capability) is LiveLockOpen
     assert capability.open is True
     data.value = None
@@ -82,3 +82,11 @@ def test_native_predicate_mints_and_settings_are_reread_without_cached_pass() ->
 def test_native_capability_never_normalizes_truthy_values(value: object) -> None:
     with pytest.raises(SoftwareLockRefusedError, match="SOFTWARE_LOCK_CLOSED"):
         LiveLockOpen(cast("bool", value))
+
+
+def test_software_admission_port_keeps_native_capability_inside_producer() -> None:
+    data = SettingsData(build_settings(valid_bootstrap()))
+    checker = software_live_lock(software_phase_check(PhaseData(), live_requires=19), data)
+    assert checker is not None
+    assert asyncio.run(checker.require_open(deadline_ns=100)) is True
+    assert data.calls == 1

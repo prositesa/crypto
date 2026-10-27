@@ -566,3 +566,9 @@ it never becomes a fabricated remote `GateOutcome` or a blind retry. The HTTP tr
 GET-only. Credentials, signing, exchange writes and private sessions belong to SafeBox. SI5's
 actual producer, P0/PA interoperability, full E7/E8 runtime and authoritative acceptance remain
 open; synthetic codec/framing fixtures establish none of those facts.
+
+The base client imports no Binance trade-face or licence module. Its required
+`SoftwareAdmission` port is dependency inversion: the producer checks its native licence
+internally and the allowed service composition supplies that port. Missing, failed or
+non-native-true admission refuses before connection. The port itself is no authentication
+or runtime-authority proof. Actual production service binding remains unimplemented here.

@@ -22,6 +22,16 @@ class PassedPhaseSource(Protocol):
         ...
 
 
+class SoftwareAdmission(Protocol):
+    async def require_open(self, *, deadline_ns: int) -> bool:
+        """Composition-owned producer checks its native software licence internally.
+
+        True is software admission DATA only. This port is no runtime authority proof;
+        actual service binding and the independent peer checks remain mandatory.
+        """
+        ...
+
+
 @dataclass(frozen=True, slots=True)
 class SoftwarePhaseCheck:
     """A software-lock checker, not evidence that any product phase actually passed."""

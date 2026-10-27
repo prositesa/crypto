@@ -22,9 +22,9 @@ from trader.config import build_settings
 from trader.config.errors import ConfigError
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
-from trader.store import core_database_settings
+from trader.store import DatabaseSettings, core_database_settings
 from trader.store.audit_db import AuditLog
-from trader.store.migrate import SchemaKind, migration
+from trader.store.migrate import SchemaFact, SchemaKind, migration
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterClosedError
 from trader.sys.service import app
@@ -131,6 +131,7 @@ def test_main_missing_journal_configuration_is_78_and_closes_owned_descriptor(
 
 def test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     settings = configured(tmp_path)
     events: list[str] = []
@@ -138,10 +139,27 @@ def test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_
     ports = actual_ports(settings, events, stream)
     stop = asyncio.Event()
     stop.set()
-    assert asyncio.run(app.run_service(settings, ports, stop=stop)) == 0
+    observed: list[SchemaFact] = []
+    actual_open = ExecutionStoreRuntime.open_writer
+
+    def capture(
+        owner: ExecutionStoreRuntime, database: DatabaseSettings, *, wait_for_dead_holder: bool
+    ) -> SchemaFact:
+        fact = actual_open(owner, database, wait_for_dead_holder=wait_for_dead_holder)
+        observed.append(fact)
+        return fact
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ExecutionStoreRuntime, "open_writer", capture)
+        assert asyncio.run(app.run_service(settings, ports, stop=stop)) == 0
+    assert len(observed) == 1
+    assert observed[0].database_name == "core.db"
+    assert observed[0].version == 1
+    assert observed[0].checksum == migration(SchemaKind.CORE).checksum
     logs = [json.loads(line) for line in stream.getvalue().splitlines()]
     preflight = next(item for item in logs if item["event"] == "preflight")
-    assert preflight["schema"] == "core.db:v1:" + migration(SchemaKind.CORE).checksum
+    assert preflight["schema"] == "core.db:v1:***"
+    assert migration(SchemaKind.CORE).checksum not in stream.getvalue()
     assert preflight["sqlite_version"]
     assert preflight["sqlite_grade"] in {"PASS", "WARN"}
     assert "runtime.enter" not in events

@@ -46,17 +46,17 @@ from trader.admin.ctl.market_render_observe import (
     watch_tick_lines,
 )
 from trader.admin.ctl.market_wiring import MarketRuntime
-from trader.admin.ctl.output import LineSink
-from trader.admin.ctl.render import finish
-from trader.marketdata.session import MarketHub
-from trader.sys.marketcheck import CheckPlan, evaluate_market_check
-from trader.sys.marketcheck.runner import (
+from trader.admin.ctl.marketcheck import CheckPlan, evaluate_market_check
+from trader.admin.ctl.marketcheck.runner import (
     CrossCheckReads,
     Observation,
     observe_hub,
     read_cross_check,
     unread_cross_check,
 )
+from trader.admin.ctl.output import LineSink
+from trader.admin.ctl.render import finish
+from trader.marketdata.session import MarketHub
 from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_quality import DataState

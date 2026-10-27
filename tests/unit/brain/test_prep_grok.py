@@ -204,7 +204,10 @@ def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
     assert (
         frozenset(
             {
+                "trader.agent.brain",
                 "trader_harness.providers.chatgpt",
+                "trader_harness.providers.claude",
+                "trader_harness.providers.gemini",
                 "trader_harness.providers.grok",
                 "trader_harness.supervisor",
             }
@@ -218,6 +221,12 @@ def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
         ("src/trader_harness/supervisor/attest_client.py", "SCOPE-NET", "imports socket"),
         (
             "src/trader_harness/supervisor/attest_client.py",
+            "SCOPE-NET",
+            "calls open_unix_connection",
+        ),
+        ("src/trader_harness/supervisor/link.py", "SCOPE-NET", "imports socket"),
+        (
+            "src/trader_harness/supervisor/link.py",
             "SCOPE-NET",
             "calls open_unix_connection",
         ),

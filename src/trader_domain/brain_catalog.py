@@ -23,6 +23,11 @@ reason, a source, the check date and the re-check dates. The chip is NOT a gate:
 terms gate AP-40 is void (RULES-PRECEDENCE). Enabling a provider whose status is UNCLEAR or NOT
 ALLOWED is the user's explicit act, journaled with the status shown at that moment (task B7).
 
+Gemini official citations (observed 2026-10-26; display references, not network endpoints):
+    https://antigravity.google/docs/faq/
+    https://antigravity.google/docs/cli/headless/
+    https://antigravity.google/schemas/v1/settings.json
+
 Pure L0: no I/O, no clock read; ``recheck_due`` takes the day it judges as an argument.
 """
 
@@ -242,9 +247,9 @@ class NoRouteProvider:
     checked_utc: date
 
 
-# Bumped with every change of a row below (brain plan Q13: versioned with each release). Version 2
-# (the user's decision of 2026-10-23): one provider's row removed, Kimi's reason has his approval.
-TERMS_REGISTER_VERSION: Final = 2
+# Bumped with every row change (brain plan Q13). Version 2 removed one provider and recorded
+# Kimi's approval; version 3 refreshes only Gemini's vendor-support facts, observed 2026-10-26.
+TERMS_REGISTER_VERSION: Final = 3
 # The portal warns when a row was checked more than this many days ago (brain plan Q13).
 TERMS_MAX_AGE_DAYS: Final = 30
 
@@ -263,12 +268,24 @@ _CONSUMER_REASON: Final = (
     "Consumer Terms s.3: no relying on the service to buy or sell, or for advice about "
     "securities, commodities or derivatives"
 )
-_GEMINI_SOURCE: Final = _MATRIX + "Google Gemini"
-_GEMINI_REASON: Final = (
-    "leaning NOT ALLOWED: the Antigravity FAQ says wrapping agy in applications is not supported "
-    "under consumer plans, and account rotation is not supported"
+_GEMINI_CHECKED: Final = date(2026, 10, 26)
+_GEMINI_SOURCE: Final = (
+    "DOC antigravity.google/docs/faq/; "
+    "antigravity.google/docs/cli/headless/; "
+    "antigravity.google/schemas/v1/settings.json"
 )
-_GEMINI_NOTE: Final = "on any change of the Antigravity FAQ"
+# NOT_ALLOWED classifies current vendor support for this consumer application wrapper. The
+# user's terms-risk decision and the informational, non-gating AP-40 rule above remain in force.
+_GEMINI_REASON: Final = (
+    "Official Google agy supports account sign-in and direct headless scripts; the current FAQ "
+    "says wrapping agy in third-party applications is unsupported on consumer plans. "
+    "Vendor-support fact; user accepts terms risk (2026-10-15)."
+)
+_GEMINI_NOTE: Final = (
+    "Recheck on an Antigravity FAQ or settings-schema change; checked date is observation, "
+    "not the restriction's start. Current schema ignores enableTelemetry in settings.json; "
+    "1.3.5 behavior is unverified."
+)
 _CODEX_SOURCE: Final = _MATRIX + "OpenAI ChatGPT; section 5 re-check dates"
 _CODEX_REASON: Final = (
     "Terms of Use forbid programmatically extracting Output; the Usage Policies ask for human "
@@ -328,10 +345,10 @@ def _gemini(plan: VendorPlan) -> TermsRecord:
     return TermsRecord(
         ProviderId.AGY_CLI,
         plan,
-        TermsStatus.UNCLEAR,
+        TermsStatus.NOT_ALLOWED,
         _GEMINI_REASON,
         _GEMINI_SOURCE,
-        _CHECKED,
+        _GEMINI_CHECKED,
         recheck_note=_GEMINI_NOTE,
     )
 

@@ -59,7 +59,7 @@ from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
 if TYPE_CHECKING:
     # Only the annotation: the ``risk`` route (no Vault, no store) imports these codes without
     # loading the preflight package and the store behind it.
-    from trader.sys.preflight.model import PreflightReport
+    from trader.admin.ctl.preflight.model import PreflightReport
 
 EXIT_OK: Final = 0
 EXIT_CHECK_FAILED: Final = 1

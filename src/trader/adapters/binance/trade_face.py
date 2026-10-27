@@ -34,6 +34,7 @@ from trader_domain.guard_wire import (
 )
 from trader_domain.outcomes import ClassifiedWriteOutcome, classify_write_outcome
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_amend import DurableAmendContext
 from trader_domain.venue_models import (
     AlgoRequest,
     AmendRequest,
@@ -82,6 +83,7 @@ class DispatchContext:
     client_id: str
     envelope: GateEnvelope | None
     gate_request_sha256: str
+    amendment: DurableAmendContext | None = None
 
 
 class RegistrySource(Protocol):
@@ -230,7 +232,12 @@ def _new_params(
 
 
 def _params(
-    operation: WriteOperation, request: NativeRequest, envelope: GateEnvelope | None
+    operation: WriteOperation,
+    request: NativeRequest,
+    envelope: GateEnvelope | None,
+    *,
+    amendment: DurableAmendContext | None = None,
+    request_id: str | None = None,
 ) -> dict[str, str]:
     segment = request.scope.segment
     if isinstance(request, (OrderRequest, AlgoRequest)):
@@ -238,8 +245,27 @@ def _params(
             raise TradeFaceRefusedError("TRADE_ENVELOPE_MISSING")
         return _new_params(request, segment, envelope)
     if isinstance(request, AmendRequest):
-        # Scope is explicit: no current native side/order/modify facts producer yet.
-        raise TradeFaceRefusedError("TRADE_AMEND_CONTEXT_UNAVAILABLE")
+        if type(amendment) is not DurableAmendContext or request_id is None:
+            raise TradeFaceRefusedError("TRADE_AMEND_CONTEXT_UNAVAILABLE")
+        facts = _native(amendment, DurableAmendContext).checked_for(request, request_id)
+        if envelope is None or envelope.effect is not GateEffect.RISK_INCREASING:
+            raise TradeFaceRefusedError("TRADE_AMEND_ENTRY_ENVELOPE_REQUIRED")
+        if segment is ContractVenue.COIN_M:
+            raise TradeFaceRefusedError("TRADE_COINM_ENTRY_UNVERIFIED")
+        # Futures Modify has no STP input and resets it to NONE (PLAN5.3/C21).
+        # The typed binding rejects protective/reduce-only/unknown local orders.
+        return {
+            "symbol": request.key.symbol,
+            "side": facts.side.value,
+            "orderId": facts.order_id,
+            "quantity": _number(
+                facts.quantity if request.quantity is None else request.quantity,
+                segment,
+                quantity=True,
+            ),
+            "price": _number(facts.price if request.price is None else request.price, segment),
+            "modifyId": str(facts.modify_id),
+        }
     params = {"symbol": request.key.symbol}
     if isinstance(request, CancelRequest):
         expected = OrderStore.ALGO if operation is WriteOperation.ALGO_CANCEL else OrderStore.ORDER
@@ -331,7 +357,13 @@ def _wire(
     key: DispatchKey,
     scope: VenueScope,
 ) -> WriteRequest:
-    params = _params(operation, request, context.envelope)
+    params = _params(
+        operation,
+        request,
+        context.envelope,
+        amendment=context.amendment,
+        request_id=context.request_id,
+    )
     client_id = (
         request.client_id
         if isinstance(request, (OrderRequest, AlgoRequest, CancelRequest, AmendRequest))

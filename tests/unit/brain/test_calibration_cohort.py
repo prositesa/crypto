@@ -8,6 +8,7 @@ import hashlib
 import inspect
 import traceback
 import warnings
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, is_dataclass
 from decimal import Decimal
@@ -41,7 +42,10 @@ from trader_domain.brain_records import (
     BarrierPart,
     BrainRecord,
     CheckpointRecord,
+    CheckpointRecordV2,
     CheckStatus,
+    CycleFinishedRecord,
+    CycleFinishState,
     CycleStartedRecord,
     DayAnchorRecord,
     DecisionMode,
@@ -49,6 +53,8 @@ from trader_domain.brain_records import (
     DirectionPart,
     ForecastCall,
     JournalEntry,
+    JournalKindCount,
+    JournalRecord,
     KindCount,
     LabelKind,
     OutcomeLabelRecord,
@@ -973,3 +979,53 @@ def test_known_cell_scope_flags_survive_ambiguous_prediction(
     assert flag in obs.flags
     assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(obs.flags)
     assert obs.facts == ()
+
+
+def test_mixed_revision_metadata_keeps_old_observations_and_all_raw_coverage() -> None:
+    pack, records = source_records()
+    original = audit(records, (pack,))
+    # Contradictory/unverified terminal declarations remain visible metadata.
+    # They cannot complete or erase a prediction/label, nor qualify its timing.
+    finished = CycleFinishedRecord(
+        at_utc_ns=AT + 11,
+        cycle_id=CYCLE,
+        started_record_hash="f" * 64,
+        pack_sha256=pack.content_sha256(),
+        state=CycleFinishState.INCOMPLETE,
+        requests=(),
+        prediction_ids=(),
+    )
+    prefix: tuple[JournalRecord, ...] = (*records, finished)
+    counts = Counter(r.kind for r in prefix)
+    checkpoint = CheckpointRecordV2(
+        at_utc_ns=AT + 12,
+        utc_day=99,
+        records=len(prefix),
+        kind_counts=tuple(JournalKindCount(kind=k, count=counts[k]) for k in sorted(counts)),
+        state_sha256="b" * 64,
+    )
+    previous = GENESIS_HASH
+    lines = []
+    for record in (*prefix, checkpoint):
+        entry = JournalEntry.seal(previous, record)
+        lines.append(entry.line())
+        previous = entry.record_hash
+    mixed = reduce_original_calibration_records(
+        tuple(lines), (pack,), expected_head_sha256=previous, cell=cell(), cutoff_utc_ns=AT + 100
+    )
+    assert mixed.observations == original.observations
+    assert mixed.labels == original.labels
+    assert mixed.call_attempts == original.call_attempts
+    assert mixed.requested_scopes == original.requested_scopes
+    assert mixed.groups == original.groups
+    assert count(mixed, "raw_lines", "all") == 6
+    assert count(mixed, "raw_lines_by_kind", "CYCLE_FINISHED") == 1
+    assert count(mixed, "raw_lines_by_kind", "CHECKPOINT") == 1
+    assert len(mixed.markers) == 2
+    assert all("METADATA_NOT_QUALIFICATION" in marker.flags for marker in mixed.markers)
+    assert dict(mixed.markers[0].facts)["declared_state"] == "INCOMPLETE"
+    assert dict(mixed.markers[0].facts)["started_record_hash"] == "f" * 64
+    declared_counts = dict(mixed.markers[1].facts)["kind_counts"]
+    assert type(declared_counts) is tuple
+    assert ("CYCLE_FINISHED", 1) in declared_counts
+    assert {"TIMING_UNQUALIFIED", "CLI_MAJOR_UNQUALIFIED"} <= set(mixed.observations[0].flags)

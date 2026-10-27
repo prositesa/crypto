@@ -23,11 +23,14 @@ from trader_domain.brain_records import (
     ChainError,
     ChainFault,
     CheckpointRecord,
+    CheckpointRecordV2,
     CheckStatus,
+    CycleFinishedRecord,
     CycleStartedRecord,
     DayAnchorRecord,
     DecisionRecord,
     JournalEntry,
+    JournalRecord,
     LabelKind,
     OutcomeLabelRecord,
     PredictionRecord,
@@ -160,7 +163,7 @@ def _sha(value: object) -> bool:
     )
 
 
-def _logical(record: BrainRecord) -> str | None:
+def _logical(record: JournalRecord) -> str | None:
     if type(record) is CycleStartedRecord:
         return record.cycle_id
     if type(record) is AiCallRecord:
@@ -195,7 +198,7 @@ def _groups(
     pending: dict[tuple[str, str], list[tuple[bytes, _Ref, BrainRecord]]] = {}
     for entry, ref in zip(entries, refs, strict=True):
         logical = _logical(entry.record)
-        if logical is not None:
+        if logical is not None and isinstance(entry.record, BrainRecord):
             pending.setdefault((entry.record.kind.value, logical), []).append(
                 (canonical_bytes(entry.record.body()), ref, entry.record)
             )
@@ -638,7 +641,7 @@ def _markers(entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]) -> tuple
                 ("previous_last_hash", record.previous_last_hash),
                 ("previous_records", record.previous_records),
             ]
-        elif type(record) is CheckpointRecord:
+        elif isinstance(record, (CheckpointRecord, CheckpointRecordV2)):
             facts = [
                 ("utc_day", record.utc_day),
                 ("records", record.records),
@@ -647,6 +650,31 @@ def _markers(entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]) -> tuple
                     "kind_counts",
                     tuple((item.kind.value, item.count) for item in record.kind_counts),
                 ),
+            ]
+        elif type(record) is CycleFinishedRecord:
+            # Submitted declarations, not verified completion/reference/clock facts.
+            # The cycle producer owns its actual prefix relation checks; this audit
+            # never derives observations, labels or authority from these fields.
+            facts = [
+                ("cycle_id", record.cycle_id),
+                ("declared_state", record.state.value),
+                ("started_record_hash", record.started_record_hash),
+                ("pack_sha256", record.pack_sha256),
+                (
+                    "declared_requests",
+                    tuple(
+                        (
+                            row.provider_id.value,
+                            row.request_id,
+                            row.attempt,
+                            row.state.value,
+                            row.result_record_hash,
+                            row.reason_code,
+                        )
+                        for row in record.requests
+                    ),
+                ),
+                ("declared_prediction_ids", record.prediction_ids),
             ]
         elif type(record) is DecisionRecord:
             facts = [

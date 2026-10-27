@@ -1,0 +1,101 @@
+{
+  "status": "READ_ONLY_PREFLIGHT_SOURCE_ZERO_NO_CLAIM_YET",
+  "source_owner": "/root/phase8_gemini / Codex01a16a93 / win-naji",
+  "purpose": "User priority phases5/6; independent SI4 goal/worktree/PR, PR31 saved clean; no B9/labels source expansion.",
+  "effective_plans": {
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "cf25267c284aadb29f6690c127ba1c3663d250d11a5862930ab24e61f3c77fce"
+  },
+  "normative": "SI PLAN1854-1876 SI4: five venue sign modules, KeyManager generation/_next batch swap, sealed intake, approval Ed25519, tvk1-derived X25519 backup, constrained private CA/sourceleafprofiles, KAT/standardVerifier/private-object isolation/canaries/mutations. Later amendments must qualify all implementation fields before source.",
+  "actual_existing": {
+    "current_P9_safebox_sign_keys_intake_CA": false,
+    "canonical_si_impl_SI4_directory": false,
+    "canonical_si_impl_top": [
+      "SI1",
+      "SI11",
+      "SI2",
+      "SI3"
+    ],
+    "CORE_pins": {
+      "src/trader/admin/vault/keypairs.py": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+      "src/trader/adapters/base/transport/signing.py": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+      "src/trader/adapters/base/transport/hmac_key.py": "69b7eb1c1085325c10c372fc3032422acccbacfade8cf28d67299c99f0d7888d",
+      "tests/unit/vault/test_keypairs.py": "b968ee938fb455eb0b243bf9299ce01edbfd9f30ec47bbdbaa3411d8a230ebad",
+      "tests/unit/vault/test_keypairs_rsa.py": "5b67180fadf07eb679db100f1c560f4f4a4c2972299ea59bd41c85df4c8a9d74",
+      "tests/unit/transport/test_signing.py": "645ec2f1be59bb547ad2867fec5b384c726e26eebde8c34ca9af1eb53cad199b",
+      "tests/unit/transport/test_signing_rsa.py": "efb24590455a7b721bb14bb41300105a96759b50c44597a555e1c2a30c7d7083"
+    },
+    "CORE_reuse": "KeyManager plus nativeEd25519/RSA primitives/public format/fingerprint and accepted tests exist. Transport signing owns Binance read signing/encoding only; not Bybit/OKX/Kraken implementation. No Core import may enter SBox.",
+    "CORE_gaps": "generate performs two separate store calls; no next\u2192active swap. Signer crypto loading is module eager. Retarget needs isolated native identities, lazy crypto operation boundaries, no public private-key object or masking callback leak. Do not copy historical Windows runtime claims."
+  },
+  "SI3_dependency": {
+    "read_only_actual_head": "57f7a251aebeb7e3cfd892a9c046822961624b2a",
+    "pins": {
+      "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "src/trader_safebox/vault/vault.py": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+      "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+      "src/trader_safebox/vault/clock.py": "8efa1efa2ed1b07864163876405ffbc50184e7f55640e57711928b04abe5e16f"
+    },
+    "qualification": "Root PR32 source qualified + independent review13bfCLOSED0 +actual8 dee156; fullA/B stillOPEN. P9 has no SI3 vault yet; new managed SI4 tree must start from actual Root PR32 source after exact dependency qualification, no copied cache/memory.",
+    "current_public_methods": "FileVault store/fetch/exists/names/delete/check/generation/rotate/backup/restore/export; no batch. Native Vault Protocol has only per-entry methods.",
+    "protected": "FileVault.py stays ROOT-owned; no edit by reviewer/SI4 author until explicit coordination."
+  },
+  "required_atomic_seam_proposal": {
+    "owner": "ROOT FileVault/SI3 owner; implementation/integration must be claimed explicitly",
+    "shape": "FileVault.batch(expected_generation:int, stores:tuple[tuple[str,ownSecret],...], deletes:tuple[str,...])\u2192existing CommitReceipt (or equally narrow native batch API).",
+    "semantics": "Validate names/nativeSecret/duplicate-overlap/caps before use; acquire existing one writer flock/deadline; compare generation before read/modify; authenticate current index; apply all private+metadata stores and consumed_next deletes in memory; publish one sealed generation atomically with existing backup/fsync/uncertain-commit truth. No per-item commits, compensating deletion after uncertain publication, risk/format/5s limit change.",
+    "keymanager_need": "Capture existing generation BEFORE reading current/next metadata and private holder; any interleaving writer causes CAS refusal. Create and activate next must never expose half pairs.",
+    "engineering_not_authority": "CAS/generation is consistency only, not authentication, approval or signing permission."
+  },
+  "proposed_source_own13": [
+    "src/trader_safebox/vault/keys.py",
+    "src/trader_safebox/vault/intake.py",
+    "src/trader_safebox/vault/backup_key.py",
+    "src/trader_safebox/vault/certificates.py",
+    "src/trader_safebox/sign/__init__.py",
+    "src/trader_safebox/sign/binance.py",
+    "src/trader_safebox/sign/bybit.py",
+    "src/trader_safebox/sign/okx.py",
+    "src/trader_safebox/sign/kraken.py",
+    "src/trader_safebox/sign/wsauth.py",
+    "src/trader_safebox/approve/__init__.py",
+    "src/trader_safebox/approve/keys.py",
+    "src/trader_safebox/approve/tls.py"
+  ],
+  "proposed_new_test_paths13": [
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/vault/test_intake.py",
+    "tests/safebox/vault/test_backup_key.py",
+    "tests/safebox/vault/test_certificates.py",
+    "tests/safebox/sign/__init__.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_wsauth.py",
+    "tests/safebox/approve/__init__.py",
+    "tests/safebox/approve/test_keys.py",
+    "tests/safebox/approve/test_tls.py"
+  ],
+  "metadata_coordination": "ROOT owns exact new MANIFEST FILE rows/grants/independent literal pins; frozen INVARIANT/PIN/LOCKED/cross-import rules unchanged. No Source until branch/claim/dependency release.",
+  "SI2_coordination": "Child owns SI2 canonical/read schema; request its exact native canonical signing input/API instead of duplicating path/canonical rules.",
+  "remaining_source_facts": [
+    "Read exact MV22 sealed-envelope/current SI4.5 auth formats and latest SI amendments before designing models.",
+    "Resolve existing fixed TLS profile/CA Q25 constraints from current source/answers; no invented hostname/policy.",
+    "Known-answer fixtures are synthetic/public source only; no realcredential/vault/privatekey reads or signing network calls."
+  ],
+  "P9_preserved": {
+    "head": "0e4e0036ed408a1e5893a7d731dd9bc354e4e137",
+    "clean": true,
+    "PR31": "DRAFT updated pool58=50retained+8fresh; C2458/B8471 retained separately; no replay.",
+    "market_release": "No BT4 source now per new user instruction. market_wiring.py+market_real_wiring.py have noWIP; FrameIngestor absent by literal rg in this tree. Child confirms no edits/claim. Ownership can be reassigned ROOT later."
+  },
+  "actions": {
+    "source_writes": 0,
+    "native_replay": 0,
+    "Core_imports": 0,
+    "credentials_network": 0
+  }
+}

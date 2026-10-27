@@ -63,7 +63,7 @@ def test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_b
                     return PackBuild(pack, ())
 
                 exchange = UnitExchangeTime()
-                engine = production_cycle(runtime, files, build, exchange)
+                engine = production_cycle(runtime, files, build, exchange, store)
                 controller.bind_cycle_wake(engine.wake)
                 result = controller.handle(
                     request(
@@ -101,8 +101,11 @@ def test_heap_waits_on_owner_clock_failure_and_wakes_from_configuration_without_
         with owners(tmp_path) as (_base, _clock, journal, runtime, files, _controller):
             exchange = UnitExchangeTime()
             exchange.unavailable = True
+            directory = tmp_path / "packs"
+            directory.mkdir(mode=0o700)
+            store = PackStore(directory)
             engine = production_cycle(
-                runtime, files, lambda _cut, _symbols: PackBuild(None, ()), exchange
+                runtime, files, lambda _cut, _symbols: PackBuild(None, ()), exchange, store
             )
             before = journal.replay()
             await engine.start()
@@ -118,5 +121,37 @@ def test_heap_waits_on_owner_clock_failure_and_wakes_from_configuration_without_
             assert journal.replay() == before  # not at boundary+offset, never catch up calls.
             await engine.close()
             await runtime.close()
+            store.close()
 
     asyncio.run(run())
+
+
+def test_actual_human_settings_supply_pool_minimum_without_changing_budget(tmp_path: Path) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
+        directory = tmp_path / "packs"
+        directory.mkdir(mode=0o700)
+        with PackStore(directory) as store:
+            engine = production_cycle(
+                runtime,
+                files,
+                lambda _cut, _symbols: PackBuild(None, ()),
+                UnitExchangeTime(),
+                store,
+            )
+            assert engine.pool is not None
+            assert engine.pool.minimum_ok() == 1
+            budget = runtime.budget
+            result = controller.handle(
+                request(files, changes=(aw.SettingChangeV2(key="ensemble.pool.min_ok", value=2),))
+            )
+            assert type(result) is aw.AdminStateV2
+            assert engine.pool.minimum_ok() == 2
+            assert runtime.budget is budget
+            before = journal.replay()
+            result = controller.handle(
+                request(
+                    files, changes=(aw.SettingChangeV2(key="ensemble.pool.min_ok", value=True),)
+                )
+            )
+            assert type(result) is aw.AdminRefusedV2
+            assert journal.replay() == before

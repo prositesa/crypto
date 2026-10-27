@@ -10,15 +10,19 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy, CycleRefusedError
+from trader.agent.brain.pool import ForecastPool
 from trader.config.brain_keys import (
     AI_EARLY_CYCLE_OFFSET_S,
     AI_EARLY_ENABLED,
     AI_EARLY_FORECAST_DEADLINE_S,
     AI_EARLY_HORIZONS_S,
     AI_EARLY_SYMBOLS,
+    ENSEMBLE_POOL_MIN_OK,
     EPISODE_MAX_REPAIR,
 )
 from trader.sys.service.brain_admin import SettingsFile
+from trader.sys.service.brain_packs import PackStore
+from trader_domain.brain_ensemble import MAX_MIN_OK
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.clock import NS_PER_MS
 
@@ -64,7 +68,18 @@ def production_cycle(
     files: SettingsFile,
     build_pack: Callable[[int, tuple[str, ...]], PackBuild],
     exchange_time: OwnedExchangeTime,
+    packs: PackStore,
 ) -> BrainCycleEngine:
+    if type(packs) is not PackStore:
+        raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
+
+    def minimum_ok() -> int:
+        files.check()
+        value = files.effective_values(files.values)[ENSEMBLE_POOL_MIN_OK.name]
+        if type(value) is not int or not 1 <= value <= MAX_MIN_OK:
+            raise CycleRefusedError("NATIVE_POOL_POLICY_REQUIRED")
+        return value
+
     def exchange_ms() -> int:
         reading = exchange_time.corrected_utc_ns()
         if type(reading) is not int or not 0 <= reading <= MAX_INT64:
@@ -78,4 +93,7 @@ def production_cycle(
         exchange_ms=exchange_ms,
         policy=lambda: cycle_policy(files),
         prepare=None,
+        pool=ForecastPool(
+            runtime.journal, runtime.clock, load_pack=packs.get, minimum_ok=minimum_ok
+        ),
     )

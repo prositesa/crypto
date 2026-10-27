@@ -156,3 +156,10 @@ class VaultCommittedCleanupError(VaultUnavailableError):
 
     def __init__(self) -> None:
         super().__init__("COMMITTED_CLEANUP_FAILED")
+
+
+class VaultGenerationChangedError(VaultUnavailableError):
+    """The authenticated generation changed before the requested atomic batch."""
+
+    def __init__(self) -> None:
+        super().__init__("GENERATION_CHANGED")

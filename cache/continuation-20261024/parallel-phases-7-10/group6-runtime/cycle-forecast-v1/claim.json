@@ -45,5 +45,17 @@
   },
   "cache_canonical_only": true,
   "SI6_preparer": "None\u2192explicitrefused untilactualowner",
-  "horizon900": "explicitwirecapabilityrefusal notsilentloss"
+  "horizon900": "explicitwirecapabilityrefusal notsilentloss",
+  "additional_native_provider_projection": {
+    "approved": true,
+    "source": "src/trader/agent/brain/providers_state.py",
+    "test": "tests/unit/brain/test_provider_book.py",
+    "change": "exactcommonJournalRecord/nativeRecordKind/intversion +closedRECORD_PAIRS guard; providerstateprojection/transitionsheld"
+  },
+  "private_versions": {
+    "approved": true,
+    "wire": "privateadminv2 boundedtuples; v1scalaracceptedshapeheld; unrepresentablev1reply returns existingCAPABILITY_UNAVAILABLE beforejournal/effect; runner/healthwireheld",
+    "file": "explicitSettingsFilev2; strictv1read/prefix/migrationqualification; preserveoldbytes/journalprefix, noreset or tamperhiding; oldreaderrollbackHOLD",
+    "paths": "sameapprovedbrain_adminwire/brain_admin+versiontestswithinownedtest_adminwire/test_admin"
+  }
 }

@@ -1,0 +1,34 @@
+{
+  "qualified": true,
+  "native": {
+    "qualified": true,
+    "native_profile": {
+      "Uid": "1003\t1003\t1003\t1003",
+      "Gid": "1003\t1003\t1003\t1003",
+      "Groups": "1004",
+      "CapEff": "0000000000000000",
+      "CapBnd": "0000000000000000",
+      "NoNewPrivs": "1"
+    },
+    "pre_chown_stage_gid": 1003,
+    "verified_parent_gid": 1004,
+    "empty_unknown_inode_retained": true,
+    "explicit_hold_without_accepted_release": true,
+    "negative_refusals": [
+      "nonempty_primary_gid",
+      "foreign_gid",
+      "foreign_owner",
+      "symlink"
+    ],
+    "installed_authority": false,
+    "native_release_root_producer": false,
+    "SSH_authentication_proof": false,
+    "phase_complete": false
+  },
+  "raw_sha256": "24e8f08bd3141775bf4a5b871da4842a811661ff1eb2d40a286b242e4e70ae1b",
+  "source_held": true,
+  "scope": "BOUNDED_NATIVE_DEPLOY_UID_METADATA_RECOVERY",
+  "phase_complete": false,
+  "owned_container_cleanup_exit": 0,
+  "owned_volume_retained": "crypto-real-core-b4929fe618f0-data"
+}

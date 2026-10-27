@@ -1,0 +1,124 @@
+complex-structure: `fill` is too complex (17 > 12)
+   --> tests\contract\venue\binance_venue.py:715:9
+    |
+713 |         return qty
+714 |
+715 |     def fill(
+    |         ^^^^
+716 |         self,
+717 |         identity: int,
+    |
+
+too-many-branches: Too many branches (18 > 12)
+   --> tests\contract\venue\binance_venue.py:715:9
+    |
+713 |         return qty
+714 |
+715 |     def fill(
+    |         ^^^^
+716 |         self,
+717 |         identity: int,
+    |
+
+too-many-statements: Too many statements (57 > 50)
+   --> tests\contract\venue\binance_venue.py:715:9
+    |
+713 |         return qty
+714 |
+715 |     def fill(
+    |         ^^^^
+716 |         self,
+717 |         identity: int,
+    |
+
+print: `print` found
+  --> tests\contract\venue\determinism_child.py:43:5
+   |
+41 | def main() -> None:
+42 |     trace = trace_bytes()
+43 |     print(
+   |     ^^^^^
+44 |         json_bytes(
+45 |             {
+   |
+help: Remove `print`
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\contract\venue\test_fake_fidelity.py:169:26
+    |
+169 | @pytest.mark.parametrize("position,side", [("0.005", "SELL"), ("-0.005", "BUY")])
+    |                          ^^^^^^^^^^^^^^^
+170 | def test_reduce_only_clamps_remaining_position(position: str, side: str) -> None:
+171 |     """BX-ORD-06 / F-02."""
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\contract\venue\test_fake_fidelity.py:388:5
+    |
+387 | @pytest.mark.parametrize(
+388 |     "timestamp,expected", [(1_789_999_990_000, -1021), (1_790_000_002_000, -1021)]
+    |     ^^^^^^^^^^^^^^^^^^^^
+389 | )
+390 | def test_signed_timestamp_window_is_checked(timestamp: int, expected: int) -> None:
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\contract\venue\test_fake_stream.py:59:26
+   |
+59 | @pytest.mark.parametrize("kind,count", [(FaultKind.STREAM_DROP, 0), (FaultKind.STREAM_DUP, 2)])
+   |                          ^^^^^^^^^^^^
+60 | def test_stream_drop_and_duplicate_faults_do_not_change_truth(kind: FaultKind, count: int) -> None:
+61 |     feed, _ = feed_world()
+   |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\contract\venue\test_fake_transport.py:60:5
+   |
+59 | @pytest.mark.parametrize(
+60 |     "kind,phase",
+   |     ^^^^^^^^^^^^
+61 |     [(FaultKind.CONNECT_FAIL, FaultPhase.CONNECT), (FaultKind.DROP_RESPONSE, FaultPhase.READ)],
+62 | )
+   |
+help: Use a `tuple` for the first argument
+
+raise-within-try: Abstract `raise` to an inner function
+  --> tests\contract\venue\venue_server.py:39:17
+   |
+37 |                 or head.header("content-length") not in {None, "0"}
+38 |             ):
+39 |                 raise ValueError("query-only local request required")
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 |             params = tuple(
+41 |                 parse_qsl(
+   |
+
+non-self-return-type: `__enter__` methods in classes like `VenueServer` usually return `self` at runtime
+  --> tests\contract\venue\venue_server.py:66:9
+   |
+64 |         conn.send(http_response(status, "Synthetic", body, headers))
+65 |
+66 |     def __enter__(self) -> "VenueServer":
+   |         ^^^^^^^^^
+67 |         self.server.start()
+68 |         return self
+   |
+help: Use `Self` as return type
+
+unused-variable: Local variable `endpoint` is assigned to but never used
+  --> tests\contract\venue\venue_stream.py:89:9
+   |
+87 |         target = StreamTarget("wss://synthetic.invalid", StreamRoute.PUBLIC)
+88 |         engine = FakeStreamTransport(self.venue.clock)
+89 |         endpoint = engine.endpoint(target)
+   |         ^^^^^^^^
+90 |         session = await engine.connect(target, StreamDeadlines(connect_ms=1000, close_ms=1000))
+91 |         return FakeFeed(self, engine, session, target)
+   |
+help: Remove assignment to unused variable `endpoint`
+
+Found 39 errors (28 fixed, 11 remaining).
+No fixes available (7 hidden fixes can be enabled with the `--unsafe-fixes` option).

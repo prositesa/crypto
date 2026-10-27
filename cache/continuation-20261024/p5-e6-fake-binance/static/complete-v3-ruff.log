@@ -1,0 +1,83 @@
+complex-structure: `test_meta_mutants_are_killed_by_the_actual_fidelity_witness` is too complex (19 > 12)
+   --> tests\contract\venue\test_fake_fidelity.py:577:5
+    |
+576 | @pytest.mark.parametrize("mutation", ["F-01", "F-02", "F-03", "F-04", "F-05", "F-06", "F-07"])
+577 | def test_meta_mutants_are_killed_by_the_actual_fidelity_witness(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+578 |     mutation: str, monkeypatch: pytest.MonkeyPatch
+579 | ) -> None:
+    |
+
+too-many-statements: Too many statements (60 > 50)
+   --> tests\contract\venue\test_fake_fidelity.py:577:5
+    |
+576 | @pytest.mark.parametrize("mutation", ["F-01", "F-02", "F-03", "F-04", "F-05", "F-06", "F-07"])
+577 | def test_meta_mutants_are_killed_by_the_actual_fidelity_witness(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+578 |     mutation: str, monkeypatch: pytest.MonkeyPatch
+579 | ) -> None:
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\contract\venue\test_fake_fidelity.py:580:101
+    |
+578 |     mutation: str, monkeypatch: pytest.MonkeyPatch
+579 | ) -> None:
+580 |     """E6's seven required meta mutations run the SAME independent witnesses, not copied assertions."""
+    |                                                                                                     ^^^
+581 |     if mutation == "F-01":
+582 |         original_place = FakeBinance._place
+    |
+
+unused-function-argument: Unused function argument: `self`
+   --> tests\contract\venue\test_fake_fidelity.py:606:13
+    |
+605 |         def grow(
+606 |             self: FakeBinance, order: Order, position: Fraction, direction: int, qty: Fraction
+    |             ^^^^
+607 |         ) -> Fraction:
+608 |             return qty
+    |
+
+unused-function-argument: Unused function argument: `order`
+   --> tests\contract\venue\test_fake_fidelity.py:606:32
+    |
+605 |         def grow(
+606 |             self: FakeBinance, order: Order, position: Fraction, direction: int, qty: Fraction
+    |                                ^^^^^
+607 |         ) -> Fraction:
+608 |             return qty
+    |
+
+unused-function-argument: Unused function argument: `position`
+   --> tests\contract\venue\test_fake_fidelity.py:606:46
+    |
+605 |         def grow(
+606 |             self: FakeBinance, order: Order, position: Fraction, direction: int, qty: Fraction
+    |                                              ^^^^^^^^
+607 |         ) -> Fraction:
+608 |             return qty
+    |
+
+unused-function-argument: Unused function argument: `direction`
+   --> tests\contract\venue\test_fake_fidelity.py:606:66
+    |
+605 |         def grow(
+606 |             self: FakeBinance, order: Order, position: Fraction, direction: int, qty: Fraction
+    |                                                                  ^^^^^^^^^
+607 |         ) -> Fraction:
+608 |             return qty
+    |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> tests\contract\venue\test_fake_fidelity.py:652:13
+    |
+650 |         original_event = FakeBinance._order_event
+651 |
+652 |         def decreasing(
+    |             ^^^^^^^^^^
+653 |             self: FakeBinance,
+654 |             order: Order,
+    |
+
+Found 12 errors (4 fixed, 8 remaining).

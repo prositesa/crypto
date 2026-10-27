@@ -1,0 +1,16 @@
+{
+  "before_sha256": "5904ff5b551dfcc274d724990245e362e8a8b016947098fb3beb6ff8734474a3",
+  "after_sha256": "3ed2b0ff3baab19695507e075c6446200e775287db6c261213a504d284dcd351",
+  "inverse_whole_module_ast_exact": true,
+  "changed_functions": [
+    "_version_updates"
+  ],
+  "test3/view/records/other_source_held": true,
+  "change": "new version sends ACTIVE toPROBATION; existing OFF/THROTTLED/RETIRED barriers preserved until explicit typed state transition; PROBATION remains half",
+  "not_changed": [
+    "gate/ref/evidence/actor/freeze/stepcaps",
+    "M36result/provenance fields",
+    "risk/settlement/LE1",
+    "runtimeauthority"
+  ]
+}

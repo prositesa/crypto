@@ -1,0 +1,29 @@
+{
+  "source": "3f153891c6a7ee94f6fa407309ae2b2b363a64a5",
+  "files": 1495,
+  "zip": "1114f8909488cebcedabf3234e4fc1a2a29fe4818d80b29bc965b96ba37a0ea0",
+  "actual": "417PASS+1FAIL0errorSkip",
+  "raw_sha256": "57e416487a8ef014b7e70d859e4082717c10dac71fe116d21008f53f47742bce",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "allpinsheld": true,
+  "failed": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "kind": "failed",
+      "fingerprint": "3bbf00a7dfbafbcd3cf78148e59b2c3a0df1489d373b66901b945d439dabdaf4",
+      "lines": [
+        "E           AssertionError: trader.admin.audit",
+        "E           assert False",
+        "E            +  where False = names_phase('\"\"\"Phase5E4 per-database audit chains and append-only file anchors; no authority.\"\"\"\\n', 5)"
+      ]
+    }
+  ],
+  "classification": "pre-existing E4 package doc uses Phase5E4, correct mandatory names_phase guard refuses missing whitespace. Doc-only correction, no guard relaxation.",
+  "source_product_logic_bug_from_run": false,
+  "separate_concrete_test_debt": [
+    "canary caplog default warning means debug not exercised; strengthen DEBUG with positive capture control",
+    "fresh-connection witness covered stale GET connection only; add live GET connection variant needed to kill unsafe pool-reuse mutation",
+    "four E7 required meta campaigns still to qualify; not completed by first417"
+  ]
+}

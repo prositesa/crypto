@@ -1,0 +1,84 @@
+{
+  "result": {
+    "head": "f2a2d3086e8ccd1c7aef5bb90494ce4ea2bf90aa",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "e702164d714a1664ff71bd3b00e13b9dcc1adcca7030f89761302a34edeb14d9"
+  },
+  "official_summary": {
+    "label": "GROUP14-LE2-VERSION-FIRST",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[OFF]",
+      "failed: tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[THROTTLED]",
+      "failed: tests/unit/learn/test_adapt.py::test_champion_replacement_does_not_reenable_an_off_cell"
+    ],
+    "started_utc": "2026-10-27T00:24:32.862426+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 87084,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.5,
+        "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}",
+        "files": 1513,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3,
+            "passed": 10
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[OFF]",
+              "kind": "failed",
+              "fingerprint": "1ac54647681ab28541b8530c52822aecd2e6af8a30c1d4cd24bd0a056d0bc531",
+              "lines": [
+                "E       AssertionError: assert Decimal('0.5') <= Decimal('0')",
+                "E        +  where Decimal('0.5') = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).m_state",
+                "E        +  and   Decimal('0') = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.OFF: 'OFF'>, m_state=Decimal('0'), m_regime=Decimal('1')).m_state"
+              ]
+            },
+            {
+              "id": "tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[THROTTLED]",
+              "kind": "failed",
+              "fingerprint": "0875aecaf9d6fcd2c2ac2134ca5fcb32b8f137caccc1bae056a734d012b270a8",
+              "lines": [
+                "E       AssertionError: assert <RuleState.PROBATION: 'PROBATION'> is <RuleState.THROTTLED: 'THROTTLED'>",
+                "E        +  where <RuleState.PROBATION: 'PROBATION'> = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).state"
+              ]
+            },
+            {
+              "id": "tests/unit/learn/test_adapt.py::test_champion_replacement_does_not_reenable_an_off_cell",
+              "kind": "failed",
+              "fingerprint": "dfb79e2701a3feb35067c7f3e3eb8b9d44345803d975a6f38ba1d36f688d94f3",
+              "lines": [
+                "E       AssertionError: assert <RuleState.PROBATION: 'PROBATION'> is <RuleState.OFF: 'OFF'>",
+                "E        +  where <RuleState.PROBATION: 'PROBATION'> = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).state",
+                "E        +  and   <RuleState.OFF: 'OFF'> = RuleState.OFF"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualification": "M36NEW2+affected8PASS; actualNEW3source failures disabled-cell recovery through version change, not fixture failures"
+}

@@ -1,0 +1,92 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/learn/test_adapt.py::test_rule_version_records_the_m36_fields_without_an_invented_stage_gate tests/unit/learn/test_adapt.py::test_new_rule_version_does_not_inherit_parent_result_qualifications tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells tests/unit/learn/test_adapt.py::test_champion_replacement_does_not_reenable_an_off_cell tests/unit/learn/test_adapt.py::test_parameter_step_creates_a_distinct_version_and_half_size_probation tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps tests/unit/learn/test_learn_properties_authority.py::test_missing_direction_registration_is_always_loosen
+..FFF........                                                            [100%]
+=================================== FAILURES ===================================
+__ test_parameter_version_does_not_reenable_disabled_or_throttled_cells[OFF] ___
+
+old_state = <RuleState.OFF: 'OFF'>
+
+    @pytest.mark.parametrize("old_state", [RuleState.OFF, RuleState.THROTTLED])
+    def test_parameter_version_does_not_reenable_disabled_or_throttled_cells(
+        old_state: RuleState,
+    ) -> None:
+        factor = D(0) if old_state is RuleState.OFF else D("0.5")
+        current = changed(
+            manifest(),
+            cells=(CellBinding(cell=cell(), state=old_state, m_state=factor, m_regime=D(1)),),
+        )
+        p = proposal(
+            param_change(), LearnLayer.RULE_PARAM, Direction.TIGHTEN, before_hash=current.digest()
+        )
+        candidate = apply_change(current, p, specs=(spec(),), versions=(version(),))
+>       assert candidate.manifest.cells[0].m_state <= current.cells[0].m_state
+E       AssertionError: assert Decimal('0.5') <= Decimal('0')
+E        +  where Decimal('0.5') = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).m_state
+E        +  and   Decimal('0') = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.OFF: 'OFF'>, m_state=Decimal('0'), m_regime=Decimal('1')).m_state
+
+tests/unit/learn/test_adapt.py:615: AssertionError
+_ test_parameter_version_does_not_reenable_disabled_or_throttled_cells[THROTTLED] _
+
+old_state = <RuleState.THROTTLED: 'THROTTLED'>
+
+    @pytest.mark.parametrize("old_state", [RuleState.OFF, RuleState.THROTTLED])
+    def test_parameter_version_does_not_reenable_disabled_or_throttled_cells(
+        old_state: RuleState,
+    ) -> None:
+        factor = D(0) if old_state is RuleState.OFF else D("0.5")
+        current = changed(
+            manifest(),
+            cells=(CellBinding(cell=cell(), state=old_state, m_state=factor, m_regime=D(1)),),
+        )
+        p = proposal(
+            param_change(), LearnLayer.RULE_PARAM, Direction.TIGHTEN, before_hash=current.digest()
+        )
+        candidate = apply_change(current, p, specs=(spec(),), versions=(version(),))
+        assert candidate.manifest.cells[0].m_state <= current.cells[0].m_state
+>       assert candidate.manifest.cells[0].state is old_state
+E       AssertionError: assert <RuleState.PROBATION: 'PROBATION'> is <RuleState.THROTTLED: 'THROTTLED'>
+E        +  where <RuleState.PROBATION: 'PROBATION'> = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).state
+
+tests/unit/learn/test_adapt.py:616: AssertionError
+___________ test_champion_replacement_does_not_reenable_an_off_cell ____________
+
+    def test_champion_replacement_does_not_reenable_an_off_cell() -> None:
+        current = changed(
+            manifest(),
+            cells=(CellBinding(cell=cell(), state=RuleState.OFF, m_state=D(0), m_regime=D(1)),),
+        )
+        new_version = changed(
+            version(),
+            rule_version_id="rv_" + OTHER,
+            version_label="v2.0",
+            parent_rule_version_id=version().rule_version_id,
+        )
+        payload = RefChange(
+            slot="CHAMPION",
+            lineage_id="lineage",
+            old=version().rule_version_id,
+            new=new_version.rule_version_id,
+        )
+        p = proposal(
+            payload,
+            LearnLayer.STRATEGY_VERSION,
+            Direction.LOOSEN,
+            before_hash=current.digest(),
+            gate_verdict_ref="candidate-gate-reference",
+        )
+        candidate = apply_change(current, p, versions=(version(), new_version))
+        assert candidate.manifest.champions[0].rule_version_id == new_version.rule_version_id
+>       assert candidate.manifest.cells[0].state is RuleState.OFF
+E       AssertionError: assert <RuleState.PROBATION: 'PROBATION'> is <RuleState.OFF: 'OFF'>
+E        +  where <RuleState.PROBATION: 'PROBATION'> = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).state
+E        +  and   <RuleState.OFF: 'OFF'> = RuleState.OFF
+
+tests/unit/learn/test_adapt.py:645: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[OFF]
+FAILED tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[THROTTLED]
+FAILED tests/unit/learn/test_adapt.py::test_champion_replacement_does_not_reenable_an_off_cell
+3 failed, 10 passed in 0.73s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T00:24:32.862426+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87084, "steps": {"snapshot": {"exit": 0, "seconds": 17.5, "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}", "files": 1513, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[OFF]", "kind": "failed", "fingerprint": "1ac54647681ab28541b8530c52822aecd2e6af8a30c1d4cd24bd0a056d0bc531", "lines": ["E       AssertionError: assert Decimal('0.5') <= Decimal('0')", "E        +  where Decimal('0.5') = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).m_state", "E        +  and   Decimal('0') = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.OFF: 'OFF'>, m_state=Decimal('0'), m_regime=Decimal('1')).m_state"]}, {"id": "tests/unit/learn/test_adapt.py::test_parameter_version_does_not_reenable_disabled_or_throttled_cells[THROTTLED]", "kind": "failed", "fingerprint": "0875aecaf9d6fcd2c2ac2134ca5fcb32b8f137caccc1bae056a734d012b270a8", "lines": ["E       AssertionError: assert <RuleState.PROBATION: 'PROBATION'> is <RuleState.THROTTLED: 'THROTTLED'>", "E        +  where <RuleState.PROBATION: 'PROBATION'> = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).state"]}, {"id": "tests/unit/learn/test_adapt.py::test_champion_replacement_does_not_reenable_an_off_cell", "kind": "failed", "fingerprint": "dfb79e2701a3feb35067c7f3e3eb8b9d44345803d975a6f38ba1d36f688d94f3", "lines": ["E       AssertionError: assert <RuleState.PROBATION: 'PROBATION'> is <RuleState.OFF: 'OFF'>", "E        +  where <RuleState.PROBATION: 'PROBATION'> = CellBinding(cell=CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>), state=<RuleState.PROBATION: 'PROBATION'>, m_state=Decimal('0.5'), m_regime=Decimal('1')).state", "E        +  and   <RuleState.OFF: 'OFF'> = RuleState.OFF"]}], "skips": {}}}}}

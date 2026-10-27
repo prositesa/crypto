@@ -1,0 +1,54 @@
+{
+ "label": "P5-E7-FIRST-WRITES-AND-CHANGED-INPUTS",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code"
+ ],
+ "started_utc": "2026-10-27T00:20:18.782236+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 126768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.3,
+   "tail": "{\"files\": 1495, \"directories\": 151, \"skipped\": 0}",
+   "files": 1495,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 79.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 417
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "kind": "failed",
+      "fingerprint": "3bbf00a7dfbafbcd3cf78148e59b2c3a0df1489d373b66901b945d439dabdaf4",
+      "lines": [
+       "E           AssertionError: trader.admin.audit",
+       "E           assert False",
+       "E            +  where False = names_phase('\"\"\"Phase5E4 per-database audit chains and append-only file anchors; no authority.\"\"\"\\n', 5)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

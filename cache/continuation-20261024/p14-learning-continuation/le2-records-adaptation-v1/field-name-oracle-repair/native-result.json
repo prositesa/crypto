@@ -1,0 +1,48 @@
+{
+  "result": {
+    "head": "0d566769f37b994fc3c8b2afce6bda937ea9361b",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "7cd4564f22ed8e8eff160a6368bacfe3f589d5129d36fa1a25f73563a453760f"
+  },
+  "official_summary": {
+    "label": "GROUP14-LE2-FIELD-PIN",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-27T00:20:59.324974+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 85040,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.1,
+        "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}",
+        "files": 1513,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualification": "failedpin1+NEW5controls only actual6PASS; previous58held. 108distinctLE2 cases qualified at0d566, NOTfresh108. M36nextdelta notconsumed."
+}

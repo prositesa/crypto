@@ -1,0 +1,24 @@
+{
+  "status": "CLAIM_BEFORE_SOURCE",
+  "owner": "phase9_ensemble/win-naji",
+  "branch": "codex/p5-e2-order-state",
+  "base_head": "9696dc2567e0334bd39e5454217930c9d59d5407",
+  "paths": [
+    "src/trader/store/runtime.py",
+    "tests/unit/store/test_execution_runtime.py"
+  ],
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "plan_sections": [
+    "E4",
+    "E5",
+    "E11",
+    "AMEND5"
+  ],
+  "agents_sha256": "4a7af65f21f9daadf0117420202e8a83cc4139ec98455a3fd67885b1bef95e1a",
+  "scope": "Actual StorePort-compatible runtime over existing WriterThread/repositories; no opener/policy/service app changes; explicit core/paper facts, market unsupported",
+  "open": [
+    "actual production_ports binding owned by service owner",
+    "modifyId next separate exact claim",
+    "full E11/Phase5/gates/review/merge/release"
+  ]
+}

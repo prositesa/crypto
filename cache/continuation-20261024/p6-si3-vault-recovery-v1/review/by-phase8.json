@@ -47,7 +47,7 @@
     },
     {
       "topic": "Scope and frozen invariants",
-      "result": "Exactly4 new restricted grants for entry_payload/envelope/subkeys cryptography and vault Protocol; prior grants AST-prefix held. Literal table independently repeated in existing nonfrozen tripwire. All97 manifest row hashes checked from Git blobs; all56 old rows plus lock rows held,41 new FILE rows. All4 prior INVARIANT/PIN kinds+source bytes held; no import-linter/LOCKED/TMP exception. Metadata delta also includes pre-existing Mآ§56→M§56 attribution-literal encoding correction in test_linux_port_grants_are_exactly_the_single_literal_file_vault_import; no grant capability added there."
+      "result": "Exactly4 new restricted grants for entry_payload/envelope/subkeys cryptography and vault Protocol; prior grants AST-prefix held. Literal table independently repeated in existing nonfrozen tripwire. All97 manifest row hashes checked from Git blobs; all56 old rows plus lock rows held,41 new FILE rows. All4 prior INVARIANT/PIN kinds+source bytes held; no import-linter/LOCKED/TMP exception. All other test_tripwire function ASTs equal the UTF-8-decoded cached before file; the apparent attribution-literal difference was a reviewer locale decoding error, preserved and corrected in utf8-erratum.json."
     }
   ],
   "reused_CORE_review_receipts": [
@@ -80,10 +80,10 @@
     "executed_by_this_reviewer": 0,
     "original_ROOT_run": "156PASS+1FAIL; frozen dynamic-import closure _cffi_backend/_openssl, raw88a94ebf prefix preserved",
     "ROOT_FIRSTFIXED_on_16532": "204PASS+1FAIL; raw921f808f40f36cdf0c94651a7603b2120a097461be59cdaa68b9101273c4bafd, allpinsheld. Frozen dynamic-import closure passed; remaining nonfrozen importset __future__ failure preserved. Not a full green gate.",
-    "ROOT_927d_failed_ONE_and_affected": "Running at review write; session30060. No pass claimed by this review; ROOT owns exact final result and acceptance."
+    "ROOT_927d_failed_ONE_and_affected": "ACTUAL8PASS rawdee156b900804ebd9f7f00c507f81d7d52fc57c6953d68f26cfd5069065688bf/all1513pinsheld/acceptance0, reported by ROOT. Failed importset, fresh closure, four shared KAT, CRUD and manifest exercised. No204 replay and no independent reviewer runtime credit."
   },
   "acceptance_remaining": [
-    "ROOT consume927d actual failedONE+affected verdict, retaining204 valid passes separately.",
+    "ROOT has consumed927d actual8PASS; retain204 previous valid passes source-qualified separately. Whole authoritative SI3 acceptance still requires the remaining declared scope/gates.",
     "Whole SI3 gates a/b, mutations, integrated release/deployment and phase acceptance remain independent requirements; source review0 findings supplies no fabricated phase/readiness/authority credit.",
     "SafeBox runtime/service/SI9 migration and actual production key delivery remain separate owner integrations."
   ],
@@ -94,5 +94,10 @@
     "native_pytest_or_crypto_execution": 0,
     "credentials_network_router": 0,
     "cache_report_only": true
+  },
+  "erratum": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\review\\utf8-erratum.json",
+    "sha256": "767ca6cc5d8a49109e53c62cd3f4359385c1ed0ef198d62c114d15db5c5d5c21",
+    "preimage_sha256": "31e570d4914f1e0847eb3dfc67bb6f7cdb8f685d30161b57cb4fc1825fc6f66b"
   }
 }

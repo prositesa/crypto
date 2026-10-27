@@ -1,0 +1,66 @@
+{
+  "new": [
+    "src/trader/labdata/universe.py",
+    "tests/unit/lab/test_universe.py"
+  ],
+  "approval": "existingROOT11-16P12Corelabdata prefix delegation; exactcheckpoint herebeforewrite; BT6readonlylookup only, notfullBT6 acceptance",
+  "effective_inputs": {
+    ".cache/p12-design/PLAN.md": {
+      "sha256": "ae731f02d7da7e4ac935fe005742b0a93ba7707333ec891b563a6ba473ce5a3c"
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+    },
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127"
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    },
+    ".cache/mv-design/PLAN.md": {
+      "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619"
+    },
+    ".cache/kr-design/PLAN.md": {
+      "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+    },
+    ".cache/fv-design/PLAN.md": {
+      "sha256": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35"
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "ab6d1cda8c36b7c7918fcb3f5ba40f2f80af700f96f8310fd2afc2b080e7898c"
+    },
+    "AGENTS.md": {
+      "sha256": "7eae90c0db1546c7237948bfd4bf5fde9f25551280480f3681523028b20afa03"
+    },
+    ".cache/learning-design/PLAN.md": {
+      "sha256": "80c46fe5acf402b19d8c76337a53e007ace5ce671638e186192fca77f544b62d"
+    }
+  },
+  "plan_reads": "P12 PLAN4.7:586-613/BT6:899-928 + latestamendments/FV/MV/KR; retrospectivearchiveepochs included beforedelist, neverrankbytodayvolume/currentTRADING",
+  "reuse": [
+    "data_manifest.InstrumentEpoch/UniverseRecord/DataManifest and existing overlap/reference validation",
+    "exchange_models.SymbolStatus onlywhereactualproducerneeded (notusedascurrenteligibilityfilter)",
+    "native_decimal/ExactRatio onlyifactualarithmeticneeds",
+    "existingown+L0-onlytrader.labdata34thcontract, no policy/grantchange"
+  ],
+  "constraints": [
+    "no Store/REST/sync/config/IO/epochbuilder/newauthority",
+    "nativevalidatedmanifest/deepcopy input/output isolation",
+    "onlylistedfrom<=t<listedto, SETTLED epochs separate, nofuturemetadata ranking",
+    "unknowncoverage labels not fabricatedcomplete",
+    "observedfundingtimegaps maybereported, notforecastedschedule orassumed8h"
+  ],
+  "open": [
+    "actualBT5fetch/BT6epochbuilder/dead-tail reconstruction",
+    "RESTbackfill/nightlysync/Store",
+    "rawfundingproducer/actualperiod+continuoushourlymodel",
+    "survivorshipproviderresidual",
+    "fullBT6gate/ARM/mutations/review/dependencymerge/release"
+  ]
+}

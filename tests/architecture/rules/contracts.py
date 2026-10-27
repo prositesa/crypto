@@ -235,6 +235,64 @@ P11_POSITIONS_FORBIDDEN = frozenset(
 )
 
 
+P12_LABDATA_FORBIDDEN = frozenset(
+    {
+        "requests",
+        "apsw",
+        "pty",
+        "selectors",
+        "trader.admin",
+        "trader.config",
+        "trader.agent",
+        "http",
+        "socket",
+        "multiprocessing",
+        "trader.sys",
+        "trader.execution",
+        "trader.adapters",
+        "aiohttp",
+        "trader.recon",
+        "trader_dash",
+        "win32crypt",
+        "urllib",
+        "trader.positions",
+        "urllib3",
+        "trader.tools",
+        "sqlite3",
+        "trader.bus",
+        "subprocess",
+        "trader_safebox",
+        "trader.risk",
+        "trader_harness",
+        "alembic",
+        "ssl",
+        "trio",
+        "httpx2",
+        "wsproto",
+        "trader.marketdata",
+        "trader_ctl",
+        "httpcore2",
+        "trader.learn",
+        "_ssl",
+        "cryptography",
+        "websockets",
+        "trader.intel",
+        "trader.plans",
+        "anyio",
+        "_socket",
+        "sniffio",
+        "sqlalchemy",
+        "win32cred",
+        "h11",
+        "trader.store",
+        "trader_shim",
+        "ctypes",
+        "smtplib",
+        "trader_lab",
+    }
+)
+
+
 CONTRACTS: tuple[ContractSpec, ...] = (
     ContractSpec(
         contract_id="AR-R-01",
@@ -646,6 +704,18 @@ CONTRACTS: tuple[ContractSpec, ...] = (
             "forbidden_modules": P11_POSITIONS_FORBIDDEN,
         },
         fixture={"trader/positions/leak.py": "import trader.tools\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-12-LABDATA",
+        name="AR-P-12: tape ingestion imports only its own package and L0 ports",
+        kind="forbidden",
+        document="ARCHITECTURE AR-P-12; .cache/p12-design/PLAN.md BT3/4.2",
+        options={
+            "source_modules": frozenset({"trader.labdata"}),
+            "forbidden_modules": P12_LABDATA_FORBIDDEN,
+        },
+        fixture={"trader/labdata/leak.py": "import trader.tools\n"},
         scalars={"allow_indirect_imports": False},
     ),
 )

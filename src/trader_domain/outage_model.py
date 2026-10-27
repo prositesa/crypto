@@ -198,6 +198,10 @@ class OutageRecord:
         ):
             if positions is not None and any(type(row) is not PositionState for row in positions):
                 raise ValueError(f"{name} must contain only PositionState rows")
+        if self.recovered_ms is not None and self.positions_after is not None:
+            for row in self.positions_after:
+                if row.verified_at_ms is not None and row.verified_at_ms > self.recovered_ms:
+                    raise ValueError("verified_at_ms cannot be after recovered_ms")
 
     @property
     def is_recovered(self) -> bool:

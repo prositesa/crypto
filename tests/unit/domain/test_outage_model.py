@@ -49,6 +49,18 @@ def test_window_refuses_reversed_time_and_bad_precision() -> None:
         OutageWindow(start_ms=1_000, end_ms=2_000, precision_s=0)
 
 
+def test_outage_end_accepts_recovery_and_gap_events() -> None:
+    window = OutageWindow(start_ms=1_000, end_ms=2_000, precision_s=10)
+    record = OutageRecord(
+        boot_class=BootClass.PROCESS_RESTART,
+        window=window,
+        recovered_ms=window.end_ms,
+        gap_events=(OutageEvent(kind=OutageEventKind.FILL, at_ms=window.end_ms),),
+    )
+    assert record.is_recovered
+    assert window.contains(window.end_ms)
+
+
 def _position(protection: ProtectionState = ProtectionState.VERIFIED) -> PositionState:
     return PositionState(
         symbol="BTCUSDT",

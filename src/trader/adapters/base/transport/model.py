@@ -2,9 +2,10 @@
 
 "A request plus deadlines in, a response or a fault out." Nothing here knows an endpoint.
 
-Phase 5 E7 appends the three approved writing methods as data. Empty target
-allow-lists are the default; wire.prepare_request refuses an unlisted write
-before I/O. A request object is not permission to trade. Kept sessions remain reads.
+READ SIDE ONLY (Phase 2 scope law): ``HttpMethod`` has one member. A request for any other method
+is refused when the object is built, before any I/O, so no code path of this package can place,
+cancel or modify anything. A later phase widens the enum together with the document id that
+allows it and the contract cases that prove the new fault mapping.
 """
 
 import re
@@ -44,19 +45,10 @@ _HEADER_VALUE: Final = re.compile(r"^[\x20-\x7e\t]*$")
 _STRICT: Final = ConfigDict(frozen=True, extra="forbid", strict=True, arbitrary_types_allowed=True)
 
 
-def _validated_path(value: str) -> str:
-    if not _PATH.fullmatch(value) or ".." in value.split("/"):
-        raise ValueError("path must start with / and hold only unreserved or %-encoded text")
-    return value
-
-
 class HttpMethod(StrEnum):
-    """Append-only methods; E7 target checks precede all write I/O."""
+    """The methods the seam can send. Phase 2: reads only."""
 
     GET = "GET"
-    POST = "POST"
-    PUT = "PUT"
-    DELETE = "DELETE"
 
 
 class Deadlines(BaseModel):
@@ -101,7 +93,9 @@ class HttpRequest(BaseModel):
     @field_validator("path")
     @classmethod
     def _path(cls, value: str) -> str:
-        return _validated_path(value)
+        if not _PATH.fullmatch(value) or ".." in value.split("/"):
+            raise ValueError("path must start with / and hold only unreserved or %-encoded text")
+        return value
 
     @field_validator("query")
     @classmethod
@@ -224,60 +218,6 @@ class HttpResponse(BaseModel):
     __str__ = __repr__
 
 
-class HttpTarget(BaseModel):
-    """One exact origin/method/path tuple; no wildcard, query or authority claim."""
-
-    model_config = _STRICT
-    origin: str
-    method: HttpMethod
-    path: str
-
-    @field_validator("origin")
-    @classmethod
-    def _origin(cls, value: str) -> str:
-        return normalize_origin(value)
-
-    @field_validator("path")
-    @classmethod
-    def _path(cls, value: str) -> str:
-        if "*" in value or "%" in value:
-            raise ValueError("literal unencoded target path required")
-        return _validated_path(value)
-
-    @field_validator("method")
-    @classmethod
-    def _writing_only(cls, value: HttpMethod) -> HttpMethod:
-        if value is HttpMethod.GET:
-            raise ValueError("a write target must name a writing method")
-        return value
-
-    @property
-    def identity(self) -> tuple[str, HttpMethod, str]:
-        return self.origin, self.method, self.path
-
-
-def native_model_fields(value: BaseModel, expected: type[BaseModel]) -> dict[str, object]:
-    """Native envelope plus Python mapping; never JSON-normalize unchecked inputs."""
-    if type(value) is not expected:
-        raise ValueError("native transport model kind required")
-    private = value.__pydantic_private__
-    if value.__pydantic_extra__ is not None or not (
-        private is None or (type(private) is dict and not private)
-    ):
-        raise ValueError("transport model carries foreign state")
-    data = value.__dict__
-    names = value.__pydantic_fields_set__
-    if (
-        type(data) is not dict
-        or set(data) != set(expected.model_fields)
-        or type(names) is not set
-        or not names <= set(expected.model_fields)
-        or any(type(name) is not str for name in names)
-    ):
-        raise ValueError("transport model fields refused")
-    return dict(data)
-
-
 class TransportSettings(BaseModel):
     """What a transport is allowed to do. Every field is configuration, none has a hidden default
     that weakens a rule.
@@ -295,8 +235,6 @@ class TransportSettings(BaseModel):
     model_config = _STRICT
 
     allowed_origins: frozenset[str] = Field(min_length=1)
-    write_targets: tuple[HttpTarget, ...] = ()
-    stream_session_targets: tuple[HttpTarget, ...] = ()
     max_response_bytes: int = Field(gt=0, le=MAX_RESPONSE_BYTES_CEILING)
     max_concurrent_requests: int = Field(gt=0, le=MAX_CONCURRENT_REQUESTS_CEILING)
     trust_anchor_file: Path | None = None
@@ -304,20 +242,6 @@ class TransportSettings(BaseModel):
     user_agent: str = Field(
         default=DEFAULT_USER_AGENT, min_length=1, max_length=MAX_HEADER_VALUE_CHARS
     )
-
-    @field_validator("write_targets", "stream_session_targets", mode="before")
-    @classmethod
-    def _native_targets(cls, value: object) -> tuple[HttpTarget, ...]:
-        if type(value) is not tuple:
-            raise ValueError("native immutable target set required")
-        result = []
-        for target in value:
-            if type(target) is not HttpTarget:
-                raise ValueError("native target kind required")
-            result.append(
-                HttpTarget.model_validate(native_model_fields(target, HttpTarget), strict=True)
-            )
-        return tuple(result)
 
     @field_validator("allowed_origins")
     @classmethod
@@ -333,12 +257,6 @@ class TransportSettings(BaseModel):
 
     @model_validator(mode="after")
     def _plaintext_only_on_loopback(self) -> Self:
-        targets = (*self.write_targets, *self.stream_session_targets)
-        if len({target.identity for target in targets}) != len(targets):
-            raise ValueError("targets must be unique within and across categories")
-        for target in targets:
-            if target.origin not in self.allowed_origins:
-                raise ValueError("target origin is outside the allowed origins")
         for origin in self.allowed_origins:
             scheme, host, _ = split_origin(origin)
             if scheme == SCHEME_HTTP and not (

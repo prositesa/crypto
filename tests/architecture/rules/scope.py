@@ -739,54 +739,6 @@ PHASE_5_PACKAGES = frozenset(
 )  # fmt: skip
 PHASE_5_GRANTS: tuple[Grant, ...] = (
     Grant(
-        "src/trader/adapters/base/transport/model.py",
-        "SCOPE-STREAM",
-        "identifier POST",
-        _PHASE_5 + " E7; AR-D-06; exact method enum data",
-        "Only the exact HttpMethod assignment; mandatory AST guard forbids extra uses. "
-        "Empty target defaults; exact origin/method/path required before I/O; no authority.",
-    ),
-    Grant(
-        "src/trader/adapters/base/transport/model.py",
-        "SCOPE-STREAM",
-        "literal 'POST'",
-        _PHASE_5 + " E7; AR-D-06; exact method enum data",
-        "Only the exact HttpMethod assignment; mandatory AST guard forbids extra uses. "
-        "Empty target defaults; exact origin/method/path required before I/O; no authority.",
-    ),
-    Grant(
-        "src/trader/adapters/base/transport/model.py",
-        "SCOPE-STREAM",
-        "identifier PUT",
-        _PHASE_5 + " E7; AR-D-06; exact method enum data",
-        "Only the exact HttpMethod assignment; mandatory AST guard forbids extra uses. "
-        "Empty target defaults; exact origin/method/path required before I/O; no authority.",
-    ),
-    Grant(
-        "src/trader/adapters/base/transport/model.py",
-        "SCOPE-STREAM",
-        "literal 'PUT'",
-        _PHASE_5 + " E7; AR-D-06; exact method enum data",
-        "Only the exact HttpMethod assignment; mandatory AST guard forbids extra uses. "
-        "Empty target defaults; exact origin/method/path required before I/O; no authority.",
-    ),
-    Grant(
-        "src/trader/adapters/base/transport/model.py",
-        "SCOPE-STREAM",
-        "identifier DELETE",
-        _PHASE_5 + " E7; AR-D-06; exact method enum data",
-        "Only the exact HttpMethod assignment; mandatory AST guard forbids extra uses. "
-        "Empty target defaults; exact origin/method/path required before I/O; no authority.",
-    ),
-    Grant(
-        "src/trader/adapters/base/transport/model.py",
-        "SCOPE-STREAM",
-        "literal 'DELETE'",
-        _PHASE_5 + " E7; AR-D-06; exact method enum data",
-        "Only the exact HttpMethod assignment; mandatory AST guard forbids extra uses. "
-        "Empty target defaults; exact origin/method/path required before I/O; no authority.",
-    ),
-    Grant(
         "src/trader_domain/recon_model.py",
         "SCOPE-STREAM",
         "identifier ListenKeyExpired",

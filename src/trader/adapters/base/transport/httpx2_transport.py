@@ -318,7 +318,7 @@ class Httpx2Transport:
             pool=None,
         )
         request = client.build_request(
-            prepared.method.value,
+            "GET",
             prepared.url,
             headers=list(prepared.headers),
             timeout=timeout,

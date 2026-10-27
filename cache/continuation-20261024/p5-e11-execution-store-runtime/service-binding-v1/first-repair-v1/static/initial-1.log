@@ -1,0 +1,200 @@
+unformatted: File would be reformatted
+   --> src\trader\store\repos\risk.py:396:28
+    |
+395 |                 # its risk-chain head. Do not append another R8 state or restore status.
+    -                 sequence = Audit(writer, self.owner.clock).append_pending(
+    -                     "RISK_STATE_MATERIALIZED",
+    -                     {
+    -                         "table": "risk_state",
+    -                         "effect_hash": effect_hash(row),
+    -                         "after": plain_object(row),
+    -                         "source_record_hash": record.record_hash,
+    -                     },
+    -                     AuditContext("SYSTEM", "risk.repository.materialize", book),
+    -                     input_ref=record.record_hash,
+    -                 ).sequence
+396 +                 sequence = (
+397 +                     Audit(writer, self.owner.clock)
+398 +                     .append_pending(
+399 +                         "RISK_STATE_MATERIALIZED",
+400 +                         {
+401 +                             "table": "risk_state",
+402 +                             "effect_hash": effect_hash(row),
+403 +                             "after": plain_object(row),
+404 +                             "source_record_hash": record.record_hash,
+405 +                         },
+406 +                         AuditContext("SYSTEM", "risk.repository.materialize", book),
+407 +                         input_ref=record.record_hash,
+408 +                     )
+409 +                     .sequence
+410 +                 )
+411 |                 if old is None:
+    |
+
+unformatted: File would be reformatted
+    --> tests\architecture\test_tripwires.py:898:10
+     |
+897  |     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+     -         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+898  +         (
+899  +             "src/trader/adapters/binance/trade_endpoints.py",
+900  +             "SCOPE-STREAM",
+901  +             "literal '/dapi/v1/algoOrder'",
+902  +         ),
+903  +         (
+904  +             "src/trader/adapters/binance/trade_endpoints.py",
+905  +             "SCOPE-STREAM",
+906  +             "literal '/dapi/v1/leverage'",
+907  +         ),
+908  +         (
+909  +             "src/trader/adapters/binance/trade_endpoints.py",
+910  +             "SCOPE-STREAM",
+911  +             "literal '/dapi/v1/marginType'",
+912  +         ),
+913  +         (
+914  +             "src/trader/adapters/binance/trade_endpoints.py",
+915  +             "SCOPE-STREAM",
+916  +             "literal '/dapi/v1/order'",
+917  +         ),
+918  +         (
+919  +             "src/trader/adapters/binance/trade_endpoints.py",
+920  +             "SCOPE-STREAM",
+921  +             "literal '/fapi/v1/algoOrder'",
+922  +         ),
+923  +         (
+924  +             "src/trader/adapters/binance/trade_endpoints.py",
+925  +             "SCOPE-STREAM",
+926  +             "literal '/fapi/v1/leverage'",
+927  +         ),
+928  +         (
+929  +             "src/trader/adapters/binance/trade_endpoints.py",
+930  +             "SCOPE-STREAM",
+931  +             "literal '/fapi/v1/marginType'",
+932  +         ),
+933  +         (
+934  +             "src/trader/adapters/binance/trade_endpoints.py",
+935  +             "SCOPE-STREAM",
+936  +             "literal '/fapi/v1/order'",
+937  +         ),
+938  |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+--------------------------------------------------------------------------------
+2368 |     amendment_imports = [
+     -         node for node in tree.body
+2369 +         node
+2370 +         for node in tree.body
+2371 |         if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.venue_amend"
+     |
+
+unformatted: File would be reformatted
+    --> tests\architecture\test_venue_static.py:1494:12
+     |
+1493 |     assert (_EXEC_MACHINE, "_algo_binance_queries") in GUARDED_BRANCHES
+     -     assert len(
+     -         GUARDED_BRANCHES - {
+     -             (_EXEC_MACHINE, "_algo_binance_queries"),
+     -             ("src/trader/adapters/binance/trade_face.py", "_number"),
+     -             ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
+     -         }
+     -     ) == 16
+1494 +     assert (
+1495 +         len(
+1496 +             GUARDED_BRANCHES
+1497 +             - {
+1498 +                 (_EXEC_MACHINE, "_algo_binance_queries"),
+1499 +                 ("src/trader/adapters/binance/trade_face.py", "_number"),
+1500 +                 ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
+1501 +             }
+1502 +         )
+1503 +         == 16
+1504 +     )
+1505 |     assert (_OUTCOMES, "_write_rejection") in GUARDED_BRANCHES
+--------------------------------------------------------------------------------
+1533 | def test_e8_exact_binance_branch_registrations_require_the_early_native_guard(
+     -     function: str, mutation: str,
+1534 +     function: str,
+1535 +     mutation: str,
+1536 | ) -> None:
+--------------------------------------------------------------------------------
+1548 |     elif mutation == "wrong-operand":
+     -         changed = source.replace("require_binance_segment(segment)", "require_binance_segment(other)")
+1549 +         changed = source.replace(
+1550 +             "require_binance_segment(segment)", "require_binance_segment(other)"
+1551 +         )
+1552 |     else:
+     |
+
+unformatted: File would be reformatted
+    --> tests\architecture\test_working_limits_writers.py:1138:20
+     |
+1137 |     assert {grant.path for grant, _ in RESTORE_ROWS} == {
+     -         RISK_STATE, MEMORY_STORE, ENGINE, "src/trader/store/repos/risk.py"
+1138 +         RISK_STATE,
+1139 +         MEMORY_STORE,
+1140 +         ENGINE,
+1141 +         "src/trader/store/repos/risk.py",
+1142 |     }
+--------------------------------------------------------------------------------
+1161 | @pytest.mark.parametrize("extra", ["validate-again", "working-copy"])
+     - def test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutation(extra: str) -> None:
+1162 + def test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutation(
+1163 +     extra: str,
+1164 + ) -> None:
+1165 |     label = "src/trader/store/repos/risk.py"
+--------------------------------------------------------------------------------
+1169 |     inserted = (
+     -         anchor if extra == "validate-again"
+1170 +         anchor
+1171 +         if extra == "validate-again"
+1172 |         else "                parsed.working.model_copy(update=change)\n"
+     |
+
+unformatted: File would be reformatted
+   --> tests\unit\service\test_execution_store.py:133:20
+    |
+132 | def test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop(
+    -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+133 +     tmp_path: Path,
+134 +     monkeypatch: pytest.MonkeyPatch,
+135 | ) -> None:
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\store\test_e4_risk.py:37:24
+    |
+36  |     sink = RiskAuditSink(owner)
+    -     record = to_record(
+    -         native, at_utc_ns=owner.clock.now_utc_ns(), prev_hash=sink.head_hash()
+    -     )
+37  +     record = to_record(native, at_utc_ns=owner.clock.now_utc_ns(), prev_hash=sink.head_hash())
+38  |     sink.append(record)
+--------------------------------------------------------------------------------
+131 |     assert exact_decimal(value) == expected
+    -
+132 |
+--------------------------------------------------------------------------------
+180 |     assert RiskAuditSink(owner).records() == before
+    -     assert owner.call(lambda writer: writer.query(
+    -         "SELECT COUNT(*) FROM audit_log WHERE action=?", ("RISK_STATE_MATERIALIZED",)
+    -     )) == [(1,)]
+181 +     assert owner.call(
+182 +         lambda writer: writer.query(
+183 +             "SELECT COUNT(*) FROM audit_log WHERE action=?", ("RISK_STATE_MATERIALIZED",)
+184 +         )
+185 +     ) == [(1,)]
+186 |
+187 |
+188 | def test_sql_state_effect_failure_rolls_back_only_materialization_and_keeps_r8_record(
+    -     owner: WriterThread, monkeypatch: pytest.MonkeyPatch,
+189 +     owner: WriterThread,
+190 +     monkeypatch: pytest.MonkeyPatch,
+191 | ) -> None:
+    |
+
+6 files would be reformatted, 4 files already formatted

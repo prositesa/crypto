@@ -1,0 +1,52 @@
+{
+ "label": "P19-OUTAGE-ENDPOINT-BEFORE-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/domain/test_outage_model.py::test_outage_end_accepts_recovery_and_gap_events"
+ ],
+ "started_utc": "2026-10-27T03:44:14.606661+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.4,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_outage_model.py::test_outage_end_accepts_recovery_and_gap_events",
+      "kind": "failed",
+      "fingerprint": "e61b390152120ee285b7ec7c939c36b2f40024f3324548125f1db0e5df18a40a",
+      "lines": [
+       "E               ValueError: recovered_ms must be inside the outage window"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

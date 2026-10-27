@@ -1,0 +1,190 @@
+unused-import: [*] `trader.store.audit_db.now` imported but unused
+  --> src\trader\store\repos\risk.py:17:49
+   |
+15 | from pydantic import TypeAdapter
+16 |
+17 | from trader.store.audit_db import AuditContext, now
+   |                                                 ^^^
+18 | from trader.store.audit_db import AuditLog as Audit
+19 | from trader.store.errors import StoreError
+   |
+help: Remove unused import: `trader.store.audit_db.now`
+   |
+16 |
+   - from trader.store.audit_db import AuditContext, now
+17 + from trader.store.audit_db import AuditContext
+18 | from trader.store.audit_db import AuditLog as Audit
+   |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\architecture\test_tripwires.py:898:101
+    |
+896 |     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+897 |     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+898 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+    |                                                                                                     ^^^^^^^
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\architecture\test_tripwires.py:899:101
+    |
+897 |     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+898 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+    |                                                                                                     ^^^^^^
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\architecture\test_tripwires.py:900:101
+    |
+898 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+    |                                                                                                     ^^^^^^^^
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\architecture\test_tripwires.py:901:101
+    |
+899 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+    |                                                                                                     ^^^
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\architecture\test_tripwires.py:902:101
+    |
+900 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+    |                                                                                                     ^^^^^^^
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\architecture\test_tripwires.py:903:101
+    |
+901 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+    |                                                                                                     ^^^^^^
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+905 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\architecture\test_tripwires.py:904:101
+    |
+902 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+    |                                                                                                     ^^^^^^^^
+905 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+906 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\architecture\test_tripwires.py:905:101
+    |
+903 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+904 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+905 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    |                                                                                                     ^^^
+906 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+907 |         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+    |
+
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_venue_static.py:1544:101
+     |
+1542 |         changed = source.replace("    require_binance_segment(segment)\n", "")
+1543 |     elif mutation == "wrong-operand":
+1544 |         changed = source.replace("require_binance_segment(segment)", "require_binance_segment(other)")
+     |                                                                                                     ^^
+1545 |     else:
+1546 |         changed = source.replace("    require_binance_segment(segment)\n", "")
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_working_limits_writers.py:1159:101
+     |
+1158 | @pytest.mark.parametrize("extra", ["validate-again", "working-copy"])
+1159 | def test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutation(extra: str) -> None:
+     |                                                                                                     ^^^^
+1160 |     label = "src/trader/store/repos/risk.py"
+1161 |     source = (PROJECT_ROOT / label).read_text(encoding="utf-8")
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\store\test_e4_risk.py:3:1
+   |
+ 1 |   """Actual P4 ports preserve seals, scope and native reservation ledger history."""
+ 2 |
+ 3 | / from decimal import Decimal
+ 4 | | from fractions import Fraction
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from tests.unit.risk.input_support import make_reservation
+ 9 | | from tests.unit.risk.state_support import state
+10 | | from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
+11 | | from trader.store.repos.base import RepositoryConflictError, insert_pending, load_row
+12 | | from trader.store.repos import risk as risk_repository
+13 | | from trader.store.audit_db import AuditLog
+14 | | from trader.store import WriterConnection
+15 | | from trader.store.repos.models import Record, RiskReservationRow
+16 | | from trader.store.repos.reservations import ReservationRepository, exact_decimal
+17 | | from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
+18 | | from trader.store.writer_thread import WriterThread
+19 | | from trader_domain.risk_book import RiskScope
+20 | | from trader_domain.risk_intent import RiskBook
+21 | | from trader_domain.risk_ports import AuditSink, RiskStore, RiskStoreError
+22 | | from trader_domain.risk_records import (
+23 | |     GENESIS_HASH,
+24 | |     RecordKind,
+25 | |     RiskCheckRecord,
+26 | |     canonical_json,
+27 | |     plain_object,
+28 | | )
+29 | | from trader_domain.risk_reservations import ReservationSpec, empty_ledger, reserve
+30 | | from trader_domain.venues import VenueId
+31 | | from trader_domain.risk_state import RiskState, to_record
+32 | | from trader_domain.risk_records import RiskStateRecord
+   | |______________________________________________________^
+help: Organize imports
+   |
+10 | from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
+   - from trader.store.repos.base import RepositoryConflictError, insert_pending, load_row
+   - from trader.store.repos import risk as risk_repository
+11 + from trader.store import WriterConnection
+12 | from trader.store.audit_db import AuditLog
+   - from trader.store import WriterConnection
+13 + from trader.store.repos import risk as risk_repository
+14 + from trader.store.repos.base import RepositoryConflictError, insert_pending, load_row
+15 | from trader.store.repos.models import Record, RiskReservationRow
+--------------------------------------------------------------------------------
+25 |     RiskCheckRecord,
+26 +     RiskStateRecord,
+27 |     canonical_json,
+28 |     plain_object,
+29 | )
+30 | from trader_domain.risk_reservations import ReservationSpec, empty_ledger, reserve
+   - from trader_domain.venues import VenueId
+31 | from trader_domain.risk_state import RiskState, to_record
+   - from trader_domain.risk_records import RiskStateRecord
+32 + from trader_domain.venues import VenueId
+33 |
+   |
+
+Found 12 errors.
+[*] 2 fixable with the `--fix` option.

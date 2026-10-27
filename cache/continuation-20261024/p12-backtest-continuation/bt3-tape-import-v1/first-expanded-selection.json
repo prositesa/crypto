@@ -1,0 +1,28 @@
+{
+  "selectors": [
+    "tests/unit/lab/test_tape_import.py",
+    "tests/architecture/test_tripwires.py::test_phase_12_opens_only_the_actual_readonly_tape_package",
+    "tests/architecture/test_tripwires.py::test_phase_12_adds_no_restricted_grant_or_grant_identity",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+    "tests/architecture/test_import_contracts.py::test_the_contract_ids_are_the_pinned_set",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-12-LABDATA]",
+    "tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-P-12-LABDATA]",
+    "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-P-12-LABDATA]",
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-12-LABDATA]",
+    "tests/architecture/test_import_contracts.py::test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions",
+    "tests/architecture/test_import_contracts.py::test_labdata_cannot_import_core_through_its_own_helper",
+    "tests/architecture/test_import_contracts.py::test_labdata_indirect_core_bridge_breaks_both_new_and_l0_contract",
+    "tests/architecture/test_import_contracts.py::test_labdata_cannot_import_the_native_http_client",
+    "tests/architecture/test_import_contracts.py::test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets",
+    "tests/architecture/test_import_contracts.py::test_the_empty_mirror_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_every_contract_has_a_violating_fixture"
+  ],
+  "preflight_actualGREEN": "e3f279c6/acceptanceexit0/newcontractKEPT",
+  "literal_ASTselectors_reservedrequest": true,
+  "scope": "firstallNEWBT3unit +newmetadata/fixture/census +concretelyaffectedactual34graph/scope/docowner; no old33violatingfixture replay",
+  "test_fd_strengthening": "validframe behind symlinks/hardlinks; FIFOdeclaredempty alignsactualsize so regularFDcheck is the cause, never malformedJSON/size shortcut"
+}

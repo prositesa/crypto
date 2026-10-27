@@ -1,0 +1,49 @@
+{
+  "result": {
+    "head": "e2ed29d725bd45a9a7bd7dd46862bcc47f94de4b",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "e3f279c6f2774f2a348d02b4003520c878ab992509fe7054c50fd203bd80c355",
+    "acceptance_exit": 0
+  },
+  "official_summary": {
+    "label": "GROUP12-BT3-CONTRACT-PREFLIGHT",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-27T00:44:45.831517+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 84184,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.5,
+        "tail": "{\"files\": 1516, \"directories\": 159, \"skipped\": 0}",
+        "files": 1516,
+        "directories": 159,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualification": "selectednewAR-P-12-LABDATAactualKEPT only; not34allgraph/componentacceptance"
+}

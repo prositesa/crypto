@@ -397,7 +397,8 @@ def test_actual_cycle_exchange_window_refuses_before_or_after_deadline(
             before = journal.replay()
             with pytest.raises(CycleRefusedError, match="EXCHANGE_WINDOW"):
                 await engine.run_boundary(packs.AS_OF_MS)
-            assert not builds and journal.replay() == before
+            assert not builds
+            assert journal.replay() == before
             assert channel.sent.empty()
             await engine.close()
             await runtime.close()

@@ -1,0 +1,74 @@
+{
+ "label": "GROUP6-B8-POOL-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]",
+  "failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+ ],
+ "started_utc": "2026-10-27T02:11:12.897121+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 151228,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.1,
+   "tail": "{\"files\": 1500, \"directories\": 153, \"skipped\": 0}",
+   "files": 1500,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 37.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 55
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]",
+      "kind": "failed",
+      "fingerprint": "a8ee5c7ac740c09701ed3bc3ab6a4fb48f587838e0c3cbcd675aed0c08168cf2",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for PredictionRecord",
+       "E       account_id",
+       "E         String should match pattern '^acc_[0-9A-HJKMNP-TV-Z]{26}$' [type=string_pattern_mismatch]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "fingerprint": "703aadb41436b6cd2d86a21fe2edd91dd3fc95800b544937670ede4e59320c8a",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _LEGACY_ALLOWED', 'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _ALLOWED'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _LEGACY_ALLOWED'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global '",
+       "E         +     '_LEGACY_ALLOWED',",
+       "E         +     'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _ALLOWED',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

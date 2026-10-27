@@ -1,0 +1,10 @@
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+  --> src\trader\admin\audit\anchor.py:70:56
+   |
+70 | def _close_append(descriptor: int | None, parent: int, completed: bool) -> None:
+   |                                                        ^^^^^^^^^
+71 |     if not completed:
+72 |         if descriptor is not None:
+   |
+
+Found 1 error.

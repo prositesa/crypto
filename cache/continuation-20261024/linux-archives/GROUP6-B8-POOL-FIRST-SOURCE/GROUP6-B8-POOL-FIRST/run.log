@@ -1,0 +1,100 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_pool_runtime.py tests/unit/brain/test_record_v2.py::test_start_policy_v2_is_exact_native_pair_and_legacy_start_bytes_are_held tests/unit/brain/test_record_v2.py::test_start_policy_native_versions_horizons_and_minimum_never_coerce tests/unit/brain/test_record_v2.py::test_start_v2_has_independent_literal_body_golden tests/unit/brain/test_calibration_cohort.py::test_start_policy_v2_keeps_original_observation_flags_and_raw_context_coverage tests/unit/config/test_brain_keys.py::test_published_pool_minimum_is_human_never_default_one_and_exact_range tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair tests/unit/brain/test_record_v2.py::test_exact_version_pairs_refuse_forged_envelopes tests/unit/brain/test_record_v2.py::test_mixed_history_checkpoint_rotation_and_actual_reopen tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus tests/unit/brain/test_cycle.py::test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay tests/unit/brain/test_admin.py::test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_prefix tests/unit/brain/test_admin.py::test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens tests/unit/brain/test_admin.py::test_unreleased_file2_prior_scope_is_preserved_and_refused_without_reset tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan
+.......F...............................................F.                [100%]
+=================================== FAILURES ===================================
+_ test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_pool_native_cross_record_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e9a84e48d70>
+attack = 'account'
+
+    @pytest.mark.parametrize(
+        "attack",
+        [
+            "account",
+            "probabilities",
+            "cli_unknown",
+            "cli_major",
+            "weight_model",
+            "weight_target",
+            "weight_h4_target",
+            "calibration_h4_missing",
+            "calibration_model",
+            "snapshot_future",
+            "snapshot_clock_future",
+            "incomplete",
+            "legacy",
+        ],
+    )
+    def test_pool_native_cross_record_contradictions_refuse_before_any_pool_append(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, attack: str
+    ) -> None:
+        with world(tmp_path / "source", monkeypatch, defer=True) as w:
+    
+            def mutate(row: JournalRecord) -> JournalRecord:
+                return _mutate(row, attack, w)
+    
+>           with rebuilt(w, tmp_path / "reconstructed", mutate) as (journal, consumer):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_pool_runtime.py:468: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:343: in rebuilt
+    row = transform(entry.record)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:466: in mutate
+    return _mutate(row, attack, w)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:425: in _mutate
+    return _mutate_prediction(row, attack)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:369: in _mutate_prediction
+    return changed(row, account_id="different-account")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+row = PredictionRecord(kind=<RecordKind.PREDICTION: 'PREDICTION'>, at_utc_ns=1792001200000000000, v=1, prediction_id='prd_SS...ry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55))
+fields = {'account_id': 'different-account'}
+
+    def changed[Model: BaseModel](row: Model, **fields: object) -> Model:
+        values = {name: getattr(row, name) for name in type(row).model_fields}
+        values.update(fields)
+>       return type(row).model_validate(values, strict=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for PredictionRecord
+E       account_id
+E         String should match pattern '^acc_[0-9A-HJKMNP-TV-Z]{26}$' [type=string_pattern_mismatch]
+E           For further information visit https://errors.pydantic.dev/2.13/v/string_pattern_mismatch
+
+tests/unit/brain/test_pool_runtime.py:76: ValidationError
+_________ test_no_import_time_side_effect_and_no_mutable_global_in_src _________
+
+    def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
+>       assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/sys/service/brain_admin.py:83 [HYG-2] mutable global _LEGACY_ALLOWED', 'src/trader/sys/service/brain_admin.py:86 [HYG-2] mutable global _ALLOWED'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader/sys/service/brain_admin.py:83 [HYG-2] mutable global _LEGACY_ALLOWED'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/sys/service/brain_admin.py:83 [HYG-2] mutable global '
+E         +     '_LEGACY_ALLOWED',
+E         +     'src/trader/sys/service/brain_admin.py:86 [HYG-2] mutable global _ALLOWED',
+E         + ]
+
+tests/architecture/test_tripwires.py:867: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+2 failed, 55 passed in 35.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T02:11:12.897121+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 151228, "steps": {"snapshot": {"exit": 0, "seconds": 15.1, "tail": "{\"files\": 1500, \"directories\": 153, \"skipped\": 0}", "files": 1500, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 37.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 55}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]", "kind": "failed", "fingerprint": "a8ee5c7ac740c09701ed3bc3ab6a4fb48f587838e0c3cbcd675aed0c08168cf2", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for PredictionRecord", "E       account_id", "E         String should match pattern '^acc_[0-9A-HJKMNP-TV-Z]{26}$' [type=string_pattern_mismatch]", "E           For further information visit https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"]}, {"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "703aadb41436b6cd2d86a21fe2edd91dd3fc95800b544937670ede4e59320c8a", "lines": ["E       AssertionError: assert ['src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _LEGACY_ALLOWED', 'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _ALLOWED'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _LEGACY_ALLOWED'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global '", "E         +     '_LEGACY_ALLOWED',", "E         +     'src/trader/sys/service/brain_admin.py:N [HYG-2] mutable global _ALLOWED',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]
+  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+RED GROUP6-B8-POOL-FIRST: pytest-B: 3 finding(s)

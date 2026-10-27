@@ -1,0 +1,45 @@
+too-many-statements: Too many statements (58 > 50)
+  --> src\trader\admin\audit\anchor.py:70:5
+   |
+70 | def _append(  # noqa: C901, PLR0912 - fixed native contract checks in one atomic operation
+   |     ^^^^^^^
+71 |     directory: Path,
+72 |     database: str,
+   |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\store\test_e4_audit.py:184:5
+    |
+182 |       else:
+183 |           monkeypatch.setattr(anchor.os, "write", fail_write)
+184 | /     with pytest.raises(KeyboardInterrupt, match="SYNTHETIC_PRIMARY_CRASH"):
+185 | |         if stage == "directory":
+186 | |             anchor._directory(tmp_path)
+187 | |         else:
+188 | |             anchor._append(tmp_path, "core.db", 0, GENESIS_HASH, 1, lambda _: GENESIS_HASH)
+    | |___________________________________________________________________________________________^
+189 |       assert len(target) == 1
+190 |       assert opened
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\store\test_e4_audit.py:192:28
+    |
+190 |     assert opened
+191 |     for fd in set(opened):
+192 |         with pytest.raises(OSError):
+    |                            ^^^^^^^
+193 |             os.fstat(fd)
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\store\test_e4_audit.py:235:28
+    |
+233 |     assert len(opened) >= 2
+234 |     for fd in set(opened):
+235 |         with pytest.raises(OSError):
+    |                            ^^^^^^^
+236 |             os.fstat(fd)
+    |
+
+Found 4 errors.

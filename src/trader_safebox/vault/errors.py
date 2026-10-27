@@ -126,3 +126,33 @@ class VaultStorageError(VaultUnavailableError):
 
     def __init__(self) -> None:
         super().__init__("STORAGE_UNAVAILABLE")
+
+
+class VaultExistsError(VaultUnavailableError):
+    """Explicit initialization refused existing vault state."""
+
+    def __init__(self) -> None:
+        super().__init__("EXISTS")
+
+
+class VaultBusyError(VaultUnavailableError):
+    """The one original five-second lock acquisition budget expired."""
+
+    def __init__(self) -> None:
+        super().__init__("BUSY")
+
+
+class VaultCommitUncertainError(VaultUnavailableError):
+    """Publication may have happened; do not automatically retry the mutation."""
+
+    def __init__(self) -> None:
+        super().__init__("COMMIT_UNCERTAIN")
+
+
+class VaultCommittedCleanupError(VaultUnavailableError):
+    """Publication barriers returned, but later backup/cleanup failed."""
+
+    committed = True
+
+    def __init__(self) -> None:
+        super().__init__("COMMITTED_CLEANUP_FAILED")

@@ -298,7 +298,7 @@ class RiskVerdict(_Answer):
     @property
     def verdict_hash(self) -> str:
         """The SHA-256 of the canonical verdict: the verdict's id in records and approvals."""
-        return content_hash(self.to_record())
+        return canonical_sha256(self.to_record())
 
     def to_record(self) -> JsonObject:
         """The canonical JSON object, preserving R2 hashes when no new scope is recorded."""

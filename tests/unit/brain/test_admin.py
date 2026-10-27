@@ -83,16 +83,16 @@ def request(
     *,
     verb: AdminVerb = AdminVerb.CYCLE_SET,
     provider: ProviderId | None = None,
-    changes: tuple[aw.SettingChange, ...] | None = None,
-) -> aw.AdminWrite:
-    return aw.AdminWrite(
-        v=1,
+    changes: tuple[aw.SettingChangeV2, ...] | None = None,
+) -> aw.AdminWriteV2:
+    return aw.AdminWriteV2(
+        v=2,
         request_id="synthetic-admin",
         verb=verb,
         device_id="synthetic-portal-device",
         provider_id=provider,
-        if_settings_sha256=files.digest,
-        changes=(aw.SettingChange(key="ai.early.cadence_s", value=1200),)
+        if_settings_sha256=files.current_digest,
+        changes=(aw.SettingChangeV2(key="ai.early.cadence_s", value=1200),)
         if changes is None
         else changes,
     )
@@ -103,7 +103,7 @@ def rows(journal: BrainJournal) -> tuple[BrainAdminRecord, ...]:
 
 
 def status(controller: admin.BrainAdmin) -> aw.AdminReply:
-    return controller.handle(aw.AdminRead(v=1, request_id="status", verb="brain.status"))
+    return controller.handle(aw.AdminReadV2(v=2, request_id="status", verb="brain.status"))
 
 
 def test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens(
@@ -111,7 +111,7 @@ def test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_r
 ) -> None:
     with owners(tmp_path) as (base, _clock, journal, runtime, files, controller):
         initial = status(controller)
-        assert type(initial) is aw.AdminState
+        assert type(initial) is aw.AdminStateV2
         effective = {row.key: row.value for row in initial.values}
         assert effective["ai.early.cadence_s"] == 900
         assert effective["provider.claude_cli.models.forecaster"] is None
@@ -132,7 +132,7 @@ def test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_r
 
         monkeypatch.setattr(admin, "_write", observed)
         reply = controller.handle(request(files))
-        assert type(reply) is aw.AdminState
+        assert type(reply) is aw.AdminStateV2
         assert reply.state == "APPLIED"
         assert len(seen) == 1
         assert reply.journal_hash == seen[0]
@@ -174,10 +174,10 @@ def test_configuration_preserves_budget_debits_and_original_clock_anchor(tmp_pat
         assert runtime.budget.view(P).hour == 1
         reply = controller.handle(
             request(
-                files, changes=(aw.SettingChange(key="budget.claude_cli.max_calls_hour", value=1),)
+                files, changes=(aw.SettingChangeV2(key="budget.claude_cli.max_calls_hour", value=1),)
             )
         )
-        assert type(reply) is aw.AdminState
+        assert type(reply) is aw.AdminStateV2
         assert runtime.budget.view(P).hour == 1
         clock.step_utc_ns(3601 * NS_PER_S)
         with pytest.raises(BudgetRefusedError) as caught:
@@ -188,11 +188,11 @@ def test_configuration_preserves_budget_debits_and_original_clock_anchor(tmp_pat
 
 def test_roles_select_only_explicit_native_provider_models_and_never_enable(tmp_path: Path) -> None:
     with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
-        chosen = aw.SettingChange(key="provider.claude_cli.models.forecaster", value=old.MODEL)
+        chosen = aw.SettingChangeV2(key="provider.claude_cli.models.forecaster", value=old.MODEL)
         reply = controller.handle(
             request(files, verb=AdminVerb.ROLES_SET, provider=P, changes=(chosen,))
         )
-        assert type(reply) is aw.AdminState
+        assert type(reply) is aw.AdminStateV2
         assert reply.state == "APPLIED"
         assert runtime._models[(P, "forecaster")] == old.MODEL
         assert P not in runtime.settings.enabled
@@ -203,32 +203,32 @@ def test_roles_select_only_explicit_native_provider_models_and_never_enable(tmp_
 @pytest.mark.parametrize(
     ("changes", "verb", "provider"),
     [
-        ((aw.SettingChange(key="risk.limits.fake", value=1),), AdminVerb.CYCLE_SET, None),
-        ((aw.SettingChange(key="ai.early.cadence_s", value=True),), AdminVerb.CYCLE_SET, None),
+        ((aw.SettingChangeV2(key="risk.limits.fake", value=1),), AdminVerb.CYCLE_SET, None),
+        ((aw.SettingChangeV2(key="ai.early.cadence_s", value=True),), AdminVerb.CYCLE_SET, None),
         (
-            (aw.SettingChange(key="budget.claude_cli.max_calls_hour", value=1001),),
+            (aw.SettingChangeV2(key="budget.claude_cli.max_calls_hour", value=1001),),
             AdminVerb.CYCLE_SET,
             None,
         ),
         (
-            (aw.SettingChange(key="budget.claude_cli.max_calls_week", value=1051),),
+            (aw.SettingChangeV2(key="budget.claude_cli.max_calls_week", value=1051),),
             AdminVerb.CYCLE_SET,
             None,
         ),
-        ((aw.SettingChange(key="ai.early.cadence_s", value=None),), AdminVerb.CYCLE_SET, None),
+        ((aw.SettingChangeV2(key="ai.early.cadence_s", value=None),), AdminVerb.CYCLE_SET, None),
         (
-            (aw.SettingChange(key="provider.claude_cli.enabled", value=True),),
+            (aw.SettingChangeV2(key="provider.claude_cli.enabled", value=True),),
             AdminVerb.CYCLE_SET,
             None,
         ),
         (
-            (aw.SettingChange(key="provider.agy_cli.models.forecaster", value=old.MODEL),),
+            (aw.SettingChangeV2(key="provider.agy_cli.models.forecaster", value=old.MODEL),),
             AdminVerb.ROLES_SET,
             P,
         ),
         (
             (
-                aw.SettingChange(
+                aw.SettingChangeV2(
                     key="provider.claude_cli.models.forecaster",
                     value="not-an-accepted-claude-model",
                 ),
@@ -240,14 +240,14 @@ def test_roles_select_only_explicit_native_provider_models_and_never_enable(tmp_
 )
 def test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect(
     tmp_path: Path,
-    changes: tuple[aw.SettingChange, ...],
+    changes: tuple[aw.SettingChangeV2, ...],
     verb: AdminVerb,
     provider: ProviderId | None,
 ) -> None:
     with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
         original = runtime.settings
         reply = controller.handle(request(files, verb=verb, provider=provider, changes=changes))
-        assert type(reply) is aw.AdminRefused
+        assert type(reply) is aw.AdminRefusedV2
         assert reply.code == "SETTINGS_REFUSED"
         assert rows(journal) == ()
         assert runtime.settings is original
@@ -259,15 +259,15 @@ def test_stale_portal_hash_never_overwrites_a_new_human_write_and_idempotent_val
 ) -> None:
     with owners(tmp_path) as (_base, _clock, journal, _runtime, files, controller):
         old_request = request(files)
-        assert type(controller.handle(old_request)) is aw.AdminState
+        assert type(controller.handle(old_request)) is aw.AdminStateV2
         before = (tmp_path / "settings.json").read_bytes()
         stale = controller.handle(old_request)
-        assert type(stale) is aw.AdminRefused
+        assert type(stale) is aw.AdminRefusedV2
         assert stale.code == "STALE_SETTINGS"
         assert len(rows(journal)) == 1
         assert (tmp_path / "settings.json").read_bytes() == before
         no_change = controller.handle(request(files))
-        assert type(no_change) is aw.AdminState
+        assert type(no_change) is aw.AdminStateV2
         assert no_change.state == "CURRENT"
         assert len(rows(journal)) == 1
 
@@ -288,7 +288,7 @@ def test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch(
 ) -> None:
     with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
         reply = controller.handle(request(files, verb=verb, provider=P, changes=()))
-        assert type(reply) is aw.AdminRefused
+        assert type(reply) is aw.AdminRefusedV2
         assert reply.code == "CAPABILITY_UNAVAILABLE"
         assert rows(journal) == ()
         assert not runtime.settings.enabled
@@ -305,7 +305,7 @@ def test_disable_is_explicit_false_without_resetting_any_provider_ledger(tmp_pat
         reply = controller.handle(
             request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
         )
-        assert type(reply) is aw.AdminState
+        assert type(reply) is aw.AdminStateV2
         assert reply.state == "APPLIED"
         assert runtime.budget.view(P).hour == 1
         assert not runtime.settings.enabled
@@ -322,7 +322,7 @@ def test_open_call_queue_refuses_config_before_any_journal_or_materialized_effec
             pending = runtime.submit(probe(clock))
             before = runtime.settings
             reply = controller.handle(request(files))
-            assert type(reply) is aw.AdminRefused
+            assert type(reply) is aw.AdminRefusedV2
             assert reply.code == "CALLS_BUSY"
             assert rows(journal) == ()
             assert runtime.settings is before
@@ -337,7 +337,7 @@ def test_changed_registry_or_supplied_base_cannot_rebind_an_old_settings_project
     tmp_path: Path,
 ) -> None:
     with owners(tmp_path) as (_base, _clock, journal, _runtime, files, controller):
-        assert type(controller.handle(request(files))) is aw.AdminState
+        assert type(controller.handle(request(files))) is aw.AdminStateV2
         before = (tmp_path / "settings.json").read_bytes()
         files.close()
         different = build_settings(
@@ -400,7 +400,7 @@ def test_crash_after_durable_journal_before_materialization_refuses_restart_and_
 
         monkeypatch.setattr(admin, "_write", failed)
         reply = controller.handle(request(files))
-        assert type(reply) is aw.AdminRefused
+        assert type(reply) is aw.AdminRefusedV2
         assert reply.code == "PENDING_OR_BROKEN"
         assert not runtime.available
         assert runtime.settings.configured_cadence_s == 900
@@ -425,7 +425,7 @@ def test_uncertain_postrename_fsync_never_acknowledges_but_fresh_owner_can_verif
 
         monkeypatch.setattr(admin, "_sync", failed)
         reply = controller.handle(request(files))
-        assert type(reply) is aw.AdminRefused
+        assert type(reply) is aw.AdminRefusedV2
         assert reply.code == "PENDING_OR_BROKEN"
         assert runtime.settings.configured_cadence_s == 900
         assert not runtime.available
@@ -442,7 +442,7 @@ def test_uncertain_postrename_fsync_never_acknowledges_but_fresh_owner_can_verif
 
 def test_tamper_detected_on_status_disables_only_brain_admission(tmp_path: Path) -> None:
     with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
-        assert type(controller.handle(request(files))) is aw.AdminState
+        assert type(controller.handle(request(files))) is aw.AdminStateV2
         path = tmp_path / "settings.json"
         data = loads_strict(path.read_bytes())
         assert isinstance(data, dict)
@@ -453,7 +453,7 @@ def test_tamper_detected_on_status_disables_only_brain_admission(tmp_path: Path)
         path.write_bytes(canonical_bytes(data))
         tampered = path.read_bytes()
         reply = status(controller)
-        assert type(reply) is aw.AdminRefused
+        assert type(reply) is aw.AdminRefusedV2
         assert reply.code == "PENDING_OR_BROKEN"
         assert not runtime.available
         assert runtime.settings.configured_cadence_s == 1200
@@ -488,7 +488,7 @@ def test_real_core_socket_keeps_public_reads_but_brain_requires_exact_portal_uid
                 await writer.drain()
                 if uid == 1002:
                     reply = aw.decode_reply(await receive(reader))
-                    assert type(reply) is aw.AdminState
+                    assert type(reply) is aw.AdminStateV2
                     assert reply.state == "APPLIED"
                     assert len(rows(journal)) == 1
                 else:
@@ -498,7 +498,7 @@ def test_real_core_socket_keeps_public_reads_but_brain_requires_exact_portal_uid
                 writer.close()
                 await writer.wait_closed()
                 reader, writer = await asyncio.open_unix_connection(listener.path)
-                writer.write(encode_request(HealthRequest(v=1, request_id="public", verb="health")))
+                writer.write(encode_request(HealthRequest(v=2, request_id="public", verb="health")))
                 await writer.drain()
                 assert type(decode_reply(await receive(reader))) is HealthReply
                 writer.close()
@@ -560,29 +560,29 @@ def test_production_component_binds_same_admin_on_existing_core_socket_and_relea
                 assert (endpoint / "brain.sock").exists()
                 reader, writer = await asyncio.open_unix_connection(core.path)
                 writer.write(
-                    aw.encode_request(aw.AdminRead(v=1, request_id="current", verb="brain.status"))
+                    aw.encode_request(aw.AdminReadV2(v=2, request_id="current", verb="brain.status"))
                 )
                 await writer.drain()
                 current = aw.decode_reply(await receive(reader))
-                assert type(current) is aw.AdminState
+                assert type(current) is aw.AdminStateV2
                 assert current.generation == 0
                 assert current.dispatch_capability == "UNVERIFIED"
                 writer.close()
                 await writer.wait_closed()
                 reader, writer = await asyncio.open_unix_connection(core.path)
-                change = aw.AdminWrite(
-                    v=1,
+                change = aw.AdminWriteV2(
+                    v=2,
                     request_id="apply",
                     verb=AdminVerb.CYCLE_SET,
                     device_id="synthetic-portal",
                     provider_id=None,
                     if_settings_sha256=current.settings_sha256,
-                    changes=(aw.SettingChange(key="ai.early.cadence_s", value=1200),),
+                    changes=(aw.SettingChangeV2(key="ai.early.cadence_s", value=1200),),
                 )
                 writer.write(aw.encode_request(change))
                 await writer.drain()
                 result = aw.decode_reply(await receive(reader))
-                assert type(result) is aw.AdminState
+                assert type(result) is aw.AdminStateV2
                 assert result.state == "APPLIED"
                 writer.close()
                 await writer.wait_closed()
@@ -632,7 +632,7 @@ def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_with
                 reply = controller.handle(
                     request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
                 )
-                assert type(reply) is aw.AdminState
+                assert type(reply) is aw.AdminStateV2
                 assert reply.state == "APPLIED"
                 refused = runtime.submit(probe(clock, 1))
                 with pytest.raises(RuntimeRefusedError, match="DISABLED"):
@@ -662,13 +662,13 @@ def test_settings_owner_reuses_one_actual_registry_without_skipping_value_valida
     with owners(tmp_path) as (base, _clock, journal, _runtime, files, controller):
         # Public snapshot + one SettingsFile owner; no substituted validators.
         assert len(constructions) == 2
-        assert type(status(controller)) is aw.AdminState
-        assert type(controller.handle(request(files))) is aw.AdminState
-        assert type(status(controller)) is aw.AdminState
+        assert type(status(controller)) is aw.AdminStateV2
+        assert type(controller.handle(request(files))) is aw.AdminStateV2
+        assert type(status(controller)) is aw.AdminStateV2
         bad = controller.handle(
-            request(files, changes=(aw.SettingChange(key="ai.early.cadence_s", value=True),))
+            request(files, changes=(aw.SettingChangeV2(key="ai.early.cadence_s", value=True),))
         )
-        assert type(bad) is aw.AdminRefused
+        assert type(bad) is aw.AdminRefusedV2
         assert bad.code == "SETTINGS_REFUSED"
         assert len(rows(journal)) == 1
         assert len(constructions) == 2
@@ -683,37 +683,37 @@ def test_settings_owner_reuses_one_actual_registry_without_skipping_value_valida
 @pytest.mark.parametrize(
     ("verb", "provider", "change"),
     [
-        (AdminVerb.CYCLE_SET, None, aw.SettingChange(key="risk.limits.fake", value=1)),
-        (AdminVerb.CYCLE_SET, None, aw.SettingChange(key="ai.early.cadence_s", value=None)),
+        (AdminVerb.CYCLE_SET, None, aw.SettingChangeV2(key="risk.limits.fake", value=1)),
+        (AdminVerb.CYCLE_SET, None, aw.SettingChangeV2(key="ai.early.cadence_s", value=None)),
         (
             AdminVerb.CYCLE_SET,
             None,
-            aw.SettingChange(key="provider.claude_cli.enabled", value=True),
+            aw.SettingChangeV2(key="provider.claude_cli.enabled", value=True),
         ),
         (
             AdminVerb.ROLES_SET,
             P,
-            aw.SettingChange(key="provider.agy_cli.models.forecaster", value=old.MODEL),
+            aw.SettingChangeV2(key="provider.agy_cli.models.forecaster", value=old.MODEL),
         ),
     ],
 )
 def test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies(
-    tmp_path: Path, verb: AdminVerb, provider: ProviderId | None, change: aw.SettingChange
+    tmp_path: Path, verb: AdminVerb, provider: ProviderId | None, change: aw.SettingChangeV2
 ) -> None:
     with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
         before = status(controller)
-        assert type(before) is aw.AdminState
+        assert type(before) is aw.AdminStateV2
         rejected = controller.handle(
             request(files, verb=verb, provider=provider, changes=(change,))
         )
-        assert type(rejected) is aw.AdminRefused
+        assert type(rejected) is aw.AdminRefusedV2
         assert rejected.code == "SETTINGS_REFUSED"
         assert runtime.available
         assert status(controller) == before
         assert rows(journal) == ()
         assert not (tmp_path / "settings.json").exists()
         applied = controller.handle(request(files))
-        assert type(applied) is aw.AdminState
+        assert type(applied) is aw.AdminStateV2
         assert applied.state == "APPLIED"
         assert runtime.available
         assert runtime.settings.configured_cadence_s == 1200

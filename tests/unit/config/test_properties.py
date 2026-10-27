@@ -152,6 +152,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "intel.history.concurrency",
     # Brain PLAN5.4: literal B7/B8 type declarations.
     "ai.early.cadence_s",
+    "ai.early.cycle_offset_s",
+    "ai.early.forecast_deadline_s",
     "ai.max_concurrent_calls",
     "ai.journal.pack_retention_days",
     "budget.claude_cli.max_calls_hour",
@@ -238,7 +240,9 @@ _STR_KEYS: Final = (  # fixed literals and bounded identifiers (DP section 6, BX
     "provider.ollama.models.advisor",
     "provider.ollama.models.final",
 )
-_LIST_KEYS: Final = (  # JSON arrays of strings arrive as tuples (GL 0.5, UD-03, BX-CFG-16)
+_LIST_KEYS: Final = (
+    "ai.early.symbols",
+    "ai.early.horizons_s",  # JSON arrays of strings arrive as tuples (GL 0.5, UD-03, BX-CFG-16)
     "trigger.session_filter.windows_utc",
     "universe.eligible.contract_types",
     "universe.eligible.quote_assets",

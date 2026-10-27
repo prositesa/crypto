@@ -23,6 +23,7 @@ from trader.config.secret_scan import looks_like_secret
 from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_market import HubFacts
+from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
 from trader_domain.brain_ids import MAX_INT64
@@ -31,6 +32,7 @@ from trader_domain.clock import NS_PER_MS
 
 if TYPE_CHECKING:
     from trader.config.settings import Settings
+    from trader.agent.brain.cycle import BrainCycleEngine
     from trader_domain.clock import Clock
     from trader_domain.clock_service import OwnedExchangeTime
 
@@ -126,11 +128,14 @@ class BrainService:
         *,
         packs: PackStore | None = None,
         admin: BrainAdmin | None = None,
+        settings_file: SettingsFile | None = None,
     ) -> None:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._packs = packs
         self.admin = admin
+        self._settings_file = settings_file
+        self._cycle: BrainCycleEngine | None = None
         self._closed = False
         self.pack_builder: PackBuilder | None = None
         self._exchange_time: OwnedExchangeTime | None = None
@@ -145,6 +150,10 @@ class BrainService:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         self.pack_builder = PackBuilder(HubFacts(hub), policy)
         self._exchange_time = exchange_time
+        if self._settings_file is not None:
+            self._cycle = production_cycle(self.runtime, self._settings_file, self.build_pack, exchange_time)
+            if self.admin is not None:
+                self.admin.bind_cycle_wake(self._cycle.wake)
 
     def build_current_pack(self, symbols: tuple[str, ...]) -> PackBuild:
         if self._closed or self._exchange_time is None:
@@ -166,6 +175,8 @@ class BrainService:
         try:
             await self.runtime.start()
             await self.server.start()
+            if self._cycle is not None:
+                await self._cycle.start()
             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
         except BaseException:
             await self.close()
@@ -178,6 +189,8 @@ class BrainService:
         self.pack_builder = None
         self._exchange_time = None
         try:
+            if self._cycle is not None:
+                await self._cycle.close()
             await self.runtime.close()
         finally:
             try:
@@ -210,7 +223,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
-        return BrainService(runtime, server, journal, log, packs=packs, admin=admin)
+        return BrainService(runtime, server, journal, log, packs=packs, admin=admin, settings_file=settings_file)
     except BaseException:
         try:
             if packs is not None:

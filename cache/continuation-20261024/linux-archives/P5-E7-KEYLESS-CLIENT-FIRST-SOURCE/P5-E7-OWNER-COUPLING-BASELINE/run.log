@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner _
+
+    def test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner() -> None:
+        paths = python_files("src")
+        assert paths
+        findings = [
+            row
+            for path in paths
+            for row in scan_exec_boundaries(
+                parse_source(path.read_bytes(), label_of(path)), label_of(path)
+            )
+        ]
+>       assert findings == [], "\n".join(row.render() for row in findings)
+E       AssertionError: src/trader/adapters/base/license.py:66 [EXC-6] LiveLockOpen belongs to src/trader/adapters/binance/license.py
+E       assert [Violation(path='src/trader/adapters/base/license.py', line=66, rule='EXC-6', detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py')] == []
+E         
+E         Left contains one more item: Violation(path='src/trader/adapters/base/license.py', line=66, rule='EXC-6', detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     Violation(
+E         +         path='src/trader/adapters/base/license.py',
+E         +         line=66,
+E         +         rule='EXC-6',
+E         +         detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py',
+E         +     ),
+E         + ]
+
+tests/architecture/test_exec_static.py:374: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner
+1 failed in 5.39s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T01:15:25.083055+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 99700, "steps": {"snapshot": {"exit": 0, "seconds": 19.6, "tail": "{\"files\": 1499, \"directories\": 151, \"skipped\": 0}", "files": 1499, "directories": 151, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner", "kind": "failed", "fingerprint": "7ca542b4352c091983b415b730a7f7e2c99b1667b2875a4ed25c0c9967e768cf", "lines": ["E       AssertionError: src/trader/adapters/base/license.py:N [EXC-6] LiveLockOpen belongs to src/trader/adapters/binance/license.py", "E       assert [Violation(path='src/trader/adapters/base/license.py', line=66, rule='EXC-6', detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py')] == []", "E", "E         Left contains one more item: Violation(path='src/trader/adapters/base/license.py', line=66, rule='EXC-6', detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py')", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     Violation(", "E         +         path='src/trader/adapters/base/license.py',", "E         +         line=66,", "E         +         rule='EXC-6',", "E         +         detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py',", "E         +     ),", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner
+RED P5-E7-OWNER-COUPLING-BASELINE: pytest-B: 3 finding(s)

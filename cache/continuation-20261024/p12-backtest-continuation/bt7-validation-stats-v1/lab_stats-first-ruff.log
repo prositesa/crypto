@@ -1,0 +1,21 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> src\trader_domain\lab_stats.py:81:20
+   |
+79 |     """Unwinsorized observations; kurtosis is raw, not excess; no variance invention."""
+80 |     rows = _values(values)
+81 |     if len(rows) < 2:
+   |                    ^
+82 |         return None
+83 |     with localcontext(LEARN_CTX):
+   |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> src\trader_domain\lab_stats.py:161:5
+    |
+161 | def deflation_report(
+    |     ^^^^^^^^^^^^^^^^
+162 |     sr: Decimal,
+163 |     *,
+    |
+
+Found 2 errors.

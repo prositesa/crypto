@@ -1,0 +1,132 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cycle_repair.py::test_actual_budget_admits_one_same_context_core_invalid_repair
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_actual_budget_admits_one_same_context_core_invalid_repair ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_budget_admits_one_0')
+
+    def test_actual_budget_admits_one_same_context_core_invalid_repair(tmp_path: Path) -> None:
+        async def run() -> None:
+            async with rig(tmp_path, "budget-baseline") as r:
+                route = r.runtime.forecast_routes()[0]
+                original = r.preparer(
+                    route, packs.CYCLE, r.pack, r.clock.now_utc_ns() + 300 * NS_PER_S, 0, None
+                ).outbound_request()
+                future = r.runtime.submit(BrainJob(P, original, None, None, 0, 0, r.pack, None))
+                frame = await asyncio.wait_for(r.channel.sent.get(), 1)
+                reply(r, frame, json.dumps({"not": "a forecast"}))
+                receipt = await future
+                assert receipt is not None
+                actual = next(
+                    e.record for e in r.journal.replay() if e.record_hash == receipt.journal_hash
+                )
+                assert type(actual) is AiCallRecord
+                assert actual.check is CheckStatus.ABSTAIN
+                assert actual.check_reason is BrainReason.INVALID_OUTPUT
+                source = next(
+                    e.record
+                    for e in r.journal.replay()
+                    if type(e.record) is AiDispatchRecord and e.record.request_id == original.request_id
+                )
+                assert type(source) is AiDispatchRecord
+                fields = {name: getattr(source, name) for name in AiDispatchRecord.model_fields}
+                fields.update(
+                    request_id=request_id_of(packs.CYCLE, Role.FORECASTER, P, 1),
+                    attempt=1,
+                    prompt_sha256="e" * 64,
+                )
+                candidate = AiDispatchRecord.model_validate(fields, strict=True)
+                # Reservation/accounting only. This call is not a send/delivery proof.
+                reserved = r.runtime.budget.reserve(candidate)
+                assert reserved.request_id == candidate.request_id
+                assert r.runtime.budget.view(P).hour == 3
+                assert r.runtime.budget.view(P).in_flight == 1
+                assert r.channel.sent.empty()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_cycle_repair.py:301: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_cycle_repair.py:295: in run
+    reserved = r.runtime.budget.reserve(candidate)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.budget.CallBudget object at 0x755e11f32120>
+record = AiDispatchRecord(kind=<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, at_utc_ns=1792001200000000000, v=1, request_id='req_V4E...context_sha256='0cca9ae0a66709c8558cabca8e3d96479e3c0a51148bad465734d10cfbdd5499', deadline_utc_ns=1792001500000000000)
+
+    def reserve(self, record: AiDispatchRecord) -> AiDispatchRecord:
+        if type(record) is not AiDispatchRecord:
+            raise ValueError("NATIVE_DISPATCH_REQUIRED")
+        held = read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
+        if type(held) is not AiDispatchRecord:
+            raise ValueError("NATIVE_DISPATCH_REQUIRED")
+        now = self._now()
+        if held.at_utc_ns > now or held.deadline_utc_ns < now:
+            raise BudgetRefusedError(BrainReason.LATE)
+        held = AiDispatchRecord.model_validate(
+            {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
+        )
+        limits = self._settings.budget(held.provider_id)
+        entries, dispatched, completed = self._ledger(now)
+        if held.provider_id not in self._settings.enabled:
+            raise BudgetRefusedError(BrainReason.DISABLED)
+        if held.request_id in dispatched or held.request_id in completed:
+            raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
+        self._parked(entries, held.provider_id, held.account_id, now)
+        calls = self._calls(held.provider_id, dispatched, completed)
+        self._windows(limits, calls, now)
+        pending = [
+            row
+            for key, row in dispatched.items()
+            if key not in completed and row.deadline_utc_ns >= now
+        ]
+        if (
+            len(pending) >= self._settings.max_concurrent_calls
+            or sum(row.provider_id is held.provider_id for row in pending) >= limits.max_parallel
+        ):
+            raise BudgetRefusedError(
+                BrainReason.SLOT_BUSY, min(row.deadline_utc_ns for row in pending) + 1
+            )
+        cadence = self._cadence(held.provider_id, limits, entries, now)
+        if cadence is None:
+            raise BudgetRefusedError(BrainReason.DISABLED)
+        forecasts = [
+            row.at_utc_ns
+            for row in dispatched.values()
+            if row.provider_id is held.provider_id
+            and row.purpose is CallPurpose.DECISION
+            and row.role is Role.FORECASTER
+        ]
+        if (
+            held.purpose is CallPurpose.DECISION
+            and held.role is Role.FORECASTER
+            and forecasts
+            and now - max(forecasts) < cadence * NS_PER_S
+        ):
+>           raise BudgetRefusedError(
+                BrainReason.PACING_DEFERRED, max(forecasts) + cadence * NS_PER_S
+            )
+E           trader.agent.brain.budget.BudgetRefusedError: PROV.PACING_DEFERRED
+
+src/trader/agent/brain/budget.py:296: BudgetRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cycle_repair.py::test_actual_budget_admits_one_same_context_core_invalid_repair
+1 failed in 0.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T01:14:47.377005+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86892, "steps": {"snapshot": {"exit": 0, "seconds": 27.5, "tail": "{\"files\": 1498, \"directories\": 153, \"skipped\": 0}", "files": 1498, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cycle_repair.py::test_actual_budget_admits_one_same_context_core_invalid_repair", "kind": "failed", "fingerprint": "d39a731112525a0b71fa5b7ae6145946687dec25611fed04df0c76d36336515c", "lines": ["E           trader.agent.brain.budget.BudgetRefusedError: PROV.PACING_DEFERRED"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_cycle_repair.py::test_actual_budget_admits_one_same_context_core_invalid_repair
+RED GROUP6-C24-BUDGET-BASELINE: pytest-B: 3 finding(s)

@@ -1,0 +1,32 @@
+{
+  "source_before": "0fe45ac2a2a139b563ea7ce6af058d46f757e380",
+  "exact_owned10": [
+    "src/trader/adapters/base/sbox_client.py",
+    "src/trader/adapters/base/license.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/transport/test_software_live_lock.py",
+    "tests/fixtures/sbox_gate_write_v1.json",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "docs/ARCHITECTURE.md",
+    "src/trader/adapters/binance/license.py",
+    "tests/unit/adapters/binance/test_license.py"
+  ],
+  "new_absent": [
+    "src/trader/adapters/binance/license.py",
+    "tests/unit/adapters/binance/test_license.py"
+  ],
+  "effective_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "si_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+  "amendment": "AMEND5 E7/E8 + current E0 EXC-6 native licence constructor ownership/predicate unchanged",
+  "baseline": {
+    "head": "0fe45ac2a2a139b563ea7ce6af058d46f757e380",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "4a1d510cd9da51959e03c26808aab86ec06247a4e084c3def0994f2e3a8b165d",
+    "acceptance_exit": 1
+  },
+  "repair": "base SoftwarePhaseCheck is checker/snapshot only, no LiveLockOpen mint. Real capability remains binance/license.py constructed only from actual phase_gate.live_lock_open(passed, settings.get(keys.PHASE_LIVE_REQUIRES)). Required native Settings producer/missing closed. E0 guard/tests unchanged.",
+  "retained_first91": "source-bound limited codecs/framing/profile tests, not fullE7. No replay unless affected by actual licence API changes.",
+  "audit_correction": "First proof attempt compared text-normalized newline hash against raw log SHA and failed before mutations/commit. Corrected to read_bytes raw hash; original logs unchanged; no native rerun."
+}

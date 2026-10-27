@@ -1,0 +1,113 @@
+{
+  "P5-E7-KEYLESS-FIRST": {
+    "receipt": {
+      "head": "0fe45ac2a2a139b563ea7ce6af058d46f757e380",
+      "exit": 0,
+      "source_unchanged": true,
+      "log_sha256": "a6ed646554a8b14eb2541e6bd1c5175e380f201ddcdc5bcfb675c9501ae67c74",
+      "acceptance_exit": 0
+    },
+    "native": {
+      "started_utc": "2026-10-27T01:13:17.505779+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 107052,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 15.9,
+          "tail": "{\"files\": 1499, \"directories\": 151, \"skipped\": 0}",
+          "files": 1499,
+          "directories": 151,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.7,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 52.3,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 91
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    }
+  },
+  "P5-E7-OWNER-COUPLING-BASELINE": {
+    "receipt": {
+      "head": "0fe45ac2a2a139b563ea7ce6af058d46f757e380",
+      "exit": 1,
+      "source_unchanged": true,
+      "log_sha256": "4a1d510cd9da51959e03c26808aab86ec06247a4e084c3def0994f2e3a8b165d",
+      "acceptance_exit": 1
+    },
+    "native": {
+      "started_utc": "2026-10-27T01:15:25.083055+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 99700,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 19.6,
+          "tail": "{\"files\": 1499, \"directories\": 151, \"skipped\": 0}",
+          "files": 1499,
+          "directories": 151,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.2,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 6.8,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+                "kind": "failed",
+                "fingerprint": "7ca542b4352c091983b415b730a7f7e2c99b1667b2875a4ed25c0c9967e768cf",
+                "lines": [
+                  "E       AssertionError: src/trader/adapters/base/license.py:N [EXC-6] LiveLockOpen belongs to src/trader/adapters/binance/license.py",
+                  "E       assert [Violation(path='src/trader/adapters/base/license.py', line=66, rule='EXC-6', detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py')] == []",
+                  "E",
+                  "E         Left contains one more item: Violation(path='src/trader/adapters/base/license.py', line=66, rule='EXC-6', detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py')",
+                  "E",
+                  "E         Full diff:",
+                  "E         - []",
+                  "E         + [",
+                  "E         +     Violation(",
+                  "E         +         path='src/trader/adapters/base/license.py',",
+                  "E         +         line=66,",
+                  "E         +         rule='EXC-6',",
+                  "E         +         detail='LiveLockOpen belongs to src/trader/adapters/binance/license.py',",
+                  "E         +     ),",
+                  "E         + ]"
+                ]
+              }
+            ],
+            "skips": {}
+          }
+        }
+      }
+    }
+  }
+}

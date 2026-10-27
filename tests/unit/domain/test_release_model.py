@@ -84,7 +84,9 @@ def test_wrong_gate_and_terminal_state_are_refused() -> None:
     progress = begin_activation(ReleaseFacts())
     with pytest.raises(ReleaseRefusalError, match=ReleaseRefusalCode.GATE_ORDER.value):
         _apply_gate(progress, ReleaseGate.G2)
-    progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None, history=tuple(ReleaseGate))
+    progress = replace(
+        progress, state=ReleaseState.ACTIVE, next_gate=None, history=tuple(ReleaseGate)
+    )
     with pytest.raises(ReleaseRefusalError, match=ReleaseRefusalCode.ACTIVATION_STATE.value):
         _apply_gate(progress, ReleaseGate.G1)
 

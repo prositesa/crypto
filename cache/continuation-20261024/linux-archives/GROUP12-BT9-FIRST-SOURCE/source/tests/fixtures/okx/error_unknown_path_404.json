@@ -1,0 +1,32 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/market/nosuchpath?instId=BTC-USDT-SWAP",
+  "params": {
+   "instId": "BTC-USDT-SWAP"
+  },
+  "captured_utc": "2026-10-15T23:08:48.474Z",
+  "http_status": 404,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:47 GMT",
+   "Content-Type": "application/json",
+   "Transfer-Encoding": "chunked",
+   "Connection": "close",
+   "CF-Ray": "a4b27cdc0aeda428-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": false,
+  "note": "Unknown path: HTTP 404 with a JSON body {code:'404', data:[], msg:'Not Found'}.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105728474,
+  "local_recv_ms": 1792105728778,
+  "rtt_ms": 304.2,
+  "original_body_bytes": 42,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"code":"404","data":[],"msg":"Not Found"}
+}

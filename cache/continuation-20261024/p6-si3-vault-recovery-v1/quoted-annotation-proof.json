@@ -1,0 +1,15 @@
+{
+  "source_before": "16532d97b9a40e84a3a253132f876e0503cfff67",
+  "actual_first_fixed": {
+    "passed": 204,
+    "failed": 1,
+    "raw": "921f808f40f36cdf0c94651a7603b2120a097461be59cdaa68b9101273c4bafd",
+    "all_pins_held": true,
+    "original_frozen_dynamic_import_failure_now_passed": true,
+    "failure": "nonfrozen exact dependency set rejects added __future__ import"
+  },
+  "repair": "Remove futureimport; quote only type-only annotations; all executable definition ASTs unchanged. Keep exact dependency oracle/test unchanged.",
+  "static_ruff_mypy": "GREEN",
+  "manifest": "only own Subkeys FILE hash changed",
+  "next": "failedONE + freshload/KAT/nativewriter field-binding affected only; retain204 unchanged-source passes"
+}

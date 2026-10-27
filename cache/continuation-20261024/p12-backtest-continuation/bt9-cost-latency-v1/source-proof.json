@@ -1,0 +1,71 @@
+{
+  "owned_pins": {
+    "src/trader_domain/cost_model.py": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0",
+    "src/trader_domain/latency_model.py": "8e753fdd92ade86e36004a7bb4a11a5be81a50165897a5478b56b66c92c8e3cd",
+    "tests/unit/lab/test_cost.py": "90035cde21a9a59d1c4342f4f0929a004d56ce4944853c12038f9b513e82f269",
+    "tests/unit/lab/test_latency.py": "e30f728e408307ee684ca7b08b1ed10d0d09b4868b12aeb19353f4c641969fa5"
+  },
+  "new_paths_before": "all4absent atclaim; no existing source/test bytes overwritten",
+  "protected_14_exact": {
+    "src/trader_domain/lab_stats.py": "1e3c5f9aa56fee30627c2b6778cc2a0560128eb0af991a95f9389f4919ae8741",
+    "src/trader_domain/lab_splits.py": "3430bd96186c70a9f62ee8f558f9611b517daa521f921b285b94636074ea8f76",
+    "src/trader_domain/learn_stats.py": "fb7554abab433f9b7f897a8056009ca050cd140258264e809a65a3623087a327",
+    "src/trader_domain/learn_records.py": "e87ba40960300d77f76fb0ad50760b1a9770223c923c08036a6910aba693930d",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/data_manifest.py": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2",
+    "src/trader_domain/lab_rng.py": "da0da9caa790c3c4361c3e173cf346db23b2ee88ef0dbac2b29dab11778e7af9",
+    "pyproject.toml": "0b04a913c5555e99a1930c5cc6d07285e4164d90b79703748ac22642ade4866d",
+    "tests/architecture/rules/scope.py": "5a5fc81232448fbf32b31740fcd9e7a0870e4bfd90963f4e03dc92feee5406fc",
+    "tests/architecture/rules/contracts.py": "57a3f7aa61924bb700cd9fda79ca9e98bb678bb7102cb784008e3ef7a22dbbc5",
+    "tests/architecture/test_import_contracts.py": "cf9e473c8a748d301b18a3b1ca7a87b3d034c9d72bab851f7181963b67c4c399",
+    "tests/architecture/test_tripwires.py": "00fd9a49e2db4d3b90c68735a6c6bc419af90098c8bdc75ad214f5785c35cdee"
+  },
+  "test_functions": [
+    "tests/unit/lab/test_cost.py::test_retained_568_perpetual_summary_spreads_preserve_bps_and_profile_multiplier",
+    "tests/unit/lab/test_cost.py::test_sqrt_fallback_and_cost_identity_match_exact_fraction_oracle",
+    "tests/unit/lab/test_cost.py::test_incomplete_depth_or_missing_spread_never_becomes_free_execution",
+    "tests/unit/lab/test_cost.py::test_stress_censored_fallback_cannot_undercut_the_known_base_walk",
+    "tests/unit/lab/test_cost.py::test_row_staleness_forces_stress_without_fitting_from_future_observations",
+    "tests/unit/lab/test_cost.py::test_actual_existing_liquidity_proxy_admissibility_is_reused",
+    "tests/unit/lab/test_cost.py::test_own_depth_consumption_decays_with_explicit_clock_and_never_crosses_scope",
+    "tests/unit/lab/test_cost.py::test_cost_models_reject_native_money_coercion",
+    "tests/unit/lab/test_cost.py::test_json_decoding_is_separate_and_tampered_native_enums_are_revalidated",
+    "tests/unit/lab/test_cost.py::test_existing_epoch_multiplier_is_not_coerced_at_the_new_cost_boundary",
+    "tests/unit/lab/test_cost.py::test_bad_quantile_grid_units_or_partial_daily_facts_are_refused",
+    "tests/unit/lab/test_cost.py::test_fallback_cannot_borrow_same_currency_statistics_from_a_foreign_instrument",
+    "tests/unit/lab/test_cost.py::test_finite_precision_model_keeps_existing_risk_money_engine_unchanged",
+    "tests/unit/lab/test_cost.py::test_stress_never_costs_less_than_base_on_complete_explicit_inputs",
+    "tests/unit/lab/test_latency.py::test_planned_latency_table_is_explicit_unmeasured_and_warm_path_counterfactual",
+    "tests/unit/lab/test_latency.py::test_fresh_ordinary_match_protection_window_and_exchange_stop_pay_different_components",
+    "tests/unit/lab/test_latency.py::test_inverse_cdf_preserves_exact_boundary_instead_of_binary_float_ties",
+    "tests/unit/lab/test_latency.py::test_inverse_cdf_reuses_existing_ratio_allocation_bound_before_comparison",
+    "tests/unit/lab/test_latency.py::test_latency_sample_reuses_official_splitmix_word_and_records_actual_counter",
+    "tests/unit/lab/test_latency.py::test_cadence_has_planned_bounds_and_zero_streams_do_not_consume_rng",
+    "tests/unit/lab/test_latency.py::test_empirical_curve_rejects_native_corruption",
+    "tests/unit/lab/test_latency.py::test_partial_nonmonotone_or_forged_cdf_and_budget_cannot_become_a_runtime_path"
+  ],
+  "selectors": [
+    "tests/unit/lab/test_cost.py",
+    "tests/unit/lab/test_latency.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "literal_AST_check": true,
+  "reserved_request_check": true,
+  "native_import_or_test_run": false,
+  "effective_plan_preflight_sha256": "f00e82be93d8096c47d70160941bb79792678196d9d2897afcf2d16dd74d6a0a",
+  "reuse": "actual walk_book does the walk; actualRiskMoneyunchanged anddirecttest; exactratio andstrictnativeepochguard composeexistingvalidators. No newFinancialfloat/secondengine/CDF/RNG.",
+  "capture_scope": "only3roundedspreadtercilegoldens were usable asliteral model inputs. Full9bookwalkgoldens remainOPEN because rawlevels are not retained; no fake reconstruction",
+  "method_details": "engineering-proposal.json; STRESSfloorprevents censoredfallbackundercuttingBASE; completeepochbound oncostrow/fallback/ownconsumption, native multiplier text/float/bool refused before priorRawDecimal can coerce",
+  "open": [
+    "actualCostTableBuilder/Store/SQL",
+    "P5E14admission/slicing/H4actualwritepath/peertransport",
+    "actualbookhistory/quantilefitting/calibration",
+    "fullBT9/phasegates/review/ARM/dependencyintegration/release",
+    "full9rawbookwalkcapturegoldens",
+    "family/settlement/fillmodelconsumers",
+    "monotonicmomentumfill needsBT10actualfillproducer"
+  ]
+}

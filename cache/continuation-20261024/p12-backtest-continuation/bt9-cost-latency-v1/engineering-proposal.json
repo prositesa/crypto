@@ -9,7 +9,7 @@
   "choices": {
     "synthetic_depth": "Reuse existing order_book.walk_book on a labelled normalized QUOTE/base-equivalent synthetic view; never venue contract quantities. Each band is cumulative quote notional at explicit touch-relative bps, worst-edge bucket placement; incomplete view stays censored. Full inverse/family conversion and actualVenueCore wiring OPEN.",
     "stress": "spreadp90 versusp50, depthp10 versusp50 on identical grid, factor2orhigher on non-fees including halfspread exactly once. Fees/funding explicit and unchanged between profiles.",
-    "own_consumption": "unique caller-known prior same-epoch/side/currency quote debits, cumulative-band best-first reduction with exp(-elapsed/tau); required explicit tuple, no missing-amountzero.",
+    "own_consumption": "Full InstrumentEpoch/side/currency bound, unique prior known quote debits; best-first cumulative-depth reduction with exp(-elapsed/tau), explicit tuple.",
     "fallback": "BOOK_WALK when uncensored/full; otherwise only if explicit same-day-horizon observed volatility/volume is available. Missing source facts remainUNKNOWN. Slippage/impact fields are mutually exclusive by chosen method, other remainsNone.",
     "point_in_time": "measurement_end<=asof<=available<=decision; exact epoch/bucket/currency; row>explicitmaxageforcesSTRESS withCOSTS_OUT_OF_WINDOW; future rowsreject.",
     "latency": "No inventedCDF from BASE/STRESS table. Planned constants are labelledunmeasured; PREOPENED is counterfactual only pendingactualH4 supplier. Explicit full empiricalCDFknots [0,1] neededforinverseCDF sampler usingactualSplitMix. Stopmatching usesL_algo only.",
@@ -18,7 +18,8 @@
       "prior_consumptions": 1024,
       "latency_knots": 1024
     },
-    "bounds_meaning": "engineering allocation guards only"
+    "bounds_meaning": "engineering allocation guards only",
+    "stress_floor": "STRESS model execution term is floored at the known BASE term, including a censored-depth/fallback regime change; no cheaper fallback can reduceSTRESS."
   },
   "reuse": [
     "data_manifest.InstrumentEpoch",

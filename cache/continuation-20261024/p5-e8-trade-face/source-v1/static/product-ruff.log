@@ -1,0 +1,63 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader\adapters\binance\trade_endpoints.py:125:9
+    |
+123 |         "POST",
+124 |         "/dapi/v1/algoOrder",
+125 |         False,
+    |         ^^^^^
+126 |     ),
+127 |     WriteRow(
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader\adapters\binance\trade_endpoints.py:133:9
+    |
+131 |         "DELETE",
+132 |         "/dapi/v1/algoOrder",
+133 |         False,
+    |         ^^^^^
+134 |     ),
+135 |     WriteRow(
+    |
+
+complex-structure: `_new_params` is too complex (15 > 12)
+   --> src\trader\adapters\binance\trade_face.py:142:5
+    |
+142 | def _new_params(
+    |     ^^^^^^^^^^^
+143 |     request: OrderRequest | AlgoRequest, segment: ContractVenue, envelope: GateEnvelope
+144 | ) -> dict[str, str]:
+    |
+
+too-many-branches: Too many branches (16 > 12)
+   --> src\trader\adapters\binance\trade_face.py:142:5
+    |
+142 | def _new_params(
+    |     ^^^^^^^^^^^
+143 |     request: OrderRequest | AlgoRequest, segment: ContractVenue, envelope: GateEnvelope
+144 | ) -> dict[str, str]:
+    |
+
+complex-structure: `_prepare` is too complex (15 > 12)
+   --> src\trader\adapters\binance\trade_face.py:300:15
+    |
+298 |         return (deadline_ns - now) / 1000000000
+299 |
+300 |     async def _prepare(
+    |               ^^^^^^^^
+301 |         self,
+302 |         operation: WriteOperation,
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\adapters\binance\trade_face.py:300:15
+    |
+298 |         return (deadline_ns - now) / 1000000000
+299 |
+300 |     async def _prepare(
+    |               ^^^^^^^^
+301 |         self,
+302 |         operation: WriteOperation,
+    |
+
+Found 6 errors.

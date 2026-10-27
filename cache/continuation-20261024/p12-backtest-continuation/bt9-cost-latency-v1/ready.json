@@ -1,0 +1,64 @@
+{
+  "status": "BOUNDED_MODEL_KERNEL_READY_NOT_FULL_BT9_ACCEPTANCE",
+  "source": "c0a6c8ea65888abf192b6dad814faa855f3ca02b",
+  "files": 1525,
+  "zip": "d743a375d5758fa42d2e1e22a23de185f64c8a14ae749012fa82eb9d110a448c",
+  "owned_pins": {
+    "src/trader_domain/cost_model.py": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0",
+    "src/trader_domain/latency_model.py": "8e753fdd92ade86e36004a7bb4a11a5be81a50165897a5478b56b66c92c8e3cd",
+    "tests/unit/lab/test_cost.py": "90035cde21a9a59d1c4342f4f0929a004d56ce4944853c12038f9b513e82f269",
+    "tests/unit/lab/test_latency.py": "e30f728e408307ee684ca7b08b1ed10d0d09b4868b12aeb19353f4c641969fa5"
+  },
+  "protected_14_exact": {
+    "src/trader_domain/lab_stats.py": "1e3c5f9aa56fee30627c2b6778cc2a0560128eb0af991a95f9389f4919ae8741",
+    "src/trader_domain/lab_splits.py": "3430bd96186c70a9f62ee8f558f9611b517daa521f921b285b94636074ea8f76",
+    "src/trader_domain/learn_stats.py": "fb7554abab433f9b7f897a8056009ca050cd140258264e809a65a3623087a327",
+    "src/trader_domain/learn_records.py": "e87ba40960300d77f76fb0ad50760b1a9770223c923c08036a6910aba693930d",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/data_manifest.py": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2",
+    "src/trader_domain/lab_rng.py": "da0da9caa790c3c4361c3e173cf346db23b2ee88ef0dbac2b29dab11778e7af9",
+    "pyproject.toml": "0b04a913c5555e99a1930c5cc6d07285e4164d90b79703748ac22642ade4866d",
+    "tests/architecture/rules/scope.py": "5a5fc81232448fbf32b31740fcd9e7a0870e4bfd90963f4e03dc92feee5406fc",
+    "tests/architecture/rules/contracts.py": "57a3f7aa61924bb700cd9fda79ca9e98bb678bb7102cb784008e3ef7a22dbbc5",
+    "tests/architecture/test_import_contracts.py": "cf9e473c8a748d301b18a3b1ca7a87b3d034c9d72bab851f7181963b67c4c399",
+    "tests/architecture/test_tripwires.py": "00fd9a49e2db4d3b90c68735a6c6bc419af90098c8bdc75ad214f5785c35cdee"
+  },
+  "source_proof_sha256": "b805da3b6f2e8a5a90c9b7ba3718fb5bb6d099f11527f8fd3d47be2f7e7c65c3",
+  "static_sha256": "9a090d558f894641e886139014bf0201878098f65e0a594beaf4336de9ec7b2a",
+  "native": {
+    "source": "c0a6c8ea65888abf192b6dad814faa855f3ca02b",
+    "files": 1525,
+    "zip": "d743a375d5758fa42d2e1e22a23de185f64c8a14ae749012fa82eb9d110a448c",
+    "passed": 40,
+    "unit": 38,
+    "architecture": 2,
+    "result_sha256": "e5fc2fa2a673445924dba97bf804c6d889f9565f7f8ef53a590e8769d88224b3",
+    "log_sha256": "848f8c83b23a4abd1011f646b75cc69c62735dba27d08350f56c9607ea6ef8a4",
+    "source_unchanged": true,
+    "report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 40
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {}
+    },
+    "arch": "x86_64",
+    "python": "3.14.8",
+    "profile": "one cost property at repositorydev100, notthorough10k",
+    "seconds": 17.4
+  },
+  "actual_methods": "point-in-time versioned costrow/epoch/unit binding; missingUNKNOWN; staleSTRESS; actualwalk_book onlabelledsyntheticquote-depth; decaying own-depth; explicit dailyfallback; STRESSfloor; exactmodeltermidentity notobservedcash; plannedunmeasuredlatencies+explicitCDF/RNG, noactualH4",
+  "open": [
+    "actualCostTableBuilder/Store/SQL",
+    "P5E14admission/slicing/H4actualwritepath/peertransport",
+    "actualbookhistory/quantilefitting/calibration",
+    "fullBT9/phasegates/review/ARM/dependencyintegration/release",
+    "full9rawbookwalkcapturegoldens",
+    "family/settlement/fillmodelconsumers",
+    "monotonicmomentumfill needsBT10actualfillproducer"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "reviewed_at_utc": "2026-10-27T01:41:25.176047+00:00",
+  "baseline": "16532d97b9a40e84a3a253132f876e0503cfff67",
+  "delta": "927d9bfa52a845d0d0827cd38e5b74c33aeafcfa",
+  "recovered_definition_AST_exact": 32,
+  "writer_algorithm_AST_exact_CORE": 66,
+  "FileVault_docstring_only_namespace_change": true,
+  "FileKeys_and_derive_intake_AST_exact_CORE": true,
+  "writer_tests_entire_nonimport_AST_exact_CORE": true,
+  "recovered36_change_paths_only": {
+    "src/trader_safebox/vault/entry_payload.py": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+    "src/trader_safebox/vault/envelope.py": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+    "src/trader_safebox/vault/errors.py": "47a2528bf1c16870ea83eb4033676456f0ba468209d5ddf78fa35c63faf57d4d",
+    "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+    "src/trader_safebox/vault/subkeys.py": "d321c0726467a879d24456904d7442c76c5d73e7c5cb85d7ab0b8a649163cf51",
+    "tests/safebox/vault/test_subkeys.py": "ca169fa7bf086ac3c68d1d4c0f1b8c58b85ad8faff39eecc95cf341f6ccc2341"
+  },
+  "old20_test_files_bytes_held": true,
+  "test_subkeys_only_two_patch_target_literal_replacements": true,
+  "lazy_all_old_definition_algorithm_AST_inverse_exact": true,
+  "private_factories": [
+    "_new_hkdf",
+    "_new_aead"
+  ],
+  "new_manifest_FILE_rows": 41,
+  "old_manifest_rows_all_exact": 56,
+  "frozen_INVARIANT_PIN_bytes_and_kinds_held": [
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/safebox/frozen/test_guard_properties.py",
+    "tests/invariants/fakes/fake_guard.py",
+    "tests/safebox/frozen/test_fsio.py"
+  ],
+  "manifest_all97_file_hashes_verified": 97,
+  "lock_rows_held": true,
+  "foreign_product_imports": [],
+  "dynamic_execution_added": [],
+  "delta_five_type_annotations_quote_and_futureimport_removal_inverse_AST_exact": true,
+  "delta_paths": [
+    "docs/HANDOFF.md",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/vault/subkeys.py"
+  ],
+  "delta_manifest_only_subkeys_hash": [
+    [
+      "src/trader_safebox/vault/subkeys.py",
+      "d321c0726467a879d24456904d7442c76c5d73e7c5cb85d7ab0b8a649163cf51",
+      "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc"
+    ]
+  ],
+  "source_pins": {
+    "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+    "src/trader_safebox/vault/clock.py": "8efa1efa2ed1b07864163876405ffbc50184e7f55640e57711928b04abe5e16f",
+    "src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+    "src/trader_safebox/vault/entry_payload.py": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+    "src/trader_safebox/vault/envelope.py": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+    "src/trader_safebox/vault/errors.py": "47a2528bf1c16870ea83eb4033676456f0ba468209d5ddf78fa35c63faf57d4d",
+    "src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+    "src/trader_safebox/vault/filekeys.py": "4511c89259be5d3c5bf60957a4b17f10ee88683e0e2b1a77e3bbdce6f956ae7d",
+    "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+    "src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+    "src/trader_safebox/vault/memory.py": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+    "src/trader_safebox/vault/scrub.py": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+    "src/trader_safebox/vault/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader_safebox/vault/subkeys.py": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+    "src/trader_safebox/vault/vault.py": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+    "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102"
+  },
+  "shared_public_KAT_sha256": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+  "review_actions": {
+    "project_imports": 0,
+    "native_pytest": 0,
+    "source_Git_Handoff_edits": 0
+  }
+}

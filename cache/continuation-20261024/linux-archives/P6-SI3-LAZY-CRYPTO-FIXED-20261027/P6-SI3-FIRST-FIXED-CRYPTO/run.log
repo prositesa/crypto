@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package tests/safebox/vault/test_subkeys.py tests/safebox/vault/test_authenticated_payload.py tests/safebox/vault/test_entry_payload.py tests/safebox/vault/test_shared_kat.py tests/safebox/vault/test_writer_runtime.py::test_explicit_create_and_crud_preserve_the_vault_protocol tests/safebox/vault/test_writer_runtime.py::test_rotation_reseals_all_entries_and_removes_managed_old_key_history tests/safebox/vault/test_writer_runtime.py::test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256 tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+.......................................F................................ [ 35%]
+........................................................................ [ 70%]
+.............................................................            [100%]
+=================================== FAILURES ===================================
+____ test_new_module_has_only_the_closed_derivation_dependencies_and_no_io _____
+
+    def test_new_module_has_only_the_closed_derivation_dependencies_and_no_io() -> None:
+        tree = ast.parse(Path(m.__file__).read_text(encoding="utf-8"))
+        imports = {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
+>       assert imports == {
+            "dataclasses",
+            "typing",
+            "cryptography.hazmat.primitives",
+            "cryptography.hazmat.primitives.ciphers.aead",
+            "cryptography.hazmat.primitives.kdf.hkdf",
+            "trader_safebox.vault.errors",
+            "trader_safebox.vault.vaultkey",
+        }
+E       AssertionError: assert {'cryptography.hazmat.primitives.kdf.hkdf', 'cryptography.hazmat.primitives', 'typing', '__future__', 'cryptography.hazmat.primitives.ciphers.aead', 'trader_safebox.vault.vaultkey', 'trader_safebox.vault.errors', 'dataclasses'} == {'cryptography.hazmat.primitives.kdf.hkdf', 'trader_safebox.vault.vaultkey', 'trader_safebox.vault.errors', 'cryptography.hazmat.primitives', 'typing', 'dataclasses', 'cryptography.hazmat.primitives.ciphers.aead'}
+E         
+E         Extra items in the left set:
+E         '__future__'
+E         
+E         Full diff:
+E           {
+E         +     '__future__',
+E               'cryptography.hazmat.primitives',
+E               'cryptography.hazmat.primitives.ciphers.aead',
+E               'cryptography.hazmat.primitives.kdf.hkdf',
+E               'dataclasses',
+E               'trader_safebox.vault.errors',
+E               'trader_safebox.vault.vaultkey',
+E               'typing',
+E           }
+
+tests/safebox/vault/test_subkeys.py:269: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_subkeys.py::test_new_module_has_only_the_closed_derivation_dependencies_and_no_io
+1 failed, 204 passed in 16.05s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T01:36:01.743441+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93704, "steps": {"snapshot": {"exit": 0, "seconds": 14.1, "tail": "{\"files\": 1513, \"directories\": 155, \"skipped\": 0}", "files": 1513, "directories": 155, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 17.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 204}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_subkeys.py::test_new_module_has_only_the_closed_derivation_dependencies_and_no_io", "kind": "failed", "fingerprint": "0c4dda4c793764a0d59100b2381df0aac1a38f7446bcf496d7a151880134f382", "lines": ["E       AssertionError: assert {'cryptography.hazmat.primitives.kdf.hkdf', 'cryptography.hazmat.primitives', 'typing', '__future__', 'cryptography.hazmat.primitives.ciphers.aead', 'trader_safebox.vault.vaultkey', 'trader_safebox.vault.errors', 'dataclasses'} == {'cryptography.hazmat.primitives.kdf.hkdf', 'trader_safebox.vault.vaultkey', 'trader_safebox.vault.errors', 'cryptography.hazmat.primitive", "E", "E         Extra items in the left set:", "E         '__future__'", "E", "E         Full diff:", "E           {", "E         +     '__future__',", "E               'cryptography.hazmat.primitives',", "E               'cryptography.hazmat.primitives.ciphers.aead',", "E               'cryptography.hazmat.primitives.kdf.hkdf',", "E               'dataclasses',", "E               'trader_safebox.vault.errors',", "E               'trader_safebox.vault.vaultkey',", "E               'typing',", "E           }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/vault/test_subkeys.py::test_new_module_has_only_the_closed_derivation_dependencies_and_no_io
+RED P6-SI3-FIRST-FIXED-CRYPTO: pytest-B: 2 finding(s)

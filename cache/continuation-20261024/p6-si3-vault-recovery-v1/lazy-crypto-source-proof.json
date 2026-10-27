@@ -1,0 +1,25 @@
+{
+  "source_changes": {
+    "subkeys.py": {
+      "all_original_algorithm_definition_asts_inverse_exact": true,
+      "new_private_factories": [
+        "_new_hkdf",
+        "_new_aead"
+      ]
+    },
+    "envelope.py": {
+      "all_original_algorithm_definition_asts_inverse_exact": true,
+      "new_private_factories": []
+    },
+    "entry_payload.py": {
+      "all_original_algorithm_definition_asts_inverse_exact": true,
+      "new_private_factories": []
+    }
+  },
+  "test_two_patch_target_literals_inverse_byte_exact": true,
+  "all_original_crypto_constants_and_algorithms_held": true,
+  "module_import_no_backend_execution_expected_not_yet_measured": true,
+  "original_frozen_source_test_bytes_held": true,
+  "first_native": "156PASS1FAIL88a94ebf retained RED",
+  "next": "failedONE +affectedcrypto/KAT/representativewriter/actualgraph only"
+}

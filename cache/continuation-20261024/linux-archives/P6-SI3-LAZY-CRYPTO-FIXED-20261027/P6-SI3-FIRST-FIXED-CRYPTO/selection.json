@@ -1,0 +1,26 @@
+{
+  "head": "16532d97b9a40e84a3a253132f876e0503cfff67",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI3-LAZY-CRYPTO-FIXED-20261027\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SI3-FIRST-FIXED-CRYPTO",
+    "--",
+    "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+    "tests/safebox/vault/test_subkeys.py",
+    "tests/safebox/vault/test_authenticated_payload.py",
+    "tests/safebox/vault/test_entry_payload.py",
+    "tests/safebox/vault/test_shared_kat.py",
+    "tests/safebox/vault/test_writer_runtime.py::test_explicit_create_and_crud_preserve_the_vault_protocol",
+    "tests/safebox/vault/test_writer_runtime.py::test_rotation_reseals_all_entries_and_removes_managed_old_key_history",
+    "tests/safebox/vault/test_writer_runtime.py::test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "literal_node_names_preflighted": true
+}

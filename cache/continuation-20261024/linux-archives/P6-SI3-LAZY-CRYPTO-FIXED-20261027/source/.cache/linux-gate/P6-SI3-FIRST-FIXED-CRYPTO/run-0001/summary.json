@@ -1,0 +1,67 @@
+{
+ "label": "P6-SI3-FIRST-FIXED-CRYPTO",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/safebox/vault/test_subkeys.py::test_new_module_has_only_the_closed_derivation_dependencies_and_no_io"
+ ],
+ "started_utc": "2026-10-27T01:36:01.743441+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93704,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.1,
+   "tail": "{\"files\": 1513, \"directories\": 155, \"skipped\": 0}",
+   "files": 1513,
+   "directories": 155,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 17.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 204
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/safebox/vault/test_subkeys.py::test_new_module_has_only_the_closed_derivation_dependencies_and_no_io",
+      "kind": "failed",
+      "fingerprint": "0c4dda4c793764a0d59100b2381df0aac1a38f7446bcf496d7a151880134f382",
+      "lines": [
+       "E       AssertionError: assert {'cryptography.hazmat.primitives.kdf.hkdf', 'cryptography.hazmat.primitives', 'typing', '__future__', 'cryptography.hazmat.primitives.ciphers.aead', 'trader_safebox.vault.vaultkey', 'trader_safebox.vault.errors', 'dataclasses'} == {'cryptography.hazmat.primitives.kdf.hkdf', 'trader_safebox.vault.vaultkey', 'trader_safebox.vault.errors', 'cryptography.hazmat.primitive",
+       "E",
+       "E         Extra items in the left set:",
+       "E         '__future__'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         +     '__future__',",
+       "E               'cryptography.hazmat.primitives',",
+       "E               'cryptography.hazmat.primitives.ciphers.aead',",
+       "E               'cryptography.hazmat.primitives.kdf.hkdf',",
+       "E               'dataclasses',",
+       "E               'trader_safebox.vault.errors',",
+       "E               'trader_safebox.vault.vaultkey',",
+       "E               'typing',",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

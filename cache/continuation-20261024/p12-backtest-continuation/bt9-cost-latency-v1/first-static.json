@@ -1,0 +1,18 @@
+{
+  "src/trader_domain/cost_model.py": {
+    "exit": 1,
+    "stderr": "complex-structure: `estimate_cost` is too complex (14 > 12)\n   --> src\\trader_domain\\cost_model.py:342:5\n    |\n342 | def estimate_cost(\n    |     ^^^^^^^^^^^^^\n343 |     row: CostTableRow,\n344 |     order: CostRequest,\n    |\n\ntoo-many-branches: Too many branches (14 > 12)\n   --> src\\trader_domain\\cost_model.py:342:5\n    |\n342 | def estimate_cost(\n    |     ^^^^^^^^^^^^^\n343 |     row: CostTableRow,\n344 |     order: CostRequest,\n    |\n\nFound 2 errors.\n"
+  },
+  "src/trader_domain/latency_model.py": {
+    "exit": 0,
+    "stderr": "All checks passed!\n"
+  },
+  "tests/unit/lab/test_cost.py": {
+    "exit": 1,
+    "stderr": "pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\lab\\test_cost.py:273:28\n    |\n271 |         (changed(debit, timestamp_ns=NOW + 1),),\n272 |     ):\n273 |         with pytest.raises(ValueError):\n    |                            ^^^^^^^^^^\n274 |             estimate_cost(row, order, _policy(), prior_consumptions=history)\n    |\n\nFound 15 errors (14 fixed, 1 remaining).\n"
+  },
+  "tests/unit/lab/test_latency.py": {
+    "exit": 0,
+    "stderr": "Found 2 errors (2 fixed, 0 remaining).\n"
+  }
+}

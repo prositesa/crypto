@@ -414,7 +414,7 @@ def test_open_day_and_missing_checkpoint_source_refuse_before_reading(tmp_path: 
 def test_actual_linux_file_descriptor_boundary_refuses_nonregular_or_linked_sources(
     case: str, tmp_path: Path
 ) -> None:
-    data = b"{}\n"
+    data = json.dumps(frame(), separators=(",", ":")).encode("utf-8") + b"\n"
     name = f"liquidations/um/{DAY}.jsonl"
     path = tmp_path.joinpath(*name.split("/"))
     outside = tmp_path / "outside"
@@ -431,6 +431,8 @@ def test_actual_linux_file_descriptor_boundary_refuses_nonregular_or_linked_sour
         os.link(target, path)
     else:
         os.mkfifo(path)
+    if case == "fifo":
+        data = b""
     item = ti.TapeFile(
         name=name,
         kind=ti.TapeKind.LIQUIDATION,
@@ -480,3 +482,29 @@ def test_external_money_never_uses_float_coercion_or_unbounded_decimal(
     item = source(tmp_path, f"liquidations/um/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [row])
     with pytest.raises(ValueError, match=r"number|decimal|numeric|Decimal|finite|float|range"):
         importer(tmp_path).read_day(DAY, (item,), closed_before_ns=END_NS)
+
+
+@pytest.mark.parametrize("case", ["hash", "size"])
+def test_snapshot_checksum_and_declared_size_bind_actual_bytes(case: str, tmp_path: Path) -> None:
+    item = source(tmp_path, f"liquidations/um/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [frame()])
+    corrupt = (
+        changed(item, sha256="b" * 64)
+        if case == "hash"
+        else changed(item, size_bytes=item.size_bytes - 1)
+    )
+    with pytest.raises(ti.TapeFormatError, match=r"snapshot|declared size"):
+        importer(tmp_path).read_day(DAY, (corrupt,), closed_before_ns=END_NS)
+
+
+def test_appended_duplicate_with_earlier_availability_requires_a_rebuild(tmp_path: Path) -> None:
+    old = source(
+        tmp_path,
+        f"liquidations/um/{DAY}.jsonl",
+        ti.TapeKind.LIQUIDATION,
+        [frame(received_ms=BASE_MS + 100)],
+    )
+    reader = importer(tmp_path)
+    first = reader.read_day(DAY, (old,), closed_before_ns=END_NS)
+    earlier = source(tmp_path, f"liquidations/cm/{DAY}.jsonl", ti.TapeKind.LIQUIDATION, [frame()])
+    with pytest.raises(ti.TapeFormatError, match="rebuild"):
+        reader.read_day(DAY, (old, earlier), closed_before_ns=END_NS, checkpoints=first.checkpoints)

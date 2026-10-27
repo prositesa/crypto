@@ -1206,3 +1206,10 @@ Continue from HANDOFF and saved evidence without routine user questions. Actual 
 ## 2026-10-27 — Continue with resume and release contracts
 
 Continuation under the existing parallel-phase and autonomous-continuation decisions: next bounded Phase 19 files are `src/trader_domain/resume_model.py` and `tests/unit/domain/test_resume_model.py` on `kimi/p19-resume-model`; next Phase 20 files are `src/trader_domain/release_model.py` and `tests/unit/domain/test_release_model.py` on `kimi/p20-release-model`. These are typed L0 resume/activation/rollback contracts, not runtime recovery, release activation, router rollout or phase acceptance. Existing Phase 17 RED and its unresolved cause remain open. HANDOFF/evidence must record each result and exact next step; full gates, independent review, verified merges and required deployment stay mandatory.
+
+
+## 2026-10-27 — Close Phases 5 and 6 before independent expansion
+
+The user explicitly prioritizes complete closure of Phases 5 and 6 first because they unlock later dependencies. Preserve the existing parallel team and all completed work, with exclusive file ownership; redirect available work to the actual prerequisites and producers blocking these two phases. Preserve unfinished Phases 7–16 on their current branches rather than discarding or repeating them.
+
+Each pull request must have one concrete goal and a smaller reviewable scope. Fix actual RED immediately (including Phase 17, still owned by Kimi), preserving the original failure and requiring a proven repair before another whole-gate run. Do not repeat GREEN checks without a changed, failed or concretely affected input. ROOT maintains one explicit merge-priority queue in the existing HANDOFF. Queue membership is tracking priority, not auto-merge authorization for unfinished work; scope, authoritative gates, integrated review, source identity, verified merge and required deployment remain the closure contract. Keep parallelism and strict ownership; do not relax risk, secret, LIVE or paid-call gates.

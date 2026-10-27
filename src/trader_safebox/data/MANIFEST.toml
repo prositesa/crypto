@@ -521,3 +521,94 @@ sha256 = "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4"
 path = "tests/safebox/frozen/test_fsio.py"
 kind = "INVARIANT"
 sha256 = "1287de046d506c9a8b78c14050743ef51cf6b5c965d957c390cb1a1b20cedd45"
+
+# SI2 retained allowlist and canonical builders; original entries remain byte-exact.
+
+[[file]]
+path = "src/trader_safebox/data/allowlist/binance.json"
+kind = "FILE"
+sha256 = "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b"
+
+[[file]]
+path = "src/trader_safebox/data/allowlist/bybit.json"
+kind = "FILE"
+sha256 = "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49"
+
+[[file]]
+path = "src/trader_safebox/data/allowlist/okx.json"
+kind = "FILE"
+sha256 = "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d"
+
+[[file]]
+path = "src/trader_safebox/venues/__init__.py"
+kind = "FILE"
+sha256 = "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d"
+
+[[file]]
+path = "src/trader_safebox/venues/binance.py"
+kind = "FILE"
+sha256 = "f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5"
+
+[[file]]
+path = "src/trader_safebox/venues/bybit.py"
+kind = "FILE"
+sha256 = "2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727"
+
+[[file]]
+path = "src/trader_safebox/venues/common.py"
+kind = "FILE"
+sha256 = "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd"
+
+[[file]]
+path = "src/trader_safebox/venues/kraken.py"
+kind = "FILE"
+sha256 = "8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4"
+
+[[file]]
+path = "src/trader_safebox/venues/okx.py"
+kind = "FILE"
+sha256 = "70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760"
+
+[[file]]
+path = "tests/safebox/allowlist_samples.py"
+kind = "FILE"
+sha256 = "e48ebe277786a059c95b2345ee022dc6ac5bfd0aad8500317adbf67e06354671"
+
+[[file]]
+path = "tests/safebox/frozen/test_allowlist_pins_binance.py"
+kind = "PIN"
+sha256 = "9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085"
+bound = "src/trader_safebox/data/allowlist/binance.json"
+
+[[file]]
+path = "tests/safebox/frozen/test_allowlist_pins_bybit.py"
+kind = "PIN"
+sha256 = "5af3e47148c34c6e82a7f6bedb04ab2e64e9d290cd723bd1eb52e68345654423"
+bound = "src/trader_safebox/data/allowlist/bybit.json"
+
+[[file]]
+path = "tests/safebox/frozen/test_allowlist_pins_kraken.py"
+kind = "PIN"
+sha256 = "ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7"
+bound = "src/trader_safebox/data/allowlist/kraken.json"
+
+[[file]]
+path = "tests/safebox/frozen/test_allowlist_pins_okx.py"
+kind = "PIN"
+sha256 = "8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd"
+bound = "src/trader_safebox/data/allowlist/okx.json"
+
+[[file]]
+path = "tests/safebox/frozen/test_deny_pins.py"
+kind = "INVARIANT"
+sha256 = "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+
+[[file]]
+path = "tests/safebox/frozen/test_gate_properties.py"
+kind = "INVARIANT"
+sha256 = "f40c94ef8e65f81ddc1af6556e14350b3aed804c749f3d60c0bf0267a3c96a9b"
+
+[[file]]
+path = "tests/safebox/test_request_builders.py"
+kind = "FILE"
+sha256 = "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"

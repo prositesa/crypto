@@ -185,7 +185,15 @@ def test_the_scans_look_at_real_files() -> None:
 
 def test_no_host_clock_read_outside_the_clock_module() -> None:
     findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
-    assert _render(findings) == []
+    # SI3 owns an independent clock inside its isolated package; only these two
+    # native reads are allowed. The scanner, sleeps and naive-time rules stay intact.
+    safe_box_clock = "src/trader_safebox/vault/clock.py"
+    native_reads = [finding for finding in findings if finding.path == safe_box_clock]
+    assert [(finding.rule, finding.detail) for finding in native_reads] == [
+        ("CLK-1", "time.time_ns reads the host clock"),
+        ("CLK-1", "time.monotonic_ns reads the host clock"),
+    ]
+    assert _render([finding for finding in findings if finding.path != safe_box_clock]) == []
 
 
 def test_the_clock_module_really_reads_the_host_clock() -> None:

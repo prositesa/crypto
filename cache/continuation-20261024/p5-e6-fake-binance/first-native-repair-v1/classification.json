@@ -1,0 +1,33 @@
+{
+  "native_source": "90bd03e5c548b228d4fa065d838dd0ea731b2df1",
+  "archive_files": 1494,
+  "zip": "6a022e6e84fc7c6aec320ff61dd6ccf797624a6a758070930916b34575e14d7f",
+  "first": "134PASS+16FAIL0errorSkip",
+  "raw": "50d4b8897132f620926a6120c5e4f2ffe285a07233d6dac566cf4d598aa4e2ff",
+  "classifications": [
+    {
+      "cases": 8,
+      "kind": "source-only",
+      "cause": "Illegal canonical decimal wire text incorrectly labelled precision error -1111; reject unchanged, code now -1100 matches illegal-text branch. No number normalization or wire value changed."
+    },
+    {
+      "cases": 1,
+      "kind": "source-only",
+      "cause": "Captured COIN-M TRADING uses contractStatus; exact segment-specific field replaces incorrect status lookup. Fixture never amended."
+    },
+    {
+      "cases": 6,
+      "kind": "source-only",
+      "cause": "Retained LoopbackServer delegates socket closure to behaviour; VenueServer lacked finally-close. Add local wrapper, legacy harness held."
+    },
+    {
+      "cases": 1,
+      "kind": "coverage witness",
+      "cause": "Table has 85 rows but assertion requires90. Preserve threshold/assertion unchanged and add5 meaningful previously-uncovered required state-fault branches; no artificial blank rows or reducing threshold."
+    }
+  ],
+  "all_old_test_function_AST_exact": true,
+  "all_old_assertions_held": true,
+  "new_cases": 5,
+  "native_repaired": 0
+}

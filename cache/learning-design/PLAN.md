@@ -1756,3 +1756,22 @@ Source: readme-answers row "Every brain carries our program's rulebook and learn
   - L12 strategy plugins arrive as LIGHT releases and trade only after the learning gates.
   - Working limits stay at or below the guard steps, per venue.
   - The storage governor (item 3 of the 2026-10-16 amendment) also governs the CIJ, the shadow outputs, the SI logs and the coder transcripts (si-design 4.12, 4.16).
+
+
+### LE2 exact-ratio representation clarification (2026-10-27; engineering, no settlement change)
+
+Section 5.1 economic shortfall is computed as normalized exact rational numerator/denominator
+from the existing bounded native Decimal inputs. COIN-M reciprocal prices and division by
+R_unit can be recurring (for example 1/3), so a finite Decimal cannot represent every term
+exactly. The record keeps those exact fractions, a prec34 ROUND_HALF_EVEN Decimal display,
+and an explicit rational display residual: sum(displayed terms) + residual = exact R_net.
+This does not replace observed ledger PnL, fees, funding, asset conversions or exchange
+settlement quantum rules; missing observed cash facts remain unknown. risk_money.inverse_pnl
+continues its existing exchange-oriented 8-place rounding and is not reused as an idealized
+economic shortfall component. Tests pin 1/3, linear/inverse partials and the exact residual.
+
+The LE2 supplier inventory contains no implemented common ParamSpec. learn_adapt.ParamSpec
+is the one planned shared definition, with existing plan/management grammar unchanged.
+L10/L11/L12 capabilities remain explicitly refused by this packet: the existing readonly
+CeilingView/Ladder are not a mutable working-limit or charter/plugin admission contract.
+Core Class S/AdaptActivator and actual authenticated gate/history/UID checks remain OPEN.

@@ -812,9 +812,16 @@ def test_substituted_temp_before_primary_guard_is_preserved_without_publication(
         if fd == world.parent:
             parent_syncs.append(True)
             path = world.directory / NEW_NAME
-            path.unlink()
-            path.write_bytes(b"public-foreign-after-previous-barrier")
-            path.chmod(0o600)
+            replacement = world.directory / "public-distinct-foreign-temp"
+            replacement.write_bytes(b"public-foreign-after-previous-barrier")
+            replacement.chmod(0o600)
+            # Both files exist now: the filesystem cannot recycle the original inode.
+            original_info, replacement_info = path.stat(), replacement.stat()
+            assert (original_info.st_dev, original_info.st_ino) != (
+                replacement_info.st_dev,
+                replacement_info.st_ino,
+            )
+            replacement.replace(path)
 
     monkeypatch.setattr(kernel, "_w_fsync", fsync)
     outcome = world.replace()

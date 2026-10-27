@@ -1,0 +1,12 @@
+{
+  "ruff": {
+    "code": 1,
+    "stdout": "src\\trader\\agent\\brain\\cycle.py:597:15: complex-structure: `run_boundary` is too complex (13 > 12)\nsrc\\trader\\agent\\brain\\cycle.py:597:15: too-many-branches: Too many branches (13 > 12)\nsrc\\trader\\sys\\service\\brain_cycle.py:78:56: magic-value-comparison: Magic value used in comparison, consider replacing `9` with a constant variable\nFound 3 errors.\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "code": 1,
+    "stdout": "src\\trader\\agent\\brain\\pool.py:285: error: Need type annotation for \"captured\" (hint: \"captured: list[<type>] = ...\")  [var-annotated]\nsrc\\trader\\agent\\brain\\pool.py:303: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\agent\\brain\\pool.py:304: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\agent\\brain\\pool.py:455: error: Argument 1 to \"append\" of \"list\" has incompatible type \"None\"; expected \"JournalEntry\"  [arg-type]\nFound 4 errors in 1 file (checked 8 source files)\n",
+    "stderr": ""
+  }
+}

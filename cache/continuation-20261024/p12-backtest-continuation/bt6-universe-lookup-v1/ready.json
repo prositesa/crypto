@@ -1,0 +1,63 @@
+{
+  "status": "BOUNDED_READONLY_LOOKUP_READY_NOT_FULL_BT6_ACCEPTANCE",
+  "source": "01d47fefdc914341a68f29f1819fda0af07abe57",
+  "files": 1527,
+  "zip": "8704147668b0c5a383a8f9bc1f4c0f1d4d0af9bbbe30e446d24eea3ee0228db6",
+  "owned_pins": {
+    "src/trader/labdata/universe.py": "4f7cb236f55d9445201dc84acda4d46b2a1a6a399b6c5659e955e4f01cefb984",
+    "tests/unit/lab/test_universe.py": "0f94aeae518035e96413a64048935540cbb67e85eab98f8ccc179c5d5dd6250b"
+  },
+  "protected_14_exact": {
+    "src/trader_domain/data_manifest.py": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/learn_records.py": "e87ba40960300d77f76fb0ad50760b1a9770223c923c08036a6910aba693930d",
+    "src/trader_domain/learn_stats.py": "fb7554abab433f9b7f897a8056009ca050cd140258264e809a65a3623087a327",
+    "src/trader_domain/cost_model.py": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0",
+    "src/trader_domain/latency_model.py": "8e753fdd92ade86e36004a7bb4a11a5be81a50165897a5478b56b66c92c8e3cd",
+    "src/trader_domain/lab_stats.py": "1e3c5f9aa56fee30627c2b6778cc2a0560128eb0af991a95f9389f4919ae8741",
+    "src/trader_domain/lab_splits.py": "3430bd96186c70a9f62ee8f558f9611b517daa521f921b285b94636074ea8f76",
+    "src/trader/labdata/tape_import.py": "3e608a465989822078824d1688eba5b525d8c02fb7817c901f868e4911957313",
+    "pyproject.toml": "0b04a913c5555e99a1930c5cc6d07285e4164d90b79703748ac22642ade4866d",
+    "tests/architecture/rules/scope.py": "5a5fc81232448fbf32b31740fcd9e7a0870e4bfd90963f4e03dc92feee5406fc",
+    "tests/architecture/rules/contracts.py": "57a3f7aa61924bb700cd9fda79ca9e98bb678bb7102cb784008e3ef7a22dbbc5",
+    "tests/architecture/test_import_contracts.py": "cf9e473c8a748d301b18a3b1ca7a87b3d034c9d72bab851f7181963b67c4c399",
+    "tests/architecture/test_tripwires.py": "00fd9a49e2db4d3b90c68735a6c6bc419af90098c8bdc75ad214f5785c35cdee"
+  },
+  "repair_proof_sha256": "5bde93511333fb5520c7c8157b117cd0a8b5d33937072abdd3c3b94ff0d21981",
+  "static_sha256": "5d50f8a7340582381dc51269caed579330edb6f97ae45d7f466c2c082ef35c18",
+  "first_red": "native-first-red.json/raw97200f4218ecc6ebe03c337687f9b8778534b3a1b4d21cebca8d55f2d871ce71",
+  "fixed_native": {
+    "source": "01d47fefdc914341a68f29f1819fda0af07abe57",
+    "files": 1527,
+    "zip": "8704147668b0c5a383a8f9bc1f4c0f1d4d0af9bbbe30e446d24eea3ee0228db6",
+    "passed": 3,
+    "result_sha256": "0d1b562ecc3bfeb826d8e5204c3901e548737910adf6cd5354afa0ebd4d451bd",
+    "log_sha256": "ec3bf28fc1236801d827faa2d8383e94d2aa552e18a21ecdaa5ebce509bc2d5b",
+    "source_unchanged": true,
+    "report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 3
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {}
+    },
+    "arch": "x86_64",
+    "python": "3.14.8",
+    "seconds": 19.4,
+    "qualification": "failedactual34graph +affectedcoverageconsumer +scope; retained24unaffectedunit cases fromfirst26PASS1FAIL;27distinctnotfresh27"
+  },
+  "distinct_cases": 27,
+  "unit": 25,
+  "architecture": 2,
+  "retained_unaffected_unit_cases": 24,
+  "qualification": "25unit+scope+actual34graph; no whole27replay, no policy/grant relaxation. ExactNumeric44asserts retained with3 coverage return-type consumer syntax changes.",
+  "open": [
+    "actualBT5fetch/BT6epochbuilder/dead-tail reconstruction",
+    "RESTbackfill/nightlysync/Store",
+    "rawfundingproducer/actualperiod+continuoushourlymodel",
+    "survivorshipproviderresidual",
+    "fullBT6gate/ARM/mutations/review/dependencymerge/release"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "ruff": {
+    "code": 1,
+    "stdout": "tests\\unit\\brain\\test_pool_runtime.py:12:29: typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\ntests\\unit\\brain\\test_pool_runtime.py:12:39: typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block\ntests\\unit\\brain\\test_pool_runtime.py:262:9: pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\ntests\\unit\\brain\\test_pool_runtime.py:284:9: pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\ntests\\unit\\brain\\test_pool_runtime.py:381:5: complex-structure: `test_pool_native_cross_record_contradictions_refuse_before_any_pool_append` is too complex (15 > 12)\ntests\\unit\\brain\\test_pool_runtime.py:386:13: complex-structure: `mutate` is too complex (14 > 12)\ntests\\unit\\brain\\test_pool_runtime.py:386:13: too-many-return-statements: Too many return statements (9 > 6)\ntests\\unit\\brain\\test_pool_runtime.py:386:13: too-many-branches: Too many branches (13 > 12)\ntests\\unit\\brain\\test_record_v2.py:150:5: pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\nFound 9 errors.\n[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "code": 0,
+    "stdout": "Success: no issues found in 8 source files\n",
+    "stderr": ""
+  }
+}

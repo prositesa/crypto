@@ -16,7 +16,8 @@
     "src/trader_domain/brain_records.py",
     "tests/unit/brain/test_record_v2.py",
     "src/trader_domain/brain_calibration_cohort.py",
-    "tests/unit/brain/test_calibration_cohort.py"
+    "tests/unit/brain/test_calibration_cohort.py",
+    "tests/unit/brain/test_cycle_runtime.py"
   ],
   "before_pins": {
     "src/trader/agent/brain/pool.py": null,
@@ -32,7 +33,8 @@
     "src/trader_domain/brain_records.py": "978152069d51cada270df6f11db036b4bbb87aeca26dea9fdf7151309de868a0",
     "tests/unit/brain/test_record_v2.py": "3dea78cd3745101ece99ad4876f5b73eb4092b24dd70ebbd3e5078883ca259be",
     "src/trader_domain/brain_calibration_cohort.py": "f0c53a50282f2116d1c40ca5eed62e9afd94c10bc7e5e13c6e0b2f8b1ee64ba0",
-    "tests/unit/brain/test_calibration_cohort.py": "8ca36276b0bd5e601993ae4103ec7e2b28c696ca6019b656783364c16869330a"
+    "tests/unit/brain/test_calibration_cohort.py": "8ca36276b0bd5e601993ae4103ec7e2b28c696ca6019b656783364c16869330a",
+    "tests/unit/brain/test_cycle_runtime.py": "9a2b52f6508f60aeab158fb52e5296a5e1acbc9c39ffad4d654cc183ec9486d3"
   },
   "effective_plans": {
     ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
@@ -48,5 +50,6 @@
   "amendment_tail_read": true,
   "new_setting": "ensemble.pool.min_ok H/NEVER default1 range1..9 published PLAN482; no other cap/numeric/default changes",
   "capabilities": "Actual BrainJournal+persisted pack loader, closed cycle joins, prior snapshots and L0pool reused. Missing/unrecognized CLI version, weights/calibration/pack/call/source facts refuse; no scoring producer/fake snapshot. Existing old bytes/hashschemas unchanged. SI6 production preparer unavailable stays refused.",
-  "new_cycle_policy_record": "CycleStartedRecordV2 sibling JournalRecord: original start fields + horizons_s sorted strict subset{3600,14400}, pool_min_ok strict1..9 from actual native settings at start. Add exact(CYCLE_STARTED,2) pair; readerrevision3, rollback old reader BAD_VERSION/HOLD. Existing v1 class/shape/bytes/goldens held. Native new-cycle producer and restart consume recorded policy; historicalv1 missing policy HOLD."
+  "new_cycle_policy_record": "CycleStartedRecordV2 sibling JournalRecord: original start fields + horizons_s sorted strict subset{3600,14400}, pool_min_ok strict1..9 from actual native settings at start. Add exact(CYCLE_STARTED,2) pair; readerrevision3, rollback old reader BAD_VERSION/HOLD. Existing v1 class/shape/bytes/goldens held. Native new-cycle producer and restart consume recorded policy; historicalv1 missing policy HOLD.",
+  "composition_consumer_expansion": "Only two actualproduction_cycle test callers: pass existing realPackStore and create realprivatePackStore for second. All old assertions/clock facts held."
 }

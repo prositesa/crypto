@@ -1,0 +1,45 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_execution_store.py"
+    ],
+    "exit": 1,
+    "output": "line-too-long: Line too long (105 > 100)\n   --> tests\\unit\\service\\test_execution_store.py:107:101\n    |\n106 |     monkeypatch.setattr(grp, \"getgrnam\", forbidden)\n107 |     with pytest.raises((ConfigError, ValueError), match=r\"exec.journal.db_timeout_ms|execution journal\"):\n    |                                                                                                     ^^^^^\n108 |         app.production_ports(malformed, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))\n109 |     assert not (base.bootstrap.data_path() / \"core.db\").exists()\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_execution_store.py"
+    ],
+    "exit": 1,
+    "output": "unformatted: File would be reformatted\n   --> tests\\unit\\service\\test_execution_store.py:107:24\n    |\n106 |     monkeypatch.setattr(grp, \"getgrnam\", forbidden)\n    -     with pytest.raises((ConfigError, ValueError), match=r\"exec.journal.db_timeout_ms|execution journal\"):\n107 +     with pytest.raises(\n108 +         (ConfigError, ValueError), match=r\"exec.journal.db_timeout_ms|execution journal\"\n109 +     ):\n110 |         app.production_ports(malformed, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))\n    |\n\n1 file would be reformatted, 1 file already formatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\service-binding-v1\\static\\mypy-cache",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_execution_store.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  }
+]

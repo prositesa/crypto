@@ -1,0 +1,11 @@
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_execution_store.py:107:101
+    |
+106 |     monkeypatch.setattr(grp, "getgrnam", forbidden)
+107 |     with pytest.raises((ConfigError, ValueError), match=r"exec.journal.db_timeout_ms|execution journal"):
+    |                                                                                                     ^^^^^
+108 |         app.production_ports(malformed, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+109 |     assert not (base.bootstrap.data_path() / "core.db").exists()
+    |
+
+Found 1 error.

@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_execution_store.py:107:24
+    |
+106 |     monkeypatch.setattr(grp, "getgrnam", forbidden)
+    -     with pytest.raises((ConfigError, ValueError), match=r"exec.journal.db_timeout_ms|execution journal"):
+107 +     with pytest.raises(
+108 +         (ConfigError, ValueError), match=r"exec.journal.db_timeout_ms|execution journal"
+109 +     ):
+110 |         app.production_ports(malformed, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+    |
+
+1 file would be reformatted, 1 file already formatted

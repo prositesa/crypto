@@ -404,7 +404,7 @@ class StdlibHttpTransport:
         sock = connection.sock
         try:
             sock.settimeout(min(job.deadlines.write_ms / MS_PER_S, self._remaining_s(job)))
-            connection.putrequest(prepared.method.value, prepared.target, skip_accept_encoding=True)
+            connection.putrequest("GET", prepared.target, skip_accept_encoding=True)
             for name, value in prepared.headers:
                 connection.putheader(name, value)
             connection.endheaders()

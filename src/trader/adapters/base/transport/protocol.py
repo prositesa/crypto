@@ -19,7 +19,7 @@ TLS set-up inside its round trip, and a clock probe must measure the request alo
 the user's PC the set-up added about 45 ms to a 291 ms round trip. A session is deliberately small:
 
 * one origin, fixed when it is opened, from the allow-list of ``TransportSettings``;
-* GET only inside HttpSession and one request at a time;
+* GET only (the seam has no other method) and one request at a time;
 * the connection is made by the first request, not by ``open_session``, so the caller decides which
   request pays for it (a throw-away warm-up);
 * every request keeps its own deadlines and its own phase: a request on an already open connection

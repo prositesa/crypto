@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from trader.store import Store
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.journal_db import DbJournal
+from trader.store.repos.amendments import AmendmentRepository
 from trader.store.repos.events import Outbox
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.portfolio import PortfolioRepository
@@ -150,6 +151,11 @@ class ExecutionStoreRuntime:
         with self._lock:
             self._core_owner()
             return None
+
+    @property
+    def amendments(self) -> AmendmentRepository:
+        with self._lock:
+            return AmendmentRepository(self._core_owner())
 
     @property
     def journal(self) -> DbJournal:

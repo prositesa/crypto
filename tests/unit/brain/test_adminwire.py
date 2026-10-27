@@ -145,3 +145,50 @@ def test_changes_cap_and_native_types_have_no_unbounded_arbitrary_json_container
         aw.SettingChange.model_validate(
             {"key": "ai.early.cadence_s", "value": {"unbounded": [1, 2]}}
         )
+
+
+def test_private_v2_tuple_roundtrip_does_not_expand_scalar_v1() -> None:
+    message = aw.AdminWriteV2(
+        v=2,
+        request_id="tuple-2",
+        verb=AdminVerb.CYCLE_SET,
+        device_id="synthetic-portal",
+        provider_id=None,
+        if_settings_sha256="a" * 64,
+        changes=(
+            aw.SettingChangeV2(key="ai.early.symbols", value=("BTCUSDT", "ETHUSDT")),
+            aw.SettingChangeV2(key="ai.early.horizons_s", value=(3600, 14400)),
+        ),
+    )
+    frame = aw.encode_request(message)
+    assert aw.decode_request(frame) == message
+    raw = json.loads(frame[4:])
+    raw["v"] = 1
+    payload = canonical_bytes(raw)
+    with pytest.raises(WireError):
+        aw.decode_request(len(payload).to_bytes(4, "big") + payload)
+    for value in ((True,), (1.5,), ("x", 1), ("x",) * 9):
+        with pytest.raises(ValidationError):
+            aw.SettingChangeV2.model_validate(
+                {"key": "ai.early.symbols", "value": value}, strict=True
+            )
+
+
+@pytest.mark.parametrize("field", ["v", "storage_revision", "settings_revision"])
+def test_private_v2_reply_rejects_boolean_revision(field: str) -> None:
+    body = {
+        "v": 2,
+        "request_id": "reply-2",
+        "verb": "brain.reply",
+        "state": "CURRENT",
+        "generation": 0,
+        "settings_sha256": "a" * 64,
+        "journal_hash": "0" * 64,
+        "values": (),
+        "dispatch_capability": "UNVERIFIED",
+        "storage_revision": 2,
+        "settings_revision": 2,
+    }
+    body[field] = True
+    with pytest.raises(ValidationError):
+        aw.AdminStateV2.model_validate(body, strict=True)

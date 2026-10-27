@@ -89,6 +89,7 @@ unchanged = matches()
 result = {"head": manifest["head"], "archive_sha256": manifest["archive_sha256"], "exit": completed.returncode, "source_unchanged": unchanged, "actual_worktree_matched_at_start": True, "files": len(pins), "leg": leg, "log_sha256": sha(log), "autoretry": False}
 result["acceptance_exit"] = completed.returncode if unchanged else 1
 (out / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
 print(json.dumps(result), flush=True)
 print(log.read_text(encoding="utf-8")[-12000:], flush=True)
 raise SystemExit(result["acceptance_exit"])

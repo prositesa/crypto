@@ -1,0 +1,121 @@
+{
+  "source": "017c8a1d340e196ec071e7f4e431a72ee021d7eb",
+  "manifest_pins": 1567,
+  "manifest_sha256": "8da0bca822ed47e9ff0bcb29e74f1f410461932ef4d61b84c3815fa52b0ec1cc",
+  "zip_sha256": "7c063c0e067fb7aa0d531435d9771c7a80fb06cc0d28ff91a00234206c4aee0d",
+  "whole_file": "tests/unit/execution/test_oms_properties.py",
+  "expected_pytest_cases": 7,
+  "test_functions": [
+    "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+    "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+    "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+    "test_op1_normal_order_terminal_monotone_and_absence_rules",
+    "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+    "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+    "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-FIRST-REPAIR-SOURCE-20261027\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-PFILE7-DEV-CURRENT-20261027",
+    "--",
+    "--hypothesis-profile=dev",
+    "--durations=0",
+    "tests/unit/execution/test_oms_properties.py"
+  ],
+  "leg": "B",
+  "profile": "dev",
+  "native_dev_examples": 100,
+  "database": "unchanged native dev database/profile",
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "P_file_sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+  "lock_sha256": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "Dockerfile_sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+  "official_image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "key": "c4c2f8cdce5c",
+    "amd64_base_digest": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+    "image_derivation_AST_sha256": "8c4c609406d660ca0da386293ebb00641c6a55abdf65e5ce62f7ec6b0b6b77e3"
+  },
+  "primary_quote": "Acceptance: P5-E2 GREEN; P-file 1 under 1.5 s at dev.",
+  "primary_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "criterion": "literal pytest whole-file summary seconds strictly <1.5, all native cases pass",
+  "call_durations_role": "diagnostic only, never acceptance metric",
+  "autoretry": false,
+  "warmup_runs": 0,
+  "extra_settings_or_seeds": null,
+  "execution_release": "ROOT runs once on final archive after required thorough trials",
+  "old_OP4_thorough_replay": false,
+  "whole_E2_or_phase_acceptance": false,
+  "process_exit": 0,
+  "exception": null,
+  "raw_sha256": "72859be87a07fbb586209c2d22a6e723f2b6094f4ba18ba5a3297cf476a8b0ca",
+  "before_sha256": "09e79e99a4addb700f70087b768f2f2a81a0d3bd41e91e6af2ca7eaf0753975a",
+  "after_sha256": "09e79e99a4addb700f70087b768f2f2a81a0d3bd41e91e6af2ca7eaf0753975a",
+  "actual_native_result": {
+    "started_utc": "2026-10-27T12:25:15.922348+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 94916,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.1,
+        "tail": "{\"files\": 1567, \"directories\": 158, \"skipped\": 0}",
+        "files": 1567,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 4.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 7
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "actual_pytest_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 7
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "gate_summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-FIRST-REPAIR-SOURCE-20261027\\source\\.cache\\linux-gate\\P5-E2-PFILE7-DEV-CURRENT-20261027\\run-0001\\summary.json",
+  "gate_summary_sha256": "46bbc291ea5ba440cdec840ce8d17dcb02d200db1b047c6f579464e5843bc5ad",
+  "literal_pytest_summary": {
+    "literal": "7 passed in 2.31s",
+    "passed": 7,
+    "seconds_decimal": "2.31",
+    "strictly_under_1_5_seconds": false
+  },
+  "report_GREEN": true,
+  "source_and_ZIP_unchanged": true,
+  "official_image_identity_stable": true,
+  "strict_whole_file_timing_met": false,
+  "bounded_dev_timing_accepted": false
+}

@@ -1,0 +1,22 @@
+{
+  "status": "ACTUAL_FIRST47_GREEN_BOTH_LEGS_AND_TOOLS_BOUNDED_NO_PHASE_ACCEPTANCE",
+  "owner": "Kimi Code session_bf64e024-0103-4fc4-8e5a-23450d8276af/win-naji",
+  "source_head": "017c8a1d340e196ec071e7f4e431a72ee021d7eb",
+  "repair_source_commit": "24f3a6e2b110a2d74ddbd80b329b71fbcf07c989",
+  "files": 1567,
+  "archive_sha256": "7c063c0e067fb7aa0d531435d9771c7a80fb06cc0d28ff91a00234206c4aee0d",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E11-FIRST-REPAIR-SOURCE-20261027",
+  "scope": "failed17 + NEW14 + affected16 = 47 distinct cases from 39 preflighted selectors; no 1284/23/36 cohort replay",
+  "legs": {
+    "A": {"label": "P5-E11-FIRST47-A-20261027", "passed": 47, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0, "raw_sha256": "7ae1a6907cea035bf02f5f203229f3d3d66e1817d6dfd404e791d0d655acb802", "source_unchanged": true},
+    "B": {"label": "P5-E11-FIRST47-B-20261027", "passed": 47, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0, "raw_sha256": "ae81c6c171aed2609802d88598663219a13040eefabc96de2daae6a4055c5a61", "source_unchanged": true}
+  },
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "tools": {"label": "P5-E11-FIRST47-TOOLS-20261027", "native_exit": 0, "raw_sha256": "29beae3c8eb89f63fa12ad4651e93d91362013828147e9bd92eb892a65a23578", "ruff": "GREEN", "format_files": 1185, "mypy_files": 1160, "contracts_kept": 32, "contracts_broken": 0, "locks": "GREEN", "source_unchanged": true},
+  "host_log_disposition": "The tools result.json and GREEN summary were saved before a post-result Windows cp1256 print failed on non-ASCII linter output. Read the native log/summary directly; do not relabel this a test failure or repeat the successful native tools. The cache helper's post-result stdout was set to UTF-8 for later use only.",
+  "original_baseline": "b009f7fa: 1284PASS+17FAIL, raw43c1bcac retained; no failure history removed",
+  "source_review": "Self-read of inherited causal repair only; integrated independent review is NOT closed",
+  "remaining": "ONE current-source cold whole P-file7 dev100 timing (<1.5s literal), actual E11 engine/dispatch/OMS/rate/clock/P-file2 and remaining Phase 5 scope, required whole gates, ARM, mutations, integrated independent review, verified merge and required release. No Phase 5/P5-E11 acceptance or deployment authority.",
+  "next": "Run the already reviewed timing helper once on this immutable archive, then record the actual result; do not change threshold, profile, examples, seeds, database policy or run warmup."
+}

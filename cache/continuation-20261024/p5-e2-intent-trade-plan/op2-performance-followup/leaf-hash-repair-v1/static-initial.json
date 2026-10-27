@@ -1,0 +1,12 @@
+{
+  "status": "STATIC_RED_FAIL_FAST_NO_NATIVE",
+  "check": "Ruff check --no-cache on exactly4 claimed paths",
+  "exit": 1,
+  "findings": [
+    "risk_book.py:117 PLC0414 useless-import-alias on explicit ScopeKind re-export; change only to plain import preserving public binding",
+    "test_scope_leaf.py:20 S301 suspicious-pickle-usage; fixed local enum roundtrip requires a narrow test-only justification, never production deserialization or a global waiver"
+  ],
+  "format_and_mypy": "not run because Ruff failed first",
+  "native_tests": 0,
+  "next": "Repair only these two newly introduced static findings, rerun static on the changed scope before native tests."
+}

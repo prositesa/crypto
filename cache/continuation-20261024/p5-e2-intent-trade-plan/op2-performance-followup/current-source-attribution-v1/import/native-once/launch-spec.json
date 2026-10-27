@@ -1,0 +1,33 @@
+{
+  "CPU_flags_added": [],
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "/harness/inner.py",
+    "--bundle-sha256",
+    "000acf79300b0895002c15e69f85edb5cca71374fb8c86a81a2c2289840867a5"
+  ],
+  "environment": {
+    "HYPOTHESIS_PROFILE": "dev",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "1",
+    "PYTHONUTF8": "1",
+    "TZ": "UTC"
+  },
+  "memory": "4g",
+  "mounts": [
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-FIRST-REPAIR-SOURCE-20261027\\source,target=/src,readonly",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\current-source-attribution-v1\\import,target=/harness,readonly",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\current-source-attribution-v1\\import\\native-once,target=/evidence",
+    "type=volume,target=/scratch"
+  ],
+  "native_subprocess_expected": 1,
+  "network": "none",
+  "pull": "never",
+  "pytest_collection_or_property_execution": false,
+  "slots": 6,
+  "user": "1000:1000"
+}

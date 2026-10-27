@@ -74,6 +74,7 @@ from pydantic import (
     StrictInt,
     StrictStr,
     ValidationError,
+    ValidationInfo,
     field_validator,
     model_validator,
 )
@@ -1310,6 +1311,15 @@ class KindCount(RecordModel):
 
     kind: LegacyRecordKind
     count: Count
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _native_kind(cls, value: object, info: ValidationInfo) -> object:
+        # Keep version1's strict native Enum boundary. JSON has only strings;
+        # its exact Literal18 validator still owns the accepted member set.
+        if info.mode == "python" and type(value) is not RecordKind:
+            raise ValueError("native version1 record kind required")
+        return value
 
 
 class JournalKindCount(RecordModel):

@@ -1,6 +1,7 @@
 """Audit tamper/rollback/append-only and fsynced external per-file anchor evidence."""
 
 import hashlib
+import os
 import sqlite3
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import pytest
 
 from tests.unit.store.e4_support import job, repository
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
+from trader.admin.audit import anchor
 from trader.admin.audit.anchor import Anchor
 from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError
 from trader.store import StatementRefusedError, Store, WriterConnection
@@ -138,3 +140,100 @@ def test_anchor_refuses_symlink_and_partial_file_without_sql_ack(
     with pytest.raises(AuditIntegrityError, match="PARTIAL"):
         Anchor(owner, directory).save()
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_anchor")) == [(0,)]
+
+
+@pytest.mark.parametrize("stage", ["directory", "append"])
+def test_anchor_primary_crash_survives_owned_cleanup_close_error(
+    stage: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened: list[int] = []
+    target: list[int] = []
+    native_open, native_close = os.open, os.close
+
+    def tracked_open(
+        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        fd = native_open(path, flags, mode, dir_fd=dir_fd)
+        opened.append(fd)
+        return fd
+
+    def fail_check(fd: int) -> None:
+        target.append(fd)
+        raise KeyboardInterrupt("SYNTHETIC_PRIMARY_CRASH")
+
+    def fail_write(fd: int, data: bytes | memoryview) -> int:
+        assert data
+        target.append(fd)
+        raise KeyboardInterrupt("SYNTHETIC_PRIMARY_CRASH")
+
+    def closing(fd: int) -> None:
+        native_close(fd)
+        if fd in target:
+            raise OSError("SYNTHETIC_CLEANUP_CLOSE_ERROR_AFTER_REAL_CLOSE")
+
+    monkeypatch.setattr(os, "open", tracked_open)
+    monkeypatch.setattr(os, "close", closing)
+    if stage == "directory":
+        monkeypatch.setattr(anchor, "_check_directory", fail_check)
+    else:
+        monkeypatch.setattr(os, "write", fail_write)
+
+    def action() -> object:
+        if stage == "directory":
+            return anchor._directory(tmp_path)
+        return anchor._append(tmp_path, "core.db", 0, GENESIS_HASH, 1, lambda _: GENESIS_HASH)
+
+    with pytest.raises(KeyboardInterrupt, match="SYNTHETIC_PRIMARY_CRASH"):
+        action()
+    assert len(target) == 1
+    assert opened
+    for fd in set(opened):
+        with pytest.raises(OSError, match=r"\[Errno 9\]"):
+            os.fstat(fd)
+
+
+def test_anchor_directory_success_returns_still_owned_open_descriptor(tmp_path: Path) -> None:
+    descriptor = anchor._directory(tmp_path)
+    try:
+        assert os.fstat(descriptor).st_ino == tmp_path.stat().st_ino
+    finally:
+        os.close(descriptor)
+
+
+def test_anchor_traversal_close_error_does_not_leak_new_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened: list[int] = []
+    native_open, native_close = os.open, os.close
+    first = True
+
+    def tracked_open(
+        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        fd = native_open(path, flags, mode, dir_fd=dir_fd)
+        opened.append(fd)
+        return fd
+
+    def closing(fd: int) -> None:
+        nonlocal first
+        native_close(fd)
+        if first:
+            first = False
+            raise OSError("SYNTHETIC_TRAVERSAL_CLOSE_ERROR")
+
+    monkeypatch.setattr(os, "open", tracked_open)
+    monkeypatch.setattr(os, "close", closing)
+    with pytest.raises(OSError, match="SYNTHETIC_TRAVERSAL_CLOSE_ERROR"):
+        anchor._directory(tmp_path)
+    assert len(opened) >= 2
+    for fd in set(opened):
+        with pytest.raises(OSError, match=r"\[Errno 9\]"):
+            os.fstat(fd)

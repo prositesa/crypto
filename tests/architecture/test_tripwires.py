@@ -2393,7 +2393,8 @@ def test_e8_builder_literal_grants_cannot_hide_another_route_or_io(fault: str) -
         changed = source + "\nopen('foreign', 'w')\n"
     else:
         changed = source.replace(
-            "from dataclasses import dataclass", "from dataclasses import dataclass as make"
+            "from trader_domain.venue_write_binding import WriteOperation, WriteRow",
+            "from trader_domain.venue_write_binding import WriteOperation, WriteRow as make",
         )
     assert changed != source
     with pytest.raises(AssertionError):

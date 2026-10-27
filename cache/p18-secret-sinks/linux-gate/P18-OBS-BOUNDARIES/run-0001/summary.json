@@ -1,0 +1,40 @@
+{
+ "label": "P18-OBS-BOUNDARIES",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": ""
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-27T07:10:01.702094+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 178076,
+   "durations": {
+    "snapshot": 23.5,
+    "install": 2.8,
+    "ruff-check": 0.2,
+    "ruff-format": 0.1,
+    "mypy": 1.0,
+    "lint-imports": 1.5,
+    "lock-verify": 0.3
+   }
+  }
+ },
+ "counts": {},
+ "verdict": "INFRA",
+ "findings": [
+  "pytest-A: no result line (exit 125; C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p18-secret-sinks\\.cache\\linux-gate\\P18-OBS-BOUNDARIES\\run-0001\\pytest-A.log)",
+  "pytest-B: no result line (exit 125; C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p18-secret-sinks\\.cache\\linux-gate\\P18-OBS-BOUNDARIES\\run-0001\\pytest-B.log)"
+ ]
+}

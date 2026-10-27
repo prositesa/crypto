@@ -19,8 +19,9 @@ from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.test_budget import P, enabled
 from tests.unit.brain.test_cycle import activate_probe, policy
-from tests.unit.brain.test_runtime import Channel, activation, answer, connect, owner
+from tests.unit.brain.test_runtime import Channel, activation, answer, connect, owner, probe
 from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy
+from trader.agent.brain.budget import BudgetRefusedError
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.providers_state import provider_state_digest
@@ -298,4 +299,78 @@ def test_actual_budget_admits_one_same_context_core_invalid_repair(tmp_path: Pat
             assert r.runtime.budget.view(P).in_flight == 1
             assert r.channel.sent.empty()
 
+    asyncio.run(run())
+
+
+async def invalid_candidate(r: Rig, *, parsed: bool = False) -> AiDispatchRecord:
+    route = r.runtime.forecast_routes()[0]
+    request = r.preparer(route,packs.CYCLE,r.pack,r.clock.now_utc_ns()+300*NS_PER_S,0,None).outbound_request()
+    future = r.runtime.submit(BrainJob(P,request,None,None,0,0,r.pack,None))
+    frame = await asyncio.wait_for(r.channel.sent.get(),1)
+    reply(r,frame,json.dumps(packs.forecast_answer(r.pack) if parsed else {"not":"forecast"}))
+    await future
+    original = next(e.record for e in r.journal.replay()
+        if type(e.record) is AiDispatchRecord and e.record.request_id == request.request_id)
+    assert type(original) is AiDispatchRecord
+    fields = {name:getattr(original,name) for name in AiDispatchRecord.model_fields}
+    fields.update(request_id=request_id_of(packs.CYCLE,Role.FORECASTER,P,1),attempt=1,prompt_sha256="e"*64)
+    return AiDispatchRecord.model_validate(fields,strict=True)
+
+
+@pytest.mark.parametrize("attack", ["context", "generation", "charter", "model", "account", "pack", "deadline", "schema", "parsed"])
+def test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original(
+    tmp_path: Path, attack: str
+) -> None:
+    async def run() -> None:
+        async with rig(tmp_path,"negative") as r:
+            candidate = await invalid_candidate(r,parsed=attack == "parsed")
+            fields = {name:getattr(candidate,name) for name in AiDispatchRecord.model_fields}
+            if attack == "context": fields["context_sha256"] = "f"*64
+            elif attack == "generation": fields["context_generation"] += 1
+            elif attack == "charter": fields["charter_sha256"] = "f"*64
+            elif attack == "model": fields["model_id"] = "claude-opus-4-1"
+            elif attack == "account": fields["account_id"] = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+            elif attack == "pack": fields.update(pack_sha256="f"*64,pack_ref="pk_"+"f"*16)
+            elif attack == "deadline": fields["deadline_utc_ns"] += 1
+            elif attack == "schema": fields["output_schema_id"] = "brain.advisor.v1"
+            offered = AiDispatchRecord.model_validate(fields,strict=True)
+            before = r.journal.replay()
+            with pytest.raises(BudgetRefusedError) as error:
+                r.runtime.budget.reserve(offered)
+            assert error.value.reason is BrainReason.PACING_DEFERRED
+            assert r.journal.replay() == before
+            assert r.runtime.budget.view(P).hour == 2
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("guard", ["cap", "min_gap", "slot", "quota", "clock"])
+def test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock(
+    tmp_path: Path, guard: str
+) -> None:
+    async def run() -> None:
+        async with rig(tmp_path,"hardguards") as r:
+            candidate = await invalid_candidate(r)
+            expected = BrainReason.PACING_DEFERRED
+            if guard in {"cap","min_gap"}:
+                limits = r.runtime.settings.budget(P)
+                limits = replace(limits, max_calls_hour=2) if guard == "cap" else replace(limits,min_gap_s=20)
+                r.runtime.budget.configure(replace(r.runtime.settings,budgets=(limits,)))
+            elif guard in {"slot","quota"}:
+                pending = r.runtime.submit(probe(r.clock,1))
+                frame = await asyncio.wait_for(r.channel.sent.get(),1)
+                if guard == "quota":
+                    reply(r,frame,"",quota=True)
+                    await pending
+                    expected = BrainReason.QUOTA_EXHAUSTED
+                else:
+                    # The actual unrelated reservation remains pending, not refunded.
+                    expected = BrainReason.SLOT_BUSY
+            else:
+                r.clock.step_utc_ns(NS_PER_S)
+                expected = BrainReason.STALE_RESPONSE
+            before = r.journal.replay()
+            with pytest.raises(BudgetRefusedError) as error:
+                r.runtime.budget.reserve(candidate)
+            assert error.value.reason is expected
+            assert r.journal.replay() == before
     asyncio.run(run())

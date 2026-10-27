@@ -156,9 +156,9 @@ class BrainService:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         self.pack_builder = PackBuilder(HubFacts(hub), policy)
         self._exchange_time = exchange_time
-        if self._settings_file is not None:
+        if self._settings_file is not None and self._packs is not None:
             self._cycle = production_cycle(
-                self.runtime, self._settings_file, self.build_pack, exchange_time
+                self.runtime, self._settings_file, self.build_pack, exchange_time, self._packs
             )
             if self.admin is not None:
                 self.admin.bind_cycle_wake(self._cycle.wake)

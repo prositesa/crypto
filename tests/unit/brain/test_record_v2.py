@@ -17,6 +17,8 @@ from trader_domain.brain_records import (
     CheckpointRecordV2,
     CycleFinishedRecord,
     CycleFinishState,
+    CycleStartedRecord,
+    CycleStartedRecordV2,
     JournalEntry,
     KindCount,
     RecordKind,
@@ -44,7 +46,7 @@ def test_v2_terminal_has_an_independent_literal_golden_and_exact_pair() -> None:
     entry = JournalEntry.seal(GENESIS_HASH, record)
     assert entry.record_hash == "3527fd4fd0f173f95087a59b5d911b04ce81952b23d1fdbe4eb9afe020037b6e"
     assert read_entry(entry.line()) == entry
-    assert len(RECORD_PAIRS) == 20
+    assert len(RECORD_PAIRS) == 21
     assert RECORD_PAIRS[RecordKind.CYCLE_FINISHED, 2] is CycleFinishedRecord
     assert (RecordKind.CYCLE_FINISHED, 1) not in RECORD_PAIRS
     assert BrainRecord not in type(record).__mro__
@@ -119,3 +121,51 @@ def test_v1_count_preserves_native_python_enum_and_json_acceptance() -> None:
     assert canonical_bytes(native.model_dump(mode="python")) == encoded
     with pytest.raises(ValidationError):
         KindCount.model_validate({"kind": "AI_CALL", "count": 1}, strict=True)
+
+
+def started_policy() -> CycleStartedRecordV2:
+    original = sample_records()[RecordKind.CYCLE_STARTED]
+    fields = {
+        name: getattr(original, name) for name in CycleStartedRecord.model_fields if name != "v"
+    }
+    return CycleStartedRecordV2.model_validate(
+        {**fields, "horizons_s": (3600, 14400), "pool_min_ok": 1}, strict=True
+    )
+
+
+def test_start_policy_v2_is_exact_native_pair_and_legacy_start_bytes_are_held() -> None:
+    original = sample_records()[RecordKind.CYCLE_STARTED]
+    before = original.body()
+    row = started_policy()
+    assert RECORD_PAIRS[RecordKind.CYCLE_STARTED, 1] is CycleStartedRecord
+    assert RECORD_PAIRS[RecordKind.CYCLE_STARTED, 2] is CycleStartedRecordV2
+    assert original.body() == before
+    entry = JournalEntry.seal(GENESIS_HASH, row)
+    assert read_entry(entry.line()) == entry
+    assert row.horizons_s == (3600, 14400)
+    assert row.pool_min_ok == 1
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("v", True),
+        ("v", "2"),
+        ("v", 1),
+        ("horizons_s", ()),
+        ("horizons_s", (900,)),
+        ("horizons_s", (3600, 3600)),
+        ("horizons_s", (14400, 3600)),
+        ("horizons_s", (True,)),
+        ("pool_min_ok", 0),
+        ("pool_min_ok", 10),
+        ("pool_min_ok", True),
+    ],
+)
+def test_start_policy_native_versions_horizons_and_minimum_never_coerce(
+    field: str, value: object
+) -> None:
+    row = started_policy()
+    fields = {name: getattr(row, name) for name in CycleStartedRecordV2.model_fields}
+    with pytest.raises(ValidationError):
+        CycleStartedRecordV2.model_validate({**fields, field: value}, strict=True)

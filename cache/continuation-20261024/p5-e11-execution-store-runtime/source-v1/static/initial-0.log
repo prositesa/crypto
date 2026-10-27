@@ -1,0 +1,125 @@
+typing-only-first-party-import: Move application import `trader.store.grade.SqliteGradeRecord` into a type-checking block
+  --> src\trader\store\runtime.py:15:32
+   |
+13 | from trader.store import Store
+14 | from trader.store.audit_db import AuditContext, AuditLog
+15 | from trader.store.grade import SqliteGradeRecord
+   |                                ^^^^^^^^^^^^^^^^^
+16 | from trader.store.journal_db import DbJournal
+17 | from trader.store.migrate import SchemaFact
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.store.migrate.SchemaFact` into a type-checking block
+  --> src\trader\store\runtime.py:17:34
+   |
+15 | from trader.store.grade import SqliteGradeRecord
+16 | from trader.store.journal_db import DbJournal
+17 | from trader.store.migrate import SchemaFact
+   |                                  ^^^^^^^^^^
+18 | from trader.store.repos.events import Outbox
+19 | from trader.store.repos.execution import IntentRepository
+   |
+help: Move into type-checking block
+
+unnecessary-return-none: [*] Do not explicitly `return None` in function if it is the only possible return value
+   --> src\trader\store\runtime.py:154:13
+    |
+152 |         with self._lock:
+153 |             self._core_owner()
+154 |             return None
+    |             ^^^^^^^^^^^
+155 |
+156 |     @property
+    |
+help: Remove explicit `return None`
+    |
+153 |             self._core_owner()
+    -             return None
+154 +             return
+155 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\store\test_execution_runtime.py:36:5
+   |
+34 | ) -> None:
+35 |     fact = runtime.open_writer(core_settings, wait_for_dead_holder=True)
+36 |     assert fact.database_name == "core.db" and fact.version == 1
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+37 |     assert fact.checksum == migration(SchemaKind.CORE).checksum
+38 |     assert fact == runtime.core_schema_fact()
+   |
+help: Break down assertion into multiple parts
+   |
+35 |     fact = runtime.open_writer(core_settings, wait_for_dead_holder=True)
+   -     assert fact.database_name == "core.db" and fact.version == 1
+36 +     assert fact.database_name == "core.db"
+37 +     assert fact.version == 1
+38 |     assert fact.checksum == migration(SchemaKind.CORE).checksum
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_execution_runtime.py:113:5
+    |
+111 |     assert not (data_dir / "paper.db").exists()
+112 |     fact = runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))
+113 |     assert fact.database_name == "paper.db" and fact.version == 2
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |     assert fact.checksum == migration(SchemaKind.PAPER).checksum
+115 |     assert runtime.paper_schema_fact() == fact
+    |
+help: Break down assertion into multiple parts
+    |
+112 |     fact = runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))
+    -     assert fact.database_name == "paper.db" and fact.version == 2
+113 +     assert fact.database_name == "paper.db"
+114 +     assert fact.version == 2
+115 |     assert fact.checksum == migration(SchemaKind.PAPER).checksum
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\store\test_execution_runtime.py:137:62
+    |
+135 | ) -> None:
+136 |     with pytest.raises(ValueError, match="JOURNAL_WAIT_BUDGET"):
+137 |         ExecutionStoreRuntime(clock, journal_timeout_ms=cast(int, timeout))
+    |                                                              ^^^
+help: Add quotes
+    |
+136 |     with pytest.raises(ValueError, match="JOURNAL_WAIT_BUDGET"):
+    -         ExecutionStoreRuntime(clock, journal_timeout_ms=cast(int, timeout))
+137 +         ExecutionStoreRuntime(clock, journal_timeout_ms=cast("int", timeout))
+138 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\store\test_execution_runtime.py:155:24
+    |
+153 |     else:
+154 |         proposed = proposed.model_copy(update={"busy_timeout_ms": True})
+155 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+156 |         runtime.open_writer(proposed, wait_for_dead_holder=True)
+157 |     assert list(data_dir.iterdir()) == []
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\store\test_execution_runtime.py:165:70
+    |
+163 | ) -> None:
+164 |     with pytest.raises(ValueError, match="WRITER_RECOVERY_WAIT_REQUIRED"):
+165 |         runtime.open_writer(core_settings, wait_for_dead_holder=cast(bool, wait))
+    |                                                                      ^^^^
+166 |     assert list(data_dir.iterdir()) == []
+    |
+help: Add quotes
+    |
+164 |     with pytest.raises(ValueError, match="WRITER_RECOVERY_WAIT_REQUIRED"):
+    -         runtime.open_writer(core_settings, wait_for_dead_holder=cast(bool, wait))
+165 +         runtime.open_writer(core_settings, wait_for_dead_holder=cast("bool", wait))
+166 |     assert list(data_dir.iterdir()) == []
+    |
+
+Found 8 errors.
+[*] 5 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

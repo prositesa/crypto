@@ -1,0 +1,45 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader/store/runtime.py",
+      "tests/unit/store/test_execution_runtime.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader/store/runtime.py",
+      "tests/unit/store/test_execution_runtime.py"
+    ],
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\source-v1\\static\\mypy-cache",
+      "src/trader/store/runtime.py",
+      "tests/unit/store/test_execution_runtime.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  }
+]

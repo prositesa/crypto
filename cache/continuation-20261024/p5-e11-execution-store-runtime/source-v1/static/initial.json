@@ -1,0 +1,45 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader/store/runtime.py",
+      "tests/unit/store/test_execution_runtime.py"
+    ],
+    "exit": 1,
+    "output": "typing-only-first-party-import: Move application import `trader.store.grade.SqliteGradeRecord` into a type-checking block\n  --> src\\trader\\store\\runtime.py:15:32\n   |\n13 | from trader.store import Store\n14 | from trader.store.audit_db import AuditContext, AuditLog\n15 | from trader.store.grade import SqliteGradeRecord\n   |                                ^^^^^^^^^^^^^^^^^\n16 | from trader.store.journal_db import DbJournal\n17 | from trader.store.migrate import SchemaFact\n   |\nhelp: Move into type-checking block\n\ntyping-only-first-party-import: Move application import `trader.store.migrate.SchemaFact` into a type-checking block\n  --> src\\trader\\store\\runtime.py:17:34\n   |\n15 | from trader.store.grade import SqliteGradeRecord\n16 | from trader.store.journal_db import DbJournal\n17 | from trader.store.migrate import SchemaFact\n   |                                  ^^^^^^^^^^\n18 | from trader.store.repos.events import Outbox\n19 | from trader.store.repos.execution import IntentRepository\n   |\nhelp: Move into type-checking block\n\nunnecessary-return-none: [*] Do not explicitly `return None` in function if it is the only possible return value\n   --> src\\trader\\store\\runtime.py:154:13\n    |\n152 |         with self._lock:\n153 |             self._core_owner()\n154 |             return None\n    |             ^^^^^^^^^^^\n155 |\n156 |     @property\n    |\nhelp: Remove explicit `return None`\n    |\n153 |             self._core_owner()\n    -             return None\n154 +             return\n155 |\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\store\\test_execution_runtime.py:36:5\n   |\n34 | ) -> None:\n35 |     fact = runtime.open_writer(core_settings, wait_for_dead_holder=True)\n36 |     assert fact.database_name == \"core.db\" and fact.version == 1\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n37 |     assert fact.checksum == migration(SchemaKind.CORE).checksum\n38 |     assert fact == runtime.core_schema_fact()\n   |\nhelp: Break down assertion into multiple parts\n   |\n35 |     fact = runtime.open_writer(core_settings, wait_for_dead_holder=True)\n   -     assert fact.database_name == \"core.db\" and fact.version == 1\n36 +     assert fact.database_name == \"core.db\"\n37 +     assert fact.version == 1\n38 |     assert fact.checksum == migration(SchemaKind.CORE).checksum\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\store\\test_execution_runtime.py:113:5\n    |\n111 |     assert not (data_dir / \"paper.db\").exists()\n112 |     fact = runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))\n113 |     assert fact.database_name == \"paper.db\" and fact.version == 2\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n114 |     assert fact.checksum == migration(SchemaKind.PAPER).checksum\n115 |     assert runtime.paper_schema_fact() == fact\n    |\nhelp: Break down assertion into multiple parts\n    |\n112 |     fact = runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))\n    -     assert fact.database_name == \"paper.db\" and fact.version == 2\n113 +     assert fact.database_name == \"paper.db\"\n114 +     assert fact.version == 2\n115 |     assert fact.checksum == migration(SchemaKind.PAPER).checksum\n    |\n\nruntime-cast-value: [*] Add quotes to type expression in `typing.cast()`\n   --> tests\\unit\\store\\test_execution_runtime.py:137:62\n    |\n135 | ) -> None:\n136 |     with pytest.raises(ValueError, match=\"JOURNAL_WAIT_BUDGET\"):\n137 |         ExecutionStoreRuntime(clock, journal_timeout_ms=cast(int, timeout))\n    |                                                              ^^^\nhelp: Add quotes\n    |\n136 |     with pytest.raises(ValueError, match=\"JOURNAL_WAIT_BUDGET\"):\n    -         ExecutionStoreRuntime(clock, journal_timeout_ms=cast(int, timeout))\n137 +         ExecutionStoreRuntime(clock, journal_timeout_ms=cast(\"int\", timeout))\n138 |\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\store\\test_execution_runtime.py:155:24\n    |\n153 |     else:\n154 |         proposed = proposed.model_copy(update={\"busy_timeout_ms\": True})\n155 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n156 |         runtime.open_writer(proposed, wait_for_dead_holder=True)\n157 |     assert list(data_dir.iterdir()) == []\n    |\n\nruntime-cast-value: [*] Add quotes to type expression in `typing.cast()`\n   --> tests\\unit\\store\\test_execution_runtime.py:165:70\n    |\n163 | ) -> None:\n164 |     with pytest.raises(ValueError, match=\"WRITER_RECOVERY_WAIT_REQUIRED\"):\n165 |         runtime.open_writer(core_settings, wait_for_dead_holder=cast(bool, wait))\n    |                                                                      ^^^^\n166 |     assert list(data_dir.iterdir()) == []\n    |\nhelp: Add quotes\n    |\n164 |     with pytest.raises(ValueError, match=\"WRITER_RECOVERY_WAIT_REQUIRED\"):\n    -         runtime.open_writer(core_settings, wait_for_dead_holder=cast(bool, wait))\n165 +         runtime.open_writer(core_settings, wait_for_dead_holder=cast(\"bool\", wait))\n166 |     assert list(data_dir.iterdir()) == []\n    |\n\nFound 8 errors.\n[*] 5 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader/store/runtime.py",
+      "tests/unit/store/test_execution_runtime.py"
+    ],
+    "exit": 1,
+    "output": "unformatted: File would be reformatted\n  --> src\\trader\\store\\runtime.py:81:21\n   |\n80 |\n   -     def open_writer(\n   -         self, settings: DatabaseSettings, *, wait_for_dead_holder: bool\n   -     ) -> SchemaFact:\n81 +     def open_writer(self, settings: DatabaseSettings, *, wait_for_dead_holder: bool) -> SchemaFact:\n82 |         checked = _settings(settings, \"core.db\")\n   |\n\n1 file would be reformatted, 1 file already formatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\source-v1\\static\\mypy-cache",
+      "src/trader/store/runtime.py",
+      "tests/unit/store/test_execution_runtime.py"
+    ],
+    "exit": 1,
+    "output": "tests\\unit\\store\\test_execution_runtime.py:41: error: \"market_schema_fact\" of \"ExecutionStoreRuntime\" does not return a value (it only ever returns None)  [func-returns-value]\ntests\\unit\\store\\test_execution_runtime.py:62: error: Item \"int\" of \"int | float | str | bytes | None\" has no attribute \"encode\"  [union-attr]\ntests\\unit\\store\\test_execution_runtime.py:62: error: Item \"float\" of \"int | float | str | bytes | None\" has no attribute \"encode\"  [union-attr]\ntests\\unit\\store\\test_execution_runtime.py:62: error: Item \"bytes\" of \"int | float | str | bytes | None\" has no attribute \"encode\"  [union-attr]\ntests\\unit\\store\\test_execution_runtime.py:62: error: Item \"None\" of \"int | float | str | bytes | None\" has no attribute \"encode\"  [union-attr]\nFound 5 errors in 1 file (checked 2 source files)\n"
+  }
+]

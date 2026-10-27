@@ -1,0 +1,443 @@
+{
+  "task": "SI2 retained allowlist and canonical builders recovery preflight",
+  "status": "READ_ONLY_PREFLIGHT_COMPLETE_SOURCE_UNCLAIMED_NOT_READY",
+  "observed_utc": "2026-10-27T02:41:45.018718+00:00",
+  "owner": "e2_nested_review / win-naji",
+  "canonical_head_observed": "61808781107a7cf45ed85ce22e83bd429a65421d",
+  "canonical_owner": "C:\\Users\\NSDAA\\CRYPTO",
+  "retained_adoption": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI2\\adoption.json",
+    "sha256": "5d240410d7e826f3218ecd0e9847eb8504583e711501e02694939ba08426192a",
+    "base": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa",
+    "head_at_record": "1072c98080665f6ba6a8044c978ee24dd4feee14"
+  },
+  "effective_input_pins": {
+    "AGENTS.md": "4a7af65f21f9daadf0117420202e8a83cc4139ec98455a3fd67885b1bef95e1a",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "cf25267c284aadb29f6690c127ba1c3663d250d11a5862930ab24e61f3c77fce",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/p5-design/PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    ".cache/fv-design/PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    ".cache/kr-design/PLAN.md": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/data/__init__.py": "8ac2be18a90a26b1e2d0430c93e99c4177541e9ab8b58fab9eea9f80c65115bc",
+    "src/trader_safebox/data/MANIFEST.toml": "8a0b2f4241ea899ab37025c86ed38b2757d07243da7624fa740607abeb00c9c5",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/architecture/rules/scope_sb.py": "f17ba51f176b27a01d9672a73321324354690ceda59f0fef92bd09a36266527e",
+    "pyproject.toml": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9"
+  },
+  "candidate_checks": [
+    {
+      "path": "src/trader_safebox/data/allowlist/__init__.py",
+      "candidate_sha256": "ffef89f9846f335962784554b5bef9a08034845f2a0f53c57966b114fa3859ac",
+      "current_exists": true,
+      "current_sha256": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1",
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/binance.json",
+      "candidate_sha256": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/bybit.json",
+      "candidate_sha256": "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/kraken.json",
+      "candidate_sha256": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+      "current_exists": true,
+      "current_sha256": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+      "candidate_pin_exact": true,
+      "current_candidate_exact": true
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/okx.json",
+      "candidate_sha256": "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/venues/__init__.py",
+      "candidate_sha256": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/venues/binance.py",
+      "candidate_sha256": "f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/venues/bybit.py",
+      "candidate_sha256": "2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/venues/common.py",
+      "candidate_sha256": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/venues/kraken.py",
+      "candidate_sha256": "8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "src/trader_safebox/venues/okx.py",
+      "candidate_sha256": "70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/allowlist_samples.py",
+      "candidate_sha256": "e48ebe277786a059c95b2345ee022dc6ac5bfd0aad8500317adbf67e06354671",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/frozen/test_allowlist_pins_binance.py",
+      "candidate_sha256": "9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/frozen/test_allowlist_pins_bybit.py",
+      "candidate_sha256": "5af3e47148c34c6e82a7f6bedb04ab2e64e9d290cd723bd1eb52e68345654423",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/frozen/test_allowlist_pins_kraken.py",
+      "candidate_sha256": "ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/frozen/test_allowlist_pins_okx.py",
+      "candidate_sha256": "8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/frozen/test_deny_pins.py",
+      "candidate_sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/frozen/test_gate_properties.py",
+      "candidate_sha256": "f40c94ef8e65f81ddc1af6556e14350b3aed804c749f3d60c0bf0267a3c96a9b",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    },
+    {
+      "path": "tests/safebox/test_request_builders.py",
+      "candidate_sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e",
+      "current_exists": false,
+      "current_sha256": null,
+      "candidate_pin_exact": true,
+      "current_candidate_exact": false
+    }
+  ],
+  "candidate_all_19_pins_exact": true,
+  "minimal_proposed_claim": {
+    "new_source_and_tests_17": [
+      "src/trader_safebox/data/allowlist/binance.json",
+      "src/trader_safebox/data/allowlist/bybit.json",
+      "src/trader_safebox/data/allowlist/okx.json",
+      "src/trader_safebox/venues/__init__.py",
+      "src/trader_safebox/venues/binance.py",
+      "src/trader_safebox/venues/bybit.py",
+      "src/trader_safebox/venues/common.py",
+      "src/trader_safebox/venues/kraken.py",
+      "src/trader_safebox/venues/okx.py",
+      "tests/safebox/allowlist_samples.py",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py",
+      "tests/safebox/frozen/test_deny_pins.py",
+      "tests/safebox/frozen/test_gate_properties.py",
+      "tests/safebox/test_request_builders.py"
+    ],
+    "existing_edit": [
+      "src/trader_safebox/data/MANIFEST.toml"
+    ],
+    "preserve_existing_bytes": {
+      "src/trader_safebox/data/allowlist/__init__.py": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1",
+      "src/trader_safebox/data/allowlist/kraken.json": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511"
+    },
+    "own_branch_handoff": "docs/HANDOFF.md (after ROOT exact claim/worktree release)",
+    "package_data_dependency": "Current canonical pyproject contains only wildcard py.typed; explicit SafeBox resource packaging must be supplied/claimed separately. Do not copy older whole pyproject or infer pending L9 resource8 already on main."
+  },
+  "manifest_current_rows": 56,
+  "manifest_current_allowlist_rows": [
+    {
+      "path": "src/trader_safebox/data/allowlist/kraken.json",
+      "kind": "FILE",
+      "sha256": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511"
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/__init__.py",
+      "kind": "FILE",
+      "sha256": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1"
+    }
+  ],
+  "preservation": {
+    "kraken_json": "Current main equals candidate e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511; no overwrite or stub.",
+    "allowlist_init": "Keep current c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1; candidate differs in docstring only.",
+    "frozen": "No original INVARIANT/PIN assertion edit, no boundary edit, no grant/import-contract change; restore new saved PIN files byte-exact."
+  },
+  "coin_m_reconciliation": {
+    "actual_data": "Rows enabled/licensed true; BN-CM-ORDER-NEW unconditional then.reduceOnly=true is the entry hold. Do not describe as enabled=false.",
+    "si_q22_lines": [
+      729,
+      3362
+    ],
+    "si_q24_line": 3364,
+    "p5_c11_lines": [
+      159,
+      160,
+      161,
+      162,
+      163,
+      164
+    ],
+    "readme_223": "Separate collateral allowance against risk cluster/stress does not explicitly choose SI Q24 valuation basis. No evidence in the reviewed binding sources closes Q24.",
+    "decision": "Preserve restrictive Q22 rule and conservative unknown COIN-M algo parameters/weights; no lift of runtime eligibility."
+  },
+  "e8_coordination": {
+    "supplier": "phase9_ensemble",
+    "type_path": "src/trader_domain/venue_write_binding.py",
+    "type_sha256": "70dd55c605534dc1dc5db1895f23877eda0c46e8d71c0555276f40d8980b7859",
+    "ids": [
+      "BN-UM-ORDER-NEW",
+      "BN-UM-ORDER-CANCEL",
+      "BN-UM-ORDER-AMEND",
+      "BN-UM-ALGO-NEW",
+      "BN-UM-ALGO-CANCEL",
+      "BN-UM-LEVERAGE",
+      "BN-UM-MARGIN-TYPE",
+      "BN-CM-ORDER-NEW",
+      "BN-CM-ORDER-CANCEL",
+      "BN-CM-ORDER-AMEND",
+      "BN-CM-ALGO-NEW",
+      "BN-CM-ALGO-CANCEL",
+      "BN-CM-LEVERAGE",
+      "BN-CM-MARGIN-TYPE"
+    ],
+    "qualification": "Existing fourteen retained IDs, pure data only. CM algo_params_verified=False and CM entry refused in consumer; actual pinned registry/service admission still required, no source change requested from E8."
+  },
+  "si4_api": {
+    "CanonicalRequest": "frozen slots: method,host,path,query:str;body:bytes;nonsecret_headers:tuple[tuple[str,str],...];row_id:str|None;segment:str;kind:Kind;pool:str;weight:int",
+    "public_builders": [
+      "venues.build(venue,segment,endpoint_id,params,*,host=None,minter=Minter.CORE)",
+      "venues.build_read(venue,segment,target,params,*,host=None)",
+      "venues.read_allowed(venue,method,path)",
+      "venues.common.canonical_query(params:Mapping[str,str])->str"
+    ],
+    "canonical_query_source": "common.py706-708; key-sort and urllib.parse.quote(value,safe=\"\")",
+    "boundary": "Data only, signer adds auth/timestamp/nonce/signature; no credential, network, admission or authenticated-delivery claim."
+  },
+  "retained_evidence": {
+    "linux_focused": {
+      "sha256": "aa1bf652801babccf301456b791d449eaf61fccd9aafb31aa3cf3568bcb2783c",
+      "passed": 798,
+      "old_source_only": true
+    },
+    "linux_broad": {
+      "sha256": "3a15340bdd32ab5ccd2a7579f6aea74c34a1cc709d5241df1f1240584572dce8",
+      "passed": 1487,
+      "failed": 1,
+      "status": "RED; old Windows pywin32 production-boundary failure retained"
+    },
+    "mutations_round4": {
+      "sha256": "5edbe8f1d16b72c6503d154416a0a02b438c63140ed32972ecf6d214d725f282",
+      "baseline": 228,
+      "rounds": 2,
+      "killed_each_round": 44,
+      "survivors": 0,
+      "old_source_only": true
+    },
+    "statics_sha256": "7483af02013a956bf1f60b3a47905e3ec3e0a7a3a5a48ae44e2c0c91c281d7d5"
+  },
+  "ast_preflight": {
+    "literal_test_functions": 137,
+    "reserved_request_parametrize": [],
+    "selectors_file": "candidate-selectors.json",
+    "candidate_imports": {
+      "src/trader_safebox/data/allowlist/__init__.py": [],
+      "src/trader_safebox/venues/__init__.py": [
+        "collections.abc",
+        "functools",
+        "trader_safebox.venues",
+        "trader_safebox.venues.common",
+        "trader_safebox.wire",
+        "typing"
+      ],
+      "src/trader_safebox/venues/binance.py": [
+        "trader_safebox.venues.common",
+        "typing"
+      ],
+      "src/trader_safebox/venues/bybit.py": [
+        "trader_safebox.venues.common",
+        "typing"
+      ],
+      "src/trader_safebox/venues/common.py": [
+        "collections.abc",
+        "dataclasses",
+        "decimal",
+        "enum",
+        "functools",
+        "json",
+        "pathlib",
+        "re",
+        "trader_safebox.codes",
+        "trader_safebox.wire",
+        "types",
+        "typing",
+        "urllib.parse"
+      ],
+      "src/trader_safebox/venues/kraken.py": [
+        "collections.abc",
+        "dataclasses",
+        "decimal",
+        "functools",
+        "ipaddress",
+        "re",
+        "trader_safebox.venues.common",
+        "trader_safebox.wire",
+        "typing"
+      ],
+      "src/trader_safebox/venues/okx.py": [
+        "trader_safebox.venues.common",
+        "typing"
+      ],
+      "tests/safebox/allowlist_samples.py": [
+        "collections.abc",
+        "trader_safebox.venues",
+        "trader_safebox.venues.common",
+        "trader_safebox.wire",
+        "types",
+        "typing"
+      ],
+      "tests/safebox/frozen/test_allowlist_pins_binance.py": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "tests/safebox/frozen/test_allowlist_pins_okx.py": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "tests/safebox/frozen/test_deny_pins.py": [
+        "json",
+        "pathlib",
+        "pytest",
+        "trader_safebox",
+        "trader_safebox.wire",
+        "typing"
+      ],
+      "tests/safebox/frozen/test_gate_properties.py": [
+        "collections.abc",
+        "dataclasses",
+        "decimal",
+        "hypothesis",
+        "json",
+        "pathlib",
+        "re",
+        "trader_safebox.venues",
+        "trader_safebox.wire",
+        "typing",
+        "urllib.parse"
+      ],
+      "tests/safebox/test_request_builders.py": [
+        "collections.abc",
+        "decimal",
+        "json",
+        "pytest",
+        "tests.safebox",
+        "tests.safebox.allowlist_samples",
+        "trader_safebox.codes",
+        "trader_safebox.venues",
+        "trader_safebox.venues.common",
+        "trader_safebox.wire",
+        "typing"
+      ]
+    },
+    "no_product_imports_or_tests_executed": true
+  },
+  "next": [
+    "ROOT exact managed worktree/claim from current main, reconcile dependency order with PR32/L9 metadata.",
+    "Restore only absent candidate17 byte-exact, append sorted rows to actual MANIFEST retaining every old row; do not run old overlay scripts against their historical base.",
+    "Qualify effective package-data/scope/wire/manifest/dependency inputs on adopted tree, static and meaningful affected native first.",
+    "Current required authoritative SI2 gate(a), two mutation rounds and integrated review/verified merge remain OPEN; old focused/mutation runs are retained evidence only. SI2 own plan specifies no ARM gate for this packet."
+  ],
+  "actions_this_preflight": {
+    "source_edits": 0,
+    "git_mutations": 0,
+    "native_runs": 0,
+    "network_or_provider_calls": 0,
+    "credentials_read": false,
+    "cache_reports_only": true
+  }
+}

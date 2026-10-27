@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+  --> src\trader\store\runtime.py:81:21
+   |
+80 |
+   -     def open_writer(
+   -         self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
+   -     ) -> SchemaFact:
+81 +     def open_writer(self, settings: DatabaseSettings, *, wait_for_dead_holder: bool) -> SchemaFact:
+82 |         checked = _settings(settings, "core.db")
+   |
+
+1 file would be reformatted, 1 file already formatted

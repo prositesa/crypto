@@ -1,0 +1,39 @@
+{
+ "label": "P18-OBS-CONTRACTS-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-27T02:39:22.721531+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90616,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.6,
+   "tail": "{\"files\": 1475, \"directories\": 154, \"skipped\": 0}",
+   "files": 1475,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 113.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 241
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

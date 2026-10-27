@@ -1,0 +1,80 @@
+{
+  "status": "CLAIM_BEFORE_SOURCE",
+  "branch": "codex/p6-si4-signing-keys",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si4-signing-keys\\CRYPTO",
+  "base": "57f7a251aebeb7e3cfd892a9c046822961624b2a",
+  "goal": "SI4 first venue signing and key custody for SI5 prerequisite; one goal onePR, not all SI4 accepted.",
+  "owner": "/root/phase8_gemini Codex01a16a93/win-naji",
+  "owned_source7": [
+    "src/trader_safebox/vault/keys.py",
+    "src/trader_safebox/sign/__init__.py",
+    "src/trader_safebox/sign/binance.py",
+    "src/trader_safebox/sign/bybit.py",
+    "src/trader_safebox/sign/okx.py",
+    "src/trader_safebox/sign/kraken.py",
+    "src/trader_safebox/sign/wsauth.py"
+  ],
+  "owned_tests8": [
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/__init__.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_wsauth.py",
+    "tests/safebox/sign/test_custody.py"
+  ],
+  "owned_metadata3": [
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/architecture/rules/scope_sb.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "ROOT_exclusive3": [
+    "src/trader_safebox/vault/filevault.py",
+    "src/trader_safebox/vault/errors.py",
+    "tests/safebox/vault/test_atomic_batch.py"
+  ],
+  "before_pins": {
+    "src/trader_safebox/vault/keys.py": null,
+    "src/trader_safebox/sign/__init__.py": null,
+    "src/trader_safebox/sign/binance.py": null,
+    "src/trader_safebox/sign/bybit.py": null,
+    "src/trader_safebox/sign/okx.py": null,
+    "src/trader_safebox/sign/kraken.py": null,
+    "src/trader_safebox/sign/wsauth.py": null,
+    "tests/safebox/vault/test_keys.py": null,
+    "tests/safebox/sign/__init__.py": null,
+    "tests/safebox/sign/test_binance.py": null,
+    "tests/safebox/sign/test_bybit.py": null,
+    "tests/safebox/sign/test_okx.py": null,
+    "tests/safebox/sign/test_kraken.py": null,
+    "tests/safebox/sign/test_wsauth.py": null,
+    "tests/safebox/sign/test_custody.py": null,
+    "src/trader_safebox/data/MANIFEST.toml": "5e5e92c8ac2fa045dd27776140031404f90cf199aa54185400924e8650d7d715",
+    "tests/architecture/rules/scope_sb.py": "74a23ebee2af15cbad15140526a76d34cf634037ac7c904798f692e84d7c9f06",
+    "tests/architecture/test_tripwires.py": "f48ab3ec37062cb6ea7cf6a9e961f79f455c1e8423f19aa3e7338c8935a44994",
+    "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+    "src/trader_safebox/vault/errors.py": "47a2528bf1c16870ea83eb4033676456f0ba468209d5ddf78fa35c63faf57d4d",
+    "tests/safebox/vault/test_atomic_batch.py": null
+  },
+  "dependency_qualification": {
+    "accepted_SI3_source": "927d9bfa52a845d0d0827cd38e5b74c33aeafcfa",
+    "base_delta_only": [
+      "docs/HANDOFF.md"
+    ],
+    "actual8pass_raw": "dee156b900804ebd9f7f00c507f81d7d52fc57c6953d68f26cfd5069065688bf",
+    "independent_source_review": "13bf13a374c30edd3932eb636469fc1312263f891b5399acf06f9d0036dd1b90 CLOSED0",
+    "full_SI3_A_B": "RUNNING Root9838 on87d6 source; not acceptance/merge/deployment credit",
+    "all_source_inputs_match_accepted_SI3": true
+  },
+  "ROOT_batch_API": "FileVault.batch(expected_generation:int, stores:tuple[tuple[str,ownSecret],...], deletes:tuple[str,...])->existingCommitReceipt; oneflock/5s/CAScurrentauthenticatedindex/onegeneration/atomicpublish+backup+uncertaintruth; callerSecretsowned; distinctgeneration-changed error notbusy; no compensatingdelete. Root writes onlyexclusive3 and sends pins; agent ownsGit/Handoff/Manifest; do notcommitRootWIP untilready.",
+  "SI2_dependency": "Exact retainedcanonicalrequest/build/queryencoding candidate API fromchild; no duplicatecanonical/allowlist, noauthclaim; sourceconsumer onlyafteradopted pins/API",
+  "deferred_SI4_scopes": [
+    "sealedintake-MV22 P256 ECDH/HKDF/AESGCM+CONSUMEDbeforedecrypt/TTL/device/audience binding; production ledgerownerSI5",
+    "Ed25519 approval keys",
+    "tvk1-derived X25519 backup key",
+    "privateCA+constrained fixedleafprofiles atSI9; privateobjects remainvault only"
+  ],
+  "metadata_limits": "Only actualnewFILE hashes and exact vault/keys.py SCOPE-CRED importscryptography +independent literalpin ifrequired; allprevious grants/INVARIANT/PIN/LOCKED bytes held.",
+  "crypto_runtime": "SBox own native Secret/FileVault/Clock only; noCore/L0/Pydantic imports, lazycryptography atactualoperation boundaries; no realcredentials/generatedlivekeys/network/signingcalls now."
+}

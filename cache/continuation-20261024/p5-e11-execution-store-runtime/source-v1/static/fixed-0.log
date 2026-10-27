@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\store\test_execution_runtime.py:159:42
+    |
+157 |     else:
+158 |         proposed = proposed.model_copy(update={"busy_timeout_ms": True})
+159 |     with pytest.raises(ValueError, match="EXECUTION_DATABASE_HOME_REQUIRED|validation error"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+160 |         runtime.open_writer(proposed, wait_for_dead_holder=True)
+161 |     assert list(data_dir.iterdir()) == []
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

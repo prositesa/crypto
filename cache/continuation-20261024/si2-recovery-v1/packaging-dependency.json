@@ -1,0 +1,48 @@
+{
+  "status": "READ_ONLY_DEPENDENCY_FACT_PROPOSED_NOT_CLAIMED",
+  "main_pyproject_sha256": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+  "actual_main_package_data": {
+    "*": [
+      "py.typed"
+    ]
+  },
+  "l9_accepted_resource_field_source_sha256": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+  "actual_l9_package_data": {
+    "*": [
+      "py.typed"
+    ],
+    "trader_safebox": [
+      "attestd/data/deciders.toml",
+      "data/MANIFEST.toml",
+      "data/allowlist/kraken.json",
+      "data/ceilings.default.json",
+      "data/egress.toml",
+      "data/ladders.json",
+      "data/peers.toml",
+      "si/data/paths.toml"
+    ]
+  },
+  "proposed_exact_safebox_resources": [
+    "attestd/data/deciders.toml",
+    "data/MANIFEST.toml",
+    "data/allowlist/binance.json",
+    "data/allowlist/bybit.json",
+    "data/allowlist/kraken.json",
+    "data/allowlist/okx.json",
+    "data/ceilings.default.json",
+    "data/egress.toml",
+    "data/ladders.json",
+    "data/peers.toml",
+    "si/data/paths.toml"
+  ],
+  "loader": {
+    "path": "candidate/src/trader_safebox/venues/common.py",
+    "lines": [
+      1355,
+      1356,
+      1357
+    ],
+    "behavior": "DATA_DIRECTORY / venue.lower()+.json read_bytes; current wheel must actually carry all four JSON files."
+  },
+  "scope": "Field-only resource union; all other TOML/deps/grants/contracts unchanged. ROOT ownership/dependency integration required before source edit. Existing L9 metadata is not assumed merged."
+}

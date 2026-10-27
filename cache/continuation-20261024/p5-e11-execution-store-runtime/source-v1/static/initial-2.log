@@ -1,0 +1,6 @@
+tests\unit\store\test_execution_runtime.py:41: error: "market_schema_fact" of "ExecutionStoreRuntime" does not return a value (it only ever returns None)  [func-returns-value]
+tests\unit\store\test_execution_runtime.py:62: error: Item "int" of "int | float | str | bytes | None" has no attribute "encode"  [union-attr]
+tests\unit\store\test_execution_runtime.py:62: error: Item "float" of "int | float | str | bytes | None" has no attribute "encode"  [union-attr]
+tests\unit\store\test_execution_runtime.py:62: error: Item "bytes" of "int | float | str | bytes | None" has no attribute "encode"  [union-attr]
+tests\unit\store\test_execution_runtime.py:62: error: Item "None" of "int | float | str | bytes | None" has no attribute "encode"  [union-attr]
+Found 5 errors in 1 file (checked 2 source files)

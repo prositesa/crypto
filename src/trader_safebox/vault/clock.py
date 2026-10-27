@@ -22,7 +22,7 @@ class SystemClock:
     """Native SafeBox clock; SI3 explicitly owns its independent clock seam."""
 
     def now_utc_ns(self) -> int:
-        return time.time_ns()  # noqa: TID251 -- SI3 owns this SafeBox-native clock.
+        return time.time_ns()
 
     def monotonic_ns(self) -> int:
-        return time.monotonic_ns()  # noqa: TID251 -- SI3 owns this SafeBox-native clock.
+        return time.monotonic_ns()

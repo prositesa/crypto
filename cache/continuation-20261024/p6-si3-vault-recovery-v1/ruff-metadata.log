@@ -1,0 +1,20 @@
+line-too-long: Line too long (113 > 100)
+  --> tests\architecture\rules\scope_sb.py:83:101
+   |
+81 |     ),
+82 | )
+83 | """The scope findings the SAFE BOX tasks own, one exact row each. SI6A local transport and SI3 isolated vault."""
+   |                                                                                                     ^^^^^^^^^^^^^
+84 |
+85 | PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+   |
+
+line-too-long: Line too long (140 > 100)
+  --> tests\architecture\rules\scope_sb.py:91:101
+   |
+89 | …", "class Vault"),
+90 | …
+91 | …, rule, detail). Empty after SI0; SI3 adds exactly its four independent vault rows."""
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Found 2 errors.

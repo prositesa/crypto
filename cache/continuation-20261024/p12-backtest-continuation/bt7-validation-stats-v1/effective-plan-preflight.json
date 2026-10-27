@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    ".cache/p12-design/PLAN.md": {
+      "sha256": "ae731f02d7da7e4ac935fe005742b0a93ba7707333ec891b563a6ba473ce5a3c"
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+    },
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127"
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    },
+    ".cache/mv-design/PLAN.md": {
+      "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619"
+    },
+    ".cache/kr-design/PLAN.md": {
+      "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+    },
+    ".cache/fv-design/PLAN.md": {
+      "sha256": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35"
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "ab6d1cda8c36b7c7918fcb3f5ba40f2f80af700f96f8310fd2afc2b080e7898c"
+    },
+    "AGENTS.md": {
+      "sha256": "7eae90c0db1546c7237948bfd4bf5fde9f25551280480f3681523028b20afa03"
+    }
+  },
+  "drift_review": [
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "before": "b13191adfa060b3487ffdf1242d6747d49332cdc03bea7cd6231015fa3875f2d",
+      "after": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+      "reviewed_tail_headings": [
+        {
+          "line": 2351,
+          "text": "### E5 engineering clarification — SC9.2 torn tail and immutable archive (2026-10-27)"
+        },
+        {
+          "line": 2377,
+          "text": "E7/SI5 ENGINEERING ABI v1 2026-10-27 — Core keyless gate.write consumer"
+        }
+      ],
+      "effect": "E5 immutable torn-tail archive and E7 keyless gate.write protocol/PA/authentication constraints. Pure BT7 statistics/splits has no I/O/transport/venue writes/peers; no permission or capability reused. No BT7 method/input/selector change."
+    }
+  ],
+  "scope": "BT7 pure validation source NEW5 + shared CDF append; no configuration activation/trading authority/actual ledger or provider",
+  "prior": "b3f2b32eba0f731346fb59b8e06743f9646bffcf143727b99bcb726144a94f22",
+  "other_effective_amendments": "unchanged prior P12 AMEND1/2, C11/F11, MV/KR/FV, Linux and A3 vault-only interpretation retained",
+  "reusable_while_hashes_unchanged": true
+}

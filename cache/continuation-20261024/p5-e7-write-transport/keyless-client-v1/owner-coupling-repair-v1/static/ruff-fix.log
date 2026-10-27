@@ -1,0 +1,21 @@
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\adapters\base\sbox_client.py:229:21
+    |
+227 |                 capability = await self._live_lock.require_open(deadline_ns=deadline_ns)
+228 |                 if type(capability) is not LiveLockOpen or capability.open is not True:
+229 |                     raise SoftwareLockRefusedError("SOFTWARE_LOCK_CLOSED")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+230 |                 pin, limits = await self._profile(deadline_ns)
+231 |         except SoftwareLockRefusedError:
+    |
+
+line-too-long: Line too long (102 > 100)
+ --> tests\unit\adapters\binance\test_license.py:1:101
+  |
+1 | """Native E0 software licence boundary; synthetic producer records are not actual phase acceptance."""
+  |                                                                                                     ^^
+2 |
+3 | import asyncio
+  |
+
+Found 4 errors (2 fixed, 2 remaining).

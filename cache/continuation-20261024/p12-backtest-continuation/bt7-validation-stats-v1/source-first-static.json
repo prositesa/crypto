@@ -1,0 +1,22 @@
+{
+  "src/trader_domain/lab_splits.py": {
+    "exit": 0,
+    "stderr": "All checks passed!\n"
+  },
+  "src/trader_domain/lab_stats.py": {
+    "exit": 0,
+    "stderr": "All checks passed!\n"
+  },
+  "tests/unit/lab/test_stats_golden.py": {
+    "exit": 1,
+    "stderr": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\lab\\test_stats_golden.py:181:46\n    |\n179 |         pbo_cscv((_rows()[0], _rows()[0]), minimum_candidates=2, cash_dominance_max=D(\"0.5\"))\n180 |     for blocks in (3, 20):\n181 |         with pytest.raises(ValueError, match=\"even|bounded\"):\n    |                                              ^^^^^^^^^^^^^^\n182 |             pbo_cscv(\n183 |                 (CandidateBlocks(candidate_ref=\"x\", scores=(D(1),) * blocks),),\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 12 errors (11 fixed, 1 remaining).\n"
+  },
+  "tests/unit/lab/test_splits.py": {
+    "exit": 0,
+    "stderr": "Found 9 errors (9 fixed, 0 remaining).\n"
+  },
+  "tests/unit/lab/test_stats_properties.py": {
+    "exit": 0,
+    "stderr": "Found 2 errors (2 fixed, 0 remaining).\n"
+  }
+}

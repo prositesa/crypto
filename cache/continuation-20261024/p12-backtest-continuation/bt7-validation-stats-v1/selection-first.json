@@ -1,0 +1,12 @@
+{
+  "selectors": [
+    "tests/unit/lab/test_stats_golden.py",
+    "tests/unit/lab/test_splits.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "new_property_file_deferred": "tests/unit/lab/test_stats_properties.py",
+  "reason": "new basic source and actual changed import graph/scope first; no old passing math replay",
+  "literal_AST_check": true,
+  "reserved_request_check": true
+}

@@ -1,0 +1,84 @@
+{
+  "files": [
+    "src/trader_domain/lab_splits.py",
+    "src/trader_domain/lab_stats.py",
+    "tests/unit/lab/test_stats_golden.py",
+    "tests/unit/lab/test_splits.py",
+    "tests/unit/lab/test_stats_properties.py",
+    "src/trader_domain/learn_stats.py"
+  ],
+  "pins": {
+    "src/trader_domain/lab_splits.py": "3430bd96186c70a9f62ee8f558f9611b517daa521f921b285b94636074ea8f76",
+    "src/trader_domain/lab_stats.py": "1e3c5f9aa56fee30627c2b6778cc2a0560128eb0af991a95f9389f4919ae8741",
+    "tests/unit/lab/test_stats_golden.py": "e91c293375f82864643d5aeaab6351daf79343f774d3096660594eb6e1721006",
+    "tests/unit/lab/test_splits.py": "980cfcc065bc0eae98d9fb1a850c298f46c0eff7a5c22f5a601356a8dd1ca492",
+    "tests/unit/lab/test_stats_properties.py": "c6a78c41943dd6d06b6c1e04b6e994441e8c423946955e4feee29015d566d679",
+    "src/trader_domain/learn_stats.py": "fb7554abab433f9b7f897a8056009ca050cd140258264e809a65a3623087a327"
+  },
+  "selector_files": [
+    "tests/unit/lab/test_stats_golden.py",
+    "tests/unit/lab/test_splits.py",
+    "tests/unit/lab/test_stats_properties.py"
+  ],
+  "literal_functions": [
+    "tests/unit/lab/test_stats_golden.py::test_public_shared_cdf_matches_independent_fixed_normals",
+    "tests/unit/lab/test_stats_golden.py::test_cdf_and_stats_reject_native_numeric_corruption",
+    "tests/unit/lab/test_stats_golden.py::test_official_json_text_decodes_but_native_text_cannot_be_rescued",
+    "tests/unit/lab/test_stats_golden.py::test_psr_core_and_dependence_match_independent_fraction_oracles",
+    "tests/unit/lab/test_stats_golden.py::test_primary_dsr_worked_example_uses_raw_skew_kurt_and_all_trials",
+    "tests/unit/lab/test_stats_golden.py::test_unknown_and_degenerate_variance_never_become_confident_zero_noise",
+    "tests/unit/lab/test_stats_golden.py::test_cscv_cash_three_by_four_golden_includes_every_combination_and_rank",
+    "tests/unit/lab/test_stats_golden.py::test_cscv_has_924_folds_cash_tie_preference_and_visible_small_candidate_status",
+    "tests/unit/lab/test_stats_golden.py::test_cscv_refuses_missing_synchronous_or_duplicate_or_oversized_matrix",
+    "tests/unit/lab/test_stats_golden.py::test_complete_linkage_threshold_is_exact_and_not_a_transitive_single_link",
+    "tests/unit/lab/test_stats_golden.py::test_stationary_indices_match_independent_raw_word_reference_and_keep_blocks",
+    "tests/unit/lab/test_stats_golden.py::test_corrected_pw_matches_independent_fraction_covariance_and_high_precision_root",
+    "tests/unit/lab/test_stats_golden.py::test_baseline_plus_one_quantile_and_max_drawdown_exact_boundaries",
+    "tests/unit/lab/test_stats_golden.py::test_bootstrap_reports_actual_draws_and_is_stream_reproducible",
+    "tests/unit/lab/test_stats_golden.py::test_shared_cdf_and_statistics_do_not_depend_on_callers_decimal_context",
+    "tests/unit/lab/test_stats_golden.py::test_sequential_thresholds_reuse_existing_elond_instead_of_a_second_process",
+    "tests/unit/lab/test_splits.py::test_wf_templates_match_planned_table_without_config_activation",
+    "tests/unit/lab/test_splits.py::test_wf_fold_boundaries_and_anchored_growth_do_not_peek_into_test",
+    "tests/unit/lab/test_splits.py::test_locked_tail_uses_actual_coverage_and_no_padding_for_short_history",
+    "tests/unit/lab/test_splits.py::test_exact_purge_equality_and_half_open_embargo_have_disjoint_sets",
+    "tests/unit/lab/test_splits.py::test_cpcv_45_folds_nine_paths_bind_every_out_of_sample_prediction_once",
+    "tests/unit/lab/test_splits.py::test_cpcv_splits_apply_buffer_and_embargo_across_all_test_groups",
+    "tests/unit/lab/test_splits.py::test_cpcv_fallback_is_floor_window_over_three_h_or_not_applicable",
+    "tests/unit/lab/test_splits.py::test_design_revalidates_tampered_paths_embargo_window_and_native_fields",
+    "tests/unit/lab/test_splits.py::test_durations_do_not_coerce_native_corruption",
+    "tests/unit/lab/test_splits.py::test_duplicate_labels_overlapping_windows_and_combinatorial_explosion_are_refused",
+    "tests/unit/lab/test_stats_properties.py::test_dsr_never_increases_when_the_recorded_search_gets_larger",
+    "tests/unit/lab/test_stats_properties.py::test_symmetric_independent_null_ensemble_has_pbo_near_half",
+    "tests/unit/lab/test_stats_properties.py::test_planted_uniform_edge_beats_cash_and_noise_in_every_oos_half"
+  ],
+  "reserved_request_check": "PASS",
+  "imported_product_or_tests": false,
+  "allocation_proposal": "engineering-proposal.json",
+  "independent_oracles": [
+    "independent-cscv-oracle.json",
+    "independent-bootstrap-oracle.json"
+  ],
+  "unchanged_effective_package_inputs": [
+    "pyproject.toml",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "effective_package_pins": {
+    "pyproject.toml": "0b04a913c5555e99a1930c5cc6d07285e4164d90b79703748ac22642ade4866d",
+    "tests/architecture/rules/scope.py": "5a5fc81232448fbf32b31740fcd9e7a0870e4bfd90963f4e03dc92feee5406fc",
+    "tests/architecture/rules/contracts.py": "57a3f7aa61924bb700cd9fda79ca9e98bb678bb7102cb784008e3ef7a22dbbc5",
+    "tests/architecture/test_import_contracts.py": "cf9e473c8a748d301b18a3b1ca7a87b3d034c9d72bab851f7181963b67c4c399",
+    "tests/architecture/test_tripwires.py": "00fd9a49e2db4d3b90c68735a6c6bc419af90098c8bdc75ad214f5785c35cdee"
+  },
+  "open": [
+    "BT7 native first not run",
+    "funding/cost/regime producer goldens not fabricated",
+    "actual matched baseline/ledger completeness/config authority",
+    "ARM/full gates/mutations/integrated review/full11-16/dependencymerge/release"
+  ],
+  "effective_plan_preflight_sha256": "b8eddae33ce3a17b6768c29aae0322819e09ec4ccd62921c5463980c41cba162",
+  "cdf_old_prefix_and_inverse": "normal-cdf-supplier/source-proof.json; new public wrapper only, all old code bytes retained",
+  "source_git_before": "b2a707381bdb2d704528b15fb581e1df059891d6"
+}

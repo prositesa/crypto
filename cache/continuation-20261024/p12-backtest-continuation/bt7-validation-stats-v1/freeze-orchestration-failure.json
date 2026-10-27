@@ -1,0 +1,6 @@
+{
+  "status": "REFUSED before snapshot/native by exact HEAD guard",
+  "reason": "incorrect manually expanded short SHA in first freeze invocation; no source/test/native execution occurred",
+  "actual_head": "98062c3bd81f16aa35a51743ea5ff5de3aa8ed31",
+  "resolution": "pass actual git rev-parse HEAD captured by checked subprocess, never construct remainder"
+}

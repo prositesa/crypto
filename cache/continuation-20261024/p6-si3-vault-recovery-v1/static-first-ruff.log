@@ -1,0 +1,177 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_safebox\vault\filevault.py:17:1
+   |
+15 |   """
+16 |
+17 | / import errno
+18 | | import fcntl
+19 | | import os
+20 | | import re
+21 | | import secrets
+22 | | import stat
+23 | | import sys
+24 | | import threading
+25 | | from dataclasses import dataclass, field
+26 | | from enum import StrEnum
+27 | | from typing import Literal, NamedTuple, NoReturn, Self, cast
+28 | |
+29 | | from trader_safebox.vault.clock import Clock
+30 | | from trader_safebox.vault.composition import (
+31 | |     _held_keys, _refuse, open_index_file, open_entry_record, seal_entry_record, seal_index_file,
+32 | | )
+33 | | from trader_safebox.vault.errors import (
+34 | |     EmptySecretError, SecretNotFoundError, SecretTooLargeError, SecretWipedError,
+35 | |     VaultBusyError, VaultCommittedCleanupError, VaultCommitUncertainError, VaultExistsError,
+36 | |     VaultUnavailableError,
+37 | |     InvalidNameError,
+38 | |     VaultFileAbsentError,
+39 | |     VaultFileCorruptError,
+40 | |     VaultFormatError,
+41 | |     VaultKeyMissingError,
+42 | |     VaultKeyWrongError,
+43 | |     VaultPermissionError,
+44 | |     VaultStorageError,
+45 | | )
+46 | | from trader_safebox.vault.fileformat import MAX_FILE_BYTES, VaultHeader
+47 | | from trader_safebox.vault.filekeys import FileKeys
+48 | | from trader_safebox.vault.index_codec import _namespace, _VaultIndex, make_index
+49 | | from trader_safebox.vault.secret import Secret
+50 | | from trader_safebox.vault.subkeys import Subkeys
+51 | | from trader_safebox.vault.vault import (
+52 | |     printable_name, target_name, validate_entry_name, validate_namespace, validate_prefix,
+53 | | )
+54 | | from trader_safebox.vault.vaultkey import IntakeProblem
+   | |_______________________________________________________^
+55 |
+56 |   type _Opened = tuple[VaultHeader, _VaultIndex, Subkeys]
+   |
+help: Organize imports
+   |
+30 | from trader_safebox.vault.composition import (
+   -     _held_keys, _refuse, open_index_file, open_entry_record, seal_entry_record, seal_index_file,
+31 +     _held_keys,
+32 +     _refuse,
+33 +     open_entry_record,
+34 +     open_index_file,
+35 +     seal_entry_record,
+36 +     seal_index_file,
+37 | )
+38 | from trader_safebox.vault.errors import (
+   -     EmptySecretError, SecretNotFoundError, SecretTooLargeError, SecretWipedError,
+   -     VaultBusyError, VaultCommittedCleanupError, VaultCommitUncertainError, VaultExistsError,
+   -     VaultUnavailableError,
+39 +     EmptySecretError,
+40 |     InvalidNameError,
+41 +     SecretNotFoundError,
+42 +     SecretTooLargeError,
+43 +     SecretWipedError,
+44 +     VaultBusyError,
+45 +     VaultCommittedCleanupError,
+46 +     VaultCommitUncertainError,
+47 +     VaultExistsError,
+48 |     VaultFileAbsentError,
+--------------------------------------------------------------------------------
+54 |     VaultStorageError,
+55 +     VaultUnavailableError,
+56 | )
+--------------------------------------------------------------------------------
+62 | from trader_safebox.vault.vault import (
+   -     printable_name, target_name, validate_entry_name, validate_namespace, validate_prefix,
+63 +     printable_name,
+64 +     target_name,
+65 +     validate_entry_name,
+66 +     validate_namespace,
+67 +     validate_prefix,
+68 | )
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\safebox\vault\test_writer_runtime.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import errno
+10 | | import fcntl
+11 | | import multiprocessing
+12 | | import os
+13 | | import signal
+14 | | import stat
+15 | | import threading
+16 | | import traceback
+17 | | from collections.abc import Callable
+18 | | from dataclasses import dataclass
+19 | | from pathlib import Path
+20 | | from typing import Any
+21 | |
+22 | | import pytest
+23 | |
+24 | | from trader_safebox.vault import filevault as owner
+25 | | from trader_safebox.vault.errors import (
+26 | |     InvalidNameError,
+27 | |     SecretNotFoundError,
+28 | |     SecretWipedError,
+29 | |     VaultBusyError,
+30 | |     VaultCommittedCleanupError,
+31 | |     VaultCommitUncertainError,
+32 | |     VaultExistsError,
+33 | |     VaultFileAbsentError,
+34 | |     VaultPermissionError,
+35 | |     VaultStorageError,
+36 | |     VaultUnavailableError,
+37 | | )
+38 | | from trader_safebox.vault.fileformat import MAX_FILE_BYTES
+39 | | from trader_safebox.vault.filekeys import FileKeys
+40 | | from trader_safebox.vault.subkeys import Subkeys, derive
+41 | | from trader_safebox.vault.index_codec import _VaultIndex as VaultIndex, make_index
+42 | | from trader_safebox.vault.composition import open_index_file, seal_index_file
+43 | | from trader_safebox.vault.secret import Secret
+44 | | from trader_safebox.vault.vaultkey import IntakeProblem, VaultKey
+45 | | from trader_safebox.vault.clock import SystemClock
+46 | | from tests.safebox.vault.writer_support import ManualClock
+   | |__________________________________________________________^
+47 |
+48 |   NAMESPACE = "trader-test-owner"
+   |
+help: Organize imports
+   |
+23 |
+24 + from tests.safebox.vault.writer_support import ManualClock
+25 | from trader_safebox.vault import filevault as owner
+26 + from trader_safebox.vault.clock import SystemClock
+27 + from trader_safebox.vault.composition import open_index_file, seal_index_file
+28 | from trader_safebox.vault.errors import (
+--------------------------------------------------------------------------------
+42 | from trader_safebox.vault.filekeys import FileKeys
+   - from trader_safebox.vault.subkeys import Subkeys, derive
+   - from trader_safebox.vault.index_codec import _VaultIndex as VaultIndex, make_index
+   - from trader_safebox.vault.composition import open_index_file, seal_index_file
+43 + from trader_safebox.vault.index_codec import _VaultIndex as VaultIndex
+44 + from trader_safebox.vault.index_codec import make_index
+45 | from trader_safebox.vault.secret import Secret
+46 + from trader_safebox.vault.subkeys import Subkeys, derive
+47 | from trader_safebox.vault.vaultkey import IntakeProblem, VaultKey
+   - from trader_safebox.vault.clock import SystemClock
+   - from tests.safebox.vault.writer_support import ManualClock
+48 |
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\safebox\vault\writer_support.py:25:30
+   |
+23 |         """
+24 |         if delta_ns < 0:
+25 |             raise ValueError('a clock cannot be advanced by a negative amount')
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |         self._utc_ns += delta_ns
+27 |         self._monotonic_ns += delta_ns
+   |
+help: Replace single quotes with double quotes
+   |
+24 |         if delta_ns < 0:
+   -             raise ValueError('a clock cannot be advanced by a negative amount')
+25 +             raise ValueError("a clock cannot be advanced by a negative amount")
+26 |         self._utc_ns += delta_ns
+   |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

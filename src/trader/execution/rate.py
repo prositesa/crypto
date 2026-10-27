@@ -7,16 +7,17 @@ from decimal import Decimal
 from math import isfinite
 from threading import Lock
 
-from trader.adapters.base.transport.ratelimit import RateLimitHeaders, RateLimitKind
-from trader.adapters.binance.budget import (
+from trader_domain.clock import NS_PER_S, Clock
+from trader_domain.rate_budget import (
     BudgetRefusal,
     BudgetSnapshot,
     Lane,
+    RateLimitHeaders,
+    RateLimitKind,
     RefusalReason,
     Ticket,
-    WeightBudget,
+    WeightBudgetFactory,
 )
-from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.venues import VenueId
 
 _WINDOW_NS = 60 * NS_PER_S

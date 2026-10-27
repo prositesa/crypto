@@ -1,0 +1,44 @@
+{
+  "source": "f5eadf05fe3c9b2f92367c94ff94116966157fd5",
+  "frozen": "bb4d6d9595da4798fb1c39cc5554732815f347fd/1490/634d20f0",
+  "native_after": {
+    "qualified": true,
+    "image": "sha256:1c551e40ec2dcb1698571494892206842a0fc281f2018fcf8c0ad3da606f0002",
+    "native": {
+      "native_root_bound": true,
+      "path": "/data/releases",
+      "owner": 1003,
+      "group": 1004,
+      "mode": "0o755",
+      "profile": {
+        "Uid": "1003\t1003\t1003\t1003",
+        "Gid": "1003\t1003\t1003\t1003",
+        "Groups": "1004",
+        "CapEff": "0000000000000000",
+        "CapBnd": "0000000000000000",
+        "NoNewPrivs": "1"
+      },
+      "scope": "ACTUAL_CONTROLLED_DEPLOY_ROLE_NOT_SSH",
+      "schema_or_install_authority": false,
+      "phase_complete": false
+    },
+    "raw_sha256": "e19a8b52bc22b644dac1bf916d56428d7ee64739fa91b0e1a331d6f5c5f7c7a6",
+    "image_ssh_health_after": 0,
+    "phase_complete": false,
+    "not_acceptance": [
+      "SSH_FORCECOMMAND_BINDING",
+      "ACTUAL_BROKER_AND_SCHEMA_PRODUCERS",
+      "INSTALL_ACTIVATE_ROLLBACK",
+      "CURRENT_B7_E4",
+      "ROUTER",
+      "FULL_PHASE6"
+    ],
+    "owned_container_cleanup_exit": 0,
+    "owned_volume_retained": "crypto-real-core-b4929fe618f0-data"
+  },
+  "before": "actualnative_root DIRECTORY_REFUSED onIMAGE701/rootGID1003",
+  "source_delta": "ONE release-root GID1003->1004; owner1003/mode0755/allotherentrypointbytesheld",
+  "independent_source_review": "PENDING_BATCH",
+  "no_repeat": "C6/C7/37wheelinstall not repeated",
+  "phase_complete": false
+}

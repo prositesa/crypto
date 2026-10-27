@@ -1,0 +1,476 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `1010` with a constant variable
+  --> src\trader\adapters\base\sbox_client.py:75:88
+   |
+74 |     def __post_init__(self) -> None:
+75 |         if type(self.mode) is not PeerMode or type(self.uid) is not int or self.uid != 1010:
+   |                                                                                        ^^^^
+76 |             raise ClientRefusedError("SBOX_PIN_REFUSED")
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `12` with a constant variable
+   --> src\trader\adapters\base\sbox_client.py:296:50
+    |
+294 |             raise ClientRefusedError("SBOX_PEER_UNOBSERVED")
+295 |         raw: object = peer_socket.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+296 |         if type(raw) is not bytes or len(raw) != 12:
+    |                                                  ^^
+297 |             raise ClientRefusedError("SBOX_PEER_UNOBSERVED")
+298 |         _pid, uid, _gid = struct.unpack("=iII", raw)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1917:5
+     |
+1915 |         and any(isinstance(t, ast.Name) and t.id == "_SOCKET_PATH" for t in node.targets)
+1916 |     ]
+1917 |     assert len(assignments) == 1 and isinstance(assignments[0].value, ast.Constant)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1918 |     assert assignments[0].value.value == "/run/trader-sbox/sbox.sock"
+1919 |     socket_attrs = [
+     |
+help: Break down assertion into multiple parts
+     |
+1916 |     ]
+     -     assert len(assignments) == 1 and isinstance(assignments[0].value, ast.Constant)
+1917 +     assert len(assignments) == 1
+1918 +     assert isinstance(assignments[0].value, ast.Constant)
+1919 |     assert assignments[0].value.value == "/run/trader-sbox/sbox.sock"
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> tests\architecture\test_tripwires.py:1959:101
+     |
+1957 |         if isinstance(node, ast.FunctionDef) and node.name == "_check_peer"
+1958 |     )
+1959 |     expected = ast.parse("""def _check_peer(writer: asyncio.StreamWriter, pin: ImagePeerPin) -> None:
+     |                                                                                                     ^
+1960 |         peer_socket = writer.get_extra_info("socket")
+1961 |         if peer_socket is None:
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1986:5
+     |
+1984 |     peer_calls = [node for node in calls if node.func.attr == "_check_peer"]
+1985 |     frame_calls = [node for node in calls if node.func.attr == "_roundtrip"]
+1986 |     assert len(peer_calls) == len(frame_calls) == 1 and peer_calls[0].lineno < frame_calls[0].lineno
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1987 |     pin = next(
+1988 |         node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "ImagePeerPin"
+     |
+help: Break down assertion into multiple parts
+     |
+1985 |     frame_calls = [node for node in calls if node.func.attr == "_roundtrip"]
+     -     assert len(peer_calls) == len(frame_calls) == 1 and peer_calls[0].lineno < frame_calls[0].lineno
+1986 +     assert len(peer_calls) == len(frame_calls) == 1
+1987 +     assert peer_calls[0].lineno < frame_calls[0].lineno
+1988 |     pin = next(
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:2002:5
+     |
+2000 |         "imports socket",
+2001 |     )
+2002 |     assert "AMENDMENT 5" in grant.document and "SI4.4" in grant.document
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2003 |     source = (PROJECT_ROOT / grant.path).read_text(encoding="utf-8")
+2004 |     _assert_e7_keyless_unix_context(source)
+     |
+help: Break down assertion into multiple parts
+     |
+2001 |     )
+     -     assert "AMENDMENT 5" in grant.document and "SI4.4" in grant.document
+2002 +     assert "AMENDMENT 5" in grant.document
+2003 +     assert "SI4.4" in grant.document
+2004 |     source = (PROJECT_ROOT / grant.path).read_text(encoding="utf-8")
+     |
+
+hardcoded-temp-file: Probable insecure usage of temporary file or directory: "/tmp/foreign.sock"
+    --> tests\architecture\test_tripwires.py:2017:64
+     |
+2015 |     source = (PROJECT_ROOT / "src/trader/adapters/base/sbox_client.py").read_text(encoding="utf-8")
+2016 |     if fault == "path":
+2017 |         changed = source.replace("/run/trader-sbox/sbox.sock", "/tmp/foreign.sock")
+     |                                                                ^^^^^^^^^^^^^^^^^^^
+2018 |     elif fault == "tcp":
+2019 |         changed = source.replace(
+     |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+    --> tests\architecture\test_tripwires.py:2052:17
+     |
+2050 |                 and node.func.id == "LiveLockOpen"
+2051 |             ):
+2052 |                 sites.append(label_of(path))
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2053 |     assert sites == ["src/trader/adapters/base/license.py"]
+     |
+help: Replace for loop with list.extend
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_sbox_client.py:38:9
+   |
+36 | def _golden() -> dict[str, object]:
+37 |     return cast(
+38 |         dict[str, object],
+   |         ^^^^^^^^^^^^^^^^^
+39 |         json.loads(
+40 |             (PROJECT_ROOT / "tests/fixtures/sbox_gate_write_v1.json").read_text(encoding="utf-8")
+   |
+help: Add quotes
+   |
+37 |     return cast(
+   -         dict[str, object],
+38 +         "dict[str, object]",
+39 |         json.loads(
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_sbox_client.py:46:18
+   |
+45 | def _request() -> WriteRequest:
+46 |     outer = cast(dict[str, object], _golden()["request_outer"])
+   |                  ^^^^^^^^^^^^^^^^^
+47 |     return decode(WriteRequest, canonical_bytes(outer["payload"]))
+   |
+help: Add quotes
+   |
+45 | def _request() -> WriteRequest:
+   -     outer = cast(dict[str, object], _golden()["request_outer"])
+46 +     outer = cast("dict[str, object]", _golden()["request_outer"])
+47 |     return decode(WriteRequest, canonical_bytes(outer["payload"]))
+   |
+
+unused-method-argument: Unused method argument: `deadline_ns`
+  --> tests\unit\transport\test_sbox_client.py:55:38
+   |
+54 | class SoftwarePhaseData:
+55 |     async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+   |                                      ^^^^^^^^^^^
+56 |         return tuple(range(1, 20))
+   |
+
+unused-method-argument: Unused method argument: `deadline_ns`
+  --> tests\unit\transport\test_sbox_client.py:64:40
+   |
+62 |         self.calls = 0
+63 |
+64 |     async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
+   |                                        ^^^^^^^^^^^
+65 |         self.calls += 1
+66 |         if isinstance(self.value, Exception):
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_sbox_client.py:68:21
+   |
+66 |         if isinstance(self.value, Exception):
+67 |             raise self.value
+68 |         return cast(ChannelProfile | None, self.value)
+   |                     ^^^^^^^^^^^^^^^^^^^^^
+help: Add quotes
+   |
+67 |             raise self.value
+   -         return cast(ChannelProfile | None, self.value)
+68 +         return cast("ChannelProfile | None", self.value)
+69 |
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_sbox_client.py:95:18
+   |
+93 | )
+94 | def test_reply_outer_is_closed_and_inner_id_is_bound(fault: str) -> None:
+95 |     outer = cast(dict[str, object], json.loads(_reply()))
+   |                  ^^^^^^^^^^^^^^^^^
+96 |     if fault == "bool_version":
+97 |         outer["v"] = True
+   |
+help: Add quotes
+   |
+94 | def test_reply_outer_is_closed_and_inner_id_is_bound(fault: str) -> None:
+   -     outer = cast(dict[str, object], json.loads(_reply()))
+95 +     outer = cast("dict[str, object]", json.loads(_reply()))
+96 |     if fault == "bool_version":
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\transport\test_sbox_client.py:111:14
+    |
+109 |         outer["payload"] = []
+110 |     else:
+111 |         cast(dict[str, object], outer["payload"])["request_id"] = "FOREIGN_REQUEST"
+    |              ^^^^^^^^^^^^^^^^^
+112 |     with pytest.raises(ProtocolRefusedError, match="^SBOX_REPLY_REFUSED$"):
+113 |         decode_reply(canonical_bytes(outer), "SYNTHETIC_E7_REQUEST")
+    |
+help: Add quotes
+    |
+110 |     else:
+    -         cast(dict[str, object], outer["payload"])["request_id"] = "FOREIGN_REQUEST"
+111 +         cast("dict[str, object]", outer["payload"])["request_id"] = "FOREIGN_REQUEST"
+112 |     with pytest.raises(ProtocolRefusedError, match="^SBOX_REPLY_REFUSED$"):
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\transport\test_sbox_client.py:112:52
+    |
+110 |     else:
+111 |         cast(dict[str, object], outer["payload"])["request_id"] = "FOREIGN_REQUEST"
+112 |     with pytest.raises(ProtocolRefusedError, match="^SBOX_REPLY_REFUSED$"):
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^
+113 |         decode_reply(canonical_bytes(outer), "SYNTHETIC_E7_REQUEST")
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\transport\test_sbox_client.py:142:28
+    |
+140 |         request_frame(request)
+141 |     with pytest.raises(ProtocolRefusedError):
+142 |         request_frame(cast(WriteRequest, {"request_id": "SYNTHETIC_E7_REQUEST"}))
+    |                            ^^^^^^^^^^^^
+help: Add quotes
+    |
+141 |     with pytest.raises(ProtocolRefusedError):
+    -         request_frame(cast(WriteRequest, {"request_id": "SYNTHETIC_E7_REQUEST"}))
+142 +         request_frame(cast("WriteRequest", {"request_id": "SYNTHETIC_E7_REQUEST"}))
+143 |
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\transport\test_sbox_client.py:148:28
+    |
+146 | def test_limits_require_native_positive_integers(value: object) -> None:
+147 |     with pytest.raises(ClientRefusedError, match="LIMITS_REFUSED"):
+148 |         ChannelLimits(cast(int, value), 1000, 65536)
+    |                            ^^^
+149 |     with pytest.raises(ClientRefusedError):
+150 |         ChannelLimits(1, cast(int, value), 65536)
+    |
+help: Add quotes
+    |
+147 |     with pytest.raises(ClientRefusedError, match="LIMITS_REFUSED"):
+    -         ChannelLimits(cast(int, value), 1000, 65536)
+148 +         ChannelLimits(cast("int", value), 1000, 65536)
+149 |     with pytest.raises(ClientRefusedError):
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\transport\test_sbox_client.py:150:31
+    |
+148 |         ChannelLimits(cast(int, value), 1000, 65536)
+149 |     with pytest.raises(ClientRefusedError):
+150 |         ChannelLimits(1, cast(int, value), 65536)
+    |                               ^^^
+151 |     with pytest.raises(ClientRefusedError):
+152 |         ChannelLimits(1, 1000, cast(int, value))
+    |
+help: Add quotes
+    |
+149 |     with pytest.raises(ClientRefusedError):
+    -         ChannelLimits(1, cast(int, value), 65536)
+150 +         ChannelLimits(1, cast("int", value), 65536)
+151 |     with pytest.raises(ClientRefusedError):
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\transport\test_sbox_client.py:152:37
+    |
+150 |         ChannelLimits(1, cast(int, value), 65536)
+151 |     with pytest.raises(ClientRefusedError):
+152 |         ChannelLimits(1, 1000, cast(int, value))
+    |                                     ^^^
+help: Add quotes
+    |
+151 |     with pytest.raises(ClientRefusedError):
+    -         ChannelLimits(1, 1000, cast(int, value))
+152 +         ChannelLimits(1, 1000, cast("int", value))
+153 |
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\transport\test_sbox_client.py:155:26
+    |
+155 | @pytest.mark.parametrize("frame,reply", [(1001, 65536), (1000, 65537)])
+    |                          ^^^^^^^^^^^^^
+156 | def test_limits_cannot_exceed_normative_frame_or_client_allocation_guard(
+157 |     frame: int, reply: int
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\transport\test_sbox_client.py:164:5
+    |
+163 | @pytest.mark.parametrize(
+164 |     "mode,uid", [("uid", 1010), (PeerMode.UID, True), (PeerMode.UID, 1000), (PeerMode.UID, 65534)]
+    |     ^^^^^^^^^^
+165 | )
+166 | def test_image_pin_data_does_not_accept_spoofed_or_overflow_identity(
+    |
+help: Use a `tuple` for the first argument
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\transport\test_sbox_client.py:170:27
+    |
+168 | ) -> None:
+169 |     with pytest.raises(ClientRefusedError):
+170 |         ImagePeerPin(cast(PeerMode, mode), cast(int, uid))
+    |                           ^^^^^^^^
+help: Add quotes
+    |
+169 |     with pytest.raises(ClientRefusedError):
+    -         ImagePeerPin(cast(PeerMode, mode), cast(int, uid))
+170 +         ImagePeerPin(cast("PeerMode", mode), cast(int, uid))
+171 |
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\transport\test_sbox_client.py:170:49
+    |
+168 | ) -> None:
+169 |     with pytest.raises(ClientRefusedError):
+170 |         ImagePeerPin(cast(PeerMode, mode), cast(int, uid))
+    |                                                 ^^^
+help: Add quotes
+    |
+169 |     with pytest.raises(ClientRefusedError):
+    -         ImagePeerPin(cast(PeerMode, mode), cast(int, uid))
+170 +         ImagePeerPin(cast(PeerMode, mode), cast("int", uid))
+171 |
+    |
+
+unused-function-argument: Unused function argument: `path`
+   --> tests\unit\transport\test_sbox_client.py:206:34
+    |
+204 |     monkeypatch: pytest.MonkeyPatch,
+205 | ) -> None:
+206 |     async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    |                                  ^^^^
+207 |         raise AssertionError("no connection permitted")
+    |
+
+too-many-statements: Too many statements (63 > 50)
+   --> tests\unit\transport\test_sbox_client.py:299:5
+    |
+297 |     ],
+298 | )
+299 | def test_actual_unix_framing_and_after_send_unknown_semantics(fault: str, tmp_path: Path) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+300 |     """Framing DATA harness only: enters after the authentication seam, no fake peer proof."""
+    |
+
+too-many-statements: Too many statements (60 > 50)
+   --> tests\unit\transport\test_sbox_client.py:302:15
+    |
+300 |     """Framing DATA harness only: enters after the authentication seam, no fake peer proof."""
+301 |
+302 |     async def check() -> None:
+    |               ^^^^^
+303 |         seen: list[bytes] = []
+304 |         server_done = asyncio.Event()
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\transport\test_sbox_client.py:344:101
+    |
+342 |             reader, writer = await asyncio.open_unix_connection(str(tmp_path / "frame.sock"))
+343 |             data, request_id = request_frame(_request())
+344 |             # A small caller deadline bounds idle reply too; 10ms frame deadline starts at FIRST byte.
+    |                                                                                                     ^^
+345 |             call = _client()._roundtrip(
+346 |                 reader, writer, data, request_id, ChannelLimits(100, 10, 65536), 100000000
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_software_live_lock.py:24:21
+   |
+22 |         if isinstance(self.phases, Exception):
+23 |             raise self.phases
+24 |         return cast(tuple[int, ...] | None, self.phases)
+   |                     ^^^^^^^^^^^^^^^^^^^^^^
+help: Add quotes
+   |
+23 |             raise self.phases
+   -         return cast(tuple[int, ...] | None, self.phases)
+24 +         return cast("tuple[int, ...] | None", self.phases)
+25 |
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_software_live_lock.py:34:79
+   |
+32 | def test_software_lock_never_lowers_existing_phase_requirement(required: object) -> None:
+33 |     with pytest.raises(SoftwareLockRefusedError, match="REQUIREMENTS_REFUSED"):
+34 |         software_live_lock(PhaseData(tuple(range(1, 21))), live_requires=cast(int, required))
+   |                                                                               ^^^
+help: Add quotes
+   |
+33 |     with pytest.raises(SoftwareLockRefusedError, match="REQUIREMENTS_REFUSED"):
+   -         software_live_lock(PhaseData(tuple(range(1, 21))), live_requires=cast(int, required))
+34 +         software_live_lock(PhaseData(tuple(range(1, 21))), live_requires=cast("int", required))
+35 |
+   |
+
+collection-literal-concatenation: Consider `(*tuple(range(1, 20)), 19)` instead of concatenation
+  --> tests\unit\transport\test_software_live_lock.py:45:9
+   |
+43 |         tuple(range(2, 21)),
+44 |         (True, *range(2, 20)),
+45 |         tuple(range(1, 20)) + (19,),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+46 |         tuple(range(1, 20)) + (21,),
+47 |         list(range(1, 20)),
+   |
+help: Replace with `(*tuple(range(1, 20)), 19)`
+
+collection-literal-concatenation: Consider `(*tuple(range(1, 20)), 21)` instead of concatenation
+  --> tests\unit\transport\test_software_live_lock.py:46:9
+   |
+44 |         (True, *range(2, 20)),
+45 |         tuple(range(1, 20)) + (19,),
+46 |         tuple(range(1, 20)) + (21,),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+47 |         list(range(1, 20)),
+48 |         ValueError("SYNTHETIC_PRIVATE_PRODUCER_DETAIL"),
+   |
+help: Replace with `(*tuple(range(1, 20)), 21)`
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_software_live_lock.py:66:59
+   |
+64 |     assert checker is not None
+65 |     with pytest.raises(SoftwareLockRefusedError, match="DEADLINE_REFUSED"):
+66 |         asyncio.run(checker.require_open(deadline_ns=cast(int, deadline)))
+   |                                                           ^^^
+67 |     assert data.deadlines == []
+   |
+help: Add quotes
+   |
+65 |     with pytest.raises(SoftwareLockRefusedError, match="DEADLINE_REFUSED"):
+   -         asyncio.run(checker.require_open(deadline_ns=cast(int, deadline)))
+66 +         asyncio.run(checker.require_open(deadline_ns=cast("int", deadline)))
+67 |     assert data.deadlines == []
+   |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\transport\test_software_live_lock.py:72:39
+   |
+70 | def test_existing_predicate_is_read_afresh_without_caching_software_pass() -> None:
+71 |     data = PhaseData(tuple(range(1, 20)))
+72 |     checker = software_live_lock(cast(PassedPhaseSource, data), live_requires=19)
+   |                                       ^^^^^^^^^^^^^^^^^
+73 |     assert checker is not None
+74 |     asyncio.run(checker.require_open(deadline_ns=100))
+   |
+help: Add quotes
+   |
+71 |     data = PhaseData(tuple(range(1, 20)))
+   -     checker = software_live_lock(cast(PassedPhaseSource, data), live_requires=19)
+72 +     checker = software_live_lock(cast("PassedPhaseSource", data), live_requires=19)
+73 |     assert checker is not None
+   |
+
+Found 34 errors.
+[*] 18 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

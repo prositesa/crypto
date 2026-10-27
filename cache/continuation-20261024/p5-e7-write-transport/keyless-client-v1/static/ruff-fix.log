@@ -1,0 +1,110 @@
+line-too-long: Line too long (218 > 100)
+    --> tests\architecture\test_tripwires.py:1993:101
+     |
+1991 | …
+1992 | …
+1993 | …, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and isinstance(node.value, ast.Constant)}
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1994 | …
+1995 | …
+     |
+
+line-too-long: Line too long (164 > 100)
+    --> tests\architecture\test_tripwires.py:2052:101
+     |
+2050 | …
+2051 | …
+2052 | …sinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "LiveLockOpen")
+     |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2053 | …
+     |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\transport\test_sbox_client.py:157:26
+    |
+157 | @pytest.mark.parametrize("frame,reply", [(1001, 65536), (1000, 65537)])
+    |                          ^^^^^^^^^^^^^
+158 | def test_limits_cannot_exceed_normative_frame_or_client_allocation_guard(
+159 |     frame: int, reply: int
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\transport\test_sbox_client.py:166:5
+    |
+165 | @pytest.mark.parametrize(
+166 |     "mode,uid", [("uid", 1010), (PeerMode.UID, True), (PeerMode.UID, 1000), (PeerMode.UID, 65534)]
+    |     ^^^^^^^^^^
+167 | )
+168 | def test_image_pin_data_does_not_accept_spoofed_or_overflow_identity(
+    |
+help: Use a `tuple` for the first argument
+
+unused-function-argument: Unused function argument: `path`
+   --> tests\unit\transport\test_sbox_client.py:208:34
+    |
+206 |     monkeypatch: pytest.MonkeyPatch,
+207 | ) -> None:
+208 |     async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    |                                  ^^^^
+209 |         raise AssertionError("no connection permitted")
+    |
+
+too-many-statements: Too many statements (63 > 50)
+   --> tests\unit\transport\test_sbox_client.py:301:5
+    |
+299 |     ],
+300 | )
+301 | def test_actual_unix_framing_and_after_send_unknown_semantics(fault: str, tmp_path: Path) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+302 |     """Framing DATA harness only: enters after the authentication seam, no fake peer proof."""
+    |
+
+too-many-statements: Too many statements (60 > 50)
+   --> tests\unit\transport\test_sbox_client.py:304:15
+    |
+302 |     """Framing DATA harness only: enters after the authentication seam, no fake peer proof."""
+303 |
+304 |     async def check() -> None:
+    |               ^^^^^
+305 |         seen: list[bytes] = []
+306 |         server_done = asyncio.Event()
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\transport\test_sbox_client.py:346:101
+    |
+344 |             reader, writer = await asyncio.open_unix_connection(str(tmp_path / "frame.sock"))
+345 |             data, request_id = request_frame(_request())
+346 |             # A small caller deadline bounds idle reply too; 10ms frame deadline starts at FIRST byte.
+    |                                                                                                     ^^
+347 |             call = _client()._roundtrip(
+348 |                 reader, writer, data, request_id, ChannelLimits(100, 10, 65536), 100000000
+    |
+
+collection-literal-concatenation: Consider `(*tuple(range(1, 20)), 19)` instead of concatenation
+  --> tests\unit\transport\test_software_live_lock.py:45:9
+   |
+43 |         tuple(range(2, 21)),
+44 |         (True, *range(2, 20)),
+45 |         tuple(range(1, 20)) + (19,),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+46 |         tuple(range(1, 20)) + (21,),
+47 |         list(range(1, 20)),
+   |
+help: Replace with `(*tuple(range(1, 20)), 19)`
+
+collection-literal-concatenation: Consider `(*tuple(range(1, 20)), 21)` instead of concatenation
+  --> tests\unit\transport\test_software_live_lock.py:46:9
+   |
+44 |         (True, *range(2, 20)),
+45 |         tuple(range(1, 20)) + (19,),
+46 |         tuple(range(1, 20)) + (21,),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+47 |         list(range(1, 20)),
+48 |         ValueError("SYNTHETIC_PRIVATE_PRODUCER_DETAIL"),
+   |
+help: Replace with `(*tuple(range(1, 20)), 21)`
+
+Found 28 errors (18 fixed, 10 remaining).
+No fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

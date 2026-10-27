@@ -1,0 +1,729 @@
+"""C5 actual Core-owned HUMAN settings projection, private file and journal binding.
+
+The core.sock listener owns native portal identity. This owner never accepts a
+caller UID, actor, authenticated flag, provider credential or authority DTO.
+BRAIN_ADMIN is durable before the file and in-memory effect. A missing, stale,
+tampered or uncertain materialization refuses rather than inventing a replay.
+Accounts/sign-in/enable/CLI activation remain separate unavailable capabilities.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import stat
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Literal, cast
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+from trader.agent.brain.settings import BrainSettings, ProviderBudget
+from trader.config.brain_keys import (
+    AI_EARLY_CADENCE_S,
+    AI_EARLY_CYCLE_OFFSET_S,
+    AI_EARLY_ENABLED,
+    AI_EARLY_FORECAST_DEADLINE_S,
+    AI_EARLY_HORIZONS_S,
+    AI_EARLY_SYMBOLS,
+    AI_MAX_CONCURRENT_CALLS,
+    CALL_CAP_KEYS,
+    EPISODE_MAX_REPAIR,
+    MIN_GAP_KEYS,
+    MODEL_KEYS,
+    PARALLEL_KEYS,
+    RAMP_KEYS,
+)
+from trader.config.errors import ConfigError
+from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
+from trader.config.registry import DefaultKind
+from trader.config.settings import Settings
+from trader.config.vocab import AiReach, KeyClass
+from trader_domain import brain_adminwire as aw
+from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_ids import MAX_INT64, Sha256Hex
+from trader_domain.brain_records import GENESIS_HASH, AdminVerb, BrainAdminRecord, read_entry
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
+    from trader.config.registry import AnyKey, Key, Registry
+
+_DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+_READ = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
+_TEMP = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
+_FILE_MODE = 0o600
+_PARENT_MODE = 0o700
+_MAX_BYTES = 64 * 1024
+_NAME = "settings.json"
+_SUPPORTED = frozenset({AdminVerb.CYCLE_SET, AdminVerb.ROLES_SET, AdminVerb.PROVIDER_DISABLE})
+_LEGACY_CYCLE_KEYS = (
+    AI_EARLY_ENABLED,
+    AI_EARLY_CADENCE_S,
+    AI_MAX_CONCURRENT_CALLS,
+    *CALL_CAP_KEYS.values(),
+    *MIN_GAP_KEYS.values(),
+    *PARALLEL_KEYS.values(),
+    *RAMP_KEYS.values(),
+)
+_CYCLE_KEYS = (
+    *_LEGACY_CYCLE_KEYS,
+    AI_EARLY_SYMBOLS,
+    AI_EARLY_CYCLE_OFFSET_S,
+    AI_EARLY_FORECAST_DEADLINE_S,
+    AI_EARLY_HORIZONS_S,
+    EPISODE_MAX_REPAIR,
+)
+_LEGACY_ALLOWED = {
+    key.name: key for key in (*_LEGACY_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)
+}
+_ALLOWED = {key.name: key for key in (*_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
+_sync = os.fsync
+_write = os.write
+
+
+class SettingsRefusedError(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("BRAIN_SETTINGS_REFUSED")
+
+
+class _DocumentV1(BaseModel):
+    model_config = ConfigDict(
+        frozen=True, strict=True, extra="forbid", revalidate_instances="always"
+    )
+    v: int = Field(strict=True, ge=1, le=1)
+    generation: int = Field(strict=True, ge=1, le=MAX_INT64)
+    record_hash: Sha256Hex
+    base_sha256: Sha256Hex
+    values: tuple[aw.SettingChange, ...] = Field(max_length=128)
+
+    @field_validator("values")
+    @classmethod
+    def sorted_unique(cls, values: tuple[aw.SettingChange, ...]) -> tuple[aw.SettingChange, ...]:
+        keys = tuple(row.key for row in values)
+        if keys != tuple(sorted(set(keys))):
+            raise ValueError("canonical settings order")
+        return values
+
+
+class _DocumentV2(BaseModel):
+    model_config = ConfigDict(
+        frozen=True, strict=True, extra="forbid", revalidate_instances="always"
+    )
+    v: int = Field(strict=True, ge=2, le=2)
+    generation: int = Field(strict=True, ge=1, le=MAX_INT64)
+    record_hash: Sha256Hex
+    base_sha256: Sha256Hex
+    values: tuple[aw.SettingChangeV2, ...] = Field(max_length=128)
+
+    @field_validator("values")
+    @classmethod
+    def sorted_unique(
+        cls, values: tuple[aw.SettingChangeV2, ...]
+    ) -> tuple[aw.SettingChangeV2, ...]:
+        keys = tuple(row.key for row in values)
+        if keys != tuple(sorted(set(keys))):
+            raise ValueError("canonical settings order")
+        return values
+
+    journal_base_revision: int = Field(strict=True, ge=1, le=2)
+
+
+def _value[T](settings: Settings, key: Key[T], *, registry: Registry | None = None) -> T:
+    selected = default_registry() if registry is None else registry
+    value = settings.get(key)
+    # Every read still enters the actual registry's strict native value validator.
+    return cast("T", selected.parse_value(key, json.dumps(value)))
+
+
+def snapshot(settings: Settings) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
+    """A fresh validated code registry per public snapshot, not per value."""
+    return _snapshot(settings, registry=default_registry())
+
+
+def _snapshot(
+    settings: Settings, *, registry: Registry
+) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
+    if type(settings) is not Settings:
+        raise RuntimeRefusedError("NATIVE_SETTINGS_REQUIRED")
+    budgets = []
+    for provider in MIN_GAP_KEYS:
+        caps = [
+            _value(settings, CALL_CAP_KEYS[provider, period], registry=registry)
+            for period in ("max_calls_hour", "max_calls_5h", "max_calls_day")
+        ]
+        week_key = CALL_CAP_KEYS[provider, "max_calls_week"]
+        week = (
+            None
+            if settings.get_optional(week_key) is None
+            else _value(settings, week_key, registry=registry)
+        )
+        hour, five_hours, day = caps
+        budgets.append(
+            ProviderBudget(
+                provider,
+                hour,
+                five_hours,
+                day,
+                week,
+                _value(settings, MIN_GAP_KEYS[provider], registry=registry),
+                _value(settings, RAMP_KEYS[provider], registry=registry),
+                _value(settings, PARALLEL_KEYS[provider], registry=registry),
+            )
+        )
+    enabled = frozenset(
+        (
+            provider
+            for provider, key in zip(ProviderId, PROVIDER_ENABLED_KEYS, strict=True)
+            if _value(settings, key, registry=registry)
+        )
+    )
+    if not enabled <= frozenset(MIN_GAP_KEYS):
+        raise RuntimeRefusedError("PROVIDER_BUDGET_UNAVAILABLE")
+    models = {
+        (provider, role): _value(settings, key, registry=registry)
+        for (provider, role), key in MODEL_KEYS.items()
+        if settings.get_optional(key) is not None
+    }
+    return (
+        BrainSettings(
+            tuple(budgets),
+            enabled,
+            _value(settings, AI_MAX_CONCURRENT_CALLS, registry=registry),
+            _value(settings, AI_EARLY_CADENCE_S, registry=registry),
+            5 * 1000,
+        ),
+        models,
+    )
+
+
+def _scope(revision: int) -> dict[str, AnyKey]:
+    if type(revision) is not int or revision not in {1, 2}:
+        raise SettingsRefusedError
+    return _LEGACY_ALLOWED if revision == 1 else _ALLOWED
+
+
+def _overrides(
+    values: tuple[aw.SettingChange | aw.SettingChangeV2, ...],
+    *,
+    registry: Registry,
+    revision: int = 2,
+) -> dict[str, aw.SettingValueV2]:
+    allowed = _scope(revision)
+    result: dict[str, aw.SettingValueV2] = {}
+    for row in values:
+        key = allowed.get(row.key)
+        if key is None or key.cls is not KeyClass.H:
+            raise SettingsRefusedError
+        rule = registry.rule_for(key.name)
+        if rule is None or rule.ai_reach is not AiReach.NEVER:
+            raise SettingsRefusedError
+        if row.value is None:
+            if key.default.kind is not DefaultKind.OPTIONAL_UNSET:
+                raise SettingsRefusedError
+        else:
+            native = registry.parse_value(key, json.dumps(row.value))
+            aw.SettingChangeV2.model_validate({"key": row.key, "value": native}, strict=True)
+        # This file is not an enable/account authority path.
+        if key in PROVIDER_ENABLED_KEYS and row.value is not False:
+            raise SettingsRefusedError
+        result[row.key] = row.value
+    return result
+
+
+def _merged(
+    base: Settings, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...], *, registry: Registry
+) -> Settings:
+    if type(base) is not Settings:
+        raise SettingsRefusedError
+    current = dict(base.values)
+    for name, value in _overrides(values, registry=registry).items():
+        if value is None:
+            current.pop(name, None)
+        else:
+            current[name] = value
+    result = Settings(base.bootstrap, MappingProxyType(current), base.versions)
+    _snapshot(result, registry=registry)  # same actual native validators for every value
+    return result
+
+
+def _rows(values: dict[str, aw.SettingValueV2]) -> tuple[aw.SettingChangeV2, ...]:
+    return tuple(
+        aw.SettingChangeV2.model_validate({"key": name, "value": values[name]}, strict=True)
+        for name in sorted(values)
+    )
+
+
+def _scalar_rows(values: dict[str, aw.SettingValueV2]) -> tuple[aw.SettingChange, ...]:
+    return tuple(
+        aw.SettingChange.model_validate({"key": name, "value": values[name]}, strict=True)
+        for name in sorted(values)
+    )
+
+
+def _effective(
+    base: Settings,
+    values: tuple[aw.SettingChange | aw.SettingChangeV2, ...],
+    *,
+    registry: Registry,
+    revision: int = 2,
+) -> dict[str, aw.SettingValueV2]:
+    allowed = _scope(revision)
+    _overrides(values, registry=registry, revision=revision)
+    merged = _merged(base, values, registry=registry)
+    result: dict[str, aw.SettingValueV2] = {}
+    for name, key in allowed.items():
+        value = merged.get_optional(key)
+        if value is not None:
+            value = registry.parse_value(key, json.dumps(value))
+        result[name] = aw.SettingChangeV2.model_validate(
+            {"key": name, "value": value}, strict=True
+        ).value
+    return result
+
+
+def _private(info: os.stat_result) -> bool:
+    return (
+        stat.S_ISREG(info.st_mode)
+        and info.st_uid == os.geteuid()
+        and stat.S_IMODE(info.st_mode) == _FILE_MODE
+        and info.st_nlink == 1
+    )
+
+
+def _require(*, condition: bool) -> None:
+    if not condition:
+        raise SettingsRefusedError
+
+
+def _load_document(body: bytes, *, registry: Registry) -> _DocumentV1 | _DocumentV2:
+    raw = loads_strict(body)
+    if type(raw) is not dict or type(raw.get("v")) is not int:
+        raise SettingsRefusedError
+    document: _DocumentV1 | _DocumentV2
+    if raw["v"] == 1:
+        document = _DocumentV1.model_validate_json(body, strict=True)
+    elif raw["v"] == aw.PRIVATE_ADMIN_READER_REVISION:
+        document = _DocumentV2.model_validate_json(body, strict=True)
+    else:
+        raise SettingsRefusedError
+    _require(condition=canonical_bytes(document.model_dump(mode="python")) == body)
+    _overrides(document.values, registry=registry, revision=document.v)
+    return document
+
+
+def _write_all(fd: int, body: bytes) -> None:
+    offset = 0
+    while offset < len(body):
+        written = _write(fd, body[offset:])
+        if written <= 0:
+            raise OSError("settings write refused")
+        offset += written
+
+
+class SettingsFile:
+    """One actual FD/flock owner; file acknowledgement follows file+directory fsync.
+
+    The private brain directory is supplied by the native Core factory. A unit
+    directory under uid1000 proves mechanics only, not IMAGE CoreUID provisioning.
+    Failed publication latches; reopen must bind exact file to the journal before
+    any setting can be used. No rollback/truncate/repair/secret read occurs.
+    """
+
+    def __init__(self, directory: Path, journal: BrainJournal, base: Settings) -> None:
+        if (
+            type(journal) is not BrainJournal
+            or type(base) is not Settings
+            or not directory.is_absolute()
+        ):
+            raise SettingsRefusedError
+        # Code-key schemas are immutable for this owner. Build/validate them once;
+        # still parse every value on every transaction. No process-global cache.
+        self._registry = default_registry()
+        self._path = directory
+        self._journal = journal
+        self._base = Settings(
+            base.bootstrap,
+            MappingProxyType(dict(base.values)),
+            MappingProxyType(dict(base.versions)),
+        )
+        self._base_digest = canonical_sha256(self.effective_values(()))
+        self._legacy_base_digest = canonical_sha256(
+            _effective(self._base, (), registry=self._registry, revision=1)
+        )
+        self._journal_base_revision = 2
+        self._fd: int | None = None
+        self._broken = False
+        self._sequence = 0
+        self.document: _DocumentV1 | _DocumentV2 | None = None
+        self._body: bytes | None = None
+        self._identity: tuple[int, int] | None = None
+        try:
+            self._fd = os.open(directory, _DIRECTORY)
+            self._parent()
+            fcntl.flock(self._fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            body, identity = self._read()
+            if body is not None:
+                self.document = _load_document(body, registry=self._registry)
+                self._journal_base_revision = (
+                    self.document.journal_base_revision
+                    if isinstance(self.document, _DocumentV2)
+                    else 1
+                )
+            self._body, self._identity = body, identity
+            self.check()
+            _sync(self._fd)
+        except BaseException:
+            self.close()
+            raise
+
+    @property
+    def base_digest(self) -> str:
+        return self._base_digest
+
+    @property
+    def values(self) -> tuple[aw.SettingChange | aw.SettingChangeV2, ...]:
+        return () if self.document is None else self.document.values
+
+    @property
+    def digest(self) -> str:
+        return canonical_sha256(
+            _effective(
+                self._base, self.values, registry=self._registry, revision=self.storage_revision
+            )
+        )
+
+    @property
+    def current_digest(self) -> str:
+        return canonical_sha256(self.effective_values(self.values))
+
+    @property
+    def storage_revision(self) -> Literal[1, 2]:
+        return 1 if isinstance(self.document, _DocumentV1) else 2
+
+    @property
+    def generation(self) -> int:
+        return 0 if self.document is None else self.document.generation
+
+    @property
+    def record_hash(self) -> str:
+        return GENESIS_HASH if self.document is None else self.document.record_hash
+
+    def effective_values(
+        self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...]
+    ) -> dict[str, aw.SettingValueV2]:
+        return _effective(self._base, values, registry=self._registry)
+
+    def preview(
+        self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...]
+    ) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
+        return _snapshot(
+            _merged(self._base, values, registry=self._registry), registry=self._registry
+        )
+
+    def validate_values(self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...]) -> None:
+        _overrides(values, registry=self._registry)
+
+    def validate_base(self, base: Settings) -> None:
+        _require(
+            condition=canonical_sha256(_effective(base, (), registry=self._registry))
+            == self._base_digest
+        )
+
+    def _parent(self) -> int:
+        fd = self._fd
+        if fd is None or self._broken or self._path.resolve(strict=True) != self._path:
+            raise SettingsRefusedError
+        held, current = os.fstat(fd), self._path.lstat()
+        if (
+            (held.st_dev, held.st_ino) != (current.st_dev, current.st_ino)
+            or not stat.S_ISDIR(held.st_mode)
+            or held.st_uid != os.geteuid()
+            or stat.S_IMODE(held.st_mode) != _PARENT_MODE
+        ):
+            raise SettingsRefusedError
+        return fd
+
+    def _read(self) -> tuple[bytes | None, tuple[int, int] | None]:
+        fd = self._parent()
+        try:
+            opened = os.open(_NAME, _READ, dir_fd=fd)
+        except FileNotFoundError:
+            return None, None
+        try:
+            before = os.fstat(opened)
+            if not _private(before) or not 0 < before.st_size <= _MAX_BYTES:
+                raise SettingsRefusedError
+            body = os.read(opened, _MAX_BYTES + 1)
+            after = os.fstat(opened)
+            current = os.stat(_NAME, dir_fd=fd, follow_symlinks=False)
+            identity = before.st_dev, before.st_ino
+            if (
+                len(body) != before.st_size
+                or len(body) > _MAX_BYTES
+                or (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+                != (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                or (current.st_dev, current.st_ino) != identity
+                or not _private(after)
+                or not _private(current)
+            ):
+                raise SettingsRefusedError
+            _sync(opened)
+            return body, identity
+        finally:
+            os.close(opened)
+
+    def check(self) -> None:
+        self._parent()
+        if self._read() != (self._body, self._identity):
+            raise SettingsRefusedError
+        last = None
+        count = 0
+        previous = (
+            self._legacy_base_digest if self._journal_base_revision == 1 else self._base_digest
+        )
+        for entry in BrainJournal.replay(self._journal):
+            native = read_entry(entry.line())
+            record = native.record
+            if type(record) is BrainAdminRecord and record.verb in _SUPPORTED:
+                if record.before_sha256 != previous:
+                    raise SettingsRefusedError
+                last = native
+                count += 1
+                previous = record.after_sha256
+        if last is None:
+            if self.document is not None:
+                raise SettingsRefusedError
+        elif (
+            self.document is None
+            or self.document.base_sha256
+            != (self._legacy_base_digest if self.storage_revision == 1 else self._base_digest)
+            or (self.document.record_hash, self.document.generation, self.digest)
+            != (last.record_hash, count, previous)
+        ):
+            raise SettingsRefusedError
+
+    def publish(
+        self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...], record_hash: str
+    ) -> None:
+        """Only BrainAdmin calls this after append. Failures cannot acknowledge effect."""
+        fd = self._parent()
+        document = _DocumentV2(
+            v=2,
+            generation=self.generation + 1,
+            record_hash=record_hash,
+            base_sha256=self._base_digest,
+            values=_rows({row.key: row.value for row in values}),
+            journal_base_revision=self._journal_base_revision,
+        )
+        body = canonical_bytes(document.model_dump(mode="python"))
+        if len(body) > _MAX_BYTES:
+            raise SettingsRefusedError
+        self.validate_values(values)
+        self._sequence += 1
+        name = f".settings.{os.getpid()}.{self._sequence}"
+        opened: int | None = None
+        owned: tuple[int, int] | None = None
+        try:
+            opened = os.open(name, _TEMP, _FILE_MODE, dir_fd=fd)
+            info = os.fstat(opened)
+            owned = info.st_dev, info.st_ino
+            os.fchmod(opened, _FILE_MODE)
+            _write_all(opened, body)
+            _sync(opened)
+            self._parent()
+            _require(condition=self._read() == (self._body, self._identity))
+            temp = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            _require(condition=(temp.st_dev, temp.st_ino) == owned and _private(temp))
+            os.replace(name, _NAME, src_dir_fd=fd, dst_dir_fd=fd)
+            _sync(fd)
+            _require(condition=self._read() == (body, owned))
+            self.document, self._body, self._identity = document, body, owned
+            self.check()
+        except BaseException:
+            self._broken = True
+            raise
+        finally:
+            if opened is not None:
+                os.close(opened)
+            try:
+                left = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                if owned == (left.st_dev, left.st_ino):
+                    os.unlink(name, dir_fd=fd)
+
+    def close(self) -> None:
+        fd, self._fd = self._fd, None
+        if fd is not None:
+            os.close(fd)
+
+
+class BrainAdmin:
+    """Synchronous event-loop transaction: native portal listener is its sole IPC caller."""
+
+    def __init__(self, base: Settings, runtime: BrainRuntime, files: SettingsFile) -> None:
+        if type(runtime) is not BrainRuntime or type(files) is not SettingsFile:
+            raise SettingsRefusedError
+        self._runtime, self._files = runtime, files
+        self._cycle_wake: Callable[[], None] | None = None
+        files.validate_base(base)
+        files.check()
+        runtime.configure(*files.preview(files.values))
+
+    def bind_cycle_wake(self, wake: Callable[[], None]) -> None:
+        """Core composition only; notification conveys no context/peer authority."""
+        if self._cycle_wake is not None or not callable(wake):
+            raise SettingsRefusedError
+        self._cycle_wake = wake
+
+    def _state(self, request_id: str, *, version: int, applied: bool = False) -> aw.AdminReply:
+        self._files.check()
+        values = self._files.effective_values(self._files.values)
+        if version == 1:
+            if any(type(value) is tuple for value in values.values()):
+                return self._refused(request_id, "CAPABILITY_UNAVAILABLE", version=version)
+            return aw.AdminState(
+                v=1,
+                request_id=request_id,
+                verb="brain.reply",
+                state="APPLIED" if applied else "CURRENT",
+                generation=self._files.generation,
+                settings_sha256=self._files.current_digest,
+                journal_hash=self._files.record_hash,
+                values=_scalar_rows(values),
+                dispatch_capability="UNVERIFIED",
+            )
+        return aw.AdminStateV2(
+            v=2,
+            request_id=request_id,
+            verb="brain.reply",
+            state="APPLIED" if applied else "CURRENT",
+            generation=self._files.generation,
+            settings_sha256=self._files.current_digest,
+            journal_hash=self._files.record_hash,
+            values=_rows(values),
+            dispatch_capability="UNVERIFIED",
+            storage_revision=self._files.storage_revision,
+            settings_revision=2,
+        )
+
+    def _changes(
+        self, request: aw.AdminWrite | aw.AdminWriteV2
+    ) -> tuple[aw.SettingChange | aw.SettingChangeV2, ...]:
+        current = {row.key: row.value for row in self._files.values}
+        if request.verb is AdminVerb.PROVIDER_DISABLE:
+            if request.provider_id is None or request.changes:
+                raise ValueError("SETTINGS_INPUT_REFUSED")
+            key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(request.provider_id)]
+            current[key.name] = False
+        else:
+            if not request.changes:
+                raise ValueError("SETTINGS_INPUT_REFUSED")
+            if request.verb is AdminVerb.CYCLE_SET:
+                if request.provider_id is not None:
+                    raise ValueError("SETTINGS_INPUT_REFUSED")
+                allowed = {key.name for key in _CYCLE_KEYS}
+            else:
+                if request.provider_id is None:
+                    raise ValueError("SETTINGS_INPUT_REFUSED")
+                allowed = {
+                    key.name
+                    for (provider, _role), key in MODEL_KEYS.items()
+                    if provider is request.provider_id
+                }
+            for row in request.changes:
+                if row.key not in allowed:
+                    raise ValueError("SETTINGS_INPUT_REFUSED")
+                current[row.key] = row.value
+        values = _rows(current)
+        try:
+            self._files.validate_values(values)
+        except SettingsRefusedError:
+            # This validation is pure and precedes any journal/file/runtime effect.
+            # Private file checks elsewhere still latch PENDING_OR_BROKEN.
+            raise ValueError("SETTINGS_INPUT_REFUSED") from None
+        return values
+
+    def _write_request(self, native: aw.AdminWrite | aw.AdminWriteV2) -> aw.AdminReply:
+        if native.verb not in _SUPPORTED:
+            return self._refused(native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v)
+        self._files.check()
+        if native.if_settings_sha256 != self._files.current_digest:
+            return self._refused(native.request_id, "STALE_SETTINGS", version=native.v)
+        values = self._changes(native)
+        effective = self._files.effective_values(values)
+        if native.v == 1 and any(type(value) is tuple for value in effective.values()):
+            return self._refused(native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v)
+        after = canonical_sha256(effective)
+        if after == self._files.current_digest:
+            return self._state(native.request_id, version=native.v)
+        policy, models = self._files.preview(values)
+        self._runtime.check_configuration(policy, models)
+        record = BrainAdminRecord(
+            at_utc_ns=self._runtime.clock.now_utc_ns(),
+            verb=native.verb,
+            actor="HUMAN",
+            device_id=native.device_id,
+            provider_id=native.provider_id,
+            account_id=None,
+            before_sha256=self._files.digest,
+            after_sha256=after,
+            terms_status=None,
+            switch_reason=None,
+            code_chars=None,
+        )
+        entry = self._runtime.journal.append(record)
+        self._files.publish(values, entry.record_hash)
+        self._runtime.configure(policy, models)
+        if self._cycle_wake is not None:
+            self._cycle_wake()
+        return self._state(native.request_id, version=native.v, applied=True)
+
+    def handle(self, request: aw.AdminRequest) -> aw.AdminReply:
+        # Fresh native codec re-enters all nested validators; no existing-instance shortcut.
+        native = aw.decode_request(aw.encode_request(request))
+        try:
+            if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):
+                if native.verb != "brain.status":
+                    return self._refused(
+                        native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v
+                    )
+                return self._state(native.request_id, version=native.v)
+            return self._write_request(native)
+        except RuntimeRefusedError as error:
+            return self._refused(
+                native.request_id,
+                "CALLS_BUSY" if error.code == "CONFIGURATION_CALLS_BUSY" else "SETTINGS_REFUSED",
+                version=native.v,
+            )
+        except (ConfigError, ValueError, TypeError):
+            return self._refused(native.request_id, "SETTINGS_REFUSED", version=native.v)
+        except (OSError, SettingsRefusedError, JournalBrokenError):
+            self._runtime.refuse_configuration()
+            return self._refused(native.request_id, "PENDING_OR_BROKEN", version=native.v)
+
+    @staticmethod
+    def _refused(
+        request_id: str,
+        code: Literal[
+            "CAPABILITY_UNAVAILABLE",
+            "STALE_SETTINGS",
+            "SETTINGS_REFUSED",
+            "PENDING_OR_BROKEN",
+            "CALLS_BUSY",
+        ],
+        *,
+        version: int,
+    ) -> aw.AdminRefused | aw.AdminRefusedV2:
+        if version == 1:
+            return aw.AdminRefused(v=1, request_id=request_id, verb="brain.refused", code=code)
+        return aw.AdminRefusedV2(v=2, request_id=request_id, verb="brain.refused", code=code)
+
+    def close(self) -> None:
+        self._files.close()

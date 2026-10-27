@@ -1,0 +1,17 @@
+{
+  "ruff": {
+    "code": 1,
+    "stdout": "try-consider-else: Consider moving this statement to an `else` block\n   --> src\\trader\\agent\\brain\\cycle.py:529:13\n    |\n527 |         try:\n528 |             policy = self._current_policy()\n529 |             return policy.enabled and policy.max_repair == MAX_ATTEMPT\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n530 |         except (RuntimeError, ValueError, OSError):\n531 |             self.runtime.refuse_configuration()\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  "format": {
+    "code": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "code": 0,
+    "stdout": "Success: no issues found in 9 source files\n",
+    "stderr": ""
+  }
+}

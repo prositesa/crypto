@@ -1,0 +1,12 @@
+{
+  "ruff": {
+    "code": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "code": 1,
+    "stdout": "src\\trader_safebox\\vault\\keys.py:201: error: Incompatible types in assignment (expression has type \"RSAPrivateKey\", variable has type \"Ed25519PrivateKey\")  [assignment]\nsrc\\trader_safebox\\vault\\keys.py:446: error: Left operand of \"or\" is always false  [redundant-expr]\nFound 2 errors in 1 file (checked 1 source file)\n",
+    "stderr": ""
+  }
+}

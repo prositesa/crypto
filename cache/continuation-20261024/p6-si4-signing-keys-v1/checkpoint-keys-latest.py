@@ -44,6 +44,9 @@ _MAX_UINT64 = 2**64 - 1
 _RSA_BITS = 2048
 _RSA_EXPONENT = 65537
 _NEXT = "_next"
+_MAX_HEADER_CHARS = 256
+_HEADER_LOW = 33
+_HEADER_HIGH = 126
 
 
 class KeyAlgorithm(StrEnum):
@@ -153,7 +156,7 @@ def _record(raw: bytes) -> _KeyRecord:
         ):
             data["algorithm"] = KeyAlgorithm(data["algorithm"])
             result = _KeyRecord(**data)
-    except Exception:
+    except Exception:  # noqa: BLE001 -- Foreign crypto/codec text never escapes fixed refusals.
         result = None
     finally:
         del raw
@@ -164,19 +167,17 @@ def _record(raw: bytes) -> _KeyRecord:
 
 
 def _public_pem(public: bytes, algorithm: KeyAlgorithm) -> str:
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-    from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
-    from cryptography.hazmat.primitives.serialization import (
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.serialization import (  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
         Encoding,
         PublicFormat,
         load_der_public_key,
     )
 
     key = load_der_public_key(public)
-    if (
-        algorithm is KeyAlgorithm.ED25519
-        and isinstance(key, Ed25519PublicKey)
-        or algorithm is KeyAlgorithm.RSA_2048
+    if (algorithm is KeyAlgorithm.ED25519 and isinstance(key, Ed25519PublicKey)) or (
+        algorithm is KeyAlgorithm.RSA_2048
         and isinstance(key, RSAPublicKey)
         and key.key_size == _RSA_BITS
     ):
@@ -185,9 +186,9 @@ def _public_pem(public: bytes, algorithm: KeyAlgorithm) -> str:
 
 
 def _new_private(algorithm: KeyAlgorithm) -> tuple[bytes, bytes]:
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from cryptography.hazmat.primitives.asymmetric.rsa import generate_private_key
-    from cryptography.hazmat.primitives.serialization import (
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.asymmetric.rsa import generate_private_key  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.serialization import (  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
         Encoding,
         NoEncryption,
         PrivateFormat,
@@ -206,11 +207,11 @@ def _new_private(algorithm: KeyAlgorithm) -> tuple[bytes, bytes]:
 
 
 def _signature(private: Secret, record: _KeyRecord, message: bytes) -> bytes:
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.asymmetric import padding
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
-    from cryptography.hazmat.primitives.serialization import (
+    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.asymmetric import padding  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
+    from cryptography.hazmat.primitives.serialization import (  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
         Encoding,
         PublicFormat,
         load_der_private_key,
@@ -222,17 +223,16 @@ def _signature(private: Secret, record: _KeyRecord, message: bytes) -> bytes:
         with private.view() as value:
             key = load_der_private_key(value, password=None)
         public = key.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
-        if public != base64.b64decode(record.public_key_spki_der_b64, validate=True):
-            raise ValueError("private/public mismatch")
-        if record.algorithm is KeyAlgorithm.ED25519 and isinstance(key, Ed25519PrivateKey):
-            result = key.sign(message)
-        elif (
-            record.algorithm is KeyAlgorithm.RSA_2048
-            and isinstance(key, RSAPrivateKey)
-            and key.key_size == _RSA_BITS
-        ):
-            result = key.sign(message, padding.PKCS1v15(), hashes.SHA256())
-    except Exception:
+        if public == base64.b64decode(record.public_key_spki_der_b64, validate=True):
+            if record.algorithm is KeyAlgorithm.ED25519 and isinstance(key, Ed25519PrivateKey):
+                result = key.sign(message)
+            elif (
+                record.algorithm is KeyAlgorithm.RSA_2048
+                and isinstance(key, RSAPrivateKey)
+                and key.key_size == _RSA_BITS
+            ):
+                result = key.sign(message, padding.PKCS1v15(), hashes.SHA256())
+    except Exception:  # noqa: BLE001 -- Foreign crypto/codec text never escapes fixed refusals.
         result = None
     finally:
         key = None
@@ -479,15 +479,15 @@ class HmacSigningKey:
     portal export or a device/venue admission proof. No HMAC key bytes leave.
     """
 
-    __slots__ = ("_secret", "_api_key_id", "_passphrase")
+    __slots__ = ("_api_key_id", "_passphrase", "_secret")
 
     def __init__(self, secret: Secret, api_key_id: str, passphrase: Secret | None) -> None:
         if (
             type(secret) is not Secret
             or (passphrase is not None and type(passphrase) is not Secret)
             or type(api_key_id) is not str
-            or not 0 < len(api_key_id) <= 256
-            or not all(33 <= ord(ch) <= 126 for ch in api_key_id)
+            or not 0 < len(api_key_id) <= _MAX_HEADER_CHARS
+            or not all(_HEADER_LOW <= ord(ch) <= _HEADER_HIGH for ch in api_key_id)
         ):
             raise KeyMismatchError("HMAC holder refused")
         self._secret, self._api_key_id, self._passphrase = secret, api_key_id, passphrase
@@ -509,16 +509,18 @@ class HmacSigningKey:
         try:
             with self._passphrase.view() as value:
                 result = bytes(value).decode("ascii")
-            if not 0 < len(result) <= 256 or not all(33 <= ord(ch) <= 126 for ch in result):
+            if not 0 < len(result) <= _MAX_HEADER_CHARS or not all(
+                _HEADER_LOW <= ord(ch) <= _HEADER_HIGH for ch in result
+            ):
                 result = None
-        except Exception:
+        except Exception:  # noqa: BLE001 -- Foreign crypto/codec text never escapes fixed refusals.
             result = None
         if result is None:
             raise KeyMismatchError("passphrase refused")
         return result
 
     def sign(self, message: bytes, *, sha512: bool = False) -> bytes:
-        from cryptography.hazmat.primitives import hashes, hmac
+        from cryptography.hazmat.primitives import hashes, hmac  # noqa: PLC0415 -- SI4 loads crypto only at an operation boundary.
 
         if type(message) is not bytes or type(sha512) is not bool:
             raise KeyMismatchError("HMAC input refused")
@@ -529,7 +531,7 @@ class HmacSigningKey:
                 holder = hmac.HMAC(value, hashes.SHA512() if sha512 else hashes.SHA256())
                 holder.update(message)
                 result = holder.finalize()
-        except Exception:
+        except Exception:  # noqa: BLE001 -- Foreign crypto/codec text never escapes fixed refusals.
             result = None
         finally:
             holder = None

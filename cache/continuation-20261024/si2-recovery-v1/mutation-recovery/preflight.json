@@ -1,0 +1,712 @@
+{
+  "status": "STATIC_CAMPAIGN_PREFLIGHT_ONLY_NO_CURRENT_MUTATIONS_EXECUTED",
+  "head": "7e0564480d5bf881d69f2325027813362e739258",
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "mutations": 44,
+  "union_literal_selectors": 57,
+  "targets": {
+    "src/trader_safebox/data/allowlist/binance.json": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+    "src/trader_safebox/data/allowlist/bybit.json": "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49",
+    "src/trader_safebox/data/allowlist/kraken.json": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+    "src/trader_safebox/data/allowlist/okx.json": "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d",
+    "src/trader_safebox/venues/common.py": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+    "tests/safebox/frozen/test_allowlist_pins_binance.py": "9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085"
+  },
+  "all_target_bytes_match_saved_and_adopted": true,
+  "all_selectors_in_first523_new_modules": true,
+  "cases": [
+    {
+      "id": "M01",
+      "plan_obligation": "a /sapi POST allowed",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "plan_obligation": "the deny check dropped",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix",
+        "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "plan_obligation": "MARKET accepted without reduceOnly",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "plan_obligation": "marginType CROSSED accepted",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "plan_obligation": "leverage 51",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "plan_obligation": "Bybit category spot accepted while SPOT is OFF (SI AMENDMENT FV): the schema admits spot and the spot selector is gone",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/bybit.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M06a",
+      "plan_obligation": "Bybit category spot in the order schema alone",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+        "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/bybit.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M06b",
+      "plan_obligation": "the Bybit spot selector dropped alone",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/bybit.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "plan_obligation": "OKX tdMode cross",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+        "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/okx.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "plan_obligation": "Kraken enabled",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "plan_obligation": "positionSide LONG (in the schema)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M09b",
+      "plan_obligation": "positionSide LONG (schema and the refused-by-name entry)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "plan_obligation": "read_allowed ignores the method",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "plan_obligation": "the read builder builds a WRITE row",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "plan_obligation": "the read builder sends POST /fapi/v1/order, DELETE /fapi/v1/order, POST /v5/order/create, POST /api/v5/account/set-leverage (the write row's method for its path)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "M12b",
+      "plan_obligation": "the read builder sends POST /api/v5/account/position/margin-balance (the refused-by-name entry dropped)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/okx.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "plan_obligation": "Kraken orders/status accepted with a parameter outside its schema",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M14",
+      "plan_obligation": "the Kraken /api/history/v3 prefix dropped",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M15",
+      "plan_obligation": "/api/auth/v1 opened as a prefix",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11",
+        "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M15b",
+      "plan_obligation": "/api/auth/v1 opened as a prefix and its refused-by-name entry dropped",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+        "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M16",
+      "plan_obligation": "priceProtect=true accepted",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M17",
+      "plan_obligation": "STOP_MARKET without workingType accepted",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M18",
+      "plan_obligation": "Bybit stopLoss without slTriggerBy accepted",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/bybit.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M19",
+      "plan_obligation": "OKX conditional with slTriggerPxType last accepted",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+        "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/okx.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M20",
+      "plan_obligation": "a PIN edit without its data (the USD-M marginType pin admits CROSSED)",
+      "tests": [
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "tests/safebox/frozen/test_allowlist_pins_binance.py",
+          "old_matches": 2,
+          "occurrence": 1
+        }
+      ]
+    },
+    {
+      "id": "M21",
+      "plan_obligation": "a host outside a venue's pinned domain",
+      "tests": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "M21b",
+      "plan_obligation": "a host outside the pinned domain with the code's domain check dropped",
+      "tests": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        },
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X01",
+      "plan_obligation": "a guard role accepted from core",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X02",
+      "plan_obligation": "OWN_CLIENT_ID_RE admits any role",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X03",
+      "plan_obligation": "a duplicate parameter in another case accepted",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X04",
+      "plan_obligation": "a dot segment accepted in a read path",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X05",
+      "plan_obligation": "an unlicensed row builds",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X06",
+      "plan_obligation": "the product check dropped (a product that is not built builds)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X07",
+      "plan_obligation": "the listenKey rows built for core",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X08",
+      "plan_obligation": "f_v(KRAKEN) = 0.0006 (ATK2-02)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "X09",
+      "plan_obligation": "COIN-M risk-increasing orders admitted (Q22)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "X10",
+      "plan_obligation": "OKX market without reduceOnly",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/okx.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "X11",
+      "plan_obligation": "a Kraken stp with a limit accepted",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "X12",
+      "plan_obligation": "a Kraken mkt from core",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/kraken.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "X13",
+      "plan_obligation": "the refused-by-name match case-sensitive",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+        "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X14",
+      "plan_obligation": "OKX cancel-algos sent as a plain object",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X15",
+      "plan_obligation": "a JSON flag written as a string",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+        "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    },
+    {
+      "id": "X16",
+      "plan_obligation": "the Binance VALID_STOP form without its mark condition",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form"
+      ],
+      "edits": [
+        {
+          "type": "json",
+          "file": "src/trader_safebox/data/allowlist/binance.json",
+          "edit_ast_parsed_only": true
+        }
+      ]
+    },
+    {
+      "id": "X17",
+      "plan_obligation": "a write rule names a parameter outside the closed schema (unknown parameters admitted)",
+      "tests": [
+        "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+        "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema"
+      ],
+      "edits": [
+        {
+          "type": "text",
+          "file": "src/trader_safebox/venues/common.py",
+          "old_matches": 1,
+          "occurrence": 0
+        }
+      ]
+    }
+  ],
+  "current_cached_runner": {
+    "sha256": "16ecdfe7bc8638baecceabac93c0aa2bf45a918f92af5afe28adf59d274ce18c",
+    "legacy_worktree_default_line": 28,
+    "fixed_windows_python_line": 29,
+    "host_pytest_lines": [
+      77,
+      84
+    ],
+    "weak_killed_accepts_failed_or_error_line": 123,
+    "do_not_execute_on_current_tree": true
+  },
+  "old_run4": {
+    "results_sha256": "5edbe8f1d16b72c6503d154416a0a02b438c63140ed32972ecf6d214d725f282",
+    "recorded_tool_sha256": "0bb50539a596c11c78b13fff9ff75c3107a32a2edb4d9dfbdd9a617002a96a45",
+    "platform_not_recorded_in_results": true,
+    "status": "Retained historical record44killed x2/0survivors; current Linux strict-causal evidence not established by this report."
+  },
+  "proposed_linux_control_contract": {
+    "order": "After required authoritative gate(a) on qualified dependency-integrated source; ROOT queue.",
+    "original_payload_44_exact": true,
+    "execution": "Existing official offline ContainerSpec/run_container normal governor; one isolated scratch copy, each named pytest in a fresh process using the official recorder.",
+    "baseline": "Union57 selectors must pass without collection errors/skip/deselection on scratch source bound to all current source pins.",
+    "kill": "Nonzero assertion/test failure in a named selected test; reject any collection error, timeout, infra/import failure, unrelated node, skip or source-identity drift.",
+    "restoration": "Restore every mutated file exact, all source files exact to pristine snapshot after each trial; union selectors green after each round.",
+    "rounds": 2,
+    "product_changes": "None. Any intentional PIN/data/code mutant affects only owned disposable native scratch, never branch/archive source."
+  },
+  "ready_for_native": false,
+  "dependency": "Required fullgate result/current integrated source manifest and ROOT queue release remain open."
+}

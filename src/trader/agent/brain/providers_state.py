@@ -20,9 +20,11 @@ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import AccountId
 from trader_domain.brain_records import (
-    RECORD_MODELS,
+    RECORD_PAIRS,
     JournalEntry,
+    JournalRecord,
     ProviderStateRecord,
+    RecordKind,
     verify_chain,
 )
 from trader_domain.canonical_json import canonical_sha256
@@ -33,7 +35,14 @@ _ACCOUNT = TypeAdapter(AccountId)
 
 
 def _native_line(entry: object) -> bytes:
-    if type(entry) is not JournalEntry or type(entry.record) not in RECORD_MODELS.values():
+    if type(entry) is not JournalEntry or not isinstance(entry.record, JournalRecord):
+        raise JournalBrokenError
+    record = entry.record
+    if (
+        type(record.kind) is not RecordKind
+        or type(record.v) is not int
+        or type(record) is not RECORD_PAIRS.get((record.kind, record.v))
+    ):
         raise JournalBrokenError
     return entry.line()
 

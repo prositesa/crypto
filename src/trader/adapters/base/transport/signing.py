@@ -8,7 +8,7 @@ Rules, with their source:
   ``recvWindow`` defaults to 5000, "5000 or less" is recommended, the account endpoints list 60000
   as the maximum (BX-TIME-01).
 * The signature is computed over the query string concatenated with the request body, and
-  ``signature`` must be the LAST parameter (BX-SEC-02). A read is a ``GET`` with no body, so the
+  ``signature`` must be the LAST parameter (BX-SEC-02). Reads and E7 writes put parameters only in the query and send an empty body, so the
   payload is the query string. The signed string is the string that goes on the wire, percent-
   encoded (``encoding.py``); the Spot Ed25519 page states that non-ASCII characters are encoded
   BEFORE signing, and the published HMAC example signs exactly the transmitted string.

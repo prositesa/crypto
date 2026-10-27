@@ -121,6 +121,12 @@ BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier DELETE"),
+    ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier POST"),
+    ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier PUT"),
+    ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'POST'"),
+    ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'PUT'"),
     ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
     ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
@@ -424,7 +430,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 12
+    assert len(PHASE_5_GRANTS) == 18
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-TRADE",
         "SCOPE-STREAM",
@@ -439,6 +445,12 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         PINNED_PHASE_5_RESTRICTED
     )
     assert PINNED_PHASE_5_RESTRICTED == (
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier DELETE"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier PUT"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'PUT'"),
         ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
         ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
@@ -783,11 +795,20 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     exempt = pinned_kraken_stream_grants()
     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier PUT"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "identifier DELETE"),
+        ("src/trader/adapters/base/transport/model.py", "SCOPE-STREAM", "literal 'DELETE'"),
         ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+    )
+    _assert_e7_method_context(
+        (SRC_ROOT / "trader/adapters/base/transport/model.py").read_text(encoding="utf-8")
     )
     _assert_e2_journal_denylist_context(_e2_journal_source())
     _assert_e1_expiry_notification_context(_e1_expiry_source())
@@ -1858,3 +1879,81 @@ def test_e3_expiry_consumer_grant_cannot_hide_execution_or_new_binding(fault: st
         )
     with pytest.raises(AssertionError):
         _assert_e3_expiry_consumer_context(source)
+
+
+def _assert_e7_method_context(source: str) -> None:
+    module = ast.parse(source)
+    classes = [
+        node for node in module.body if isinstance(node, ast.ClassDef) and node.name == "HttpMethod"
+    ]
+    assert len(classes) == 1
+    enum = classes[0]
+    body = (
+        enum.body[1:]
+        if isinstance(enum.body[0], ast.Expr) and isinstance(enum.body[0].value, ast.Constant)
+        else enum.body
+    )
+    template = ast.parse(
+        'class HttpMethod(StrEnum):\n GET="GET"\n POST="POST"\n PUT="PUT"\n DELETE="DELETE"\n'
+    ).body[0]
+    assert isinstance(template, ast.ClassDef)
+    assert [ast.dump(base) for base in enum.bases] == [ast.dump(base) for base in template.bases]
+    assert not enum.keywords
+    assert not enum.decorator_list
+    assert [ast.dump(node) for node in body] == [ast.dump(node) for node in template.body]
+    findings = [
+        row
+        for row in scan_scope_law(module, "src/trader/adapters/base/transport/model.py")
+        if row.rule == "SCOPE-STREAM"
+    ]
+    assert len(findings) == 6, "only the three exact names and three exact literal values"
+
+
+def test_e7_write_enum_grants_are_exact_data_contexts_with_no_foreign_copy() -> None:
+    source = (SRC_ROOT / "trader/adapters/base/transport/model.py").read_text(encoding="utf-8")
+    _assert_e7_method_context(source)
+    rows = tuple(
+        row for row in PHASE_5_GRANTS if row.path == "src/trader/adapters/base/transport/model.py"
+    )
+    assert len(rows) == 6
+    assert {row.detail for row in rows} == {
+        detail
+        for word in ("POST", "PUT", "DELETE")
+        for detail in ("identifier " + word, "literal '" + word + "'")
+    }
+    actual = scan_scope_law(ast.parse(source), rows[0].path)
+    assert not [row for row in apply_grants(actual, rows) if row.rule == "SCOPE-STREAM"]
+    copied = scan_scope_law(ast.parse(source), "src/trader/adapters/base/transport/copied.py")
+    assert [row for row in apply_grants(copied, rows) if row.rule == "SCOPE-STREAM"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "extra-member",
+        "alias",
+        "qualified",
+        "extra-literal",
+        "same-name-call",
+        "literal-fold",
+        "class-shadow",
+        "function-shadow",
+    ],
+)
+def test_e7_method_grant_bites_broader_uses(fault: str) -> None:
+    source = (SRC_ROOT / "trader/adapters/base/transport/model.py").read_text(encoding="utf-8")
+    changes = {
+        "extra-member": source.replace(
+            '    DELETE = "DELETE"', '    DELETE = "DELETE"\n    PATCH = "PATCH"', 1
+        ),
+        "alias": source + "\nAlias = POST\n",
+        "qualified": source + "\nchosen = HttpMethod.POST\n",
+        "extra-literal": source + "\nchosen = 'POST'\n",
+        "same-name-call": source + "\nPOST()\n",
+        "literal-fold": source + "\nchosen = 'PO' + 'ST'\n",
+        "class-shadow": source + "\nclass POST: pass\n",
+        "function-shadow": source + "\ndef f(POST): pass\n",
+    }
+    assert changes[fault] != source
+    with pytest.raises(AssertionError):
+        _assert_e7_method_context(changes[fault])

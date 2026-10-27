@@ -73,6 +73,37 @@ def forbidden_hits(text: str) -> list[str]:
     ]
 
 
+def _approved_enum_only(text: str, filename: str) -> str:
+    """Mask ONLY E7's three exact enum assignments after checking the whole class."""
+    if filename != "model.py":
+        return text
+    tree = ast.parse(text)
+    classes = [
+        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "HttpMethod"
+    ]
+    assert len(classes) == 1
+    node = classes[0]
+    body = (
+        node.body[1:]
+        if isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant)
+        else node.body
+    )
+    template = ast.parse(
+        'class HttpMethod(StrEnum):\n GET="GET"\n POST="POST"\n PUT="PUT"\n DELETE="DELETE"\n'
+    ).body[0]
+    assert isinstance(template, ast.ClassDef)
+    assert [ast.dump(item) for item in body] == [ast.dump(item) for item in template.body]
+    assert [ast.dump(base) for base in node.bases] == [ast.dump(base) for base in template.bases]
+    assert not node.decorator_list
+    assert not node.keywords
+    lines = text.splitlines(keepends=True)
+    for assignment in body[1:]:
+        assert assignment.end_lineno is not None
+        for index in range(assignment.lineno - 1, assignment.end_lineno):
+            lines[index] = "\n"
+    return "".join(lines)
+
+
 def imported_modules(path: Path) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     found: set[str] = set()
@@ -90,14 +121,14 @@ def test_the_package_was_found() -> None:
     assert PACKAGE / "httpx2_transport.py" in SOURCES
 
 
-def test_there_is_no_method_but_get() -> None:
-    assert [member.name for member in HttpMethod] == ["GET"]
+def test_e7_method_vocabulary_is_exact_append_only() -> None:
+    assert [member.name for member in HttpMethod] == ["GET", "POST", "PUT", "DELETE"]
 
 
 @pytest.mark.parametrize("path", SOURCES, ids=lambda p: p.name)
 def test_no_state_changing_method_endpoint_or_retry_is_named(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
-    hits = forbidden_hits(text)
+    hits = forbidden_hits(_approved_enum_only(text, path.name))
     assert hits == [], f"{path.name} names {hits}"
 
 

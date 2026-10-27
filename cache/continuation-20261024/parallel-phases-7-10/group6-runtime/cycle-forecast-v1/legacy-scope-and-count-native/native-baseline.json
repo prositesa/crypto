@@ -1,0 +1,30 @@
+{
+  "head": "b3c92d371f91aa29aa829121a1181620828da57e",
+  "exit": 1,
+  "source_unchanged": true,
+  "log_sha256": "15ea03e656cfe682f97b6ee10676304ff61adb7a5db8577a98bf190086a5d07c",
+  "archive_sha256": "ddfa45aa88d46bf5ea99cba85f630730c8af14388d43dd1e1f43054ca4029e09",
+  "files": 1497,
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/brain/test_record_v2.py::test_v1_count_preserves_native_python_enum_and_json_acceptance",
+        "kind": "failed",
+        "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+        "lines": [
+          "E       Failed: DID NOT RAISE ValidationError"
+        ]
+      }
+    ],
+    "skips": {}
+  },
+  "reason": "exactLiteral18 keptJSONshape but widened nativePythonEnum acceptedtype toplainstr; genuine regressionconfirmed; JSON/nativeEnumpositivesreachedbeforefailure",
+  "previous469": "retainednotreplayed",
+  "legacy18scope": "freshPASS sourceb3c92"
+}

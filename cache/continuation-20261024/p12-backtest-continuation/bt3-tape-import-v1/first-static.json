@@ -1,0 +1,29 @@
+[
+  {
+    "tool": [
+      "ruff",
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\lab\\test_tape_import.py:392:24\n    |\n390 | )\n391 | def test_closed_layout_has_no_arbitrary_file_or_folder_family_escape(name: str) -> None:\n392 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n393 |         ti.TapeFile(name=name, kind=ti.TapeKind.LIQUIDATION, sha256=HASH, size_bytes=1)\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\lab\\test_tape_import.py:481:24\n    |\n479 |     row[\"m\"][\"o\"][\"ap\"] = amount\n480 |     item = source(tmp_path, f\"liquidations/um/{DAY}.jsonl\", ti.TapeKind.LIQUIDATION, [row])\n481 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n482 |         importer(tmp_path).read_day(DAY, (item,), closed_before_ns=END_NS)\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "tool": [
+      "ruff",
+      "format"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "tool": [
+      "mypy",
+      "--cache-dir"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\r\n",
+    "stderr": ""
+  }
+]

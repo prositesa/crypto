@@ -53,6 +53,7 @@ def policy() -> CyclePolicy:
         cycle_offset_s=20,
         forecast_deadline_s=300,
         horizons_s=(3600, 14400),
+        max_repair=1,
     )
 
 

@@ -16,6 +16,7 @@ from trader.config.brain_keys import (
     AI_EARLY_FORECAST_DEADLINE_S,
     AI_EARLY_HORIZONS_S,
     AI_EARLY_SYMBOLS,
+    EPISODE_MAX_REPAIR,
 )
 from trader.sys.service.brain_admin import SettingsFile
 from trader_domain.brain_ids import MAX_INT64
@@ -40,12 +41,14 @@ def cycle_policy(files: SettingsFile) -> CyclePolicy:
     offset = values[AI_EARLY_CYCLE_OFFSET_S.name]
     deadline = values[AI_EARLY_FORECAST_DEADLINE_S.name]
     horizons = values[AI_EARLY_HORIZONS_S.name]
+    max_repair = values[EPISODE_MAX_REPAIR.name]
     if (
         type(enabled) is not bool
         or type(symbols) is not tuple
         or any(type(s) is not str for s in symbols)
         or type(offset) is not int
         or type(deadline) is not int
+        or type(max_repair) is not int
         or type(horizons) is not tuple
         or any(type(h) is not int for h in horizons)
     ):
@@ -53,7 +56,7 @@ def cycle_policy(files: SettingsFile) -> CyclePolicy:
     # Tuple alternatives retain their exact heterogeneous native types above.
     text_symbols = tuple(s for s in symbols if type(s) is str)
     int_horizons = tuple(h for h in horizons if type(h) is int)
-    return CyclePolicy(enabled, text_symbols, offset, deadline, int_horizons)
+    return CyclePolicy(enabled, text_symbols, offset, deadline, int_horizons, max_repair)
 
 
 def production_cycle(

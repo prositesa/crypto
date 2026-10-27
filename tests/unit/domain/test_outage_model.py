@@ -34,12 +34,12 @@ def test_invalid_boot_ids_are_refused(bad: object) -> None:
         classify_boot(cast("Any", bad), BOOT_A)
 
 
-def test_window_is_half_open_and_has_explicit_precision() -> None:
+def test_window_is_closed_and_has_explicit_precision() -> None:
     window = OutageWindow(start_ms=1_000, end_ms=2_000, precision_s=10)
     assert window.duration_ms == 1_000
     assert window.contains(1_000)
     assert window.contains(1_999)
-    assert not window.contains(2_000)
+    assert window.contains(2_000)
 
 
 def test_window_refuses_reversed_time_and_bad_precision() -> None:
@@ -47,6 +47,18 @@ def test_window_refuses_reversed_time_and_bad_precision() -> None:
         OutageWindow(start_ms=2_000, end_ms=1_000)
     with pytest.raises(ValueError, match="precision_s"):
         OutageWindow(start_ms=1_000, end_ms=2_000, precision_s=0)
+
+
+def test_outage_end_accepts_recovery_and_gap_events() -> None:
+    window = OutageWindow(start_ms=1_000, end_ms=2_000, precision_s=10)
+    record = OutageRecord(
+        boot_class=BootClass.PROCESS_RESTART,
+        window=window,
+        recovered_ms=window.end_ms,
+        gap_events=(OutageEvent(kind=OutageEventKind.FILL, at_ms=window.end_ms),),
+    )
+    assert record.is_recovered
+    assert window.contains(window.end_ms)
 
 
 def _position(protection: ProtectionState = ProtectionState.VERIFIED) -> PositionState:

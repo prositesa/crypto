@@ -246,6 +246,12 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 - Before a focused native run, validate literal file/class/function selectors against the frozen source AST and check literal parametrize names for reserved `request`. Do not import tests or launch Docker merely to check a spelling. Pytest still validates parameter IDs and dynamic collection. Archive identity must match before AND after the run; a source-identity failure is nonzero/unqualified even when pytest itself passes. Preserve earlier collection/proof failures and run only the uncollected, changed, failed or concretely affected scope.
 
+- UTF-8 on Windows: read and write project text, JSON, plans, evidence and memory with
+  explicit encoding="utf-8" in Python. Never rely on Python 3.14 Windows defaults when
+  comparing ASTs or literals. For PowerShell pipelines containing Arabic or other non-ASCII
+  source, set UTF-8 output before piping to Python. Preserve original bytes before any
+  decoding repair; a display/decoding artifact is not a source change.
+
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and verify its reported running state. Do not count queued messages, pending initialization or completed agents as active progress. Resume the same ownership and reuse existing evidence.
 
 ## 4. Before you stop (or when a usage limit is near)

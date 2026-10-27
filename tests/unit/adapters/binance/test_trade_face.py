@@ -1,0 +1,580 @@
+"""E8 DATA-port unit controls, never actual journal/registry authority or SI5 authentication.
+
+Expected parameter maps are literal contract vectors, not read from the builder. LG6
+uses the actual SignedVenueClient/native software checker and proves zero socket calls.
+"""
+
+import asyncio
+import hashlib
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from typing import cast
+
+import pytest
+
+from tests.unit.config.support import valid_bootstrap
+from tests.unit.execution.test_venue_models import algo, dispatch_key, order, scope
+from trader.adapters.base.license import software_phase_check
+from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, SignedVenueClient
+from trader.adapters.binance.license import software_live_lock
+from trader.adapters.binance.trade_endpoints import WriteOperation, WriteRow, row_for
+from trader.adapters.binance.trade_face import (
+    BinanceTradeFace,
+    DispatchContext,
+    RegistryBinding,
+    TradeFaceRefusedError,
+)
+from trader.config import Settings, build_settings
+from trader_domain.clock import ManualClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import MarginType
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, client_id
+from trader_domain.guard_wire import (
+    GateEffect,
+    GateEnvelope,
+    GateOrigin,
+    GateOutcome,
+    GateOutcomeKind,
+    GateRefusal,
+    GuardCode,
+    MarginMode,
+    RefusalKind,
+    WriteRequest,
+    encode,
+)
+from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import (
+    AlgoRequest,
+    AmendRequest,
+    CancelRequest,
+    OrderRequest,
+    OrderStore,
+    OrderType,
+    RespType,
+    SettingRequest,
+    StpMode,
+    Tif,
+)
+from trader_domain.venue_ports import DispatchToken
+from trader_domain.venues import InstrumentKey, VenueId
+
+PIN = "a" * 64
+RID = "SYNTHETIC_E8_DISPATCH"
+
+
+def declared(effect: GateEffect = GateEffect.RISK_INCREASING) -> GateEnvelope:
+    return GateEnvelope(
+        origin=GateOrigin.AI,
+        effect=effect,
+        reference_symbol="BTCUSDT",
+        authority_ref=None,
+        authority_kind=None,
+        declared_stop=None,
+        worst_entry_price=None,
+        target_leverage=None,
+        margin_type=None,
+        ceiling_set_sha256="0" * 64,
+        guard_facts_sha256=None,
+        facts_seq=None,
+        mark_event_ms=None,
+        bracket_sha256=None,
+    )
+
+
+def expected_order() -> dict[str, str]:
+    return {
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "positionSide": "BOTH",
+        "selfTradePreventionMode": "EXPIRE_TAKER",
+        "type": "LIMIT",
+        "quantity": "0.125",
+        "newClientOrderId": order().client_id,
+        "reduceOnly": "false",
+        "newOrderRespType": "RESULT",
+        "price": "100",
+        "timeInForce": "GTC",
+    }
+
+
+class RegistryData:
+    def __init__(self, binding: RegistryBinding | None) -> None:
+        self.binding = binding
+        self.calls: list[str] = []
+
+    async def row(self, endpoint_id: str, *, deadline_ns: int) -> RegistryBinding | None:
+        assert deadline_ns > 0
+        self.calls.append(endpoint_id)
+        return self.binding
+
+
+class ContextData:
+    def __init__(self, value: DispatchContext | None) -> None:
+        self.value = value
+
+    async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None:
+        assert deadline_ns > 0
+        assert type(key) is DispatchKey
+        return self.value
+
+
+class RateData:
+    def __init__(self) -> None:
+        self.allowed = True
+        self.mutate: GateEnvelope | None = None
+        self.calls = 0
+
+    async def acquire(self, row: WriteRow, *, deadline_ns: int) -> bool:
+        assert deadline_ns > 0
+        assert row.endpoint_id
+        self.calls += 1
+        if self.mutate is not None:
+            object.__setattr__(self.mutate, "authority_ref", "SYNTHETIC_MUTATED")
+        return self.allowed
+
+
+class GateData:
+    def __init__(self) -> None:
+        self.calls: list[WriteRequest] = []
+        self.error: Exception | None = None
+        self.foreign = False
+
+    async def write(self, proposed: WriteRequest, *, deadline_ns: int) -> GateOutcome:
+        assert deadline_ns > 0
+        self.calls.append(proposed)
+        if self.error is not None:
+            raise self.error
+        return GateOutcome(
+            request_id="FOREIGN" if self.foreign else proposed.request_id,
+            outcome=GateOutcomeKind.REFUSED,
+            sent=None,
+            refusal=GateRefusal(
+                code=GuardCode.ALLOWLIST, kind=RefusalKind.CATEGORICAL, retry_after_ms=None
+            ),
+            not_ready=None,
+            fault_phase=None,
+        )
+
+
+@dataclass
+class Rig:
+    face: BinanceTradeFace
+    registry: RegistryData
+    contexts: ContextData
+    rates: RateData
+    gate: GateData
+    token: DispatchToken
+
+
+def rig(
+    proposed: OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest,
+    params: dict[str, str],
+    operation: WriteOperation = WriteOperation.ORDER_NEW,
+    envelope: GateEnvelope | None = None,
+) -> Rig:
+    row = row_for(proposed.scope.segment, operation)
+    cid = (
+        proposed.client_id
+        if isinstance(proposed, (OrderRequest, AlgoRequest, CancelRequest, AmendRequest))
+        else order().client_id
+    )
+    assert cid is not None
+    env = (
+        proposed.envelope
+        if isinstance(proposed, (OrderRequest, AlgoRequest, AmendRequest))
+        else envelope
+    )
+    wire = WriteRequest(
+        request_id=RID,
+        venue=VenueId.BINANCE,
+        segment=proposed.scope.segment.value,
+        endpoint_id=row.endpoint_id,
+        params=params,
+        client_id=cid,
+        intent_id=proposed.dispatch_key.intent_id,
+        envelope=env,
+    )
+    context = DispatchContext(
+        proposed.dispatch_key,
+        proposed.scope,
+        proposed.key,
+        RID,
+        cid,
+        env,
+        hashlib.sha256(encode(wire)).hexdigest(),
+    )
+    registry = RegistryData(RegistryBinding(row, PIN))
+    contexts = ContextData(context)
+    rates = RateData()
+    gate = GateData()
+    face = BinanceTradeFace(
+        proposed.scope,
+        ManualClock(0),
+        gate=gate,
+        registry=registry,
+        registry_pin=PIN,
+        contexts=contexts,
+        rates=rates,
+    )
+    return Rig(face, registry, contexts, rates, gate, DispatchToken(proposed.dispatch_key))
+
+
+def test_literal_normal_builder_vector_is_sent_only_to_gate_and_never_becomes_fill() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert len(data.gate.calls) == 1
+    sent = data.gate.calls[0]
+    assert sent.endpoint_id == "BN-UM-ORDER-NEW"
+    assert sent.segment == "USD_M"
+    assert dict(sent.params) == expected_order()
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert result.snapshot is None
+    assert data.rates.calls == 1
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "registry_missing",
+        "registry_hash",
+        "registry_native",
+        "context_missing",
+        "key",
+        "scope",
+        "symbol",
+        "request_id",
+        "client_id",
+        "hash",
+        "envelope",
+    ],
+)
+def test_missing_or_cross_context_facts_refuse_before_rpc(fault: str) -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    assert data.contexts.value is not None
+    if fault == "registry_missing":
+        data.registry.binding = None
+    elif fault == "registry_hash":
+        assert data.registry.binding is not None
+        data.registry.binding = replace(data.registry.binding, registry_sha256="b" * 64)
+    elif fault == "registry_native":
+        assert data.registry.binding is not None
+        row = replace(data.registry.binding.row, segment=cast("ContractVenue", "USD_M"))
+        data.registry.binding = replace(data.registry.binding, row=row)
+    elif fault == "context_missing":
+        data.contexts.value = None
+    elif fault == "key":
+        data.contexts.value = replace(data.contexts.value, key=replace(dispatch_key(), attempt=1))
+    elif fault == "scope":
+        data.contexts.value = replace(data.contexts.value, scope=scope(book=RiskBook.PAPER))
+    elif fault == "symbol":
+        data.contexts.value = replace(
+            data.contexts.value, instrument=InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+        )
+    elif fault == "request_id":
+        data.contexts.value = replace(data.contexts.value, request_id="FOREIGN")
+    elif fault == "client_id":
+        data.contexts.value = replace(data.contexts.value, client_id="FOREIGN")
+    elif fault == "hash":
+        data.contexts.value = replace(data.contexts.value, gate_request_sha256="0" * 64)
+    elif fault == "envelope":
+        data.contexts.value = replace(
+            data.contexts.value, envelope=declared(GateEffect.RISK_REDUCING)
+        )
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+
+
+@pytest.mark.parametrize("quantity", [True, "0.125", 0.125])
+def test_unchecked_native_request_is_revalidated_before_wire_normalization(
+    quantity: object,
+) -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    damaged = proposed.model_copy(update={"quantity": quantity})
+    result = asyncio.run(data.face.submit_order(data.token, damaged, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+
+
+@pytest.mark.parametrize("fault", ["stp", "result", "market_entry"])
+def test_unsafe_entry_shape_never_reaches_gate(fault: str) -> None:
+    params = expected_order()
+    if fault == "stp":
+        proposed = order(envelope=declared(), stp=StpMode.NONE)
+        params["selfTradePreventionMode"] = "NONE"
+    elif fault == "result":
+        proposed = order(envelope=declared(), tif=Tif.IOC, resp_type=RespType.ACK)
+        params.update({"timeInForce": "IOC", "newOrderRespType": "ACK"})
+    else:
+        proposed = order(envelope=declared(), order_type=OrderType.MARKET, price=None, tif=None)
+        params["type"] = "MARKET"
+        del params["price"]
+        del params["timeInForce"]
+    # Seal the unsafe vector too, so a missing policy check cannot hide behind hash mismatch.
+    data = rig(proposed, params)
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+
+
+def test_mutable_context_alias_cannot_change_wire_after_hash_check_and_rate_await() -> None:
+    env = declared()
+    proposed = order(envelope=env)
+    data = rig(proposed, expected_order())
+    assert data.contexts.value is not None
+    data.rates.mutate = data.contexts.value.envelope
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert len(data.gate.calls) == 1
+    assert data.gate.calls[0].envelope is not None
+    assert data.gate.calls[0].envelope.authority_ref is None
+    assert data.gate.calls[0].params == expected_order()
+
+
+@pytest.mark.parametrize("phase", list(ChannelPhase))
+def test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry(
+    phase: ChannelPhase,
+) -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.gate.error = ChannelFailureError(phase, "IO")
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert len(data.gate.calls) == 1
+
+
+def test_foreign_reply_is_unknown_and_never_retried() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.gate.foreign = True
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert len(data.gate.calls) == 1
+
+
+def test_whole_position_algo_omits_quantity_and_reduce_only() -> None:
+    proposed = algo(envelope=declared(GateEffect.RISK_REDUCING))
+    params = {
+        "symbol": "BTCUSDT",
+        "side": "SELL",
+        "positionSide": "BOTH",
+        "selfTradePreventionMode": "EXPIRE_MAKER",
+        "algoType": "CONDITIONAL",
+        "type": "STOP_MARKET",
+        "clientAlgoId": proposed.client_id,
+        "workingType": "MARK_PRICE",
+        "priceProtect": "false",
+        "closePosition": "true",
+        "triggerPrice": "90",
+    }
+    data = rig(proposed, params, WriteOperation.ALGO_NEW)
+    result = asyncio.run(data.face.submit_algo(data.token, proposed, deadline_ns=1000000000))
+    assert result.snapshot is None
+    assert len(data.gate.calls) == 1
+    assert dict(data.gate.calls[0].params) == params
+    assert "quantity" not in data.gate.calls[0].params
+    assert "reduceOnly" not in data.gate.calls[0].params
+
+
+def test_paper_book_cannot_construct_production_trade_face() -> None:
+    with pytest.raises(TradeFaceRefusedError, match="SCOPE_REFUSED"):
+        BinanceTradeFace(
+            scope(book=RiskBook.PAPER),
+            ManualClock(0),
+            gate=None,
+            registry=None,
+            registry_pin=None,
+            contexts=None,
+            rates=None,
+        )
+
+
+def test_lg6_actual_client_with_only_first_five_phases_never_opens_socket(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class FirstFive:
+        async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+            assert deadline_ns > 0
+            return (1, 2, 3, 4, 5)
+
+    class NativeSettings:
+        async def current_settings(self, *, deadline_ns: int) -> Settings:
+            assert deadline_ns > 0
+            return build_settings(valid_bootstrap())
+
+    attempts: list[str] = []
+
+    async def no_connection(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        attempts.append(path)
+        raise AssertionError("closed software lock cannot open socket")
+
+    monkeypatch.setattr(asyncio, "open_unix_connection", no_connection)
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    admission = software_live_lock(
+        software_phase_check(FirstFive(), live_requires=19), NativeSettings()
+    )
+    actual = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=admission)
+    data.face._gate = actual
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert attempts == []
+    assert data.gate.calls == []
+
+
+@pytest.mark.parametrize("fault", ["private", "extra", "fieldset"])
+def test_unchecked_native_model_metadata_never_passes_through_as_valid_request(fault: str) -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    if fault == "private":
+        object.__setattr__(proposed, "__pydantic_private__", {"hidden": "SYNTHETIC"})
+    elif fault == "extra":
+        object.__setattr__(proposed, "__pydantic_extra__", {"hidden": "SYNTHETIC"})
+    else:
+        object.__setattr__(proposed, "__pydantic_fields_set__", set())
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+
+
+@pytest.mark.parametrize("quantity", [Decimal(1), Decimal("1.5")])
+def test_coin_m_quantity_is_native_contract_count_without_dollar_conversion(
+    quantity: Decimal,
+) -> None:
+    own_id = client_id(dispatch_key(), ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.COIN_M, 0)
+    proposed = order(
+        scope=scope(ContractVenue.COIN_M),
+        key=InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP"),
+        envelope=declared(),
+        quantity=quantity,
+        client_id=own_id,
+    )
+    params = expected_order()
+    params.update({"symbol": "BTCUSD_PERP", "quantity": str(quantity), "newClientOrderId": own_id})
+    data = rig(proposed, params)
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.snapshot is None
+    assert len(data.gate.calls) == (1 if quantity == 1 else 0)
+    if data.gate.calls:
+        assert data.gate.calls[0].segment == "COIN_M"
+        assert data.gate.calls[0].params["quantity"] == "1"
+
+
+def test_shared_rate_producer_refusal_never_reaches_gate() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.rates.allowed = False
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert data.rates.calls == 1
+
+
+@pytest.mark.parametrize("is_algo", [False, True])
+def test_cancel_names_one_client_id_in_its_explicit_store(is_algo: bool) -> None:
+    cid = algo().client_id if is_algo else order().client_id
+    proposed = CancelRequest(
+        scope=scope(),
+        key=order().key,
+        dispatch_key=dispatch_key(),
+        client_id=cid,
+        venue_order_id=None,
+        store=OrderStore.ALGO if is_algo else OrderStore.ORDER,
+    )
+    operation = WriteOperation.ALGO_CANCEL if is_algo else WriteOperation.ORDER_CANCEL
+    field = "clientAlgoId" if is_algo else "origClientOrderId"
+    data = rig(proposed, {"symbol": "BTCUSDT", field: cid}, operation)
+    call = (
+        data.face.cancel_algo(data.token, proposed, deadline_ns=1000000000)
+        if is_algo
+        else data.face.cancel_order(data.token, proposed, deadline_ns=1000000000)
+    )
+    result = asyncio.run(call)
+    assert result.snapshot is None
+    assert len(data.gate.calls) == 1
+    assert dict(data.gate.calls[0].params) == {"symbol": "BTCUSDT", field: cid}
+
+
+@pytest.mark.parametrize("leverage", [True, False])
+def test_settings_are_explicitly_bound_to_setting_envelope(leverage: bool) -> None:
+    proposed = SettingRequest(
+        scope=scope(),
+        key=order().key,
+        dispatch_key=dispatch_key(),
+        leverage=2 if leverage else None,
+        margin_type=None if leverage else MarginType.ISOLATED,
+    )
+    env = replace(
+        declared(GateEffect.SETTING),
+        target_leverage=2 if leverage else None,
+        margin_type=None if leverage else MarginMode.ISOLATED,
+    )
+    params = (
+        {"symbol": "BTCUSDT", "leverage": "2"}
+        if leverage
+        else {"symbol": "BTCUSDT", "marginType": "ISOLATED"}
+    )
+    data = rig(
+        proposed,
+        params,
+        WriteOperation.LEVERAGE if leverage else WriteOperation.MARGIN_TYPE,
+        envelope=env,
+    )
+    call = (
+        data.face.set_leverage(data.token, proposed, deadline_ns=1000000000)
+        if leverage
+        else data.face.set_margin_type(data.token, proposed, deadline_ns=1000000000)
+    )
+    result = asyncio.run(call)
+    assert result.snapshot is None
+    assert len(data.gate.calls) == 1
+    assert dict(data.gate.calls[0].params) == params
+
+
+def test_missing_amend_facts_is_explicit_refusal_not_fabricated_side_or_quantity() -> None:
+    proposed = AmendRequest(
+        scope=scope(),
+        key=order().key,
+        dispatch_key=dispatch_key(),
+        envelope=declared(),
+        client_id=order().client_id,
+        venue_order_id=None,
+        quantity=Decimal("0.125"),
+        price=Decimal(101),
+    )
+    data = rig(proposed, {"symbol": "BTCUSDT"}, WriteOperation.ORDER_AMEND)
+    result = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert data.rates.calls == 0
+
+
+def test_missing_real_registry_and_dispatch_suppliers_refuses_without_call() -> None:
+    face = BinanceTradeFace(
+        scope(),
+        ManualClock(0),
+        gate=None,
+        registry=None,
+        registry_pin=None,
+        contexts=None,
+        rates=None,
+    )
+    result = asyncio.run(
+        face.submit_order(DispatchToken(dispatch_key()), order(), deadline_ns=1000000000)
+    )
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert result.snapshot is None
+
+
+def test_missing_image_registry_pin_refuses_even_with_matching_data_port() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.face._registry_pin = None
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert data.registry.calls == []

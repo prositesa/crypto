@@ -572,3 +572,19 @@ The base client imports no Binance trade-face or licence module. Its required
 internally and the allowed service composition supplies that port. Missing, failed or
 non-native-true admission refuses before connection. The port itself is no authentication
 or runtime-authority proof. Actual production service binding remains unimplemented here.
+
+
+AR-P-05 E8 / AMENDMENT 5 (bounded Core trade-face construction). `binance/trade_endpoints.py`
+retains exactly fourteen builder ID/method/path rows from SI2 candidate vocabulary, matched to
+P5 4.4, without promoting its activation flags or vendor parameter assumptions. Core's stream
+session table is empty. `trade_face.py` builds only existing L0 `WriteRequest` values and calls
+the keyless gate port; it imports no HTTP client or signer. Native Python mapping revalidation,
+explicit caller deadlines, per-role STP and response policy, whole-position conditional omissions,
+exact scope/key/client/envelope bindings and a complete request SHA are checked before RPC.
+A required pinned registry source, actual durable dispatch context and shared rate source must
+come from the allowed service composition. Their DATA records alone prove no commit, registry
+approval, peer or runtime authority. Place replies use the accepted write classifier and provide
+no fill/average-price snapshot. Local after-RPC errors remain unknown, with no blind retry.
+Amendment facts/modify contract, COIN-M unverified algo parameters, gate.read/reconciliation,
+configuration-key promotion, actual suppliers/service wiring and full E8/ARM/phase acceptance
+remain open. The original read adapter and HTTP GET-only surface remain unchanged.

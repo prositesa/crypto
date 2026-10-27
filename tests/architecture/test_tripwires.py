@@ -121,6 +121,47 @@ BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/algoOrder'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/leverage'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/dapi/v1/marginType'",
+    ),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/algoOrder'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/leverage'",
+    ),
+    (
+        "src/trader/adapters/binance/trade_endpoints.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/marginType'",
+    ),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
     ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
     ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
@@ -424,7 +465,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 14
+    assert len(PHASE_5_GRANTS) == 31
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -440,6 +481,55 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         PINNED_PHASE_5_RESTRICTED
     )
     assert PINNED_PHASE_5_RESTRICTED == (
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/algoOrder'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/leverage'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/marginType'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/dapi/v1/order'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/algoOrder'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/leverage'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/marginType'",
+        ),
+        (
+            "src/trader/adapters/binance/trade_endpoints.py",
+            "SCOPE-STREAM",
+            "literal '/fapi/v1/order'",
+        ),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
         ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
         ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
@@ -2073,3 +2163,273 @@ def test_e7_software_live_lock_construction_is_confined_to_its_factory() -> None
             and node.func.id == "LiveLockOpen"
         )
     assert sites == ["src/trader/adapters/binance/license.py"]
+
+
+_E8_TABLE_EXPECTED = (
+    ("BN-UM-ORDER-NEW", "USD_M", "ORDER_NEW", "POST", "/fapi/v1/order", None),
+    ("BN-UM-ORDER-CANCEL", "USD_M", "ORDER_CANCEL", "DELETE", "/fapi/v1/order", None),
+    ("BN-UM-ORDER-AMEND", "USD_M", "ORDER_AMEND", "PUT", "/fapi/v1/order", None),
+    ("BN-UM-ALGO-NEW", "USD_M", "ALGO_NEW", "POST", "/fapi/v1/algoOrder", None),
+    ("BN-UM-ALGO-CANCEL", "USD_M", "ALGO_CANCEL", "DELETE", "/fapi/v1/algoOrder", None),
+    ("BN-UM-LEVERAGE", "USD_M", "LEVERAGE", "POST", "/fapi/v1/leverage", None),
+    ("BN-UM-MARGIN-TYPE", "USD_M", "MARGIN_TYPE", "POST", "/fapi/v1/marginType", None),
+    ("BN-CM-ORDER-NEW", "COIN_M", "ORDER_NEW", "POST", "/dapi/v1/order", None),
+    ("BN-CM-ORDER-CANCEL", "COIN_M", "ORDER_CANCEL", "DELETE", "/dapi/v1/order", None),
+    ("BN-CM-ORDER-AMEND", "COIN_M", "ORDER_AMEND", "PUT", "/dapi/v1/order", None),
+    ("BN-CM-ALGO-NEW", "COIN_M", "ALGO_NEW", "POST", "/dapi/v1/algoOrder", False),
+    ("BN-CM-ALGO-CANCEL", "COIN_M", "ALGO_CANCEL", "DELETE", "/dapi/v1/algoOrder", False),
+    ("BN-CM-LEVERAGE", "COIN_M", "LEVERAGE", "POST", "/dapi/v1/leverage", None),
+    ("BN-CM-MARGIN-TYPE", "COIN_M", "MARGIN_TYPE", "POST", "/dapi/v1/marginType", None),
+)
+
+
+def _assert_e8_table_context(source: str) -> None:
+    tree = ast.parse(source)
+    assert len(tree.body) == 10
+    imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)]
+    assert [node.module for node in imports] == [
+        "dataclasses",
+        "enum",
+        "trader_domain.contract_family",
+        "trader_domain.venues",
+    ]
+    assert all(
+        node.level == 0 and all(alias.asname is None and alias.name != "*" for alias in node.names)
+        for node in imports
+    )
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+    assert [node.name for node in classes] == ["WriteOperation", "WriteRow"]
+    assert not any(
+        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        for cls in classes
+        for node in cls.body
+    )
+    assignments = {
+        node.target.id: node
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    assert set(assignments) == {"WRITE_TABLE", "STREAM_SESSION_TABLE"}
+    table = assignments["WRITE_TABLE"].value
+    session = assignments["STREAM_SESSION_TABLE"].value
+    assert isinstance(table, ast.Tuple)
+    assert isinstance(session, ast.Tuple)
+    assert session.elts == []
+    actual: list[tuple[object, ...]] = []
+    for element in table.elts:
+        assert isinstance(element, ast.Call)
+        assert isinstance(element.func, ast.Name)
+        assert element.func.id == "WriteRow"
+        assert len(element.args) in {5, 6}
+        name, segment, operation, method, path = element.args[:5]
+        assert isinstance(segment, ast.Attribute)
+        assert isinstance(segment.value, ast.Name)
+        assert segment.value.id == "ContractVenue"
+        assert isinstance(operation, ast.Attribute)
+        assert isinstance(operation.value, ast.Name)
+        assert operation.value.id == "WriteOperation"
+        if len(element.args) == 6:
+            assert element.keywords == []
+            verified = ast.literal_eval(element.args[5])
+        else:
+            assert len(element.keywords) == 1
+            assert element.keywords[0].arg == "algo_params_verified"
+            verified = ast.literal_eval(element.keywords[0].value)
+        assert verified is None or type(verified) is bool
+        actual.append(
+            (
+                ast.literal_eval(name),
+                segment.attr,
+                operation.attr,
+                ast.literal_eval(method),
+                ast.literal_eval(path),
+                verified,
+            )
+        )
+    assert tuple(actual) == _E8_TABLE_EXPECTED
+    calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "WriteRow"
+    ]
+    assert len(calls) == 14
+    protected = {"WriteRow", "WriteOperation", "ContractVenue"}
+    assert not any(
+        isinstance(node, ast.Name)
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+        and node.id in protected
+        for node in ast.walk(tree)
+    )
+    assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
+    lookup = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
+    assert len(lookup) == 1
+    assert lookup[0].name == "row_for"
+    called = {
+        node.func.id
+        for node in ast.walk(lookup[0])
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert called == {"require_binance_segment", "type", "ValueError", "next"}
+
+
+def _assert_e8_face_context(source: str) -> None:
+    tree = ast.parse(source)
+    assert not any(
+        isinstance(node, ast.Import)
+        and any(alias.name not in {"asyncio", "hashlib", "re"} for alias in node.names)
+        for node in ast.walk(tree)
+    )
+    allowed = {
+        "dataclasses",
+        "decimal",
+        "fractions",
+        "typing",
+        "pydantic",
+        "trader.adapters.base.sbox_client",
+        "trader.adapters.binance.parse_trade",
+        "trader.adapters.binance.trade_endpoints",
+        "trader_domain.clock",
+        "trader_domain.contract_family",
+        "trader_domain.exec_ids",
+        "trader_domain.guard_wire",
+        "trader_domain.outcomes",
+        "trader_domain.risk_intent",
+        "trader_domain.venue_models",
+        "trader_domain.venue_ports",
+        "trader_domain.venues",
+    }
+    assert all(
+        node.level == 0 and node.module in allowed
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    cls = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "BinanceTradeFace"
+    )
+    names = {
+        "submit_order": ("ORDER_NEW", "OrderRequest"),
+        "submit_algo": ("ALGO_NEW", "AlgoRequest"),
+        "cancel_order": ("ORDER_CANCEL", "CancelRequest"),
+        "cancel_algo": ("ALGO_CANCEL", "CancelRequest"),
+        "amend_order": ("ORDER_AMEND", "AmendRequest"),
+        "set_leverage": ("LEVERAGE", "SettingRequest"),
+        "set_margin_type": ("MARGIN_TYPE", "SettingRequest"),
+    }
+    public = {
+        node.name
+        for node in cls.body
+        if isinstance(node, ast.AsyncFunctionDef) and not node.name.startswith("_")
+    }
+    assert public == set(names)
+    for name, (operation, model) in names.items():
+        function = next(
+            node
+            for node in cls.body
+            if isinstance(node, ast.AsyncFunctionDef) and node.name == name
+        )
+        assert [arg.arg for arg in function.args.args] == ["self", "token", "request"]
+        assert function.args.args[1].annotation is not None
+        assert function.args.args[2].annotation is not None
+        assert ast.unparse(function.args.args[1].annotation) == "DispatchToken"
+        assert ast.unparse(function.args.args[2].annotation) == model
+        assert [arg.arg for arg in function.args.kwonlyargs] == ["deadline_ns"]
+        assert function.args.kw_defaults == [None]
+        assert len(function.body) == 1
+        assert isinstance(function.body[0], ast.Return)
+        assert function.body[0].value is not None
+        expected = ast.parse(
+            f"VenueResult(await self._run(WriteOperation.{operation}, "
+            "token, request, deadline_ns), None)",
+            mode="eval",
+        )
+        assert ast.dump(function.body[0].value, include_attributes=False) == ast.dump(
+            expected.body, include_attributes=False
+        )
+    fields = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and node.value == "newOrderRespType"
+    ]
+    assert len(fields) == 1
+    assert any(
+        isinstance(node, ast.Dict) and any(key is fields[0] for key in node.keys)
+        for node in ast.walk(tree)
+    )
+    value = next(
+        node.values[index]
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Dict)
+        for index, key in enumerate(node.keys)
+        if key is fields[0]
+    )
+    assert ast.dump(value, include_attributes=False) == ast.dump(
+        ast.parse("request.resp_type.value", mode="eval").body, include_attributes=False
+    )
+
+
+def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
+    _assert_e8_table_context(
+        (PROJECT_ROOT / "src/trader/adapters/binance/trade_endpoints.py").read_text(
+            encoding="utf-8"
+        )
+    )
+    _assert_e8_face_context(
+        (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize("fault", ["path", "verb", "stream", "execute", "alias"])
+def test_e8_builder_literal_grants_cannot_hide_another_route_or_io(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/binance/trade_endpoints.py").read_text(
+        encoding="utf-8"
+    )
+    if fault == "path":
+        changed = source.replace("/fapi/v1/order", "/fapi/v1/batchOrders", 1)
+    elif fault == "verb":
+        changed = source.replace('"POST"', '"PATCH"', 1)
+    elif fault == "stream":
+        changed = source.replace(
+            "STREAM_SESSION_TABLE: tuple[WriteRow, ...] = ()",
+            "STREAM_SESSION_TABLE: tuple[WriteRow, ...] = (WRITE_TABLE[0],)",
+        )
+    elif fault == "execute":
+        changed = source + "\nopen('foreign', 'w')\n"
+    else:
+        changed = source.replace(
+            "from dataclasses import dataclass", "from dataclasses import dataclass as make"
+        )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_table_context(changed)
+
+
+@pytest.mark.parametrize("fault", ["token", "response_parameter", "http_import", "mapping"])
+def test_e8_named_write_grants_remain_token_first_keyless_bridge_only(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(
+        encoding="utf-8"
+    )
+    if fault == "token":
+        changed = source.replace(
+            "self, token: DispatchToken, request: OrderRequest",
+            "self, request: OrderRequest, token: DispatchToken",
+            1,
+        )
+    elif fault == "response_parameter":
+        changed = source.replace(
+            '"newOrderRespType": request.resp_type.value', '"newOrderRespType": send()', 1
+        )
+    elif fault == "http_import":
+        changed = source + "\nimport http.client\n"
+    else:
+        changed = source.replace(
+            "self._run(WriteOperation.ORDER_NEW, token",
+            "self._run(WriteOperation.LEVERAGE, token",
+            1,
+        )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_face_context(changed)

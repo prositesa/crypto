@@ -1,12 +1,14 @@
 """E7 actual write contracts on both native implementations; synthetic loopback only."""
 
 import base64
+import logging
 from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import unquote
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from pydantic import BaseModel
 
 from tests.contract.transport.conftest import Harness, deadlines, run
 from tests.contract.transport.fake_server import (
@@ -19,12 +21,17 @@ from tests.contract.transport.fake_server import (
     silence,
 )
 from tests.contract.transport.tls_material import TlsMaterial
+from tests.unit.transport import test_models as model_cases
 from trader.adapters.base.transport import (
+    Deadlines,
     Ed25519SigningKey,
     FaultPhase,
     HttpMethod,
     HttpRequest,
+    HttpResponse,
     HttpTarget,
+    HttpTransport,
+    PatternScrubber,
     RequestRefusedError,
     RequestSigner,
     Secret,
@@ -33,6 +40,12 @@ from trader.adapters.base.transport import (
     TransportKind,
     TransportSettings,
 )
+from trader.adapters.base.transport import httpx2_transport as httpx_implementation
+from trader.adapters.base.transport import stdlib_transport as stdlib_implementation
+from trader.adapters.base.transport.httpx2_transport import Httpx2Transport, PhaseTracker
+from trader.adapters.base.transport.stdlib_transport import StdlibHttpTransport, _Job
+from trader.adapters.base.transport.wire import PreparedRequest, prepare_request
+from trader_domain.clock import SystemClock
 
 PATH = "/e7-control"
 CANARY = "SYNTHETIC_E7_ONLY_CANARY"
@@ -152,13 +165,14 @@ def test_kept_session_refuses_even_an_allowlisted_write(write_harness: Harness) 
     assert not server.requests
 
 
-def test_write_uses_fresh_connection_after_a_kept_get(write_harness: Harness) -> None:
-    server = write_harness.server(
-        by_connection(
-            keep_alive(lambda _request: b"read", serve=1, then=drop_after_connect()),
-            respond(body=b"write"),
-        )
+@pytest.mark.parametrize("stale", [False, True])
+def test_write_uses_fresh_connection_after_a_kept_get(write_harness: Harness, stale: bool) -> None:
+    first = keep_alive(
+        lambda observed: b"read" if observed.method == "GET" else b"write",
+        serve=1 if stale else None,
+        then=drop_after_connect() if stale else None,
     )
+    server = write_harness.server(by_connection(first, respond(body=b"write")))
 
     async def scenario() -> None:
         transport = write_harness.transport(settings(server.origin, HttpMethod.POST))
@@ -268,6 +282,9 @@ class FixedExchangeTime:
 def test_ed25519_signature_covers_actual_transmitted_query_and_key_is_not_logged(
     write_harness: Harness, caplog: pytest.LogCaptureFixture
 ) -> None:
+    caplog.set_level(logging.DEBUG)
+    logging.getLogger("e7.capture.probe").debug("SYNTHETIC_DEBUG_CAPTURE_PROBE")
+    assert "SYNTHETIC_DEBUG_CAPTURE_PROBE" in caplog.text
     server = write_harness.server(respond())
     private = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
     signer = RequestSigner(Ed25519SigningKey(private), Secret(CANARY), FixedExchangeTime(), 3000)
@@ -379,6 +396,9 @@ def test_tls_failure_precedes_any_write_head(
 def test_signed_write_fault_never_exposes_synthetic_canary(
     write_harness: Harness, caplog: pytest.LogCaptureFixture
 ) -> None:
+    caplog.set_level(logging.DEBUG)
+    logging.getLogger("e7.capture.probe").debug("SYNTHETIC_DEBUG_CAPTURE_PROBE")
+    assert "SYNTHETIC_DEBUG_CAPTURE_PROBE" in caplog.text
     server = write_harness.server(read_then_close())
     signer = RequestSigner(
         Ed25519SigningKey(Ed25519PrivateKey.from_private_bytes(bytes(range(32)))),
@@ -402,3 +422,110 @@ def test_signed_write_fault_never_exposes_synthetic_canary(
     run(scenario())
     assert CANARY not in caplog.text
     assert len(server.requests) == 1
+
+
+class ReusingStdlib(StdlibHttpTransport):
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        if request.method is not HttpMethod.GET and self._holders:
+            holder = next(iter(self._holders))
+            prepared = prepare_request(request, self._settings)
+            return await self._run(_Job(prepared, deadlines, self._clock.monotonic_ns()), holder)
+        return await super().send(request, deadlines)
+
+
+class ReusingHttpx(Httpx2Transport):
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        if request.method is HttpMethod.GET or not self._holders:
+            return await super().send(request, deadlines)
+        holder = next(iter(self._holders))
+        prepared = prepare_request(request, self._settings)
+
+        async def exchange(tracker: PhaseTracker, start_ns: int) -> HttpResponse:
+            assert holder.client is not None
+            return await self._send_on(holder.client, prepared, deadlines, tracker, start_ns)
+
+        return await self._guarded(prepared, deadlines, exchange)
+
+
+class LateAdmissionStdlib(StdlibHttpTransport):
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        await super().send(request, deadlines)
+        raise RequestRefusedError("synthetic mutation: admission after I/O")
+
+
+class LateAdmissionHttpx(Httpx2Transport):
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        await super().send(request, deadlines)
+        raise RequestRefusedError("synthetic mutation: admission after I/O")
+
+
+def _variant(
+    harness: Harness,
+    monkeypatch: pytest.MonkeyPatch,
+    stdlib: type[StdlibHttpTransport],
+    httpx: type[Httpx2Transport],
+) -> None:
+    chosen = stdlib if harness.kind is TransportKind.STDLIB else httpx
+
+    def factory(config: TransportSettings) -> HttpTransport:
+        return chosen(config, SystemClock(), PatternScrubber())
+
+    monkeypatch.setattr(harness, "transport", factory)
+
+
+def test_meta_default_write_grant_is_killed_by_default_witness(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert id(TransportSettings.__init__) == id(BaseModel.__init__)
+    original = BaseModel.__init__
+    target = HttpTarget(origin="https://fapi.binance.com", method=HttpMethod.POST, path=PATH)
+
+    def grant_default(self: TransportSettings, **data: object) -> None:
+        data.setdefault("write_targets", (target,))
+        original(self, **data)
+
+    monkeypatch.setattr(TransportSettings, "__init__", grant_default)
+    with pytest.raises(AssertionError):
+        model_cases.test_e7_write_target_defaults_are_empty_and_are_data_not_authority()
+
+
+def test_meta_live_connection_reuse_is_killed_by_fresh_connection_witness(
+    write_harness: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _variant(write_harness, monkeypatch, ReusingStdlib, ReusingHttpx)
+    with pytest.raises(AssertionError):
+        test_write_uses_fresh_connection_after_a_kept_get(write_harness, stale=False)
+    assert [(row.method, row.connection) for row in write_harness.servers[-1].requests] == [
+        ("GET", 1),
+        ("POST", 1),
+    ]
+
+
+def test_meta_connect_uncertainty_is_killed_by_not_sent_witness(
+    write_harness: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(TransportFault, "request_may_have_been_sent", property(lambda _fault: True))
+    with pytest.raises(AssertionError):
+        test_connect_refusal_is_not_sent(write_harness)
+
+
+def test_meta_admission_after_io_is_killed_by_zero_byte_witness(
+    write_harness: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def grant_late(
+        raw: HttpRequest, config: TransportSettings, *, keep_alive: bool = False
+    ) -> PreparedRequest:
+        if raw.method is not HttpMethod.GET:
+            target = HttpTarget(origin=raw.origin, method=raw.method, path=raw.path)
+            config = config.model_copy(
+                update={"write_targets": (target,), "stream_session_targets": ()}
+            )
+        return prepare_request(raw, config, keep_alive=keep_alive)
+
+    monkeypatch.setattr(stdlib_implementation, "prepare_request", grant_late)
+    monkeypatch.setattr(httpx_implementation, "prepare_request", grant_late)
+    _variant(write_harness, monkeypatch, LateAdmissionStdlib, LateAdmissionHttpx)
+    with pytest.raises(AssertionError):
+        test_unlisted_write_is_refused_before_connect(write_harness, "empty")
+    assert len(write_harness.servers[-2].requests) == 1
+    assert write_harness.servers[-2].requests[0].method == "POST"

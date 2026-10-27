@@ -3739,3 +3739,52 @@ REAL corrections:
 - V31 (U19, line 3392; line 327): verdict unchanged, NOT WEB-VERIFIABLE; effect reworded. URL: https://code.claude.com/docs/en/network-config ("OAuth token exchange, refresh, and revocation also go to this host for claude.ai accounts"). Changes: the V31 effect above wrongly implies that the plan lists api.anthropic.com and claude.ai; the plan names no Claude host, and line 327 already says vendor-api is 'captured in SI19, auth and token-refresh hosts included'. Read instead: SI19's capture for Claude must include platform.claude.com (OAuth exchange and refresh for claude.ai accounts), per code.claude.com/docs/en/network-config.
 
 REJECTED findings: none (all 7 findings of the review were confirmed on the official sources).
+
+
+========================================================================
+E7/SI5 ENGINEERING ABI v1 2026-10-27 — Core keyless gate.write consumer
+========================================================================
+This engineering clarification implements existing P5 AMENDMENT 5 E7/E8 and
+SI 4.4/SI5. It is not a new user decision, authority grant, scope waiver or
+acceptance. The original direct-Core E7 experiment is historical UNQUALIFIED;
+Core HTTP transport remains GET-only. A3 retains only interim vault custody.
+
+Owners: phase9_ensemble owns the Core SignedVenueClient consumer on PR20;
+ROOT owns the independent SI5 producer and its actual peer/interop proofs.
+No Core import of trader_safebox, new signer or exchange write is authorized.
+
+The initial RPC supports exactly gate.write. Its canonical JSON outer object
+has EXACT fields {"v":1,"verb":"gate.write","payload":<record object>}.
+Request payload is the existing public trader_domain.guard_wire.WriteRequest
+codec; reply payload is the existing GateOutcome codec. Existing v1 payload
+bytes/types stay unchanged. There is no duplicate outer request id. The reply's
+inner request_id MUST equal the captured request_id. A boolean version, other
+version/verb, duplicate key, missing/unknown field or peer/actor claim in the
+outer body is refused. Peer identity comes from the channel, never the body.
+Shared synthetic DATA-only golden: tests/fixtures/sbox_gate_write_v1.json;
+its ALLOWLIST refusal is not evidence of an authenticated peer or live guard.
+
+A frame has a four-byte big-endian length prefix. Request frame maximum is
+64 KiB; each frame must finish within 1 s of its first byte (SI4.4). All caller
+budgets are explicit; no timeout/readiness/schema/trading defaults are invented.
+The reply cap is REQUIRED from the trusted channel/producer profile. The
+initial Core client also refuses any reply allocation above 64 KiB as a
+conservative CLIENT allocation guard only; this is not claimed to be SI5's
+server/endpoint response cap. Larger reply compatibility remains unqualified.
+Missing limits, image-owned peer pin or real profile producer is REFUSED
+before I/O. PA1 checks actual SO_PEERCRED against the image-owned pin before
+sending any byte. Unsupported PA2/PA3 or unknown context is refused until its
+real producer/authentication implementation is independently qualified.
+
+Local channel/protocol/deadline failures are distinct from remote GateOutcome.
+After transmitting any RPC byte, oversize/timeout/malformed/mismatched replies
+leave local delivery UNKNOWN and require reconciliation by request_id; they
+never mint remote REFUSED/FAULT/SENT/NEVER_SENT and never cause a blind retry.
+The software phase lock uses actual config.phase_gate.live_lock_open and an
+actual passed-phase producer; a missing producer refuses. It is not runtime,
+HUMAN, safety-box consent, peer authentication or trading authority. SB guard,
+LIVE consent, durable dispatch and the original admission obligations remain.
+
+Source/client/golden tests are bounded engineering evidence only. Actual SI5
+producer, PA/P0 deployment context, response-cap interoperability and full
+E7/SI5/SI6/phase acceptance remain OPEN until their genuine independent checks.

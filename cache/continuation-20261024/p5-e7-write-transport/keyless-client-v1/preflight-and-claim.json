@@ -1,0 +1,92 @@
+{
+  "owner": "phase9_ensemble/win-naji/Codex01a16a93 autonomous SAMEPR20",
+  "source_before": "8f6bf0a0fb4198add7f183712f580c1aeb5d0c07",
+  "owned_exact8": [
+    "src/trader/adapters/base/sbox_client.py",
+    "src/trader/adapters/base/license.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/transport/test_software_live_lock.py",
+    "tests/fixtures/sbox_gate_write_v1.json",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "docs/ARCHITECTURE.md"
+  ],
+  "new_paths_absent_before_write": [
+    "src/trader/adapters/base/sbox_client.py",
+    "src/trader/adapters/base/license.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/transport/test_software_live_lock.py",
+    "tests/fixtures/sbox_gate_write_v1.json"
+  ],
+  "effective_inputs": {
+    "P5PLAN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127"
+    },
+    "SIPLAN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "MVPPLAN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md",
+      "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619"
+    },
+    "AGENTS": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\AGENTS.md",
+      "sha256": "7eae90c0db1546c7237948bfd4bf5fde9f25551280480f3681523028b20afa03"
+    },
+    "PRECEDENCE": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md",
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    },
+    "ANSWERS": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md",
+      "sha256": "ab6d1cda8c36b7c7918fcb3f5ba40f2f80af700f96f8310fd2afc2b080e7898c"
+    },
+    "PUBLIC_WIRE": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "CANONICAL_CODEC": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "LIVE_CHECK": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\config\\phase_gate.py",
+      "sha256": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04"
+    },
+    "KEYS": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\config\\keys.py",
+      "sha256": "fa7bc99f8de27aaf4d1428d84ab637954a57578d5fbe4edbb883df1e1500e680"
+    }
+  },
+  "effective_scope": [
+    "P5 AMEND5 E7/E8 lines2242-2254 overrides original direct write task",
+    "SI4.4 framing/peer variants and SI5 separate producer ownerROOT; no actual SI5 code in this branch/main",
+    "Rootadopted appendengineering ABIv1 at both existingplans; prior fullprefix exact/proofs held",
+    "A3vault-only exception, no Core writes/signers/private session activation",
+    "Missing trusted channel/peerpin/limits/passedphaseproducer refuses, and local errors never forge remoteGateOutcome",
+    "InitialPA1candidate actualSO_PEERCRED; unsupportedmodes refused, actualP0/interop not accepted",
+    "LiveLock softwarephasegate only, nohuman/peer/tradingauthority"
+  ],
+  "plan_original_and_engineering_preflight": "plan-engineering-proof.json",
+  "codec_reuse": "Onlytrader_domain.guard_wire andcanonical_json; noSBOXimport/copyofv1recordparser",
+  "endpoint": "Fixed /run/trader-sbox/sbox.sock, gate.write only. No callerURL/path/verb or bodypeerclaims.",
+  "limits": "Request64k/frame1s fromplan;replycap mandatoryprofile+initial64kCLIENTallocationguard only, SI5capunknown",
+  "protected_preE7_exact12": {
+    "src/trader/adapters/base/transport/model.py": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+    "src/trader/adapters/base/transport/wire.py": "00a27ec4c806c95eb8d15dd864778f68f45e93576265f465c5140750499461f6",
+    "src/trader/adapters/base/transport/httpx2_transport.py": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+    "src/trader/adapters/base/transport/stdlib_transport.py": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+    "src/trader/adapters/base/transport/protocol.py": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293",
+    "src/trader/adapters/base/transport/signing.py": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "tests/unit/transport/test_models.py": "e4db5f451f503886d9edae4b1847385d8d4b9ad3d026737e47a6ab0ae3ed5917",
+    "tests/unit/transport/test_surface.py": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+    "tests/architecture/rules/scope.py": "be20b12ec57b21b04304d3cd2fad01d8e01312fee27944a6610034f9ca83e6dc",
+    "tests/architecture/test_tripwires.py": "bd104098d09801b8dffd86057624221442147cdcb09acd89589a8bad9dd12755",
+    "docs/ARCHITECTURE.md": "915add2313ae83c36b83e42cf2228ab4c3f41e0a011f1e47ad2c313ad00aec02"
+  },
+  "review": "ONEintegratedbatchbeforemerge; no per-slice pause",
+  "full_acceptance": "OPEN; noRootproducer/actualinterop/ARM/fullphasegates/release yet"
+}

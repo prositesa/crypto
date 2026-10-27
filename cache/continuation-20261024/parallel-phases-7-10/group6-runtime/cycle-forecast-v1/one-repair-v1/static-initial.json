@@ -1,0 +1,17 @@
+{
+  "ruff": {
+    "code": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `collections.abc.AsyncIterator` into a type-checking block\n  --> tests\\unit\\brain\\test_cycle_repair.py:12:29\n   |\n10 | import hashlib\n11 | import json\n12 | from collections.abc import AsyncIterator\n   |                             ^^^^^^^^^^^^^\n13 | from contextlib import asynccontextmanager\n14 | from dataclasses import dataclass, replace\n   |\nhelp: Move into type-checking block\n\ntoo-many-statements: Too many statements (52 > 50)\n   --> tests\\unit\\brain\\test_cycle_repair.py:179:5\n    |\n177 |     ],\n178 | )\n179 | def test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n180 |     tmp_path: Path, mode: str\n181 | ) -> None:\n    |\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  "format": {
+    "code": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "code": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+}

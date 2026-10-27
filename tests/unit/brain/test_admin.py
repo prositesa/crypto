@@ -924,3 +924,18 @@ def test_unreleased_file2_prior_scope_is_preserved_and_refused_without_reset(
             admin.SettingsFile(tmp_path, journal, base)
         assert path.read_bytes() == body
         assert tuple(e.line() for e in journal.replay()) == before
+
+
+def test_actual_setting_scopes_are_read_only_without_changing_legacy_or_current_projection() -> (
+    None
+):
+    for revision in (1, 2):
+        scope = admin._scope(revision)
+        before = tuple(scope.items())
+        key = scope["ai.early.enabled"]
+        with pytest.raises(TypeError):
+            scope["injected.setting"] = key
+        with pytest.raises(TypeError):
+            del scope["ai.early.enabled"]
+        assert tuple(scope.items()) == before
+        assert scope["ai.early.enabled"] is key

@@ -366,7 +366,7 @@ def rebuilt(
 
 def _mutate_prediction(row: PredictionRecord, attack: str) -> PredictionRecord:
     if attack == "account":
-        return changed(row, account_id="different-account")
+        return changed(row, account_id="acc_" + "0" * 26)
     if attack == "probabilities":
         return changed(row, h1=Triplet(up_pct=60, flat_pct=20, down_pct=20))
     return row

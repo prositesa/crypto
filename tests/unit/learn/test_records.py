@@ -516,3 +516,47 @@ def test_training_example_revalidates_nested_native_tamper_without_json_rescue()
         changed(example, execution=execution_copy)
     with pytest.raises(ValidationError):
         changed(example, release_id="")
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"observed_pnl": D("54")},
+        {"observed_pnl_asset": "BTC"},
+        {"net_r": D("0.9")},
+        {"gross_r": D("0.8")},
+    ],
+)
+def test_training_example_rejects_inconsistent_observed_cash_and_return(
+    changes: dict[str, object],
+) -> None:
+    example = training_example()
+    inconsistent = changed(example.outcome, **changes)
+    with pytest.raises(ValueError, match=r"observed|gross|ledger"):
+        changed(example, outcome=inconsistent)
+
+
+def test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return() -> None:
+    example = training_example()
+    missing = changed(
+        example.execution.shortfall_input, observed_net_pnl=None, observed_ledger_ref=None
+    )
+    outcome = changed(
+        example.outcome,
+        observed_pnl=None,
+        observed_pnl_asset=None,
+        shortfall=shortfall(missing),
+        excluded_from_learning=True,
+    )
+    with pytest.raises(ValueError, match=r"observed|ledger"):
+        changed(
+            example, execution=changed(example.execution, shortfall_input=missing), outcome=outcome
+        )
+    recorded = changed(
+        example,
+        execution=changed(example.execution, shortfall_input=missing),
+        outcome=changed(outcome, net_r=None),
+    )
+    assert recorded.outcome.net_r is None
+    assert recorded.outcome.shortfall.economic_net_r is not None
+    assert recorded.outcome.excluded_from_learning

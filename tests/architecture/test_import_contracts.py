@@ -236,6 +236,14 @@ EXTRA_BREAKS: list[tuple[str, str, str, str]] = [
         "AR-P-05-VENUES",
     ),
     ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
+    (
+        "P18 obs to the private trade face",
+        "trader/obs/leak.py",
+        "import trader.adapters.binance.trade_face\n",
+        "AR-P-05-TRADEFACE",
+    ),
+    ("P18 obs to intelligence", "trader/obs/leak.py", "import trader.intel\n", "AR-P-10-ROOT-ONLY"),
+    ("P18 obs to plans", "trader/obs/leak.py", "import trader.plans\n", "AR-P-10-ROOT-ONLY"),
 ]
 
 

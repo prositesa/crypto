@@ -1,0 +1,61 @@
+{
+  "status": "INSCOPE_PR20_ACCEPTANCE_BLOCKER_UNRESOLVED_NOT_DEFERRED_BY_TITLE",
+  "read_only_source_changes": 0,
+  "native_or_timing_runs": 0,
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "scope_lines": [
+      1134,
+      1140,
+      1164,
+      1165,
+      1179,
+      1182
+    ],
+    "exact_criterion": "Acceptance: P5-E2 GREEN; P-file 1 under 1.5 s at dev.",
+    "clarification_line1179": "Current-source trial counts, P-file timing, P5-E2 authoritative gate and other H5 obligations unchanged; no source oracle/profile/default/limit weakening."
+  },
+  "scope_reason": "PR20 actually implements E2 exec_machine/plan/journal and the complete OP1/OP2 P-file; these are required dependencies of the same durable execution foundation, so the E2 acceptance criterion stays in this PR. Title/scope wording cannot shift its unresolved RED to a later phase. E10 lateraddsOP3 but that future addition is not a waiver of present E2 OP1/OP2 acceptance.",
+  "owner": "phase9_ensemble/win-naji responsiblePR20 source+qualification; Root ownsnativequeue/finalintegratedreview/merge",
+  "historical_evidence": {
+    "source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+    "ZIP": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+    "raw_sha256": "480d6eebfd6927cbaecff8698fbe9e163e9e9ededf8e7b3ebfe9cb0bea4a0a89",
+    "result_sha256": "b31e83db140d64be9bfb0343579b6e1bf8dae1d905537600a9c13c1f066f022a",
+    "whole_file_seconds": "2.07",
+    "status": "Historical qualified timingRED2.07 vs strict<1.5, not current-source measuredtime; immutable/superseded earlier4.04/2.12 retained",
+    "diagnosis_sha256": "5c87d77efae33ffd7ecd8598d7a74e53228e44e82901368a87329225bf1dd4e6"
+  },
+  "current_source": {
+    "source_commit": "24f3a6e2b110a2d74ddbd80b329b71fbcf07c989",
+    "pfile_sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "complete_test_names": [
+      "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+      "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+      "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+      "test_op1_normal_order_terminal_monotone_and_absence_rules",
+      "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+      "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+      "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency"
+    ],
+    "profile": "dev100, DEFAULT_PROFILE=dev; literal whole pytest summary including collection/import/firstconstruction, unchanged seeds/database policy/no warmup/split/reducedstrategies/repeats/assertions",
+    "strict_native_verdict_helpers": "Actual SUT changed after source269904 (JSON-normalizing boundary replaced with strict native/Python mapping), and ExitReason DATA/dependency merge changed source import context. Old source timing is neither fresh currentRED nor a currentPASS. No current source-bound timingGREEN exists.",
+    "helper_sha256": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+    "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+  },
+  "shortest_remaining_causal_action": [
+    {
+      "when": "After actual FIRST47 source/metadata repair qualification GREEN and source frozen, Rootqueue release",
+      "action": "ONE new cold immutable current-source whole P-file7/dev100 measurement through the already reviewed official-inner timing helper; fresh label/pins before+after, no othercohort/thorough/mutationcampaign replay. This is a changed-source/historicalRED qualification, not GREEN replay.",
+      "acceptance": "Exactly7PASS0fail/error/skip/deselected and literal whole pytest summary strictly<1.5 seconds; fullgate ci/gate500 does not substitute."
+    },
+    {
+      "if": "Current fresh measurement is RED",
+      "action": "Preserve it and attribute that new exact source/call/import costs, then claim one concrete measured causal repair and run only changed/affected checks; no speculative P4 three-file proposal or verify/hash removal, cache/trustedflag/uncheckedclone/warmup/profile/threshold changes.",
+      "gain_claimed": false
+    }
+  ],
+  "old_analysis_limits": "scope-leaf exclusive roughly66ms and duplicated plain/hash inclusive ceiling roughly0.208s were old-source overinclusive diagnostics, not assured gains and not sufficient proof of the old0.57s gap. No revival of cached unapplied c4d5 proposal or11ms microproposal.",
+  "current_merge_readiness": "NOT_READY while this criterion and actualscope authoritativegates/ARM/mutations/integratedreview/release obligations remain unmet; focused23/36/47 cannotclose timing or fullphase."
+}

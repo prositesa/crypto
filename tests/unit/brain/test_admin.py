@@ -819,3 +819,38 @@ def test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_
             assert with_file.current_digest == reply.settings_sha256
         finally:
             with_file.close()
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_unbound_admin_capability_refusal_matches_native_private_request_version(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: int
+) -> None:
+    async def run() -> None:
+        # UID substitution exercises codec/branch mechanics only, not peer authority.
+        monkeypatch.setattr(server, "peer_identity", lambda _peer: server.PeerIdentity(1, 1002, 1))
+        listener = server.CoreServer(
+            FakePublicHub(), health, path=tmp_path / "core.sock", socket_gid=os.getegid()
+        )
+        await listener.start()
+        try:
+            message: aw.AdminRequest
+            if version == 1:
+                message = aw.AdminRead(v=1, request_id="unbound", verb="brain.status")
+            else:
+                message = aw.AdminReadV2(v=2, request_id="unbound", verb="brain.status")
+            reader, writer = await asyncio.open_unix_connection(listener.path)
+            writer.write(aw.encode_request(message))
+            await writer.drain()
+            reply = aw.decode_reply(await receive(reader))
+            assert reply.v == version
+            assert type(reply) is (aw.AdminRefused if version == 1 else aw.AdminRefusedV2)
+            assert isinstance(reply, (aw.AdminRefused, aw.AdminRefusedV2))
+            assert reply.code == "CAPABILITY_UNAVAILABLE"
+            assert not (tmp_path / "settings.json").exists()
+            writer.close()
+            await writer.wait_closed()
+        finally:
+            await listener.close()
+        assert not listener.path.exists()
+
+    asyncio.run(run())

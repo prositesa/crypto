@@ -185,12 +185,20 @@ class CoreServer:
         request = aw.decode_request(frame)
         reply: aw.AdminReply
         if self._admin is None:
-            reply = aw.AdminRefused(
-                v=1,
-                request_id=request.request_id,
-                verb="brain.refused",
-                code="CAPABILITY_UNAVAILABLE",
-            )
+            if request.v == 1:
+                reply = aw.AdminRefused(
+                    v=1,
+                    request_id=request.request_id,
+                    verb="brain.refused",
+                    code="CAPABILITY_UNAVAILABLE",
+                )
+            else:
+                reply = aw.AdminRefusedV2(
+                    v=2,
+                    request_id=request.request_id,
+                    verb="brain.refused",
+                    code="CAPABILITY_UNAVAILABLE",
+                )
         else:
             reply = self._admin.handle(request)
         if peer_identity(native) != identity:

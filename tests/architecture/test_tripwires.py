@@ -733,6 +733,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+        ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 

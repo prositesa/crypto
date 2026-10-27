@@ -79,6 +79,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " SI3; Q-SI3-1/A3 own Linux vault",
         "The existing SI3 vault Protocol; no executable trading or future-phase runtime.",
     ),
+    Grant(
+        "src/trader_safebox/vault/keys.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI4; venue signing/key custody; Q-SI3-1/A3 separate vault",
+        "Generate/sign only inside vault-owned holders; no Core import, network or key export.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
@@ -87,5 +94,6 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+    ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""

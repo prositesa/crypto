@@ -1,0 +1,39 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE_RESTORE",
+  "observed_utc": "2026-10-27T02:46:42.430194+00:00",
+  "owner": "Codex01a16a93 / e2_nested_review / win-naji",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si2-allowlist-recovery\\CRYPTO",
+  "branch": "codex/p6-si2-allowlist-recovery",
+  "base_head": "61808781107a7cf45ed85ce22e83bd429a65421d",
+  "exact_owned_paths": [
+    "src/trader_safebox/data/allowlist/binance.json",
+    "src/trader_safebox/data/allowlist/bybit.json",
+    "src/trader_safebox/data/allowlist/okx.json",
+    "src/trader_safebox/venues/__init__.py",
+    "src/trader_safebox/venues/binance.py",
+    "src/trader_safebox/venues/bybit.py",
+    "src/trader_safebox/venues/common.py",
+    "src/trader_safebox/venues/kraken.py",
+    "src/trader_safebox/venues/okx.py",
+    "tests/safebox/allowlist_samples.py",
+    "tests/safebox/frozen/test_allowlist_pins_binance.py",
+    "tests/safebox/frozen/test_allowlist_pins_bybit.py",
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py",
+    "tests/safebox/frozen/test_allowlist_pins_okx.py",
+    "tests/safebox/frozen/test_deny_pins.py",
+    "tests/safebox/frozen/test_gate_properties.py",
+    "tests/safebox/test_request_builders.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "pyproject.toml",
+    "docs/HANDOFF.md"
+  ],
+  "source_restore_not_started": true,
+  "retained_candidates": "candidate-pins.json",
+  "preflight_sha256": "b0a22d55566fb8e274605262cd202e0f51a63f65df8ada96391c19261b3b9cd1",
+  "package_data_sha256": "149773864a0186708076fb160b8b3ad7f63386228f453d50a1abe5bfbab4257b",
+  "preserve": {
+    "src/trader_safebox/data/allowlist/kraken.json": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+    "src/trader_safebox/data/allowlist/__init__.py": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1"
+  },
+  "restrictions": "No old frozen/PIN assertions, other TOML fields, dependencies, grants, contracts, router or auth; no cache/memory in worktree. Native/final gates remain OPEN."
+}

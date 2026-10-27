@@ -214,14 +214,14 @@ def test_monthly_coverage_counts_actual_missing_identities_with_exact_two_percen
     expected = tuple(f"epoch-{i:03d}" for i in range(50))
     equality = coverage_estimate(expected, expected[:-1], warning_fraction=D("0.02"))
     assert equality.gap_fraction is not None
-    assert equality.gap_fraction.fraction() == Fraction(1, 50)
+    assert equality.gap_fraction == Fraction(1, 50)
     assert equality.labels == ()
     above = coverage_estimate(expected, expected[:-2], warning_fraction=D("0.02"))
     assert above.labels == (LabLabel.SURVIVORSHIP_RISK,)
     assert len(above.missing) == 2
     unrelated = coverage_estimate(("a", "b"), ("x", "y"), warning_fraction=D("0.02"))
     assert unrelated.gap_fraction is not None
-    assert unrelated.gap_fraction.fraction() == 1
+    assert unrelated.gap_fraction == 1
     for value in (None, ()):
         unknown = coverage_estimate(value, (), warning_fraction=D("0.02"))
         assert unknown.gap_fraction is None

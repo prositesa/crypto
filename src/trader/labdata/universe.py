@@ -14,7 +14,6 @@ from fractions import Fraction
 from trader_domain.data_manifest import DataManifest, InstrumentEpoch, UniverseRecord
 from trader_domain.exchange_models import to_decimal
 from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS, LabLabel
-from trader_domain.learn_records import ExactRatio
 from trader_domain.learn_stats import native_decimal
 from trader_domain.risk_money import FundingModel
 from trader_domain.venues import InstrumentKey
@@ -159,7 +158,7 @@ class CoverageEstimate:
     expected_count: int | None
     available_count: int
     missing: tuple[str, ...]
-    gap_fraction: ExactRatio | None
+    gap_fraction: Fraction | None
     labels: tuple[LabLabel, ...]
 
 
@@ -180,4 +179,4 @@ def coverage_estimate(
     missing = tuple(x for x in reference if x not in actual_ids)
     fraction = Fraction(len(missing), len(reference))
     labels = (LabLabel.SURVIVORSHIP_RISK,) if fraction > Fraction(threshold) else ()
-    return CoverageEstimate(len(reference), len(actual), missing, ExactRatio.of(fraction), labels)
+    return CoverageEstimate(len(reference), len(actual), missing, fraction, labels)

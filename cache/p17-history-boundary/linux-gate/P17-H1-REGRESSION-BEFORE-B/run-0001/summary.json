@@ -1,0 +1,53 @@
+{
+ "label": "P17-H1-REGRESSION-BEFORE-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/ctl/test_stage_a_wiring.py::test_world_replans_history_when_initial_plan_is_stale"
+ ],
+ "started_utc": "2026-10-27T03:09:48.476976+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132208,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 42.6,
+   "tail": "{\"files\": 1473, \"directories\": 153, \"skipped\": 0}",
+   "files": 1473,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_world_replans_history_when_initial_plan_is_stale",
+      "kind": "failed",
+      "fingerprint": "a1362f924ff80cd692fbc7971ae9b7a69bb1253c76e9931bc3a8dac9da720da0",
+      "lines": [
+       "E       assert 1 >= 2",
+       "E        +  where 1 = len([1793070639726])"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

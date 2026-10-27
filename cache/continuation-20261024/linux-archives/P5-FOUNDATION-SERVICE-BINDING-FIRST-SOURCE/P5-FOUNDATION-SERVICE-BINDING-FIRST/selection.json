@@ -1,0 +1,22 @@
+{
+  "head": "b009f7faf97c7e4e4dba9f09c68abff62cc43dc2",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-FOUNDATION-SERVICE-BINDING-FIRST-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-FOUNDATION-SERVICE-BINDING-FIRST",
+    "--",
+    "tests/architecture",
+    "tests/unit/service/test_execution_store.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_app.py::test_locked_vault_keeps_public_hub_and_honest_health_alive",
+    "tests/unit/service/test_app.py::test_hub_start_failure_closes_runtime_store_and_vault",
+    "tests/unit/service/test_app.py::test_runtime_exception_is_75_and_never_prints_foreign_text",
+    "tests/unit/service/test_app.py::test_shutdown_timeout_still_closes_other_owned_resources"
+  ],
+  "literal_node_names_preflighted": true
+}

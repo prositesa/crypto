@@ -1,0 +1,36 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_stage_a_wiring.py::test_world_replans_history_when_initial_plan_is_stale
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_world_replans_history_when_initial_plan_is_stale _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cd1710d09d0>
+
+    def test_world_replans_history_when_initial_plan_is_stale(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        original_plan = plan_history
+        calls: list[int] = []
+    
+        def stale_initial_plan(
+            tiers: tuple[HistoryTier, ...], now_ms: int, *, uncertainty_ms: int = 0
+        ) -> Any:
+            calls.append(now_ms)
+            age_ms = 7_200_000 if len(calls) == 1 else 0
+            return original_plan(tiers, now_ms - age_ms, uncertainty_ms=uncertainty_ms)
+    
+        monkeypatch.setattr(
+            "tests.unit.ctl.test_stage_a_wiring.plan_history", stale_initial_plan
+        )
+        world = _world()
+>       assert len(calls) >= 2
+E       assert 1 >= 2
+E        +  where 1 = len([1793070639726])
+
+tests/unit/ctl/test_stage_a_wiring.py:597: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_world_replans_history_when_initial_plan_is_stale
+1 failed in 6.11s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T03:09:48.476976+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132208, "steps": {"snapshot": {"exit": 0, "seconds": 42.6, "tail": "{\"files\": 1473, \"directories\": 153, \"skipped\": 0}", "files": 1473, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_stage_a_wiring.py::test_world_replans_history_when_initial_plan_is_stale", "kind": "failed", "fingerprint": "a1362f924ff80cd692fbc7971ae9b7a69bb1253c76e9931bc3a8dac9da720da0", "lines": ["E       assert 1 >= 2", "E        +  where 1 = len([1793070639726])"]}], "skips": {}}}}}

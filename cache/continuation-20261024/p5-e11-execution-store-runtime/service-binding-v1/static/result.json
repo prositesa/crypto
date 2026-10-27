@@ -1,0 +1,35 @@
+{
+  "ruff_format": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/app.py",
+        "tests\\unit\\service\\test_execution_store.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/sys/service/app.py",
+        "tests\\unit\\service\\test_execution_store.py"
+      ],
+      "exit": 0,
+      "output": "2 files already formatted\n"
+    }
+  ],
+  "mypy": "Actual original2GREEN retained; final test format-only ASTexact/Appbytes unchanged",
+  "format_test_AST_exact": true
+}

@@ -1,0 +1,28 @@
+{
+  "status": "SOURCE_FROZEN_STATIC_GREEN_NATIVE_PENDING",
+  "pins": {
+    "src/trader/sys/service/app.py": "4b6e73b360471561486880f603698d1db7a1e20dfa7f7ab455a1fc1b7c830ea6",
+    "tests/unit/service/test_execution_store.py": "951894466da67bbb818e5675cbeb69a116c09052bed10a250a4906bbe8d77465"
+  },
+  "proof_sha256": "aa8dc885ad3de2493868d97ac282b39c5e6b59852c9b1136668fb294d5afdb58",
+  "static": "Ruff/format2GREEN, mypy2GREEN retained across only ASTexact testformat; initialstyleRED saved",
+  "selectors": [
+    "tests/architecture",
+    "tests/unit/service/test_execution_store.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_app.py::test_locked_vault_keeps_public_hub_and_honest_health_alive",
+    "tests/unit/service/test_app.py::test_hub_start_failure_closes_runtime_store_and_vault",
+    "tests/unit/service/test_app.py::test_runtime_exception_is_75_and_never_prints_foreign_text",
+    "tests/unit/service/test_app.py::test_shutdown_timeout_still_closes_other_owned_resources"
+  ],
+  "new_service_cases": 10,
+  "affected_old_service_cases": 7,
+  "architecture": "entire affected architecture after main dependency/package/grant/doc/config input merge; count discovered by native; no whole product gate",
+  "prior23_and36": "retained source-bound, neither replayed nor promoted",
+  "native_runs": 0,
+  "remaining": [
+    "FIRST focused dependency/actual native service cohort and causalRED repairs ifneeded",
+    "future P9app B8/exchange_time union by Root",
+    "actual trusted runtime suppliers/phase scopes/ARM/mutations/timing/fullgates/integratedreview/merge/release"
+  ]
+}

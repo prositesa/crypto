@@ -1,0 +1,27 @@
+{
+ "scenario": "K02",
+ "provider": "codex_cli",
+ "title": "version-pinned-binary",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/codex/case5-version.txt (sha256 eb274b9303fa163c..., captured 2026-10-15)",
+ "derivation": "the captured version line as it is",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+ "input": {
+  "kind": "version",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 0,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "codex-cli 0.162.1"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": null,
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

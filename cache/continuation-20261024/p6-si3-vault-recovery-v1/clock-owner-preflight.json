@@ -1,0 +1,20 @@
+{
+  "source": "941f14172c40daecd41b220763130a9252ee6db1",
+  "actual_existing_global_scan_findings": [
+    {
+      "path": "src/trader_safebox/vault/clock.py",
+      "line": 25,
+      "rule": "CLK-1",
+      "detail": "time.time_ns reads the host clock"
+    },
+    {
+      "path": "src/trader_safebox/vault/clock.py",
+      "line": 28,
+      "rule": "CLK-1",
+      "detail": "time.monotonic_ns reads the host clock"
+    }
+  ],
+  "status": "SOURCE_HOLD_BEFORE_NATIVE",
+  "reason": "SI3 own clock is required by plan but old nonfrozen global clock tripwire only exempts L0; do not suppress scanner or frozen tests",
+  "claim_extension": "Only existing nonfrozen tests/architecture/test_tripwires.py CLK owner section: pin exact SBox path and exactly UTCns+monotonicns reads; all other findings keep original zero rule. No rule scanner, frozen INVARIANT/PIN, Core clock or contract change."
+}

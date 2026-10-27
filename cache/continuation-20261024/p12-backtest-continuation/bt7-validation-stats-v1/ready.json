@@ -1,0 +1,72 @@
+{
+  "status": "BOUNDED_COMPONENT_READY_NOT_PHASE_ACCEPTANCE",
+  "source": "98062c3bd81f16aa35a51743ea5ff5de3aa8ed31",
+  "files": 1521,
+  "zip": "355ec6c4e9cce65606917ffb29af69095619e8c82f9b7af50bb2346311d56807",
+  "owned_pins": {
+    "src/trader_domain/lab_splits.py": "3430bd96186c70a9f62ee8f558f9611b517daa521f921b285b94636074ea8f76",
+    "src/trader_domain/lab_stats.py": "1e3c5f9aa56fee30627c2b6778cc2a0560128eb0af991a95f9389f4919ae8741",
+    "tests/unit/lab/test_stats_golden.py": "e91c293375f82864643d5aeaab6351daf79343f774d3096660594eb6e1721006",
+    "tests/unit/lab/test_splits.py": "980cfcc065bc0eae98d9fb1a850c298f46c0eff7a5c22f5a601356a8dd1ca492",
+    "tests/unit/lab/test_stats_properties.py": "c6a78c41943dd6d06b6c1e04b6e994441e8c423946955e4feee29015d566d679",
+    "src/trader_domain/learn_stats.py": "fb7554abab433f9b7f897a8056009ca050cd140258264e809a65a3623087a327"
+  },
+  "source_proof_sha256": "f34eb30bb71de4df057acdfabe539f72098c9cb578dbb8da28ab6caf643705e1",
+  "static_sha256": "50ba2a7af9b88d924c5bbdf97a92bf67d6c410b9af1f97966eea7c2fa8bf9b6b",
+  "first_basic_and_architecture": {
+    "status": "BOUNDED_FIRST45_PASS",
+    "source": "98062c3bd81f16aa35a51743ea5ff5de3aa8ed31",
+    "files": 1521,
+    "zip": "355ec6c4e9cce65606917ffb29af69095619e8c82f9b7af50bb2346311d56807",
+    "result_sha256": "911ebf9f22aa78fd81200ae23a3f574c6d270930f965faa17f6fe2bd2d5e27de",
+    "report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 45
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {}
+    },
+    "linux_python": "3.14.8",
+    "arch": "x86_64",
+    "source_unchanged": true,
+    "qualified": "43 new basic cases +scope +actual34-contract graph; properties/ARM/fullgate not run",
+    "retained": [
+      "LE1oldfullprefix/inverseexact afterCDFappend",
+      "BT3 and LE2 prior sourcebound evidence, no replay"
+    ],
+    "orchestration_refusal": "freeze-orchestration-failure.json retained; incorrect manual HEAD rejected before snapshot/native"
+  },
+  "new_properties": {
+    "source": "98062c3bd81f16aa35a51743ea5ff5de3aa8ed31",
+    "files": 1521,
+    "zip": "355ec6c4e9cce65606917ffb29af69095619e8c82f9b7af50bb2346311d56807",
+    "passed": 3,
+    "result_sha256": "24e2e6057fb5eb0778d254682c842b26613e58761910e21900390c431f056904",
+    "log_sha256": "65aa40e495fbebc7f64708da2852908fab38b6f7c40a99b9de7e2a327cf3170a",
+    "source_unchanged": true,
+    "report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 3
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {}
+    },
+    "profile": "actual repository dev100; not thorough10k",
+    "seconds": 7.5
+  },
+  "distinct_cases": 48,
+  "unit": 46,
+  "architecture": 2,
+  "qualification": "45 first (43newbasic+scope+actual34graph) plus3newproperties, no replay; sharedCDF newlyqualified only; oldLE1prefix retained independently",
+  "primary_method_proposal": "engineering-proposal.json",
+  "open": [
+    "config registration and actual ledger/episode/matched baseline producers",
+    "funding15s/costidentity/regime-report producer consumers not fabricated in BT7",
+    "ARM/thorough10k/mutations/fullBT7/fullphase gates",
+    "integrated batch review/dependency merge/E7union/release"
+  ]
+}

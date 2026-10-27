@@ -1,0 +1,61 @@
+{
+ "label": "P6-SI3-FIRST-CHANGED-NATIVE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package"
+ ],
+ "started_utc": "2026-10-27T01:26:54.009096+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95536,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.8,
+   "tail": "{\"files\": 1513, \"directories\": 155, \"skipped\": 0}",
+   "files": 1513,
+   "directories": 155,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 77.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 156
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+      "kind": "failed",
+      "fingerprint": "c38dcec02e5bf9399ddc15007f5ba7eac02f2963b5913aaae3710d989e92997b",
+      "lines": [
+       "E       AssertionError: assert ['_cffi_backend', '_openssl'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: '_cffi_backend'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     '_cffi_backend',",
+       "E         +     '_openssl',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

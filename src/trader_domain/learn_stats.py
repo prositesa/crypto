@@ -472,3 +472,18 @@ def conservative_mean(long_mean: Decimal | None, decayed_mean: Decimal | None) -
     ):
         return quantize(min((long_mean, decayed_mean), key=lambda value: value.copy_abs()))
     return quantize(decayed_mean)
+
+
+def normal_cdf(z: Decimal) -> Decimal:
+    """Standard-normal CDF at the LE1 output precision, not an exact real probability.
+
+    Reuse the existing tail evaluator. Finite extreme inputs round to0/1 at1e-12;
+    comparison precedes multiplication, so huge finite exponents never overflow.
+    Only native Decimal enters this math API; record JSON decoding is separate.
+    """
+    z = native_decimal(z)
+    if z.copy_abs() >= _INVERSE_LIMIT:
+        return quantize(D(1) if z > 0 else D(0))
+    with localcontext(LEARN_CTX):
+        tail = _normal_tail(z.copy_abs())
+        return quantize(tail if z < 0 else 1 - tail)

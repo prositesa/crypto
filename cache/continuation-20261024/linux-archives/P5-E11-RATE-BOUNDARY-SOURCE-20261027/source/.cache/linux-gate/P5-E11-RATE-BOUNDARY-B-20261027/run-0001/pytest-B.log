@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_rate_governor.py tests/unit/binance_read/test_budget.py tests/unit/transport/test_ratelimit_headers.py tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+..F..................................................................... [ 69%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_weight_refund_restores_capacity_once ___________________
+
+    def test_weight_refund_restores_capacity_once() -> None:
+        governor, _ = make_governor((VenueId.BINANCE,))
+        first = governor.admit(VenueId.BINANCE, Lane.EXEC, 5, counts_as_order=False)
+        with pytest.raises(BudgetRefusal):
+            governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
+        governor.refund(first)
+        second = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)
+        for _ in range(2):
+>           with pytest.raises(ValueError, match="consumed"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_rate_governor.py:98: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once
+1 failed, 103 passed in 20.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T18:25:24.040759+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 136520, "steps": {"snapshot": {"exit": 0, "seconds": 21.7, "tail": "{\"files\": 1573, \"directories\": 158, \"skipped\": 0}", "files": 1573, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 103}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once", "kind": "failed", "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84", "lines": ["E           Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

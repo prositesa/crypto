@@ -1,0 +1,11 @@
+{
+  "status": "BOUNDARY_GREEN_EXCEPT_ONE_REFUND_ORACLE_RED",
+  "source_head": "8b5947bd45a7d69c318553e1a5e739c36e6cc24f",
+  "files": 1573,
+  "archive_sha256": "b26793e846cc422a4c7020ee607abfa146b2857c96d642bbe3dc30e9d596a4b9",
+  "leg_A": {"passed": 103, "failed": 1, "raw_sha256": "7c62355c9fdcbd74f53971430dc8e80a90400f25833d955ae60a8f8bfa4aa900"},
+  "failure": "The corrected test still expected the second refund to fail. After refunding the first ticket, refunding the second is valid and removes it; only the next repeat must refuse. No product change is justified by that oracle error.",
+  "boundary_evidence": "The previous AR-R-01 violation is repaired: execution has no runtime adapter import; L0 contracts preserve legacy module identity, pickle and schema; the native WeightBudget is injected by composition. Native budget and ratelimit_headers checks pass.",
+  "tools": "GREEN: 32 contracts kept, 1191 formatted files, 1166 mypy files, locks and source identity held.",
+  "next": "Change only the oracle to perform a valid second refund and then reject the next duplicate. Rerun the affected governor and boundary checks, not the original whole cohort. Preserve all prior RED results."
+}

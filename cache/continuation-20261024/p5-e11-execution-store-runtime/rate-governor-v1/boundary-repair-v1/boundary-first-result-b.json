@@ -1,0 +1,9 @@
+{
+  "status": "BOUNDARY_GREEN_EXCEPT_ONE_REFUND_ORACLE_RED",
+  "source_head": "8b5947bd45a7d69c318553e1a5e739c36e6cc24f",
+  "files": 1573,
+  "archive_sha256": "b26793e846cc422a4c7020ee607abfa146b2857c96d642bbe3dc30e9d596a4b9",
+  "leg_B": {"passed": 103, "failed": 1, "raw_sha256": "305b1eb23006e17ba02f276d06639a5129684a7c341c12fc170b4272e7df96a0"},
+  "failure": "After the first refund, the second refund is valid; only the following duplicate must refuse. The previous loop incorrectly expected failure at the valid second refund. Product behavior is not changed by this oracle correction.",
+  "retained": "Both original RED result and boundary GREEN tools with32 contracts, native budget and ratelimit_headers, shared identity, pickle and schema evidence are preserved. Next run covers only changed governor and architecture cases."
+}

@@ -1,0 +1,52 @@
+{
+ "label": "P5-E11-RATE-BOUNDARY-A-20261027",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once"
+ ],
+ "started_utc": "2026-10-27T18:25:24.019755+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 136072,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 9.0,
+   "tail": "{\"files\": 1573, \"directories\": 158, \"skipped\": 0}",
+   "files": 1573,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 26.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 103
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once",
+      "kind": "failed",
+      "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValueError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

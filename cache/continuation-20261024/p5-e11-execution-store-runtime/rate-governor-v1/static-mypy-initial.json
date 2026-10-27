@@ -1,0 +1,6 @@
+{
+  "status": "RUFF_AND_FORMAT_GREEN_MYPY_RED_NO_NATIVE",
+  "format": "2 files already formatted",
+  "mypy": "15 findings: keyword-only counts_as_order missing in tests, one intentional wrong-type int needing cast, untyped lambda table, and a redundant exact-type check in _take.",
+  "next": "Keep the keyword-only order-accounting contract; make every test call explicit, retain invalid-input tests with typed casts, annotate the lambda table, and remove only the redundant check. No default accounting or behavior relaxation."
+}

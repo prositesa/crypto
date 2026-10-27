@@ -152,6 +152,7 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "intel.history.concurrency",
     # Brain PLAN5.4: literal B7/B8 type declarations.
     "ai.early.cadence_s",
+    "episode.max_repair",
     "ai.early.cycle_offset_s",
     "ai.early.forecast_deadline_s",
     "ai.max_concurrent_calls",

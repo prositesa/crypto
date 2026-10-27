@@ -112,6 +112,7 @@ MODEL_KEYS: Final = MappingProxyType(
 )
 AI_EARLY_ENABLED: Final = _boolean("ai.early.enabled", default=False)
 AI_EARLY_CADENCE_S: Final = _integer("ai.early.cadence_s", 900, 300, 86400)
+EPISODE_MAX_REPAIR: Final = _integer("episode.max_repair", 1, 0, 1)
 # PLAN5.4/B8: code defaults only; symbols are admitted against the actual Hub
 # before any forecast. Static configuration never claims exchangeInfo presence.
 _EARLY_SYMBOL = Annotated[StrictStr, StringConstraints(pattern=r"^[A-Z0-9]{2,32}$")]
@@ -177,6 +178,7 @@ BRAIN_KEYS: Final[tuple[AnyKey, ...]] = (
     *MODEL_KEYS.values(),
     AI_EARLY_ENABLED,
     AI_EARLY_CADENCE_S,
+    EPISODE_MAX_REPAIR,
     AI_EARLY_SYMBOLS,
     AI_EARLY_CYCLE_OFFSET_S,
     AI_EARLY_FORECAST_DEADLINE_S,

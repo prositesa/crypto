@@ -1,0 +1,7 @@
+{
+  "status": "STATIC_RED_FAIL_FAST_NO_NATIVE",
+  "ruff_exit": 1,
+  "findings": "15 newly introduced issues: one104-char source condition and strict pytest raise/input requirements in the new test file.",
+  "format_and_mypy": "not run after Ruff failure",
+  "next": "Wrap source condition, add precise expected error matches, keep duplicate-refund cases in separate blocks, and express intentional boolean negative inputs without broad lint waivers. No behavior or oracle relaxation."
+}

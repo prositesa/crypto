@@ -25,6 +25,7 @@ from trader_domain.brain_records import (
     AbortReason,
     AiCallRecord,
     AiDispatchRecord,
+    CheckStatus,
     CycleAbortedRecord,
     CycleFinishedRecord,
     CycleFinishState,
@@ -37,7 +38,7 @@ from trader_domain.brain_records import (
     PredictionRecord,
     read_entry,
 )
-from trader_domain.brain_wire import BrainCallRequest, CallPurpose
+from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallOutcome, CallPurpose
 from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
@@ -125,6 +126,10 @@ class CycleRun:
     prediction_ids: tuple[str, ...]
 
 
+type _AttemptOutcome = tuple[CycleRequestFinish, tuple[str, ...], bool, str | None]
+type _ProviderOutcome = tuple[tuple[CycleRequestFinish, ...], tuple[str, ...], bool]
+
+
 class BrainCycleEngine:
     """Actual forecast orchestration over the held Core runtime/journal/pack owner.
 
@@ -156,7 +161,8 @@ class BrainCycleEngine:
         )
         self._lock = asyncio.Lock()
         self._requests: set[str] = set()
-        self._batch: list[asyncio.Task[tuple[CycleRequestFinish, tuple[str, ...], bool]]] = []
+        self._batch: list[asyncio.Task[_ProviderOutcome]] = []
+        self._attempts: dict[str, tuple[ForecastRoute, int]] = {}
         self._open: tuple[str, str, str, tuple[ForecastRoute, ...]] | None = None
         self._wake = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
@@ -205,6 +211,34 @@ class BrainCycleEngine:
                 )
             )
 
+    @staticmethod
+    def _check_repair_origin(
+        outcome: CycleRequestFinish, start: CycleStartedRecord, prefix: tuple[JournalEntry, ...]
+    ) -> None:
+        original_id = request_id_of(start.cycle_id, Role.FORECASTER, outcome.provider_id, 0)
+        originals = [
+            (i, e.record)
+            for i, e in enumerate(prefix)
+            if type(e.record) is AiCallRecord and e.record.request_id == original_id
+        ]
+        if len(originals) != 1:
+            raise CycleRefusedError("CYCLE_REPAIR_ORIGIN_REFUSED")
+        position, original = originals[0]
+        if (
+            original.result.outcome is not CallOutcome.OK
+            or original.check is not CheckStatus.ABSTAIN
+            or original.check_reason is not BrainReason.INVALID_OUTPUT
+            or not original.check_message
+            or original.pack_sha256 != start.pack_sha256
+        ):
+            raise CycleRefusedError("CYCLE_REPAIR_ORIGIN_REFUSED")
+        if any(
+            i <= position
+            for i, e in enumerate(prefix)
+            if type(e.record) is AiDispatchRecord and e.record.request_id == outcome.request_id
+        ):
+            raise CycleRefusedError("CYCLE_REPAIR_ORIGIN_REFUSED")
+
     def _check_finished(
         self, row: CycleFinishedRecord, start: CycleStartedRecord, prefix: tuple[JournalEntry, ...]
     ) -> None:
@@ -216,6 +250,8 @@ class BrainCycleEngine:
         }
         result_ids = set()
         for outcome in row.requests:
+            if outcome.attempt:
+                self._check_repair_origin(outcome, start, prefix)
             debit = debits.get(outcome.request_id)
             if outcome.state is CycleRequestState.RESULT_RECORDED:
                 call = calls.get(outcome.result_record_hash or "")
@@ -267,7 +303,7 @@ class BrainCycleEngine:
         )
 
     def _request_end(
-        self, route: ForecastRoute, request_id: str, *, reason: str
+        self, route: ForecastRoute, request_id: str, *, attempt: int, reason: str
     ) -> CycleRequestFinish:
         debit = None
         for entry in self._entries():
@@ -276,7 +312,7 @@ class BrainCycleEngine:
                 return CycleRequestFinish(
                     provider_id=route.provider_id,
                     request_id=request_id,
-                    attempt=0,
+                    attempt=attempt,
                     state=CycleRequestState.RESULT_RECORDED,
                     result_record_hash=entry.record_hash,
                     reason_code=reason,
@@ -286,7 +322,7 @@ class BrainCycleEngine:
         return CycleRequestFinish(
             provider_id=route.provider_id,
             request_id=request_id,
-            attempt=0,
+            attempt=attempt,
             state=CycleRequestState.LOCAL_REFUSAL
             if debit is None
             else CycleRequestState.DELIVERY_UNKNOWN,
@@ -301,6 +337,8 @@ class BrainCycleEngine:
         cycle_id: str,
         pack: EvidencePack,
         deadline: int,
+        attempt: int,
+        repair_message: str | None,
     ) -> BrainCallRequest:
         if type(context) is not PreparedGroundedContext:
             raise CycleRefusedError("NATIVE_PREPARED_CONTEXT_REQUIRED")
@@ -322,7 +360,7 @@ class BrainCycleEngine:
             request.pack_ref,
             request.deadline_utc_ns,
         ) != (
-            request_id_of(cycle_id, Role.FORECASTER, route.provider_id, 0),
+            request_id_of(cycle_id, Role.FORECASTER, route.provider_id, attempt),
             cycle_id,
             Role.FORECASTER,
             CallPurpose.DECISION,
@@ -340,17 +378,33 @@ class BrainCycleEngine:
             or view.market_pack_sha256 != pack.content_sha256()
         ):
             raise CycleRefusedError("ORIGINAL_FORECAST_CONTEXT_REFUSED")
+        if attempt and (
+            not repair_message
+            or (
+                repair_message not in request.user_text
+                and repair_message not in request.system_text
+            )
+        ):
+            raise CycleRefusedError("REPAIR_MESSAGE_BINDING_REFUSED")
         return request
 
     def _prepared_context(
-        self, route: ForecastRoute, cycle_id: str, pack: EvidencePack, deadline: int
+        self,
+        route: ForecastRoute,
+        cycle_id: str,
+        pack: EvidencePack,
+        deadline: int,
+        attempt: int,
+        repair_message: str | None,
     ) -> PreparedGroundedContext:
         if self._prepare is None:
             raise CycleRefusedError("CONTEXT_OWNER_UNAVAILABLE")
         # Separate native data snapshots prevent a preparer from mutating the
         # held original binding. This does not grant it any origin authority.
         supplied_pack = EvidencePack.model_validate(pack.model_dump(mode="python"), strict=True)
-        return self._prepare(replace(route), cycle_id, supplied_pack, deadline, 0, None)
+        return self._prepare(
+            replace(route), cycle_id, supplied_pack, deadline, attempt, repair_message
+        )
 
     def _remaining_ns(self, deadline: int) -> int:
         remaining = deadline - self._utc()
@@ -368,18 +422,29 @@ class BrainCycleEngine:
             raise CycleRefusedError("ACTUAL_CALL_RECORD_REQUIRED")
         return entry, entry.record
 
-    async def _one(
-        self, route: ForecastRoute, cycle_id: str, pack: EvidencePack, deadline: int
-    ) -> tuple[CycleRequestFinish, tuple[str, ...], bool]:
+    async def _attempt(
+        self,
+        route: ForecastRoute,
+        cycle_id: str,
+        pack: EvidencePack,
+        deadline: int,
+        attempt: int,
+        repair_message: str | None,
+    ) -> _AttemptOutcome:
         route = replace(route)
-        request_id = request_id_of(cycle_id, Role.FORECASTER, route.provider_id, 0)
+        request_id = request_id_of(cycle_id, Role.FORECASTER, route.provider_id, attempt)
+        self._attempts[request_id] = (route, attempt)
         predictions: list[str] = []
         try:
-            context = self._prepared_context(route, cycle_id, pack, deadline)
-            request = self._original_request(context, route, cycle_id, pack, deadline)
+            context = self._prepared_context(
+                route, cycle_id, pack, deadline, attempt, repair_message
+            )
+            request = self._original_request(
+                context, route, cycle_id, pack, deadline, attempt, repair_message
+            )
             self._requests.add(request_id)
             future = self.runtime.submit(
-                BrainJob(route.provider_id, request, None, None, 0, 0, pack, None)
+                BrainJob(route.provider_id, request, None, None, 0, attempt, pack, None)
             )
             remaining = self._remaining_ns(deadline)
             async with asyncio.timeout(remaining / NS_PER_S):
@@ -405,7 +470,7 @@ class BrainCycleEngine:
             finish = CycleRequestFinish(
                 provider_id=route.provider_id,
                 request_id=request_id,
-                attempt=0,
+                attempt=attempt,
                 state=CycleRequestState.RESULT_RECORDED,
                 result_record_hash=entry.record_hash,
                 reason_code=None
@@ -415,7 +480,7 @@ class BrainCycleEngine:
                 else "CORE.NO_USABLE_FORECAST",
             )
             self._requests.discard(request_id)
-            return finish, tuple(predictions), True
+            return finish, tuple(predictions), True, self._repair_message(parsed, row, attempt)
         except (
             CycleRefusedError,
             RuntimeRefusedError,
@@ -426,9 +491,51 @@ class BrainCycleEngine:
         ):
             with suppress(OSError, RuntimeError):
                 await self.runtime.cancel(request_id)
-            finish = self._request_end(route, request_id, reason="CORE.FORECAST_REFUSED")
+            finish = self._request_end(
+                route, request_id, attempt=attempt, reason="CORE.FORECAST_REFUSED"
+            )
             self._requests.discard(request_id)
-            return finish, tuple(predictions), finish.state is CycleRequestState.LOCAL_REFUSAL
+            return finish, tuple(predictions), finish.state is CycleRequestState.LOCAL_REFUSAL, None
+
+    @staticmethod
+    def _repair_message(parsed: Parsed | Abstain, row: AiCallRecord, attempt: int) -> str | None:
+        # Core's actual recorded check and original-context parser must agree.
+        # Provider-reported refusals, QUOTA/STALE/LATE and ambiguous/ungrounded
+        # output never become repair permission.
+        if (
+            attempt
+            or type(parsed) is not Abstain
+            or parsed.reason is not BrainReason.INVALID_OUTPUT
+            or row.result.outcome is not CallOutcome.OK
+            or row.check is not CheckStatus.ABSTAIN
+            or row.check_reason is not BrainReason.INVALID_OUTPUT
+            or row.check_message != parsed.message
+        ):
+            return None
+        return parsed.message
+
+    def _repair_available(self, deadline: int) -> bool:
+        try:
+            if self._remaining_ns(deadline) == 0:
+                return False
+        except TimeoutError:
+            return False
+        # This is the existing actual settings owner, not a caller enable flag.
+        # Unknown materialization must refuse all Brain admission as in C5.
+        try:
+            return self._current_policy().enabled
+        except (RuntimeError, ValueError, OSError):
+            self.runtime.refuse_configuration()
+            return False
+
+    async def _one(
+        self, route: ForecastRoute, cycle_id: str, pack: EvidencePack, deadline: int
+    ) -> _ProviderOutcome:
+        first = await self._attempt(route, cycle_id, pack, deadline, 0, None)
+        if first[3] is None or not self._repair_available(deadline):
+            return (first[0],), first[1], first[2]
+        repaired = await self._attempt(route, cycle_id, pack, deadline, 1, first[3])
+        return (first[0], repaired[0]), (*first[1], *repaired[1]), first[2] and repaired[2]
 
     def _cycle_deadline(self, boundary: int, now: int, policy: CyclePolicy) -> int:
         due = boundary + policy.cycle_offset_s * _MS_PER_S
@@ -457,6 +564,7 @@ class BrainCycleEngine:
                     row,
                     (
                         CycleStartedRecord,
+                        CheckStatus,
                         CycleSkippedRecord,
                         CycleAbortedRecord,
                         CycleFinishedRecord,
@@ -504,6 +612,9 @@ class BrainCycleEngine:
                 )
             )
             self._open = (cycle_id, start.record_hash, pack.content_sha256(), routes)
+            self._attempts = {
+                request_id_of(cycle_id, Role.FORECASTER, r.provider_id, 0): (r, 0) for r in routes
+            }
             tasks = [
                 asyncio.create_task(self._one(route, cycle_id, pack, deadline)) for route in routes
             ]
@@ -518,7 +629,10 @@ class BrainCycleEngine:
             finally:
                 self._batch = []
             outcomes = tuple(
-                sorted((result[0] for result in results), key=lambda row: row.request_id)
+                sorted(
+                    (outcome for result in results for outcome in result[0]),
+                    key=lambda row: row.request_id,
+                )
             )
             predictions = tuple(
                 sorted(prediction for result in results for prediction in result[1])
@@ -536,6 +650,7 @@ class BrainCycleEngine:
                 )
             )
             self._open = None
+            self._attempts = {}
             return CycleRun(cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions)
 
     def wake(self) -> None:
@@ -641,8 +756,9 @@ class BrainCycleEngine:
 
     def _finish_shutdown(self) -> None:
         opened, self._open = self._open, None
+        attempts, self._attempts = self._attempts, {}
         if opened is not None:
-            cycle_id, started_hash, pack_hash, routes = opened
+            cycle_id, started_hash, pack_hash, _routes = opened
             # The actual accepted journal, not a synthetic provider result,
             # determines which deliveries remain uncertain after cancellation.
             outcomes = tuple(
@@ -650,10 +766,11 @@ class BrainCycleEngine:
                     (
                         self._request_end(
                             route,
-                            request_id_of(cycle_id, Role.FORECASTER, route.provider_id, 0),
+                            request_id,
+                            attempt=attempt,
                             reason="CORE.SHUTDOWN",
                         )
-                        for route in routes
+                        for request_id, (route, attempt) in attempts.items()
                     ),
                     key=lambda row: row.request_id,
                 )

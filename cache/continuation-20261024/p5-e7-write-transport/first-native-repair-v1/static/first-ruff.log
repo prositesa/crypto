@@ -1,0 +1,22 @@
+undefined-name: Undefined name `PatternScrubber`
+   --> tests\contract\transport\test_write_contract.py:469:46
+    |
+468 |     def factory(config: TransportSettings) -> HttpTransport:
+469 |         return chosen(config, SystemClock(), PatternScrubber())
+    |                                              ^^^^^^^^^^^^^^^
+470 |
+471 |     monkeypatch.setattr(harness, "transport", factory)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\contract\transport\test_write_contract.py:494:74
+    |
+492 |     _variant(write_harness, monkeypatch, ReusingStdlib, ReusingHttpx)
+493 |     with pytest.raises(AssertionError):
+494 |         test_write_uses_fresh_connection_after_a_kept_get(write_harness, False)
+    |                                                                          ^^^^^
+495 |     assert [(row.method, row.connection) for row in write_harness.servers[-1].requests] == [
+496 |         ("GET", 1),
+    |
+
+Found 3 errors (1 fixed, 2 remaining).

@@ -57,5 +57,22 @@
     "wire": "privateadminv2 boundedtuples; v1scalaracceptedshapeheld; unrepresentablev1reply returns existingCAPABILITY_UNAVAILABLE beforejournal/effect; runner/healthwireheld",
     "file": "explicitSettingsFilev2; strictv1read/prefix/migrationqualification; preserveoldbytes/journalprefix, noreset or tamperhiding; oldreaderrollbackHOLD",
     "paths": "sameapprovedbrain_adminwire/brain_admin+versiontestswithinownedtest_adminwire/test_admin"
+  },
+  "server_absence_refusal_consumer": {
+    "path": "src/trader/sys/service/server.py",
+    "definition": "CoreServer._admin_frame",
+    "why": "nativev2 request with admin=None currently yields v1 fixed refusal; only same-version absence refusal; nativepeer/health/otherbranches held",
+    "test": "tests/unit/brain/test_admin.py::test_unbound_admin_capability_refusal_matches_native_private_request_version",
+    "ownership": "delegated existingOWN31; ROOT notified; Handoff claim beforewrite"
+  },
+  "cohort_dependency": {
+    "root_approved": true,
+    "paths": [
+      "src/trader_domain/brain_calibration_cohort.py",
+      "tests/unit/brain/test_calibration_cohort.py"
+    ],
+    "definitions": "_logical annotation+_groups BrainRecord guard; _markers checkpointv2/Finished declarations METADATA_NOT_QUALIFICATION only",
+    "old": "old9maps/observations/labels/scoring/nativeinput guards held",
+    "frozen4b464": "NOT_NATIVE_QUALIFIED; actualmypy2consumererrors preservedcohort-consumer-diagnostic.json"
   }
 }

@@ -1,0 +1,46 @@
+src\trader\agent\brain\runtime.py:360:            and entry.record.verb is AdminVerb.ACCOUNT_ACTIVATE
+src\trader\agent\brain\journal.py:319:        needs_v2 = any(entry.record.v == TERMINAL_RECORD_VERSION for entry in self._entries)
+src\trader\agent\brain\journal.py:365:        if any(entry.record.v == TERMINAL_RECORD_VERSION for entry in self._entries):
+src\trader\agent\brain\budget.py:184:            and entry.record.verb is AdminVerb.PROVIDER_ENABLE
+src\trader_domain\brain_calibration_cohort.py:22:    BrainRecord,
+src\trader_domain\brain_calibration_cohort.py:163:def _logical(record: BrainRecord) -> str | None:
+src\trader_domain\brain_calibration_cohort.py:194:) -> tuple[tuple[_Group, ...], dict[str, BrainRecord]]:
+src\trader_domain\brain_calibration_cohort.py:195:    pending: dict[tuple[str, str], list[tuple[bytes, _Ref, BrainRecord]]] = {}
+src\trader_domain\brain_calibration_cohort.py:203:    unique: dict[str, BrainRecord] = {}
+src\trader_domain\brain_calibration_cohort.py:287:    record: PredictionRecord, work: _Join, groups: dict[str, _Group], unique: dict[str, BrainRecord]
+src\trader_domain\brain_calibration_cohort.py:313:    unique: dict[str, BrainRecord],
+src\trader_domain\brain_calibration_cohort.py:397:    unique: dict[str, BrainRecord],
+src\trader_domain\brain_calibration_cohort.py:454:    unique: dict[str, BrainRecord],
+src\trader_domain\brain_calibration_cohort.py:568:    unique: dict[str, BrainRecord],
+src\trader_domain\brain_records.py:7:One frozen, strict pydantic model per record kind (``RECORD_MODELS``)::
+src\trader_domain\brain_records.py:386:    This base has no wire version default. Concrete legacy BrainRecord remains
+src\trader_domain\brain_records.py:400:class BrainRecord(JournalRecord):
+src\trader_domain\brain_records.py:409:class CycleStartedRecord(BrainRecord):
+src\trader_domain\brain_records.py:433:class CycleSkippedRecord(BrainRecord):
+src\trader_domain\brain_records.py:452:class CycleAbortedRecord(BrainRecord):
+src\trader_domain\brain_records.py:543:class AiDispatchRecord(BrainRecord):
+src\trader_domain\brain_records.py:605:class AiCallRecord(BrainRecord):
+src\trader_domain\brain_records.py:722:class PoolRecord(BrainRecord):
+src\trader_domain\brain_records.py:747:class CandidateRecord(BrainRecord):
+src\trader_domain\brain_records.py:869:class DecisionRecord(BrainRecord):
+src\trader_domain\brain_records.py:934:class PredictionRecord(BrainRecord):
+src\trader_domain\brain_records.py:1063:class OutcomeLabelRecord(BrainRecord):
+src\trader_domain\brain_records.py:1158:class ScoreRecord(BrainRecord):
+src\trader_domain\brain_records.py:1172:class WeightSnapshotRecord(BrainRecord):
+src\trader_domain\brain_records.py:1186:class CalibrationSnapshotRecord(BrainRecord):
+src\trader_domain\brain_records.py:1203:class ProviderStateRecord(BrainRecord):
+src\trader_domain\brain_records.py:1230:class BrainAdminRecord(BrainRecord):
+src\trader_domain\brain_records.py:1261:class SecurityEventRecord(BrainRecord):
+src\trader_domain\brain_records.py:1275:class DayAnchorRecord(BrainRecord):
+src\trader_domain\brain_records.py:1322:class CheckpointRecord(BrainRecord):
+src\trader_domain\brain_records.py:1364:RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
+src\trader_domain\brain_records.py:1399:        **{(kind, model.model_fields["v"].default): model for kind, model in RECORD_MODELS.items()},
+src\trader_domain\quality_publication.py:393:        keys = [(row.snapshot.record.venue, row.snapshot.record.symbol) for row in rows]
+src\trader_domain\quality_publication.py:609:        keys = tuple((item.snapshot.record.venue, item.snapshot.record.symbol) for item in rows)
+src\trader\admin\ctl\market_source.py:909:            _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, invocation.key[0]), point),
+src\trader\admin\ctl\market_source.py:2041:        _nq_dict(tracker["_fetched_mono"]).get(snapshot.record.venue),
+src\trader\admin\ctl\risk_wiring.py:210:        if snapshot is None or snapshot.record.venue is not key.segment:
+src\trader\adapters\bybit\parse_instruments.py:253:        if self.risk.symbol != self.record.symbol or self.risk.venue is not self.record.venue:
+src\trader\adapters\bybit\parse_instruments.py:266:        return InstrumentKey(self.record.venue, self.record.symbol)
+src\trader\adapters\bybit\parse_instruments.py:548:            if instrument.record.venue == segment:
+src\trader\adapters\okx\parse_instruments.py:122:        return InstrumentKey(self.record.venue, self.symbol)

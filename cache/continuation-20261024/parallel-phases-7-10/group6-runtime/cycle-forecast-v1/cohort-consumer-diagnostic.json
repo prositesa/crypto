@@ -1,0 +1,18 @@
+{
+  "frozen": "4b46499c904b01f8eec296a560edbdbe20d0be44",
+  "native": "NOT_RUN",
+  "mypy_errors": [
+    {
+      "path": "src/trader_domain/brain_calibration_cohort.py",
+      "line": 197,
+      "reason": "JournalRecord argument to old BrainRecord-only _logical"
+    },
+    {
+      "path": "src/trader_domain/brain_calibration_cohort.py",
+      "line": 200,
+      "reason": "JournalRecord cannot enter old BrainRecord-only grouped map without native narrow"
+    }
+  ],
+  "markers": "line641 only CheckpointRecordv1, actualCheckpointRecordV2 metadata mustremain unqualified and explicit",
+  "disposition": "additional source dependency identified before FIRSTnative; narrow claim sent ROOT; frozen immutable archive preserved"
+}

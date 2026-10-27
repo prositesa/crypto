@@ -1,0 +1,22 @@
+{
+  "head": "41fff110c9ec91ac1268a1edc971313ac88b435d",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E7-DOC-AND-CAUSAL-META-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E7-DOC-NEW-META-AFFECTED-16",
+    "--",
+    "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+    "tests/contract/transport/test_write_contract.py::test_write_uses_fresh_connection_after_a_kept_get",
+    "tests/contract/transport/test_write_contract.py::test_ed25519_signature_covers_actual_transmitted_query_and_key_is_not_logged",
+    "tests/contract/transport/test_write_contract.py::test_signed_write_fault_never_exposes_synthetic_canary",
+    "tests/contract/transport/test_write_contract.py::test_meta_default_write_grant_is_killed_by_default_witness",
+    "tests/contract/transport/test_write_contract.py::test_meta_live_connection_reuse_is_killed_by_fresh_connection_witness",
+    "tests/contract/transport/test_write_contract.py::test_meta_connect_uncertainty_is_killed_by_not_sent_witness",
+    "tests/contract/transport/test_write_contract.py::test_meta_admission_after_io_is_killed_by_zero_byte_witness"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "original_first418": "417PASS+1FAIL57e41648 retained",
+  "doc_only_literal_inverse_exact": true,
+  "E7_product_all7_sourcebytes_held": {
+    "src/trader/adapters/base/transport/model.py": "8ebb04c884de4eeb38747f5d40b342886c41410e1c77c172a5a96189d36da4c0",
+    "src/trader/adapters/base/transport/wire.py": "a03491071993f29d3a157fe52a5e407353113c2b53c17b2b2cb0c0e33a5fe2f5",
+    "src/trader/adapters/base/transport/httpx2_transport.py": "f5888cbca7ffac84dd55cde5baf03ceb2ab65d3c7ef82c0ccd84f290473a12eb",
+    "src/trader/adapters/base/transport/stdlib_transport.py": "c876a9d79ee5f60f63775b4de986127bb622750e072967797235fffbdb8a3cd1",
+    "src/trader/adapters/base/transport/protocol.py": "5bd31a7a2cf9e19f5bfd6c1e7082eef08be1caf9361bb5d08e9a5bb07360a801",
+    "src/trader/adapters/base/transport/signing.py": "5b5e979f5d9ff5a06d0857d6aeac23851db550490928086500d215b2f0219d44",
+    "src/trader/adapters/base/transport/__init__.py": "88bf276b1b52da2cdbf22a42ff3ec8a3134a76b74dc72b824fc661b1d0cf9211"
+  },
+  "scope_grants_guard_models_surface_architecture_all_held": true,
+  "old_write_test_functions_AST_held_except_strengthened3": true,
+  "strengthened_functions": [
+    "test_write_uses_fresh_connection_after_a_kept_get",
+    "test_ed25519_signature_covers_actual_transmitted_query_and_key_is_not_logged",
+    "test_signed_write_fault_never_exposes_synthetic_canary"
+  ],
+  "strengthening": [
+    "DEBUG capture + positive probe, not default WARNING silence",
+    "Fresh physical connection measured with both live and stale GET sockets; response body held regardless of connection so only identity distinguishes reuse"
+  ],
+  "new_meta": [
+    "default grant constructor mutation fails actual default witness",
+    "actual native Stdlib/httpx subclasses reuse live GET connection; same freshness witness must fail and observed GET+POST both connection1 asserted",
+    "CONNECT may-have-been-sent true mutation fails actual NOT_SENT liveness witness",
+    "allowlist applied only after actual native send; same refusal witness fails zero-connection check and actual POST confirmed"
+  ],
+  "expected_native16": "failed1 +new9(meta7+live2)+affected6(stale2+signedDEBUG4), no418/427replay",
+  "source_runtime_not_acceptance": true
+}

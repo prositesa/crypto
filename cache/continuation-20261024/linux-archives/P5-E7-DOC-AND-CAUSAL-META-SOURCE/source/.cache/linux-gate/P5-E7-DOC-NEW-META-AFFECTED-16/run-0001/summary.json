@@ -1,0 +1,54 @@
+{
+ "label": "P5-E7-DOC-NEW-META-AFFECTED-16",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code"
+ ],
+ "started_utc": "2026-10-27T00:30:07.865735+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.2,
+   "tail": "{\"files\": 1495, \"directories\": 151, \"skipped\": 0}",
+   "files": 1495,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "kind": "failed",
+      "fingerprint": "97618c86efc106802118ebd2902443c3ae91fc358c1c2775ed18baa9127f1ef0",
+      "lines": [
+       "E           AssertionError: trader.admin.audit",
+       "E           assert False",
+       "E            +  where False = names_phase('\"\"\"Phase 5 E4 per-database audit chains and append-only file anchors; no authority.\"\"\"\\n', 5)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

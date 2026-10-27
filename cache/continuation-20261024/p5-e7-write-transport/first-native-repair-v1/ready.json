@@ -1,0 +1,30 @@
+{
+  "status": "FROZEN_DOC_ONLY_SOURCE_FIX_PLUS_CAUSAL_TEST_STRENGTHENING",
+  "paths": [
+    "src/trader/admin/audit/__init__.py",
+    "tests/contract/transport/test_write_contract.py"
+  ],
+  "pins": {
+    "src/trader/admin/audit/__init__.py": "bca7109486d1eddfe7f1bdd72f36a0529e0350a5b9f3b3952082790cd537f863",
+    "tests/contract/transport/test_write_contract.py": "3d611a5339dfc87b0e04834b1bc173b1f5542c962fe63ae124dc4e72d697dea5"
+  },
+  "proof_sha256": "9b818c8a829977bf121755174c73ad8ff919570672fd6252b39e91d037a2799c",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+    "tests/contract/transport/test_write_contract.py::test_write_uses_fresh_connection_after_a_kept_get",
+    "tests/contract/transport/test_write_contract.py::test_ed25519_signature_covers_actual_transmitted_query_and_key_is_not_logged",
+    "tests/contract/transport/test_write_contract.py::test_signed_write_fault_never_exposes_synthetic_canary",
+    "tests/contract/transport/test_write_contract.py::test_meta_default_write_grant_is_killed_by_default_witness",
+    "tests/contract/transport/test_write_contract.py::test_meta_live_connection_reuse_is_killed_by_fresh_connection_witness",
+    "tests/contract/transport/test_write_contract.py::test_meta_connect_uncertainty_is_killed_by_not_sent_witness",
+    "tests/contract/transport/test_write_contract.py::test_meta_admission_after_io_is_killed_by_zero_byte_witness"
+  ],
+  "expected_cases": 16,
+  "static": {
+    "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "mypy": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  },
+  "repaired_native": 0,
+  "fullE7_phase5": "OPEN"
+}

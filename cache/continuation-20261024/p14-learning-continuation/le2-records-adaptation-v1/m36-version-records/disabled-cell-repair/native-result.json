@@ -1,0 +1,47 @@
+{
+  "result": {
+    "head": "5edf8106c03459b50bcff3155e9e90c89184bba1",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "b7abb344033f1ee56d7424648f0036e1ee239a06862cf61cc7cada0891be7f8c"
+  },
+  "official_summary": {
+    "label": "GROUP14-LE2-VERSION-FIXED",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-27T00:26:29.719733+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 85624,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.1,
+        "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}",
+        "files": 1513,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  }
+}

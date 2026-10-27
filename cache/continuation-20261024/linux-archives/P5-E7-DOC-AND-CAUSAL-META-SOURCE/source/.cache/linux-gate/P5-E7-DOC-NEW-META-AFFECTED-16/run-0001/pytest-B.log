@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code tests/contract/transport/test_write_contract.py::test_write_uses_fresh_connection_after_a_kept_get tests/contract/transport/test_write_contract.py::test_ed25519_signature_covers_actual_transmitted_query_and_key_is_not_logged tests/contract/transport/test_write_contract.py::test_signed_write_fault_never_exposes_synthetic_canary tests/contract/transport/test_write_contract.py::test_meta_default_write_grant_is_killed_by_default_witness tests/contract/transport/test_write_contract.py::test_meta_live_connection_reuse_is_killed_by_fresh_connection_witness tests/contract/transport/test_write_contract.py::test_meta_connect_uncertainty_is_killed_by_not_sent_witness tests/contract/transport/test_write_contract.py::test_meta_admission_after_io_is_killed_by_zero_byte_witness
+F...............                                                         [100%]
+=================================== FAILURES ===================================
+________ test_present_phase_5_packages_name_phase_5_before_holding_code ________
+
+    def test_present_phase_5_packages_name_phase_5_before_holding_code() -> None:
+        packages = _packages()
+        assert {"trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim"} <= set(
+            packages
+        )
+        for name in PHASE_5_PACKAGES & set(packages):
+            source = (packages[name] / "__init__.py").read_text(encoding="utf-8")
+>           assert names_phase(source, 5), name
+E           AssertionError: trader.admin.audit
+E           assert False
+E            +  where False = names_phase('"""Phase 5 E4 per-database audit chains and append-only file anchors; no authority."""\n', 5)
+
+tests/architecture/test_tripwires.py:672: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code
+1 failed, 15 passed in 1.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T00:30:07.865735+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 109920, "steps": {"snapshot": {"exit": 0, "seconds": 25.2, "tail": "{\"files\": 1495, \"directories\": 151, \"skipped\": 0}", "files": 1495, "directories": 151, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 15}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code", "kind": "failed", "fingerprint": "97618c86efc106802118ebd2902443c3ae91fc358c1c2775ed18baa9127f1ef0", "lines": ["E           AssertionError: trader.admin.audit", "E           assert False", "E            +  where False = names_phase('\"\"\"Phase 5 E4 per-database audit chains and append-only file anchors; no authority.\"\"\"\\n', 5)"]}], "skips": {}}}}}

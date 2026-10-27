@@ -1,0 +1,10 @@
+{
+  "selectors": [
+    "tests/contract/venue/test_fake_fidelity.py",
+    "tests/contract/venue/test_fake_determinism.py",
+    "tests/contract/venue/test_fake_transport.py",
+    "tests/contract/venue/test_fake_loopback.py",
+    "tests/contract/venue/test_fake_stream.py"
+  ],
+  "reason": "All E6 cases are NEW and have never run natively. Reuse accepted E4/E5/legacy transport evidence without replay."
+}

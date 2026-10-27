@@ -1,0 +1,195 @@
+{
+ "label": "P5-E6-FIRST-NEW-WIRE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[exponent [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[nan [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[infinity [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[plus [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[space [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[comma [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[leading-zero [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[unicode [BX-FLT / BX-ORD-06]]",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_inverse_entry_basis_and_realized_pnl_are_exact",
+  "failed: tests/contract/venue/test_fake_fidelity.py::test_wire_snapshots_do_not_alias_truth_or_future_frames",
+  "failed: tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[stdlib-False]",
+  "failed: tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[stdlib-True]",
+  "failed: tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[httpx2-False]",
+  "failed: tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[httpx2-True]",
+  "failed: tests/contract/venue/test_fake_loopback.py::test_raw_loopback_write_and_unknown_response_never_resend",
+  "failed: tests/contract/venue/test_fake_loopback.py::test_query_only_bridge_refuses_nonempty_body_before_truth"
+ ],
+ "started_utc": "2026-10-27T00:01:31.141235+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110528,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.3,
+   "tail": "{\"files\": 1494, \"directories\": 151, \"skipped\": 0}",
+   "files": 1494,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 16,
+     "passed": 134
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[exponent [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[nan [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[infinity [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[plus [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[space [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[comma [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[leading-zero [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_quantities_are_not_normalized[unicode [BX-FLT / BX-ORD-06]]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_inverse_entry_basis_and_realized_pnl_are_exact",
+      "kind": "failed",
+      "fingerprint": "da3d672a3440c986d11095b30f2e80bd41e65b8a2b144f801762f6ca6559617e",
+      "lines": [
+       "E       AssertionError: {'code': -5024, 'msg': 'Symbol not trading'}"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_fidelity.py::test_wire_snapshots_do_not_alias_truth_or_future_frames",
+      "kind": "failed",
+      "fingerprint": "c00d493bb33bf2f99cdfa6397f27beeba8b2ed2f9bfa19a35ed1a98f35c7a074",
+      "lines": [
+       "E       AssertionError: assert 85 >= 90",
+       "E        +  where 85 = len((FidelityCase(label='empty', value='', expected=-1118, citation='BX-ORD-03'), FidelityCase(label='long', value='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', expected=-4015, citation='BX-ORD-03'), FidelityCase(label='space', value='a b', expected=-1100, citation='BX-ORD-03'), FidelityCase(label='unicode', value='\\u03b1', expected=-1100, citation='BX-ORD-03'), FidelityCase(labe",
+       "E        +    where (FidelityCase(label='empty', value='', expected=-1118, citation='BX-ORD-03'), FidelityCase(label='long', value='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', expected=-4015, citation='BX-ORD-03'), FidelityCase(label='space', value='a b', expected=-1100, citation='BX-ORD-03'), FidelityCase(label='unicode', value='\\u03b1', expected=-1100, citation='BX-ORD-03'), FidelityCase(label='back"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[stdlib-False]",
+      "kind": "failed",
+      "fingerprint": "9cde8867f0c830de0a649c3c3edd17a8e455fa5544f53951b9d75e6e618c2f76",
+      "lines": [
+       "E               ResourceWarning: unclosed <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 58435), raddr=('127.0.0.1', 53586)>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 58435), raddr=('127.0.0.1', 53586)>: None"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[stdlib-True]",
+      "kind": "failed",
+      "fingerprint": "846beff8ec3c464ea84297c156a5fbbc4df3797ec902a82f1f2395fcf23e16c6",
+      "lines": [
+       "E               ResourceWarning: unclosed <ssl.SSLSocket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 35093), raddr=('127.0.0.1', 44642)>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <ssl.SSLSocket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 35093), raddr=('127.0.0.1', 44642)>: None"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[httpx2-False]",
+      "kind": "failed",
+      "fingerprint": "1bcba7fdfd83ed9f371351c74249ce9319b52d6816040113a7cd17383f4e0580",
+      "lines": [
+       "E               ResourceWarning: unclosed <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 57725), raddr=('127.0.0.1', 36198)>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 57725), raddr=('127.0.0.1', 36198)>: None"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_loopback.py::test_real_get_transports_observe_same_wire_truth[httpx2-True]",
+      "kind": "failed",
+      "fingerprint": "2925f1ea325872c4fcacc9d5d2ba9fac0b86f9afaa34001bd7b5b23cbd3575e5",
+      "lines": [
+       "E               ResourceWarning: unclosed <ssl.SSLSocket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 49051), raddr=('127.0.0.1', 38144)>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <ssl.SSLSocket fd=16, family=2, type=1, proto=0, laddr=('127.0.0.1', 49051), raddr=('127.0.0.1', 38144)>: None"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_loopback.py::test_raw_loopback_write_and_unknown_response_never_resend",
+      "kind": "failed",
+      "fingerprint": "90103c123401cc234c65a23b0a6182ce04aa2f82952422c48aa7f0bacb1d99b5",
+      "lines": [
+       "E               ResourceWarning: unclosed <ssl.SSLSocket fd=13, family=2, type=1, proto=0, laddr=('127.0.0.1', 36401), raddr=('127.0.0.1', 56408)>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <ssl.SSLSocket fd=13, family=2, type=1, proto=0, laddr=('127.0.0.1', 36401), raddr=('127.0.0.1', 56408)>: None"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_fake_loopback.py::test_query_only_bridge_refuses_nonempty_body_before_truth",
+      "kind": "failed",
+      "fingerprint": "f3e29601687256783cbbe0a77727551a258694b1a3967aec4bf02f493e39f7e7",
+      "lines": [
+       "E               ResourceWarning: unclosed <socket.socket fd=13, family=2, type=1, proto=0, laddr=('127.0.0.1', 60335), raddr=('127.0.0.1', 60560)>",
+       "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=13, family=2, type=1, proto=0, laddr=('127.0.0.1', 60335), raddr=('127.0.0.1', 60560)>: None"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

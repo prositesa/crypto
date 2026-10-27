@@ -1,0 +1,89 @@
+{
+  "parent": "0c78e91ca02ba1e6539c3bee5c4220cb455088c1",
+  "source_pins": {
+    "tests/contract/venue/__init__.py": "04a02b70d70a341be54a764fcab967b3daf6bb99b4fe80b7db24023c4da9ef19",
+    "tests/contract/venue/binance_venue.py": "b7fefcc5ec22683593a5516a28b33865f4574e22104472969fd3d41ad3a7caa4",
+    "tests/contract/venue/determinism_child.py": "7d4398617ee85230a12a8c951b468a5103394c86e0fc6d9ff648e425b5acba5b",
+    "tests/contract/venue/faults.py": "6a86caf60bcd442ca65da2b4edc99b9ce4b1accce1087e2f1e0263c9042b7c55",
+    "tests/contract/venue/fidelity_matrix.py": "bd3387941da486f72626b9e6cbdbbf96eb848a028304062f59137ac676ed8c94",
+    "tests/contract/venue/fixtures.py": "8972af0105180590e0fd0be79fde96ca51266018a26a23de80a10921c6e8bee1",
+    "tests/contract/venue/suite.py": "c89580304dcffd24e302e8a4160c3de41a9c92a5775bc7b550dea6a8fcc3b935",
+    "tests/contract/venue/test_fake_determinism.py": "267abdcb3fb141b4cf5be528512227ad552e9f19ec7d4b181d995b26d8dd5ec6",
+    "tests/contract/venue/test_fake_fidelity.py": "ea668a6576762a2319f286d5b00ba00d0135720e1dc1956ea9312f0c1bfa5fd1",
+    "tests/contract/venue/test_fake_loopback.py": "9fbaba9f58a39a9578b93d2ffe4a84606670a6346c32d0a9ed6d63fb7aa48c9d",
+    "tests/contract/venue/test_fake_stream.py": "9155323fb74cb3e2554eb00629500946a2141a9096597b0aad6e9a0dd49b371c",
+    "tests/contract/venue/test_fake_transport.py": "8225434adaa35bd4a1a3b4f8b8d36a7ba6e304d6283f0eb98ec09db5a2d72d8b",
+    "tests/contract/venue/venue_server.py": "e4c7e3b3c3e34d00d8a34af1627e40e8eb1fe54323b705534e65a9e0a1fc4aba",
+    "tests/contract/venue/venue_stream.py": "080e4d560d507cf769908988608bb90ca600c92abee08a7c65d5a29fb579ae55",
+    "tests/contract/venue/venue_transport.py": "5b7345eaf75b3fbdecbd0e2b30a3c556d6a952b5cd90440194c00b1716ea50ac",
+    "tests/contract/venue/wire_facts.py": "d80ef3edce2e099153d23a41d2548f177f8b79e7c4e33d22b8e82ece34934a49"
+  },
+  "changed_tracked_before_handoff": [
+    "tests/contract/venue/binance_venue.py",
+    "tests/contract/venue/fixtures.py",
+    "tests/contract/venue/wire_facts.py"
+  ],
+  "protected_git_diff_outside_ownership": [],
+  "product_imports": {
+    "tests/contract/venue/__init__.py": [],
+    "tests/contract/venue/binance_venue.py": [
+      "trader_domain.clock"
+    ],
+    "tests/contract/venue/determinism_child.py": [],
+    "tests/contract/venue/faults.py": [],
+    "tests/contract/venue/fidelity_matrix.py": [],
+    "tests/contract/venue/fixtures.py": [
+      "trader_domain.clock"
+    ],
+    "tests/contract/venue/suite.py": [],
+    "tests/contract/venue/test_fake_determinism.py": [],
+    "tests/contract/venue/test_fake_fidelity.py": [],
+    "tests/contract/venue/test_fake_loopback.py": [
+      "trader.adapters.base.transport",
+      "trader_domain.clock"
+    ],
+    "tests/contract/venue/test_fake_stream.py": [
+      "trader_domain.clock",
+      "trader_domain.stream_seam"
+    ],
+    "tests/contract/venue/test_fake_transport.py": [
+      "trader.adapters.base.transport",
+      "trader.adapters.base.transport.faults"
+    ],
+    "tests/contract/venue/venue_server.py": [],
+    "tests/contract/venue/venue_stream.py": [
+      "trader_domain.stream_seam"
+    ],
+    "tests/contract/venue/venue_transport.py": [
+      "trader.adapters.base.transport",
+      "trader.adapters.base.transport.faults",
+      "trader.adapters.base.transport.secret"
+    ],
+    "tests/contract/venue/wire_facts.py": []
+  },
+  "source_product_edits": 0,
+  "test_functions": 64,
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "7ff2df5e4a19c344d6ea2dfc25c25d2370159894cbac570f392753b22180e09c"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "2ea17864b2fae3692d354a40d996a3e5e904fbb9b766aa2ba1f83ab52a36747d"
+    }
+  ],
+  "native": 0,
+  "accepted_E4_E5_runtime_and_architecture_held": true,
+  "public_fixture_pins": {
+    "fapi": "f03f82edcc0df68d0109e71f23e7431fa4b99ae867a9eadc3e49aaa5db8bf6a7",
+    "dapi": "d93050ad075a4d78f88df926ba1d71095bd5a4e9be21c2db0814dd31c835215f"
+  }
+}

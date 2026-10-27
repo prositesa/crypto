@@ -912,3 +912,17 @@ The following are implementation choices within existing L10, not new user polic
   "source_wheel_boundary": "Prebuiltprojectwheel requires actualpyprojectmetadata and exactsourcepackagebytes. Completeofflinebuild usesprovidedverifiedsnapshot, callerLinuxsys.executable -I -m pip wheel --no-index --no-deps --no-build-isolation, cleanenv/SOURCE_DATE_EPOCH/fixedsnapshotmtime; author neverexecutes. ROOTownsGit/archive/Linuxcontainer/networknone/doublebuild/native. No build claim from packaging prebuiltbytes.",
   "auth_limits": "Manifest hashes/content identity do not authenticate producer, establish releaseauthority/READY or activate services. Compatibility needs explicitcallerimage/schema facts."
 }
+
+
+### L9/L10 release-root group binding clarification (2026-10-27)
+
+The existing L10 native receiver requires /data/releases to be owned by deploy
+UID1003 with RELEASE_GROUP1004 (coresock). L9 must create or reconcile that root
+with GID1004, while preserving deploy ownership and mode0755. This corrects an
+actual native DIRECTORY_REFUSED caused by GID1003; it adds no account, write
+permission, schema fact, signing authority, or LIVE permission. The fresh stage
+may retain primary GID1003 before chown; only empty-stage metadata recovery may
+recognize that state, never accepted or nonempty release records. Actual SSH,
+verified release producer, schema compatibility and activation remain separate
+acceptance requirements. Evidence: release-root-group-repair-v1 and
+receiver-empty-stage-recovery-v1/native-release-root-metadata.

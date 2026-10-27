@@ -1,0 +1,43 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "--output-format",
+      "concise",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\cycle-forecast-v1\\ruff-cache",
+      "src/trader/config/brain_keys.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader/agent/brain/journal.py",
+      "src/trader/agent/brain/providers_state.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/agent/brain/cycle.py",
+      "src/trader/agent/brain/routing.py",
+      "tests/unit/brain/record_builders.py",
+      "tests/unit/brain/test_records.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\agent\\brain\\cycle.py:11:29: typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\nsrc\\trader\\agent\\brain\\cycle.py:17:40: typing-only-first-party-import: Move application import `trader.agent.brain.routing.ForecastPreparer` into a type-checking block\nsrc\\trader\\agent\\brain\\cycle.py:17:58: typing-only-first-party-import: Move application import `trader.agent.brain.routing.ForecastRoute` into a type-checking block\nsrc\\trader\\agent\\brain\\cycle.py:203:37: unused-method-argument: Unused method argument: `cycle_id`\nsrc\\trader\\agent\\brain\\cycle.py:284:17: raise-within-try: Abstract `raise` to an inner function\nsrc\\trader\\agent\\brain\\cycle.py:293:17: raise-within-try: Abstract `raise` to an inner function\nsrc\\trader\\agent\\brain\\cycle.py:305:17: raise-within-try: Abstract `raise` to an inner function\nsrc\\trader\\agent\\brain\\journal.py:318:42: magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\nsrc\\trader\\agent\\brain\\journal.py:364:34: magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\nFound 9 errors.\nNo fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\cycle-forecast-v1\\mypy-cache",
+      "src/trader/config/brain_keys.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader/agent/brain/journal.py",
+      "src/trader/agent/brain/providers_state.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/agent/brain/cycle.py",
+      "src/trader/agent/brain/routing.py",
+      "tests/unit/brain/record_builders.py",
+      "tests/unit/brain/test_records.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\agent\\brain\\cycle.py:20: error: Module \"trader_domain.brain_context\" does not explicitly export attribute \"GroundingContractError\"  [attr-defined]\nsrc\\trader\\agent\\brain\\cycle.py:80: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\agent\\brain\\cycle.py:174: error: \"JournalRecord\" has no attribute \"pack_sha256\"  [attr-defined]\nFound 3 errors in 1 file (checked 9 source files)\n",
+    "stderr": ""
+  }
+]

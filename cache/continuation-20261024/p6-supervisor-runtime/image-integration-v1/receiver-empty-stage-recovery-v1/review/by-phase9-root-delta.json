@@ -1,0 +1,49 @@
+{
+  "reviewer": "phase9_ensemble",
+  "disposition": "CLOSED0_FOR_ROOT_EMPTY_STAGE_DELTA_ONLY",
+  "findings": [],
+  "source_commit": "f4656cf15134886b7a9f98300d71476a3131cf48",
+  "archive": "L10-EMPTY-STAGE-FIXED-SOURCE/1490/ZIP786dd6e6",
+  "pins_before": {
+    "deploy/router/trader_release.py": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "scope": [
+    "ONLY_ROOT _records and Receiver.listing delta",
+    "Read unchanged Directory.child/check/names/lock and _find/have consumers to qualify dependencies"
+  ],
+  "authorship_limit": "Reviewer authored original receiver. This independent review covers only ROOT-authored recovery delta; it does not independently certify original receiver. Reuse original separate phase8 review for that scope.",
+  "proof": {
+    "changed_method_AST_only": [
+      "_records",
+      "Receiver.listing"
+    ],
+    "all_other_method_AST_and_Directory_create_held": true,
+    "source_before": "187d705025777f29ad2c2ba751a6720a94f4967e98a5288a839a49801b956e4d",
+    "baseline_test": "f5359d95056035aefd01406976e1ea3112c79ed315e1b4ffe7d6b6c28a1e49fa"
+  },
+  "checks": [
+    "Only exact 32-hex _STAGE names can enter the empty-stage branch; accepted version directories use unchanged strict metadata checks.",
+    "group selection is bounded to expected root.group or actual current egid, followed by no-follow native child open and owner/group/mode/inode checks.",
+    "Only observed-empty staging skips missing receipt. candidate.check rechecks identity before skip; no file is adopted, deleted, renamed, trusted or published.",
+    "A nonempty staging directory with alternate group fails DIRECTORY_REFUSED before _record; ordinary accepted/nonempty receipts retain exact expected group.",
+    "Unknown/malformed nonempty receipts and wrong owners/types/links/modes still fail closed. _records does not broadly skip corrupt receipts.",
+    "listing emits HOLD/EMPTY_UNRECEIPTED in incomplete_staging with active/runtime UNKNOWN, separate from release records.",
+    "_find/have see no receipt/artifact fact from empty orphan; subsequent independent fresh staging can proceed without discarding unknown inode."
+  ],
+  "reused_native_evidence": {
+    "baseline": "2FAIL+3PASS4475 preserved",
+    "fixed": "11PASS28ecbfd1, ROOT supplied, not rerun",
+    "actual_image": "native UID1003/GID1003/groups1004/caps0 metadata empty+negative4PASS24e8f08b, ROOT supplied, not rerun"
+  },
+  "limitations": [
+    "Only bounded source delta qualified, not installer/IMAGE/phase acceptance.",
+    "Private owned parent plus cooperative flock is the concurrency boundary; hostile same-UID/root mutation is not claimed contained. A transient empty observation can at worst remain HOLD; it yields no receipt/authority.",
+    "ROOT current native-release-root-metadata actual releases gid1003 vs expected1004 is separate recorded integration debt; this review does not claim it repaired.",
+    "No native, Docker, router, credentials or source mutation by reviewer."
+  ],
+  "pins_after": {
+    "deploy/router/trader_release.py": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  }
+}

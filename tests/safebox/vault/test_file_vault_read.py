@@ -61,8 +61,8 @@ def sealed(key: Subkeys, generation: int = 7) -> bytes:
 
 
 @pytest.fixture
-def directory() -> Iterator[Path]:
-    root = Path("/vault-test")
+def directory(tmp_path: Path) -> Iterator[Path]:
+    root = tmp_path
     assert os.getuid() == UID
     assert root.stat().st_uid == UID
     assert stat.S_IMODE(root.stat().st_mode) == 0o700

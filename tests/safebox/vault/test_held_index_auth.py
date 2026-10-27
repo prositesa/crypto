@@ -1,4 +1,4 @@
-"""Held private read facts on native Docker /vault-test files; no writer or lock authority.
+"""Held private read facts on native private pytest files; no writer or lock authority.
 
 The fixture owns every descriptor. Controlled I/O faults and metadata changes
 prove bounded helper behavior, not malicious same-UID/root isolation or newest
@@ -75,8 +75,8 @@ class Held:
 
 
 @pytest.fixture
-def held() -> Iterator[Held]:
-    base = Path("/vault-test")
+def held(tmp_path: Path) -> Iterator[Held]:
+    base = tmp_path
     assert os.getuid() == UID
     assert base.stat().st_uid == UID
     assert stat.S_IMODE(base.stat().st_mode) == 0o700

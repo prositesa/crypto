@@ -62,7 +62,7 @@ class World:
 
 @pytest.fixture
 def world(tmp_path: Path) -> Iterator[World]:
-    base = Path("/vault-test")
+    base = tmp_path
     assert os.getuid() == 1000
     assert base.stat().st_uid == os.getuid()
     directory = base / tmp_path.name

@@ -1,0 +1,51 @@
+{
+  "status": "BOUNDED_COMPONENT_NATIVE_GREEN_NOT_WHOLE_SI2",
+  "head": "ea1b69c51fde63b162186d9873b4346e7e296187",
+  "source_pins": 1489,
+  "archive_sha256": "7ed86c06a9062c7a7b3e4a73de5fae01c454ba21c9720caffb24b32902b0db74",
+  "raw_result_sha256": "a86c7d1bc9bd22cf35f496dcfe86d7521c59e62688ae5aae8f266605151e0985",
+  "raw_log_sha256": "d1c8adbee988a3ce5633c0616d3480ae634df1befd745c72a6eac5776ead25fb",
+  "passed": 523,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "deselected": 0,
+  "source_before_after_exact": true,
+  "official_summary": {
+    "started_utc": "2026-10-27T02:56:07.544881+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 93752,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.7,
+        "tail": "{\"files\": 1489, \"directories\": 154, \"skipped\": 0}",
+        "files": 1489,
+        "directories": 154,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 34.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 523
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "old798_and_mutations": "historical old-base evidence, not fresh acceptance",
+  "next": "Actual offline wheel resources; required full SI2 gate/mutations/integrated review/verified merge remain open."
+}

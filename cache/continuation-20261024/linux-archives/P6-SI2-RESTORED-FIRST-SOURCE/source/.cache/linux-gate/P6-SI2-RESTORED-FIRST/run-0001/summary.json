@@ -1,0 +1,39 @@
+{
+ "label": "P6-SI2-RESTORED-FIRST",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-27T02:56:07.544881+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93752,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.7,
+   "tail": "{\"files\": 1489, \"directories\": 154, \"skipped\": 0}",
+   "files": 1489,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 34.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 523
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

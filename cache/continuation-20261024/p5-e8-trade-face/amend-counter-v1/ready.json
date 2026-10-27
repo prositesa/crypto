@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_FROZEN_STATIC_GREEN_NATIVE_PENDING",
+  "claim": {
+    "status": "CLAIM_BEFORE_SOURCE",
+    "owner": "phase9_ensemble/win-naji",
+    "base_head": "a1dbca41c0da6c8cbb873b7112835bc851cae314",
+    "new": [
+      "src/trader_domain/venue_amend.py",
+      "src/trader/store/repos/amendments.py",
+      "tests/unit/store/test_amendments.py"
+    ],
+    "existing": [
+      "src/trader/adapters/binance/trade_face.py",
+      "tests/unit/adapters/binance/test_trade_face.py",
+      "src/trader/store/runtime.py"
+    ],
+    "effective_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "sections": [
+      "5.3",
+      "4.4",
+      "C21",
+      "E8",
+      "E11",
+      "AMEND5"
+    ],
+    "primary_sources": [
+      {
+        "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/Modify-Order",
+        "fact": "LIMIT, symbol/side/quantity/price required; optional native integer modifyId pass-through without uniqueness guarantee; no STP parameter"
+      },
+      {
+        "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/faq/stp-faq",
+        "fact": "Futures modify resets STP to NONE; P5 prohibits protective/reduce-only amend"
+      },
+      {
+        "url": "https://developers.binance.com/docs/derivatives/coin-margined-futures/trade/rest-api/Modify-Order",
+        "fact": "CM post-migration quantity and price required; modifyId optional pass-through"
+      }
+    ],
+    "design": "Actual FULL single-writer existing audited order_event +per-core audit sequence as persistent monotonically increasing modifyId, no new schema/counter/opener; request id/body idempotency, actual stored native normal primary LIMIT observations only; versioned pure DATA binding consumed by face, no capability; missing runtime facts remains refused",
+    "before_pins": {
+      "src/trader/adapters/binance/trade_face.py": "bdaba5eccc67012e7f1b8079640b5501f5a5f91ac5ba1d832f0fca5de9f2b857",
+      "tests/unit/adapters/binance/test_trade_face.py": "05f02152d16a0f37504bd323f62fed071e01f1eadef9c5757fc10b288ecad98e",
+      "src/trader/store/runtime.py": "caa923845ab28e758b1e1718bc0e6cac5febbdd3558ba5d4247e98aadde88f5a"
+    },
+    "remaining": [
+      "service composition and current observed-order producer",
+      "real SI2/SI5/read admission and full E8/E11/P5 acceptance"
+    ]
+  },
+  "pins": {
+    "src/trader_domain/venue_amend.py": "28ccc26c859f095f960bb2ffb8162f7d3a57deafd6b4c786ab4e3b3680968485",
+    "src/trader/store/repos/amendments.py": "136f8e7cc63014447faad0f40a36b6bbf9528bce82662bd4485d1d0c03126f18",
+    "tests/unit/store/test_amendments.py": "843e341306f31e0337a9a440683194688ad55d6742db4e67d1c97e1e969ad63b",
+    "src/trader/adapters/binance/trade_face.py": "286edbecccce334938b6662ffe98e67727bef4d6b191cd2ea554b1cdbb047938",
+    "tests/unit/adapters/binance/test_trade_face.py": "40e8d32ced3026e906a28a780f3a0a1d46a582377a1ccdb9478a09c1eabe58a6",
+    "src/trader/store/runtime.py": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09"
+  },
+  "source_proof_sha256": "34ed20f690e3a659d5d001c756a08f76b5d777b78755f9d190176dd81acd40fd",
+  "static": "6GREEN plus added-two-tests fresh1GREEN, other5 unchanged; originalRED saved",
+  "new_candidates": 31,
+  "affected_candidates": 5,
+  "selectors": [
+    "tests/unit/store/test_amendments.py",
+    "tests/unit/adapters/binance/test_trade_face.py::test_amend_builds_both_native_fields_and_persistent_id_without_unsupported_stp",
+    "tests/unit/adapters/binance/test_trade_face.py::test_amend_refuses_unchecked_or_cross_request_binding_before_rate_or_rpc",
+    "tests/unit/adapters/binance/test_trade_face.py::test_amend_detaches_and_checks_native_nested_scope_before_any_rpc",
+    "tests/unit/adapters/binance/test_trade_face.py::test_missing_amend_facts_is_explicit_refusal_not_fabricated_side_or_quantity",
+    "tests/unit/adapters/binance/test_trade_face.py::test_literal_normal_builder_vector_is_sent_only_to_gate_and_never_becomes_fill",
+    "tests/unit/store/test_execution_runtime.py::test_actual_runtime_exposes_observed_schema_and_one_owner_for_existing_ports",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "native_runs": 0,
+  "remaining": [
+    "actual app/dispatcher/current observed-order producer",
+    "SI2/SI5/trusted RPC suppliers and CM C11 entry hold",
+    "remaining E8/E11/Phase5/ARM/mutations/wholegates/integratedreview/merge/release"
+  ]
+}

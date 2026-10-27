@@ -1,0 +1,194 @@
+complex-structure: `_params` is too complex (14 > 12)
+   --> src\trader\adapters\binance\trade_face.py:234:5
+    |
+234 | def _params(
+    |     ^^^^^^^
+235 |     operation: WriteOperation,
+236 |     request: NativeRequest,
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\adapters\binance\trade_face.py:234:5
+    |
+234 | def _params(
+    |     ^^^^^^^
+235 |     operation: WriteOperation,
+236 |     request: NativeRequest,
+    |
+
+line-too-long: Line too long (104 > 100)
+  --> src\trader\store\repos\amendments.py:68:101
+   |
+66 |                         existing.event_kind != "AMEND_ID_RESERVED"
+67 |                         or existing.evidence_hash != content_hash(
+68 |                             DurableAmendContext.model_validate_json(existing.evidence_json, strict=True)
+   |                                                                                                     ^^^^
+69 |                         )
+70 |                     ):
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\store\repos\amendments.py:109:101
+    |
+107 |                     or row.qty is None
+108 |                     or row.price is None
+109 |                     or row.last_source not in {EvidenceSource.QUERY.value, EvidenceSource.STREAM.value}
+    |                                                                                                     ^^^
+110 |                     or row.last_exchange_T is None
+111 |                     or row.pending_op != "NONE"
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\venue_amend.py:109:101
+    |
+107 |         checked = native_request(proposed)
+108 |         values = _fields(self, DurableAmendContext)
+109 |         values["scope"] = VenueScope.model_validate(_fields(values["scope"], VenueScope), strict=True)
+    |                                                                                                     ^^
+110 |         values["key"] = InstrumentKey(self.key.segment, self.key.symbol)
+111 |         current = type(self).model_validate(values, strict=True)
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\adapters\binance\test_trade_face.py:610:23
+    |
+608 |         venue_order_id=None,
+609 |         quantity=quantity,
+610 |         price=Decimal("101") if quantity is None else None,
+    |                       ^^^^^
+611 |         envelope=original.envelope,
+612 |     )
+    |
+help: Replace with `101`
+    |
+609 |         quantity=quantity,
+    -         price=Decimal("101") if quantity is None else None,
+610 +         price=Decimal(101) if quantity is None else None,
+611 |         envelope=original.envelope,
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\adapters\binance\test_trade_face.py:634:23
+    |
+632 |         source=EvidenceSource.QUERY,
+633 |         quantity=Decimal("0.125"),
+634 |         price=Decimal("100"),
+    |                       ^^^^^
+635 |         cumulative_quantity=Decimal(0),
+636 |         reduce_only=False,
+    |
+help: Replace with `100`
+    |
+633 |         quantity=Decimal("0.125"),
+    -         price=Decimal("100"),
+634 +         price=Decimal(100),
+635 |         cumulative_quantity=Decimal(0),
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\unit\adapters\binance\test_trade_face.py:677:101
+    |
+675 |         {"client_id": "foreign"},
+676 |     ],
+677 |     ids=["bool-v", "bool-id", "money-text", "reduce", "protect", "place-response", "unknown", "id", "hash", "client"],
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+678 | )
+679 | def test_amend_refuses_unchecked_or_cross_request_binding_before_rate_or_rpc(
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+  --> tests\unit\store\test_amendments.py:33:30
+   |
+31 |             "order_id": "123",
+32 |             "order_type": "LIMIT",
+33 |             "price": Decimal("100"),
+   |                              ^^^^^
+34 |             "state": "ACKED",
+35 |             "last_source": "Q",
+   |
+help: Replace with `100`
+   |
+32 |             "order_type": "LIMIT",
+   -             "price": Decimal("100"),
+33 +             "price": Decimal(100),
+34 |             "state": "ACKED",
+   |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+  --> tests\unit\store\test_amendments.py:55:30
+   |
+53 |             "venue_order_id": None,
+54 |             "quantity": None,
+55 |             "price": Decimal("101"),
+   |                              ^^^^^
+56 |             "envelope": None,
+57 |             **updates,
+   |
+help: Replace with `101`
+   |
+54 |             "quantity": None,
+   -             "price": Decimal("101"),
+55 +             "price": Decimal(101),
+56 |             "envelope": None,
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\store\test_amendments.py:85:101
+   |
+83 |     )
+84 |     assert events == [(first.modify_id,), (second.modify_id,)]
+85 |     assert owner.call(lambda writer: load_row(writer, OrderRow, (row.client_id,), owner.clock)) == row
+   |                                                                                                     ^^
+86 |     assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()).sequence == second.modify_id
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\store\test_amendments.py:86:101
+   |
+84 |     assert events == [(first.modify_id,), (second.modify_id,)]
+85 |     assert owner.call(lambda writer: load_row(writer, OrderRow, (row.client_id,), owner.clock)) == row
+86 |     assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()).sequence == second.modify_id
+   |                                                                                                     ^^^^^
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\store\test_amendments.py:114:101
+    |
+112 |     repository = AmendmentRepository(owner)
+113 |     with ThreadPoolExecutor(max_workers=4) as callers:
+114 |         receipts = tuple(callers.map(lambda _: repository.reserve("synthetic-same", request), range(8)))
+    |                                                                                                     ^^^^
+115 |     assert len({item.modify_id for item in receipts}) == 1
+116 |     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM order_event")) == [(1,)]
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\store\test_amendments.py:125:35
+    |
+123 |     original = repository.reserve("synthetic-conflict", request)
+124 |     for changed in (
+125 |         change(row, price=Decimal("102")),
+    |                                   ^^^^^
+126 |         change(row, client_id=None, venue_order_id="456"),
+127 |     ):
+    |
+help: Replace with `102`
+    |
+124 |     for changed in (
+    -         change(row, price=Decimal("102")),
+125 +         change(row, price=Decimal(102)),
+126 |         change(row, client_id=None, venue_order_id="456"),
+    |
+
+line-too-long: Line too long (128 > 100)
+   --> tests\unit\store\test_amendments.py:147:101
+    |
+145 |         {"close_position": True},
+146 |     ],
+147 |     ids=["reduce", "protect", "market", "unobserved", "place-response", "missing-time", "no-id", "no-price", "cancel", "close"],
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+148 | )
+149 | def test_missing_or_non_entry_observations_cannot_allocate_modify_id(
+    |
+
+Found 15 errors.
+[*] 5 fixable with the `--fix` option.

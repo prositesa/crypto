@@ -1,0 +1,74 @@
+complex-structure: `_raise_owner` is too complex (14 > 12)
+   --> src\trader_safebox\vault\filevault.py:823:5
+    |
+823 | def _raise_owner(reason: str) -> NoReturn:
+    |     ^^^^^^^^^^^^
+824 |     if reason == "ENTRY_NAME":
+825 |         raise InvalidNameError(
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_safebox\vault\filevault.py:823:5
+    |
+823 | def _raise_owner(reason: str) -> NoReturn:
+    |     ^^^^^^^^^^^^
+824 |     if reason == "ENTRY_NAME":
+825 |         raise InvalidNameError(
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader_safebox\vault\filevault.py:1422:52
+     |
+1420 |     result: list[tuple[str, Secret]] = []
+1421 |     for pair in value:
+1422 |         if type(pair) is not tuple or len(pair) != 2 or type(pair[1]) is not Secret:
+     |                                                    ^
+1423 |             return None
+1424 |         result.append((_validate_public_name(pair[0]), pair[1]))
+     |
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\safebox\vault\test_atomic_batch.py:11:53
+   |
+10 | from tests.safebox.vault.test_writer_runtime import World
+11 | from tests.safebox.vault.test_writer_runtime import world as world
+   |                                                     ^^^^^^^^^^^^^^
+12 | from trader_safebox.vault import filevault as owner
+13 | from trader_safebox.vault.composition import seal_index_file
+   |
+help: Remove import alias
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\vault\test_atomic_batch.py:187:94
+    |
+186 |     monkeypatch.setattr(owner, "_owner_nonce", forbidden)
+187 |     assert world.vault.batch(maximum, stores=(), deletes=()) == owner.CommitReceipt(maximum, False)
+    |                                                                                              ^^^^^
+188 |     assert world.vault.batch(maximum, stores=(), deletes=("absent",)) == owner.CommitReceipt(
+189 |         maximum, False
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\vault\test_atomic_batch.py:189:18
+    |
+187 |     assert world.vault.batch(maximum, stores=(), deletes=()) == owner.CommitReceipt(maximum, False)
+188 |     assert world.vault.batch(maximum, stores=(), deletes=("absent",)) == owner.CommitReceipt(
+189 |         maximum, False
+    |                  ^^^^^
+190 |     )
+191 |     with Secret(b"new") as value, pytest.raises(VaultStorageError):
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\vault\test_atomic_batch.py:201:61
+    |
+199 |             previous = world.vault.generation()
+200 |             receipt = world.vault.batch(previous, stores=(("alpha", value),), deletes=())
+201 |         assert receipt == owner.CommitReceipt(previous + 1, True)
+    |                                                             ^^^^
+202 |     assert len(tuple((world.directory / "backup").iterdir())) == 10
+203 |     assert world.fetch("alpha") == b"11"
+    |
+
+Found 7 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

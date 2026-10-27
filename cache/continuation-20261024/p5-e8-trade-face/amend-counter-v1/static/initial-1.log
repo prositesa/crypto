@@ -1,0 +1,103 @@
+unformatted: File would be reformatted
+   --> src\trader\store\repos\amendments.py:67:50
+    |
+66  |                         existing.event_kind != "AMEND_ID_RESERVED"
+    -                         or existing.evidence_hash != content_hash(
+    -                             DurableAmendContext.model_validate_json(existing.evidence_json, strict=True)
+67  +                         or existing.evidence_hash
+68  +                         != content_hash(
+69  +                             DurableAmendContext.model_validate_json(
+70  +                                 existing.evidence_json, strict=True
+71  +                             )
+72  |                         )
+--------------------------------------------------------------------------------
+85  |                         'SELECT client_id FROM "order" WHERE venue_id=? AND venue=? '
+    -                         'AND symbol=? AND order_id=?',
+86  +                         "AND symbol=? AND order_id=?",
+87  |                         (
+--------------------------------------------------------------------------------
+111 |                     or row.price is None
+    -                     or row.last_source not in {EvidenceSource.QUERY.value, EvidenceSource.STREAM.value}
+112 +                     or row.last_source
+113 +                     not in {EvidenceSource.QUERY.value, EvidenceSource.STREAM.value}
+114 |                     or row.last_exchange_T is None
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_domain\venue_amend.py:109:53
+    |
+108 |         values = _fields(self, DurableAmendContext)
+    -         values["scope"] = VenueScope.model_validate(_fields(values["scope"], VenueScope), strict=True)
+109 +         values["scope"] = VenueScope.model_validate(
+110 +             _fields(values["scope"], VenueScope), strict=True
+111 +         )
+112 |         values["key"] = InstrumentKey(self.key.segment, self.key.symbol)
+--------------------------------------------------------------------------------
+123 |         return current
+    -
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\adapters\binance\test_trade_face.py:600:1
+    |
+599 |
+    -
+600 | def amendment_request(*, quantity: Decimal | None = None) -> AmendRequest:
+--------------------------------------------------------------------------------
+675 |     ],
+    -     ids=["bool-v", "bool-id", "money-text", "reduce", "protect", "place-response", "unknown", "id", "hash", "client"],
+676 +     ids=[
+677 +         "bool-v",
+678 +         "bool-id",
+679 +         "money-text",
+680 +         "reduce",
+681 +         "protect",
+682 +         "place-response",
+683 +         "unknown",
+684 +         "id",
+685 +         "hash",
+686 +         "client",
+687 +     ],
+688 | )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\store\test_amendments.py:85:12
+    |
+84  |     assert events == [(first.modify_id,), (second.modify_id,)]
+    -     assert owner.call(lambda writer: load_row(writer, OrderRow, (row.client_id,), owner.clock)) == row
+    -     assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()).sequence == second.modify_id
+85  +     assert (
+86  +         owner.call(lambda writer: load_row(writer, OrderRow, (row.client_id,), owner.clock)) == row
+87  +     )
+88  +     assert (
+89  +         owner.call(lambda writer: AuditLog(writer, owner.clock).verify()).sequence
+90  +         == second.modify_id
+91  +     )
+92  |
+--------------------------------------------------------------------------------
+118 |     with ThreadPoolExecutor(max_workers=4) as callers:
+    -         receipts = tuple(callers.map(lambda _: repository.reserve("synthetic-same", request), range(8)))
+119 +         receipts = tuple(
+120 +             callers.map(lambda _: repository.reserve("synthetic-same", request), range(8))
+121 +         )
+122 |     assert len({item.modify_id for item in receipts}) == 1
+--------------------------------------------------------------------------------
+153 |     ],
+    -     ids=["reduce", "protect", "market", "unobserved", "place-response", "missing-time", "no-id", "no-price", "cancel", "close"],
+154 +     ids=[
+155 +         "reduce",
+156 +         "protect",
+157 +         "market",
+158 +         "unobserved",
+159 +         "place-response",
+160 +         "missing-time",
+161 +         "no-id",
+162 +         "no-price",
+163 +         "cancel",
+164 +         "close",
+165 +     ],
+166 | )
+    |
+
+4 files would be reformatted, 2 files already formatted

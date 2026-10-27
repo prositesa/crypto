@@ -1,0 +1,17 @@
+{
+  "image": "trader-linux-test:c4c2f8cdce5c",
+  "network": false,
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "run",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "/si2-control/verify_wheel_resources.py"
+  ],
+  "source_head": "ea1b69c51fde63b162186d9873b4346e7e296187",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+}

@@ -114,6 +114,7 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import LiveStage, OrderKind, RiskBook
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_money import MONEY_QUANTUM, assumed_price, cost_to_open, opening_cost
+from trader_domain.risk_scope import ScopeKind as ScopeKind  # noqa: PLC0414
 from trader_domain.risk_stats import RATIO_QUANTUM, StressPosition, position_stress_loss
 from trader_domain.venues import (
     CoinKey,
@@ -229,13 +230,6 @@ def _ratio_up(value: Fraction) -> Decimal:
 # ---------------------------------------------------------------------------------------------
 # The scope
 # ---------------------------------------------------------------------------------------------
-
-
-class ScopeKind(StrEnum):
-    """The layer a metric is computed on (P4 AMENDMENT 5)."""
-
-    VENUE = "VENUE"
-    AGGREGATE = "AGGREGATE"
 
 
 @dataclass(frozen=True, slots=True)

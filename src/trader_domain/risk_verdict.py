@@ -44,6 +44,7 @@ from pydantic import (
     model_validator,
 )
 
+from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import (
     DECIMAL_MAX_DIGITS,
@@ -53,7 +54,6 @@ from trader_domain.exchange_models import (
     Side,
     Symbol,
 )
-from trader_domain.risk_book import ScopeKind
 from trader_domain.risk_codes import CodeKind, RiskCode, catalogue_order, code_kind
 from trader_domain.risk_intent import (
     MAX_TAKE_PROFITS,
@@ -83,6 +83,7 @@ from trader_domain.risk_records import (
     content_hash,
     plain_object,
 )
+from trader_domain.risk_scope import ScopeKind
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 _ALIGNMENT: Final = Context(prec=4 * DECIMAL_MAX_DIGITS)
@@ -489,7 +490,7 @@ class ApprovedOrderIntent(_Answer):
         fields = self.model_dump(exclude={"approval_hash"})
         if self.provenance is None:
             del fields["provenance"]
-        return content_hash(plain_object(fields))
+        return canonical_sha256(plain_object(fields))
 
     def sealed(self) -> Self:
         """This approval with ``approval_hash`` set to the hash of its content."""

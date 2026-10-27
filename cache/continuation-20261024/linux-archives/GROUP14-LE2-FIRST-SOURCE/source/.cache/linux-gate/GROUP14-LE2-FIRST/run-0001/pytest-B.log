@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/learn/test_records.py tests/unit/learn/test_adapt.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+........................................................................ [ 74%]
+..................F......                                                [100%]
+=================================== FAILURES ===================================
+_____ test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced[1] _____
+
+corruption = '1'
+
+    @pytest.mark.parametrize("corruption", [1.0, "1", True, D("NaN"), D("1e1000000")])
+    def test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced(corruption: Any) -> None:
+        current = manifest()
+        corrupt = current.cells[0].model_copy(update={"m_regime": corruption})
+>       with pytest.raises((TypeError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/learn/test_adapt.py:507: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_adapt.py::test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced[1]
+1 failed, 96 passed in 15.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T00:12:38.767235+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 109312, "steps": {"snapshot": {"exit": 0, "seconds": 26.3, "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}", "files": 1513, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 17.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 96}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_adapt.py::test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced[1]", "kind": "failed", "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba", "lines": ["E       Failed: DID NOT RAISE any of (TypeError, ValueError)"]}], "skips": {}}}}}

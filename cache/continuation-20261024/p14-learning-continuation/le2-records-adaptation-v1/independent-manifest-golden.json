@@ -1,0 +1,50 @@
+{
+  "stdlib_only": true,
+  "value": {
+    "schema_version": 1,
+    "adapt_set_id": "ads_00000000000000000000000000",
+    "release_id": "release-observed",
+    "parent_ads_id": null,
+    "champions": [
+      {
+        "lineage_id": "lineage",
+        "rule_version_id": "rv_00000000000000000000000000"
+      }
+    ],
+    "challengers": [],
+    "cells": [
+      {
+        "cell": {
+          "lineage_id": "lineage",
+          "family": "CRYPTO_PERPETUAL",
+          "regime_bucket": "RANGE_NORMAL"
+        },
+        "state": "ACTIVE",
+        "m_state": "1",
+        "m_regime": "1"
+      }
+    ],
+    "m_exec": [
+      {
+        "family": "CRYPTO_PERPETUAL",
+        "tercile": 1,
+        "m": "1"
+      }
+    ],
+    "symbol_throttles": [
+      {
+        "symbol": "BTCUSDT",
+        "m": "1",
+        "until_ns": 1000
+      }
+    ],
+    "brain_weights_ref": "ws_00000000000000000000000000",
+    "brain_calibration_ref": "cs_00000000000000000000000000",
+    "routing_ref": "routing-1",
+    "cost_model_version": "cost-1",
+    "created_utc_ns": 0,
+    "change_ids": []
+  },
+  "canonical_ascii": "{\"adapt_set_id\":\"ads_00000000000000000000000000\",\"brain_calibration_ref\":\"cs_00000000000000000000000000\",\"brain_weights_ref\":\"ws_00000000000000000000000000\",\"cells\":[{\"cell\":{\"family\":\"CRYPTO_PERPETUAL\",\"lineage_id\":\"lineage\",\"regime_bucket\":\"RANGE_NORMAL\"},\"m_regime\":\"1\",\"m_state\":\"1\",\"state\":\"ACTIVE\"}],\"challengers\":[],\"champions\":[{\"lineage_id\":\"lineage\",\"rule_version_id\":\"rv_00000000000000000000000000\"}],\"change_ids\":[],\"cost_model_version\":\"cost-1\",\"created_utc_ns\":0,\"m_exec\":[{\"family\":\"CRYPTO_PERPETUAL\",\"m\":\"1\",\"tercile\":1}],\"parent_ads_id\":null,\"release_id\":\"release-observed\",\"routing_ref\":\"routing-1\",\"schema_version\":1,\"symbol_throttles\":[{\"m\":\"1\",\"symbol\":\"BTCUSDT\",\"until_ns\":1000}]}",
+  "sha256": "a15dc0d0fb55abace8e538b93ebc817c428f5f2953da7c662ed8ab8b72982eeb"
+}

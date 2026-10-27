@@ -1,0 +1,41 @@
+{
+  "head": "bb4d6d9595da4798fb1c39cc5554732815f347fd",
+  "image_tag": "trader-vps:l9-release-group-bb4d6d959",
+  "argv": [
+    "docker",
+    "buildx",
+    "build",
+    "--platform",
+    "linux/arm64",
+    "--pull=false",
+    "--load",
+    "--label",
+    "trader.source.head=bb4d6d9595da4798fb1c39cc5554732815f347fd",
+    "--label",
+    "trader.image-context.sha256=70426acdae04bd1a33b02f992df3995ff8082f6532904f529da90aac903c81cf",
+    "--tag",
+    "trader-vps:l9-release-group-bb4d6d959",
+    "--file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L9-RELEASE-GROUP-FIXED-SOURCE\\source\\deploy\\router\\Dockerfile",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L9-RELEASE-GROUP-FIXED-SOURCE\\source\\deploy\\router"
+  ],
+  "context_pins": {
+    "deploy/router/Dockerfile": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+    "deploy/router/.dockerignore": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+    "deploy/router/entrypoint.sh": "18bd415e7588a9f24a7ee128aad20640518a7322de2f37b90eaddcd6e7f98a96",
+    "deploy/router/sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+    "deploy/router/profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+    "deploy/router/supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "deploy/router/supervisor_image.py": "69a2500aa4781282c5d9d036cb116e5ef9d23585d80193f8aef1d7865cc1367f",
+    "deploy/router/wrappers.sh": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+    "deploy/router/health.sh": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+    "deploy/router/bootstrap.toml": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9"
+  },
+  "changed_inputs": [
+    "deploy/router/entrypoint.sh",
+    "deploy/router/supervisor_image.py"
+  ],
+  "supervisor_image_execution_AST_held": true,
+  "remaining8inputs_byte_exact": true,
+  "reason": "ActualnativeReceiverroot GID binding repair; noacceptedC6/C7or37wheelinstall replay"
+}

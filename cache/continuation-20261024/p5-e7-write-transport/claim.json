@@ -1,0 +1,46 @@
+{
+  "task": "P5 E7 transport write path from existing PLAN",
+  "owner": "phase9_ensemble/win-naji/Codex01a16a93 autonomous SAMEPR20",
+  "before_source": "a28c0c2733031c52e52b4ea55050b2678f118548",
+  "owned_exact13": [
+    "src/trader/adapters/base/transport/model.py",
+    "src/trader/adapters/base/transport/wire.py",
+    "src/trader/adapters/base/transport/httpx2_transport.py",
+    "src/trader/adapters/base/transport/stdlib_transport.py",
+    "src/trader/adapters/base/transport/protocol.py",
+    "src/trader/adapters/base/transport/signing.py",
+    "src/trader/adapters/base/transport/__init__.py",
+    "tests/unit/transport/test_models.py",
+    "tests/unit/transport/test_surface.py",
+    "tests/contract/transport/test_write_contract.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "docs/ARCHITECTURE.md"
+  ],
+  "before_pins": {
+    "src/trader/adapters/base/transport/model.py": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+    "src/trader/adapters/base/transport/wire.py": "00a27ec4c806c95eb8d15dd864778f68f45e93576265f465c5140750499461f6",
+    "src/trader/adapters/base/transport/httpx2_transport.py": "19399053a7696a277539b1d590e68f25ad68bc6bf63050a40259dbc973778156",
+    "src/trader/adapters/base/transport/stdlib_transport.py": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d",
+    "src/trader/adapters/base/transport/protocol.py": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293",
+    "src/trader/adapters/base/transport/signing.py": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "tests/unit/transport/test_models.py": "e4db5f451f503886d9edae4b1847385d8d4b9ad3d026737e47a6ab0ae3ed5917",
+    "tests/unit/transport/test_surface.py": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+    "tests/architecture/rules/scope.py": "be20b12ec57b21b04304d3cd2fad01d8e01312fee27944a6610034f9ca83e6dc",
+    "tests/architecture/test_tripwires.py": "bd104098d09801b8dffd86057624221442147cdcb09acd89589a8bad9dd12755",
+    "docs/ARCHITECTURE.md": "915add2313ae83c36b83e42cf2228ab4c3f41e0a011f1e47ad2c313ad00aec02"
+  },
+  "new_absent": [
+    "tests/contract/transport/test_write_contract.py"
+  ],
+  "plan": "C:/Users/NSDAA/CRYPTO/.cache/p5-design/PLAN.md E7 lines1341-1373",
+  "plan_sha256": "b13191adfa060b3487ffdf1242d6747d49332cdc03bea7cd6231015fa3875f2d",
+  "constraints": [
+    "No GET/session behaviour widening; writes exactclosed target allowlists empty defaults before I/O",
+    "fresh connection per write/no automatic retry; signature over transmitted query/emptybody",
+    "no LiveLock authority minted here; E8/phase_gate remains mandatory future consumer",
+    "exact enum/string SCOPE-STREAM rows plus mandatory AST guard only; no blanket grants",
+    "no provider/router/real credentials/extra dependencies; focused native only on frozen committed source"
+  ]
+}

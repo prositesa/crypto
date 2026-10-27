@@ -1,0 +1,52 @@
+{
+ "label": "GROUP14-LE2-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/learn/test_adapt.py::test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced[1]"
+ ],
+ "started_utc": "2026-10-27T00:12:38.767235+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109312,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.3,
+   "tail": "{\"files\": 1513, \"directories\": 158, \"skipped\": 0}",
+   "files": 1513,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 17.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 96
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/test_adapt.py::test_native_manifest_tamper_is_revalidated_not_rounded_or_coerced[1]",
+      "kind": "failed",
+      "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba",
+      "lines": [
+       "E       Failed: DID NOT RAISE any of (TypeError, ValueError)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

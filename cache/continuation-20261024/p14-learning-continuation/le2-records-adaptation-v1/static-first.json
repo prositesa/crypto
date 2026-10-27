@@ -1,0 +1,29 @@
+[
+  {
+    "tool": [
+      "ruff",
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\learn\\test_adapt.py:376:42\n    |\n374 |         Direction.TIGHTEN,\n375 |     )\n376 |     with pytest.raises(ValueError, match=\"14 days|shortened\"):\n    |                                          ^^^^^^^^^^^^^^^^^^^\n377 |         apply_change(manifest(), p)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\learn\\test_adapt.py:407:42\n    |\n405 |     p = proposal(payload, LearnLayer.RULE_PARAM, classify_change(payload, (spec(),)))\n406 |     supplied = changed(version(), params=(ParamValue(name=\"threshold\", value=payload.old),))\n407 |     with pytest.raises(ValueError, match=\"grid|step|20 percent|frequency\"):\n    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n408 |         apply_change(manifest(), p, specs=(spec(),), versions=(supplied,))\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\learn\\test_adapt.py:449:42\n    |\n447 |         gate_verdict_ref=\"gate\",\n448 |     )\n449 |     with pytest.raises(ValueError, match=\"PROBATION|retired\"):\n    |                                          ^^^^^^^^^^^^^^^^^^^\n450 |         apply_change(current, p)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n   --> tests\\unit\\learn\\test_adapt.py:470:9\n    |\n468 |               ExecChange(family=cell().family, tercile=1, old=D(1), new=value) if value <= 1 else None\n469 |           )\n470 | /         with pytest.raises(ValueError):\n471 | |             if payload is None:\n472 | |                 ExecBinding(family=cell().family, tercile=1, m=value)\n473 | |             else:\n474 | |                 apply_change(\n475 | |                     manifest(), proposal(payload, LearnLayer.COST_MODEL, Direction.TIGHTEN)\n476 | |                 )\n    | |_________________^\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\learn\\test_adapt.py:470:28\n    |\n468 |             ExecChange(family=cell().family, tercile=1, old=D(1), new=value) if value <= 1 else None\n469 |         )\n470 |         with pytest.raises(ValueError):\n    |                            ^^^^^^^^^^\n471 |             if payload is None:\n472 |                 ExecBinding(family=cell().family, tercile=1, m=value)\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\learn\\test_adapt.py:522:28\n    |\n520 | def test_closed_manifest_has_no_generic_config_or_hard_limit_slot() -> None:\n521 |     for field in (\"risk.limits.per_trade_fraction\", \"bench\", \"config\", \"working_limits\", \"balance\"):\n522 |         with pytest.raises(ValueError):\n    |                            ^^^^^^^^^^\n523 |             AdaptationSet.model_validate({**manifest().model_dump(mode=\"python\"), field: D(100)})\n524 |     with pytest.raises(ValueError):\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\learn\\test_adapt.py:524:24\n    |\n522 |         with pytest.raises(ValueError):\n523 |             AdaptationSet.model_validate({**manifest().model_dump(mode=\"python\"), field: D(100)})\n524 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n525 |         changed(\n526 |             manifest(),\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\learn\\test_records.py:515:24\n    |\n513 |     corrupt = example.execution.shortfall_input.model_copy(update={\"side\": \"LONG\"})\n514 |     execution_copy = example.execution.model_copy(update={\"shortfall_input\": corrupt})\n515 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n516 |         changed(example, execution=execution_copy)\n517 |     with pytest.raises(ValueError):\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\learn\\test_records.py:517:24\n    |\n515 |     with pytest.raises(ValueError):\n516 |         changed(example, execution=execution_copy)\n517 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n518 |         changed(example, release_id=\"\")\n    |\n\nFound 9 errors.\n",
+    "stderr": ""
+  },
+  {
+    "tool": [
+      "ruff",
+      "format"
+    ],
+    "exit": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "tool": [
+      "mypy",
+      "--cache-dir"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 6 source files\r\n",
+    "stderr": ""
+  }
+]

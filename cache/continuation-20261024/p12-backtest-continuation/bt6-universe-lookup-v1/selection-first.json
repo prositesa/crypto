@@ -1,0 +1,24 @@
+{
+  "selectors": [
+    "tests/unit/lab/test_universe.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "functions": [
+    "tests/unit/lab/test_universe.py::test_delisted_archive_epoch_is_selected_before_end_without_current_status_filter",
+    "tests/unit/lab/test_universe.py::test_new_listing_boundary_and_other_contract_segment_are_exact",
+    "tests/unit/lab/test_universe.py::test_appending_future_epoch_does_not_change_the_past_membership_or_snapshot",
+    "tests/unit/lab/test_universe.py::test_index_owns_deep_snapshot_and_returns_isolated_rows_and_source_flags",
+    "tests/unit/lab/test_universe.py::test_unknown_or_incomplete_snapshot_does_not_claim_current_authenticated_coverage",
+    "tests/unit/lab/test_universe.py::test_query_timestamps_never_coerce_native_corruption",
+    "tests/unit/lab/test_universe.py::test_old_rawdecimal_epoch_cannot_be_coerced_through_new_lookup_boundary",
+    "tests/unit/lab/test_universe.py::test_existing_manifest_overlap_and_reference_validators_are_reused",
+    "tests/unit/lab/test_universe.py::test_funding_spacing_comes_from_actual_past_rows_without_eight_hour_assumption",
+    "tests/unit/lab/test_universe.py::test_irregular_funding_jitter_and_continuous_hourly_are_not_rounded_into_fake_schedule",
+    "tests/unit/lab/test_universe.py::test_monthly_coverage_counts_actual_missing_identities_with_exact_two_percent_boundary",
+    "tests/unit/lab/test_universe.py::test_coverage_threshold_rejects_corruption_and_bounds_before_fraction_allocation"
+  ],
+  "reason": "NEWreadonlyCoremodule lookup/corruption/isolation/boundarycases andactualnewimportgraph/scope; no oldunitreplay",
+  "literal_AST_check": true,
+  "reserved_request_check": true
+}

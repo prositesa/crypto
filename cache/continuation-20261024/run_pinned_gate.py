@@ -25,7 +25,8 @@ with log.open('w', encoding='utf-8') as handle:
     (out / f'{mode}-{label}-process.json').write_text(json.dumps({'pid': process.pid, 'head': manifest['head'], 'command': command, 'log': str(log)}, indent=2), encoding='utf-8')
     code = process.wait()
 record = {'head': manifest['head'], 'exit': code, 'source_unchanged': unchanged(), 'log_sha256': hashlib.sha256(log.read_bytes()).hexdigest()}
+record['acceptance_exit'] = code if record['source_unchanged'] else 1
 (out / f'{mode}-{label}-result.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
 print(json.dumps(record), flush=True)
 print(log.read_text(encoding='utf-8')[-12000:])
-raise SystemExit(code)
+raise SystemExit(record['acceptance_exit'])

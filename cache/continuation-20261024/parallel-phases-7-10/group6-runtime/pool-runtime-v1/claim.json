@@ -1,0 +1,52 @@
+{
+  "created_at_utc": "2026-10-27T01:46:33.924777+00:00",
+  "owner": "/root/phase8_gemini Codex01a16a93 / win-naji",
+  "source_before": "7ea0be5d9cb74aba74318bb718aba00420b97e70",
+  "owned": [
+    "src/trader/agent/brain/pool.py",
+    "tests/unit/brain/test_pool_runtime.py",
+    "src/trader/agent/brain/cycle.py",
+    "src/trader/sys/service/brain_cycle.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/config/brain_keys.py",
+    "src/trader/sys/service/brain_admin.py",
+    "tests/unit/config/test_brain_keys.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/config/test_properties.py",
+    "src/trader_domain/brain_records.py",
+    "tests/unit/brain/test_record_v2.py",
+    "src/trader_domain/brain_calibration_cohort.py",
+    "tests/unit/brain/test_calibration_cohort.py"
+  ],
+  "before_pins": {
+    "src/trader/agent/brain/pool.py": null,
+    "tests/unit/brain/test_pool_runtime.py": null,
+    "src/trader/agent/brain/cycle.py": "23e0432ee17af17c943b8c823f261c47dd76570921c264f646031ef7ce0840b8",
+    "src/trader/sys/service/brain_cycle.py": "f787be5976b126d0d2f7668196f812c4c3fdc0585833e57d8afff361fa9cfa25",
+    "src/trader/sys/service/brain.py": "fb8ea46efd0a37c740a6d7cc2d4ee7828e3ea58b8636a71855627a0e88e398ca",
+    "src/trader/config/brain_keys.py": "cafc788b54192bc5de3406db800aa4567242218bf21fd7b5699a7fc769fa726e",
+    "src/trader/sys/service/brain_admin.py": "a6654201181c1469734929aa23402e5285f4173ad34cd92d3d21f2fe545c49ca",
+    "tests/unit/config/test_brain_keys.py": "e2ed76b3c6f66986b88dc82d9ec7a0d7a2feb839fd54dddddaea7600425fa3a3",
+    "tests/unit/brain/test_admin.py": "9c721f991b3df5dd18eefd84da2d08810fab6815a23c3e0dd45ed7fbcaf6997b",
+    "tests/unit/config/test_properties.py": "198ef3d44f5dbcac76c88c24c2f29e24c186418a9ef41c282f63f582988458e5",
+    "src/trader_domain/brain_records.py": "978152069d51cada270df6f11db036b4bbb87aeca26dea9fdf7151309de868a0",
+    "tests/unit/brain/test_record_v2.py": "3dea78cd3745101ece99ad4876f5b73eb4092b24dd70ebbd3e5078883ca259be",
+    "src/trader_domain/brain_calibration_cohort.py": "f0c53a50282f2116d1c40ca5eed62e9afd94c10bc7e5e13c6e0b2f8b1ee64ba0",
+    "tests/unit/brain/test_calibration_cohort.py": "8ca36276b0bd5e601993ae4103ec7e2b28c696ca6019b656783364c16869330a"
+  },
+  "effective_plans": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "ab6d1cda8c36b7c7918fcb3f5ba40f2f80af700f96f8310fd2afc2b080e7898c"
+  },
+  "effective_rows": [
+    "B8:1005-1055 pool and original frozen pack/journal",
+    "B3:705-748 target/cell/time/weight/calibration",
+    "B4:770-800 exact rational pool/one provider vote",
+    "BR-REF1..7:1753-1819 same-family, source/target/time bindings; no PnL skill or extra votes"
+  ],
+  "amendment_tail_read": true,
+  "new_setting": "ensemble.pool.min_ok H/NEVER default1 range1..9 published PLAN482; no other cap/numeric/default changes",
+  "capabilities": "Actual BrainJournal+persisted pack loader, closed cycle joins, prior snapshots and L0pool reused. Missing/unrecognized CLI version, weights/calibration/pack/call/source facts refuse; no scoring producer/fake snapshot. Existing old bytes/hashschemas unchanged. SI6 production preparer unavailable stays refused.",
+  "new_cycle_policy_record": "CycleStartedRecordV2 sibling JournalRecord: original start fields + horizons_s sorted strict subset{3600,14400}, pool_min_ok strict1..9 from actual native settings at start. Add exact(CYCLE_STARTED,2) pair; readerrevision3, rollback old reader BAD_VERSION/HOLD. Existing v1 class/shape/bytes/goldens held. Native new-cycle producer and restart consume recorded policy; historicalv1 missing policy HOLD."
+}

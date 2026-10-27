@@ -1,0 +1,54 @@
+{
+  "owned_pins": {
+    "src/trader/labdata/universe.py": "14aadb97df53d27f2054b24a315271b89b4d9312af8c070eebcf142fa05a375f",
+    "tests/unit/lab/test_universe.py": "05de34e012fac2511515720e72a6bce3da9c94403026b69eabccacadbe17a286"
+  },
+  "new_paths": "absent atclaim; new2only, allothertracked source unchanged",
+  "protected14": {
+    "src/trader_domain/data_manifest.py": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/learn_records.py": "e87ba40960300d77f76fb0ad50760b1a9770223c923c08036a6910aba693930d",
+    "src/trader_domain/learn_stats.py": "fb7554abab433f9b7f897a8056009ca050cd140258264e809a65a3623087a327",
+    "src/trader_domain/cost_model.py": "70371e7ede2c9d0007482fee0c8f64acc345034dcf6ccdd81609fae9d69ebfb0",
+    "src/trader_domain/latency_model.py": "8e753fdd92ade86e36004a7bb4a11a5be81a50165897a5478b56b66c92c8e3cd",
+    "src/trader_domain/lab_stats.py": "1e3c5f9aa56fee30627c2b6778cc2a0560128eb0af991a95f9389f4919ae8741",
+    "src/trader_domain/lab_splits.py": "3430bd96186c70a9f62ee8f558f9611b517daa521f921b285b94636074ea8f76",
+    "src/trader/labdata/tape_import.py": "3e608a465989822078824d1688eba5b525d8c02fb7817c901f868e4911957313",
+    "pyproject.toml": "0b04a913c5555e99a1930c5cc6d07285e4164d90b79703748ac22642ade4866d",
+    "tests/architecture/rules/scope.py": "5a5fc81232448fbf32b31740fcd9e7a0870e4bfd90963f4e03dc92feee5406fc",
+    "tests/architecture/rules/contracts.py": "57a3f7aa61924bb700cd9fda79ca9e98bb678bb7102cb784008e3ef7a22dbbc5",
+    "tests/architecture/test_import_contracts.py": "cf9e473c8a748d301b18a3b1ca7a87b3d034c9d72bab851f7181963b67c4c399",
+    "tests/architecture/test_tripwires.py": "00fd9a49e2db4d3b90c68735a6c6bc419af90098c8bdc75ad214f5785c35cdee"
+  },
+  "literal_functions": [
+    "tests/unit/lab/test_universe.py::test_delisted_archive_epoch_is_selected_before_end_without_current_status_filter",
+    "tests/unit/lab/test_universe.py::test_new_listing_boundary_and_other_contract_segment_are_exact",
+    "tests/unit/lab/test_universe.py::test_appending_future_epoch_does_not_change_the_past_membership_or_snapshot",
+    "tests/unit/lab/test_universe.py::test_index_owns_deep_snapshot_and_returns_isolated_rows_and_source_flags",
+    "tests/unit/lab/test_universe.py::test_unknown_or_incomplete_snapshot_does_not_claim_current_authenticated_coverage",
+    "tests/unit/lab/test_universe.py::test_query_timestamps_never_coerce_native_corruption",
+    "tests/unit/lab/test_universe.py::test_old_rawdecimal_epoch_cannot_be_coerced_through_new_lookup_boundary",
+    "tests/unit/lab/test_universe.py::test_existing_manifest_overlap_and_reference_validators_are_reused",
+    "tests/unit/lab/test_universe.py::test_funding_spacing_comes_from_actual_past_rows_without_eight_hour_assumption",
+    "tests/unit/lab/test_universe.py::test_irregular_funding_jitter_and_continuous_hourly_are_not_rounded_into_fake_schedule",
+    "tests/unit/lab/test_universe.py::test_monthly_coverage_counts_actual_missing_identities_with_exact_two_percent_boundary",
+    "tests/unit/lab/test_universe.py::test_coverage_threshold_rejects_corruption_and_bounds_before_fraction_allocation"
+  ],
+  "selectors": [
+    "tests/unit/lab/test_universe.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "reserved_request_check": true,
+  "literal_AST_check": true,
+  "native_import_or_test_run": false,
+  "existingvalidation": "DataManifest validates overlap/key/source references; existingepochnativeDecimal checkedbeforecoercion; owneddeepcopy input/output; no secondmanifestgrammar orhash",
+  "qualification": "suppliedmanifest lookup andobservedgap/known-reference coverage only; no currentstatus filtering orfutureschedule inference",
+  "open": [
+    "actualBT5fetch/BT6epochbuilder/dead-tail reconstruction",
+    "RESTbackfill/nightlysync/Store",
+    "rawfundingproducer/actualperiod+continuoushourlymodel",
+    "survivorshipproviderresidual",
+    "fullBT6gate/ARM/mutations/review/dependencymerge/release"
+  ]
+}

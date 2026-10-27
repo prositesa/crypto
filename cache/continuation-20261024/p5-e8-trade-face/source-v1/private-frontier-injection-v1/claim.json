@@ -1,0 +1,56 @@
+{
+  "owner": "phase9_ensemble/win-naji autonomous SAMEPR20",
+  "source_before": "e1f5833a33dfb5ac4f487afb9e912fff245b9360",
+  "owned_exact9": [
+    "src/trader/adapters/binance/trade_endpoints.py",
+    "src/trader/adapters/binance/trade_face.py",
+    "src/trader/adapters/binance/parse_trade.py",
+    "tests/unit/adapters/binance/test_trade_endpoints.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/adapters/binance/test_parse_trade.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "docs/ARCHITECTURE.md"
+  ],
+  "new_paths_absent": [
+    "src/trader/adapters/binance/trade_endpoints.py",
+    "src/trader/adapters/binance/trade_face.py",
+    "src/trader/adapters/binance/parse_trade.py",
+    "tests/unit/adapters/binance/test_trade_endpoints.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/adapters/binance/test_parse_trade.py"
+  ],
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "ab6d1cda8c36b7c7918fcb3f5ba40f2f80af700f96f8310fd2afc2b080e7898c",
+    "C:\\Users\\NSDAA\\CRYPTO\\AGENTS.md": "7eae90c0db1546c7237948bfd4bf5fde9f25551280480f3681523028b20afa03",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI2\\candidate\\src\\trader_safebox\\data\\allowlist\\binance.json": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b"
+  },
+  "scope": "P5 E8 effective AMEND5; Core structured request builders/trade face to actual keyless gate port only; no HTTP/signing/private sessions. Candidate retained IDs vocabulary only; required approved registry/dispatch context supplier missing/refused. Gate.read ABI/recon_reads/actual service producers remain open.",
+  "constraints": [
+    "Reuse L0 VenueWrites/DTOs/outcomes/guard_wire and accepted keyless client/licence. No v1 changes or SBOX imports.",
+    "No request-id mint, authority/phase/registry defaults or active claims from caller labels. Dispatch context producer binds deterministic id/key/hash later; missing closed.",
+    "No place avgPrice/fills inferred; parses only existing classifier evidence. Query/trade-history parser remains open until gate.read.",
+    "Amend requires actual current order/side/qty/price facts and effective vendor contract; unavailable context refuses, no invented values.",
+    "COIN-M algo params stay unverified, no candidate enabled flag promoted into runtime proof.",
+    "Explicit STP C21/RESULT requirement/priceProtect/workingType; registry+native input checks before gate.",
+    "Only allowed service composition constructs faces; E0/contracts/pinned read surfaces remain held.",
+    "No mutation/gates/ARM/fullE8 or Phase5 acceptance from this bounded source."
+  ],
+  "append_owned10": [
+    "src/trader/adapters/binance/trade_endpoints.py",
+    "src/trader/adapters/binance/trade_face.py",
+    "src/trader/adapters/binance/parse_trade.py",
+    "tests/unit/adapters/binance/test_trade_endpoints.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/adapters/binance/test_parse_trade.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "docs/ARCHITECTURE.md",
+    "src/trader_domain/venue_write_binding.py"
+  ],
+  "frontier_correction": "Before native: AR-P-05-TRADEFACE forbids private face importing private table. Move SAME Row/Operation pure DATA definitions to new L0 module; service supplies rows explicitly; missing rows refused. No contract/frontier/E0 change. Data-only source guard required; no new role/authority set.",
+  "latest_checks": "Product3 Ruff/format/mypy GREEN bounded; all8 mypyGREEN; Ruff style fix in progress; native0. Initial product6Ruff/2mypyRED and all-static outputs preserved."
+}

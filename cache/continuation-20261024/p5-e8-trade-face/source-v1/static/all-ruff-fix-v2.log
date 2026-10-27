@@ -1,0 +1,12 @@
+complex-structure: `test_missing_or_cross_context_facts_refuse_before_rpc` is too complex (13 > 12)
+   --> tests\unit\adapters\binance\test_trade_face.py:254:5
+    |
+252 |     ],
+253 | )
+254 | def test_missing_or_cross_context_facts_refuse_before_rpc(fault: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+255 |     proposed = order(envelope=declared())
+256 |     data = rig(proposed, expected_order())
+    |
+
+Found 3 errors (2 fixed, 1 remaining).

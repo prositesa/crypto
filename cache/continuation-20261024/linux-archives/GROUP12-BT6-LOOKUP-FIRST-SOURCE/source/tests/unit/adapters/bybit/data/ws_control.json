@@ -1,0 +1,117 @@
+{
+ "header": {
+  "source_url": "wss://stream.bybit.com/v5/public/linear",
+  "params": [
+   {
+    "op": "subscribe",
+    "req_id": "sub-tickers",
+    "args": [
+     "tickers.BTCUSDT"
+    ]
+   },
+   {
+    "op": "subscribe",
+    "req_id": "sub-book",
+    "args": [
+     "orderbook.50.BTCUSDT",
+     "orderbook.1.BTCUSDT"
+    ]
+   },
+   {
+    "op": "subscribe",
+    "req_id": "sub-trade",
+    "args": [
+     "publicTrade.BTCUSDT"
+    ]
+   },
+   {
+    "op": "subscribe",
+    "req_id": "sub-liq",
+    "args": [
+     "allLiquidation.BTCUSDT",
+     "allLiquidation.ETHUSDT",
+     "allLiquidation.SOLUSDT",
+     "allLiquidation.XRPUSDT",
+     "allLiquidation.DOGEUSDT"
+    ]
+   },
+   {
+    "op": "subscribe",
+    "req_id": "sub-kline",
+    "args": [
+     "kline.1.BTCUSDT"
+    ]
+   },
+   {
+    "op": "subscribe",
+    "req_id": "sub-bad",
+    "args": [
+     "nosuchtopic.BTCUSDT"
+    ]
+   },
+   {
+    "op": "ping",
+    "req_id": "ping-1"
+   },
+   {
+    "op": "ping",
+    "req_id": "ping-2"
+   },
+   {
+    "op": "unsubscribe",
+    "req_id": "unsub-kline",
+    "args": [
+     "kline.1.BTCUSDT"
+    ]
+   }
+  ],
+  "captured_utc": "2026-10-15T23:07:21.915Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Connection": "upgrade",
+   "Date": "Thu, 15 Oct 2026 23:07:20 GMT",
+   "Upgrade": "websocket",
+   "Sec-WebSocket-Extensions": "permessage-deflate; server_no_context_takeover; client_no_context_takeover",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "Every frame we SENT and every control frame the server sent (subscribe acks, the failed subscribe, pongs, unsubscribe ack), in order. Data frames are in the ws_*.json topic files.",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105641915,
+  "end_local_ms": 1792105700153,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "frames_in_total": 4281,
+  "data_frames_by_topic": {
+   "allLiquidation.ETHUSDT": 3,
+   "kline.1.BTCUSDT": 34,
+   "orderbook.1.BTCUSDT": 1371,
+   "orderbook.50.BTCUSDT": 2103,
+   "publicTrade.BTCUSDT": 264,
+   "tickers.BTCUSDT": 497
+  },
+  "frames_not_byte_identical_after_reserialise": 0
+ },
+ "frames": [
+  {"t":1792105643019,"dir":"out","msg":{"op":"subscribe","req_id":"sub-tickers","args":["tickers.BTCUSDT"]}},
+  {"t":1792105643240,"msg":{"success":true,"ret_msg":"","conn_id":"db292mgppdlend16ae50-333td","req_id":"sub-tickers","op":"subscribe"}},
+  {"t":1792105644130,"dir":"out","msg":{"op":"subscribe","req_id":"sub-book","args":["orderbook.50.BTCUSDT","orderbook.1.BTCUSDT"]}},
+  {"t":1792105644350,"msg":{"success":true,"ret_msg":"","conn_id":"db292mgppdlend16ae50-333td","req_id":"sub-book","op":"subscribe"}},
+  {"t":1792105645223,"dir":"out","msg":{"op":"subscribe","req_id":"sub-trade","args":["publicTrade.BTCUSDT"]}},
+  {"t":1792105645444,"msg":{"success":true,"ret_msg":"","conn_id":"db292mgppdlend16ae50-333td","req_id":"sub-trade","op":"subscribe"}},
+  {"t":1792105646319,"dir":"out","msg":{"op":"subscribe","req_id":"sub-liq","args":["allLiquidation.BTCUSDT","allLiquidation.ETHUSDT","allLiquidation.SOLUSDT","allLiquidation.XRPUSDT","allLiquidation.DOGEUSDT"]}},
+  {"t":1792105646539,"msg":{"success":true,"ret_msg":"","conn_id":"db292mgppdlend16ae50-333td","req_id":"sub-liq","op":"subscribe"}},
+  {"t":1792105647417,"dir":"out","msg":{"op":"subscribe","req_id":"sub-kline","args":["kline.1.BTCUSDT"]}},
+  {"t":1792105647637,"msg":{"success":true,"ret_msg":"","conn_id":"db292mgppdlend16ae50-333td","req_id":"sub-kline","op":"subscribe"}},
+  {"t":1792105648521,"dir":"out","msg":{"op":"subscribe","req_id":"sub-bad","args":["nosuchtopic.BTCUSDT"]}},
+  {"t":1792105648742,"msg":{"success":false,"ret_msg":"error:handler not found,topic:nosuchtopic.BTCUSDT","conn_id":"db292mgppdlend16ae50-333td","req_id":"sub-bad","op":"subscribe"}},
+  {"t":1792105649626,"dir":"out","msg":{"op":"ping","req_id":"ping-1"}},
+  {"t":1792105649846,"msg":{"success":true,"ret_msg":"pong","conn_id":"db292mgppdlend16ae50-333td","req_id":"ping-1","op":"ping"}},
+  {"t":1792105671925,"dir":"out","msg":{"op":"ping","req_id":"ping-2"}},
+  {"t":1792105672145,"msg":{"success":true,"ret_msg":"pong","conn_id":"db292mgppdlend16ae50-333td","req_id":"ping-2","op":"ping"}},
+  {"t":1792105691920,"dir":"out","msg":{"op":"unsubscribe","req_id":"unsub-kline","args":["kline.1.BTCUSDT"]}},
+  {"t":1792105692141,"msg":{"success":true,"ret_msg":"","conn_id":"db292mgppdlend16ae50-333td","req_id":"unsub-kline","op":"unsubscribe"}}
+ ]
+}

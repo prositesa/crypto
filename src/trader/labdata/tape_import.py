@@ -44,6 +44,7 @@ from trader_domain.replay_events import (
     FuturesStat,
     FuturesStatKind,
     LiquidationPrint,
+    event_order_key,
 )
 from trader_domain.risk_records import Sha256Hex
 from trader_domain.venues import InstrumentKey
@@ -622,6 +623,32 @@ def _collect_rows(
     return count
 
 
+def _replay_rows(candidates: dict[str, _Candidate]) -> tuple[TapeRow, ...]:
+    # The sequence is a declared canonical merge tie-break, never a venue sequence.
+    # Raw byte offset, E, T and receive time remain in their original fields.
+    groups: dict[tuple[int, int, str, str, str], list[_Candidate]] = {}
+    for item in candidates.values():
+        key = event_order_key(item.row.event)
+        group = (*key[:4], key[5])
+        groups.setdefault(group, []).append(item)
+    output = []
+    for items in groups.values():
+        if any(x.processed for x in items) and not all(x.processed for x in items):
+            raise TapeFormatError(
+                "new tied data changes a processed merge identity; rebuild the snapshot"
+            )
+        for sequence, item in enumerate(
+            sorted(items, key=lambda x: (x.row.event.exchange_ns, x.row.dedupe_id))
+        ):
+            if item.processed:
+                continue
+            event = type(item.row.event).model_validate(
+                item.row.event.model_copy(update={"seq": sequence})
+            )
+            output.append(TapeRow.model_validate(item.row.model_copy(update={"event": event})))
+    return tuple(sorted(output, key=lambda row: event_order_key(row.event)))
+
+
 class TapeImporter:
     """Read-only importer. Caller owns snapshot creation, persistence and delivery admission."""
 
@@ -712,14 +739,7 @@ class TapeImporter:
             and x.row.event.key.segment is ContractVenue.USD_M
         ]
         gaps.extend(_silence(um_times, start, end, self.silence_alarm_ns))
-        rows = tuple(
-            x.row
-            for x in sorted(
-                candidates.values(),
-                key=lambda x: (x.row.event.available_ns, x.row.event.exchange_ns, x.row.dedupe_id),
-            )
-            if not x.processed
-        )
+        rows = _replay_rows(candidates)
         return TapeBatch(
             day=day,
             availability=self.policy,

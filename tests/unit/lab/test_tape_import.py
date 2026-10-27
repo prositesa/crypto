@@ -537,3 +537,31 @@ def test_distinct_financial_snapshots_at_one_time_merge_without_sequence_collisi
         D(2),
         D(3),
     }
+
+
+def test_canonical_merge_ties_are_input_order_independent_and_resume_without_reemission(
+    tmp_path: Path,
+) -> None:
+    files = stats(tmp_path)
+    reader = importer(tmp_path)
+    forward = reader.read_day(DAY, files, closed_before_ns=END_NS)
+    reverse = reader.read_day(DAY, tuple(reversed(files)), closed_before_ns=END_NS)
+    assert forward.canonical_bytes() == reverse.canonical_bytes()
+    assert tuple(row.event for row in forward.rows) == ordered_events(
+        row.event for row in forward.rows
+    )
+    resumed = reader.read_day(DAY, files, closed_before_ns=END_NS, checkpoints=forward.checkpoints)
+    assert resumed.rows == ()
+    assert resumed.checkpoints == forward.checkpoints
+
+
+def test_new_tied_data_after_a_processed_prefix_requires_an_explicit_rebuild(
+    tmp_path: Path,
+) -> None:
+    files = stats(tmp_path)
+    reader = importer(tmp_path)
+    first = reader.read_day(DAY, (files[0],), closed_before_ns=END_NS)
+    with pytest.raises(ti.TapeFormatError, match="rebuild"):
+        reader.read_day(DAY, files[:2], closed_before_ns=END_NS, checkpoints=first.checkpoints)
+    rebuilt = reader.read_day(DAY, files[:2], closed_before_ns=END_NS)
+    assert len(ordered_events(row.event for row in rebuilt.rows)) == 2

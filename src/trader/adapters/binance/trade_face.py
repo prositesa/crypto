@@ -142,6 +142,7 @@ def _key(value: DispatchKey) -> DispatchKey:
 
 
 def _number(value: Decimal, segment: ContractVenue, *, quantity: bool = False) -> str:
+    require_binance_segment(segment)
     if type(value) is not Decimal or not value.is_finite() or value <= 0:
         raise TradeFaceRefusedError("TRADE_NUMBER_REFUSED")
     if quantity and segment is ContractVenue.COIN_M and Fraction(value).denominator != 1:
@@ -241,6 +242,7 @@ def _amend_params(
         raise TradeFaceRefusedError("TRADE_AMEND_CONTEXT_UNAVAILABLE")
     facts = _native(amendment, DurableAmendContext).checked_for(request, request_id)
     segment = request.scope.segment
+    require_binance_segment(segment)
     if envelope is None or envelope.effect is not GateEffect.RISK_INCREASING:
         raise TradeFaceRefusedError("TRADE_AMEND_ENTRY_ENVELOPE_REQUIRED")
     if segment is ContractVenue.COIN_M:

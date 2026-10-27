@@ -529,6 +529,16 @@ RESTORE_ROWS: tuple[Row, ...] = (
         ),
         1,
     ),
+    (
+        Grant(
+            "src/trader/store/repos/risk.py", "WLW-3",
+            "SqlRiskStore.save.write: reaches RiskState.model_validate", _RESTORE,
+            "E4 SQL materializes only the latest actual sealed/audited R8 state of the exact "
+            "book/scope, with full canonical equality before and after native validation; "
+            "no state construction, working mutation, RESTORED status or R8 append",
+        ),
+        1,
+    ),
 )  # fmt: skip
 ROWS = WRITER_ROWS + RESTORE_ROWS
 WRITER_GRANTS = tuple(grant for grant, _ in WRITER_ROWS)
@@ -1124,7 +1134,12 @@ def test_the_writer_rows_are_the_r8_resets_and_tightenings() -> None:
     assert {_scope_of(grant) for grant in WRITER_GRANTS} == R8_WRITERS
     assert {grant.rule for grant in WRITER_GRANTS} == set(WRITE_RULES)
     assert {grant.rule for grant, _ in RESTORE_ROWS} == {"WLW-3"}
-    assert {grant.path for grant, _ in RESTORE_ROWS} == {RISK_STATE, MEMORY_STORE, ENGINE}
+    assert {grant.path for grant, _ in RESTORE_ROWS} == {
+        RISK_STATE,
+        MEMORY_STORE,
+        ENGINE,
+        "src/trader/store/repos/risk.py",
+    }
     assert len(set(GRANTS)) == len(GRANTS)
     assert all(type(writes) is int and writes >= 1 for _, writes in ROWS)
 
@@ -1141,3 +1156,27 @@ def test_a_writer_row_names_r8_or_the_learning_path_and_never_a_tool() -> None:
         assert grant.rule in RULES, grant
         assert "AMENDMENT 6" in grant.document, grant
         assert grant.reason.strip(), grant
+
+
+@pytest.mark.parametrize("extra", ["validate-again", "working-copy"])
+def test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutation(
+    extra: str,
+) -> None:
+    label = "src/trader/store/repos/risk.py"
+    source = (PROJECT_ROOT / label).read_text(encoding="utf-8")
+    anchor = "                parsed = RiskState.model_validate(data)\n"
+    assert source.count(anchor) == 1
+    inserted = (
+        anchor
+        if extra == "validate-again"
+        else "                parsed.working.model_copy(update=change)\n"
+    )
+    changed = source.replace(anchor, anchor + inserted)
+    assert changed != source
+    findings = scan_text(scan_working_writers, changed, label)
+    remaining = admit(findings, ROWS)
+    assert remaining
+    if extra == "working-copy":
+        assert "WLW-1" in {item.rule for item in remaining}
+    else:
+        assert "WLW-3" in {item.rule for item in remaining}

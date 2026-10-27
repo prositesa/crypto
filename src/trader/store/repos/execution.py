@@ -27,7 +27,7 @@ from trader.store.repos.native import intent_copy, model_copy
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy, ledger_data
 from trader.store.repos.risk import append_pending, checked_record
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.risk_intent import TradeIntent
+from trader_domain.risk_intent import TradeIntent, parse_intent_json
 from trader_domain.risk_records import RiskCheckRecord, canonical_json, content_hash, plain_object
 from trader_domain.risk_reservations import (
     ReservationEvent,
@@ -148,7 +148,7 @@ class IntentRepository:
         if type(checked) is not RiskCheckRecord:
             raise ValueError("native risk check required")
         verdict = RiskVerdict.from_record(checked.verdict)
-        intent = TradeIntent.model_validate_json(canonical_json(checked.intent), strict=True)
+        intent = parse_intent_json(canonical_json(checked.intent))
         if (intent.intent_id, intent.book, intent.venue) != (
             verdict.intent_id,
             verdict.book,

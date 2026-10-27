@@ -1,0 +1,14 @@
+{
+  "status": "KIMI_CLAIM_BEFORE_NEW_SOURCE_NO_NATIVE",
+  "owner": "Kimi Code session_bf64e024-0103-4fc4-8e5a-23450d8276af/win-naji",
+  "branch": "codex/p5-e2-order-state",
+  "base_documentation_head": "665b3e2c3",
+  "p5_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "effective_amendments": ["P5 AMENDMENT 4 E11 PLAN:2113 per-VenueId governor and K3 gate", "P5 AMENDMENT 5 E11 PLAN:2254 gate headers, G13/G18, 429/418 and retry policy"],
+  "paths": ["src/trader/execution/rate.py", "tests/unit/execution/test_rate_governor.py"],
+  "before": "No src/trader/execution/rate.py, no ExecEngine/OMS/RateGovernor and no test_rate_governor.py exists. Existing WeightBudget, Lane, Ticket, BudgetRefusal and RateLimitHeaders remain unchanged and are reused, not reimplemented.",
+  "scope": "Pure per-VenueId RateGovernor with explicit typed rate policy and injected monotonic clock. One shared WeightBudget per venue across fapi/dapi, independent order-count budget per venue, explicit fractions and limits with no invented defaults. Typed admission/refund/response/snapshot only; no I/O, credentials, send authority, store, signing or real orders.",
+  "required_cases": "Venue isolation and Binance shared host; lane fractions; positive and zero-weight PROTECT admission; 429 protects only while 418 stops all; native header adoption and missing/malformed handling; exact ticket origin/lifetime/refund/replay refusal; order-count admission and cap; no unbounded/missing policy fallback.",
+  "must_not": "No WeightBudget/parser/gate/grant/risk/store edits, no new exception whitelist, no clock/network calls, no retry of categorical GUARD refusal, no forged weight-0 charge, no LIVE/paid calls, no deployment or phase acceptance.",
+  "next": "Implement these two files with failing-before behavior tests, static checks and focused Linux A/B plus affected tools. Preserve current E2 timingRED2.53 and all earlier evidence. Full E11/P5 acceptance remains OPEN."
+}

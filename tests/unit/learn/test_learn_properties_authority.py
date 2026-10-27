@@ -3,6 +3,7 @@
 from decimal import Decimal
 from typing import get_args
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import BaseModel
@@ -56,9 +57,9 @@ def test_missing_direction_registration_is_always_loosen(delta: int) -> None:
     assert classify_change(payload, specs=()) is Direction.LOOSEN
 
 
-def test_training_example_field_names_exclude_balance_and_bench_recursively() -> None:
-    # Includes nested model types, not just a top-level spelling test.
-    pending: list[type[BaseModel]] = [TrainingExample]
+def _checked_field_names(root: type[BaseModel]) -> set[type[BaseModel]]:
+    # Includes nested model types, including tuple/union children.
+    pending: list[type[BaseModel]] = [root]
     seen: set[type[BaseModel]] = set()
     while pending:
         model = pending.pop()
@@ -66,7 +67,7 @@ def test_training_example_field_names_exclude_balance_and_bench_recursively() ->
             continue
         seen.add(model)
         for name, field in model.model_fields.items():
-            assert "balance" not in name.casefold()
+            assert "balance" not in name.casefold().split("_")
             assert "bench" not in name.casefold()
             annotations = [field.annotation]
             while annotations:
@@ -75,4 +76,42 @@ def test_training_example_field_names_exclude_balance_and_bench_recursively() ->
                     pending.append(annotation)
                 else:
                     annotations.extend(get_args(annotation))
-    assert len(seen) > 1
+    return seen
+
+
+def test_training_example_field_names_exclude_balance_and_bench_recursively() -> None:
+    assert len(_checked_field_names(TrainingExample)) > 1
+
+
+class _ForbiddenBalance(BaseModel):
+    balance: Decimal
+
+
+class _ForbiddenAccountBalance(BaseModel):
+    account_balance: Decimal
+
+
+class _ForbiddenBench(BaseModel):
+    bench_daily: Decimal
+
+
+class _NestedForbidden(BaseModel):
+    rows: tuple[_ForbiddenBalance, ...]
+
+
+class _PermittedImbalance(BaseModel):
+    imbalance: Decimal
+
+
+@pytest.mark.parametrize(
+    "probe", [_ForbiddenBalance, _ForbiddenAccountBalance, _ForbiddenBench, _NestedForbidden]
+)
+def test_field_name_pin_still_catches_forbidden_direct_and_nested_fields(
+    probe: type[BaseModel],
+) -> None:
+    with pytest.raises(AssertionError):
+        _checked_field_names(probe)
+
+
+def test_field_name_pin_keeps_the_normative_imbalance_field() -> None:
+    assert _checked_field_names(_PermittedImbalance) == {_PermittedImbalance}

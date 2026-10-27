@@ -1,0 +1,88 @@
+{
+  "source": "066ec9858bcc0475067798d31413991bffa7a6c2",
+  "receipt": {
+    "head": "066ec9858bcc0475067798d31413991bffa7a6c2",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "d79808fd38171610cbcd57df5ee28d229f6230797f3f02764d7f5aef262aaeae",
+    "acceptance_exit": 1
+  },
+  "native": {
+    "started_utc": "2026-10-27T02:04:24.426824+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 116448,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.3,
+        "tail": "{\"files\": 1508, \"directories\": 151, \"skipped\": 0}",
+        "files": 1508,
+        "directories": 151,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 65.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2,
+            "passed": 94
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/architecture/test_tripwires.py::test_e8_builder_literal_grants_cannot_hide_another_route_or_io[alias]",
+              "kind": "failed",
+              "fingerprint": "65f5451560d284a6ef6c7819c446e8060f84f446bcec855b88ca6ef75c39004f",
+              "lines": [
+                "E       assert '\"\"\"Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\\n\\nOnly ID/method/path vocabulary is retained from SI2 candidate 3cc3059f. This table\\nis not an active/approved SafeBox registry, an HTTP route or a vendor-parameter\\nproof. The actual pinned registry producer remains required before any RPC.\\nCore has no stream-session rows (AMEND5 E9: stream.attach, no listenKey cu"
+              ]
+            },
+            {
+              "id": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+              "kind": "failed",
+              "fingerprint": "aacbe97dfd0c857f570b1de75107c2982e1eae7dd17e5a368dbd39dad42a5a5a",
+              "lines": [
+                "E       AssertionError: src/trader/admin/audit/anchor.py:N [EXC-1] except BaseException swallows a crash",
+                "E       assert [Violation(path='src/trader/admin/audit/anchor.py', line=48, rule='EXC-1', detail='except BaseException swallows a crash')] == []",
+                "E",
+                "E         Left contains one more item: Violation(path='src/trader/admin/audit/anchor.py', line=48, rule='EXC-1', detail='except BaseException swallows a crash')",
+                "E",
+                "E         Full diff:",
+                "E         - []",
+                "E         + [",
+                "E         +     Violation(",
+                "E         +         path='src/trader/admin/audit/anchor.py',",
+                "E         +         line=48,",
+                "E         +         rule='EXC-1',",
+                "E         +         detail='except BaseException swallows a crash',",
+                "E         +     ),",
+                "E         + ]"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "classification": {
+    "alias": "TEST-ORACLE fixture target stale after pure type move: replacement returned unchanged; never reached guard. Correct actual imported binding target only, retain alias payload/as-make and assertions.",
+    "anchor": "SOURCE cleanup-only BaseException handler reraises normally; violates fixed E0 blanket rule and cleanup close-error can mask original crash. Refactor precise retained-descriptor finally; preserve original crash on cleanup error, no E0 waiver; append/fsync/SQL receipt algorithms held."
+  },
+  "ownership_append_exact2": [
+    "src/trader/admin/audit/anchor.py",
+    "tests/unit/store/test_e4_audit.py"
+  ],
+  "existing_owned_test": "tests/architecture/test_tripwires.py failed ONE fixture function only",
+  "new_regressions": "actual Linux FD ownership / original crash + cleanup-close failure / successful retained descriptor; added in existing E4 audit test file before frozen new+affected run. No old-source causal NativeFAIL claim unless actually run.",
+  "next": "Claim before source; preserve94. Run failed2+newFD regression+affected old anchor tests only, no94/65/E4 replay."
+}

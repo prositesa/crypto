@@ -1,0 +1,16 @@
+{
+  "selectors": [
+    "tests/unit/lab/test_stats_golden.py::test_observed_step_underwater_duration_matches_independent_interval_union",
+    "tests/unit/lab/test_stats_golden.py::test_time_underwater_does_not_invent_a_peak_before_the_first_observation",
+    "tests/unit/lab/test_stats_golden.py::test_exact_regime_group_additivity_preserves_negative_groups_and_labels",
+    "tests/unit/lab/test_stats_golden.py::test_new_duration_and_additivity_methods_reject_corruption_before_fraction_work",
+    "tests/unit/lab/test_stats_golden.py::test_duration_chronology_and_group_identity_missingness_are_not_repaired",
+    "tests/unit/lab/test_stats_golden.py::test_duration_and_group_sums_are_invariant_to_ambient_decimal_precision",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "reason": "NEW6testfunctions=10cases+changedsourceASTscope; old47unaffectedcases/actual34graph retained: alloldfunctions/classes/constantAST andmoduleedgesexact; no48replay",
+  "literal_AST_check": true,
+  "reserved_request_check": true,
+  "expected_new_cases": 10,
+  "affected_scope_cases": 1
+}

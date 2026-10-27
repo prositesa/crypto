@@ -1,0 +1,110 @@
+{
+  "src/trader_domain/lab_stats.py": {
+    "before_sha256": "1e3c5f9aa56fee30627c2b6778cc2a0560128eb0af991a95f9389f4919ae8741",
+    "after_sha256": "d228b7816d0ce1844af2050d3b6469a85edbaf3ddd22c34bb2f7643acf2471b8",
+    "all_old_nonimport_nodes_prefix_AST_exact": true,
+    "all_old_functions_classes_bytes_exact": [
+      "_integer",
+      "_values",
+      "_mean",
+      "RawMoments",
+      "raw_moments",
+      "PsrEstimate",
+      "psr",
+      "expected_max_sharpe",
+      "dsr",
+      "DeflationReport",
+      "SearchSize",
+      "deflation_report",
+      "CandidateBlocks",
+      "_candidates",
+      "_correlated",
+      "correlation_clusters",
+      "CscvFold",
+      "PboEstimate",
+      "_cscv_fold",
+      "pbo_cscv",
+      "_randbelow",
+      "stationary_indices",
+      "BlockLengthEstimate",
+      "_autocovariance",
+      "_pw_bandwidth",
+      "politis_white_block",
+      "empirical_quantile",
+      "_quantile",
+      "matched_baseline_p",
+      "max_drawdown",
+      "BootstrapEstimate",
+      "bootstrap_estimate"
+    ],
+    "whole_inverse_AST_exact": true,
+    "added_import_names_only": [
+      [
+        "itertools",
+        "pairwise",
+        null
+      ],
+      [
+        "trader_domain.lab_vocab",
+        "MAX_REF_CHARS",
+        null
+      ]
+    ],
+    "module_edges_exact": true,
+    "appended_nodes": [
+      "UnderwaterDuration",
+      "time_under_water",
+      "grouped_returns"
+    ],
+    "old_asserts": 0,
+    "new_asserts": 0
+  },
+  "tests/unit/lab/test_stats_golden.py": {
+    "before_sha256": "e91c293375f82864643d5aeaab6351daf79343f774d3096660594eb6e1721006",
+    "after_sha256": "f4a97b1980618784456a9498c884608955aa54e55d0ea94ba8c636ecf7022383",
+    "all_old_nonimport_nodes_prefix_AST_exact": true,
+    "all_old_functions_classes_bytes_exact": [
+      "_rows",
+      "test_public_shared_cdf_matches_independent_fixed_normals",
+      "test_cdf_and_stats_reject_native_numeric_corruption",
+      "test_official_json_text_decodes_but_native_text_cannot_be_rescued",
+      "test_psr_core_and_dependence_match_independent_fraction_oracles",
+      "test_primary_dsr_worked_example_uses_raw_skew_kurt_and_all_trials",
+      "test_unknown_and_degenerate_variance_never_become_confident_zero_noise",
+      "test_cscv_cash_three_by_four_golden_includes_every_combination_and_rank",
+      "test_cscv_has_924_folds_cash_tie_preference_and_visible_small_candidate_status",
+      "test_cscv_refuses_missing_synchronous_or_duplicate_or_oversized_matrix",
+      "test_complete_linkage_threshold_is_exact_and_not_a_transitive_single_link",
+      "test_stationary_indices_match_independent_raw_word_reference_and_keep_blocks",
+      "test_corrected_pw_matches_independent_fraction_covariance_and_high_precision_root",
+      "test_baseline_plus_one_quantile_and_max_drawdown_exact_boundaries",
+      "test_bootstrap_reports_actual_draws_and_is_stream_reproducible",
+      "test_shared_cdf_and_statistics_do_not_depend_on_callers_decimal_context",
+      "test_sequential_thresholds_reuse_existing_elond_instead_of_a_second_process"
+    ],
+    "whole_inverse_AST_exact": true,
+    "added_import_names_only": [
+      [
+        "trader_domain.lab_stats",
+        "grouped_returns",
+        null
+      ],
+      [
+        "trader_domain.lab_stats",
+        "time_under_water",
+        null
+      ]
+    ],
+    "module_edges_exact": true,
+    "appended_nodes": [
+      "test_observed_step_underwater_duration_matches_independent_interval_union",
+      "test_time_underwater_does_not_invent_a_peak_before_the_first_observation",
+      "test_exact_regime_group_additivity_preserves_negative_groups_and_labels",
+      "test_new_duration_and_additivity_methods_reject_corruption_before_fraction_work",
+      "test_duration_chronology_and_group_identity_missingness_are_not_repaired",
+      "test_duration_and_group_sums_are_invariant_to_ambient_decimal_precision"
+    ],
+    "old_asserts": 68,
+    "new_asserts": 93
+  }
+}

@@ -1,0 +1,39 @@
+{
+ "label": "P5-E7-CORE-GET-ONLY-INVERSE-AFFECTED",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-27T00:40:35.389510+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110244,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.3,
+   "tail": "{\"files\": 1494, \"directories\": 151, \"skipped\": 0}",
+   "files": 1494,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 31.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 121
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

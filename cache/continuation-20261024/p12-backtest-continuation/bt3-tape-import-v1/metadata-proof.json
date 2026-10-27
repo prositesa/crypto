@@ -1,0 +1,46 @@
+{
+  "old33_contracts_every_field_exact": true,
+  "whole_TOML_inverse_exact_except_new_contract": true,
+  "no_new_grants": true,
+  "new_core_package_only": "trader.labdata",
+  "actual_registry_supplier": "existing ContractSpec, no new ModulePolicy schema",
+  "metadata_old_function_AST": {
+    "tests/architecture/rules/scope.py": {
+      "unchanged": 33,
+      "new_functions": []
+    },
+    "tests/architecture/test_tripwires.py": {
+      "unchanged": 74,
+      "new_functions": [
+        "test_phase_12_adds_no_restricted_grant_or_grant_identity",
+        "test_phase_12_opens_only_the_actual_readonly_tape_package"
+      ]
+    },
+    "tests/architecture/rules/contracts.py": {
+      "unchanged": 0,
+      "new_functions": []
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "unchanged": 60,
+      "new_functions": [
+        "test_labdata_cannot_import_core_through_its_own_helper",
+        "test_labdata_cannot_import_the_native_http_client",
+        "test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions",
+        "test_labdata_indirect_core_bridge_breaks_both_new_and_l0_contract",
+        "test_labdata_new_contract_preflights_actual_native_source"
+      ]
+    }
+  },
+  "explicit_changes": [
+    "PHASE12package/code-set registration",
+    "new34thcontract",
+    "independentcensus adds onlynewID"
+  ],
+  "union_debt": "phase9E7 inverse+ordinarymerge/effectiveinputs require qualification; no E7grant reuse",
+  "before_sha256": {
+    "tests/architecture/rules/scope.py": "a27aaa98691ba906aef45574efde11bdd5090eb94a751f9c70563a761a89c9b7",
+    "tests/architecture/test_tripwires.py": "6a6bec5344891263c2aa621ab7a47c5c6bb0e6996627e0248260424bc9bd4362",
+    "tests/architecture/rules/contracts.py": "48f36c91b03816f4364d7ff7d966d98548f761322337b1f426109881a20a0283",
+    "tests/architecture/test_import_contracts.py": "d3eea6f41ce4e628214cfefffe80b45e79f71efb4ba17f17969064fe1b5b6f9a"
+  }
+}

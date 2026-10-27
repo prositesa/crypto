@@ -1,0 +1,273 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 3b1af8508..c02347f0e 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -684,3 +684,13 @@ source_modules = ["trader.positions"]
+ forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "requests", "urllib", "http", "websockets", "subprocess", "multiprocessing", "pty"]
+ allow_indirect_imports = false
+ broken_contract_guidance = "OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports."
++
++
++[[tool.importlinter.contracts]]
++id = "AR-P-12-LABDATA"
++name = "AR-P-12: tape ingestion imports only its own package and L0 ports"
++type = "forbidden"
++source_modules = ["trader.labdata"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.plans", "trader.positions", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "httpcore2", "h11", "requests", "aiohttp", "urllib3", "urllib", "http", "websockets", "anyio", "sniffio", "wsproto", "trio", "selectors", "ctypes", "subprocess", "multiprocessing", "pty"]
++allow_indirect_imports = false
++broken_contract_guidance = "BT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports."
+diff --git a/tests/architecture/rules/contracts.py b/tests/architecture/rules/contracts.py
+index dce22e5b2..356830d88 100644
+--- a/tests/architecture/rules/contracts.py
++++ b/tests/architecture/rules/contracts.py
+@@ -235,6 +235,64 @@ P11_POSITIONS_FORBIDDEN = frozenset(
+ )
+ 
+ 
++P12_LABDATA_FORBIDDEN = frozenset(
++    {
++        "requests",
++        "apsw",
++        "pty",
++        "selectors",
++        "trader.admin",
++        "trader.config",
++        "trader.agent",
++        "http",
++        "socket",
++        "multiprocessing",
++        "trader.sys",
++        "trader.execution",
++        "trader.adapters",
++        "aiohttp",
++        "trader.recon",
++        "trader_dash",
++        "win32crypt",
++        "urllib",
++        "trader.positions",
++        "urllib3",
++        "trader.tools",
++        "sqlite3",
++        "trader.bus",
++        "subprocess",
++        "trader_safebox",
++        "trader.risk",
++        "trader_harness",
++        "alembic",
++        "ssl",
++        "trio",
++        "httpx2",
++        "wsproto",
++        "trader.marketdata",
++        "trader_ctl",
++        "httpcore2",
++        "trader.learn",
++        "_ssl",
++        "cryptography",
++        "websockets",
++        "trader.intel",
++        "trader.plans",
++        "anyio",
++        "_socket",
++        "sniffio",
++        "sqlalchemy",
++        "win32cred",
++        "h11",
++        "trader.store",
++        "trader_shim",
++        "ctypes",
++        "smtplib",
++        "trader_lab",
++    }
++)
++
++
+ CONTRACTS: tuple[ContractSpec, ...] = (
+     ContractSpec(
+         contract_id="AR-R-01",
+@@ -648,6 +706,18 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         fixture={"trader/positions/leak.py": "import trader.tools\n"},
+         scalars={"allow_indirect_imports": False},
+     ),
++    ContractSpec(
++        contract_id="AR-P-12-LABDATA",
++        name="AR-P-12: tape ingestion imports only its own package and L0 ports",
++        kind="forbidden",
++        document="ARCHITECTURE AR-P-12; .cache/p12-design/PLAN.md BT3/4.2",
++        options={
++            "source_modules": frozenset({"trader.labdata"}),
++            "forbidden_modules": P12_LABDATA_FORBIDDEN,
++        },
++        fixture={"trader/labdata/leak.py": "import trader.tools\n"},
++        scalars={"allow_indirect_imports": False},
++    ),
+ )
+ 
+ 
+diff --git a/tests/architecture/rules/scope.py b/tests/architecture/rules/scope.py
+index 2d6f73f80..b832932c6 100644
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -744,6 +744,11 @@ PHASE_11_PACKAGES = frozenset({"trader.positions"})
+ PHASE_10_GRANTS: tuple[Grant, ...] = ()
+ PHASE_11_GRANTS: tuple[Grant, ...] = ()
+ 
++# BT3 opens only Core readonly tape ingestion; no LabWorker or restricted operation.
++_PHASE_12 = "ARCHITECTURE AR-P-12"
++PHASE_12_PACKAGES = frozenset({"trader.labdata"})
++PHASE_12_GRANTS: tuple[Grant, ...] = ()
++
+ # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
+ # opening a package grants no trading, private-stream, credential or network operation.
+ _PHASE_5 = "ARCHITECTURE AR-P-05"
+diff --git a/tests/architecture/test_import_contracts.py b/tests/architecture/test_import_contracts.py
+index f038b74c0..4f590e554 100644
+--- a/tests/architecture/test_import_contracts.py
++++ b/tests/architecture/test_import_contracts.py
+@@ -35,6 +35,7 @@ from tests.architecture.rules.contracts import (
+     P10_ROOT_ONLY_SOURCES,
+     P11_FRONTIER_SOURCES,
+     P11_POSITIONS_FORBIDDEN,
++    P12_LABDATA_FORBIDDEN,
+     RISK_PACKAGE,
+     ROOT_PACKAGES,
+     SATELLITES,
+@@ -97,6 +98,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
+         "AR-P-10-PLANS",
+         "AR-P-10-ROOT-ONLY",
+         "AR-P-11-POSITIONS",
++        "AR-P-12-LABDATA",
+     }
+ )
+ 
+@@ -1097,3 +1099,82 @@ def test_positions_new_contract_preflights_actual_native_source(tmp_path: Path)
+     assert run.verdicts == {_contract_name("AR-P-11-POSITIONS"): KEPT}, run.output
+     assert run.files > 0
+     assert run.edges > 0
++
++
++def test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions() -> None:
++    item = _configured_contracts()["AR-P-12-LABDATA"]
++    assert item["type"] == "forbidden"
++    assert set(item["source_modules"]) == {"trader.labdata"}
++    assert set(item["forbidden_modules"]) == P12_LABDATA_FORBIDDEN
++    assert (
++        CORE_PACKAGES | SATELLITES | {"trader.positions", "trader_safebox"} <= P12_LABDATA_FORBIDDEN
++    )
++    assert {"trader_domain", "trader.labdata"}.isdisjoint(P12_LABDATA_FORBIDDEN)
++    assert {"http", "socket", "subprocess", "sqlite3", "cryptography"} <= P12_LABDATA_FORBIDDEN
++    assert item["allow_indirect_imports"] is False
++    assert "ignore_imports" not in item
++
++
++def test_labdata_cannot_import_core_through_its_own_helper(tmp_path: Path) -> None:
++    project = build_fixture_project(
++        tmp_path,
++        {
++            "trader/labdata/leak.py": "from trader.labdata import bridge\n",
++            "trader/labdata/bridge.py": "import trader.tools\n",
++        },
++    )
++    run = run_import_linter(project)
++    assert run.returncode == 1
++    assert run.broken() == {_contract_name("AR-P-12-LABDATA")}
++
++
++def test_labdata_indirect_core_bridge_breaks_both_new_and_l0_contract(tmp_path: Path) -> None:
++    project = build_fixture_project(
++        tmp_path,
++        {
++            "trader/labdata/leak.py": "from trader_domain import tape_bridge\n",
++            "trader_domain/tape_bridge.py": "import trader.tools\n",
++        },
++    )
++    run = run_import_linter(project)
++    assert run.returncode == 1
++    assert run.broken() == {_contract_name("AR-P-12-LABDATA"), _contract_name("AR-D-01-L0")}
++
++
++def test_labdata_cannot_import_the_native_http_client(tmp_path: Path) -> None:
++    project = build_fixture_project(tmp_path, {"trader/labdata/leak.py": "import http.client\n"})
++    run = run_import_linter(project)
++    assert run.returncode == 1
++    assert run.broken() == {_contract_name("AR-P-12-LABDATA")}
++
++
++def test_labdata_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
++    done = subprocess.run(
++        [
++            str(Path(sys.executable).with_name("lint-imports")),
++            "--config",
++            str(PROJECT_ROOT / "pyproject.toml"),
++            "--contract",
++            "AR-P-12-LABDATA",
++            "--cache-dir",
++            str(tmp_path / "cache"),
++        ],
++        cwd=PROJECT_ROOT,
++        env={
++            **os.environ,
++            "PYTHONPATH": os.pathsep.join((str(PROJECT_ROOT / "src"), str(PROJECT_ROOT))),
++            "PYTHONIOENCODING": "utf-8",
++            "NO_COLOR": "1",
++            "COLUMNS": "1000",
++        },
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        check=False,
++        timeout=120,
++    )
++    run = parse_output(done.stdout + done.stderr, done.returncode)
++    assert run.returncode == 0, run.output
++    assert run.verdicts == {_contract_name("AR-P-12-LABDATA"): KEPT}, run.output
++    assert run.files > 0
++    assert run.edges > 0
+diff --git a/tests/architecture/test_tripwires.py b/tests/architecture/test_tripwires.py
+index 1f6e7704c..5ac1f7622 100644
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -31,6 +31,8 @@ from tests.architecture.rules.scope import (
+     PHASE_10_PACKAGES,
+     PHASE_11_GRANTS,
+     PHASE_11_PACKAGES,
++    PHASE_12_GRANTS,
++    PHASE_12_PACKAGES,
+     RUNTIME_GRANTS,
+     Grant,
+     apply_grants,
+@@ -135,6 +137,11 @@ BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
+ BEFORE_PHASE_10_GRANTS = ALL_GRANTS
+ CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
+ ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
++# BT3 adds its named Core data reader only.
++BEFORE_PHASE_12_PACKAGES = CODE_PACKAGES
++BEFORE_PHASE_12_GRANTS = ALL_GRANTS
++CODE_PACKAGES |= PHASE_12_PACKAGES
++ALL_GRANTS += PHASE_12_GRANTS
+ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+@@ -1500,3 +1507,22 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
+                 "SCOPE-URL",
+                 "SCOPE-STREAM",
+             }
++
++
++def test_phase_12_opens_only_the_actual_readonly_tape_package() -> None:
++    assert {"trader.labdata"} == PHASE_12_PACKAGES
++    assert not PHASE_12_PACKAGES & BEFORE_PHASE_12_PACKAGES
++    assert "trader_lab" not in PHASE_12_PACKAGES
++    assert "trader.learn.lab" not in PHASE_12_PACKAGES
++    assert "trader.simulation" not in PHASE_12_PACKAGES
++    source = (_packages()["trader.labdata"] / "__init__.py").read_text(encoding="utf-8")
++    assert names_phase(source, 12)
++    assert "AR-P-12" in source
++    assert _may_hold_code("trader.labdata")
++    assert _may_hold_code("trader.labdata.tape_import")
++
++
++def test_phase_12_adds_no_restricted_grant_or_grant_identity() -> None:
++    assert PHASE_12_GRANTS == ()
++    assert ALL_GRANTS == BEFORE_PHASE_12_GRANTS
++    assert new_restricted_grants(BEFORE_PHASE_12_GRANTS, PHASE_12_GRANTS) == []

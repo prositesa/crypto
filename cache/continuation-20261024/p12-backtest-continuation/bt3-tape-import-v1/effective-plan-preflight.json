@@ -1,0 +1,312 @@
+{
+  "recorded_before_first_BT3_native": true,
+  "canonical_AGENTS_workflow": "main2ae9b1e0c Rootinstruction; checked native exit and frozenASTselectors/reservedrequest beforeDocker",
+  "inputs": {
+    ".cache/p12-design/PLAN.md": {
+      "sha256": "ae731f02d7da7e4ac935fe005742b0a93ba7707333ec891b563a6ba473ce5a3c",
+      "amendment_heading_lines": [
+        {
+          "line": 1523,
+          "text": "AMENDMENT 1 2026-10-15 (the user): LIVE FROM THE FIRST DAY, LEARNING ON LIVE TRADES"
+        }
+      ]
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "amendment_heading_lines": [
+        {
+          "line": 1526,
+          "text": "AMENDMENT 1 2026-10-15 (the user): THE BOT TRADES EVERY PAIR; PER-PAIR LIQUIDITY LIMITS"
+        },
+        {
+          "line": 1542,
+          "text": "AMENDMENT 2 2026-10-15: ADDITIONS FROM THE TECHNIQUES TRIAGE (.cache/techniques/TRIAGE.md section 3, \"Phase 4\")"
+        },
+        {
+          "line": 1553,
+          "text": "AMENDMENT 3 2026-10-15 (the user): NOTHING OPENS OR ADDS TO A POSITION WITHOUT THE BRAINS"
+        },
+        {
+          "line": 1563,
+          "text": "AMENDMENT 4 2026-10-15 (the user): ONE PRESS OF GO LIVE, THEN THE BOT RUNS EVERYTHING"
+        },
+        {
+          "line": 1578,
+          "text": "P4 AMENDMENT 5 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/mv-design/PLAN.md section 4.11)"
+        },
+        {
+          "line": 1580,
+          "text": "**P4 AMENDMENT 5 (binds R4-R14, H1-H4).** \"ONE RISK ENGINE OVER THREE VENUES (readme :156-159; .cache/mv-design/PLAN.md 4.4, MV0, MV1, MV14)\":"
+        },
+        {
+          "line": 1607,
+          "text": "AMENDMENT 6 2026-10-16 (the user): TWO-LAYER LIMITS; THE BOT MOVES ITS WORKING LIMITS UNDER HIS CEILINGS; WIDER ROOM FOR TRADES"
+        },
+        {
+          "line": 1616,
+          "text": "AMENDMENT 7 2026-10-16 (the user): HIGHER CEILINGS, LEVERAGE CHOSEN BY THE BOT UP TO 50, EACH EXCHANGE STOPS ALONE"
+        },
+        {
+          "line": 1625,
+          "text": "AMENDMENT 8 2026-10-16 (the user): THE SAFE BOX. HIS CEILINGS ARE ALSO ENFORCED BY AN INDEPENDENT CEILING GUARD AT THE SIGNING GATE"
+        },
+        {
+          "line": 1809,
+          "text": "AMENDMENT 9 2026-10-18 (the user): COIN-M COLLATERAL HAS ITS OWN ALLOWANCE"
+        },
+        {
+          "line": 1824,
+          "text": "P4 AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)"
+        },
+        {
+          "line": 1827,
+          "text": "**P4 AMENDMENT FV (binds FV1 and the later FV tasks; nothing in R12-R14 changes behaviour; H-FV1 lands in P4-H2).**"
+        },
+        {
+          "line": 1841,
+          "text": "P4 AMENDMENT FV 2026-10-23: FUTURES HAND-OFF H-FV1 (source .cache/fv-design/PLAN.md section 9.1)"
+        },
+        {
+          "line": 1850,
+          "text": "AMENDMENT 10 2026-10-16 (appended 2026-10-23 by LA-KR4; written as \"AMENDMENT 9\" in .cache/kr-design/PLAN.md, renumbered because AMENDMENT 9 2026-10-18 already exists, decision D6) (the user): KRAKEN, A FOURTH EXCHANGE SETTLED IN USD"
+        }
+      ]
+    },
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "b13191adfa060b3487ffdf1242d6747d49332cdc03bea7cd6231015fa3875f2d",
+      "amendment_heading_lines": [
+        {
+          "line": 2072,
+          "text": "AMENDMENT 1 2026-10-15: USER DECISIONS AFTER THIS PLAN, AND THE TECHNIQUES TRIAGE"
+        },
+        {
+          "line": 2081,
+          "text": "AMENDMENT 2 2026-10-15 (the user): NOTHING TRADES WITHOUT THE BRAINS"
+        },
+        {
+          "line": 2086,
+          "text": "AMENDMENT 3 2026-10-15 (the user): ONE PRESS OF GO LIVE; LIVE SURVIVES RESTARTS; THE LADDER CLIMBS BY ITSELF"
+        },
+        {
+          "line": 2098,
+          "text": "P5 AMENDMENT 4 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/mv-design/PLAN.md section 4.11)"
+        },
+        {
+          "line": 2100,
+          "text": "**P5 AMENDMENT 4 (before E0).**"
+        },
+        {
+          "line": 2121,
+          "text": "P5 AMENDMENT 5 2026-10-16 (the user): THE SAFE BOX. THE SIGNING GATE, THE ENDPOINT ALLOW-LIST AND THE VAULT BOUNDARY"
+        },
+        {
+          "line": 2329,
+          "text": "P5 AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)"
+        },
+        {
+          "line": 2332,
+          "text": "**P5 AMENDMENT FV (binds E0, E1, E8, E12, E13, E15).**"
+        },
+        {
+          "line": 2340,
+          "text": "P5 AMENDMENT FV 2026-10-23: FUTURES HAND-OFFS H-FV1, H-FV6 (source .cache/fv-design/PLAN.md section 9.1)"
+        }
+      ]
+    },
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "amendment_heading_lines": [
+        {
+          "line": 1497,
+          "text": "AMENDMENT 1 2026-10-15 (the user): TWO SPEEDS; THE BRAINS WRITE CONDITIONAL PLANS"
+        },
+        {
+          "line": 1507,
+          "text": "AMENDMENT 2 2026-10-15 (the user): THE KNOWLEDGE LIBRARY"
+        },
+        {
+          "line": 1516,
+          "text": "AMENDMENT 3 2026-10-15 (the user): ONE RULEBOOK FOR EVERY BRAIN, AND EACH BRAIN LEARNS FROM ITS OWN MISTAKES"
+        },
+        {
+          "line": 1535,
+          "text": "AMENDMENT 4 2026-10-15 (the user): THE FAST PATH IS ARMED BY THE BRAINS; THE PROJECT GROWS BY SELECTION"
+        }
+      ]
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "amendment_heading_lines": [
+        {
+          "line": 738,
+          "text": "AMENDMENT 2026-10-15 (the user): PORTAL STYLE for L12 and the later Phase 17 portal"
+        },
+        {
+          "line": 749,
+          "text": "AMENDMENT 2 2026-10-15 (the user, later the same day): PORTAL STYLE REPLACED. This section SUPERSEDES the dark style above; the dark palette survives only as the optional dark mode."
+        },
+        {
+          "line": 762,
+          "text": "AMENDMENT 3 2026-10-15 (the user): THE USB HDD IS GONE; THE NVMe IS THE ONLY DISK"
+        },
+        {
+          "line": 770,
+          "text": "AMENDMENT 4 2026-10-15 (the user): REAL ACCOUNT ONLY, LIVE; A BINANCE-STYLE TRADE PAGE; EVERY PAIR"
+        },
+        {
+          "line": 780,
+          "text": "LX AMENDMENT 5 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/mv-design/PLAN.md section 4.11)"
+        },
+        {
+          "line": 782,
+          "text": "**LX AMENDMENT 5.**"
+        }
+      ]
+    },
+    ".cache/mv-design/PLAN.md": {
+      "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+      "amendment_heading_lines": [
+        {
+          "line": 573,
+          "text": "**P4 AMENDMENT 5 (binds R4-R14, H1-H4).** \"ONE RISK ENGINE OVER THREE VENUES (readme :156-159; .cache/mv-design/PLAN.md 4.4, MV0, MV1, MV14)\":"
+        },
+        {
+          "line": 599,
+          "text": "**P5 AMENDMENT 4 (before E0).**"
+        },
+        {
+          "line": 627,
+          "text": "**P10 AMENDMENT 2.**"
+        },
+        {
+          "line": 648,
+          "text": "**P17 AMENDMENT 2.**"
+        },
+        {
+          "line": 656,
+          "text": "**LX AMENDMENT 5.**"
+        },
+        {
+          "line": 2097,
+          "text": "MV AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)"
+        },
+        {
+          "line": 2100,
+          "text": "**MV AMENDMENT FV (replaces law 5; binds MV0 tests, MV2, MV7, MV8, MV13, MV15, MV17, MV18, MV22, MV23, MV28; KR13 by the KR"
+        },
+        {
+          "line": 2101,
+          "text": "amendment).**"
+        },
+        {
+          "line": 2122,
+          "text": "MV AMENDMENT FV 2026-10-23: FUTURES HAND-OFFS H-FV4, H-FV5, H-FV8 (source .cache/fv-design/PLAN.md section 9.1)"
+        }
+      ]
+    },
+    ".cache/kr-design/PLAN.md": {
+      "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+      "amendment_heading_lines": [
+        {
+          "line": 2224,
+          "text": "AMENDMENT 9 2026-10-16 (the user): KRAKEN, A FOURTH EXCHANGE SETTLED IN USD"
+        },
+        {
+          "line": 2286,
+          "text": "P5 AMENDMENT 6 2026-10-16 (the user): KRAKEN"
+        },
+        {
+          "line": 2340,
+          "text": "P10 AMENDMENT 4 2026-10-16 (the user): KRAKEN, AND THE CROSS-VENUE LAYER"
+        },
+        {
+          "line": 2369,
+          "text": "AMENDMENT 3 2026-10-16 (the user): KRAKEN DATA, FOUR-VENUE CONFIRMATION AND THE CROSS-EXCHANGE CANDIDATES"
+        },
+        {
+          "line": 2406,
+          "text": "AMENDMENT 2026-10-16 (the user): KRAKEN AND THE CROSS-VENUE FEATURES"
+        },
+        {
+          "line": 2417,
+          "text": "P17 AMENDMENT 4 2026-10-16 (the user): KRAKEN, TEN BUTTONS"
+        },
+        {
+          "line": 2438,
+          "text": "LX AMENDMENT 7 2026-10-16 (the user): KRAKEN"
+        },
+        {
+          "line": 3140,
+          "text": "KR AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)"
+        },
+        {
+          "line": 3143,
+          "text": "**KR AMENDMENT FV (binds laws 4 and 7, KR-W1, KR0, KR1, KR13, KR15, KR3, KR19, KR23).**"
+        },
+        {
+          "line": 3160,
+          "text": "KR AMENDMENT FV 2026-10-23: FUTURES HAND-OFFS H-FV3, H-FV7, H-FV9 (source .cache/fv-design/PLAN.md section 9.1)"
+        },
+        {
+          "line": 3226,
+          "text": "KR AMENDMENT 2026-10-23 (the user): KR0 SAFE BOX ROW AND TWO KR0 DECISIONS"
+        }
+      ]
+    },
+    ".cache/fv-design/PLAN.md": {
+      "sha256": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+      "amendment_heading_lines": [
+        {
+          "line": 1247,
+          "text": "**MV AMENDMENT FV (replaces law 5; binds MV0 tests, MV2, MV7, MV8, MV13, MV15, MV17, MV18, MV22, MV23, MV28; KR13 by the KR"
+        },
+        {
+          "line": 1248,
+          "text": "amendment).**"
+        },
+        {
+          "line": 1267,
+          "text": "**KR AMENDMENT FV (binds laws 4 and 7, KR-W1, KR0, KR1, KR13, KR15, KR3, KR19, KR23).**"
+        },
+        {
+          "line": 1282,
+          "text": "**P4 AMENDMENT FV (binds FV1 and the later FV tasks; nothing in R12-R14 changes behaviour; H-FV1 lands in P4-H2).**"
+        },
+        {
+          "line": 1294,
+          "text": "**P5 AMENDMENT FV (binds E0, E1, E8, E12, E13, E15).**"
+        }
+      ]
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "amendment_heading_lines": []
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "ab6d1cda8c36b7c7918fcb3f5ba40f2f80af700f96f8310fd2afc2b080e7898c",
+      "amendment_heading_lines": [
+        {
+          "line": 1002,
+          "text": "amendment: all product runtime is on the MikroTik Linux containers; Windows remains only"
+        }
+      ]
+    },
+    "AGENTS.md": {
+      "sha256": "7eae90c0db1546c7237948bfd4bf5fde9f25551280480f3681523028b20afa03",
+      "amendment_heading_lines": []
+    }
+  },
+  "effective_scope": "existingP12BT3/Corelabdata readonlypubliclegacyBinanceformat only; actualsourcecheckpoint/grants0 no privatecalls/auth/credentials/ExchangeWrites; allproducts(MV/KR/FV) larger scope remainsOPEN, not inferred fromthisimporter",
+  "applicable": {
+    "P12AMEND1": "LIVE-fromday1/amendedlearningladder doesnotlicense LIVE/provider/network here",
+    "P12AMEND2": "pinnedCeilingView/PaperGuardFacts andSIshadow remainotherowners, notfabricatedforingestion",
+    "P12F11correction": "dstream old /ws not declareddecommissioned; mergedUMCMst decidessegment, notfolder; no subscriptioncreated",
+    "C11": "fixedstatistics timestamp+900s untilactualfirstseen, temporaryreceivetime missingUNKNOWN",
+    "LinuxM1/M56": "productionLinuxonly; actualnofollowopenat/FD guards; Windowsdevonly",
+    "FV/MV/KR": "fullproducts defaultfutures andpervenueownership remain, thispacketdoesnotpurporttoimporttheotherthreevenuesornewproducttapes",
+    "P5AMEND5/E7": "noCoreexchange-writeexception; publicreadertakesnoVenueWrites",
+    "Q-SI3-1/A3": "vault-only custody exception unused"
+  },
+  "owners": "ownP11BT3NEW3+PH12metadata5 claimf2a/ROOTapproved; phase9E7scopebranch disjoint untilordinarymerge+inputqualification",
+  "reuse": "preflight reusable onlywhile these normative hashes remainunchanged"
+}

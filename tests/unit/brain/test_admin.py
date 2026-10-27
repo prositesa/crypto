@@ -31,6 +31,7 @@ from trader.config.registry import Registry
 from trader.config.settings import Settings, build_settings
 from trader.sys.service import app, brain, server
 from trader.sys.service import brain_admin as admin
+from trader.sys.service.brain_cycle import cycle_policy
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import AdminVerb, BrainAdminRecord
@@ -758,6 +759,7 @@ def test_private_v1_file_reads_without_rewrite_then_explicit_v2_write_preserves_
             "ai.early.horizons_s",
             "ai.early.cycle_offset_s",
             "ai.early.forecast_deadline_s",
+            "episode.max_repair",
         }
         legacy_base = {k: v for k, v in files.effective_values(()).items() if k not in excluded}
         legacy_after = {**legacy_base, "ai.early.cadence_s": 1200}
@@ -854,3 +856,70 @@ def test_unbound_admin_capability_refusal_matches_native_private_request_version
         assert not listener.path.exists()
 
     asyncio.run(run())
+
+
+def test_native_repair_policy_zero_comes_from_actual_human_settings_file(tmp_path: Path) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
+        assert cycle_policy(files).max_repair == 1
+        budget = runtime.budget
+        result = controller.handle(
+            request(files, changes=(aw.SettingChangeV2(key="episode.max_repair", value=0),))
+        )
+        assert type(result) is aw.AdminStateV2
+        assert cycle_policy(files).max_repair == 0
+        assert {row.key: row.value for row in result.values}["episode.max_repair"] == 0
+        before, body = journal.replay(), (tmp_path / "settings.json").read_bytes()
+        rejected = controller.handle(
+            request(files, changes=(aw.SettingChangeV2(key="episode.max_repair", value=False),))
+        )
+        assert type(rejected) is aw.AdminRefusedV2
+        assert rejected.code == "SETTINGS_REFUSED"
+        assert journal.replay() == before
+        assert (tmp_path / "settings.json").read_bytes() == body
+        assert runtime.budget is budget
+
+
+def test_unreleased_file2_prior_scope_is_preserved_and_refused_without_reset(
+    tmp_path: Path,
+) -> None:
+    with owners(tmp_path) as (base, clock, journal, _runtime, files, _controller):
+        old_base = {
+            name: value
+            for name, value in files.effective_values(()).items()
+            if name != "episode.max_repair"
+        }
+        old_after = {**old_base, "ai.early.cadence_s": 1200}
+        entry = journal.append(
+            BrainAdminRecord(
+                at_utc_ns=clock.now_utc_ns(),
+                verb=AdminVerb.CYCLE_SET,
+                actor="HUMAN",
+                device_id="synthetic-portal",
+                provider_id=None,
+                account_id=None,
+                before_sha256=canonical_sha256(old_base),
+                after_sha256=canonical_sha256(old_after),
+                terms_status=None,
+                switch_reason=None,
+                code_chars=None,
+            )
+        )
+        body = canonical_bytes(
+            {
+                "v": 2,
+                "generation": 1,
+                "record_hash": entry.record_hash,
+                "base_sha256": canonical_sha256(old_base),
+                "journal_base_revision": 2,
+                "values": ({"key": "ai.early.cadence_s", "value": 1200},),
+            }
+        )
+        files.close()
+        path = tmp_path / "settings.json"
+        path.write_bytes(body)
+        path.chmod(0o600)
+        before = tuple(e.line() for e in journal.replay())
+        with pytest.raises(admin.SettingsRefusedError):
+            admin.SettingsFile(tmp_path, journal, base)
+        assert path.read_bytes() == body
+        assert tuple(e.line() for e in journal.replay()) == before

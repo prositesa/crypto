@@ -1,0 +1,12 @@
+{
+  "owner": "ROOT/win-naji",
+  "source_paths": [
+    "subkeys.py",
+    "envelope.py",
+    "entry_payload.py"
+  ],
+  "additional_test_path": "tests/safebox/vault/test_subkeys.py",
+  "scope": "normal local backend imports only; two private constructor factories retain original held-buffer fault injection. Change only two monkeypatch target literals HKDF->_new_hkdf and AESGCM->_new_aead. Same fakes, payloads, buffers, assertions and failure counts. No frozen/lock change.",
+  "reason": "Existing module-level crypto imports load native dependencies during import; constructors now load within actual operations, so existing fault injection must target the actual new private construction seam.",
+  "first_native": "156PASS1FAIL88a94ebf; no full156 replay"
+}

@@ -1,0 +1,23 @@
+{
+  "source": "f5a423e0bc28feab54fa33f5ad20d31d6bf8f655",
+  "native_result": {
+    "head": "f5a423e0bc28feab54fa33f5ad20d31d6bf8f655",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "88a94ebf1d260817fe96fdda7faf9971e8b736baafb1e05ddf2d5bdaa2103315",
+    "acceptance_exit": 1
+  },
+  "actual_passed": 156,
+  "actual_failed": 1,
+  "skipped": 0,
+  "failure": "frozen dynamic import closure loads _cffi_backend/_openssl during module import",
+  "frozen_test_changed": false,
+  "disposition": "SOURCE_HOLD_NOT_ACCEPTANCE",
+  "claim_before_repair": [
+    "src/trader_safebox/vault/subkeys.py",
+    "src/trader_safebox/vault/envelope.py",
+    "src/trader_safebox/vault/entry_payload.py"
+  ],
+  "repair_scope": "Normal cryptography imports move to actual operation boundaries with static type-only annotations; no dynamic importlib or global proxy/cache, no crypto algorithm/key/format change, no frozen/lock/assertion edits. Preserve retargeted32+66writer algorithms.",
+  "next": "repair import-time loading; qualify failedONE plus affected crypto/KAT and representativewriter only; retain156 source-qualified passes"
+}

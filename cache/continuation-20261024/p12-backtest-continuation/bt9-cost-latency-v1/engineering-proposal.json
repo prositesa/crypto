@@ -1,0 +1,40 @@
+{
+  "source_date": "2026-10-27",
+  "scope": "pure labelled model estimates; no actual CostTableBuilder/config/peer/write-path adoption/production execution or settlement inference",
+  "primary_impact": {
+    "url": "https://arxiv.org/pdf/1105.1694",
+    "pin": "arXiv1105.1694v3/2011-11-01; PDFfrontmatter2018-05-28 observed2026-10-27",
+    "formula": "Eq1 relative impact=Y*daily volatility*sqrt(order quote volume / daily quote volume); P12 fallbackESTIMATED only; not empirical calibration for this program"
+  },
+  "choices": {
+    "synthetic_depth": "Reuse existing order_book.walk_book on a labelled normalized QUOTE/base-equivalent synthetic view; never venue contract quantities. Each band is cumulative quote notional at explicit touch-relative bps, worst-edge bucket placement; incomplete view stays censored. Full inverse/family conversion and actualVenueCore wiring OPEN.",
+    "stress": "spreadp90 versusp50, depthp10 versusp50 on identical grid, factor2orhigher on non-fees including halfspread exactly once. Fees/funding explicit and unchanged between profiles.",
+    "own_consumption": "unique caller-known prior same-epoch/side/currency quote debits, cumulative-band best-first reduction with exp(-elapsed/tau); required explicit tuple, no missing-amountzero.",
+    "fallback": "BOOK_WALK when uncensored/full; otherwise only if explicit same-day-horizon observed volatility/volume is available. Missing source facts remainUNKNOWN. Slippage/impact fields are mutually exclusive by chosen method, other remainsNone.",
+    "point_in_time": "measurement_end<=asof<=available<=decision; exact epoch/bucket/currency; row>explicitmaxageforcesSTRESS withCOSTS_OUT_OF_WINDOW; future rowsreject.",
+    "latency": "No inventedCDF from BASE/STRESS table. Planned constants are labelledunmeasured; PREOPENED is counterfactual only pendingactualH4 supplier. Explicit full empiricalCDFknots [0,1] neededforinverseCDF sampler usingactualSplitMix. Stopmatching usesL_algo only.",
+    "allocation_bounds": {
+      "depth_bands": 64,
+      "prior_consumptions": 1024,
+      "latency_knots": 1024
+    },
+    "bounds_meaning": "engineering allocation guards only"
+  },
+  "reuse": [
+    "data_manifest.InstrumentEpoch",
+    "risk_inputs.LiquiditySource/liquidity_input_admissible",
+    "RiskBook/PositionDirection",
+    "order_book.BookView/BookSide/WalkResult/walk_book",
+    "learn_records.ExactRatio and strict Decimal aliases",
+    "LEARN_CTX/normal_quantile",
+    "SplitMix64Stream"
+  ],
+  "capture_qualification": "568spreads and9roundedwalksummaries(3pertercile), rawlevelsnotretained. No reconstructing actual book from summary, no fresh capture/calls.",
+  "open": [
+    "actual source rank/quantile builder and history/Store",
+    "actual E14 pretrade refusal/slicing/guard writes",
+    "family-to-settlement conversion/BT10fill",
+    "calibration/loweringauthority/LE12",
+    "fullBT9 gates/mutations/ARM/review/dependencymerge/release"
+  ]
+}

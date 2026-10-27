@@ -1,0 +1,135 @@
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\vault\entry_payload.py:141:5
+    |
+139 | def open_value(subkeys: Subkeys, namespace: str, name: str, sealed: SealedValue) -> Secret:
+140 |     """Refuse oversized ciphertext before decrypt; return authenticated nonempty Secret."""
+141 |     from cryptography.exceptions import InvalidTag
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+142 |
+143 |     result = None
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+  --> src\trader_safebox\vault\envelope.py:45:5
+   |
+44 | def _valid_subkeys(value: object) -> TypeGuard[Subkeys]:
+45 |     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+46 |
+47 |     return (
+   |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\vault\envelope.py:143:5
+    |
+141 |     is returned. A key-id refusal itself authenticates no metadata or cause.
+142 |     """
+143 |     from cryptography.exceptions import InvalidTag
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+144 |
+145 |     result = None
+    |
+
+runtime-import-in-type-checking-block: Move import `cryptography.hazmat.primitives.hashes` out of type-checking block. Import is used for more than type hinting.
+  --> src\trader_safebox\vault\subkeys.py:21:48
+   |
+20 | if TYPE_CHECKING:
+21 |     from cryptography.hazmat.primitives import hashes
+   |                                                ^^^^^^
+22 |     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+23 |     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+   |
+  ::: src\trader_safebox\vault\subkeys.py:79:16
+   |
+78 | def _new_hkdf(
+79 |     algorithm: hashes.HashAlgorithm, length: int, *, salt: bytes | None, info: bytes
+   |                ------ Used at runtime here
+80 | ) -> HKDF:
+81 |     """Load the locked native backend only at an actual derivation boundary."""
+   |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `cryptography.hazmat.primitives.ciphers.aead.AESGCM` out of type-checking block. Import is used for more than type hinting.
+  --> src\trader_safebox\vault\subkeys.py:22:61
+   |
+20 | if TYPE_CHECKING:
+21 |     from cryptography.hazmat.primitives import hashes
+22 |     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+   |                                                             ^^^^^^
+23 |     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+   |
+  ::: src\trader_safebox\vault\subkeys.py:38:12
+   |
+37 |     key_id: bytes
+38 |     index: AESGCM
+   |            ------ Used at runtime here
+39 |     entry: AESGCM
+   |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `cryptography.hazmat.primitives.kdf.hkdf.HKDF` out of type-checking block. Import is used for more than type hinting.
+  --> src\trader_safebox\vault\subkeys.py:23:57
+   |
+21 |     from cryptography.hazmat.primitives import hashes
+22 |     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+23 |     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+   |                                                         ^^^^
+24 |
+25 | _INDEX_INFO = b"trader-vault/1/index"
+   |
+  ::: src\trader_safebox\vault\subkeys.py:80:6
+   |
+78 | def _new_hkdf(
+79 |     algorithm: hashes.HashAlgorithm, length: int, *, salt: bytes | None, info: bytes
+80 | ) -> HKDF:
+   |      ---- Used at runtime here
+81 |     """Load the locked native backend only at an actual derivation boundary."""
+82 |     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+   |
+help: Move out of type-checking block
+
+import-outside-top-level: `import` should be at the top-level of a file
+  --> src\trader_safebox\vault\subkeys.py:42:9
+   |
+41 |     def __post_init__(self) -> None:
+42 |         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+43 |
+44 |         if (
+   |
+
+import-outside-top-level: `import` should be at the top-level of a file
+  --> src\trader_safebox\vault\subkeys.py:82:5
+   |
+80 | ) -> HKDF:
+81 |     """Load the locked native backend only at an actual derivation boundary."""
+82 |     from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+83 |
+84 |     return HKDF(algorithm, length, salt=salt, info=info)
+   |
+
+import-outside-top-level: `import` should be at the top-level of a file
+  --> src\trader_safebox\vault\subkeys.py:89:5
+   |
+87 | def _new_aead(value: bytearray) -> AESGCM:
+88 |     """Construct the original native AEAD without import-time backend loading."""
+89 |     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 |
+91 |     return AESGCM(value)
+   |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\vault\subkeys.py:113:9
+    |
+111 |     result = None
+112 |     try:
+113 |         from cryptography.hazmat.primitives import hashes
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |
+115 |         with key.view() as value:
+    |
+
+Found 10 errors.
+No fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

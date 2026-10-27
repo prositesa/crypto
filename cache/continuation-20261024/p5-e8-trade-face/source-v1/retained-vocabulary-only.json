@@ -1,0 +1,118 @@
+{
+  "source_sha256": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+  "status": "HISTORICAL_CANDIDATE_VOCABULARY_ONLY_NOT_ACTIVE_REGISTRY_OR_VENDOR_PROOF",
+  "rows": [
+    {
+      "id": "BN-UM-ORDER-NEW",
+      "method": "POST",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/order"
+    },
+    {
+      "id": "BN-UM-ORDER-CANCEL",
+      "method": "DELETE",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/order"
+    },
+    {
+      "id": "BN-UM-ORDER-AMEND",
+      "method": "PUT",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/order"
+    },
+    {
+      "id": "BN-UM-ALGO-NEW",
+      "method": "POST",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/algoOrder"
+    },
+    {
+      "id": "BN-UM-ALGO-CANCEL",
+      "method": "DELETE",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/algoOrder"
+    },
+    {
+      "id": "BN-UM-LEVERAGE",
+      "method": "POST",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/leverage"
+    },
+    {
+      "id": "BN-UM-MARGIN-TYPE",
+      "method": "POST",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/marginType"
+    },
+    {
+      "id": "BN-CM-ORDER-NEW",
+      "method": "POST",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/order"
+    },
+    {
+      "id": "BN-CM-ORDER-CANCEL",
+      "method": "DELETE",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/order"
+    },
+    {
+      "id": "BN-CM-ORDER-AMEND",
+      "method": "PUT",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/order"
+    },
+    {
+      "id": "BN-CM-ALGO-NEW",
+      "method": "POST",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/algoOrder"
+    },
+    {
+      "id": "BN-CM-ALGO-CANCEL",
+      "method": "DELETE",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/algoOrder"
+    },
+    {
+      "id": "BN-CM-LEVERAGE",
+      "method": "POST",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/leverage"
+    },
+    {
+      "id": "BN-CM-MARGIN-TYPE",
+      "method": "POST",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/marginType"
+    }
+  ]
+}

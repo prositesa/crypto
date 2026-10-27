@@ -362,26 +362,48 @@ class SqlRiskStore:
         if type(book) is not RiskBook:
             raise RiskStoreError("DB_RISK_BOOK_REFUSED")
         data = plain_object(state)
-        parsed = RiskState.model_validate(data)
-        if parsed.book is not book:
-            raise RiskStoreError("DB_RISK_BOOK_MISMATCH")
 
         def write(writer: WriterConnection) -> None:
             with writer.transaction():
+                Audit(writer, self.owner.clock).verify()
+                # R8 owns state construction. SQL only materializes its latest
+                # actual sealed/audited state of this exact book/scope verbatim.
+                records = [
+                    item
+                    for item in RiskAuditSink(self.owner).records()
+                    if type(item) is RiskStateRecord
+                    and item.book is book
+                    and item.state.get("scope") == data.get("scope")
+                ]
+                if not records or canonical_json(records[-1].state) != canonical_json(data):
+                    raise RiskStoreError("DB_RISK_AUDITED_STATE_REQUIRED")
+                record = records[-1]
+                parsed = RiskState.model_validate(data)
+                if parsed.book is not book or canonical_json(parsed) != canonical_json(data):
+                    raise RiskStoreError("DB_RISK_VERBATIM_STATE_REQUIRED")
                 old = load_row(
                     writer, RiskStateRow, (book.value, scope_key(parsed.scope)), self.owner.clock
                 )
-                if old is not None and old.state_json == canonical_json(data):
+                if (
+                    old is not None
+                    and old.state_json == canonical_json(data)
+                    and old.record_hash == record.record_hash
+                ):
                     return
-                record = RiskStateRecord(
-                    record_kind=RecordKind.RISK_STATE,
-                    book=book,
-                    state=data,
-                    prev_hash=_head(writer),
-                    at_utc_ns=now(self.owner.clock),
-                ).sealed()
                 row = state_row(parsed, record, 1 if old is None else old.revision + 1)
-                sequence = append_pending(writer, self.owner, record, effect=row)
+                # A separate SQL effect row preserves the ORIGINAL R8 record and
+                # its risk-chain head. Do not append another R8 state or restore status.
+                sequence = Audit(writer, self.owner.clock).append_pending(
+                    "RISK_STATE_MATERIALIZED",
+                    {
+                        "table": "risk_state",
+                        "effect_hash": effect_hash(row),
+                        "after": plain_object(row),
+                        "source_record_hash": record.record_hash,
+                    },
+                    AuditContext("SYSTEM", "risk.repository.materialize", book),
+                    input_ref=record.record_hash,
+                ).sequence
                 if old is None:
                     insert_pending(writer, row, sequence)
                 else:

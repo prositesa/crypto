@@ -374,7 +374,7 @@ def test_nothing_that_trades_is_granted() -> None:
         if grant.rule == "SCOPE-TRADE"
     }
     assert granted_trade == allowed
-    # E1 owns only five abstract declarations; no runtime write call is granted.
+    # E1 owns five port definitions; E8 owns five keyless builder definitions, no write calls.
     assert {
         (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
     } == {
@@ -383,6 +383,11 @@ def test_nothing_that_trades_is_granted() -> None:
         ("src/trader_domain/venue_ports.py", "defines set_leverage"),
         ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
         ("src/trader_domain/venue_ports.py", "defines submit_order"),
+        ("src/trader/adapters/binance/trade_face.py", "defines amend_order"),
+        ("src/trader/adapters/binance/trade_face.py", "defines cancel_order"),
+        ("src/trader/adapters/binance/trade_face.py", "defines set_leverage"),
+        ("src/trader/adapters/binance/trade_face.py", "defines set_margin_type"),
+        ("src/trader/adapters/binance/trade_face.py", "defines submit_order"),
     }
 
 
@@ -890,6 +895,18 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     exempt = pinned_kraken_stream_grants()
     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/algoOrder'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/leverage'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/marginType'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/leverage'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/marginType'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
         ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
@@ -2308,6 +2325,7 @@ def _assert_e8_face_context(source: str) -> None:
         "trader_domain.venue_models",
         "trader_domain.venue_ports",
         "trader_domain.venue_write_binding",
+        "trader_domain.venue_amend",
         "trader_domain.venues",
     }
     assert all(
@@ -2315,6 +2333,14 @@ def _assert_e8_face_context(source: str) -> None:
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
     )
+    amendment_imports = [
+        node for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.venue_amend"
+    ]
+    assert len(amendment_imports) == 1
+    assert [(item.name, item.asname) for item in amendment_imports[0].names] == [
+        ("DurableAmendContext", None)
+    ]
     cls = next(
         node
         for node in tree.body
@@ -2597,3 +2623,17 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
                 "SCOPE-URL",
                 "SCOPE-STREAM",
             }
+
+
+@pytest.mark.parametrize("replacement", ["DurableAmendContext as unchecked", "native_request"])
+def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
+    replacement: str,
+) -> None:
+    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    changed = source.replace(
+        "from trader_domain.venue_amend import DurableAmendContext",
+        "from trader_domain.venue_amend import " + replacement,
+    )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_face_context(changed)

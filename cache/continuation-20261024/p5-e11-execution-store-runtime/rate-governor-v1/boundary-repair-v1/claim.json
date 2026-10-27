@@ -1,0 +1,17 @@
+{
+  "status": "KIMI_CLAIM_BOUNDARY_REPAIR_AFTER_ACTUAL_RED",
+  "owner": "Kimi Code session_bf64e024-0103-4fc4-8e5a-23450d8276af/win-naji",
+  "base_head": "8c358f424ab3d6b331d5b8bb8bbee57a16b2e5dd",
+  "paths": [
+    "src/trader_domain/rate_budget.py",
+    "src/trader/adapters/binance/budget.py",
+    "src/trader/adapters/base/transport/ratelimit.py",
+    "src/trader/execution/rate.py",
+    "tests/unit/execution/test_rate_governor.py"
+  ],
+  "before": "src/trader_domain/rate_budget.py does not exist. Existing WeightBudget, Lane, Ticket, BudgetRefusal, BudgetSnapshot, RateLimitKind, RateLimitReading and RateLimitHeaders are reused and their logic stays in place. No other file is claimed.",
+  "scope": "Move transport-neutral data contracts to a NEW L0 rate_budget module, re-export the same objects at every old import path and preserve legacy module identities for pickling/schema. execution.rate takes an explicit WeightBudgetFactory Protocol from composition, never an adapter import. Tests inject the existing native WeightBudget. No budget arithmetic, parser behavior, enum value, field, grant or authority change.",
+  "test_expectation_repairs": "Two repeated refunds are required after the first refund; the previous two-refund total was wrong. After120s the positive weight charge has expired, so own_in_window is0, not1. These are native 60s window semantics, not a product timing change.",
+  "compatibility": "Assert same-object re-exports, legacy module/enum/schema identities and locally generated pickle roundtrips. Run the existing native budget and ratelimit_headers tests plus changed governor and architecture cases. No full old cohort replay or phase acceptance.",
+  "must_not": "No AR-R-01 change, no copied budget algorithm, no runtime adapter import in execution, no default/fallback factory, no gate/grant/risk/store edits, no real network, secrets, LIVE/paid calls or deployment."
+}

@@ -1,0 +1,18 @@
+{
+  "status": "ACTUAL_FIRST16_RED_13PASS3FAIL_EACH_AND_ONE_BROKEN_CONTRACT",
+  "source_head": "8c358f424ab3d6b331d5b8bb8bbee57a16b2e5dd",
+  "files": 1572,
+  "archive_sha256": "0a08670a879acabe6dd4905ec22b87c4420ad9e4c939599bb846e97b3c684d26",
+  "legs": {
+    "A": {"passed": 13, "failed": 3, "raw_sha256": "8b434b03ea10d4781fbfc39f3d06791922ee80e5701225343aa68affac18da85"},
+    "B": {"passed": 13, "failed": 3, "raw_sha256": "04783dc4fe6fc263aa79355f4dc0d2674b1ebca15a759a88fb1e18673205f1d4"}
+  },
+  "failures": [
+    "test_weight_refund_restores_capacity_once: DID NOT RAISE ValueError; test required only one repeated refund after splitting blocks",
+    "test_429_protects_only_and_418_stops_everything: after120s own_in_window is0, not1, because the 60s charge expired",
+    "test_the_real_tree_keeps_every_contract: AR-R-01 BROKEN; execution.rate imports adapters.base.transport.ratelimit and adapters.binance.budget"
+  ],
+  "tools": {"ruff": "GREEN", "format_files": 1190, "mypy_files": 1165, "contracts_kept": 31, "contracts_broken": 1, "locks": "GREEN", "raw_sha256": "6de6e3fee5508c7d411e23853d9dc97d5ad7de7ff48eb49690fb20fba4ac6d58"},
+  "source_unchanged": true,
+  "disposition": "No gate waiver or reclassification. Two test expectation corrections and a dependency-inversion repair with shared L0 types plus injected native budget are required before another affected run."
+}

@@ -1,0 +1,11 @@
+{
+  "status": "KIMI_CLAIM_BEFORE_SOURCE_EDIT_NO_NATIVE",
+  "owner": "Kimi Code session_bf64e024-0103-4fc4-8e5a-23450d8276af/win-naji",
+  "base_head": "280d1bee5",
+  "paths": ["src/trader_domain/risk_verdict.py", "tests/unit/risk/test_verdict_hash_leaf.py"],
+  "before_pins": {"src/trader_domain/risk_verdict.py": "d9fdde3a847372db1eebdee66e3116e34a410c85b62a51eea31f297018b663d1", "tests/unit/risk/test_verdict_hash_leaf.py": null},
+  "measured_reason": "Qualified leaf repair reduced current P-file7 from2.31 toRED2.03, leaving0.53s gap. New import diagnostic proves risk_book absent; risk_inputs costs0.091597694s, not enough to justify a broad bracket refactor. Existing unchanged verdict_hash repeatedly applies content_hash to to_record(), which already returns plain_object(fields), repeating plain traversal. The function and to_record are unchanged by the prior repair.",
+  "scope": "Only RiskVerdict.verdict_hash: use already imported canonical_sha256 directly on its declared JsonObject to_record(). No changes to to_record, model_validate, ApprovedOrderIntent.verify, approval/protection flows, models, schema, policies, grants, thresholds, profiles or old tests. NEW two compatibility cases compare the resulting hash against the original content_hash(to_record()) with absent and present binding_scope.",
+  "must_not": "No removed verification, no caching/trusted flag/unchecked clone, no schema or hash policy change, no broad bracket extraction, no unchanged timing rerun, no LIVE/paid or deployment authority.",
+  "next": "Implement one-line change and new two cases; static2 plus affected approval/hash/independent fixture tests and tools, then ONE new cold P-file7 timing only if qualified. Whole E2/P5 acceptance remains OPEN."
+}

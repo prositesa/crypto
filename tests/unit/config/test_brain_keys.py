@@ -12,6 +12,7 @@ from trader.config.brain_keys import (
     AI_EARLY_SYMBOLS,
     BRAIN_KEYS,
     CALL_CAP_KEYS,
+    EPISODE_MAX_REPAIR,
     MODEL_KEYS,
     PACK_BAR_KEYS,
 )
@@ -140,3 +141,19 @@ def test_published_forecast_cycle_defaults_and_literal_bounds() -> None:
         with pytest.raises(ConfigError):
             registry.parse_value(list_key, text)
     assert registry.parse_value(AI_EARLY_HORIZONS_S, "[900,3600]") == (900, 3600)
+
+
+def test_published_repair_setting_is_human_only_and_native_zero_or_one() -> None:
+    registry = default_registry()
+    key = EPISODE_MAX_REPAIR
+    assert key.name == "episode.max_repair"
+    assert key.cls is KeyClass.H
+    rule = registry.rule_for(key.name)
+    assert rule is not None
+    assert rule.ai_reach is AiReach.NEVER
+    assert build_settings(valid_bootstrap(), ()).get(key) == 1
+    assert registry.parse_value(key, "0") == 0
+    assert registry.parse_value(key, "1") == 1
+    for text in ("true", "false", "null", "-1", "2", '"1"', "1.0"):
+        with pytest.raises(ConfigError):
+            registry.parse_value(key, text)

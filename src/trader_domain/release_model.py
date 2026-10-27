@@ -129,11 +129,30 @@ class ReleaseProgress:
             _bool(getattr(self, name), name)
         if any(type(gate) is not ReleaseGate for gate in self.history):
             raise TypeError("history must contain only ReleaseGate rows")
+        if (
+            self.state not in (ReleaseState.ACTIVATING, ReleaseState.HEALTH_WAIT)
+            and self.next_gate is not None
+        ):
+            raise ValueError("terminal states have no next gate")
+        if self.history != tuple(ReleaseGate)[: len(self.history)]:
+            raise ValueError("history must be an ordered gate prefix")
+        if self.state is ReleaseState.INSTALLED and self.history:
+            raise ValueError("INSTALLED cannot have gate history")
+        if self.state is ReleaseState.ACTIVE and self.history != tuple(ReleaseGate):
+            raise ValueError("ACTIVE requires complete gate history")
+        if (
+            self.state is not ReleaseState.INSTALLED
+            and self.brain_release
+            and not self.brain_disarmed
+        ):
+            raise ValueError("brain_disarmed is required after activation starts")
         if self.state in (ReleaseState.ACTIVATING, ReleaseState.HEALTH_WAIT):
             if self.next_gate is None:
                 raise ValueError("activation requires a next gate")
-        elif self.next_gate is not None:
-            raise ValueError("terminal states have no next gate")
+            if self.state is ReleaseState.HEALTH_WAIT and not self.history:
+                raise ValueError("HEALTH_WAIT requires completed gate history")
+            if self.next_gate.value != len(self.history) + 1:
+                raise ValueError("next_gate must follow gate history")
 
 
 def begin_activation(facts: ReleaseFacts) -> ReleaseProgress:

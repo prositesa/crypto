@@ -12,7 +12,15 @@ from enum import StrEnum
 from fractions import Fraction
 from typing import Annotated, Literal, Self
 
-from pydantic import AfterValidator, Field, StrictBool, StrictInt, model_validator
+from pydantic import (
+    AfterValidator,
+    BeforeValidator,
+    Field,
+    StrictBool,
+    StrictInt,
+    ValidationInfo,
+    model_validator,
+)
 
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ids import ModelId
@@ -21,7 +29,7 @@ from trader_domain.brain_pack import RegimeBucket
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import Asset, PositionDirection
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, RecordDecimal, Ref
-from trader_domain.learn_stats import LEARN_CTX
+from trader_domain.learn_stats import LEARN_CTX, native_decimal
 from trader_domain.manage_vocab import ExitCategory, Truth
 from trader_domain.market_quality import VerdictStatus
 from trader_domain.regime_v1 import RegimeGroup
@@ -31,10 +39,22 @@ from trader_domain.risk_sizing import KellyPhase
 from trader_domain.venues import InstrumentKey, MarginModel, VenueId, margin_model_of, venue_of
 
 D = Decimal
-Positive = Annotated[RawDecimal, Field(gt=0)]
-NonNegative = Annotated[RawDecimal, Field(ge=0)]
-Share = Annotated[RawDecimal, Field(ge=0, le=1)]
-Percent = Annotated[RawDecimal, Field(ge=0, le=100)]
+
+
+def _native_number(value: object, info: ValidationInfo) -> object:
+    if info.mode == "python":
+        if type(value) is not Decimal:
+            raise ValueError("native learning values require Decimal, never numeric text")
+        return native_decimal(value)
+    return value
+
+
+LearningRawDecimal = Annotated[RawDecimal, BeforeValidator(_native_number)]
+LearningRecordDecimal = Annotated[RecordDecimal, BeforeValidator(_native_number)]
+Positive = Annotated[LearningRawDecimal, Field(gt=0)]
+NonNegative = Annotated[LearningRawDecimal, Field(ge=0)]
+Share = Annotated[LearningRawDecimal, Field(ge=0, le=1)]
+Percent = Annotated[LearningRawDecimal, Field(ge=0, le=100)]
 MAX_RATIO_BITS = 8192
 MAX_EXECUTION_LEGS = 256
 PERCENT_TOTAL = 100
@@ -96,7 +116,7 @@ class CashEvent(LabModel):
 
     event_ref: Ref
     asset: Asset
-    amount: RawDecimal
+    amount: LearningRawDecimal
     at_ns: Nanoseconds
     liquidity: Literal["MAKER", "TAKER", "FUNDING"]
 
@@ -113,7 +133,7 @@ class ShortfallInput(LabModel):
     exits: Annotated[tuple[ExitLeg, ...], Field(min_length=1, max_length=MAX_EXECUTION_LEGS)]
     fees: Annotated[tuple[CashEvent, ...] | None, Field(max_length=MAX_EXECUTION_LEGS)]
     funding: Annotated[tuple[CashEvent, ...] | None, Field(max_length=MAX_EXECUTION_LEGS)]
-    observed_net_pnl: RawDecimal | None
+    observed_net_pnl: LearningRawDecimal | None
     observed_ledger_ref: Ref | None
 
     @model_validator(mode="after")
@@ -317,11 +337,11 @@ class AutopsyPolicy(LabModel):
 class C1Facts(LabModel):
     """Measured comparisons, not AI verdicts; None never means a clean check."""
 
-    actual_slippage_r: RawDecimal | None
+    actual_slippage_r: LearningRawDecimal | None
     model_slippage_r: NonNegative | None
-    late_entry_extension_r: RawDecimal | None
+    late_entry_extension_r: LearningRawDecimal | None
     stop_distance_atr: NonNegative | None
-    left_on_table_r: RawDecimal | None
+    left_on_table_r: LearningRawDecimal | None
     execution_incidents: Nanoseconds | None
     data_quality_incident: Truth
     expected_regime: RegimeGroup | None
@@ -460,7 +480,7 @@ def loss_class(
 
 class LossInputs(LabModel):
     process_score: Share | None
-    realised_r: RecordDecimal
+    realised_r: LearningRecordDecimal
     planned_loss_r: NonNegative
     primary_cause: CauseCode
 
@@ -526,10 +546,10 @@ class FrozenContext(LabModel):
     atr14: NonNegative | None
     spread_bps: NonNegative | None
     depth_half_percent: NonNegative | None
-    imbalance: RawDecimal | None
+    imbalance: LearningRawDecimal | None
     btc_shock_state: Ref
-    funding: RawDecimal | None
-    oi_change: RawDecimal | None
+    funding: LearningRawDecimal | None
+    oi_change: LearningRawDecimal | None
     event_window: Truth
     dq_verdict: VerdictStatus
     liquidity_tercile: Annotated[StrictInt, Field(ge=1, le=3)] | None
@@ -547,7 +567,7 @@ class RoleBrainRecord(LabModel):
     probability_down: Percent | None
     p_tp_first_pct: Percent | None
     objection_level: ObjectionLevel
-    stated_ev_r: RecordDecimal | None
+    stated_ev_r: LearningRecordDecimal | None
     confidence_pct: Percent | None
     weight_in_force: Share
     latency_ns: Nanoseconds | None
@@ -579,7 +599,7 @@ class FrozenPlan(LabModel):
     planned_tps: tuple[Positive, ...]
     invalidation_spec_hash: Sha256Hex
     valid_until_ns: Nanoseconds
-    planned_r: RecordDecimal
+    planned_r: LearningRecordDecimal
     requested_risk_fraction: Share
     approved_risk_fraction: Share
     multiplier_chain: tuple[MultiplierRecord, ...]
@@ -604,22 +624,22 @@ class ExecutionRecord(LabModel):
 
 
 class TradePath(LabModel):
-    mfe_r: RecordDecimal | None
+    mfe_r: LearningRecordDecimal | None
     mfe_at_ns: Nanoseconds | None
-    mae_r: RecordDecimal | None
+    mae_r: LearningRecordDecimal | None
     mae_at_ns: Nanoseconds | None
     barrier_label: Literal["TP_FIRST", "STOP_FIRST", "NONE", "UNKNOWN"]
-    post_exit_1h_r: RecordDecimal | None
-    post_exit_4h_r: RecordDecimal | None
-    post_exit_24h_r: RecordDecimal | None
+    post_exit_1h_r: LearningRecordDecimal | None
+    post_exit_4h_r: LearningRecordDecimal | None
+    post_exit_24h_r: LearningRecordDecimal | None
     path_complete: StrictBool
 
 
 class TradeOutcome(LabModel):
-    observed_pnl: RawDecimal | None
+    observed_pnl: LearningRawDecimal | None
     observed_pnl_asset: Asset | None
-    gross_r: RecordDecimal | None
-    net_r: RecordDecimal | None
+    gross_r: LearningRecordDecimal | None
+    net_r: LearningRecordDecimal | None
     shortfall: Shortfall
     exit_reason: ExitCategory
     loss_class: LossClass | None
@@ -641,6 +661,22 @@ class TrainingExample(LabModel):
     path: TradePath
     outcome: TradeOutcome
 
+    def _check_observed_returns(self) -> None:
+        data = self.execution.shortfall_input
+        outcome = self.outcome
+        result = outcome.shortfall
+        asset = None if data.observed_net_pnl is None else data.settlement_asset
+        if outcome.observed_pnl != data.observed_net_pnl or outcome.observed_pnl_asset != asset:
+            raise ValueError("observed outcome cash and asset bind the actual ledger amount")
+        gross_r = ExactRatio.of(result.gross_pnl.fraction() / result.risk_unit.fraction()).display()
+        if outcome.gross_r != gross_r:
+            raise ValueError("gross R binds the exact observed-fill economic computation")
+        observed_r = None if result.observed_net_r is None else result.observed_net_r.display()
+        if outcome.net_r != observed_r:
+            raise ValueError(
+                "net R is the observed ledger return, never a substituted economic net"
+            )
+
     @model_validator(mode="after")
     def _bound_observations(self) -> Self:
         identity = self.identity
@@ -657,6 +693,7 @@ class TrainingExample(LabModel):
             raise ValueError("shortfall risk uses the frozen planned entry and stop")
         if self.outcome.shortfall != shortfall(data):
             raise ValueError("recorded shortfall must equal its exact execution inputs")
+        self._check_observed_returns()
         roles = tuple(item.role for item in self.brains)
         if len(set(roles)) != len(roles):
             raise ValueError("each brain role occurs once in a training example")
@@ -666,6 +703,7 @@ class TrainingExample(LabModel):
             or (self.context.dq_verdict not in (VerdictStatus.PASS, VerdictStatus.WARN))
             or data.fees is None
             or data.funding is None
+            or data.observed_net_pnl is None
             or (self.execution.protection_incident_refs is None)
         )
         if must_exclude and not self.outcome.excluded_from_learning:

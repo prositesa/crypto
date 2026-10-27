@@ -22,14 +22,14 @@ from trader_domain.brain_pack import RegimeBucket
 from trader_domain.canonical_json import content_id
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import Symbol
-from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, RecordDecimal, Ref
-from trader_domain.learn_records import Share
+from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
+from trader_domain.learn_records import LearningRawDecimal, LearningRecordDecimal, Share
 from trader_domain.learn_stats import LEARN_CTX
 from trader_domain.learn_vocab import ChangeKind, Direction, FreezeMode, LearnLayer, ReasonCode
 from trader_domain.risk_records import Sha256Hex
 
 D = Decimal
-Factor = Annotated[RawDecimal, Field(ge=0, le=1)]
+Factor = Annotated[LearningRawDecimal, Field(ge=0, le=1)]
 Tercile = Annotated[StrictInt, Field(ge=1, le=3)]
 MAX_CHALLENGERS = 8  # C12 maximum; actual configured K must be qualified by Core.
 SYMBOL_MAX_NS = 14 * 86_400_000_000_000
@@ -44,10 +44,10 @@ class ParamSpec(LabModel):
     """The ONE common numeric spec; existing strategy/trigger grammar is unchanged."""
 
     name: Ref
-    lo: RawDecimal
-    hi: RawDecimal
-    grid_step: Annotated[RawDecimal, Field(gt=0)]
-    default: RawDecimal
+    lo: LearningRawDecimal
+    hi: LearningRawDecimal
+    grid_step: Annotated[LearningRawDecimal, Field(gt=0)]
+    default: LearningRawDecimal
     direction_when_raised: Direction
     frequency_proxy: StrictBool
 
@@ -72,7 +72,7 @@ class ParamSpec(LabModel):
 
 class ParamValue(LabModel):
     name: Ref
-    value: RawDecimal
+    value: LearningRawDecimal
 
 
 class RuleVersion(LabModel):
@@ -242,14 +242,14 @@ class EvidenceSnapshot(LabModel):
     snapshot_id: Annotated[Ref, Field(pattern=r"^evs_" + IdBody)]
     release_id: Ref
     n: Nanoseconds
-    n_eff: Annotated[RecordDecimal, Field(ge=0)] | None
-    statistic: RecordDecimal | None
-    threshold: RecordDecimal | None
-    e_value: Annotated[RecordDecimal, Field(ge=0)] | None
+    n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
+    statistic: LearningRecordDecimal | None
+    threshold: LearningRecordDecimal | None
+    e_value: Annotated[LearningRecordDecimal, Field(ge=0)] | None
     alpha_j: Share | None
     j: Nanoseconds | None
-    cs_lower: RecordDecimal | None
-    cs_upper: RecordDecimal | None
+    cs_lower: LearningRecordDecimal | None
+    cs_upper: LearningRecordDecimal | None
     concentration_report_ref: Ref | None
     excluded_counts: tuple[tuple[Ref, Nanoseconds], ...]
     window_start_ns: Nanoseconds
@@ -294,10 +294,10 @@ class ParamChange(LabModel):
     rule_version_id: RuleId
     new_rule_version_id: RuleId
     name: Ref
-    old: RawDecimal
-    new: RawDecimal
-    predicted_frequency_before: Annotated[RawDecimal, Field(gt=0)] | None
-    predicted_frequency_after: Annotated[RawDecimal, Field(ge=0)] | None
+    old: LearningRawDecimal
+    new: LearningRawDecimal
+    predicted_frequency_before: Annotated[LearningRawDecimal, Field(gt=0)] | None
+    predicted_frequency_after: Annotated[LearningRawDecimal, Field(ge=0)] | None
 
 
 class CellChange(LabModel):

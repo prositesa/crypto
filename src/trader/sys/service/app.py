@@ -1,8 +1,9 @@
 """Actual Linux Core lifetime: one writer, native vault STATE and public MarketHub.
 
 Owner: Linux port L8. The guarded entry imports this composition after hardening.
-There is no core schema or settings-row repository yet: opening and grading do
-not create tables, and preflight stays UNVERIFIED. No trading owner is invented.
+The real execution Store owns migrations, the single writer and audit startup.
+Observed schema metadata does not complete preflight or grant trading authority.
+Authenticated settings-row composition remains separate from this bootstrap.
 """
 
 import asyncio
@@ -23,12 +24,15 @@ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketWiring
 from trader.config.errors import ConfigError
 from trader.config.keys import (
+    PHASE_5_JOURNAL_KEYS,
     RUNTIME_DB_BUSY_TIMEOUT_MS,
     RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
     RUNTIME_HEARTBEAT_INTERVAL_S,
 )
 from trader.config.settings import Settings, load_settings
-from trader.store import DatabaseSettings, SqliteGradeRecord, Store, core_database_settings
+from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
+from trader.store.migrate import SchemaFact
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.health_wire import CoreHealth
@@ -163,12 +167,23 @@ class ServicePorts:
     server_factory: ServerFactory = CoreServer
 
 
+def _journal_timeout_ms(settings: Settings) -> int:
+    keys = tuple(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
+    if len(keys) != 1:
+        raise ValueError("execution journal key registration refused")
+    value = settings.get(keys[0])
+    if type(value) is not int or value <= 0:
+        raise ValueError("execution journal wait configuration refused")
+    return value
+
+
 def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog) -> ServicePorts:
     """Bind actual native owners; no injected policy, fake engine or readiness flag."""
+    timeout_ms = _journal_timeout_ms(settings)
     clock = SystemClock()
     return ServicePorts(
         clock=clock,
-        store=Store(clock),
+        store=ExecutionStoreRuntime(clock, journal_timeout_ms=timeout_ms),
         wiring=BinanceMarketWiring.production(settings),
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
@@ -336,7 +351,7 @@ async def run_service(
         path = settings.bootstrap.ipc_socket_path()
         if path is None:
             raise ValueError("Linux public service requires a Unix socket")
-        ports.store.open_writer(
+        schema = ports.store.open_writer(
             core_database_settings(
                 settings.bootstrap.data_path(),
                 busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
@@ -350,7 +365,11 @@ async def run_service(
             sqlite_grade=initial.store_state,
             sqlite_version=ports.store.grade().version,
             vault_state=initial.vault_state,
-            schema="UNVERIFIED",
+            schema=(
+                f"{schema.database_name}:v{schema.version}:{schema.checksum}"
+                if type(schema) is SchemaFact
+                else "UNVERIFIED"
+            ),
             settings_rows=(
                 "DEFAULTS_VERSION_0" if not any(settings.versions.values()) else "SUPPLIED_ROWS"
             ),
@@ -422,7 +441,8 @@ def parse_arguments(arguments: Sequence[str]) -> Arguments:
 
 
 def _load_configuration(parsed: Arguments) -> Settings:
-    # Store has no row repository yet: these are real empty rows, not fabricated saved ones.
+    # Empty bootstrap rows are explicit. Generic Store history is not authenticated
+    # HUMAN configuration; its trusted import/composition remains a separate owner.
     settings = load_settings(parsed.bootstrap, ())
     if settings.bootstrap.ipc_socket_path() is None:
         raise ValueError("Linux service requires Unix IPC")
@@ -438,10 +458,10 @@ def main(arguments: Sequence[str]) -> int:
             parsed = parse_arguments(arguments)
             descriptor.value = parsed.descriptor
             settings = _load_configuration(parsed)
+            ports = production_ports(settings, descriptor, log)
         except (ConfigError, ValueError):
             log.emit("service", state="CONFIGURATION_REFUSED")
             return EXIT_CONFIG
-        ports = production_ports(settings, descriptor, log)
         return asyncio.run(run_service(settings, ports, install_signals=True))
     except Exception:  # noqa: BLE001 -- Native failures cross a fixed, non-echoing boundary.
         with suppress(OSError, ValueError):

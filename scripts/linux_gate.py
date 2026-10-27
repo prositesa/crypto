@@ -221,6 +221,13 @@ ARM64_SPOT_TESTS: Final = (
     "tests/safebox/vault/test_vault_contract.py",
     "tests/safebox/vault/test_vault_key.py",
     "tests/safebox/vault/test_writer_runtime.py",
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_custody.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_wsauth.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------

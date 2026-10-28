@@ -622,3 +622,140 @@ def test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_cryp
         for owner in opened:
             owner.close()
         slot.close()
+
+
+@pytest.mark.parametrize("index", [0, 1], ids=["okx-connect", "bybit-renew"])
+def test_public_webcrypto_acceptance_has_an_explicit_assertion_witness(
+    monkeypatch: pytest.MonkeyPatch, index: int
+) -> None:
+    clock = ManualClock()
+    slot = session(monkeypatch, index, clock=clock)
+    clock.value = 599_999_999_999
+    candidate = None
+    try:
+        try:
+            candidate = slot.consume(
+                VECTORS[index]["envelope_utf8"].encode(), device_binding=DEVICE
+            )
+        except IntakeRefusedError:
+            candidate = None
+        assert candidate is not None, "valid public WebCrypto input must produce an opaque holder"
+        assert type(candidate) is HmacSigningKey
+        assert not candidate._secret.is_wiped
+        if candidate._passphrase is not None:
+            assert not candidate._passphrase.is_wiped
+        assert candidate.sign(MESSAGE).hex() == VECTORS[index]["expected_check_hmac_hex"]
+    finally:
+        if candidate is not None:
+            candidate.close()
+        slot.close()
+
+
+@pytest.mark.parametrize("field", ["api_key_id", "passphrase"])
+def test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers(
+    monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    from trader_safebox.vault.secret import Secret  # noqa: PLC0415 -- Observe the real class locally without changing any original module input.
+
+    slot = session(monkeypatch)
+    values = {**VECTORS[0]["credentials"], field: "bad" + chr(10) + field}
+    packet = reference_seal(slot.offer, canonical(values))
+    created: list[Secret] = []
+    original = Secret.from_text
+
+    def observed(text: str) -> Secret:
+        owner = original(text)
+        created.append(owner)
+        return owner
+
+    monkeypatch.setattr(Secret, "from_text", observed)
+    try:
+        with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+            slot.consume(packet, device_binding=DEVICE)
+        assert len(created) == 2
+        for owner in created:
+            assert owner.is_wiped
+            assert not any(owner._buffer)
+        assert slot.consumed
+    finally:
+        for owner in created:
+            owner.wipe()
+        slot.close()
+
+
+@pytest.mark.parametrize("fault", ["compressed-point", "iv-11", "duplicate-plaintext"])
+def test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    slot = session(monkeypatch)
+    offer = slot.offer
+    plaintext = canonical(VECTORS[0]["credentials"])
+    if fault == "duplicate-plaintext":
+        plaintext = b'{"api_key_id":"SYNTHETIC_OKX_ID",' + plaintext[1:]
+        assert json.loads(plaintext) == VECTORS[0]["credentials"]
+    packet = json.loads(reference_seal(offer, plaintext))
+    client = ec.derive_private_key(2, ec.SECP256R1())
+    raw_server = base64.urlsafe_b64decode(offer.public_key + "=")
+    server = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw_server)
+    shared = client.exchange(ec.ECDH(), server)
+    key = HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=offer.intake_id.encode("ascii"),
+        info=f"trader-venue-key-v1|{offer.venue}|{offer.purpose}".encode(),
+    ).derive(shared)
+    aad = canonical(
+        {"v": 1, "intake_id": offer.intake_id, "venue": offer.venue, "purpose": offer.purpose}
+    )
+    iv = bytes(range(12))
+    if fault == "compressed-point":
+        raw = base64.urlsafe_b64decode(packet["ephemeral_public_key"] + "=")
+        compressed = bytes([2 + (raw[-1] & 1)]) + raw[1:33]
+        assert len(compressed) == 33
+        sdk_peer = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), compressed)
+        assert sdk_peer.public_numbers() == client.public_key().public_numbers()
+        packet["ephemeral_public_key"] = binary(compressed)
+    elif fault == "iv-11":
+        iv = bytes(range(11))
+        packet["iv"] = binary(iv)
+        packet["ciphertext"] = binary(AESGCM(key).encrypt(iv, plaintext, aad))
+    raw_ciphertext = base64.urlsafe_b64decode(
+        packet["ciphertext"] + "=" * (-len(packet["ciphertext"]) % 4)
+    )
+    assert AESGCM(key).decrypt(iv, raw_ciphertext, aad) == plaintext
+    original = intake._open
+    calls: list[int] = []
+    opened: list[HmacSigningKey] = []
+
+    def observed(
+        private: ec.EllipticCurvePrivateKey,
+        envelope: intake._Envelope,
+        context: IntakeOffer,
+        masker: Masker,
+    ) -> HmacSigningKey | None:
+        calls.append(1)
+        result = original(private, envelope, context, masker)
+        if result is not None:
+            opened.append(result)
+        return result
+
+    monkeypatch.setattr(intake, "_open", observed)
+    try:
+        with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+            slot.consume(canonical(packet), device_binding=DEVICE)
+        assert calls == ([1] if fault == "duplicate-plaintext" else [])
+        assert slot.consumed
+    finally:
+        for owner in opened:
+            owner.close()
+        slot.close()
+
+
+def test_cancel_releases_the_actual_ephemeral_private_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with session(monkeypatch) as slot:
+        original_private = slot._private
+        assert isinstance(original_private, ec.EllipticCurvePrivateKey)
+    assert slot._private is None
+    assert slot.consumed

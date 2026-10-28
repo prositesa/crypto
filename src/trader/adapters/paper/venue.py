@@ -22,21 +22,23 @@ from trader.adapters.paper.state import (
 from trader.adapters.paper.wire import PaperWire, WirePlan
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
-from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.exec_ids import DispatchKey
 from trader_domain.outcomes import ClassifiedOutcome, ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.paper_ports import (
     PaperDelivery,
     PaperEngineRecord,
-    PaperFillFacts,
     PaperIntentContext,
     PaperIntentSource,
-    PaperOrderFacts,
     PaperSaved,
     PaperState,
     PaperStore,
     PaperTransition,
     decode_state,
     encode_state,
+    native_facts,
+    project_algo,
+    project_fill,
+    project_order,
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_records import canonical_json, plain_object
@@ -54,7 +56,6 @@ from trader_domain.venue_core import CoreAlgo, CoreFill, CoreOrder, VenueCore
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
-    AlgoType,
     AmendRequest,
     CancelRequest,
     ConfigKind,
@@ -256,69 +257,13 @@ class PaperVenue:
         )
 
     def _order(self, core: VenueCore, row: CoreOrder) -> VenueOrder:
-        request = row.request
-        generated = row.ownership is Ownership.EXCHANGE_LIQUIDATION
-        return VenueOrder(
-            scope=self.scope,
-            key=request.key,
-            family=core.profile.family,
-            order_id=row.order_id,
-            client_id=row.order_id if generated else request.client_id,
-            side=request.side,
-            order_type=AlgoType(request.order_type.value),
-            status=row.status,
-            quantity=request.quantity,
-            executed_quantity=row.executed_quantity,
-            price=request.price,
-            average_price=row.average_price(inverse=core.inverse),
-            tif=request.tif,
-            good_till_date_ms=request.good_till_date_ms,
-            reduce_only=request.reduce_only,
-            update_time_ms=row.updated_ns // 1_000_000,
-            ownership=row.ownership,
-        )
+        return project_order(core.profile, row)
 
     def _algo(self, core: VenueCore, row: CoreAlgo) -> VenueAlgo:
-        request = row.request
-        return VenueAlgo(
-            scope=self.scope,
-            key=request.key,
-            family=core.profile.family,
-            algo_id=row.algo_id,
-            client_id=request.client_id,
-            child_order_id=row.child_order_id,
-            side=request.side,
-            algo_type=request.algo_type,
-            status=row.status,
-            quantity=request.quantity,
-            trigger_price=request.trigger_price,
-            limit_price=request.limit_price,
-            tif=request.tif,
-            good_till_date_ms=request.good_till_date_ms,
-            working_type=WorkingType.MARK_PRICE,
-            reduce_only=request.reduce_only,
-            close_position=request.close_position,
-            update_time_ms=row.updated_ns // 1_000_000,
-            ownership=Ownership.OWN,
-        )
+        return project_algo(core.profile, row)
 
     def _fill(self, core: VenueCore, row: CoreFill, index: int) -> VenueFill:
-        order = core.orders[row.order_id]
-        return VenueFill(
-            scope=self.scope,
-            key=core.profile.key,
-            trade_id=f"PAPERF-{core.profile.key.text}-{index}",
-            order_id=row.order_id,
-            client_id=row.order_id if row.liquidation else order.request.client_id,
-            side=order.request.side,
-            quantity=row.quantity,
-            price=row.price,
-            commission=row.commission,
-            commission_asset=core.profile.commission_asset,
-            realized_pnl=row.realized_pnl,
-            event_time_ms=row.utc_ns // 1_000_000,
-            ownership=Ownership.EXCHANGE_LIQUIDATION if row.liquidation else Ownership.OWN,
-        )
+        return project_fill(core.profile, row, index, tuple(core.orders.values()))
 
     def _stamp(self, clock: PaperOperationClock, native_ns: int) -> EventStamp:
         return EventStamp(
@@ -511,50 +456,6 @@ class PaperVenue:
                 )
         return tuple(result)
 
-    def _facts(
-        self, state: PaperState, cores: dict[InstrumentKey, VenueCore]
-    ) -> tuple[tuple[PaperOrderFacts, ...], tuple[PaperFillFacts, ...]]:
-        contexts = {context.dispatch_key: context for context in state.contexts}
-        orders: list[PaperOrderFacts] = []
-        fills: list[PaperFillFacts] = []
-        for core in cores.values():
-            children = {
-                algo.child_order_id: algo
-                for algo in core.algos.values()
-                if algo.child_order_id is not None
-            }
-            for row in core.orders.values():
-                normal = self._order(core, row)
-                context = contexts[row.request.dispatch_key]
-                if row.ownership is Ownership.EXCHANGE_LIQUIDATION:
-                    context = PaperIntentContext(
-                        **{**context.model_dump(mode="python"), "origin": "SYSTEM"}
-                    )
-                child = children.get(row.order_id)
-                orders.append(
-                    PaperOrderFacts(
-                        normal=normal,
-                        conditional=None if child is None else self._algo(core, child),
-                        context=context,
-                        utc_ns=row.updated_ns,
-                    )
-                )
-            orders.extend(
-                PaperOrderFacts(
-                    normal=None,
-                    conditional=self._algo(core, algo),
-                    context=contexts[algo.request.dispatch_key],
-                    utc_ns=algo.updated_ns,
-                )
-                for algo in core.algos.values()
-                if algo.child_order_id is None
-            )
-            fills.extend(
-                PaperFillFacts(fill=self._fill(core, row, index), utc_ns=row.utc_ns)
-                for index, row in enumerate(core.fills, start=1)
-            )
-        return tuple(orders), tuple(fills)
-
     async def _persist(
         self,
         before: PaperState,
@@ -574,6 +475,7 @@ class PaperVenue:
                     core,
                     book_update_id=records[key].book_update_id,
                     mark_event_ms=records[key].mark_event_ms,
+                    contract_event_ms=records[key].contract_event_ms,
                     captured_utc_ns=clock.now_utc_ns(),
                 )
                 for key, core in cores.items()
@@ -582,7 +484,7 @@ class PaperVenue:
             wire_counter=before.wire_counter + 1,
         )
         state = decode_state(encode_state(state))
-        orders, fills = self._facts(state, cores)
+        orders, fills = native_facts(state)
         events = self._events(before, cores, clock)
         if plan.fault == "EVENT_DROP":
             events = ()
@@ -636,6 +538,7 @@ class PaperVenue:
                 core,
                 book_update_id=observation.book_update_id,
                 mark_event_ms=observation.mark_event_ms,
+                contract_event_ms=observation.contract_event_ms,
                 captured_utc_ns=clock.now_utc_ns(),
             )
         return cores, records
@@ -679,10 +582,10 @@ class PaperVenue:
             snapshot,
         )
 
-    def _dispatch_id(self, operation: str, key: DispatchKey) -> str:
+    def _dispatch_id(self, key: DispatchKey) -> str:
         return sha256(
             canonical_json(
-                (operation, key.intent_id, key.purpose.value, key.attempt, key.slice)
+                ("PAPER_DISPATCH_V1", key.intent_id, key.purpose.value, key.attempt, key.slice)
             ).encode("ascii")
         ).hexdigest()
 
@@ -707,13 +610,25 @@ class PaperVenue:
         if saved.transition.wire_fault == "BEFORE_NOT_SENT":
             return self._outcome(OutcomeClass.NOT_SENT, "original_not_sent")
         snapshot = reply_type.model_validate_json(saved.transition.reply_json, strict=True)
-        if self._is_rejected(snapshot):
-            return self._outcome(OutcomeClass.REJECTED, "original_matching_refusal", code=-2010)
+        code = self._matching_refusal(saved, snapshot)
+        if code is not None:
+            return self._outcome(OutcomeClass.REJECTED, "original_matching_refusal", code=code)
         return self._outcome(OutcomeClass.ACCEPTED, "original_committed_result", snapshot)
 
     @staticmethod
-    def _is_rejected(value: object) -> bool:
-        return isinstance(value, VenueOrder) and value.status is OrderStatus.REJECTED
+    def _matching_refusal(saved: PaperSaved, value: object) -> int | None:
+        if not isinstance(value, VenueOrder) or value.status is not OrderStatus.REJECTED:
+            return None
+        matches = [
+            row
+            for engine in saved.transition.state.engines
+            if engine.profile.key == value.key
+            for row in engine.orders
+            if row.order_id == value.order_id
+        ]
+        if len(matches) != 1 or type(matches[0].rejection_code) is not int:
+            raise ValueError("committed native refusal has no exact Core reason")
+        return matches[0].rejection_code
 
     @staticmethod
     def _reply_kind(reply_type: type[VenueOrder | VenueAlgo | VenueConfig]) -> ReplyKind:
@@ -762,8 +677,10 @@ class PaperVenue:
             clock = self._clock()
             if clock.monotonic_ns() >= deadline_ns:
                 return self._outcome(OutcomeClass.NOT_SENT, "deadline")
-            identity = self._dispatch_id(operation, request.dispatch_key)
-            digest = sha256(_model_json(request).encode("ascii")).hexdigest()
+            identity = self._dispatch_id(request.dispatch_key)
+            digest = sha256(
+                canonical_json((operation, _model_json(request))).encode("ascii")
+            ).hexdigest()
             prior = self.store.operation(self.scope, identity)
             if prior is not None:
                 if prior.transition.input_digest != digest:
@@ -828,8 +745,9 @@ class PaperVenue:
         await self.waiter.wait_until(clock.monotonic_ns() + plan.rtt_ns)
         if plan.fault == "AFTER_LOST_REPLY" or self.market.clock.monotonic_ns() >= deadline_ns:
             return self._outcome(OutcomeClass.INDETERMINATE, "committed_reply_lost")
-        if self._is_rejected(snapshot):
-            return self._outcome(OutcomeClass.REJECTED, "matching_refusal", code=-2010)
+        code = self._matching_refusal(saved, snapshot)
+        if code is not None:
+            return self._outcome(OutcomeClass.REJECTED, "matching_refusal", code=code)
         return self._outcome(
             OutcomeClass.ACCEPTED,
             "durable_reply",
@@ -897,6 +815,18 @@ class PaperVenue:
             VenueAlgo,
         )
 
+    def _amend(self, core: VenueCore, request: AmendRequest) -> VenueOrder:
+        if not core.profile.capabilities.amend:
+            raise ValueError("amend is not supported by this explicit Paper profile")
+        return self._order(
+            core,
+            core.revise(
+                self._target(core, request, algo=False),
+                quantity=request.quantity,
+                price=request.price,
+            ),
+        )
+
     async def amend_order(
         self, token: DispatchToken, request: AmendRequest, *, deadline_ns: int
     ) -> VenueResult[VenueOrder]:
@@ -905,14 +835,7 @@ class PaperVenue:
             token,
             request,
             deadline_ns,
-            lambda core: self._order(
-                core,
-                core.revise(
-                    self._target(core, request, algo=False),
-                    quantity=request.quantity,
-                    price=request.price,
-                ),
-            ),
+            lambda core: self._amend(core, request),
             VenueOrder,
         )
 

@@ -28,6 +28,9 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-28; exact owners on work board)
 
+E10 dependency repair claim BEFORE edits: Root assigns existing qualified OMS row from4f4db61e only, with exact independent pins/copy-home/count controls, and newly owns src/trader_domain/rate_budget.py for finite post-construction compatibility metadata assignments. Rate-budget base Git blob20e0a3dafe9acca3680df2830d1409def3d1b48b equals current PR20 HEAD and that owner file is unmodified. Keep all10 legacy module metadata values/order, every class/function AST/calculation/public ABI; no rule waiver or broad unfinishedPR20 merge. Claim r2-native-profile/dependency-claim.json SHA4ff5a75e695bd78e1041e9a9f6489078dca35a40b629f036f9578818ea2d4c1e. Expected33 baseline+11 E10=44 total/42 restricted/five later classes. Original A RED727/3 and all raw/control bytes remain preserved; no old227 replay. NEXT implement exact dependency repair and meaningful compatibility control, then failed/changed scope only.
+
+
 Historical claim checkpoint (superseded by current E10 Now/row; exact restricted-list count is29, all-grant assertion31): E10 inherited metadata repair claim (before edits): base11a37 has32 actual Phase5 grant rows, including existing class Bus, but its independent tripwire pins/count still31 and later-class check still2. First source proof REFUSED honestly before native. Root directs exact Bus literal/count/foreign-home correction in owned tripwires, preserving all32 original source grant ASTs and Bus product bytes; E10 adds11 rows, total43/fourlaterclasses. No new Bus grant or Bus227 replay. Canonical claim SHA 709feda89415aa5d9d46531fec4b4ebef6ad19e87e2a00b8467371f2944c9846; source/tests WIP/native0. NEXT close exact inverse/static proof then actual affected E10/architecture native scope.
 
 

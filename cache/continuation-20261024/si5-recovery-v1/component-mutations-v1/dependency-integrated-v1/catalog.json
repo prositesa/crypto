@@ -1,0 +1,575 @@
+{
+  "schema": 1,
+  "source_head": "078eba0c9aeeeaf6d0ed285810b09025a296625a",
+  "source_zip_sha256": "7a6e38646d97f5ac7ec357702ac03c17afb1eb400b38dc8bdcc62befb17fdf96",
+  "candidate_count": 20,
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "candidates": [
+    {
+      "id": "SI5_PEER1000_ACCEPTED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission._kernel_peer",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "2fd73011f9dd36df21ba5f727e964b566d380e4c01741700b38a9b189fb4f721",
+      "edits": [
+        {
+          "before": "peer = self._policy.peers.get(uid)",
+          "after": "peer = self._policy.peers.get(uid, self._policy.peers[1001])"
+        }
+      ],
+      "mutant_source_sha256": "f7c42886f637e745a1d8e55caa01ea6350a1d93219f87bdb34f6259b554b0a92",
+      "selector": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_unlisted_kernel_uid_is_closed_before_any_read",
+        "AST_sha256": "6e4799620ffea794e36bd140400e5de38b7e9ea074c5cfa99e7352c5b0cf54a4",
+        "line_start": 78,
+        "line_end": 86
+      },
+      "effective_requirement": "SI5 line1927 peer1000 accepted",
+      "fault": "Use core fallback for a real unknown kernel UID; no caller peer double.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_PREAUTH_READ",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission.accept",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "7f02f89efcf6be58e88f08119df98f0251d231c972aa443ac4788da7fb4d8680",
+      "edits": [
+        {
+          "before": "peer, pid = self._kernel_peer(raw)",
+          "after": "raw.recv(1)\n            peer, pid = self._kernel_peer(raw)"
+        }
+      ],
+      "mutant_source_sha256": "97324e0fc841e245c2b5ae85363a81b1455e1544cb9e377ba99d3df70982f1c6",
+      "selector": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_unlisted_kernel_uid_is_closed_before_any_read",
+        "AST_sha256": "6e4799620ffea794e36bd140400e5de38b7e9ea074c5cfa99e7352c5b0cf54a4",
+        "line_start": 78,
+        "line_end": 86
+      },
+      "effective_requirement": "SI5 lines1906,1931 auth at accept before any read",
+      "fault": "Consume one real queued byte before authenticating the unknown kernel peer.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_KERNEL_PID_FABRICATED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission._kernel_peer",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "2fd73011f9dd36df21ba5f727e964b566d380e4c01741700b38a9b189fb4f721",
+      "edits": [
+        {
+          "before": "return peer, pid",
+          "after": "return peer, 0"
+        }
+      ],
+      "mutant_source_sha256": "5571204a3dbca8ceb3c1f8cb76c6829d620ac9f210ea686f131012f408c17a9a",
+      "selector": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+        "AST_sha256": "aed2839f5662e56e0ab6caad32f1b52e8b903e3ee10fa3e9359513f55dbee400",
+        "line_start": 63,
+        "line_end": 72
+      },
+      "effective_requirement": "SI1 real SO_PEERCRED identity / SI5 peer matrix native socket",
+      "fault": "Return a fabricated PID instead of the actual sender PID.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "SI5_CONNECTION_QUOTA_REMOVED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission._reserve",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "ec79158dfd256094a54a665ceba1490efe7de06af9f3a766088bc50cc85f9809",
+      "edits": [
+        {
+          "before": "if (\n                self._policy.total_connections\n                and len(self._active) >= self._policy.total_connections\n            ) or (peer.max_connections and self._counts.get(peer.uid, 0) >= peer.max_connections):",
+          "after": "if False:"
+        }
+      ],
+      "mutant_source_sha256": "3c5caad1dffec28d348349070c39f8c76f1f362f8c8a5220c6ce515266f24397",
+      "selector": "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_core_quota_refuses_before_read_and_release_allows_next_connection",
+        "AST_sha256": "c4cf94682396fdffde0662d29dcfe97234403a852600b30582a8a35dcb4a3856",
+        "line_start": 89,
+        "line_end": 106
+      },
+      "effective_requirement": "SI5 line1931 quota removed",
+      "fault": "Complete quota guard removal (total and per-peer) allows seventh actual core connection under unchanged matrix.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_PREQUOTA_READ",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission.accept",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "7f02f89efcf6be58e88f08119df98f0251d231c972aa443ac4788da7fb4d8680",
+      "edits": [
+        {
+          "before": "lease = self._reserve(raw, peer, pid)",
+          "after": "raw.recv(1)\n            lease = self._reserve(raw, peer, pid)"
+        }
+      ],
+      "mutant_source_sha256": "e8ebf45b3c990b2bde17ea74efbb58fa9ace92d3f26ade27a0467250390fe1c0",
+      "selector": "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_core_quota_refuses_before_read_and_release_allows_next_connection",
+        "AST_sha256": "c4cf94682396fdffde0662d29dcfe97234403a852600b30582a8a35dcb4a3856",
+        "line_start": 89,
+        "line_end": 106
+      },
+      "effective_requirement": "SI1 admission quota before read / SI5 line1907",
+      "fault": "Authenticated seventh core consumes data before quota refusal; original six are unchanged real UIDs.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_REFUSED_SOCKET_NOT_CLOSED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission.accept",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "7f02f89efcf6be58e88f08119df98f0251d231c972aa443ac4788da7fb4d8680",
+      "edits": [
+        {
+          "before": "except BaseException:\n            raw.close()",
+          "after": "except BaseException:\n            pass"
+        }
+      ],
+      "mutant_source_sha256": "440a187fba5f84042164587f31db958a5b9a883b6497be915c271b5d26a976ed",
+      "selector": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_unlisted_kernel_uid_is_closed_before_any_read",
+        "AST_sha256": "6e4799620ffea794e36bd140400e5de38b7e9ea074c5cfa99e7352c5b0cf54a4",
+        "line_start": 78,
+        "line_end": 86
+      },
+      "effective_requirement": "SI5 line1906 unknown peer closed before any read",
+      "fault": "Preserve refusal but leak the owned native accepted descriptor.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_LEASE_QUOTA_NOT_RELEASED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission.release_closed",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "52b93b1b5b38129d06c895baaf584019013d9801e17ded393636ad7b1d960788",
+      "edits": [
+        {
+          "before": "self._active.remove(lease)\n                self._counts[lease.uid] -= 1",
+          "after": "pass"
+        }
+      ],
+      "mutant_source_sha256": "d88404688ee646f83c2fb49f2d9f62255d5a3c6d0c9c33ba5dab88492dd53427",
+      "selector": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+        "AST_sha256": "aed2839f5662e56e0ab6caad32f1b52e8b903e3ee10fa3e9359513f55dbee400",
+        "line_start": 63,
+        "line_end": 72
+      },
+      "effective_requirement": "SI1 connection quotas / lease release on close",
+      "fault": "Closing actual admitted connection fails to return its quota slot.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_FRAME_FAILURE_LEASE_NOT_CLOSED",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "read_write",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "a18eb72ac813bc13b5596481ce763c2c6fb1afe2df1b6ada9a36e34a909dd2fe",
+      "edits": [
+        {
+          "before": "except BaseException:\n        connection.close()",
+          "after": "except BaseException:\n        pass"
+        }
+      ],
+      "mutant_source_sha256": "4313e84b89331e75d74b47881b76c889f5026eb6e17043b75652bddc8ca042f5",
+      "selector": "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_invalid_body_closes_native_connection_and_releases_slot",
+        "AST_sha256": "5212b45f82e7035cc0abf5b5e896e0be8aa8e0e69bbe3478a170302902393406",
+        "line_start": 152,
+        "line_end": 159
+      },
+      "effective_requirement": "SI5 bounded frame ownership cleanup",
+      "fault": "Invalid native frame raises the correct FrameError but fails to close/release lease.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_NONCORE_WRITE_VERB_ACCEPTED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "AcceptedConnection.require_verb",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "9c8427912b13deb25d1adb0842fb581a3869d4a48723bcf73305482180aa7317",
+      "edits": [
+        {
+          "before": "if verb not in self._peer.verbs:",
+          "after": "if False:"
+        }
+      ],
+      "mutant_source_sha256": "efc8d7f5237d14b378f5850a89c283b871680848d647f74f79fdb9144d59d4eb",
+      "selector": "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+        "AST_sha256": "e2928d9d31a554ba47a299b860c9da612c6068f8dfaf774e341c3dedeb48d4dc",
+        "line_start": 137,
+        "line_end": 148
+      },
+      "effective_requirement": "SI1 fixedpeer verbs / SI5 line1888",
+      "fault": "Real accepted portal UID1002 is incorrectly permitted gate.write.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_OVERSIZE_BODY_READ_BEFORE_REFUSAL",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_read_frame",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "9aa1ab1774bb13e1e01cbcd8580501c9e7349990ccef18b21f1a652f162cf2ea",
+      "edits": [
+        {
+          "before": "if not 0 < length <= connection.max_frame_bytes == _MAX_FRAME_BYTES:",
+          "after": "if False:"
+        }
+      ],
+      "mutant_source_sha256": "aea76bd5704f1ac90b92fad79fc12565c26fd873c85212e87be8e9f693b6a1c3",
+      "selector": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_oversize_prefix_refuses_before_reading_or_allocating_body",
+        "AST_sha256": "73acf7dee19be24d36c234e023908c86f7baf33ff7d1e383ace523c0b85c274a",
+        "line_start": 97,
+        "line_end": 109
+      },
+      "effective_requirement": "ABI lines3767-3768 request length bound before allocation/read",
+      "fault": "Remove pre-body length check, consumes marker then wrong timeout refusal instead of immediate length refusal; later decode cap remains, no claim oversized payload accepted.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "SI5_FRAME_DEADLINE_REMOVED",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_read_frame",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "9aa1ab1774bb13e1e01cbcd8580501c9e7349990ccef18b21f1a652f162cf2ea",
+      "edits": [
+        {
+          "before": "deadline = started + connection.frame_deadline_ms * 1_000_000",
+          "after": "deadline = started + 30_000_000_000"
+        }
+      ],
+      "mutant_source_sha256": "33595c6f0e70109df6ec83cc91615411f5debb1fb5d037f29f038acf7d1a754a",
+      "selector": "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+        "AST_sha256": "5f03aa1786367db5b8d4515fad9da2502963d9fe8a376d9353f5856b3fec1872",
+        "line_start": 125,
+        "line_end": 133
+      },
+      "effective_requirement": "SI5 line1931 / ABI3767-3768 absolute1s from first byte",
+      "fault": "Bound is extended to30s so actual split0.6+0.6 frame wrongly succeeds after1s; no fixture timing exception.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_NEXT_FRAME_PREFETCH",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_read_frame",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "9aa1ab1774bb13e1e01cbcd8580501c9e7349990ccef18b21f1a652f162cf2ea",
+      "edits": [
+        {
+          "before": "return decode_write(exact(length))",
+          "after": "body = exact(length)\n    connection.receive(1, 1.0)\n    return decode_write(body)"
+        }
+      ],
+      "mutant_source_sha256": "db69d9d570e6d89da9366a0dbe2aadf084a1a1fd8b2c0bc25c874bb975572fe8",
+      "selector": "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+        "AST_sha256": "c5cb041564a4ab068f2b452acc41a986ea27682229f8bbaba1d07c6c9670f1a9",
+        "line_start": 79,
+        "line_end": 92
+      },
+      "effective_requirement": "SI5 bounded incremental/no-prefetch framing",
+      "fault": "Decode valid first frame but also consumes one byte of next frame before returning; observer queue assertion witnesses it.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "SI5_HUMAN_VERB_WIDENED",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_decode",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "7f4accad88ab58ae523de034988b550cd1745fae56aa7a3ea1e434771b930b65",
+      "edits": [
+        {
+          "before": "or outer[\"verb\"] != \"gate.write\"",
+          "after": "or False"
+        },
+        {
+          "before": "canonical = b'{\"payload\":' + wire.encode(value) + b',\"v\":1,\"verb\":\"gate.write\"}'",
+          "after": "canonical = json.dumps(outer, sort_keys=True, separators=(\",\", \":\")).encode(\"ascii\")"
+        }
+      ],
+      "mutant_source_sha256": "19ed88b89612e0caa4de62d71c3816778aac35fcca888d9812fc677ce87c9f1b",
+      "selector": "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_valid_golden_payload_cannot_authorize_other_outer_metadata",
+        "AST_sha256": "5a3819124d067dad874d9577dc4e7c78c90d0af1c469af92cda1f9c9ede1321e",
+        "line_start": 232,
+        "line_end": 260
+      },
+      "effective_requirement": "SI5 line1930 / ABI3761-3763",
+      "fault": "Remove verb restriction AND fixed canonical verb check; otherwise-valid key.activate is accepted. Canonical payload stays independently valid.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_BOOL_VERSION_ACCEPTED",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_decode",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "7f4accad88ab58ae523de034988b550cd1745fae56aa7a3ea1e434771b930b65",
+      "edits": [
+        {
+          "before": "or type(outer[\"v\"]) is not int",
+          "after": "or False"
+        },
+        {
+          "before": "canonical = b'{\"payload\":' + wire.encode(value) + b',\"v\":1,\"verb\":\"gate.write\"}'",
+          "after": "canonical = json.dumps(outer, sort_keys=True, separators=(\",\", \":\")).encode(\"ascii\")"
+        }
+      ],
+      "mutant_source_sha256": "ee460292ee3755727fa56b3c717338411eb6cfc686504f5b2619090375be0fd6",
+      "selector": "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_valid_golden_payload_cannot_authorize_other_outer_metadata",
+        "AST_sha256": "5a3819124d067dad874d9577dc4e7c78c90d0af1c469af92cda1f9c9ede1321e",
+        "line_start": 232,
+        "line_end": 260
+      },
+      "effective_requirement": "ABI3761 bool version refused",
+      "fault": "Remove exact-int restriction AND fixed canonical metadata reconstruction; True==1 cannot mask target fault.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_UNKNOWN_VERSION_ACCEPTED",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_decode",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "7f4accad88ab58ae523de034988b550cd1745fae56aa7a3ea1e434771b930b65",
+      "edits": [
+        {
+          "before": "or outer[\"v\"] != 1",
+          "after": "or False"
+        },
+        {
+          "before": "canonical = b'{\"payload\":' + wire.encode(value) + b',\"v\":1,\"verb\":\"gate.write\"}'",
+          "after": "canonical = json.dumps(outer, sort_keys=True, separators=(\",\", \":\")).encode(\"ascii\")"
+        }
+      ],
+      "mutant_source_sha256": "0bb63a744cbc043f872554065067749745fb8cc06b1fd988953bb157c5f34fc3",
+      "selector": "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_valid_golden_payload_cannot_authorize_other_outer_metadata",
+        "AST_sha256": "5a3819124d067dad874d9577dc4e7c78c90d0af1c469af92cda1f9c9ede1321e",
+        "line_start": 232,
+        "line_end": 260
+      },
+      "effective_requirement": "ABI3761 other version refused",
+      "fault": "Remove version-value restriction AND fixed canonical version check; v2 with valid payload accepted.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_OUTER_PEER_FIELDS_IGNORED",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_decode",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "7f4accad88ab58ae523de034988b550cd1745fae56aa7a3ea1e434771b930b65",
+      "edits": [
+        {
+          "before": "or set(outer) != {\"v\", \"verb\", \"payload\"}",
+          "after": "or False"
+        },
+        {
+          "before": "canonical = b'{\"payload\":' + wire.encode(value) + b',\"v\":1,\"verb\":\"gate.write\"}'",
+          "after": "canonical = json.dumps(outer, sort_keys=True, separators=(\",\", \":\")).encode(\"ascii\")"
+        }
+      ],
+      "mutant_source_sha256": "8f62feeb7b78e4bf50a7d2e2bda609a48bc32fdb72cd31e08a21cf0b8e5c5ebe",
+      "selector": "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_valid_golden_payload_cannot_authorize_other_outer_metadata",
+        "AST_sha256": "5a3819124d067dad874d9577dc4e7c78c90d0af1c469af92cda1f9c9ede1321e",
+        "line_start": 232,
+        "line_end": 260
+      },
+      "effective_requirement": "ABI3762-3763 unknown/body peer fields refused",
+      "fault": "Drop exact outer-field set AND fixed canonical tail; preserve valid payload and improperly ignore caller peer metadata. DATA decode fault only, not runtime authority.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_NONCANONICAL_FRAME_ACCEPTED",
+      "source_path": "src/trader_safebox/gate/conn.py",
+      "function": "_decode",
+      "source_sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "function_AST_sha256": "7f4accad88ab58ae523de034988b550cd1745fae56aa7a3ea1e434771b930b65",
+      "edits": [
+        {
+          "before": "if canonical != data:",
+          "after": "if False:"
+        }
+      ],
+      "mutant_source_sha256": "98c10088131d9811ce3297979007b1512b425410db4a31daec8750ae4ffaaf23",
+      "selector": "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_conn.py",
+        "function": "test_outer_and_payload_bytes_must_be_canonical",
+        "AST_sha256": "b39d5e91da238c678d041b3324a7cb1a60fa8161087461437989f15e799d1c1c",
+        "line_start": 66,
+        "line_end": 72
+      },
+      "effective_requirement": "ABI canonical exact v1 framing",
+      "fault": "Ignore exact byte comparison so leading whitespace is accepted; strict payload codec stays intact.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_PEER_POLICY_MUTABLE",
+      "source_path": "src/trader_safebox/gate/peers.py",
+      "function": "socket_policy",
+      "source_sha256": "e941e0369c5b98f1d78c35da0dd565c48778341107fec517fd8dda710d8b1938",
+      "function_AST_sha256": "48d1a06f5e59ff3097c4000146513e1012a38c63806ea1ca9471fb8f01d63c44",
+      "edits": [
+        {
+          "before": "MappingProxyType(peers)",
+          "after": "peers"
+        }
+      ],
+      "mutant_source_sha256": "2901cd9fb67e4e020a147adcf500ab59c849827c4f95dd124e60a320f105179b",
+      "selector": "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_peers.py",
+        "function": "test_policy_is_an_immutable_copy_of_data",
+        "AST_sha256": "f9535fa95461fe7379ab82e421a1e32e4cb52fdc505e4b6295190bac3a403a87",
+        "line_start": 54,
+        "line_end": 57
+      },
+      "effective_requirement": "SI1 fixed image DATA immutable peer policy",
+      "fault": "Expose mutable peer map instead of immutable image-derived policy.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_UNSUPPORTED_PA_MODE_FALLBACK",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission.__init__",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "cf7a480cc26edb7f8615f083035147e3d63d77337b9ba6f53b26fb757be94a36",
+      "edits": [
+        {
+          "before": "if type(peer_auth) is not str or peer_auth != \"uid\":",
+          "after": "if False:"
+        }
+      ],
+      "mutant_source_sha256": "e8eeb3110260c160d88d92c43679eca323c18fb06e023474298172305b77777c",
+      "selector": "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_unsupported_modes_are_refused_without_a_fallback",
+        "AST_sha256": "c44c0ca8dbd62a8f3fcd3b66520050c6efc687282d79eb5d2929267b8ddee5e2",
+        "line_start": 140,
+        "line_end": 142
+      },
+      "effective_requirement": "claimed SI1-only PA1 admission/refuse unsupported modes and release on cancellation/error",
+      "fault": "Treat unsupported PA-2 constructor mode as UID fallback despite no PA-2 implementation.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_CANCELLATION_LEASE_NOT_CLOSED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "AcceptedConnection.__exit__",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "9bc4fc8684952b51b2242e6e11688db5fe38590d24e7b485d8da32c0f854a8a1",
+      "edits": [
+        {
+          "before": "self.close()",
+          "after": "if exc_type is None:\n            self.close()"
+        }
+      ],
+      "mutant_source_sha256": "d63f161d8d18d09f6c1d11625ae625103ff2a8c79d7718dcedbad751a67d49aa",
+      "selector": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_context_error_releases_exactly_one_slot",
+        "AST_sha256": "0191b877355e876145380753255470986821d40f354356393bcd5033d825de9c",
+        "line_start": 128,
+        "line_end": 136
+      },
+      "effective_requirement": "claimed SI1-only PA1 admission/refuse unsupported modes and release on cancellation/error",
+      "fault": "Only normal context exit releases real admitted lease; cancellation path leaks its quota slot.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    }
+  ],
+  "equivalent_not_counted": [
+    {
+      "fault": "remove total12 only",
+      "reason": "unchanged matrix perpeer caps sum12; separate runtime quota kill would be equivalent. Existing raised-cap test is conditional defense evidence only."
+    },
+    {
+      "fault": "remove native-type/family guard only",
+      "reason": "real SO_PEERCRED/getpeername and exact raw socket API may still refuse; no generic exception credit."
+    }
+  ],
+  "outside_bounded_goal": "all remaining wholeSI5 listener/protect/PA2/PA3/HTTP/guard/journal/sign/send/rates/status/relay/clock/performance/release obligations remain OPEN",
+  "known_oracle_limits": [
+    "No complete valid duplicate-key fault kill claimed from malformed-payload fixtures. Existing canonical-byte guard still covered by positive/negative baseline.",
+    "Rewinding/exact-boundary fake-clock baseline remains reusable; disabling those guards can exhaust scripted clock before a named assertion, so no generic exception kill claimed.",
+    "No fixture/helper mutation kill credit; actual native provider controls and integrated helper review remain separate required evidence."
+  ],
+  "draft18_preimage": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\draft18-immutable\\catalog.json",
+    "sha256": "133073230fd0aa9d5b9b7874f322105c6b99a0c0644e6c4495efea326b6acded",
+    "reason": "final bounded scope completeness added unsupported PA fallback and cancellation-specific cleanup; no source/test change/count substitution"
+  },
+  "dependency_rebind": {
+    "old_catalog_sha256": "eca05ecbe4ba7d8978bf43aa526a7ad56429a127783de68bdb0613feff9f07f6",
+    "all20original_candidates_exact": true,
+    "all_source_fault_edits_AST_sourcehash_oracleAST_unchanged": true,
+    "no_native_replay": true
+  }
+}

@@ -94,7 +94,14 @@ class PaperMarket:
             or top.update_id < book.last_update_id
         ):
             raise ValueError("book/top lineage is unavailable or inconsistent")
-        if self.view.verdict(key.symbol).status is not VerdictStatus.PASS:
+        verdict = self.view.verdict(key.symbol)
+        if (
+            verdict.status is not VerdictStatus.PASS
+            or verdict.provisional
+            or verdict.excluded
+            or not verdict.gate_open
+            or not verdict.book_judged
+        ):
             raise ValueError("Phase3 market verdict does not permit current Paper matching")
         new_book = prior.book_update_id != book.last_update_id
         if prior.book_update_id is not None and book.last_update_id < prior.book_update_id:

@@ -1,0 +1,26 @@
+{
+  "source_head": "8ce96985ea502ccb756d47c1bc92f269f0d82f59",
+  "source_files": 1582,
+  "ZIP": "dde6301260f89619678afd6967df98b89e19b7826fc5d9b2004558c622d8cae9",
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-SCALAR-DISPATCH-SOURCE-20261028\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-SCALAR-OP2-THOROUGH-20261028",
+    "--",
+    "--hypothesis-profile=thorough",
+    "--hypothesis-show-statistics",
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "reason": "New scalar hash-dispatch source concretely feeds OP2 approvals/verdicts; required10000example proof before originaldev timing, no OP1/OP4 routine replay",
+  "expected_passed": 1,
+  "expected_passing_examples": 10000,
+  "no_warmup_or_timing_metric": true
+}

@@ -1,0 +1,40 @@
+{
+  "status": "SI2_GATE_A_ONLY_ARM_B_NOT_APPLICABLE_NO_NEW_ARM_RUN",
+  "effective_plan_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+  "effective_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+  "applicability": {
+    "gate_a": "PLAN1796 SI2 explicitly M;gate a; PLAN1623-26 full tools+completeA/B",
+    "gate_b": "PLAN1627 applies tasks markedarm64/crypto/timing/sockets/process; SI2notmarkedb",
+    "dependency_SI3": "PLAN1840 explicitly gatea,b, own retainedactualARM receipt",
+    "dependency_SI4": "Owncrypto task ARM receipt remains ownsource/selectedscope"
+  },
+  "source_head": "e415766b11ff31a06fe3bdf3ea5d2fbc76da4cea",
+  "new_default_suite_test": "tests/safebox/test_deny_entry_casefold.py is not in current38ARM_SPOT_TESTS; oneFILErow/docsdelta covered by actualmetadataA8/B8 and requirednewdefaultfullgate39949x2",
+  "retained_ARM_receipts_own_scope_only": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\arm-qualified.json",
+      "sha256": "68c9e08cb8859403274eaec399c71443a8e8a76672bff6488d4b8fa378b14c4b",
+      "status": "GREEN_REQUIRED_ARM_ONLY",
+      "actual_source": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+      "actual_files": 1513,
+      "actual_archive_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+      "actual_passed": 2880,
+      "scope": "Own original SI3/SI4 selected ARM scope only; not freshSI2/currentwholephase evidence"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\official-arm-qualified.json",
+      "sha256": "4178f19ac9b4fc25f50c1e1fc63120ff8d38c0a0ba63c39ed69bf3dafca9618c",
+      "status": "GREEN_REQUIRED_OFFICIAL_ARM46_ONLY",
+      "actual_source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+      "actual_files": 1546,
+      "actual_archive_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+      "actual_passed": 2983,
+      "scope": "Own original SI3/SI4 selected ARM scope only; not freshSI2/currentwholephase evidence"
+    }
+  ],
+  "new_SI2_ARM_runs": 0,
+  "fresh_SI2_ARM_GREEN_claim": false,
+  "x64_to_ARM_inference": false,
+  "phase6_ARM_or_runtime_closure_claim": false,
+  "required_SI2_acceptance": "Actual current-source strict gatea+sourcequalified88+integratedreview+finaldocs/dependencybinding+verifiedmerge; no waiver"
+}

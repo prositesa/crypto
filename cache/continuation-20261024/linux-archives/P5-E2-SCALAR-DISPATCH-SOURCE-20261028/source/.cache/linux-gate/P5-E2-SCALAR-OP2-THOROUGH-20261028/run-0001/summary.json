@@ -1,0 +1,39 @@
+{
+ "label": "P5-E2-SCALAR-OP2-THOROUGH-20261028",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-28T15:38:16.046150+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 117984,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.0,
+   "tail": "{\"files\": 1582, \"directories\": 159, \"skipped\": 0}",
+   "files": 1582,
+   "directories": 159,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 68.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

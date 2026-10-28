@@ -1,0 +1,32 @@
+{
+  "status": "CLAIM_BEFORE_STATIC_TEST_EDITS",
+  "root_main_claim": "84347d686",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "branch": "codex/p6-si4-signing-keys",
+  "base": "8e275d779c3985f497be7ed638583cd4dbd4ef05",
+  "frozen_qualified_source": "ba54513426968aab4110aeb83439f4b324127268",
+  "paths": [
+    "tests/safebox/sign/test_custody.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "before_pins": {
+    "tests/safebox/sign/test_custody.py": "546ac315f99c765a8e39cf09d272388813dd382bbaf7e60dbc9038cf2a33bdcb",
+    "src/trader_safebox/data/MANIFEST.toml": "cf031e7440158d8ac9444f74bec27719ca0adfb1d0c79385451efece61372f65"
+  },
+  "new_cases": [
+    "binance-ed25519-rest",
+    "binance-rsa2048-rest",
+    "bybit-rsa-get",
+    "bybit-rsa-post",
+    "bybit-rsa-websocket-auth"
+  ],
+  "fifth_case_official_evidence": {
+    "url": "https://github.com/bybit-exchange/api-usage-examples/blob/master/V5_demo/wss_demo/python/ws_private_rsa_demo.py",
+    "blob": "ab99b5081726416b06bcfda59a6d848f8173708c",
+    "proof_sha256": "0fa6ccac53c974a5d32905bb22288d12d8adecbad9e0116f2234874d56efaf0f"
+  },
+  "limits": "Append only five conformance cases, minimum imports/public constants/helpers; old function AST and all product source held. Sole test FILEhash within130rows unchanged kinds/locks. No vendor-published signature attribution. Public RFCseed/vendor demo RSA only. OpenSSL reference signing and ALL Docker/native pytest HOLD until ROOT P5 profiling idle release. Static preparation only; no placeholder expected signature acceptance.",
+  "review": "Prior bounded source batch review7045CLOSED0 retained, newtestdelta review OPEN",
+  "next": "Prepare static public keys/preimages and test candidate; await ROOT idle release for independently generated literal answers and focused native qualification",
+  "phase_acceptance": "OPEN"
+}

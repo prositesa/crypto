@@ -1,0 +1,48 @@
+{
+  "schema": "si2-full-legs-preparation-v1",
+  "status": "PREPARED_STATIC_ONLY_HOLD_DOCKER",
+  "adapter_sha256": "29b84108ecda04b1790f3685db35dc72786b59ed6f07328efed7f0304b386cd0",
+  "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "source_pins": 1530,
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "official_gate_sha256": "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949",
+  "expected_image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "expected_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux/amd64"
+  },
+  "retained_tools": {
+    "raw_log_sha256": "fd72d92f0277acbe37d0ec1aacbc2f963dbca94be483db8fc06c91df397f6c99",
+    "parsed_result_sha256": "2dd9723aef82dd3e61e250926f3da0eff79922e9b4e14656740c939af16e15c6",
+    "qualification_sha256": "38c6d8c400998e0f8d295d1728c315040de92fb0ccb2a810d2fb1c82ca982464",
+    "actual_result_preserved": true,
+    "rerun_authorized": false
+  },
+  "source_union_review_sha256": "fcba1c3c0451e730f0fdd0db4963cdb6a125a2c7d3e57c3cf422f3d53f602cf7",
+  "pure_judge_controls": {
+    "positive": 1,
+    "negative": 5,
+    "synthetic_only_no_native": true
+  },
+  "pure_complete_leg_controls": {
+    "positive": 1,
+    "negative": 8,
+    "synthetic_only_no_native": true
+  },
+  "native_runs": 0,
+  "selectors": [],
+  "scope": "complete original A/B legs; original strict observe/compare; actual current tools reused on identical1530inputs",
+  "hold": "No Docker before ROOT independent helper review, separate exact release and idle window after ROOT P5 profiling.",
+  "not_acceptance": "No native gate, mutation, merge, source/full-SI2/P6/release completion.",
+  "preflight_sha256": "a27b2c8d70b1fed4047ccd2d3d562424307b2f22952f67c4dd1856527068dbb3",
+  "readme_sha256": "89da0d8e355b068e64f4b64c456707a73043c9f96a468358a454d7dafc1746d4",
+  "original_template_sha256": "18386003419aa4244039e9c576c347cf634d1390f2cd20054bcd2f9f8e8e2e71",
+  "original_gate_judge_unchanged": true,
+  "execution_not_authorized_by_preparation": true,
+  "next": "Independent exacthelper review then separateROOTidlewindowrelease AFTER ROOTP5profile; no native now."
+}

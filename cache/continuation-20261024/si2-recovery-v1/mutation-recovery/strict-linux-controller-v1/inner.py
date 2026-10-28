@@ -7,7 +7,7 @@ import traceback
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from si2_common import (gate_module, inventory, load, mutated_files, node_matches,
-                        payload_at, qualify, require, sha, verify_pins, write_json)
+                        payload_at, qualify, require, sha, verify_pins, write_json, normalize_recorders)
 
 SOURCE = Path("/src")
 WORK = Path("/work")
@@ -59,6 +59,9 @@ def main():
                 done = subprocess.run(command, cwd=WORK, env=environment, stdout=handle, stderr=subprocess.STDOUT, timeout=900, check=False)
             require(report_path.is_file() and observation_path.is_file(), "missing official/control recorder")
             report, observation = load(report_path), load(observation_path)
+            report, observation = normalize_recorders(report, observation, pristine if not kill else expected[1])
+            write_json(OUT / (name + ".canonical.official.json"), report)
+            write_json(OUT / (name + ".canonical.observation.json"), observation)
             if expected is None:
                 expected_ids = observation["collected"]
                 require(bool(expected_ids) and all(any(node_matches(n, s) for s in tests) for n in expected_ids), "baseline collected unrelated/empty node set")

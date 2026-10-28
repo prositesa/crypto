@@ -1,0 +1,27 @@
+unsorted-dunder-all: [*] `__all__` is not sorted
+  --> tests\unit\execution\test_trade_table.py:23:11
+   |
+21 |   from trader_domain.venue_models import OrderRequest, VenueFill, VenueResult
+22 |
+23 |   __all__ = (
+   |  ___________^
+24 | |     "D",
+25 | |     "DEADLINE",
+26 | |     "NOW",
+27 | |     "close_request",
+28 | |     "proof",
+29 | |     "trade",
+30 | | )
+   | |_^
+help: Apply an isort-style sorting to `__all__`
+   |
+23 | __all__ = (
+   -     "D",
+24 |     "DEADLINE",
+25 |     "NOW",
+26 +     "D",
+27 |     "close_request",
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,384 @@
+{
+  "schema": 2,
+  "status": "FINITE_PR32_RESTORE_OWNER_MAPPING_COMPLETE_WITH_EXPLICIT_FOLLOWUP_DEBTS",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "doc_only_PR_head_at_assignment": "b5402e822",
+  "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+  "source_zip_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+  "source_files": 1513,
+  "effective_plan_hashes": {
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+  },
+  "amendments": "Q-SI3-1/A3 and2026-10-25 reaffirmation override TMP-SB-L6/LOCKED exceptions; P5 AMENDMENT5 preserves SI5 write authority. LXAMENDMENT5 batch producer is separately recorded F01.",
+  "declared_goal": "Restore the independent cached SafeBox vault and retarget the retained Core writer algorithms to own primitives/FileKeys/Clock, with exact architecture registration. This is the explicit ROOT goal, not a new whole-H1/service/switch-over claim.",
+  "source_proofs": {
+    "writer-retarget-source-proof.json": "7f5906f3a83e3c38eb68acae172d1f204bb302433dd5ca62cd3caf75b3e420f0",
+    "writer-extension-claim.json": "ef8c2668ac333477355cad6fd98eca98dfa790200820db226bb42e60d684c33a",
+    "preflight-and-claim.json": "94a04bd1d014d13ec8d6e024972fa13b57fa516aeba777c4ce2d4c2d3ce933ac",
+    "gate-repair-v1/resume-20261028/fullgate-qualified.json": "11993dac735788d43f2a0ed6363f68487c2bc7d4922a0263dc9541bd57b0fc85",
+    "gate-repair-v1/resume-20261028/arm-qualified.json": "68c9e08cb8859403274eaec399c71443a8e8a76672bff6488d4b8fa378b14c4b"
+  },
+  "audit_inputs": {
+    "claim.json": "37bc891c320bcdbd68a536bcf73c02c696196e0eef24feb687ed08614a907bc1",
+    "payload-catalogue.json": "4446da8755885498ea5839810bbbd61a798c7bae77f1e0666f78867fb4dae83c",
+    "count-erratum-v1.json": "3b81f0ed189c5d027539bc2dd6cb54d46559f9e932b7dc87f9a282bb7dbf49eb",
+    "semantic-call-kills-v1.json": "3f2e8e23d3cf49f580bf418dc2276f2e01d62d942528dccddb1a6f3c9e717b7e",
+    "input-frontier-qualification-v1.json": "c85c51e52252925338113851f75d05d65113a6e363afacbb1dfa076c70c6d962",
+    "retarget-causal-qualification-v1.json": "a2291614eb4cbfceef7eadfa987b5179e7bdcfbd1d6f7f40b0c3332621a53764",
+    "next-campaign-scope-v3.json": "6ff9afdda8aaf8655931ed602b283a01dbfe2bade049be452221f00ac4a1175f",
+    "graph-existing-control-v1.json": "c5a86ff8c3b1437fb6c167632f31892024915ed039f18650ef9b5d578e3d9b20"
+  },
+  "counts": {
+    "final_family_mutants": 87,
+    "separate_AW_mutants": 10,
+    "combined": 97,
+    "retained_exception_witnesses": 17,
+    "current_retarget_candidates": 3,
+    "additional_current_trials_executed": 0
+  },
+  "rows": [
+    {
+      "id": "V01",
+      "effective_requirement": "Original tvk1 text, exact64-byte format/AAD/HKDF key-id/index/entry domains; 1MiB/512/64KiB caps",
+      "owned_source": [
+        "vaultkey.py",
+        "fileformat.py",
+        "subkeys.py",
+        "envelope.py",
+        "entry_payload.py",
+        "index_codec.py",
+        "composition.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_shared_kat.py::test_original_public_tvk1_key_text_is_identical",
+        "tests/safebox/vault/test_shared_kat.py::test_original_public_index_ciphertext_is_identical_in_both_directions",
+        "tests/safebox/vault/test_shared_kat.py::test_original_public_entry_ciphertext_is_identical_in_both_directions"
+      ],
+      "retained_mutation_links": [
+        "M01/M02/M03",
+        "H01-H06",
+        "S01/S02/S03",
+        "E01/E02/E03/E04/E05/E06",
+        "V01/V03/V04/V09/V10",
+        "codec I01-I13",
+        "C01/C02/C03/C04/C05/C07"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "M03 current retarget remains unexecuted; retained literal vectors are public data, no Core import."
+    },
+    {
+      "id": "V02",
+      "effective_requirement": "FIFO-only descriptor intake; no path/env fallback, 1KiB cap, close/wipe/partial-key cleanup",
+      "owned_source": [
+        "vaultkey.py",
+        "filekeys.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next",
+        "tests/safebox/vault/test_key_intake.py::test_regular_fd_is_refused_and_closed_without_reading",
+        "tests/safebox/vault/test_key_intake.py::test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib",
+        "tests/safebox/vault/test_key_intake.py::test_a_valid_current_key_is_wiped_when_next_key_parse_fails",
+        "tests/safebox/vault/test_key_intake.py::test_no_environment_fallback_is_used"
+      ],
+      "retained_mutation_links": [
+        "intake I01-I07"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "Descriptor consumption is owned here; actual supervisor/wrapper delivery of fd3 is outside this library restore."
+    },
+    {
+      "id": "V03",
+      "effective_requirement": "Own Secret/Masker/secret scan; closed errors, private input locals cleared, canary registrations",
+      "owned_source": [
+        "secret.py",
+        "scrub.py",
+        "secret_scan.py",
+        "vaultkey.py",
+        "filevault.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_vault_key.py::test_logging_an_object_does_not_export_the_key",
+        "tests/safebox/vault/test_vault_key.py::test_malformed_parser_owned_traceback_locals_do_not_retain_the_input",
+        "tests/safebox/vault/test_key_intake.py::test_registered_keys_and_closed_refusals_do_not_reach_output_or_debug_log",
+        "tests/safebox/vault/test_writer_runtime.py::test_invalid_public_names_leave_only_fixed_errors_and_cleared_owner_frames",
+        "tests/safebox/vault/test_writer_runtime.py::test_constructor_refusal_clears_raw_arguments_before_fixed_public_error"
+      ],
+      "retained_mutation_links": [
+        "M04/M05/M06/M07/M09/M10",
+        "intake I04/I05/I06/I07",
+        "S04/S06/S07",
+        "V02/V06/V08",
+        "C09/C10/C13",
+        "R10/R11"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "This is library/owner test coverage, not an all-command/every-service H1 canary campaign or proof of immutable/library-copy erasure."
+    },
+    {
+      "id": "V04",
+      "effective_requirement": "Authenticated held descriptor reader; owner/mode/parent/symlink checks, framing/error precedence and no prev fallback",
+      "owned_source": [
+        "filevault.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+        "tests/safebox/vault/test_held_index_auth.py::test_relative_open_retains_the_original_parent_after_ancestor_rename",
+        "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+      ],
+      "retained_mutation_links": [
+        "R01-R12"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "R06 current retarget remains unexecuted; historical same-fd facts do not claim current/latest signing readiness."
+    },
+    {
+      "id": "V05",
+      "effective_requirement": "Private atomic write mechanics: O_EXCL/NOFOLLOW, exact0600, short writes, file/previous/directory barriers, inode/cleanup truth",
+      "owned_source": [
+        "filevault.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+        "tests/safebox/vault/test_atomic_file_replace.py::test_temporary_mode_is_exact_independent_of_umask",
+        "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+        "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved"
+      ],
+      "retained_mutation_links": [
+        "AW01-AW10"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "AW06/AW08 are retained reviewed semantic CALL exceptions, not infra. AW03/AW04 ordered trace witnesses cover barriers; no invented separate fchmod-removal trial."
+    },
+    {
+      "id": "V06",
+      "effective_requirement": "Native flock, checked zero-size single-link lock inode, reread under same lock, one5s monotonic deadline and independent-process serialization",
+      "owned_source": [
+        "filevault.py",
+        "clock.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_writer_runtime.py::test_lock_must_be_a_fresh_checked_regular_single_link_inode",
+        "tests/safebox/vault/test_writer_runtime.py::test_real_busy_path_observes_the_original_five_second_deadline",
+        "tests/safebox/vault/test_writer_runtime.py::test_waits_and_eintr_do_not_restart_the_same_deadline",
+        "tests/safebox/vault/test_writer_runtime.py::test_real_lock_release_before_the_deadline_allows_one_mutation",
+        "tests/safebox/vault/test_writer_runtime.py::test_two_processes_open_independent_lock_descriptions_and_lose_no_update"
+      ],
+      "retained_mutation_links": [],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "66-definition Core inverse and retargeted native writer oracles qualify the new package/primitive/Clock binding. No actual lockf-for-flock or CLOEXEC-removal mutant is claimed by the97 catalogue; those remain LX-H1 verifier evidence debt."
+    },
+    {
+      "id": "V07",
+      "effective_requirement": "Explicit init/delivered key, no implicit create, original protocol CRUD/Secret ownership; readers take no writer lock",
+      "owned_source": [
+        "filevault.py",
+        "vault.py",
+        "filekeys.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_writer_runtime.py::test_explicit_create_and_crud_preserve_the_vault_protocol",
+        "tests/safebox/vault/test_writer_runtime.py::test_open_and_store_never_implicitly_create_a_primary",
+        "tests/safebox/vault/test_writer_runtime.py::test_create_refuses_existing_primary_without_resealing",
+        "tests/safebox/vault/test_writer_runtime.py::test_readers_take_no_writer_lock_and_names_never_decrypt_entries",
+        "tests/safebox/vault/test_writer_runtime.py::test_delete_does_not_decrypt_an_entry"
+      ],
+      "retained_mutation_links": [
+        "C06/C11/C13"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "This is native FileVault, not a claim that the portable InMemoryVault fixture exercises filesystem ownership."
+    },
+    {
+      "id": "V08",
+      "effective_requirement": "Generation max/entropy-free refusal, authenticated restore generations, ten hard-linked backups with recoverable eleventh prune member, exact export",
+      "owned_source": [
+        "filevault.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_writer_runtime.py::test_generation_exhaustion_refuses_before_any_nonce",
+        "tests/safebox/vault/test_writer_runtime.py::test_ten_generation_backups_and_interrupted_prune_are_recoverable",
+        "tests/safebox/vault/test_writer_runtime.py::test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header",
+        "tests/safebox/vault/test_writer_runtime.py::test_absent_restore_uses_authenticated_backup_without_implicit_create",
+        "tests/safebox/vault/test_writer_runtime.py::test_explicit_export_publishes_exact_ciphertext_once_without_changing_the_vault",
+        "tests/safebox/vault/test_writer_runtime.py::test_restore_generation_overflow_refuses_before_nonce"
+      ],
+      "retained_mutation_links": [
+        "H01/H02/H03",
+        "C04/C12"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "Do not promote these tests or AW10 into a new whole-owner mutation campaign."
+    },
+    {
+      "id": "V09",
+      "effective_requirement": "Rotation authenticates complete delivered next-key candidate, reseals all entries, prunes old managed key history",
+      "owned_source": [
+        "filevault.py",
+        "filekeys.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_writer_runtime.py::test_rotation_reseals_all_entries_and_removes_managed_old_key_history",
+        "tests/safebox/vault/test_writer_runtime.py::test_rotation_authenticates_its_complete_next_key_candidate_before_publication"
+      ],
+      "retained_mutation_links": [
+        "S01/S02",
+        "V01/V10",
+        "E06",
+        "C11"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": null
+    },
+    {
+      "id": "V10",
+      "effective_requirement": "Prepublication failure/uncertain publication/committed cleanup preserve truthful outcomes;50SIGKILL attempts at5 native stages per leg",
+      "owned_source": [
+        "filevault.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_writer_runtime.py::test_prepublication_write_failure_clears_foreign_context_and_keeps_primary",
+        "tests/safebox/vault/test_writer_runtime.py::test_close_failure_after_commit_does_not_hide_commit_or_retry_a_descriptor",
+        "tests/safebox/vault/test_writer_runtime.py::test_native_replace_failure_preserves_possible_publication_truth",
+        "tests/safebox/vault/test_writer_runtime.py::test_sigkill_during_each_publication_stage_keeps_a_complete_primary"
+      ],
+      "retained_mutation_links": [
+        "AW03-AW10"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "The parameter is range(50), not H1 200. Current A/B full gate actually includes50 each. No power-loss hardware or200-H1 credit."
+    },
+    {
+      "id": "V11",
+      "effective_requirement": "Explicit retained reinitialization archives old ciphertext without old-key reads and authenticates new candidate before publication",
+      "owned_source": [
+        "filevault.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_writer_runtime.py::test_reinitialize_archives_all_ten_generations_and_prev_without_old_key_reads",
+        "tests/safebox/vault/test_writer_runtime.py::test_reinitialize_requires_a_delivered_current_key_before_mutation",
+        "tests/safebox/vault/test_writer_runtime.py::test_reinitialize_authenticates_new_candidate_before_archiving_or_publication",
+        "tests/safebox/vault/test_writer_runtime.py::test_sigkill_reinitialization_never_loses_old_ciphertext"
+      ],
+      "retained_mutation_links": [],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "Inherited Core owner behavior is retargeted and tested; this is not SI9 service state/sbox.db reinitialization authority."
+    },
+    {
+      "id": "V12",
+      "effective_requirement": "Original public known-answer format interoperability and native Intake/FileKeys bindings; no Core import",
+      "owned_source": [
+        "filekeys.py",
+        "clock.py",
+        "composition.py"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_shared_kat.py::test_original_public_envelope_ciphertext_and_native_intake_roles",
+        "tests/safebox/vault/test_shared_kat.py::test_original_public_entry_ciphertext_is_identical_in_both_directions"
+      ],
+      "retained_mutation_links": [
+        "S01/S02/S03",
+        "E01/E02",
+        "V01/V10"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "Data-only shared fixture; independent Core KeyManager custody remains under A3 until actualSI9."
+    },
+    {
+      "id": "V13",
+      "effective_requirement": "Closed graph/grants/manifest and no environment/process/network expansion",
+      "owned_source": [
+        "all19 SI3 module identities as frozen manifest"
+      ],
+      "selected_tests": [
+        "tests/safebox/vault/test_key_intake.py::test_intake_os_access_is_fd_only_without_paths_environment_or_network",
+        "tests/safebox/vault/test_vault_key.py::test_foundation_and_fifo_intake_keep_closed_imports_and_never_open_paths"
+      ],
+      "retained_mutation_links": [
+        "existing current AR-SB-01 seeded import trader.config fixture"
+      ],
+      "status": "DELIVERED_SOURCE_AND_CURRENT_FULL_GATE_COVERED_WITH_RETAINED_CAUSAL_LINKS",
+      "limit": "The existing exact graph-control mapping is c5a86ff8; no TMP shim, ignore_imports or LOCKED exception."
+    }
+  ],
+  "test_file_pins": {
+    "tests/safebox/vault/test_atomic_file_replace.py": "4f9757af454d9206881289f57a364562e36275a6744d069539f6bdb878516676",
+    "tests/safebox/vault/test_file_vault_read.py": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+    "tests/safebox/vault/test_held_index_auth.py": "f961827086be4e47e1be35deab67c87aa2231f13b7a455a482e903cde39659fd",
+    "tests/safebox/vault/test_key_intake.py": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+    "tests/safebox/vault/test_shared_kat.py": "b9a3e1519d8685f4ad58f90572aeaaaf329adb6c5998caebdda6b1386128c9b6",
+    "tests/safebox/vault/test_vault_key.py": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+    "tests/safebox/vault/test_writer_runtime.py": "792947464a4c81ed32840bd1f2aad6b31cdd40e8db2cedb2e5f1c22311a6aad1"
+  },
+  "separate_owned_followups": [
+    {
+      "id": "F01",
+      "requirement": "LX AMENDMENT5 atomic multi-entry mutation under the flock",
+      "effective_owner": "SI3 FileVault producer with SI4 key-custody consumer; ROOT separate PR37 batch change",
+      "disposition": "KNOWN_SEPARATE_SOURCE_DELIVERY_NOT_IN_FROZEN_PR32_RESTORE_GOAL",
+      "fact": "Frozen76df FileVault has no batch method. Retained writer restoration does not claim atomic multi-entry capability. ROOT SI4 FileVault.batch/24-case result is separately source-bound and reviewed; it must be integrated/merged by its own scope before wholeSI3/SI4 acceptance."
+    },
+    {
+      "id": "F02",
+      "requirement": "H1 >=25 mutations, lockf-for-flock/CLOEXEC/fchmod-removal witness and200SIGKILL/C1-C7 reruns",
+      "effective_owner": "LX-H1 adversarial verifier across L6-L10; per-file owner repairs if a real survivor appears",
+      "disposition": "EXPLICIT_GLOBAL_HARDENING_EVIDENCE_DEBT_NOT_INVENTED_FROM97",
+      "fact": "97 retained library/atomic cases and current50SIGKILL/leg do not equal the H1 whole list or200 loop. No absent actual raw witness is called killed. Source/API restore coverage can be assessed separately; ROOT must not declare wholeSI3/LX-H1 complete."
+    },
+    {
+      "id": "F03",
+      "requirement": "Root wrappers env-i/unset/argv-key/no stderr/private fd3 delivery, process_guard and supervisor secret environment",
+      "effective_owner": "LX-L8/L9 supervisor/wrappers and SI9 actual SafeBox wrapper/custody switch-over; operator command integration at its actual owning task",
+      "disposition": "OUTSIDE_BOUNDED_VAULT_LIBRARY_PR32",
+      "fact": "A3 retains independent Core Linux vault/KeyManager untilSI9; no new shim/Core cross-import/LOCKED change."
+    },
+    {
+      "id": "F04",
+      "requirement": "core.sock/SO_PEERCRED, signing admission/no core write verb, sender/network authority, service state/TLS/approval",
+      "effective_owner": "SI5 gate/admission/senders/service with SI4/SI6 producers and SI9 activation",
+      "disposition": "OUTSIDE_BOUNDED_VAULT_LIBRARY_PR32",
+      "fact": "No network/signing/service authority is introduced by restoring this vault library."
+    },
+    {
+      "id": "F05",
+      "requirement": "Real router mount/key movement/import-legacy/init/recreate/no-key retirement and sbox.db binding",
+      "effective_owner": "SI9 migration/activation and later deployment acceptance",
+      "disposition": "FUTURE_EXPLICIT_OWNER_NOT_PR32_SOURCE_COMPLETION",
+      "fact": "Shared known-answer data does not perform data migration or retire Core custody."
+    },
+    {
+      "id": "F06",
+      "requirement": "10,000 production-random nonce witness and all-command canary sweep",
+      "effective_owner": "LX-L6/H1 existing Core runtime and later complete SafeBox activation integration",
+      "disposition": "RETAINED_CORE_EVIDENCE_NOT_NEW_SI3_MEASUREMENT",
+      "fact": "The frozen owner algorithm/entropy seam is inverse-held and current native writer tests pass; old Core10000 receipt references234ae4a8/0a4f6350 are historical. No fresh SI3 10,000-write result or global canary sweep is asserted here."
+    },
+    {
+      "id": "F07",
+      "requirement": "Repository of record and laptop sync",
+      "effective_owner": "SI25, literal SI plan2498 task heading",
+      "disposition": "OUTSIDE_BOUNDED_VAULT_LIBRARY_PR32",
+      "fact": "SI25 does not own the fd3/root-wrapper secret runtime controls listed in F03. This cache evidence work neither implements nor accepts repository-of-record/laptop synchronization product scope."
+    }
+  ],
+  "actual_unmet_within_the_declared_PR32_restore_evidence_goal": [
+    "M03/E09/R06 current finite retargets are static-only; release/review and actual strict qualification remain pending.",
+    "Final ROOT source/integrated disposition and verified PR merge remain pending."
+  ],
+  "no_source_API_hole_found_in_declared_restore_goal": true,
+  "not_closed": [
+    "wholeSI3",
+    "wholeLX-H1",
+    "atomic batch separate PR37 integration",
+    "SI5 services/network authority",
+    "SI25 tooling",
+    "SI9 migration/router activation"
+  ],
+  "H1_mutation_list_is_global_not_a_new_PR32_total": true,
+  "native_run": false,
+  "product_source_or_tests_changed": false,
+  "supersedes_preserved_v1": {
+    "sha256": "15f2c1de04cd69f11abe5144393a2d2ed9e841520c9cedb240054bc2cb6136da",
+    "reason": "Correct the speculative SI25 label in F03 against the literal task heading: SI25 is Repository of record and laptop sync, not fd3/root-wrapper runtime tooling."
+  }
+}

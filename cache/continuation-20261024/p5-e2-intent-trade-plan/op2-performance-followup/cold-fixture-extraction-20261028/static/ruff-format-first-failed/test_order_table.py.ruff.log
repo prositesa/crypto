@@ -1,0 +1,56 @@
+unsorted-dunder-all: [*] `__all__` is not sorted
+  --> tests\unit\execution\test_order_table.py:56:11
+   |
+54 |   from trader_domain.venues import InstrumentKey
+55 |
+56 |   __all__ = (
+   |  ___________^
+57 | |     "CID",
+58 | |     "D",
+59 | |     "E",
+60 | |     "EXCHANGE_MS",
+61 | |     "HORIZON",
+62 | |     "NOW",
+63 | |     "ORDER_ID",
+64 | |     "OTHER_CID",
+65 | |     "R",
+66 | |     "READ1",
+67 | |     "READ2",
+68 | |     "S",
+69 | |     "SENT",
+70 | |     "SETTLE",
+71 | |     "SIGN_MS",
+72 | |     "ZERO",
+73 | |     "native",
+74 | |     "order",
+75 | |     "position",
+76 | |     "scope",
+77 | |     "snapshot",
+78 | |     "stream_event",
+79 | | )
+   | |_^
+help: Apply an isort-style sorting to `__all__`
+   |
+57 |     "CID",
+   -     "D",
+   -     "E",
+58 |     "EXCHANGE_MS",
+--------------------------------------------------------------------------------
+62 |     "OTHER_CID",
+   -     "R",
+63 |     "READ1",
+64 |     "READ2",
+   -     "S",
+65 |     "SENT",
+66 |     "SETTLE",
+67 |     "SIGN_MS",
+68 |     "ZERO",
+69 +     "D",
+70 +     "E",
+71 +     "R",
+72 +     "S",
+73 |     "native",
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

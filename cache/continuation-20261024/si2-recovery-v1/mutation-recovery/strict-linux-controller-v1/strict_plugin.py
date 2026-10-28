@@ -1,9 +1,10 @@
 """Additional observation only; official scripts.linux_gate records all outcomes."""
+import hashlib
 import json
 from pathlib import Path
 import pytest
 
-STATE = {"collected": [], "calls": []}
+STATE = {"collected": [], "calls": [], "node_origins": {}}
 PATH = None
 
 def pytest_addoption(parser):
@@ -15,7 +16,17 @@ def pytest_configure(config):
     PATH = Path(value) if value else None
 
 def pytest_collection_finish(session):
+    work = Path("/work").resolve()
+    root = Path(session.config.rootpath).resolve()
+    ini = Path(session.config.inipath).resolve()
+    STATE["pytest_root"] = root.relative_to(work).as_posix()
+    STATE["pytest_config"] = {"path": ini.relative_to(work).as_posix(), "sha256": hashlib.sha256(ini.read_bytes()).hexdigest()}
     STATE["collected"] = [item.nodeid for item in session.items]
+    for item in session.items:
+        actual = Path(item.path).resolve()
+        if item.nodeid in STATE["node_origins"]:
+            raise ValueError("duplicate raw pytest node identity")
+        STATE["node_origins"][item.nodeid] = {"path": actual.relative_to(work).as_posix(), "sha256": hashlib.sha256(actual.read_bytes()).hexdigest()}
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):

@@ -7,7 +7,7 @@ import os
 import re
 import stat
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 PAYLOAD_SHA = "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11"
 TARGETS = {
@@ -171,3 +171,38 @@ def qualify(report, observation, code, expected, *, kill):
     elif failed or recorded or outcomes.get("passed", 0) != len(expected):
         problems.append("restored baseline is not completely green")
     return problems
+
+
+def normalize_recorders(report, observation, expected_inventory):
+    """Bind relative pytest IDs to observed native item paths; never suffix-match."""
+    root = observation.get("pytest_root")
+    config = observation.get("pytest_config", {})
+    allowed = {".": "pyproject.toml", "tests/safebox": "tests/safebox/pytest.ini"}
+    require(root in allowed and config.get("path") == allowed[root], "unqualified pytest root/config")
+    require(config["path"] in expected_inventory and bool(re.fullmatch("[0-9a-f]{64}", config.get("sha256", ""))) and config["sha256"] == expected_inventory[config["path"]], "pytest config source identity differs")
+    collected = observation.get("collected", [])
+    origins = observation.get("node_origins", {})
+    require(isinstance(collected, list) and len(collected) == len(set(collected)) and set(origins) == set(collected), "raw node origin bijection differs")
+    mapped = {}
+    for raw in collected:
+        origin = origins[raw]
+        path = origin.get("path")
+        require(isinstance(path, str) and "\\" not in path and not PurePosixPath(path).is_absolute() and ".." not in PurePosixPath(path).parts and PurePosixPath(path).as_posix() == path, "unsafe node source path")
+        require(path in expected_inventory and path.startswith("tests/") and path.endswith(".py") and bool(re.fullmatch("[0-9a-f]{64}", origin.get("sha256", ""))) and origin["sha256"] == expected_inventory[path], "actual node file is not the exact trial source")
+        prefix = "" if root == "." else root + "/"
+        require(path.startswith(prefix), "actual test is outside observed pytest root")
+        filename, sep, suffix = raw.partition("::")
+        require(sep and suffix and filename == path[len(prefix):], "raw node path is not relative to actual observed root")
+        mapped[raw] = path + "::" + suffix
+    require(len(set(mapped.values())) == len(mapped), "canonical node identity collision")
+    normal_observation = json.loads(json.dumps(observation))
+    normal_observation["raw_to_canonical"] = mapped
+    normal_observation["collected"] = [mapped[n] for n in collected]
+    for call in normal_observation.get("calls", []):
+        require(call.get("id") in mapped, "call missing exact collected origin")
+        call["id"] = mapped[call["id"]]
+    normal_report = json.loads(json.dumps(report))
+    for failure in normal_report.get("failures", []):
+        require(failure.get("id") in mapped, "official failure missing exact collected origin")
+        failure["id"] = mapped[failure["id"]]
+    return normal_report, normal_observation

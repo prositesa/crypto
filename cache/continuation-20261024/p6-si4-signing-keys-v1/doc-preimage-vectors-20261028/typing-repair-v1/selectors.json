@@ -1,0 +1,21 @@
+{
+  "selectors": [
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers",
+    "tests/safebox/vault/test_keys.py::test_real_generation_and_standard_public_verifier",
+    "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+    "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material",
+    "tests/safebox/sign/test_custody.py::test_native_hmac_holder_rechecks_mutated_key_id_and_secret_without_callback",
+    "tests/safebox/sign/test_binance.py::test_real_si2_built_read_with_vault_ed25519_key",
+    "tests/safebox/sign/test_bybit.py::test_rsa_uses_pkcs1v15_sha256_not_pss",
+    "tests/safebox/sign/test_wsauth.py::test_bybit_websocket_rsa_uses_same_native_vault_key",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "expected_cases_each_leg": 14,
+  "new_DOC_preimage_cases": 5,
+  "affected_existing_cases": 8,
+  "affected_manifest_control": 1,
+  "AST_preflight": true,
+  "literal_param_names_checked": 25,
+  "no_reserved_request": true,
+  "old115_79_atomic24_SI2523_replay": false
+}

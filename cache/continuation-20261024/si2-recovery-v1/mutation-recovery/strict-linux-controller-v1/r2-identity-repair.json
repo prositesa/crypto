@@ -1,0 +1,25 @@
+{
+  "status": "CONTROLLER_BASELINE_IDENTITY_REFUSAL_PRESERVED_NO_PRODUCT_FAILURE",
+  "original_run": "runs/SI2-STRICT-MUTATIONS-20261028",
+  "baseline_passed": 228,
+  "baseline_seconds": 1.37,
+  "mutants_executed": 0,
+  "original_failure": "baseline collected unrelated/empty node set",
+  "actual_cause": "pytest root tests/safebox yielded short rawIDs; no namespace metadata was recorded by observer",
+  "repair": "Observation-only actual item.path/root/config/SHA; exact raw-to-canonical bijection for collection/calls/officialfailures, no suffix match/no pytest argument/config/source/test/payload change. Mutable test target uses exact expected trial inventory.",
+  "before": {
+    "controller.py": "167ce0cf5268a6a431101ec879d72b6927a171c9d0860b207d50d668274bf4d3",
+    "independent-review-r1-root.json": "5abb9b9b66697b616bbb0d104475b7009d2dd4361b76c4432cd239ad9ee89168",
+    "inner.py": "30749f088771cca95f0886244d9684c93a7830a2ae64e44d95145785182950cc",
+    "release-union-20261028.json": "163c4701383923e3a4105be66a2015c4403ba304a638f05366fd38a16b52b808",
+    "si2_common.py": "4a212ea14f72d8ed07a5363c5783c0edb1bef0b7935fedec133113b3963464d3",
+    "strict_plugin.py": "333a63dee354c97fc755cc5da006965a512071af260caaf312f4bb01793da4de"
+  },
+  "after": {
+    "controller.py": "167ce0cf5268a6a431101ec879d72b6927a171c9d0860b207d50d668274bf4d3",
+    "inner.py": "e2e3815fcb6dbc65acdded606da0757d77b04898d89bbb5cb461f2d4131bb569",
+    "strict_plugin.py": "bf625364aded7671c42b9c086a595b78101d4b5904890d116d11442b5ae501bd",
+    "si2_common.py": "e7d8f566aba363f303c17b090bd1eeb73bb9753ffafb4327d490e384d92f927e"
+  },
+  "native_status": "NOT_RELEASED afterR2; needs independent exactdelta review and newsource-boundrelease; old228baseline rerun only to establish previouslymissing native originmetadata"
+}

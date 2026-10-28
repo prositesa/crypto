@@ -1,0 +1,49 @@
+unsorted-dunder-all: [*] `__all__` is not sorted
+  --> tests\unit\execution\test_algo_table.py:49:11
+   |
+47 |   from trader_domain.user_events import AlgoEvent
+48 |
+49 |   __all__ = (
+   |  ___________^
+50 | |     "ALGO_ID",
+51 | |     "CHILD_ID",
+52 | |     "CID",
+53 | |     "D",
+54 | |     "DEADLINE",
+55 | |     "E",
+56 | |     "ENTRY",
+57 | |     "NOW",
+58 | |     "R",
+59 | |     "S",
+60 | |     "STALL",
+61 | |     "TEN",
+62 | |     "TWO",
+63 | |     "ZERO",
+64 | |     "_record_with",
+65 | |     "observation",
+66 | |     "record",
+67 | | )
+   | |_^
+help: Apply an isort-style sorting to `__all__`
+   |
+52 |     "CID",
+   -     "D",
+53 |     "DEADLINE",
+   -     "E",
+54 |     "ENTRY",
+55 |     "NOW",
+   -     "R",
+   -     "S",
+56 |     "STALL",
+57 |     "TEN",
+58 |     "TWO",
+59 |     "ZERO",
+60 +     "D",
+61 +     "E",
+62 +     "R",
+63 +     "S",
+64 |     "_record_with",
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

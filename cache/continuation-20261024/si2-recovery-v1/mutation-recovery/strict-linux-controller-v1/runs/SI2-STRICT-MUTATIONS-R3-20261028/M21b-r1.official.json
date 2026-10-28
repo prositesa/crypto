@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+   "kind": "failed",
+   "fingerprint": "7c3412e029ca240d4af6486217ab16cbdd962565d0a797f483b13762c2c49e7e",
+   "lines": [
+    "E           AssertionError: fapi.binance.co",
+    "E           assert False",
+    "E            +  where False = any(<generator object test_the_registrable_domain_set_of_each_venue_is_pinned.<locals>.<genexpr> at 0x?>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

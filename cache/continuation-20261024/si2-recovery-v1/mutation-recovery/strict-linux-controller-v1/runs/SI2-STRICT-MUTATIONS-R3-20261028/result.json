@@ -776,6 +776,391 @@
             "log_sha256": "ab316c800cdfb56b5704ae0ebb4447621d610273b6c19014bb366d0eec21ef7d"
           },
           "restored_all_source_exact": true
+        },
+        {
+          "id": "M14",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "524cc7dab8173083b5c8a30f4071c0665715d6ac494276b9c1ea67d557b99769"
+          },
+          "trial": {
+            "name": "M14-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+                "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "ab6b6041941e4fb637f550344a8d660bdeed57e8410a34b4225830f4f7e01c8c",
+            "observation_sha256": "462413701578e11479c42c656087f2dbd0634b15604ee6cdd103f706b69fa7b8",
+            "log_sha256": "01b887ec57b5cb68d7a9bdcb734f1bcbf66a3c4aa57d801d111939b793eca791"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M15",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "8341ab21bc7260eb7ea344ea096373371add1595941a0f1ec52ed97622aa7fb6"
+          },
+          "trial": {
+            "name": "M15-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "2626ac6f7c48b60026e60d0ff32b165093a8bec3667f71d875b4917a74f9e990",
+            "observation_sha256": "0ffa9290fc6267946c36bb7e6e7ba151c327aefffa6dbb6ef3d41c94ade99eb5",
+            "log_sha256": "1e091302f6871fc80af6d70e18f58431b545cd462d4250ecee444917d964865f"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M15b",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "14d6873aad078e4a3aad08fccb2cc8efcc3e8bff666dd31fcf654f97ee3c4abe"
+          },
+          "trial": {
+            "name": "M15b-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+                "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "a8b309267c7cde93270538567a66718604453ea96d659beae20b7ca7090b87fe",
+            "observation_sha256": "bb13a95e356ba851ae0fd728fb209baf18720c2fc682247f936d56b17eaf9813",
+            "log_sha256": "20c7b6762817fb1f729febd6049a790b22eae7befda03f8a763835676fb4a241"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M16",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "dddeabe98f319c71182d201baa8a42aa12f348e68535ff88ff4ee2ab982714f0"
+          },
+          "trial": {
+            "name": "M16-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+                "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+                "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "2fc0a4e89bb29e159a69dc97094237320cb1c318bd9137d2737dc978bcc19e57",
+            "observation_sha256": "e8eac1dd52fd7a38f6409b2494ae4cc3cf9783fe983feafa6b7302e530670903",
+            "log_sha256": "d4219633365aa383b0ede86969adee5afea45e464c097970ec01f5a38b1c5d91"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M17",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "4cc3f64e8b5a01790946aa7c8f772cd98c867a59e98ca69693ccca61b536b69c"
+          },
+          "trial": {
+            "name": "M17-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]",
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]",
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]",
+                "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]",
+                "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "865e2f1415e6ff871efedd01538829d6f3f3fb62062e67049c033c75e6e39f51",
+            "observation_sha256": "a35ce9a30fd5f1a3a406f6f68a66f04f079f06c9601e8d9d18a22d4782c4079f",
+            "log_sha256": "b4df40f1be5d42e8d1047ba796b3d1970dabac8aec370e95cf1e15dbb25757a9"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M18",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "b621b27acc27c31770d78779a732b09a6a4935f0b9289745e5771dfccba7b308"
+          },
+          "trial": {
+            "name": "M18-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "c29b404452405b3e7e10ff471af5b221f98a98015eae1e2049991d15fc4dc197",
+            "observation_sha256": "24cd0ec2941ddc52a5d3f5e32cc3dd856038be70167bf0c6ac18c0ca45966e03",
+            "log_sha256": "27989e93a5d268a2cddb9d8e08038ee4674618d752ddef34f54f95970e7ae47b"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M19",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "817b1740b18b21a555a00242c88d8c32d653884e71c431e49cb9b423b04c644a"
+          },
+          "trial": {
+            "name": "M19-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+              "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+                "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "066932e891defe3ba19bfd9484d48e2ca8c87cc654b111cea0a5d12b1001cd84",
+            "observation_sha256": "9ab371769d0f5ad67c97e2ac38184bd19401da4bfb4807e0705af67bb4c6a440",
+            "log_sha256": "84105921039ab1c71c8d2173a9d91b96af3d87ebf67ae82ded023186cb11d157"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M20",
+          "killed": true,
+          "mutated_files": {
+            "tests/safebox/frozen/test_allowlist_pins_binance.py": "1905ce31536087a6396a9461d79644878a1b3c2b388747380a46fa1fe4a97917"
+          },
+          "trial": {
+            "name": "M20-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "65a98de426c75bb4e7fa3bd84efdac0dd5153870ff09bbd17171ddbdb7291de8",
+            "observation_sha256": "1ed5b347b27a58a11a74f36f6cd6027bbf22f07ee973237e0a2fbf6df7d618c5",
+            "log_sha256": "76c97f0c78f9c18222c0ef835933246e15a3908c7aea3b55c4929eccf53c53d9"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M21",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "d7816c5434c11e67a1ad3c26089d9f2631f57e853bbce92e66df0bbd0f32c031"
+          },
+          "trial": {
+            "name": "M21-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "57157767458202a2cdbc7d92c68caa164ab84b97d888a6f316d7eab211c4e81c",
+            "observation_sha256": "0b2f93a1fb47fc0e9517eed63f957a093b0025eb7bdcf8ea122b8bc9352f49ac",
+            "log_sha256": "ff4beeade968b591668f3dab892b5a4261088c4a5b5d3586a183c2f133775383"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M21b",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "d7816c5434c11e67a1ad3c26089d9f2631f57e853bbce92e66df0bbd0f32c031",
+            "src/trader_safebox/venues/common.py": "301a840c75b648d0d9c83f49f12b0dd5c99626e20976a75c943532a457460460"
+          },
+          "trial": {
+            "name": "M21b-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "57157767458202a2cdbc7d92c68caa164ab84b97d888a6f316d7eab211c4e81c",
+            "observation_sha256": "0b2f93a1fb47fc0e9517eed63f957a093b0025eb7bdcf8ea122b8bc9352f49ac",
+            "log_sha256": "2e95286a9053c2281fad41631d3a50f342d715683dd56a2fdc40e9786107e213"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "X01",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "184e44a7b1048e62ca52587826a466d67f7475bd5637d5c7d27a3fe3a7c8f2dc"
+          },
+          "trial": {
+            "name": "X01-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]",
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]",
+                "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+                "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "391a91731119e8be7080ac72f337f68f850b348330f39d7ac3c0dc51e513fcad",
+            "observation_sha256": "93ebf8c7d98f635914374321de0d3458d256470b8ad158682ed1111cc98af4dc",
+            "log_sha256": "3a6ad4ce77850b633b8c0885f32cf084d0530dc5da1973277f6766c1b5094e12"
+          },
+          "restored_all_source_exact": true
         }
       ]
     }
@@ -790,7 +1175,7 @@
   "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
   "source_pins": 1530,
   "network": "none",
-  "native_trials_executed": 18,
+  "native_trials_executed": 29,
   "contracts_sha256": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
   "semantic_adjudication": {
     "X17": "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"

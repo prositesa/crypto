@@ -1,0 +1,122 @@
+{
+  "schema": "p5-e11-owner-unapplied-candidate-v1",
+  "status": "UNAPPLIED_UNQUALIFIED_ADVISORY_ONLY",
+  "owner": "Kimi owns source application, qualification and acceptance",
+  "reviewer": "/root/si2_acceptance_audit",
+  "created_utc": "2026-10-28T12:32:09.971211+00:00",
+  "source_head": "8c270d9d915cd977da535b68a5ceccba68dc2934",
+  "review_sha256": "20659bfddb773281575578139f89a4f5a12b039ad411bca90fc4bd262dffee74",
+  "snapshot_receipt_sha256": "f4dcabbaec85d9a228c891eb2d66772364a3cb5d43281956ded0d5f504c62d82",
+  "candidate_patch_sha256": "33e44fa0ab03cb44566d1a3793dae773f0d2256509098490aaa0147fef9f7eac",
+  "candidate_patch_bytes": 4399,
+  "original_pins": {
+    "src/trader/execution/oms.py": "8e1d3905a3b509e253ee08d0d572755633791669ba9a7e2d2b67aad2c571d38d",
+    "src/trader/store/repos/reservations.py": "e56c66243d48d0229dff81864f8fa8ab9898850a6f1227c875c6d9648ceaadfa",
+    "tests/unit/execution/test_oms_fills.py": "0cf14bd53f584b157c8b5166d8dd525dbe2cb679665cba6caf79a0722b302107"
+  },
+  "proposed_after_pins": {
+    "src/trader/execution/oms.py": "a3b46a1ee9867d109b1271827aaef99be95b250ece15f347814a5e5f5b41d9fc",
+    "src/trader/store/repos/reservations.py": "9eb757a712c9deea3af279486fc5ac854a96216b0a4a2aaaae779e2e0d4093a4",
+    "tests/unit/execution/test_oms_fills.py": "ac3b013c2981f27f0cecb6390e8291505e0d8d244d92ad944c4666f022d2a48d"
+  },
+  "live_before": {
+    "src/trader/execution/oms.py": "8e1d3905a3b509e253ee08d0d572755633791669ba9a7e2d2b67aad2c571d38d",
+    "src/trader/store/repos/reservations.py": "e56c66243d48d0229dff81864f8fa8ab9898850a6f1227c875c6d9648ceaadfa",
+    "tests/unit/execution/test_oms_fills.py": "0cf14bd53f584b157c8b5166d8dd525dbe2cb679665cba6caf79a0722b302107"
+  },
+  "live_after": {
+    "src/trader/execution/oms.py": "8e1d3905a3b509e253ee08d0d572755633791669ba9a7e2d2b67aad2c571d38d",
+    "src/trader/store/repos/reservations.py": "e56c66243d48d0229dff81864f8fa8ab9898850a6f1227c875c6d9648ceaadfa",
+    "tests/unit/execution/test_oms_fills.py": "0cf14bd53f584b157c8b5166d8dd525dbe2cb679665cba6caf79a0722b302107"
+  },
+  "live_source_unchanged": true,
+  "addressed": {
+    "F1": "Persist real reserve revision1 with expectedNone before dispatched revision2 CAS; keep CAS refusal unchanged.",
+    "F2": "Use unchanged shared native helper signature, then locally replace the native OrderEvent with the exact original field-value ASTs.",
+    "F4": "Require full original-field shape and construct book/venue/direction native enums before the same strict ReservationView validation; exact numeric/Fraction/domain validators unchanged.",
+    "F5": "Carry native commission_asset into FillRow and exact duplicate-content comparison; no guessed asset/fee math."
+  },
+  "F3_remaining": {
+    "status": "OPEN_NOT_PATCHED_STILL_BLOCKS_FILL",
+    "OMS_fill_AST_exact": true,
+    "actual_normal_STREAM_effects": [
+      "PROTECT_FILL(exact_positive_delta)",
+      "VERIFY_ORDER"
+    ],
+    "boundary": "The reviewed bounded OMS transaction currently emits ORDER_PARTIAL_FILL/ORDER_FILLED data payloads, not a demonstrated durable mapping for both PROTECT_FILL and VERIFY_ORDER. No existing consumer of these effect kinds was found in the inspected execution/bus scope beyond OMS.",
+    "owner_next": "Name and qualify the existing native outbox/effect producer/consumer that preserves both obligations in the actual transaction/consumer contract, then adapt the OMS guard under ownership. Do not drop VERIFY_ORDER, just allow len2, or invent a new producer as part of this advisory patch."
+  },
+  "proof": {
+    "strict_unified_patch_applies_in_memory": true,
+    "strict_reverse_patch_restores_each_original_byte": {
+      "src/trader/execution/oms.py": true,
+      "src/trader/store/repos/reservations.py": true,
+      "tests/unit/execution/test_oms_fills.py": true
+    },
+    "direct_hunk_inverse_restores_original_bytes": true,
+    "AST_parse_all3_candidates": true,
+    "changed_function_AST_scope": {
+      "src/trader/execution/oms.py": [
+        "_same_fill",
+        "_stream_fill"
+      ],
+      "src/trader/store/repos/reservations.py": [
+        "_spec_from_data"
+      ],
+      "tests/unit/execution/test_oms_fills.py": [
+        "fill_evidence",
+        "fill_rig",
+        "test_existing_native_trade_id_conflict_rolls_back"
+      ]
+    },
+    "same_function_names_and_no_new_tests": true,
+    "all_other_definitions_and_ACKED6_method_ASTs_held": true,
+    "original_assertion_ASTs_preserved_exact_in_order": 57,
+    "only_added_assertions": "Two native OrderEvent nonNone guards in existing fixture construction; no assertion removed or relaxed.",
+    "native_fixture_payload_equivalence": [
+      {
+        "original_call_line": 98,
+        "supported_arguments_exact": true,
+        "moved_event_keywords": [
+          "average_price",
+          "commission",
+          "commission_asset",
+          "last_price",
+          "last_quantity",
+          "order_trade_time_ms",
+          "realized_pnl",
+          "trade_id"
+        ],
+        "event_value_ASTs_exact": true
+      },
+      {
+        "original_call_line": 207,
+        "supported_arguments_exact": true,
+        "moved_event_keywords": [
+          "last_price",
+          "last_quantity",
+          "order_trade_time_ms",
+          "trade_id"
+        ],
+        "event_value_ASTs_exact": true
+      },
+      {
+        "original_call_line": 245,
+        "supported_arguments_exact": true,
+        "moved_event_keywords": [],
+        "event_value_ASTs_exact": true
+      }
+    ],
+    "all_old_native_call_positional_and_supported_keyword_ASTs_held": true,
+    "no_shared_helper_product_domain_gate_or_limit_change": true,
+    "native_trials_lint_pytest": 0,
+    "patch_applied_to_checkout": false
+  },
+  "application_limits": [
+    "Advisory bytes only; no file from the active checkout or saved immutable source snapshot was edited.",
+    "Before any owner application recompare all three exact original hashes; later WIP requires owner reconciliation, never overwrite/automatic three-way repair.",
+    "F3 remains unresolved, so this patch cannot be called GREEN/ready or whole fill acceptance.",
+    "Existing ACKED12+1/B13, intake21 and other qualified cohorts are reused; no replay or new phase acceptance inferred.",
+    "No provider memory, Git ref, HANDOFF or source commit was created by reviewer."
+  ]
+}

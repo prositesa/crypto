@@ -1,0 +1,118 @@
+diff --git a/src/trader/execution/oms.py b/src/trader/execution/oms.py
+--- a/src/trader/execution/oms.py
++++ b/src/trader/execution/oms.py
+@@ -372,6 +372,7 @@
+         qty=event.last_quantity,
+         price=event.last_price,
+         commission=event.commission,
++        commission_asset=event.commission_asset,
+         realized_pnl=event.realized_pnl,
+         event_time_ms=event.order_trade_time_ms,
+         ownership=Ownership.OWN.value,
+@@ -407,6 +408,7 @@
+         "qty",
+         "price",
+         "commission",
++        "commission_asset",
+         "realized_pnl",
+         "event_time_ms",
+         "ownership",
+diff --git a/src/trader/store/repos/reservations.py b/src/trader/store/repos/reservations.py
+--- a/src/trader/store/repos/reservations.py
++++ b/src/trader/store/repos/reservations.py
+@@ -29,6 +29,7 @@
+ from trader.store.repos.native import model_copy
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.contract_family import ContractVenue
++from trader_domain.exchange_models import PositionDirection
+ from trader_domain.risk_book import RiskScope, ScopeKind
+ from trader_domain.risk_inputs import ReservationView
+ from trader_domain.risk_intent import RiskBook
+@@ -95,7 +96,16 @@
+ 
+ def _spec_from_data(value: object) -> ReservationSpec:
+     data = _mapping(value, {"original", "scope"})
+-    original = ReservationView.model_validate(data["original"], strict=True)
++    original_data = _mapping(data["original"], set(ReservationView.model_fields))
++    original = ReservationView.model_validate(
++        {
++            **original_data,
++            "book": RiskBook(original_data["book"]),
++            "venue": ContractVenue(original_data["venue"]),
++            "direction": PositionDirection(original_data["direction"]),
++        },
++        strict=True,
++    )
+     scope = _mapping(data["scope"], {"kind", "venue"})
+     return ReservationSpec(
+         original,
+diff --git a/tests/unit/execution/test_oms_fills.py b/tests/unit/execution/test_oms_fills.py
+--- a/tests/unit/execution/test_oms_fills.py
++++ b/tests/unit/execution/test_oms_fills.py
+@@ -63,6 +63,7 @@
+         )
+         spec = ReservationSpec(view, RiskScope.of_venue(view.key.venue))
+         ledger = reserve(empty_ledger(view.book), spec).ledger
++        ReservationRepository(journal.owner).keep(ledger, expected_revision=None)
+         binding = OrderBinding(view.book, view.key, view.trade_ref, dispatch.client_id)
+         dispatched = ReservationEvent(
+             ReservationEventKind.DISPATCH,
+@@ -95,20 +96,27 @@
+     trade_id: str = "trade-001",
+     observed: int = 12_000_000_000,
+ ) -> OrderEvidence:
+-    return native(
++    evidence = native(
+         current.order,
+         status,
+         delta,
+         source=EvidenceSource.STREAM,
+         observed=observed,
+-        last_quantity=delta,
+-        last_price=Decimal("100.1"),
+-        trade_id=trade_id,
+-        order_trade_time_ms=1100,
+-        commission=Decimal("0.01"),
+-        commission_asset="USDT",
+-        average_price=Decimal("100.05"),
+-        realized_pnl=Decimal(0),
++    )
++    assert evidence.event is not None
++    return replace(
++        evidence,
++        event=replace(
++            evidence.event,
++            last_quantity=delta,
++            last_price=Decimal("100.1"),
++            trade_id=trade_id,
++            order_trade_time_ms=1100,
++            commission=Decimal("0.01"),
++            commission_asset="USDT",
++            average_price=Decimal("100.05"),
++            realized_pnl=Decimal(0),
++        ),
+     )
+ 
+ 
+@@ -210,10 +218,17 @@
+             Decimal("0.8"),
+             source=EvidenceSource.STREAM,
+             observed=13_000_000_000,
+-            last_quantity=Decimal("0.4"),
+-            last_price=Decimal("100.1"),
+-            trade_id="trade-001",
+-            order_trade_time_ms=1101,
++        )
++        assert conflicting.event is not None
++        conflicting = replace(
++            conflicting,
++            event=replace(
++                conflicting.event,
++                last_quantity=Decimal("0.4"),
++                last_price=Decimal("100.1"),
++                trade_id="trade-001",
++                order_trade_time_ms=1101,
++            ),
+         )
+         with pytest.raises(OmsConflictError, match="FILL_ID_CONFLICT"):
+             current.oms.fill(current.dispatch.key, current.order, conflicting)

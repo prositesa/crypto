@@ -1,0 +1,943 @@
+{
+  "status": "DATA_ONLY_PREFLIGHT_NO_NATIVE_NO_KILL_CREDIT_FINAL_SOURCE_BINDING_PENDING",
+  "source_algorithm_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+  "draft_witness_sha256": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+  "candidate_count": 35,
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "candidates": [
+    {
+      "id": "NEW_SI4_INTAKE_DEVICE_BINDING",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "SealedIntake._take_private",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "ae0bc8b23fdd3a8a153908b6561f7e5e7e06f6fe5e8756c0b7b5f2f436e003be",
+      "edits": [
+        {
+          "before": "or not hmac.compare_digest(device_binding, self._device)",
+          "after": "or False"
+        }
+      ],
+      "mutant_source_sha256": "24ad788339f92fd6a92a2a2aad0e1fa89192429c25afd39c3ad5ea818458824b",
+      "selector": "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt",
+        "AST_sha256": "1ad82d209f9df5d40a36e1d90c75ca46f364e010deea6c84a58c6c8360fd6571",
+        "line_start": 277,
+        "line_end": 300
+      },
+      "effective_requirement": "SI4/MV4.6 exact device-bound refusal before decryption",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONSUMED_BEFORE_CRYPTO",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "SealedIntake._take_private",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "ae0bc8b23fdd3a8a153908b6561f7e5e7e06f6fe5e8756c0b7b5f2f436e003be",
+      "edits": [
+        {
+          "before": "self._used = True",
+          "after": "self._used = False"
+        }
+      ],
+      "mutant_source_sha256": "73af8fb38cae228d9b7652f93ee8c121f37fbc74a023414f70fd472700e2da93",
+      "selector": "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+        "AST_sha256": "37037ec84e3e6fe043b703a3c8ce26b581a85aa17df093df4745e2d313c9596d",
+        "line_start": 252,
+        "line_end": 274
+      },
+      "effective_requirement": "SI4/MV4.6 CONSUMED before decryption",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_SINGLE_WINNER",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "SealedIntake._take_private",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "ae0bc8b23fdd3a8a153908b6561f7e5e7e06f6fe5e8756c0b7b5f2f436e003be",
+      "edits": [
+        {
+          "before": "self._used = True\n            private, self._private = self._private, None",
+          "after": "self._used = False\n            private = self._private"
+        }
+      ],
+      "mutant_source_sha256": "2b01c739b62b24d34a168521ea1964cd24dac3125e79ac880e88e3a368152127",
+      "selector": "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+        "AST_sha256": "13059b67f513021305fa922ed7b3ecf0b402b2b0642305359028873c0af3c9eb",
+        "line_start": 318,
+        "line_end": 337
+      },
+      "effective_requirement": "SI4/MV4.6 disable the one logical one-use ownership transition; actual two-submit single-winner contract",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_TTL_EXPIRY",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "SealedIntake._take_private",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "ae0bc8b23fdd3a8a153908b6561f7e5e7e06f6fe5e8756c0b7b5f2f436e003be",
+      "edits": [
+        {
+          "before": "now >= self._deadline",
+          "after": "False"
+        }
+      ],
+      "mutant_source_sha256": "9668faf5d01637a19aaba6e5d9d146f8d12b53b13f7776c0ba011335fdf89b3c",
+      "selector": "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto",
+        "AST_sha256": "fc60707e360801922a8001a0478ad2c9a2510d0e30b91fae60a3b08877dcb65c",
+        "line_start": 304,
+        "line_end": 315
+      },
+      "effective_requirement": "SI4/MV4.6 strict deadline boundary before crypto",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CLOCK_ROLLBACK",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "SealedIntake._take_private",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "ae0bc8b23fdd3a8a153908b6561f7e5e7e06f6fe5e8756c0b7b5f2f436e003be",
+      "edits": [
+        {
+          "before": "now < self._created",
+          "after": "False"
+        }
+      ],
+      "mutant_source_sha256": "313c0d3dbb9d9899732ead52ed5a8d3ea4ed1c05426b0196499d8db10a6058f3",
+      "selector": "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_backwards_clock_refuses_relative_to_creation_before_crypto",
+        "AST_sha256": "f6dbb31b3c5ec47bfb45377081a2169b4e3b3d227a7d690c69b015c67255936b",
+        "line_start": 490,
+        "line_end": 502
+      },
+      "effective_requirement": "SI4/MV4.6 monotonic rollback refuses before crypto",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_TTL_UNITS",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "SealedIntake.__init__",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "2827b67a4c8661bcabd5fe94de4585a94d7832bc94ece265e14f441aee9fad8c",
+      "edits": [
+        {
+          "before": "created + ttl_s * _NANOSECONDS",
+          "after": "created + ttl_s"
+        }
+      ],
+      "mutant_source_sha256": "0f69c0da0b32753b969da5d432067e1f61d945c23ea1bae3176e2eb41cd93cab",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 caller seconds converted to monotonic nanoseconds; positive at one ns before configured deadline",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_SIZE_BOUND",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "not 0 < len(data) <= _MAX_BYTES",
+          "after": "not 0 < len(data)"
+        }
+      ],
+      "mutant_source_sha256": "ad5e51586dca95d59a63b8f19b5f54141faf6b85faa699b266b14c31655c3556",
+      "selector": "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto",
+        "AST_sha256": "1bfc0b12dde2b742c304bfa5ed37eb9b4fc45d09d7d14fe09d9e9c1606c0efee",
+        "line_start": 585,
+        "line_end": 624
+      },
+      "effective_requirement": "SI4/MV4.6 otherwise-valid authenticated8193-byte input refused before crypto",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_UNKNOWN_ENVELOPE_FIELD",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "set(value) != {\n        \"v\",\n        \"intake_id\",\n        \"venue\",\n        \"purpose\",\n        \"ephemeral_public_key\",\n        \"iv\",\n        \"ciphertext\",\n    }",
+          "after": "False"
+        }
+      ],
+      "mutant_source_sha256": "665836e4c2f3951ec904b12c77be210ccc79746dcead19a22e0527e054f6120f",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_exact_envelope_fields_and_canonical_binary_are_required_once",
+        "AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+        "line_start": 356,
+        "line_end": 364
+      },
+      "effective_requirement": "SI4/MV4.6 unknown envelope fields refused while valid ciphertext is held",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_EXACT_INT_VERSION",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "type(value[\"v\"]) is not int",
+          "after": "False"
+        }
+      ],
+      "mutant_source_sha256": "35ece3dc124367cc6e594b66882c3ee5508b9000a8de718fcd30e899e71d34d8",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_exact_envelope_fields_and_canonical_binary_are_required_once",
+        "AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+        "line_start": 356,
+        "line_end": 364
+      },
+      "effective_requirement": "SI4/MV4.6 bool is not protocol version1",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONTEXT_INTAKE_ID",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "or value[\"intake_id\"] != offer.intake_id",
+          "after": "or False"
+        }
+      ],
+      "mutant_source_sha256": "5694cc24325b5fa177725a9e4441ce50d1e0eb77394eeeaa31fdf4f7dcd0deea",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_exact_envelope_fields_and_canonical_binary_are_required_once",
+        "AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+        "line_start": 356,
+        "line_end": 364
+      },
+      "effective_requirement": "SI4/MV4.6 server session intake_id exact binding with otherwise-valid ciphertext",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONTEXT_VENUE",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "or value[\"venue\"] != offer.venue",
+          "after": "or False"
+        }
+      ],
+      "mutant_source_sha256": "201fb550fa2bdfcb48062a576f21659c96842d0b4094859ac91e4bf01335bd6f",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_exact_envelope_fields_and_canonical_binary_are_required_once",
+        "AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+        "line_start": 356,
+        "line_end": 364
+      },
+      "effective_requirement": "SI4/MV4.6 server session venue exact binding with otherwise-valid ciphertext",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONTEXT_PURPOSE",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "or value[\"purpose\"] != offer.purpose",
+          "after": "or False"
+        }
+      ],
+      "mutant_source_sha256": "d258c3bdbeedad3cc68f8a5fb49c533208c96499ce83a61d768c57e85d8217e3",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_exact_envelope_fields_and_canonical_binary_are_required_once",
+        "AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+        "line_start": 356,
+        "line_end": 364
+      },
+      "effective_requirement": "SI4/MV4.6 server session purpose exact binding with otherwise-valid ciphertext",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CANONICAL_ENVELOPE",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "or _canonical(value) != data",
+          "after": "or False"
+        }
+      ],
+      "mutant_source_sha256": "2e1f722009e8f7760e34da52c72e13e39d5f7a3280d1260b03ba7822753f5828",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault",
+        "AST_sha256": "42ec2504ad966ab97f172d402c62483c95d826263e2fc6c1c8b56c16c1e7b7e5",
+        "line_start": 383,
+        "line_end": 405
+      },
+      "effective_requirement": "SI4/MV4.6 exact canonical wire JSON",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CANONICAL_BASE64URL",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_binary",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "32eba4759108c03b0d542a8ecc4c3e6e3d307fa2cb6a2157fbec526e605cd541",
+      "edits": [
+        {
+          "before": "base64.urlsafe_b64encode(result).rstrip(b\"=\").decode(\"ascii\") != value",
+          "after": "False"
+        }
+      ],
+      "mutant_source_sha256": "c6093f728b29af0f7f6363657342770a503c2aa95f855adbc9c0d0be042583b1",
+      "selector": "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+        "AST_sha256": "00d63feb7b484fd4344b9b133d8ef17976911f17caebb57306f5454c00882017",
+        "line_start": 562,
+        "line_end": 577
+      },
+      "effective_requirement": "SI4/MV4.6 equivalent decoded bytes with noncanonical padbits refuse before crypto",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_RAW_POINT_FORM",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "len(public_key) != _POINT_BYTES\n        or public_key[0] != _UNCOMPRESSED_POINT",
+          "after": "False"
+        }
+      ],
+      "mutant_source_sha256": "342476327ad4d87180573c2060180c3a611fc22624440bcad7c8cc86e07fae07",
+      "selector": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract",
+        "AST_sha256": "3502db5381c614ac2fa33957f57b584f444618d8405452d1c73d01a7ae3be7e6",
+        "line_start": 687,
+        "line_end": 751
+      },
+      "effective_requirement": "SI4/MV4.6 wire accepts only65-byte uncompressed SEC1; SDK-compatible same compressed point is outside contract",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_EXACT_IV12",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_envelope",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "344e27e12f5300110fe766ac6cf78c696db2924839bfca09efd66b56efa634d2",
+      "edits": [
+        {
+          "before": "or len(iv) != _IV_BYTES",
+          "after": "or False"
+        }
+      ],
+      "mutant_source_sha256": "2340b1ee5ca19042366fb938c41e64f11f687398dc5553f54fba51875df4af8e",
+      "selector": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract",
+        "AST_sha256": "3502db5381c614ac2fa33957f57b584f444618d8405452d1c73d01a7ae3be7e6",
+        "line_start": 687,
+        "line_end": 751
+      },
+      "effective_requirement": "SI4/MV4.6 SDK-valid authenticated11-byte nonce is outside exact12-byte wire contract",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_DUPLICATE_PLAINTEXT",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_pairs",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "bea755b89650e9a4fd430925444059b284dc48030dc85d6d3959310710257766",
+      "edits": [
+        {
+          "before": "if name in result:",
+          "after": "if False:"
+        }
+      ],
+      "mutant_source_sha256": "0eca7e7e446657970d180d242f40bdf29ae8170affaede2cc33c0f939146ba13",
+      "selector": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract",
+        "AST_sha256": "3502db5381c614ac2fa33957f57b584f444618d8405452d1c73d01a7ae3be7e6",
+        "line_start": 687,
+        "line_end": 751
+      },
+      "effective_requirement": "SI4/MV4.6 duplicate authenticated plaintext keys refuse even when last decoded values are otherwise valid",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_UNKNOWN_CREDENTIAL_FIELD",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "set(value) != names",
+          "after": "not names.issubset(value)"
+        }
+      ],
+      "mutant_source_sha256": "45f7262b810602a1d669129e676e328f969a5540f221a459a8c193b8527eb237",
+      "selector": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_authenticated_but_invalid_credentials_are_not_exported_or_saved",
+        "AST_sha256": "7e9e4f2b3d3ecdc56789973aa8f2a595beff50211652a003c0c9f9ee61205256",
+        "line_start": 425,
+        "line_end": 432
+      },
+      "effective_requirement": "SI4/MV4.6 unknown credential fields refused",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_LOCAL_PASSPHRASE_VALIDATION",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "            result.passphrase()",
+          "after": "            pass"
+        }
+      ],
+      "mutant_source_sha256": "02204688df02aaa333c7b2728fb09399860f01727389602949fb6dbe3809adf5",
+      "selector": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_authenticated_but_invalid_credentials_are_not_exported_or_saved",
+        "AST_sha256": "7e9e4f2b3d3ecdc56789973aa8f2a595beff50211652a003c0c9f9ee61205256",
+        "line_start": 425,
+        "line_end": 432
+      },
+      "effective_requirement": "SI4/MV4.6 locally invalid passphrase never exported as a usable candidate",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name; frozen source AST parametrize literals match."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_MASK_API_ID",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "masker.add(api_key_id)",
+          "after": "pass"
+        }
+      ],
+      "mutant_source_sha256": "e407b679f3239c9e48c86629edc00ce3f4d6bccca713c06a76544ba9f4187509",
+      "selector": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+        "AST_sha256": "e080af26cc1a53823a09ba2d9ddbd6403f0a4f76cb3c66405abc2da91aa10674",
+        "line_start": 435,
+        "line_end": 461
+      },
+      "effective_requirement": "SI4/MV4.6 individual API_ID registered with existing Masker",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_MASK_SECRET",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "masker.add(secret)",
+          "after": "pass"
+        }
+      ],
+      "mutant_source_sha256": "85fa7a3f6de551b053630128dfadd434a45cbe46366a4eff8a2885520d5b0653",
+      "selector": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+        "AST_sha256": "e080af26cc1a53823a09ba2d9ddbd6403f0a4f76cb3c66405abc2da91aa10674",
+        "line_start": 435,
+        "line_end": 461
+      },
+      "effective_requirement": "SI4/MV4.6 individual SECRET registered with existing Masker",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_MASK_PASSPHRASE",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "masker.add(passphrase)",
+          "after": "pass"
+        }
+      ],
+      "mutant_source_sha256": "85464f834a781dc84d1f04df3f87a1ea8bdb7c451b98340c2645a7155b3abf8e",
+      "selector": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+        "AST_sha256": "e080af26cc1a53823a09ba2d9ddbd6403f0a4f76cb3c66405abc2da91aa10674",
+        "line_start": 435,
+        "line_end": 461
+      },
+      "effective_requirement": "SI4/MV4.6 individual PASSPHRASE registered with existing Masker",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_REFUSAL_WIPE_SECRET",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "            secret.wipe()",
+          "after": "            pass"
+        }
+      ],
+      "mutant_source_sha256": "abd620cf72bde420aac556d7d9d7fb8c278d80a64d86b663a07f7941f390eded",
+      "selector": "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers",
+        "AST_sha256": "f5adde7582c69ff6ae97c85855666359594865a76fd6e2c9da3ded5cc1124a51",
+        "line_start": 655,
+        "line_end": 683
+      },
+      "effective_requirement": "SI4/MV4.6 actual owned SECRET buffer zeroized on local refusal before holder construction",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_REFUSAL_WIPE_PASSPHRASE",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "            passphrase.wipe()",
+          "after": "            pass"
+        }
+      ],
+      "mutant_source_sha256": "5e656d0e9036dbe5ead0d2c5f6dea13541af738a47aecb896c95d9f3f2624f50",
+      "selector": "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers",
+        "AST_sha256": "f5adde7582c69ff6ae97c85855666359594865a76fd6e2c9da3ded5cc1124a51",
+        "line_start": 655,
+        "line_end": 683
+      },
+      "effective_requirement": "SI4/MV4.6 actual owned PASSPHRASE buffer zeroized on local refusal before holder construction",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_SUCCESS_OWNERSHIP_TRANSFER",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_holder",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "5002f73a7d3c4a10e8aa7ba6150cca0d6d164f23864f6a0dc254d16147ddf0cf",
+      "edits": [
+        {
+          "before": "secret = passphrase = None  # Ownership transferred only after all local validation.",
+          "after": "pass  # Deliberately omit the ownership transfer."
+        }
+      ],
+      "mutant_source_sha256": "39affff81c9e836f8ee3e85fb86c49c4c0902d106bfc1a7871f8508e12f601de",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 successful candidate owns live buffers; refusal finally must not wipe transferred ownership",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CANCEL_PRIVATE_RELEASE",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "SealedIntake.close",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "a4a9e11d4282d3732b4bd7e030d3b7f8a14ab10acc11255ad23ae6ae839605a1",
+      "edits": [
+        {
+          "before": "self._used, self._private = True, None",
+          "after": "self._used = True"
+        }
+      ],
+      "mutant_source_sha256": "a837c6ffdad144350c866640d3752957a6b07904155acdcf622e8cc22ffebbf8",
+      "selector": "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_cancel_releases_the_actual_ephemeral_private_reference",
+        "AST_sha256": "8d57c49c1bb37e8f7c35735c3494a18941b9b801bcf1acf635b1ef038c69b065",
+        "line_start": 754,
+        "line_end": 761
+      },
+      "effective_requirement": "SI4/MV4.6 cancel drops the actual ephemeral private SDK reference",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_FRESH_SERVER_ID",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_new_id",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "14f8e6dcb1c5bb01b13e93aa29e2526c2654781b1870edc46236a45035b33972",
+      "edits": [
+        {
+          "before": "return secrets.token_hex(16)",
+          "after": "return \"0\" * 32"
+        }
+      ],
+      "mutant_source_sha256": "8d4361afdd064313289a935589b68dba8560a356ee13daa55305a19edfbf84a0",
+      "selector": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+        "AST_sha256": "de2c90f2cde8ff27a488ba6a7fa0c3a9ee883f07860683502b81bfb8fc335e6e",
+        "line_start": 537,
+        "line_end": 559
+      },
+      "effective_requirement": "SI4/MV4.6 server-generated fresh128-bit identifier",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_FRESH_EPHEMERAL_KEY",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_new_private",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "ea4c1645b554207483bacc6a5d4b16b89336c7ff6c7460b2c2ffd6031cf84a93",
+      "edits": [
+        {
+          "before": "return ec.generate_private_key(ec.SECP256R1())",
+          "after": "return ec.derive_private_key(1, ec.SECP256R1())"
+        }
+      ],
+      "mutant_source_sha256": "fc8c484d2418046e66532073ea6e4ecf8065bd422eea9d7869ea93685be9a45d",
+      "selector": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+        "AST_sha256": "de2c90f2cde8ff27a488ba6a7fa0c3a9ee883f07860683502b81bfb8fc335e6e",
+        "line_start": 537,
+        "line_end": 559
+      },
+      "effective_requirement": "SI4/MV4.6 fresh ephemeral ECDH private key; constant public test scalar is a fault, never a production fixture",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Actual immutable firstA84 JUnit case name."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_HKDF_SALT_TEXT",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_open",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "9e8643a15bc2a70349ba3b645ffda8ee9dc4136cfd6c990594f3e22fbb15cfa8",
+      "edits": [
+        {
+          "before": "salt=offer.intake_id.encode(\"utf-8\")",
+          "after": "salt=bytes.fromhex(offer.intake_id)"
+        }
+      ],
+      "mutant_source_sha256": "51f11d432b878cc810766f04944570501868ac44e6902cf1c5ce8f84866a3bff",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 HKDF salt exact UTF8 identifier text, not decodedhex",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_HKDF_INFO",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_open",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "9e8643a15bc2a70349ba3b645ffda8ee9dc4136cfd6c990594f3e22fbb15cfa8",
+      "edits": [
+        {
+          "before": "trader-venue-key-v1|{offer.venue}|{offer.purpose}",
+          "after": "trader-venue-key-WRONG|{offer.venue}|{offer.purpose}"
+        }
+      ],
+      "mutant_source_sha256": "59b3cd72e06a6c7f7423a1660844a9a0b470326189ba6c4b8425a619a3b0cee2",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 exact protocol/domain-separation info",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_HKDF_SHA256",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_open",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "9e8643a15bc2a70349ba3b645ffda8ee9dc4136cfd6c990594f3e22fbb15cfa8",
+      "edits": [
+        {
+          "before": "algorithm=hashes.SHA256()",
+          "after": "algorithm=hashes.SHA384()"
+        }
+      ],
+      "mutant_source_sha256": "65dac5fcaeb2369745282f5f079d8880d827840c6ec4689862f3f320ad4ef24f",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 HKDF-SHA256 fixed algorithm",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_AES256_DERIVED_KEY",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_open",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "9e8643a15bc2a70349ba3b645ffda8ee9dc4136cfd6c990594f3e22fbb15cfa8",
+      "edits": [
+        {
+          "before": "length=32",
+          "after": "length=16"
+        }
+      ],
+      "mutant_source_sha256": "fef23973183a4c82ff551e70e714d1ad75e2bbc4f91c02284edb52d7a74e19f4",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 AES256 derived key32bytes, not AES128",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_AUTHENTICATED_AAD",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_open",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "9e8643a15bc2a70349ba3b645ffda8ee9dc4136cfd6c990594f3e22fbb15cfa8",
+      "edits": [
+        {
+          "before": "envelope.ciphertext, offer.aad()",
+          "after": "envelope.ciphertext, b\"\""
+        }
+      ],
+      "mutant_source_sha256": "d1a57cf1a960cc3ec5bd1d2187199ed4ff4aec093ac24635a8afacacae20a2ce",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 exact authenticated AAD with independent WebCrypto known answer",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_GCM_DECRYPT_OPERATION",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_open",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "9e8643a15bc2a70349ba3b645ffda8ee9dc4136cfd6c990594f3e22fbb15cfa8",
+      "edits": [
+        {
+          "before": "AESGCM(key).decrypt(",
+          "after": "AESGCM(key).encrypt("
+        }
+      ],
+      "mutant_source_sha256": "73867549caaba9da9c30e52bebfa99e375aee6d71f45bd8f45f6032b4547babb",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 actual authenticated decrypt operation",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    },
+    {
+      "id": "NEW_SI4_INTAKE_P256_PEER_CURVE",
+      "source_path": "src/trader_safebox/vault/intake.py",
+      "function": "_open",
+      "source_sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+      "function_AST_sha256": "9e8643a15bc2a70349ba3b645ffda8ee9dc4136cfd6c990594f3e22fbb15cfa8",
+      "edits": [
+        {
+          "before": "ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), envelope.public_key)",
+          "after": "ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP384R1(), envelope.public_key)"
+        }
+      ],
+      "mutant_source_sha256": "35f2fad6a9cc49ffef726d1174be1576ab32ce89c080b634528020fccf530291",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/vault/test_intake.py",
+        "function": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+        "AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+        "line_start": 628,
+        "line_end": 651
+      },
+      "effective_requirement": "SI4/MV4.6 P256 peer curve fixed protocol",
+      "native_status": "PREPARED_ONLY_NO_KILL_CREDIT",
+      "exact_case_id_provenance": "Explicit new8 or boundary4 literal param IDs; native collection binding pending, no kill credit."
+    }
+  ],
+  "equivalent_not_counted": [
+    "Removing base64 alphabet regex/decode validate alone remains refused by canonical re-encoding and lengths.",
+    "Removing envelope duplicate guard alone is still refused by canonical envelope bytes; plaintext duplicate is the actual distinct witness.",
+    "Individual point prefix guard with strict65byte length/SDK point validation is redundant; catalog removes the one complete wire point-form compound guard.",
+    "Ciphertext min16 and plaintext8192 guards have no distinct otherwise-valid plaintext in the unchanged whole8192-byte envelope/domain; SDK tag authentication and exact credential schema remain.",
+    "Removing local api-id validation alone still hits existing HmacSigningKey constructor validation; no separate kill credit.",
+    "Individual copy/pickle hook removals can remain refused by other hooks or opaque SDK/Lock types; no padded kill count.",
+    "Lock-only removal is not claimed killed by a scheduling coincidence under the frozen GIL runtime; atomic one-use ownership transition has a deterministic separate two-submit fault."
+  ],
+  "outside_bounded_goal": [
+    "SI8 pairing/UI/rates and real read-only permission checks before save",
+    "Persistence/_next/activation, key rotation/backup, approval and SI9 CA",
+    "Previously qualified signing/key algorithms; no old44mutation replay"
+  ],
+  "semantic_exception_allowlist": [],
+  "all_mutant_texts_AST_parse": true,
+  "no_source_or_test_edits_by_this_preflight": true,
+  "framework_requirement": "Reuse unchanged strict SI5 common.qualify: exactly ONE collected node per mutant. Every parametrized candidate must pin one actual raw/JUnit case ID; no broad function selector and no qualifier weakening.",
+  "masked_value_source_review": "Masker only registered renderings/private-PEM fallback; public fixtures are longer than MIN8 and contain no private PEM marker. Removing each add has a direct canary assert; no generic heuristic masks these fixtures.",
+  "new_witness_inputs": "Positive known-answer candidates use explicit clock599999999999 (one ns before600s) to give a named assertion for TTL-units fault as well as crypto faults.",
+  "all_mutants_single_literal_function_or_param_case_selectors": true
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "returncode": 1,
+    "stdout": "unformatted: File would be reformatted\n    --> tests\\architecture\\test_tripwires.py:2730:1\n     |\n2729 |         _assert_e8_face_context(changed)\n2730 +\n2731 +\n2732 | def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:\n     |\n\n1 file would be reformatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\first-repair-v1\\main-union-v1\\mypy-cache",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  }
+]

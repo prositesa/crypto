@@ -576,9 +576,9 @@ class VenueCore:
                             and (
                                 self.leverage > tier.max_leverage
                                 or self.margin_value(new, price) / self.leverage > self.collateral
+                                or self.wallet < 0
                             )
                         )
-                        or self.wallet < 0
                     ):
                         valid = False
                         break
@@ -907,31 +907,33 @@ class VenueCore:
             self._serial,
             self._last_time,
         )
-        orders, algos = self.orders.copy(), self.algos.copy()
-        fills, income = self.fills[:], self.income[:]
-        funding_ids, budget = self._funding_ids.copy(), self._budget.copy()
+        orders, algos = (self.orders.copy(), self.algos.copy())
+        fills, income = (self.fills[:], self.income[:])
+        funding_ids, budget = (self._funding_ids.copy(), self._budget.copy())
+        committed = False
         try:
             yield
-        except BaseException:
-            (
-                self.quantity,
-                self.entry_price,
-                self.wallet,
-                self.collateral,
-                self._serial,
-                self._last_time,
-            ) = scalars
-            self.orders.clear()
-            self.orders.update(orders)
-            self.algos.clear()
-            self.algos.update(algos)
-            self.fills[:] = fills
-            self.income[:] = income
-            self._funding_ids.clear()
-            self._funding_ids.update(funding_ids)
-            self._budget.clear()
-            self._budget.update(budget)
-            raise
+            committed = True
+        finally:
+            if not committed:
+                (
+                    self.quantity,
+                    self.entry_price,
+                    self.wallet,
+                    self.collateral,
+                    self._serial,
+                    self._last_time,
+                ) = scalars
+                self.orders.clear()
+                self.orders.update(orders)
+                self.algos.clear()
+                self.algos.update(algos)
+                self.fills[:] = fills
+                self.income[:] = income
+                self._funding_ids.clear()
+                self._funding_ids.update(funding_ids)
+                self._budget.clear()
+                self._budget.update(budget)
 
     def funding(self, transaction_id: str, rate: Decimal, *, utc_ns: int) -> CoreIncome:
         _money(rate)

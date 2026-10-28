@@ -1,0 +1,74 @@
+{
+  "schema": 3,
+  "status": "NARROW_CAUSAL_REVIEW_COMPLETE_NOT_NATIVE_RELEASE_OR_WHOLE_SI3_ACCEPTANCE",
+  "source": {
+    "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+    "manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+    "ZIP_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+    "source_files": 1513,
+    "plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "claim_sha256": "37bc891c320bcdbd68a536bcf73c02c696196e0eef24feb687ed08614a907bc1",
+    "current_targets": {
+      "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "src/trader_safebox/vault/subkeys.py": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+      "src/trader_safebox/vault/envelope.py": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "src/trader_safebox/vault/entry_payload.py": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+      "src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef"
+    },
+    "retained_source_proofs": {
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\writer-retarget-source-proof.json": "7f5906f3a83e3c38eb68acae172d1f204bb302433dd5ca62cd3caf75b3e420f0",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\lazy-crypto-source-proof.json": "8ccfe5d6bba26c77d2b7ce84d6f043b0a613f8d0f4d31237c5c3f901f9188cd3",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\quoted-annotation-proof.json": "2f80ef8833925c02c3e9ade4e5430ef8b32637ef2ba981843c65cdb03ef9c747",
+      ".cache\\si-impl\\SI3\\candidate\\evidence\\part-pins.json": "84a0fc9b37df69bf11fd135ac7ce9a8a40793c3dd59441a7f4733d81e20b4e38"
+    }
+  },
+  "counts": {
+    "nine_final_family_payloads": 9,
+    "family_mutants": 87,
+    "separate_atomic_writer_mutants": 10,
+    "combined_historical_mutants": 97,
+    "matching_current_text_anchors": 84,
+    "explicit_nonmatching_anchor_retargets": 3,
+    "reviewed_semantic_exception_CALL_witnesses": 17,
+    "new_native_executions": 0
+  },
+  "prior_audit_files_held": {
+    "payload-catalogue.json": "4446da8755885498ea5839810bbbd61a798c7bae77f1e0666f78867fb4dae83c",
+    "current-applicability.json": "3650fbec9f49b4fb0553612f885ec4d5ff1a6587a85d39771cfe2e14d62ac999",
+    "raw-assertion-audit.json": "a72dc108cb8c6231c118d3f32920bb1d3fb189bcbb9c10c93946acc0331de647",
+    "count-erratum-v1.json": "3b81f0ed189c5d027539bc2dd6cb54d46559f9e932b7dc87f9a282bb7dbf49eb",
+    "semantic-call-kills-v1.json": "3f2e8e23d3cf49f580bf418dc2276f2e01d62d942528dccddb1a6f3c9e717b7e",
+    "retarget-candidates-v1.json": "a0b996e5f4e73a915190b69f6de6dcdaa311e082b05018e6b90bf5e3c1bb1315",
+    "graph-existing-control-v1.json": "c5a86ff8c3b1437fb6c167632f31892024915ed039f18650ef9b5d578e3d9b20",
+    "input-frontier-qualification-v1.json": "c85c51e52252925338113851f75d05d65113a6e363afacbb1dfa076c70c6d962",
+    "input-frontier-static-refusal-v1.json": "951bffe0c6cb7d4379fb8fc40de4920826f052a4306a9bd5372ef5bd162509a6",
+    "next-campaign-scope-v2.json": "01f8e2d6b21e921c525b4e6f64dcde60fbc501bcd5fc8c79e1bc44e0959dce20",
+    "strict-current-gaps.json": "5d034539998b1a7aa9f77763b8fdf525cd80a44ef062e620c93f775f8ab148b0"
+  },
+  "additional_checkpoints": {
+    "retarget-causal-qualification-v1.json": "a2291614eb4cbfceef7eadfa987b5179e7bdcfbd1d6f7f40b0c3332621a53764"
+  },
+  "dispositions": {
+    "17_exception_witnesses": "All15 family witnesses plus AW06/AW08 are valid retained functional CALL kills with intended causal bad results and positive witnesses. Exception class alone supplies no reason to repeat them. Only the first observed oracle is credited.",
+    "I05_S04_S06": "Retained stronger I05 amd64/ARM assertion witnesses and exact multi-with semantics; S04/S06 inverse same-SDK private-factory binding and mutated-algorithm proofs close these input-delta concerns without a new trial.",
+    "graph_bad_import": "Existing AR-SB-01 seeded import trader.config control actually passed in current authoritative A/B39444. ROOT may record its reuse; no additional production import or TMP shim is required.",
+    "three_retargets": "M03/E09/R06 are exact finite current candidates with inverse bytes and valid old cause mapping, but no current native mutant kills. Freeze/review only these three before a narrowly released current retarget qualification; do not expand to the superseded23-candidate pool or blind97 replay."
+  },
+  "next_step_recommendation": [
+    "ROOT records retained evidence reuse and its explicit old literal-byte/runtime provenance limits.",
+    "ROOT reviews/fixes/freezes the three exact current retarget candidates, including E09 first-oracle equivalence rather than replacing the old entire module. A fresh strict native campaign, if released, is confined to the changed/unqualified current retarget inputs, matching named witnesses, clean baseline/restoration and required rounds. No execution is released here.",
+    "Complete the owner/L6H1-to-current FileVault obligation matrix before calling the three candidates an exhaustive full-SI3 mutation list. AtomicAW10 alone does not close5-second lock/CRUD/generation/backup/rotation/restore or runtime ownership."
+  ],
+  "A3": "Q-SI3-1/A3 supersedes TMP-SB-L6/ignore_imports/LOCKED-change mutant. Keep current Core vault independent until actualSI9; retain existing graph boundaries.",
+  "acceptance_limits": [
+    "Current actual gateA39444/B39444 and ARM2880 qualify this source baseline; they are not fresh mutant executions.",
+    "SI plan verifier twice policy is not waived by static proof or by old single rounds. ROOT must distinguish retained evidence requalification from actual current repeated trials.",
+    "This closes the requested17-exception plus3-nonmatching-anchor causal review, not the whole phase, fullSI3 runtime, or PR32 merge approval.",
+    "The exact exhaustive remaining owner mutation scope is not yet proven by this bounded audit; no invented total or CLOSED claim."
+  ],
+  "source_implementation_tests_profiles_changed": false,
+  "native_release": false
+}

@@ -7,14 +7,25 @@ from typing import Any, NoReturn, cast
 import pytest
 
 from tests.unit.risk.support import make_approval, make_intent, make_verdict
+from tests.unit.risk.test_protection_approval import _approval as management_approval
+from tests.unit.risk.test_protection_approval import _intent as management_intent
+from tests.unit.risk.test_protection_approval import _verdict as management_verdict
 from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import IntentOrigin, TradeIntent
+from trader_domain.risk_intent import IntentAction, IntentOrigin, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 
 
 def answer_for(intent: TradeIntent, *, forged: bool = False) -> GateAnswer:
+    if intent.action is IntentAction.MOVE_PROTECTION:
+        assert intent == management_intent()
+        verdict = management_verdict()
+        management = management_approval()
+        if forged:
+            stop = management.stop.model_copy(update={"trigger_price": Decimal("81518.7")})
+            management = management.model_copy(update={"stop": stop})
+        return GateAnswer(verdict=verdict, approval=None, protection_approval=management)
     verdict = make_verdict(
         intent_id=intent.intent_id,
         book=intent.book,
@@ -239,3 +250,20 @@ def test_intake_result_cannot_contain_both_answer_and_refusal() -> None:
             answer=answer_for(intent),
             refusal=RiskCode.POSITION_CONFLICT,
         )
+
+
+def test_modified_protection_approval_is_never_returned() -> None:
+    async def run() -> None:
+        gate = SpyRiskGate()
+        intake = IntentIntake(gate)
+        intent = management_intent()
+        first = await intake.evaluate(intent, empty_occupancy())
+        assert first.answer is not None
+        assert first.answer.protection_approval is not None
+        gate.forged = True
+        with pytest.raises(ValueError, match="approved protection intent does not match its hash"):
+            await intake.recheck(first, empty_occupancy())
+        assert gate.evaluated == [intent]
+        assert len(gate.rechecked) == 1
+
+    asyncio.run(run())

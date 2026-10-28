@@ -1,0 +1,113 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context tests/unit/sim/test_sim_exchange.py::test_multiinstrument_unrealized_cancellation_is_ambient_precision_independent tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation tests/unit/sim/test_venue_profile.py::test_native_nul_assets_are_refused_before_matching
+.FF....                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[close_position] _
+
+operation = 'close_position'
+
+    @pytest.mark.parametrize("operation", ["close_position", "adl"])
+    def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context(
+        operation: str,
+    ) -> None:
+        whole = D("1." + "0" * 38 + "1")
+        p = profile(fee="0").model_copy(
+            update={"quantity_step": D("1e-39"), "minimum_quantity": D("1e-39")}
+        )
+>       engine, clock = core(p)
+                        ^^^^^^^
+
+tests/unit/sim/test_venue_core.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/sim/__init__.py:144: in core
+    engine = VenueCore(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_domain.venue_core.VenueCore object at 0x70aec3384b90>
+profile = VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='B...E_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0)
+clock = <trader_domain.clock.ManualClock object at 0x70aec3384410>
+wallet = Decimal('100000'), isolated_collateral = Decimal('10000')
+leverage = 10
+
+    def __init__(
+        self,
+        profile: VenueProfile,
+        clock: Clock,
+        *,
+        wallet: Decimal,
+        isolated_collateral: Decimal,
+        leverage: int,
+    ) -> None:
+        if type(profile) is not VenueProfile:
+            raise TypeError("profile must be the native immutable data contract")
+>       self.profile = VenueProfile.model_validate(profile, strict=True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile
+E       quantity_step
+E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       minimum_quantity
+E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader_domain/venue_core.py:167: ValidationError
+_ test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[adl] _
+
+operation = 'adl'
+
+    @pytest.mark.parametrize("operation", ["close_position", "adl"])
+    def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context(
+        operation: str,
+    ) -> None:
+        whole = D("1." + "0" * 38 + "1")
+        p = profile(fee="0").model_copy(
+            update={"quantity_step": D("1e-39"), "minimum_quantity": D("1e-39")}
+        )
+>       engine, clock = core(p)
+                        ^^^^^^^
+
+tests/unit/sim/test_venue_core.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/sim/__init__.py:144: in core
+    engine = VenueCore(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_domain.venue_core.VenueCore object at 0x70aec2385f90>
+profile = VenueProfile(profile_id='E10-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='B...E_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), latency_ns=0)
+clock = <trader_domain.clock.ManualClock object at 0x70aec2385bd0>
+wallet = Decimal('100000'), isolated_collateral = Decimal('10000')
+leverage = 10
+
+    def __init__(
+        self,
+        profile: VenueProfile,
+        clock: Clock,
+        *,
+        wallet: Decimal,
+        isolated_collateral: Decimal,
+        leverage: int,
+    ) -> None:
+        if type(profile) is not VenueProfile:
+            raise TypeError("profile must be the native immutable data contract")
+>       self.profile = VenueProfile.model_validate(profile, strict=True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile
+E       quantity_step
+E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       minimum_quantity
+E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader_domain/venue_core.py:167: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[close_position]
+FAILED tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[adl]
+2 failed, 5 passed in 0.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:12:40.235444+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83416, "steps": {"snapshot": {"exit": 0, "seconds": 18.3, "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}", "files": 1595, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[close_position]", "kind": "failed", "fingerprint": "59c17f1aff1c2e85d07c66917fb968b8d9b3e8cfee035addfe057f035d03dfe3", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile", "E       quantity_step", "E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       minimum_quantity", "E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[adl]", "kind": "failed", "fingerprint": "59c17f1aff1c2e85d07c66917fb968b8d9b3e8cfee035addfe057f035d03dfe3", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for VenueProfile", "E       quantity_step", "E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       minimum_quantity", "E         Value error, a native Decimal inside the supported financial range is required [type=value_error, input_value=Decimal('1E-39'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[close_position]
+  - failed: tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context[adl]
+RED P5-E10-VENUE-SIM-R3-A-20261028: pytest-A: 3 finding(s)

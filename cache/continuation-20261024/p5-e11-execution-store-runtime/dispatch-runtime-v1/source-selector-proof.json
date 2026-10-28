@@ -1,0 +1,38 @@
+{
+  "status": "SOURCE_AND_SELECTOR_PREFLIGHT_QUALIFIED_BEFORE_FIRST_NATIVE",
+  "source_base": "f4a6183aa1a72984a2f1de85f89183a3e2f30cfa",
+  "owned_paths": [
+    "src/trader/execution/dispatch.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/sys/service/production_ports.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "source_pins": {
+    "src/trader/execution/dispatch.py": "f1974a6224ddd670be6d0b6945225376da7afe96ab41d934205c4e7ab83e7c87",
+    "src/trader/store/journal_db.py": "1f203b3ec23c212509bcf61f60a6dd11c6a8201da39fe0550199d91076f6bbeb",
+    "src/trader/sys/service/production_ports.py": "59fd452742df75a7fed0fd1edfc6e1b95cbabe23967ff5fbf24c9b48feb2ad15",
+    "tests/unit/execution/test_dispatch_runtime.py": "82c18a2e7c637c955f9608172cc1e0d900cb1bfac1b94460bfad8a41bc0d30ad",
+    "tests/architecture/rules/scope.py": "8572285a6cec1cf6b00563f4c2aa1836e733f582ad9335922efbe46934e8a295",
+    "tests/architecture/test_tripwires.py": "411e1dc7f32a2baaaa8bd61d8e15515da2c457528513057f84d5d0e50d34d205"
+  },
+  "all_original_DbJournal_method_AST_exact": true,
+  "sole_new_DbJournal_method": "claim_sent",
+  "production_ports_whole_AST_inverse_exact_for_only_conditional_placement_check_and_storedwireclient_field": true,
+  "scope_whole_AST_inverse_exact_after_removing_only5_dispatch_call_grants": true,
+  "all_original_tripwire_function_AST_exact_except": [
+    "test_nothing_that_trades_is_granted",
+    "test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+    "test_phase_5_grants_are_pinned_by_identity_and_name_their_owner"
+  ],
+  "tripwire_delta": "ExplicitoldactualBus/OMS missingliteralpins+count31->38 and5exactdispatchcallrows; allotheroldfunctionsASTheld, no weakenedoldassertion or grant",
+  "readme_source_qualified_to_exact_user_only_canonical_append": "1147b2416a59b875dd9b21c19020016d63ff61efe6112f23ecb65019692a2a96",
+  "current_effective_P5_plan": "584377bfc017fa65ed8a945e285cefb2be9e0dc77c36ffbdb1ac47990bd86648",
+  "current_user_decision_qualification": "ec9b8b0d84e62892e74f74520d76dd0146c201e6792fca100949b7f0b8d5a5bd",
+  "static_Ruff_mypy_six_files_GREEN": true,
+  "initial_host_refusals_preserved": true,
+  "native_runs": 0,
+  "expected_new_native_cases": 21,
+  "remaining": "Freezecommittedsource, firstnew+affectednativeA/B, integratedbatchreview, actualEngine/OMS/Guard/Recon/fullgates/ARM/mutations/PR20verifiedmerge/release/full5/6."
+}

@@ -1,0 +1,44 @@
+{
+  "leg": "A",
+  "source_head": "ce8bea382ca0b306dc4594e471d076a25e406c07",
+  "source_files": 1595,
+  "ZIP": "d28fefd418c26c9ec9941357870c14283ecd43a2c59032d775cb6e481b747822",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 1,
+  "actual_passed": 5,
+  "outcomes": {
+    "failed": 2,
+    "passed": 5
+  },
+  "problems": [
+    "official process/verdict/findings",
+    "nonpassing/missing cases"
+  ],
+  "source_archive_controls_before_after_held": true,
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-VENUE-SIM-FUNCTIONAL-R3-SOURCE-20261028\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E10-VENUE-SIM-R3-A-20261028",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance",
+    "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context",
+    "tests/unit/sim/test_sim_exchange.py::test_multiinstrument_unrealized_cancellation_is_ambient_precision_independent",
+    "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee",
+    "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation",
+    "tests/unit/sim/test_venue_profile.py::test_native_nul_assets_are_refused_before_matching"
+  ],
+  "summary_sha256": "d1270066b81ad1dc2e194e2256088bfd009b1db312f1e3b8635f0ee34421fae5",
+  "raw_sha256": "2b0033c4a050511e2e4078f6f08ae67d7ea18cd14861e5863ea715249d8b90ad",
+  "whole_E10_or_phase_acceptance": false
+}

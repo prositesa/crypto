@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import traceback
+import zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from si2_common import (BUNDLE, PAYLOAD_SHA, TARGETS, gate_module, inventory, load,
@@ -32,6 +33,38 @@ def contained(path, root, what):
     path = path.resolve()
     require(path.is_relative_to(root.resolve()), what + " outside permitted cache")
     return path
+
+def qualified_gate_runtime(full_gate, tag, image_id):
+    require(full_gate["image"]["tag"] == tag and full_gate["image"]["id"] == image_id,
+            "current runner tag/image ID differs from the qualified authoritative gate")
+    containers = full_gate["containers"]
+    require(set(containers) == {"tools", "pytest-A", "pytest-B"}, "full gate containers missing")
+    versions = {x["python"] for x in containers.values()}
+    machines = {x["machine"] for x in containers.values()}
+    require(len(versions) == 1 and bool(re.fullmatch(r"3\.14\.[0-9]+", next(iter(versions)))), "qualified gate exact Python patch is missing or inconsistent")
+    require(machines == {"x86_64"}, "qualified gate must be native Linux x86_64")
+    return {"python": next(iter(versions)), "machine": "x86_64", "platform": "linux", "docker_platform": "linux/amd64"}
+
+def runtime_contract_checks():
+    original = {"image": {"tag": "pinned:tag", "id": "sha256:qualified"},
+                "containers": {k: {"python": "3.14.8", "machine": "x86_64"} for k in ("tools", "pytest-A", "pytest-B")}}
+    require(qualified_gate_runtime(original, "pinned:tag", "sha256:qualified")["python"] == "3.14.8", "runtime positive selfcheck")
+    rejected = 0
+    for tag, image_id, field, replacement in [
+        ("retagged:tag", "sha256:qualified", None, None),
+        ("pinned:tag", "sha256:different", None, None),
+        ("pinned:tag", "sha256:qualified", "python", "3.14.9"),
+        ("pinned:tag", "sha256:qualified", "machine", "aarch64"),
+    ]:
+        document = json.loads(json.dumps(original))
+        if field is not None:
+            document["containers"]["pytest-B"][field] = replacement
+        try:
+            qualified_gate_runtime(document, tag, image_id)
+        except ValueError:
+            rejected += 1
+    require(rejected == 4, "runtime negative selfchecks")
+    return {"positive": 1, "negative": rejected, "native_runs": 0}
 
 def static_contract_checks():
     expected = ["tests/x.py::test_control"]
@@ -73,6 +106,13 @@ def preflight(archive):
         require(not Path(name).is_absolute() and ".." not in Path(name).parts and "\\" not in name, "unsafe manifest path")
         require(bool(re.fullmatch("[0-9a-f]{64}", digest)), "invalid source pin")
     verify_pins(source, pins)
+    archive_zip = archive / "source.zip"
+    require(sha(archive_zip.read_bytes()) == manifest["archive_sha256"], "frozen source ZIP hash differs")
+    with zipfile.ZipFile(archive_zip) as package:
+        file_entries = [entry for entry in package.infolist() if not entry.is_dir()]
+        require(len(file_entries) == len(pins) and {e.filename for e in file_entries} == set(pins), "source ZIP entry inventory differs")
+        for entry in file_entries:
+            require(sha(package.read(entry)) == pins[entry.filename], "source ZIP content differs: " + entry.filename)
     # Import only the frozen stdlib-only runner after its source pin has been verified.
     gate = gate_module(source)
     require(inventory(source, gate.PRUNED_DIRECTORIES) == pins, "source inventory differs from manifest")
@@ -91,10 +131,10 @@ def preflight(archive):
     verify_pins(source, pins)
     return {"schema": "si2-strict-linux-controller-preflight-v1", "status": "STATIC_ONLY_NATIVE_NOT_EXECUTED",
             "source_head": manifest["head"], "source_manifest_sha256": sha(manifest_path.read_bytes()),
-            "source_pins": len(pins), "payload_sha256": PAYLOAD_SHA, "bundle": bundle_pins(),
+            "source_pins": len(pins), "source_zip_sha256": manifest["archive_sha256"], "payload_sha256": PAYLOAD_SHA, "bundle": bundle_pins(),
             "effective_si_plan_sha256": PLAN_SHA, "source_gate_sha256": pins["scripts/linux_gate.py"],
             "literal_selectors": selectors, "reserved_request_parametrize": [], "mutations": edits,
-            "controller_contract_checks": static_contract_checks(),
+            "controller_contract_checks": static_contract_checks(), "qualified_runtime_contract_checks": runtime_contract_checks(),
             "native_ready": False,
             "limits": ["Static validation only: parameter IDs remain pytest-validated at baseline.",
                        "Target supplied for preflight may be historical; execution requires newly source-bound authoritative gate and independent review.",
@@ -118,7 +158,7 @@ def execute(archive, release_path, label):
     release_path = contained(release_path, CACHE, "execution release")
     release = load(release_path)
     require(release["status"] == "RELEASED_AFTER_INDEPENDENT_REVIEW", "ROOT execution release missing")
-    for key in ("source_head", "source_manifest_sha256", "payload_sha256", "bundle"):
+    for key in ("source_head", "source_manifest_sha256", "source_zip_sha256", "payload_sha256", "bundle"):
         require(release[key] == prepared[key], "release does not bind " + key)
     review = bound_receipt(release, "independent_review")
     require(review["status"] == "CLOSED" and review["findings_count"] == 0 and review["bundle"] == prepared["bundle"], "controller review is not closed on exact bundle")
@@ -136,12 +176,14 @@ def execute(archive, release_path, label):
     require(gate._image_exists(tag), "required pinned runner image unavailable; no build/download is performed")
     image_before = gate._image_id(tag)
     require(bool(image_before), "runner image id unavailable")
+    expected_runtime = qualified_gate_runtime(full_gate, tag, image_before)
     out = HERE / "runs" / label
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "preflight.json", prepared)
     write_json(out / "execution-release.json", release)
     spec = gate.ContainerSpec(image=image_before,
-        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "/si2-control/inner.py")),
+        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "/si2-control/inner.py", expected_runtime["python"], expected_runtime["machine"], prepared["source_zip_sha256"])),
+        platform=expected_runtime["docker_platform"],
         mounts=(gate.source_mount(source), gate.Mount(target=gate.SCRATCH),
                 gate.Mount(target="/si2-control", source=str(HERE), kind="bind", readonly=True),
                 gate.Mount(target="/si2-input", source=str(INPUT), kind="bind", readonly=True),
@@ -150,7 +192,8 @@ def execute(archive, release_path, label):
         labels=((gate.LABEL_KEY, "1"), (gate.LABEL_KEY + ".label", label), (gate.LABEL_KEY + ".step", "SI2-strict44x2")))
     result = {"source_head": prepared["source_head"], "source_manifest_sha256": prepared["source_manifest_sha256"],
               "bundle": prepared["bundle"], "payload_sha256": PAYLOAD_SHA, "image_id": image_before,
-              "image_tag": tag, "image_key": image_key, "status": "RUNNING", "acceptance_exit": 1}
+              "image_tag": tag, "image_key": image_key, "expected_runtime": expected_runtime,
+              "source_zip_sha256": prepared["source_zip_sha256"], "status": "RUNNING", "acceptance_exit": 1}
     try:
         outcome = gate.run_container(spec, out / "container.log", timeout_s=86400, echo=False)
         result["container_exit"] = outcome.exit_code
@@ -160,6 +203,9 @@ def execute(archive, release_path, label):
         result["native_status"] = native.get("status", "MISSING")
         require(not outcome.timed_out and outcome.exit_code == 0 and outcome.result is not None, "container failed/infra/missing official result")
         require(set(outcome.result["steps"]) == {"snapshot", "install", "run"} and all(x["exit"] == 0 for x in outcome.result["steps"].values()), "official prepare/run failed")
+        require(outcome.result["python"] == expected_runtime["python"] and outcome.result["machine"] == expected_runtime["machine"], "official campaign runtime differs from qualified full gate")
+        require(native.get("python") == expected_runtime["python"] and native.get("machine") == expected_runtime["machine"] and native.get("platform") == "linux", "native campaign runtime differs from qualified full gate")
+        require(native.get("source_zip_sha256") == prepared["source_zip_sha256"] and native.get("source_zip_before_after_exact") is True, "native ZIP identity not qualified")
         require(native.get("status") == "STRICT_LINUX_44X2_GREEN" and native.get("final_source_and_scratch_identity_exact") is True, "strict campaign is not green")
         result["status"] = "STRICT_LINUX_44X2_GREEN_PENDING_ROOT_ACCEPTANCE"
         result["acceptance_exit"] = 0

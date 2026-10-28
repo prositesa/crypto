@@ -16,19 +16,24 @@ ARCHIVE = Path("/si2-archive")
 INPUT = Path("/si2-input")
 
 def main():
+    require(len(sys.argv) == 4, "qualified full-gate runtime/ZIP arguments required")
+    expected_python, expected_machine, expected_zip_sha = sys.argv[1:]
     gate = gate_module(SOURCE)
     manifest = load(ARCHIVE / "manifest.json")
     pins = manifest["files"]
     payload, selectors = payload_at(INPUT / "payload.json")
     result = {"status": "RUNNING", "head": manifest["head"], "rounds": [],
-              "python": sys.version.split()[0], "machine": platform.machine(),
+              "python": sys.version.split()[0], "machine": platform.machine(), "platform": sys.platform,
+              "expected_python": expected_python, "expected_machine": expected_machine,
+              "source_zip_sha256": expected_zip_sha,
               "payload_sha256": sha((INPUT / "payload.json").read_bytes()),
               "source_manifest_sha256": sha((ARCHIVE / "manifest.json").read_bytes()),
               "source_pins": len(pins), "network": "none", "native_trials_executed": 0}
     pristine = None
     code = 1
     try:
-        require(sys.platform == "linux" and sys.version_info[:2] == (3, 14) and platform.machine() == "x86_64", "Linux3.14/x86_64 required")
+        require(sys.platform == "linux" and sys.version.split()[0] == expected_python and platform.machine() == expected_machine, "exact qualified full-gate Linux runtime required")
+        require(sha((ARCHIVE / "source.zip").read_bytes()) == expected_zip_sha == manifest["archive_sha256"], "source ZIP differs before campaign")
         verify_pins(SOURCE, pins)
         require(inventory(SOURCE, gate.PRUNED_DIRECTORIES) == pins, "immutable source inventory differs")
         verify_pins(WORK, pins)
@@ -114,6 +119,8 @@ def main():
     finally:
         try:
             verify_pins(SOURCE, pins)
+            require(sha((ARCHIVE / "source.zip").read_bytes()) == expected_zip_sha, "source ZIP differs after campaign")
+            result["source_zip_before_after_exact"] = True
             require(inventory(SOURCE, gate.PRUNED_DIRECTORIES) == pins, "final source inventory drift")
             if pristine is not None:
                 require(inventory(WORK, gate.PRUNED_DIRECTORIES) == pristine, "final scratch restoration drift")

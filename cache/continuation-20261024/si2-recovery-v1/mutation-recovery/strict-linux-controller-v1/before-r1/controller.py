@@ -1,0 +1,205 @@
+"""Preflight or explicitly released SI2 strict mutation execution. Defaults to no native run.
+
+preflight ARCHIVE --report FILE
+execute ARCHIVE --release FILE --label LABEL
+
+ARCHIVE contains source/, manifest.json. Execution release must bind the complete
+helper bundle, original payload, source manifest, reviewed preflight and actual strict
+GREEN full-gate summary. The source archive and six historical target bytes stay frozen.
+"""
+import argparse
+import ast
+import json
+import re
+import sys
+import traceback
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from si2_common import (BUNDLE, PAYLOAD_SHA, TARGETS, gate_module, inventory, load,
+                        mutated_files, payload_at, qualify, require, selector_ast,
+                        sha, verify_pins, write_json)
+
+HERE = Path(__file__).resolve().parent
+INPUT = HERE.parent
+CANONICAL = Path("C:/Users/NSDAA/CRYPTO")
+CACHE = CANONICAL / ".cache/continuation-20261024"
+PLAN_SHA = "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+
+def bundle_pins():
+    return {name: sha((HERE / name).read_bytes()) for name in BUNDLE}
+
+def contained(path, root, what):
+    path = path.resolve()
+    require(path.is_relative_to(root.resolve()), what + " outside permitted cache")
+    return path
+
+def static_contract_checks():
+    expected = ["tests/x.py::test_control"]
+    green = {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}
+    observation = {"exit_status": 0, "collected": expected, "calls": [{"id": expected[0], "outcome": "passed", "assertion_failure": False}]}
+    require(not qualify(green, observation, 0, expected, kill=False), "selfcheck legitimate green")
+    red = {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0,
+           "failures": [{"id": expected[0], "kind": "failed"}], "skips": {}}
+    red_observation = {"exit_status": 1, "collected": expected, "calls": [{"id": expected[0], "outcome": "failed", "assertion_failure": True}]}
+    require(not qualify(red, red_observation, 1, expected, kill=True), "selfcheck legitimate assertion kill")
+    invalid = [
+        (red, {**red_observation, "calls": [{"id": expected[0], "outcome": "failed", "assertion_failure": False}]}, 1, "RuntimeError call cannot kill"),
+        ({**red, "outcomes": {"failed": 1, "error": 1}}, red_observation, 1, "setup/teardown error cannot kill"),
+        ({**red, "outcomes": {"failed": 1, "collect": 1}}, red_observation, 1, "collection error cannot kill"),
+        ({**red, "outcomes": {"failed": 1, "skipped": 1}}, red_observation, 1, "skip cannot kill"),
+        ({**red, "deselected": 1}, red_observation, 1, "deselection cannot kill"),
+        (red, {**red_observation, "collected": []}, 1, "missing collection cannot kill"),
+        (red, {**red_observation, "calls": []}, 1, "missing call cannot kill"),
+        ({**red, "failures": [{"id": "tests/foreign.py::test_foreign", "kind": "failed"}]}, red_observation, 1, "unrelated failure cannot kill"),
+        ({**red, "failures": [{"id": expected[0], "kind": "collect"}]}, red_observation, 1, "wrong failure kind cannot kill"),
+        (red, red_observation, 5, "no-tests/infra exit cannot kill"),
+        (red, {**red_observation, "exit_status": 0}, 1, "control recorder exit mismatch cannot kill"),
+        ({**red, "outcomes": {"failed": 1, "passed": 99}}, red_observation, 1, "recorder count mismatch cannot kill"),
+        (green, observation, 0, "surviving mutation cannot kill"),
+    ]
+    for report, observed, code, label in invalid:
+        require(bool(qualify(report, observed, code, expected, kill=True)), "selfcheck " + label)
+    return {"positive": 2, "negative": len(invalid), "native_pytest_executed": False}
+
+def preflight(archive):
+    archive = contained(archive, CACHE, "archive")
+    source = archive / "source"
+    manifest_path = archive / "manifest.json"
+    manifest = load(manifest_path)
+    pins = manifest["files"]
+    require(isinstance(pins, dict) and len(pins) > 1000, "complete frozen manifest required")
+    require(bool(re.fullmatch("[0-9a-f]{40}", manifest["head"])), "full source commit required")
+    for name, digest in pins.items():
+        require(not Path(name).is_absolute() and ".." not in Path(name).parts and "\\" not in name, "unsafe manifest path")
+        require(bool(re.fullmatch("[0-9a-f]{64}", digest)), "invalid source pin")
+    verify_pins(source, pins)
+    # Import only the frozen stdlib-only runner after its source pin has been verified.
+    gate = gate_module(source)
+    require(inventory(source, gate.PRUNED_DIRECTORIES) == pins, "source inventory differs from manifest")
+    require(sha((CANONICAL / ".cache/si-design/PLAN.md").read_bytes()) == PLAN_SHA, "effective SI plan changed; requalify scope")
+    payload, selectors = payload_at(INPUT / "payload.json")
+    require(all(pins.get(name) == digest for name, digest in TARGETS.items()), "original six target pins changed; requalify payload")
+    for name in BUNDLE:
+        ast.parse((HERE / name).read_text(encoding="utf-8"), filename=name)
+    for selector in selectors:
+        selector_ast(source, selector)
+    edits = []
+    for item in payload["mutations"]:
+        changed = mutated_files(source, item)
+        edits.append({"id": item["id"], "selectors": item["tests"],
+                      "mutated_target_sha256": {name: sha(data) for name, data in changed.items()}})
+    verify_pins(source, pins)
+    return {"schema": "si2-strict-linux-controller-preflight-v1", "status": "STATIC_ONLY_NATIVE_NOT_EXECUTED",
+            "source_head": manifest["head"], "source_manifest_sha256": sha(manifest_path.read_bytes()),
+            "source_pins": len(pins), "payload_sha256": PAYLOAD_SHA, "bundle": bundle_pins(),
+            "effective_si_plan_sha256": PLAN_SHA, "source_gate_sha256": pins["scripts/linux_gate.py"],
+            "literal_selectors": selectors, "reserved_request_parametrize": [], "mutations": edits,
+            "controller_contract_checks": static_contract_checks(),
+            "native_ready": False,
+            "limits": ["Static validation only: parameter IDs remain pytest-validated at baseline.",
+                       "Target supplied for preflight may be historical; execution requires newly source-bound authoritative gate and independent review.",
+                       "No gate, mutation, full-SI2, P6 or release credit is granted.",
+                       "Only six exact historical target pins are supported; a target delta needs a new reviewed payload qualification."],
+            "execution_contract": {"rounds": 2, "mutants_per_round": 44, "baseline": "union57 selectors before; same collected IDs green after each round",
+                                   "kill": "named call AssertionError or pytest.raises DID NOT RAISE only; exact collection/call identities; zero errors/skips/deselection",
+                                   "identity": "all immutable source pins/inventory and inverse scratch inventory before/after each trial; restore in finally",
+                                   "isolation": "official ContainerSpec/run_container slot and offline prepare; readonly source/control/input/archive; uid1000/networknone/ext4 scratch",
+                                   "execution_requires": "source/bundle-bound CLOSED independent review receipt and actual GREEN strict full-gate summary"}}
+
+def bound_receipt(release, key):
+    spec = release[key]
+    path = contained(Path(spec["path"]), CACHE, key)
+    require(sha(path.read_bytes()) == spec["sha256"], key + " receipt bytes changed")
+    return load(path)
+
+def execute(archive, release_path, label):
+    require(bool(re.fullmatch("[A-Za-z0-9_-]{1,80}", label)), "invalid label")
+    prepared = preflight(archive)
+    release_path = contained(release_path, CACHE, "execution release")
+    release = load(release_path)
+    require(release["status"] == "RELEASED_AFTER_INDEPENDENT_REVIEW", "ROOT execution release missing")
+    for key in ("source_head", "source_manifest_sha256", "payload_sha256", "bundle"):
+        require(release[key] == prepared[key], "release does not bind " + key)
+    review = bound_receipt(release, "independent_review")
+    require(review["status"] == "CLOSED" and review["findings_count"] == 0 and review["bundle"] == prepared["bundle"], "controller review is not closed on exact bundle")
+    gate_binding = bound_receipt(release, "authoritative_gate_binding")
+    require(gate_binding["source_manifest_sha256"] == prepared["source_manifest_sha256"] and gate_binding["source_head"] == prepared["source_head"], "gate source identity differs")
+    require(gate_binding["status"] == "QUALIFIED_AUTHORITATIVE_GATE_GREEN" and gate_binding["source_before_after_exact"] is True, "gate source qualification missing")
+    full_gate = bound_receipt(gate_binding, "summary")
+    require(full_gate["verdict"] == "GREEN" and not full_gate["findings"] and full_gate["policy"]["mode"] == "strict", "actual full gate not strict GREEN")
+    require(full_gate["head"] in {prepared["source_head"], "unknown"}, "gate summary head differs")
+    require(set(full_gate["containers"]) == {"tools", "pytest-A", "pytest-B"}, "not an actual full gate")
+    require(all(full_gate["counts"]["pytest-" + leg].get("passed", 0) >= 15800 for leg in ("A", "B")), "full gate leg missing")
+    source = archive.resolve() / "source"
+    gate = gate_module(source)
+    tag, image_key = gate.runner_tag("amd64", source)
+    require(gate._image_exists(tag), "required pinned runner image unavailable; no build/download is performed")
+    image_before = gate._image_id(tag)
+    require(bool(image_before), "runner image id unavailable")
+    out = HERE / "runs" / label
+    out.mkdir(parents=True, exist_ok=False)
+    write_json(out / "preflight.json", prepared)
+    write_json(out / "execution-release.json", release)
+    spec = gate.ContainerSpec(image=image_before,
+        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "/si2-control/inner.py")),
+        mounts=(gate.source_mount(source), gate.Mount(target=gate.SCRATCH),
+                gate.Mount(target="/si2-control", source=str(HERE), kind="bind", readonly=True),
+                gate.Mount(target="/si2-input", source=str(INPUT), kind="bind", readonly=True),
+                gate.Mount(target="/si2-archive", source=str(archive.resolve()), kind="bind", readonly=True),
+                gate.Mount(target="/si2-evidence", source=str(out), kind="bind")),
+        labels=((gate.LABEL_KEY, "1"), (gate.LABEL_KEY + ".label", label), (gate.LABEL_KEY + ".step", "SI2-strict44x2")))
+    result = {"source_head": prepared["source_head"], "source_manifest_sha256": prepared["source_manifest_sha256"],
+              "bundle": prepared["bundle"], "payload_sha256": PAYLOAD_SHA, "image_id": image_before,
+              "image_tag": tag, "image_key": image_key, "status": "RUNNING", "acceptance_exit": 1}
+    try:
+        outcome = gate.run_container(spec, out / "container.log", timeout_s=86400, echo=False)
+        result["container_exit"] = outcome.exit_code
+        result["timed_out"] = outcome.timed_out
+        result["official_result"] = outcome.result
+        native = load(out / "result.json") if (out / "result.json").is_file() else {}
+        result["native_status"] = native.get("status", "MISSING")
+        require(not outcome.timed_out and outcome.exit_code == 0 and outcome.result is not None, "container failed/infra/missing official result")
+        require(set(outcome.result["steps"]) == {"snapshot", "install", "run"} and all(x["exit"] == 0 for x in outcome.result["steps"].values()), "official prepare/run failed")
+        require(native.get("status") == "STRICT_LINUX_44X2_GREEN" and native.get("final_source_and_scratch_identity_exact") is True, "strict campaign is not green")
+        result["status"] = "STRICT_LINUX_44X2_GREEN_PENDING_ROOT_ACCEPTANCE"
+        result["acceptance_exit"] = 0
+    except BaseException as exc:
+        result["status"] = "RED_OR_UNQUALIFIED"
+        result["failure"] = str(exc)
+        (out / "host-failure.log").write_text(traceback.format_exc(), encoding="utf-8")
+    finally:
+        try:
+            require(preflight(archive) == prepared, "source/control/payload/plan identity drift after campaign")
+            require(gate._image_id(tag) == image_before, "runner image tag drift after campaign")
+            result["host_source_and_control_before_after_exact"] = True
+        except BaseException as exc:
+            result["status"] = "RED_OR_UNQUALIFIED"
+            result["identity_failure"] = str(exc)
+            result["acceptance_exit"] = 1
+        result["container_log_sha256"] = sha((out / "container.log").read_bytes()) if (out / "container.log").is_file() else None
+        write_json(out / "qualified.json", result)
+        print(json.dumps(result), flush=True)
+    return result["acceptance_exit"]
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    check = sub.add_parser("preflight")
+    check.add_argument("archive", type=Path)
+    check.add_argument("--report", type=Path, required=True)
+    run = sub.add_parser("execute")
+    run.add_argument("archive", type=Path)
+    run.add_argument("--release", type=Path, required=True)
+    run.add_argument("--label", required=True)
+    args = parser.parse_args()
+    if args.mode == "preflight":
+        report = contained(args.report, HERE, "preflight report")
+        require(not report.exists(), "never overwrite an earlier preflight")
+        document = preflight(args.archive)
+        write_json(report, document)
+        print(json.dumps({"status": document["status"], "report": str(report), "report_sha256": sha(report.read_bytes()), "bundle": document["bundle"]}), flush=True)
+        return 0
+    return execute(args.archive, args.release, args.label)
+
+if __name__ == "__main__":
+    raise SystemExit(main())

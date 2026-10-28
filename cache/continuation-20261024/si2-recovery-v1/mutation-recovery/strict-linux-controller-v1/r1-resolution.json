@@ -1,0 +1,43 @@
+{
+  "status": "R1_REPAIRED_STATIC_ONLY_PENDING_INDEPENDENT_REREVIEW",
+  "review_id": "SI2-CTRL-R1",
+  "original_review_sha256": "932a9370305ddc3768229dea5dfbaa01a685ce073ec8edc3cf7509bf2fe086b3",
+  "original_bundle": {
+    "controller.py": "bd4c29c3bd1f3f94002c66d72341dbe110f72d8d89faed1876ecdd39502b1c63",
+    "inner.py": "6211364495b2638fcf4db37e529a6870a43adc81b5e13afc456ff99f90c7fad8",
+    "strict_plugin.py": "333a63dee354c97fc755cc5da006965a512071af260caaf312f4bb01793da4de",
+    "si2_common.py": "4a212ea14f72d8ed07a5363c5783c0edb1bef0b7935fedec133113b3963464d3"
+  },
+  "new_bundle": {
+    "controller.py": "167ce0cf5268a6a431101ec879d72b6927a171c9d0860b207d50d668274bf4d3",
+    "inner.py": "30749f088771cca95f0886244d9684c93a7830a2ae64e44d95145785182950cc",
+    "strict_plugin.py": "333a63dee354c97fc755cc5da006965a512071af260caaf312f4bb01793da4de",
+    "si2_common.py": "4a212ea14f72d8ed07a5363c5783c0edb1bef0b7935fedec133113b3963464d3"
+  },
+  "preflight_sha256": "3986a8164c525f5c644ff699a7a71d44ca66ce1e76192854eadc56c7b36e0d1f",
+  "changes": [
+    "Pin campaign image tag and immutable ID to actual qualified full-gate image before launch.",
+    "Bind exact Python patch and nativeLinux/x86_64 across all three gate containers plus official/native campaign reports; reject native mismatch before trials.",
+    "Bind source ZIP hash and all ZIP file member bytes to complete frozen source manifest before and after host execution, with native ZIP hash checks before and after."
+  ],
+  "preservation": "before-r1/ retains complete previous helper bytes, v3 report, OPEN independent review and README with pins. Original payload unchanged.",
+  "static_controls": {
+    "qualifier": {
+      "positive": 2,
+      "negative": 13,
+      "native_pytest_executed": false
+    },
+    "runtime": {
+      "positive": 1,
+      "negative": 4,
+      "native_runs": 0
+    }
+  },
+  "source_head": "ea1b69c51fde63b162186d9873b4346e7e296187",
+  "source_pins": 1489,
+  "source_zip_sha256": "7ed86c06a9062c7a7b3e4a73de5fae01c454ba21c9720caffb24b32902b0db74",
+  "native_runs": 0,
+  "product_source_edits": 0,
+  "git_handoff_memory_edits": 0,
+  "next": "Independent reviewer closes R1 on exact new bundle. Current SI2 union/gate/mutations/source review/merge/fullphase acceptance remain open."
+}

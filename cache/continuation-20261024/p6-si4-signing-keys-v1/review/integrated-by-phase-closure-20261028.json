@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "reviewer": "Codex /root/phase_closure_audit",
+  "status": "CLOSED0_INTEGRATED_BOUNDED_SOURCE_REVIEW_ACCEPTANCE_OPEN",
+  "findings_count": 0,
+  "findings": [],
+  "goal": "PR37 first narrow goal: vault-owned venue signing/key custody plus ROOT atomic FileVault batch, exact UTC test-literal repair and SI4 signing-vocabulary scope registration.",
+  "source": {
+    "head": "ba54513426968aab4110aeb83439f4b324127268",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-SCOPE-REPAIR-SOURCE-20261028",
+    "files": 1546,
+    "manifest_sha256": "6d23d2e9b349d2eaae5f1d25178ec155cb623f5d5f55c144e023dadc0c4b9fb5",
+    "ZIP_sha256": "8b67d96cf02ee42d3f079390f28798ad3dcee2f860a010f9473f0b7a0ea5265e",
+    "independent_complete_pruned_regular_file_inventory_equal": true,
+    "special_files": 0,
+    "pins": {
+      "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+      "src/trader_safebox/sign/__init__.py": "145d0bbcf3f37a95a5a090edf00c120a4c2b42e8fa79588ccf30f77aa9392eba",
+      "src/trader_safebox/sign/binance.py": "f02b76426fef4bd085de79c0cdb22cac7db96c540e71718810393ffa31b4cb5f",
+      "src/trader_safebox/sign/bybit.py": "d0b4e30a83ac0f3a38c9a156cc71ea84cb5cdc23f214435b3643a2966481276c",
+      "src/trader_safebox/sign/okx.py": "55355b559253847007e0ca007d1fa00a7acc60b37f100ccf95e6664cd7937794",
+      "src/trader_safebox/sign/kraken.py": "8aaead1490284906e8e8f97795b685f67d95439532c8b95c4d5f16da451fcfeb",
+      "src/trader_safebox/sign/wsauth.py": "af28040853f49a6bc3bac36a0f305e1271dadb46489d323c38ecb9f2bc4f8119",
+      "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+      "src/trader_safebox/vault/errors.py": "04682c3a06df3430e6bd972f2675c2b03841574eead8e9b952c97e2593bdc2e6",
+      "tests/safebox/vault/test_atomic_batch.py": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6",
+      "tests/architecture/rules/scope_sb.py": "ae94101e079c29102c4b6b05689bddd571e02e88f2730dbea6794ccd3d5d7f1b",
+      "tests/architecture/test_tripwires.py": "38cf05b86ad50835e2cc606654a3f117ef9e26b415a954804e6c1e63765f99b5",
+      "tests/unit/boundary/test_scope_kr_rule.py": "40732026fc656ca674d9feb2499ec83dc0c551171edde88189d3ab07131e0e3f",
+      "tests/safebox/sign/test_okx.py": "b0667ea888e56262941940e85e47ef04553a260ad48ef3cc10289f37dca1559d",
+      "src/trader_safebox/data/MANIFEST.toml": "cf031e7440158d8ac9444f74bec27719ca0adfb1d0c79385451efece61372f65"
+    }
+  },
+  "effective_scope": {
+    "plan": ".cache/si-design/PLAN.md",
+    "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "clauses": [
+      "SI4 signers and vault key generation/swap",
+      "QR2-11 and 6.D Kraken endpointPath forms",
+      "Q-SI3-1/A3 separate vault custody",
+      "P5 AMENDMENT5 Core remains keyless and has no exchange write/signing authority"
+    ],
+    "first_goal_is_not_full_SI4": true
+  },
+  "source_assessments": [
+    {
+      "topic": "Private material and crypto algorithms",
+      "source": "vault/keys.py:221-283,295-357,393-552",
+      "assessment": "ED25519 and RSA2048/65537 generation and DER PKCS8 stay inside vault. Public output is SPKI PEM/fingerprint/generation. Only bytes signatures leave opaque holders; no private SDK object reaches sign modules. RSA uses PKCS1v15/SHA256, HMAC uses SHA256 or Kraken SHA512. Owned Secret buffers wipe on success/failure/close, copy/pickle/render are refused/redacted. The documented unavoidable immutable SDK/Python copies are not claimed erased."
+    },
+    {
+      "topic": "Authenticated state and atomic CAS",
+      "source": "vault/keys.py:368-510;vault/filevault.py:1413-1511,1723-1759,2019-2039",
+      "assessment": "Metadata closed fields/native types/duplicate JSON/nonfinite values/public fingerprint and key algorithm are revalidated. Actual private/public pairing is checked before use. Generation/read/fetch/read rejects a mixed snapshot. Generate and _next activation publish one existing FileVault batch under authenticated generation CAS/flock; stale work cannot partially replace active slots. Owned Secrets wipe in finally. Commit uncertainty is preserved, never compensated by deletion. SI5 safe-point/admission is explicitly not inferred."
+    },
+    {
+      "topic": "Venue sign strings and private WS values",
+      "source": "sign/{__init__,binance,bybit,okx,kraken,wsauth}.py",
+      "assessment": "Snapshot rejects malformed native shapes/auth-header injection. Binance signs exact query+form bytes and appends encoded signature last; Bybit signs timestamp+key+window+exact GET query/POST body and refuses wrong asymmetric algorithm. OKX uses integer-millisecond ISO8601 UTC and method/path/query/body order; WS uses seconds. Kraken binds encoded postData+nonce+endpointPath, including derivative stripping and distinct FULL/SHORT history/auth forms. No signer performs network I/O, holds SDK private objects, imports Core or supplies an allowlist/peer/LIVE/clock/nonce authority."
+    },
+    {
+      "topic": "ROOT batch evidence reuse",
+      "source": "root-atomic-batch/review/review.json and native-qualified.json",
+      "assessment": "Existing independent atomic batch review is retained with zero findings. Its three exact source/test pins still match: filevault251ab0d8/errors04682c3a/test00bc6fae. Existing24-case evidence is retained without rerun or inflation. Current signer and scope evidence does not replace whole authoritative acceptance."
+    },
+    {
+      "topic": "UTC correction",
+      "source": "tests/safebox/sign/test_okx.py;interrupted-first-repair-v1/source-proof.json",
+      "assessment": "Corrected two test literals to 2020-12-08T05:33:41.003Z for1607405621003; production epoch+timedelta algorithm unchanged. Saved proof binds exact inverse literal/AST and only its MANIFEST file-row hash. Original incorrect/interrupted results remain historical."
+    },
+    {
+      "topic": "Exact scope ownership",
+      "source": "tests/architecture/rules/scope_sb.py and test_tripwires.py",
+      "assessment": "Nine new SCOPE-STREAM row identities are restricted to pure signer literals at twelve independently fixed scanner occurrences; keys.py's separate SCOPE-CRED grant owns crypto only inside vault. No general SafeBox, sender, Core or HTTP capability is added. Copied-row, foreign-path, unpinned-row, extra HTTP use and removed-literal negative controls protect the exception. Original Kraken identity rows remain distinct."
+    }
+  ],
+  "independent_AST_delta_checks": {
+    "scope_sb": {
+      "changed_old_definitions": [],
+      "added": [
+        "pinned_safe_box_signing_stream_grants"
+      ]
+    },
+    "test_tripwires": {
+      "changed_old_definitions": [
+        "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+        "test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ],
+      "retained_old_definitions": 71,
+      "added_definitions": 3
+    },
+    "test_scope_kr_rule": {
+      "changed_old_definitions": [
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ],
+      "retained_old_definitions": 26
+    }
+  },
+  "saved_native_qualification": {
+    "reviewer_executed_native": 0,
+    "source_of_truth": "scope-registration-v1/native-result.json",
+    "current_source": "ba5451342",
+    "A_fresh_delta_passed": 14,
+    "A_distinct_retained": 101,
+    "B_first_passed": 115,
+    "fail_error_skip_deselected": 0,
+    "source_and_image_held": true,
+    "runtime": "Linux x86_64 Python3.14.8",
+    "not_fresh_A115": true,
+    "root_atomic24_is_separate_retained": true,
+    "no_whole_gate_upgrade": true
+  },
+  "KAT_qualification": {
+    "literal_public_known_answers": [
+      "RFC8032 Ed25519 empty-message primitive and RFC8410/SPKI representation",
+      "Binance published HMAC request signed string",
+      "Kraken published private-WebSocket challenge"
+    ],
+    "algorithm_or_preimage_checks_only": [
+      "Actual generated RSA key signatures checked with standard PKCS1v15 verifier and rejected by RSA-PSS verifier",
+      "Actual generated Binance Ed25519 request verified against its generated public key",
+      "Bybit DOC GET/POST preimage layouts with synthetic HMAC secret; masked DOC secret is not claimed reproduced",
+      "OKX DOC sign-string order with synthetic HMAC oracle",
+      "Kraken REST encoded-payload and all history/auth path forms with independent synthetic HMAC oracle"
+    ],
+    "OPEN": "Literal DOC request signature fixture qualification, especially Binance Ed25519 and Bybit RSA, is still open and owned by the current source author's public-primary-source preflight. Algorithm-only or synthetic checks are not substituted for the plan's DOC examples."
+  },
+  "acceptance_and_merge": {
+    "ready": false,
+    "acceptance": false,
+    "required_before_merge": [
+      "Close applicable DOC request KAT qualification for this narrow venue-signing goal or record the exact approved scope disposition; do not label primitive/synthetic checks as DOC answers.",
+      "Required authoritative gate/ARM/mutation qualification on the source actually merged, with dependency inputs qualified and original REDs retained.",
+      "Verify expected PR head and actual ordinary GitHub merge, then update HANDOFF/shared memory/sync."
+    ],
+    "separate_followups_not_delivered": [
+      "Sealed credential intake",
+      "Approval/backup keys and constrained TLS/CA",
+      "Persistent Kraken nonce owner and corrected exchange clock",
+      "SI5 real sender/guard/peer/admission/safe-point/service wiring"
+    ],
+    "whole_SI4_and_P6": "OPEN"
+  },
+  "evidence": {
+    "scope-registration-v1/native-result.json": "3cd4dad3d7668ebd622fd295200b134a298fdf3de6aa777f9d885c8ad171ef49",
+    "scope-registration-v1/source-proof.json": "b8c57182ec87107a776f2802c9ce49c7045127cd5b83dd37a57b8fd2d45a644a",
+    "interrupted-first-repair-v1/source-proof.json": "99e6f720c04d1d9b9d12efb1d82a30dcc1165bdef32c556fb452261348cc2764",
+    "root-atomic-batch/native-qualified.json": "e4706cc07058ae70c5d7b44c4e8915a2af398d9934620970ed566b0b2ae06cd2",
+    "root-atomic-batch/review/review.json": "21b36d64d4675f12666b2db988eff6ec003fa3a521445e46403f676be5f5a791",
+    "keys-signers-ready-final.json": "862f9d84977f10b48060e48701e824c6e45fddd9dab58a031683da2cfef76de0",
+    "keys-signers-primary-sources.json": "68f2241cdb68b5f0964a357131e0fb227ce9ae9587f5d4f55127b92ff32dcdb6"
+  },
+  "reviewer_operations": {
+    "product_or_source_or_Git_edits": 0,
+    "native_tests": 0,
+    "venue_API_requests": 0,
+    "credentials_read": 0,
+    "public_doc_mapping": "Not duplicated; source author owns public-primary request-KAT preflight.",
+    "inspection_error": "One stdout-only AST-inspection command had unmatched closing parenthesis before execution; corrected read-only command exited0 and produced the stated AST delta. No source/native result affected."
+  }
+}

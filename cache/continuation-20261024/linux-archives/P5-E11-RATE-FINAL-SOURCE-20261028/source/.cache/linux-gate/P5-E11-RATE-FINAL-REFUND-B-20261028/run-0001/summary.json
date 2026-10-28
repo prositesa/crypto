@@ -1,0 +1,39 @@
+{
+ "label": "P5-E11-RATE-FINAL-REFUND-B-20261028",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-28T03:15:42.385892+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80400,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.9,
+   "tail": "{\"files\": 1573, \"directories\": 158, \"skipped\": 0}",
+   "files": 1573,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

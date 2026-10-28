@@ -1,0 +1,22 @@
+{
+  "status": "FINAL_ORACLE_FROZEN_STATIC_GREEN_NATIVE_PENDING",
+  "source_head": "942b2a602e3649e1683fdf7f0ca79982606cbbfd",
+  "files": 1573,
+  "archive_sha256": "7edc72cf5d65e752ee269535c990611fd1d8787969217b6fe46a79bff708a90e",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E11-RATE-FINAL-SOURCE-20261028",
+  "pins": {
+    "src/trader_domain/rate_budget.py": "529bb3f34236d2206ce807b72e6eaee16d8bea8d4a4ef28f92c075920d6f4844",
+    "src/trader/adapters/binance/budget.py": "3ecf102b83a2faaedbab2379841d34c0fe6545d3d406399d0f57cf95c7285a71",
+    "src/trader/adapters/base/transport/ratelimit.py": "a7bfcfc3f2edc2b1b0525ccc92622123b5458f82e03ca4636560929ace811f39",
+    "src/trader/execution/rate.py": "d2af16d917850d1bad85a33f7b7bbc647c988532f07b58a882989f96e4fa7d4b",
+    "tests/unit/execution/test_rate_governor.py": "b3596a0c3ce3597a8041c0a72c66d22c8b4e996af1f293da8b2a205059acdb0e"
+  },
+  "new_candidates": 1,
+  "affected_selectors": 0,
+  "expected_cases": 1,
+  "native_runs": 0,
+  "selectors": [
+    "tests/unit/execution/test_rate_governor.py::test_weight_refund_restores_capacity_once"
+  ],
+  "next": "Run only the failed refund oracle on this exact frozen source A/B, then tools. Preserve other passing tests and do not claim E11/P5 acceptance or deployment."
+}

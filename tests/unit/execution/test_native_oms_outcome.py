@@ -31,8 +31,10 @@ from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_journal import note_payload
 from trader_domain.exec_machine import EffectKind, EvidenceSource, OrderEvidence, OrderState
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_reservations import ReservationPhase, empty_ledger
@@ -774,3 +776,70 @@ def test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay(
         assert isinstance(result, Stale)
         assert current.risk.durable.repository.financial_snapshot() == before
         assert (outbox(current.fill), audit_head(current.fill)) == previous
+
+
+def test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity(
+    tmp_path: Path,
+) -> None:
+    with native_sent_rig(tmp_path) as current:
+        base = classified_evidence(current, OutcomeClass.INDETERMINATE)
+        assert base.result is not None
+        evidence = replace(
+            base,
+            result=replace(
+                base.result,
+                outcome=ClassifiedWriteOutcome(
+                    OutcomeClass.INDETERMINATE,
+                    "synthetic:all_native_write_metadata",
+                    segment=current.fill.order.scope.segment,
+                    reason_code=RiskCode.INDETERMINATE,
+                    needs_clock_resync=True,
+                    retry_after_ms=200,
+                ),
+            ),
+        )
+        prepared = current.fill.oms.prepare_order_outcome(
+            current.fill.dispatch.key, current.fill.order, evidence
+        )
+        copied = prepared.data.evidence
+        assert copied.result is not None
+        assert type(copied.result.outcome) is ClassifiedWriteOutcome
+        assert copied.result.outcome == evidence.result.outcome
+        assert copied.result.outcome.segment is current.fill.order.scope.segment
+        assert copied.result.outcome.reason_code is RiskCode.INDETERMINATE
+        assert copied.result.outcome.needs_clock_resync is True
+        assert copied.result.outcome.retry_after_ms == 200
+        assert note_payload(current.fill.dispatch.key, copied) == note_payload(
+            current.fill.dispatch.key, evidence
+        )
+        # The copy is detached; mutating returned metadata cannot alter the seal.
+        object.__setattr__(copied.result.outcome, "retry_after_ms", 400)
+        fresh = prepared.data.evidence
+        assert fresh.result is not None
+        assert type(fresh.result.outcome) is ClassifiedWriteOutcome
+        assert fresh.result.outcome.retry_after_ms == 200
+        assert note_payload(current.fill.dispatch.key, fresh) == note_payload(
+            current.fill.dispatch.key, evidence
+        )
+
+
+def test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect(
+    tmp_path: Path,
+) -> None:
+    with native_sent_rig(tmp_path) as current:
+        evidence = classified_evidence(current, OutcomeClass.INDETERMINATE)
+        prepared = current.fill.oms.prepare_order_outcome(
+            current.fill.dispatch.key, current.fill.order, evidence
+        )
+        before = current.risk.durable.repository.financial_snapshot()
+        previous = outbox(current.fill), audit_head(current.fill)
+        assert evidence.result is not None
+        assert type(evidence.result.outcome) is ClassifiedWriteOutcome
+        object.__setattr__(evidence.result.outcome, "retry_after_ms", 999)
+        with pytest.raises(ValueError, match="preparation owner or data changed"):
+            current.risk.durable.repository.commit_order_outcome(
+                prepared, current.publisher._order_outcome
+            )
+        assert current.risk.durable.repository.financial_snapshot() == before
+        assert (outbox(current.fill), audit_head(current.fill)) == previous
+        assert evidence_count(current.fill) == 0

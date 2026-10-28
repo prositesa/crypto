@@ -1,0 +1,51 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\oracle-fixture-repair-v1\\finite59-v1\\runs\\SI4-SEAL36-1029\\A-NEW_SI4_INTAKE_HKDF_INFO\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T21:47:17.330638+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79868,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.5,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+              "kind": "failed",
+              "fingerprint": "3a8548e661bb5c4047b22d9cebea2519101a6ac1915ce48b859812864a0adc21",
+              "lines": [
+                "E           AssertionError: valid public WebCrypto input must produce an opaque holder",
+                "E           assert None is not None"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

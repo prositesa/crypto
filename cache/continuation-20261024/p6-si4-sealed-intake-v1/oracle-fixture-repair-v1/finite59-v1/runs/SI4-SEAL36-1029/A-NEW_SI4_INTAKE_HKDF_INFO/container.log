@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=d0e6bbb7ac3aecafedc7f0ed7afdf02c9026c6398b8200ab361d3e3699004d41 tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72c683a783e0>
+index = 0
+
+    @pytest.mark.parametrize("index", [0, 1], ids=["okx-connect", "bybit-renew"])
+    def test_public_webcrypto_acceptance_has_an_explicit_assertion_witness(
+        monkeypatch: pytest.MonkeyPatch, index: int
+    ) -> None:
+        clock = ManualClock()
+        slot = session(monkeypatch, index, clock=clock)
+        clock.value = 599_999_999_999
+        candidate = None
+        try:
+            try:
+                candidate = slot.consume(
+                    VECTORS[index]["envelope_utf8"].encode(), device_binding=DEVICE
+                )
+            except IntakeRefusedError:
+                candidate = None
+>           assert candidate is not None, "valid public WebCrypto input must produce an opaque holder"
+E           AssertionError: valid public WebCrypto input must produce an opaque holder
+E           assert None is not None
+
+tests/safebox/vault/test_intake.py:643: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]
+1 failed in 1.26s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:47:17.330638+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79868, "steps": {"snapshot": {"exit": 0, "seconds": 16.5, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]", "kind": "failed", "fingerprint": "3a8548e661bb5c4047b22d9cebea2519101a6ac1915ce48b859812864a0adc21", "lines": ["E           AssertionError: valid public WebCrypto input must produce an opaque holder", "E           assert None is not None"]}], "skips": {}}}}}

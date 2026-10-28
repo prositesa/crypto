@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=3e3e534b2c251cf7a20f59283495bd48858456b25b6ee697464bbcb73cfe7895 tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault _
+
+    def test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault() -> (
+        None
+    ):
+        first = SealedIntake(
+            "okx", "CONNECT", device_binding=DEVICE, ttl_s=600, clock=ManualClock(), masker=Masker()
+        )
+        second = SealedIntake(
+            "okx", "CONNECT", device_binding=DEVICE, ttl_s=600, clock=ManualClock(), masker=Masker()
+        )
+        try:
+            assert first.offer.intake_id != second.offer.intake_id
+>           assert first.offer.public_key != second.offer.public_key
+E           AssertionError: assert 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' != 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU'
+E            +  where 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' = IntakeOffer(intake_id='05a785962d8de659e39b194a561b9b6b', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600).public_key
+E            +    where IntakeOffer(intake_id='05a785962d8de659e39b194a561b9b6b', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600) = ***.offer
+E            +  and   'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' = IntakeOffer(intake_id='75a75d91e03a7934b4cacd9b88ee1be0', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600).public_key
+E            +    where IntakeOffer(intake_id='75a75d91e03a7934b4cacd9b88ee1be0', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600) = ***.offer
+
+tests/safebox/vault/test_intake.py:549: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault
+1 failed in 1.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:46:25.570277+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79536, "steps": {"snapshot": {"exit": 0, "seconds": 17.0, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault", "kind": "failed", "fingerprint": "9630feb0cf7688f59e9147f9117e5e272b8c63878bd600b89e1b8b77201b95fc", "lines": ["E           AssertionError: assert 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' != 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU'", "E            +  where 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' = IntakeOffer(intake_id='05a785962d8de659e39b194a561b9b6b', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600).public_key", "E            +    where IntakeOffer(intake_id='05a785962d8de659e39b194a561b9b6b', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600) = ***.offer", "E            +  and   'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' = IntakeOffer(intake_id='75a75d91e03a7934b4cacd9b88ee1be0', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600).public_key", "E            +    where IntakeOffer(intake_id='75a75d91e03a7934b4cacd9b88ee1be0', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600) = ***.offer"]}], "skips": {}}}}}

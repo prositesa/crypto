@@ -1,0 +1,68 @@
+{
+  "status": "SOURCE_AND_RETAINED_A18_INPUT_QUALIFIED_NEW_A17_B35_REQUIRED",
+  "initial_head": "82b974112666633128d5c9fb3fb0a66b6bfda69b",
+  "initial_summary_sha256": "a18ebfed044ebea1cdfc41f900bacac324ed43e1e202e7d4653732a147b19902",
+  "initial_raw_sha256": "dda058780733a56963df0e323e2be17e432115dc99f40036369e8ab7a020cc98",
+  "initial_qualification_sha256": "71d57259484f9cf7e1d9a2c29c1cd8e89828581546c867809bbad4924ad65fd8",
+  "initial_actual_outcomes": {
+    "failed": 17,
+    "passed": 18
+  },
+  "initial_whole_result_remains_RED": true,
+  "B_NOTRUN": true,
+  "changed_only": "tests/unit/paper/__init__.py",
+  "before": "bf049de556dad77a9495e0060c91a0ba907563ec2c672ac5df2b01e7e2fa7cf0",
+  "after": "7b13fa4761ce063b4bdadd0c59bbc692f5bc0dc1d57531c37688db2b21dfe143",
+  "exact_inverse_one_native_InstrumentKey_binding": true,
+  "all_test_function_assertion_payload_AST_held": true,
+  "all_product_metadata_and_other_tests_byteexact": true,
+  "retained_A18": {
+    "architecture": 7,
+    "exact_grant_boundary": 9,
+    "wire_independent_factory_nonconsumers": [
+      "test_hash_fault_source_is_seed_counter_deterministic_without_entropy",
+      "test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero"
+    ],
+    "input_qualification": "Source-only architecture inputs/rows unchanged; all boundary bytes unchanged; two wire functions neither call nor refer to profile/rig/sim_profile. Only function-local native key binding changed; no module side effects."
+  },
+  "fresh_selectors_by_leg": {
+    "A": [
+      "tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit",
+      "tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id",
+      "tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers",
+      "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+      "tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link",
+      "tests/unit/paper/test_market.py::test_public_snapshot_is_detached_complete_and_restores_consumed_budget",
+      "tests/unit/paper/test_market.py::test_market_refuses_changed_bytes_under_same_book_identity",
+      "tests/unit/paper/test_market.py::test_snapshot_refuses_future_serial_malformed_native_time_and_detaches_models",
+      "tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book",
+      "tests/unit/paper/test_market.py::test_native_income_malformed_time_or_type_is_refused_before_restore",
+      "tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book",
+      "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+      "tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries",
+      "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+      "tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity",
+      "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal",
+      "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float"
+    ],
+    "B": [
+      "tests/unit/paper",
+      "tests/contract/venue/test_paper_venue.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 17,
+    "B": 35
+  },
+  "static_sha256": "963e38c1e4a5aea39a947fd24183f9ac2e30a7577ad538f3674a0ca242e72640",
+  "no_original_result_relabel_or_raw_alias": true,
+  "whole_phase_acceptance": false
+}

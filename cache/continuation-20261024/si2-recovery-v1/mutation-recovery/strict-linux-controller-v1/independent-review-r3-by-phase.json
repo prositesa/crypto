@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "status": "CLOSED",
+  "findings_count": 0,
+  "findings": [],
+  "reviewer": "independent phase_closure_audit; read-only mechanics/contracts review",
+  "review_scope": "Exact five-file R3 tooling, finite M01/M15/M21/X17 witness contracts, actual retained Linux source/image/runtime binding and complete SOURCE traversal coalescence. No semantic acceptance decision for X17 or native acceptance.",
+  "bundle": {
+    "controller.py": "63bd810364acdd0878a40ab052ad62d6fee2b9fbc0acdc7428a317c8eb29cb67",
+    "inner.py": "4388d8afc05d1f56c4b97162d369a1222d98c7cd55d369b3d3ecfe3be1f7b2ea",
+    "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5",
+    "si2_common.py": "43bf5ce02964bab216d9185575b69be664c0e39b14b23b81e31b9188d699b3cb",
+    "contracts-r3.json": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99"
+  },
+  "bundle_sha256_sorted_compact_json": "7702747e1ca336af5b9fa1b427c27cd5e679e5c2e85cec6ddf2c18afe3450ac7",
+  "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "source_pins": 1530,
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "contracts_sha256": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
+  "root_disposition_sha256": "748dbdb8f40d844b5799ad63196b71949a79c43e383ff40ce68bd347ad3fe4f6",
+  "preflight_sha256": "a3ec9500d62f041073ce47f4da0562339ac848fef9838eb8bed348dd5ef6b1d3",
+  "prepared_sha256": "c9f158796a6a175ebd58cf65aed869e7aa87ed6956e541a6088f05979594c938",
+  "semantic_adjudication": {
+    "X17": "UNDECIDED"
+  },
+  "execution_disposition": "HOLD; this exact review deliberately does not satisfy the host X17 APPROVED gate. ROOT must separately adjudicate the exact typed-refusal contract and bind explicit approval in a new review and new source/contracts/bundle-bound release.",
+  "verified": [
+    "All44 original edit payloads remain byte-preserved under originalSHA91225c58; in-memory reproduction matches every contracted mutated target pin.",
+    "Only M15/M21 selector overlays apply; each retained frozen-data invariant selector was already in the original payload. Product tests/assertions/source are unchanged. Effective55 selectors/exact179 expected IDs derive exactly from retained228-node source-bound observation; fresh initial/restored baselines are still required.",
+    "M01 cannot qualify on ancillary alone: exact BINANCE AssertionError/test frame/hash is mandatory. The one public NOT_A_READ ancillary has exact ID/class/reason/detail/terminal/source-test frames, is never credited as a primary kill, and an unrelated nonassert CALL fails.",
+    "Other42 contracts remain named assertion/DIDNOTRAISE-only. No arbitrary KeyError, returncode1, setup/teardown failure, collection error, skips/xfails/deselection or foreign ID is accepted.",
+    "X17 proposed mechanism requires both named KeyError CALLs with exact public args recvWindow/attachAlgoOrds, exact mutatedcommon43aab1f8 line477 genexpr, matching test hashes and exact _refused/test call frames. Missing/wrong witnesses fail. This is mechanical descriptor validation, not approval.",
+    "Observer records complete setup/call/teardown and exact native item.path/root/config/test hashes. Normalizer checks one-to-one raw origins and exception-frame trial SHA, including intentional test-target mutation. Raw and canonical evidence stay separate.",
+    "Host requires matching source/contracts/bundle plus independent review CLOSED0; X17 approval must be present in both new review and release before any Docker/image inspection. Preparation file, root preparation-only disposition and synthetic controls cannot grant approval.",
+    "Retained actual fullgate A39948/B39948 strictGREEN binds exact source963285a5/1530/ZIP418d, image tag and full b04 ID, both lock hashes and consistent Python3.14.8/x86_64. Compiled actual runtime-binding function accepts that exact retained authority. No gate replay performed.",
+    "SOURCE inventory/hash/type function is AST-identical to prior implementation. Native initial, each trial before/after and final checks still compare one complete all1530 pruned regular-file map to full pins; the duplicate verify_pins SOURCE pass alone was removed. WORK inverse checks, new process/fresh per-trial bytecode prefix, finally restoration and full ZIP/image/control before-after checks remain.",
+    "Root prior M01 proposal and old R1/R2 failures remain historical; no automatic M01 credit reuse or synthetic native mutation evidence is implemented."
+  ],
+  "independent_pure_controls": {
+    "positive_mechanical_models": 3,
+    "negative_models": 17,
+    "cases": [
+      "M01 mandatory exact primary plus exact ancillary",
+      "M01 primary-only remaining pass",
+      "M01 ancillary-only refused",
+      "M01 wrong primary frame refused",
+      "M01 wrong ancillary semantics refused",
+      "M01 hidden teardown failure refused",
+      "M01 missing phase refused",
+      "M01 collection error refused",
+      "M01 skip refused",
+      "M01 wrong file SHA refused",
+      "M01 foreign event origin refused",
+      "X17 UNDECIDED refused",
+      "X17 mechanically exact with simulated approval only",
+      "X17 one witness refused",
+      "X17 different args refused",
+      "X17 wrong mutated-source SHA refused",
+      "X17 wrong terminal function refused",
+      "X17 absent source/test chain refused",
+      "X17 CALL-phase mismatch refused",
+      "Strict other mutant generic KeyError refused"
+    ],
+    "native_runs": 0,
+    "simulated_approval_is_not_adjudication": true,
+    "all_bundle_source_ZIP_pins_held_before_after": true
+  },
+  "X17_source_only_notes": [
+    "Frozen helper _refused at testline61 expects AllowlistRefusedError, and tests586/1240 request Reason.PARAM_UNKNOWN. The proposed removed guard exposes the internal schema lookup at mutatedgenexpr477. Source/frame descriptors are faithful.",
+    "Later assertions and the subsequent Symbol spelling probe are not credited when the first unknown-parameter CALL escapes. Actual matching Linux witnesses are still required after ROOT adjudication/release."
+  ],
+  "limits": [
+    "CLOSED refers only to this finite tooling review; X17 policy decision, actual44x2 native result, SI2/P6 acceptance, merge and deployment remain unfinished.",
+    "No source/tests/helper/Git/HANDOFF/memory edits and no Docker/native execution by this review."
+  ],
+  "native_trials": 0
+}

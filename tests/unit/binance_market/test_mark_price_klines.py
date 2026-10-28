@@ -170,7 +170,7 @@ def test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_e
     assert number.adjusted() == -30
     body = row()
     body[1:5] = [text] * 4
-    rig = scripted_market(now_ms=60000)
+    rig = scripted_market(now_ms=61000)
     rig.scripted.on("/fapi/v1/markPriceKlines", response([body]))
     value = asyncio.run(
         rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, None)
@@ -181,7 +181,7 @@ def test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_e
     assert value.bars[0].close == number
 
 
-@pytest.mark.parametrize("now_ms", [60000, 120000])
+@pytest.mark.parametrize("now_ms", [60000, 121000])
 def test_public_mark_history_cannot_escape_requested_end_time(now_ms: int) -> None:
     # Both a forming suffix and a fully closed row are outside endTime59999.
     rig = scripted_market(now_ms=now_ms)
@@ -196,6 +196,6 @@ def test_public_mark_history_cannot_escape_requested_end_time(now_ms: int) -> No
     value = asyncio.run(
         rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, 60000)
     )
-    assert len(value.bars) == (1 if now_ms == 120000 else 0)
+    assert len(value.bars) == (1 if now_ms == 121000 else 0)
     assert value.end_ms == 60000
     assert rig.client.diagnostics().unreadable_answers == 1

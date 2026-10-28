@@ -160,18 +160,31 @@ class SimExchange:
         self, key: InstrumentKey, transaction_id: str, rate: Decimal, *, utc_ns: int
     ) -> VenueIncome:
         core = self._core(key)
-        income = core.funding(transaction_id, rate, utc_ns=utc_ns)
-        self._account(core, "FUNDING_FEE", income.amount, utc_ns)
-        self._capture(core)
-        return VenueIncome(
-            scope=self.scope,
-            key=key,
-            transaction_id=transaction_id,
-            income_type=income.income_type,
-            asset=core.profile.margin_asset,
-            amount=income.amount,
-            event_time_ms=utc_ns // NS_PER_MS,
-        )
+        events = self._events.copy()
+        seen_orders = self._seen_orders.copy()
+        seen_algos = self._seen_algos.copy()
+        seen_fills = self._seen_fills.copy()
+        with core.funding_transaction():
+            try:
+                income = core.funding(transaction_id, rate, utc_ns=utc_ns)
+                result = VenueIncome(
+                    scope=self.scope, key=key, transaction_id=transaction_id,
+                    income_type=income.income_type, asset=core.profile.margin_asset,
+                    amount=income.amount, event_time_ms=utc_ns // NS_PER_MS,
+                )
+                self._account(core, "FUNDING_FEE", income.amount, utc_ns)
+                self._capture(core)
+                return result
+            except BaseException:
+                self._events.clear()
+                self._events.extend(events)
+                self._seen_orders.clear()
+                self._seen_orders.update(seen_orders)
+                self._seen_algos.clear()
+                self._seen_algos.update(seen_algos)
+                self._seen_fills.clear()
+                self._seen_fills.update(seen_fills)
+                raise
 
     def _stamp(self, utc_ns: int | None) -> EventStamp:
         native_ms = None if utc_ns is None else utc_ns // NS_PER_MS

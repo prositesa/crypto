@@ -6,6 +6,8 @@ fill probability or host clock is involved. The liquidation model is explicitly
 an isolated SYNTHETIC_PAPER approximation, not an exchange risk engine.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from typing import Final, Literal
@@ -32,6 +34,8 @@ _ONE: Final = Decimal(1)
 # arithmetic always runs in this local context, independent of the ambient one.
 _MATH: Final = Context(prec=400)
 _ACTIVE: Final = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+LiquidationReason = Literal["SYNTHETIC_COMPUTED_BOUNDARY", "SYNTHETIC_FUNDING_BANKRUPTCY"]
+LiquidationPriceSource = Literal["COMPUTED_BOUNDARY", "INJECTED_OBSERVED_MARK"]
 
 
 def _money(value: Decimal, *, positive: bool = False) -> None:
@@ -95,6 +99,9 @@ class CoreFill:
     adl: bool = False
     model_version: Literal[1] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
+
+    liquidation_reason: LiquidationReason | None = None
+    liquidation_price_source: LiquidationPriceSource | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -435,6 +442,8 @@ class VenueCore:
         *,
         maker: bool,
         liquidation: bool = False,
+        liquidation_reason: LiquidationReason | None = None,
+        liquidation_price_source: LiquidationPriceSource | None = None,
     ) -> CoreOrder:
         with localcontext(_MATH):
             fee = self.margin_value(quantity, price) * (
@@ -449,7 +458,9 @@ class VenueCore:
             self.wallet += change
             self.collateral += change
             fill = CoreFill(
-                row.order_id, quantity, price, maker, fee, realized, self._now(), liquidation
+                row.order_id, quantity, price, maker, fee, realized, self._now(), liquidation,
+                liquidation_reason=liquidation_reason,
+                liquidation_price_source=liquidation_price_source,
             )
             self.fills.append(fill)
             row = replace(
@@ -756,7 +767,7 @@ class VenueCore:
         self._triggers()
         self.advance()
 
-    def _check_liquidation(self) -> None:
+    def _check_liquidation(self, *, funding: bool = False) -> None:
         if self.frame is None:
             return
         frame = self.frame
@@ -765,22 +776,40 @@ class VenueCore:
                 frame.mark_price
             ) <= self.maintenance(frame.mark_price):
                 boundary = self.liquidation_price()
-                if boundary is None:
+                if boundary is not None:
+                    # P5 section8: the computed boundary remains the normal price.
+                    self._liquidate(
+                        boundary, reason="SYNTHETIC_COMPUTED_BOUNDARY",
+                        price_source="COMPUTED_BOUNDARY",
+                    )
+                elif funding:
+                    # Explicit user expansion: funding insolvency with no positive
+                    # boundary executes at the injected observed mark. It is an
+                    # UNCALIBRATED synthetic bankruptcy, never exchange-verified.
+                    self._liquidate(
+                        frame.mark_price, reason="SYNTHETIC_FUNDING_BANKRUPTCY",
+                        price_source="INJECTED_OBSERVED_MARK",
+                    )
+                else:
                     raise ValueError(
                         "no positive liquidation boundary in the supplied synthetic table"
                     )
-                # P5§8 line979: execute at that computed approximation. The
-                # sampled adverse mark proves the cross, not a stop-style walk.
-                self._liquidate(boundary)
 
-    def _liquidate(self, price: Decimal) -> None:
+    def _liquidate(
+        self, price: Decimal, *, reason: LiquidationReason, price_source: LiquidationPriceSource
+    ) -> None:
         for identity in tuple(self.orders):
             self.cancel(identity)
         for identity in tuple(self.algos):
             self.cancel_conditional(identity)
-        row = self._close_row(self.quantity.copy_abs(), "autoclose-PAPER")
+        prefix = (
+            "autoclose-PAPER-funding-bankruptcy-UNCALIBRATED"
+            if reason == "SYNTHETIC_FUNDING_BANKRUPTCY" else "autoclose-PAPER"
+        )
+        row = self._close_row(self.quantity.copy_abs(), prefix)
         self.orders[row.order_id] = self._fill(
-            row, price, self.quantity.copy_abs(), maker=False, liquidation=True
+            row, price, self.quantity.copy_abs(), maker=False, liquidation=True,
+            liquidation_reason=reason, liquidation_price_source=price_source,
         )
 
     def _close_row(self, quantity: Decimal, prefix: str) -> CoreOrder:
@@ -852,6 +881,35 @@ class VenueCore:
         self.orders[row.order_id] = result
         return result
 
+    @contextmanager
+    def funding_transaction(self) -> Iterator[None]:
+        """Atomic funding and its synthetic close, including caller native recording."""
+        scalars = (
+            self.quantity, self.entry_price, self.wallet, self.collateral,
+            self._serial, self._last_time,
+        )
+        orders, algos = self.orders.copy(), self.algos.copy()
+        fills, income = self.fills[:], self.income[:]
+        funding_ids, budget = self._funding_ids.copy(), self._budget.copy()
+        try:
+            yield
+        except BaseException:
+            (
+                self.quantity, self.entry_price, self.wallet, self.collateral,
+                self._serial, self._last_time,
+            ) = scalars
+            self.orders.clear()
+            self.orders.update(orders)
+            self.algos.clear()
+            self.algos.update(algos)
+            self.fills[:] = fills
+            self.income[:] = income
+            self._funding_ids.clear()
+            self._funding_ids.update(funding_ids)
+            self._budget.clear()
+            self._budget.update(budget)
+            raise
+
     def funding(self, transaction_id: str, rate: Decimal, *, utc_ns: int) -> CoreIncome:
         _money(rate)
         _time(utc_ns)
@@ -861,15 +919,16 @@ class VenueCore:
             raise ValueError("a funding transaction cannot be booked twice")
         if self.frame is None:
             raise ValueError("funding needs an explicit mark observation")
-        with localcontext(_MATH):
-            signed_value = self.margin_value(self.quantity, self.frame.mark_price) * (
-                _ONE if self.quantity >= 0 else -_ONE
-            )
-            amount = -signed_value * rate
-            self.wallet += amount
-            self.collateral += amount
-        row = CoreIncome(transaction_id, amount, utc_ns, "FUNDING_FEE")
-        self._funding_ids.add(transaction_id)
-        self.income.append(row)
-        self._check_liquidation()
-        return row
+        with self.funding_transaction():
+            with localcontext(_MATH):
+                signed_value = self.margin_value(self.quantity, self.frame.mark_price) * (
+                    _ONE if self.quantity >= 0 else -_ONE
+                )
+                amount = -signed_value * rate
+                self.wallet += amount
+                self.collateral += amount
+            row = CoreIncome(transaction_id, amount, utc_ns, "FUNDING_FEE")
+            self._funding_ids.add(transaction_id)
+            self.income.append(row)
+            self._check_liquidation(funding=True)
+            return row

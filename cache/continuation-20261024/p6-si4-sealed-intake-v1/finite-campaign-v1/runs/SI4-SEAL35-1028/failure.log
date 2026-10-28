@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\finite-campaign-v1\controller.py", line 101, in execute
+    p.write_bytes(changed);record["trial"]=trial(leg+"-"+item["id"],leg,[item["selector"]],[item["selector"]],item);record["killed"]=True
+                                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\finite-campaign-v1\controller.py", line 87, in trial
+    require(not out.timed_out and out.result is not None and out.exit_code==(1 if item else 0),"native failed/timeout/unexpected exit")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\finite-campaign-v1\common.py", line 6, in require
+    if not ok:raise ValueError(message)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: native failed/timeout/unexpected exit

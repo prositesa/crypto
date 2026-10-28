@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/src/scripts/linux_uid_peer_fixture.py", line 456, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/src/scripts/linux_uid_peer_fixture.py", line 451, in main
+    bootstrap(command, args.lifetime)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/scripts/linux_uid_peer_fixture.py", line 415, in bootstrap
+    validate_command(command)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/src/scripts/linux_uid_peer_fixture.py", line 407, in validate_command
+    _require(
+    ~~~~~~~~^
+        list(command[:4]) == ["/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner"]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/src/scripts/linux_uid_peer_fixture.py", line 94, in _require
+    raise FixtureError("native UID fixture refused")
+FixtureError: native UID fixture refused

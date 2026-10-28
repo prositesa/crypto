@@ -1,0 +1,67 @@
+{
+  "collected": [
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]"
+  ],
+  "node_origins": {
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "phase": "call",
+      "outcome": "failed",
+      "predicate": "Failed: DID NOT RAISE",
+      "exception_type": "Failed",
+      "project_frames": [
+        {
+          "path": "tests/safebox/vault/test_intake.py",
+          "function": "test_exact_envelope_fields_and_canonical_binary_are_required_once",
+          "line": 362,
+          "sha256": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55"
+        }
+      ]
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    }
+  ],
+  "actual_worker_uid_gid_groups": {
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "gid": [
+      1000,
+      1000,
+      1000
+    ],
+    "groups": []
+  },
+  "WORK_before_collection_exact": true,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "WORK_expected_before_and_after_tests": true,
+  "source_ZIP_controls_release_exact": true,
+  "WORK_final_pristine_restored": true,
+  "exit_status": 1
+}

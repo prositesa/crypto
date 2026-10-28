@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=0d093699b24bf13cd56283dfafee39f511356f602cf90cf83a6eb81fb8d69f34 tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a40ffd943e0>
+fault = 'whitespace'
+
+    @pytest.mark.parametrize(
+        "fault", ["whitespace", "duplicate", "float", "bad-tag", "point-not-on-curve"]
+    )
+    def test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault(
+        monkeypatch: pytest.MonkeyPatch, fault: str
+    ) -> None:
+        slot = session(monkeypatch)
+        packet = VECTORS[0]["envelope_utf8"].encode()
+        if fault == "whitespace":
+            packet = b" " + packet
+        elif fault == "duplicate":
+            packet = packet.replace(b'"v":1', b'"v":1,"v":1')
+        elif fault == "float":
+            packet = packet.replace(b'"v":1', b'"v":1.0')
+        else:
+            value = json.loads(packet)
+            if fault == "bad-tag":
+                raw = bytearray(base64.urlsafe_b64decode(value["ciphertext"] + "=="))
+                raw[-1] ^= 1
+                value["ciphertext"] = binary(raw)
+            else:
+                value["ephemeral_public_key"] = binary(b"\x04" + b"\x00" * 64)
+            packet = canonical(value)
+>       with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntakeRefusedError
+
+tests/safebox/vault/test_intake.py:403: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]
+1 failed in 1.04s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T20:37:48.938635+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79568, "steps": {"snapshot": {"exit": 0, "seconds": 17.7, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]", "kind": "failed", "fingerprint": "051255dfebc7c6187d563b26e7a2ebe4918296b5bcaa84823059418973079019", "lines": ["E       Failed: DID NOT RAISE IntakeRefusedError"]}], "skips": {}}}}}

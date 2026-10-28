@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate
+...                                                                      [100%]
+3 passed in 1.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T20:36:36.858601+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88352, "steps": {"snapshot": {"exit": 0, "seconds": 16.3, "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}", "files": 1685, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}}}}}

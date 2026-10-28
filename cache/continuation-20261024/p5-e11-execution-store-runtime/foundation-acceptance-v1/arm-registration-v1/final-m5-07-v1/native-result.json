@@ -1,0 +1,105 @@
+{
+  "source_head": "040e4ba4eeda75f93619af549f23282713c7e5c7",
+  "source_manifest_sha256": "c1bf7679f9544b27976cdc59e3cb744a28adfb734e0c6935763ff6d30ec24781",
+  "source_zip_sha256": "da4fb38aa7b52af57526f063e43505eea80d51003837bed46914f02222f82ff6",
+  "files": 1685,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T20:36:37.571338+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 88816,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 16.3,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.4,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 0,
+            "seconds": 3.2,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 3
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "07269d08540ae311a25e007f6b7bb1a9fd7f3b5906c06c54c72340a8b49244f6"
+    },
+    "B": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T20:36:36.858601+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 88352,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 16.3,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.4,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 3.2,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 3
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "fcc4da2decd7ebc158c63da34251f3933168017f9c163b31a96429c2a6948340"
+    }
+  },
+  "ARM10": {
+    "exit": 1,
+    "timed_out": false,
+    "summary": null,
+    "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "image_tag": "trader-linux-test-arm64:844f8d0b8a3b",
+    "image_key": "844f8d0b8a3b",
+    "log_sha256": "ea7ee6ccb87893c55bca7f57aeb205496b014b5f0bb021e50e59c83aec47a208"
+  },
+  "issues": [
+    "ARM10 failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

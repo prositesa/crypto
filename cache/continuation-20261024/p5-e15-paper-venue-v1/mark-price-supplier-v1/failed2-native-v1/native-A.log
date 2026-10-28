@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[121000]
+..                                                                       [100%]
+2 passed in 1.47s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T23:20:35.645249+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 106348, "steps": {"snapshot": {"exit": 0, "seconds": 18.4, "tail": "{\"files\": 1615, \"directories\": 161, \"skipped\": 0}", "files": 1615, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 3.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E15-MARK-HISTORY-CLOCK-FAILED2-A-20261029: pytest-A

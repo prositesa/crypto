@@ -1,0 +1,65 @@
+{
+  "status": "ORIGINAL_ARM56_STOCK_5400S_TIMEOUT_UNQUALIFIED",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "files": 1685,
+  "manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "ZIP_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "exit": 137,
+  "timed_out": true,
+  "original_timeout_seconds": 5400,
+  "native_result_sha256": "d7d592ad2bfb5e4f34f83067545fbfbcf5ae78e980b22f1aaa48b74209bb2ea6",
+  "raw_sha256": "45dbd24a5abcae7431e948870f8bd50da136d15567dfdbf680fa6b38e2d21dcd",
+  "raw_bytes": 64969,
+  "summary": null,
+  "formal_pass_counts": "UNAVAILABLE: no terminal official pytest report/summary. Never infer passed cases from progress dots.",
+  "observed_runtime_only": {
+    "python": "3.14.8",
+    "architecture": "aarch64",
+    "platform": "Linux/WSL2/glibc2.41",
+    "source": "raw originalvp08 runtime/dev output; this does not qualify wholeARM"
+  },
+  "source_ZIP_image_controls_before_after_exact": true,
+  "last_exact_test": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors (firstparam; exactparamid notreported)",
+  "fixture_frame": "native_fill_rig:58 commitprepared; testline110",
+  "main_wait": "WriterThread.call -> concurrent.futures.Future.result",
+  "last_writer_active_stack": [
+    "risk_publication.py:448 -> _publish_pending:242 -> decode_state:271 TypeAdapter.validate_json",
+    "CashContext.__post_init__:244 -> cash._derive:161 -> reservation_spec_from_context:150",
+    "risk_replay.replay:874/_checked_answer:813 -> risk_evaluate._entry:4075/search:3683/_sized_at:3698/_caps:3041",
+    "risk_book.cap_candidate:1362/candidate_unit:994/_unit_stress_and_margin:1036 -> fractions.Fraction.__new__"
+  ],
+  "classification": "Observed active exact Risk replay/math. This stack does not prove deadlock or prove an optimization safe.",
+  "source_read_only_options": [
+    {
+      "option": "Fixture-local explicit conservative leverage_request=1 for nativeOMS integration setup",
+      "evidence": "Current entry_case inherits intent_document leverage_request=None. Risksearch top=min(limits.max_leverage,family,bound,request orlimit,50); registrydefault max_leverage=5. A declaredrequest1 narrows candidatelevels5->1 without modifyingRiskmath/limits/verifiers.",
+      "requirements": "Claim fixture-only change, keep alloriginalrisk-levelsearch tests untouched, keep actualRiskEngine/oneFULLTX1/codec/replay/fraction/metadata/cause guards andalloracles. Resultingapproval/hash/inputchanges mean allgenuinelyaffectednativeOMS cases needqualification. No proof of sufficient gain orapprovalforchange/newrun."
+    },
+    {
+      "option": "Retain exact source/fixtures and address emulatedARM resource/deadline or realnativeARM host as explicit acceptance/workflow choice",
+      "requirements": "Root must surface tohuman BEFORE additional diagnostic/nativecycle. No unilateral deadline/profile/CPUcap/image/seed/examples change; routerdeployment notauthorized bythisreport."
+    },
+    {
+      "option": "Product optimization not preapproved by this stack",
+      "requirements": "Any later sourceoptimization mustretain fullreplay/canonicalindependentvalidation/guards; do notdelete decode_state, trustdecodedvalues, cache approvals orskipRiskcalculations. A singleexistingstack gives no bounded speedguarantee."
+    }
+  ],
+  "input_pins": {
+    "tests/unit/execution/test_native_oms_outcome.py": "7a5b31bfadfd86352d11e83918e88b7beadd0f77b41978bee96dc6cf82d090c5",
+    "tests/unit/execution/test_reservations_handoff.py": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "src/trader/config/keys.py": "409c907fa3c9c3924384318984da9e9da0fb21da301e08ecf2b36eba15129f8f",
+    "src/trader/risk/durable_state.py": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+    "src/trader/risk/cash.py": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+    "src/trader/risk/reservations.py": "32d9e2f8bc851d3495a8a9f166bbaae2a802900563e4874c3e869b55d99eefe7",
+    "src/trader/store/repos/risk_publication.py": "28eb958c2d07284f5f4694b99fa0010e5ab880c9a3bc13a2fbc35c611ffce9c8",
+    "src/trader_domain/risk_evaluate.py": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+    "src/trader_domain/risk_book.py": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47"
+  },
+  "new_tests_profiles_native_source_changes": 0,
+  "no_retry": true,
+  "next": "Root/human costdecision first; preserveoriginaltimeout+finite14GREENf5bc. Source-read diagnosis only; no standaloneexperiment."
+}

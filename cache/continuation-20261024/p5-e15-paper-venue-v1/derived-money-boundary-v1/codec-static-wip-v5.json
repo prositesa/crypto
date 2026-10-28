@@ -1,0 +1,36 @@
+{
+  "status": "GREEN_SOURCE_TEST_WIP_NATIVE0",
+  "paths": [
+    "src/trader_domain/paper_money.py",
+    "src/trader/store/repos/base.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader_domain/paper_ports.py",
+    "tests/unit/paper/test_durable_before_reply.py",
+    "tests/unit/paper/test_wire.py"
+  ],
+  "pins": {
+    "src/trader_domain/paper_money.py": "e8d296a35736436ef2a7adcfdb78804645f149936950fa5aa29d9b1f8d338cac",
+    "src/trader/store/repos/base.py": "7715e89f1a2b9eb705cc2b53af9cb1abf8528e2e7b9a76563eb29eefb7128ca9",
+    "src/trader/store/repos/paper.py": "ed489db3da0afbe1374b9e9e3abe2ecd533e50a2d411bd56a4dcd8a9f1a2275c",
+    "src/trader_domain/paper_ports.py": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220",
+    "tests/unit/paper/test_durable_before_reply.py": "c124ee72b8a75dcd03b1754164f6ac2030fb089dcdff9106537473acb305e335",
+    "tests/unit/paper/test_wire.py": "64c62347eb1ef93445ebe23f7fcd85be1ef80edd58db4d93ae746c8477fb0506"
+  },
+  "results": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "6 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 6 source files\n",
+      "stderr": ""
+    }
+  }
+}

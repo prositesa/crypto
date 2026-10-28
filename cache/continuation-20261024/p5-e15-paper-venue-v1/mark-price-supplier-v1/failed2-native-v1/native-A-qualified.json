@@ -1,0 +1,37 @@
+{
+  "leg": "A",
+  "source_head": "77940ad99c5403cfaf967ed2cd80cbfc2d377b20",
+  "source_files": 1615,
+  "ZIP": "d5e7de940410bfc338ea5aa52e95f89d2af98c9643fbe182e9f4bc4237648696",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 0,
+  "actual_passed": 2,
+  "outcomes": {
+    "passed": 2
+  },
+  "problems": [],
+  "source_archive_controls_before_after_held": true,
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-MARK-HISTORY-CLOSED-CUT-SOURCE-20261029\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E15-MARK-HISTORY-CLOCK-FAILED2-A-20261029",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent",
+    "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[121000]"
+  ],
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-MARK-HISTORY-CLOSED-CUT-SOURCE-20261029\\source\\.cache\\linux-gate\\P5-E15-MARK-HISTORY-CLOCK-FAILED2-A-20261029\\run-0001\\summary.json",
+  "summary_sha256": "bf701ea86efb6f51f460924ec012ad8fd5c7fc1db45f6ab4c90e7ca8893d0311",
+  "raw_sha256": "29b3083cdb3564a09eded6471101ea787ce62e6f9fbca6260d0657d8b5a24157",
+  "whole_E15_or_PAPER_financial_restored": false
+}

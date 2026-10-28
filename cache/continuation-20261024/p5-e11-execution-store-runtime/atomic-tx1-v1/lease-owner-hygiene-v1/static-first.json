@@ -1,0 +1,40 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader/risk/prepared.py",
+      "src/trader/risk/durable_repository.py",
+      "tests/unit/risk/test_prepared_entry_leases.py"
+    ],
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/risk/prepared.py",
+      "src/trader/risk/durable_repository.py",
+      "tests/unit/risk/test_prepared_entry_leases.py"
+    ],
+    "returncode": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\atomic-tx1-v1\\lease-owner-hygiene-v1\\mypy-cache",
+      "src/trader/risk/prepared.py",
+      "src/trader/risk/durable_repository.py",
+      "tests/unit/risk/test_prepared_entry_leases.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+]

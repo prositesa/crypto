@@ -1,0 +1,24 @@
+{
+  "status": "CLAIMED_BEFORE_USER_AUTHORIZED_FUNDING_MODEL_EXPANSION",
+  "owner": "ROOT Codex01a18144 / si2_acceptance_audit / win-naji ONLY5/6",
+  "source_base": "4d188d4cd33209c13b128e84b2cc51f13eaafea1",
+  "owned_exact_paths": [
+    "src/trader_domain/venue_core.py",
+    "src/trader/adapters/sim/exchange.py",
+    "tests/unit/sim/test_venue_core.py",
+    "tests/unit/sim/test_sim_exchange.py"
+  ],
+  "preimage_sha256": {
+    "src/trader_domain/venue_core.py": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
+    "src/trader/adapters/sim/exchange.py": "2381a1d602d2f35e684913ae1c7439a659f85bce36fd385f8f9ee035d53b8a55",
+    "tests/unit/sim/test_venue_core.py": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
+    "tests/unit/sim/test_sim_exchange.py": "7773be79f4430df3ce404794d123600c28ffa1fc1402aca5ad713832c347b33f"
+  },
+  "user_answer": "Expand liquidation model to handle unsupported funding-caused insolvency",
+  "Root_engineering_disposition": "Funding-caused insolvency with no positive computed boundary executes at actual injected current observed mark. Explicit SYNTHETIC_FUNDING_BANKRUPTCY/UNCALIBRATED reason/source; normal positive boundary unchanged. Preserve negative wallet/debt, exact funding/realized/commission; cancel order/algo and close position atomically. Any native validation or recording error restores pre-operation balances/income/dedupe/order/algo/fills/id and Sim event/capture state. No invented rate cap, insurance or unlabelled exchangeverified price.",
+  "narrow_implementation_scope": "Core funding-specific rollback boundary usable by actual Sim funding projection; CoreFill reason/source metadata appended preserving prior positional field ABI; funding-only no-positive-boundary mark exception; actual Sim event/native-result rollback; new public-synthetic accounting/cancellation/debt/native-validation/recording failure controls.",
+  "preserve": "4d188/archive0b535f9b/actual35220b74 and finite95fe/cec214 immutable historical; no old native replay, finitecampaign native0",
+  "tool_repair_separate_exact": "official failure ID bijection +one duplicate-ID pure negative control before final catalogue rebind/review",
+  "decision_document_owner": "ROOT writes canonical plan/readme; bind exact published decision before native",
+  "next": "Implement narrow claimed changes, static+new/actually affected native only, final source freeze/catalogue rebind then ONE integrated review/release; no financial limits/performance hunt"
+}

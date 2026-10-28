@@ -1,0 +1,59 @@
+{
+  "status": "STATIC_READY_INSTANCE_OWNED_NATIVE_LEASE",
+  "base": "7bf65414b2cb11b203d6454776c006740eacd3d6",
+  "claim_sha256": "dacbb8e4394a5a9fe5d107cf73b200064b8967e5885295278576744d2d2eff08",
+  "owned_pins": {
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/risk/durable_repository.py": "be819883574b0dbb45667a2ddf7d6a002b7868f741311e15ca6ac53f39063f50",
+    "tests/unit/risk/test_prepared_entry_leases.py": "772d74aa1c8b08134bc8bd571410fd7f66dc0f4dace66f055a5d1470687c2755"
+  },
+  "held_dependencies": {
+    "src/trader/risk/engine.py": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+    "src/trader/risk/memory_store.py": "83e6c6818b01e331edb17e30671fb4506d79cc6c3803c2ca5a96a40257c50b1d",
+    "src/trader/risk/durable_state.py": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+    "src/trader/execution/oms.py": "c05ae2944b8e7df54fdec155b1886bcc47bd114408eb88763087dfc01b562a99",
+    "src/trader/store/repos/risk_publication.py": "dc6ebb9e7a355e84b56ee67849117e076c3064bc6d08773860f70e731c7545bb",
+    "src/trader/sys/service/oms_publication.py": "e1b0c59fb2f0a7483b0279703bffd9c24e8f8af3f97a4da5d506ef638273bb01",
+    "src/trader_domain/exec_publication.py": "ae3d197edba373e8344dadc09cbd26265f809eac527e2574c1a712edc320f5ce",
+    "tests/unit/execution/test_native_tx1.py": "401eb358f142008fd936eecf4d7dbb10dd5d47c6b7b7817a801f71108d5b2bd8",
+    "tests/unit/execution/test_native_oms_outcome.py": "8b2aa98c9672fa4fefe7ff8710d6537032ca819c2ea48bdc458466a562011ce9",
+    "tests/architecture/test_exec_static.py": "309097be583dad1546f89868195ee90ef588a4f09e351be2f3bd7a6490b18b36",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "tests/architecture/test_tripwires.py": "23edecfa7fea42149ef9a5fb9fce01da310269a750ef52eb480957599d030716"
+  },
+  "proof": {
+    "durable_ctor_inverse": "Exactlytwoinstancefields removed -> originalAST; allotherDurablemethods exactlyheld",
+    "prepared_ctor_inverse": "Onlyactualoriginalnativeinstance registry/lockcapture+identityguard, fields; originalseal/task/thread/backend/writer/root/intent/unit/known/fingerprint/token unchanged byASTinverse",
+    "prepared_check_inverse": "Onlyglobalregistrylookup replacedwith capturedinstance identity/presence lookup; everyoriginaltask/thread/owner/backend/writer/decision/request guard ASTheld",
+    "cleanup": "Originalexacttype/sealrefusal held; capturedtypedset+Lockdiscardoriginaltoken evenafterownertamper; no otherowner ornewlifetime",
+    "other_prepared": "fingerprint/issuer/intent/answer/nativeSpec/EntryCommitted ASTexact",
+    "module_globals": "_LIVE/_LIVE_LOCKremoved; no globalholderorwaiver; businesscalculations unchanged"
+  },
+  "static_sha256": "440f2c0e0a4d793d714caf1713524436de8725f4b3b26618bd59be3446a80b11",
+  "selectors_A": [
+    "tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease",
+    "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "selectors_B": [
+    "tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease",
+    "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors"
+  ],
+  "expected_counts": {
+    "A": 11,
+    "B": 10
+  },
+  "reserved_request": [],
+  "native_before_preflight": 0,
+  "reuse": "PriorTX1/OMS functionalproofs retained exceptspecificrealconcurrency/nativefill constructor dependenciesselected; no wholecohort replay. Root repeats onlyactualRisk->TX2 affectedcase+HYG before firstB21."
+}

@@ -1,0 +1,603 @@
+typing-only-standard-library-import: Move standard library import `types.TracebackType` into a type-checking block
+  --> src\trader_safebox\gate\admission.py:12:19
+   |
+10 | import struct
+11 | import threading
+12 | from types import TracebackType
+   |                   ^^^^^^^^^^^^^
+13 |
+14 | from trader_safebox.gate.peers import PeerPolicy, socket_policy
+   |
+help: Move into type-checking block
+
+private-member-access: Private member accessed: `_seal`
+  --> src\trader_safebox\gate\admission.py:35:56
+   |
+33 |         seal: object,
+34 |     ) -> None:
+35 |         if type(owner) is not Admission or seal is not owner._seal:
+   |                                                        ^^^^^^^^^^^
+36 |             raise AdmissionError("connection was not admitted")
+37 |         self._raw = raw
+   |
+
+private-member-access: Private member accessed: `_policy`
+  --> src\trader_safebox\gate\admission.py:57:16
+   |
+55 |     @property
+56 |     def max_frame_bytes(self) -> int:
+57 |         return self._owner._policy.max_frame_bytes
+   |                ^^^^^^^^^^^^^^^^^^^
+58 |
+59 |     @property
+   |
+
+private-member-access: Private member accessed: `_policy`
+  --> src\trader_safebox\gate\admission.py:61:16
+   |
+59 |     @property
+60 |     def frame_deadline_ms(self) -> int:
+61 |         return self._owner._policy.frame_deadline_ms
+   |                ^^^^^^^^^^^^^^^^^^^
+62 |
+63 |     @property
+   |
+
+private-member-access: Private member accessed: `_policy`
+  --> src\trader_safebox\gate\admission.py:65:16
+   |
+63 |     @property
+64 |     def idle_close_s(self) -> int:
+65 |         return self._owner._policy.idle_close_s
+   |                ^^^^^^^^^^^^^^^^^^^
+66 |
+67 |     def require_verb(self, verb: str) -> None:
+   |
+
+private-member-access: Private member accessed: `_require_active`
+  --> src\trader_safebox\gate\admission.py:68:9
+   |
+67 |     def require_verb(self, verb: str) -> None:
+68 |         self._owner._require_active(self)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |         if verb not in self._peer.verbs:
+70 |             raise AdmissionError("verb unavailable to this kernel peer")
+   |
+
+private-member-access: Private member accessed: `_require_active`
+  --> src\trader_safebox\gate\admission.py:73:9
+   |
+72 |     def _receive(self, count: int, timeout_s: float) -> bytes:
+73 |         self._owner._require_active(self)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+74 |         self._raw.settimeout(timeout_s)
+75 |         return self._raw.recv(count)
+   |
+
+private-member-access: Private member accessed: `_release`
+  --> src\trader_safebox\gate\admission.py:82:13
+   |
+80 |             self._raw.close()
+81 |         finally:
+82 |             self._owner._release(self)
+   |             ^^^^^^^^^^^^^^^^^^^^
+83 |
+84 |     def __enter__(self) -> AcceptedConnection:
+   |
+
+non-self-return-type: `__enter__` methods in classes like `AcceptedConnection` usually return `self` at runtime
+  --> src\trader_safebox\gate\admission.py:84:9
+   |
+82 |             self._owner._release(self)
+83 |
+84 |     def __enter__(self) -> AcceptedConnection:
+   |         ^^^^^^^^^
+85 |         self._owner._require_active(self)
+86 |         return self
+   |
+help: Use `Self` as return type
+
+private-member-access: Private member accessed: `_require_active`
+  --> src\trader_safebox\gate\admission.py:85:9
+   |
+84 |     def __enter__(self) -> AcceptedConnection:
+85 |         self._owner._require_active(self)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+86 |         return self
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_safebox\gate\admission.py:127:17
+    |
+125 |                 or raw.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) != 0
+126 |             ):
+127 |                 raise AdmissionError("connected local stream required")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+128 |             raw.getpeername()
+129 |             credentials = raw.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size)
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_safebox\gate\admission.py:140:17
+    |
+138 |                 or (peer.pid_in_namespace and pid == 0)
+139 |             ):
+140 |                 raise AdmissionError("kernel peer refused")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |             with self._lock:
+142 |                 if (
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_safebox\gate\admission.py:146:21
+    |
+144 |                     and len(self._active) >= self._policy.total_connections
+145 |                 ) or (peer.max_connections and self._counts.get(uid, 0) >= peer.max_connections):
+146 |                     raise AdmissionError("connection quota exhausted")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+147 |                 lease = AcceptedConnection(raw, self, peer, pid, seal=self._seal)
+148 |                 self._active.add(lease)
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader_safebox\gate\admission.py:150:13
+    |
+148 |                 self._active.add(lease)
+149 |                 self._counts[uid] = self._counts.get(uid, 0) + 1
+150 |             return lease
+    |             ^^^^^^^^^^^^
+151 |         except (OSError, struct.error):
+152 |             raw.close()
+    |
+
+unused-function-argument: Unused function argument: `text`
+  --> src\trader_safebox\gate\conn.py:25:18
+   |
+25 | def _non_integer(text: str) -> object:
+   |                  ^^^^
+26 |     raise FrameError("invalid gate.write frame")
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> src\trader_safebox\gate\conn.py:48:101
+   |
+46 |         ):
+47 |             raise FrameError("invalid gate.write frame")
+48 |         payload = json.dumps(outer["payload"], sort_keys=True, separators=(",", ":")).encode("ascii")
+   |                                                                                                     ^
+49 |         value = wire.decode(wire.WriteRequest, payload)
+50 |         canonical = b'{"payload":' + wire.encode(value) + b',"v":1,"verb":"gate.write"}'
+   |
+
+try-consider-else: Consider moving this statement to an `else` block
+  --> src\trader_safebox\gate\conn.py:53:9
+   |
+51 |         if canonical != data:
+52 |             raise FrameError("invalid gate.write frame")
+53 |         return value
+   |         ^^^^^^^^^^^^
+54 |     except (ValueError, TypeError, UnicodeError, RecursionError):
+55 |         raise FrameError("invalid gate.write frame") from None
+   |
+
+private-member-access: Private member accessed: `_receive`
+  --> src\trader_safebox\gate\conn.py:76:17
+   |
+74 |     try:
+75 |         connection.require_verb("gate.write")
+76 |         first = connection._receive(1, connection.idle_close_s)
+   |                 ^^^^^^^^^^^^^^^^^^^
+77 |         if not first:
+78 |             raise FrameError("incomplete frame")
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader_safebox\gate\conn.py:78:13
+   |
+76 |         first = connection._receive(1, connection.idle_close_s)
+77 |         if not first:
+78 |             raise FrameError("incomplete frame")
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+79 |         started = previous = _now(clock)
+80 |         deadline = started + connection.frame_deadline_ms * 1_000_000
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader_safebox\gate\conn.py:88:21
+   |
+86 |                 now = _now(clock)
+87 |                 if now < previous or now >= deadline:
+88 |                     raise FrameError("frame deadline exceeded")
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+89 |                 previous = now
+90 |                 chunk = connection._receive(count - len(result), (deadline - now) / 1_000_000_000)
+   |
+
+private-member-access: Private member accessed: `_receive`
+  --> src\trader_safebox\gate\conn.py:90:25
+   |
+88 |                     raise FrameError("frame deadline exceeded")
+89 |                 previous = now
+90 |                 chunk = connection._receive(count - len(result), (deadline - now) / 1_000_000_000)
+   |                         ^^^^^^^^^^^^^^^^^^^
+91 |                 finished = _now(clock)
+92 |                 if finished < previous or finished >= deadline:
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader_safebox\gate\conn.py:93:21
+   |
+91 |                 finished = _now(clock)
+92 |                 if finished < previous or finished >= deadline:
+93 |                     raise FrameError("frame deadline exceeded")
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+94 |                 previous = finished
+95 |                 if not chunk:
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader_safebox\gate\conn.py:96:21
+   |
+94 |                 previous = finished
+95 |                 if not chunk:
+96 |                     raise FrameError("incomplete frame")
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+97 |                 result.extend(chunk)
+98 |             return bytes(result)
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_safebox\gate\conn.py:102:13
+    |
+100 |         length = int.from_bytes(first + exact(3), "big")
+101 |         if not 0 < length <= connection.max_frame_bytes == _MAX_FRAME_BYTES:
+102 |             raise FrameError("frame length refused")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+103 |         return decode_write(exact(length))
+104 |     except OSError:
+    |
+
+too-many-statements: Too many statements (60 > 50)
+  --> tests\safebox\gate\test_admission.py:24:5
+   |
+23 | @contextmanager
+24 | def native_peer(
+   |     ^^^^^^^^^^^
+25 |     uid: int,
+26 |     data: bytes = b"queued native bytes",
+   |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+  --> tests\safebox\gate\test_admission.py:46:23
+   |
+44 |         os.close(hold_w)
+45 |         listener.close()
+46 |         for number in os.listdir("/proc/self/fd"):
+   |                       ^^^^^^^^^^
+47 |             fd = int(number)
+48 |             if fd > 2 and fd not in {ready_w, hold_r}:
+   |
+help: Replace with `Path(...).iterdir()`
+
+suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+  --> tests\safebox\gate\test_admission.py:49:17
+   |
+47 |               fd = int(number)
+48 |               if fd > 2 and fd not in {ready_w, hold_r}:
+49 | /                 try:
+50 | |                     os.close(fd)
+51 | |                 except OSError:
+52 | |                     pass
+   | |________________________^
+53 |           try:
+54 |               os.setgroups([])
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+banned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.
+  --> tests\safebox\gate\test_admission.py:61:21
+   |
+59 |                 if before_first:
+60 |                     os.write(ready_w, b"R")
+61 |                     time.sleep(before_first)
+   |                     ^^^^^^^^^^
+62 |                 client.sendall(data)
+63 |                 if not before_first:
+   |
+
+banned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.
+  --> tests\safebox\gate\test_admission.py:66:21
+   |
+64 |                     os.write(ready_w, b"R")
+65 |                 for delay, part in later:
+66 |                     time.sleep(delay)
+   |                     ^^^^^^^^^^
+67 |                     try:
+68 |                         client.sendall(part)
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+  --> tests\safebox\gate\test_admission.py:74:16
+   |
+72 |                     client.shutdown(socket.SHUT_WR)
+73 |                 os.read(hold_r, 1)
+74 |         except BaseException:
+   |                ^^^^^^^^^^^^^
+75 |             os._exit(31)
+76 |         os._exit(0)
+   |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\safebox\gate\test_admission.py:97:5
+    |
+ 95 |   def test_actual_kernel_uid_pid_and_admission_reads_zero_bytes() -> None:
+ 96 |       pool = Admission("sbox.sock", peer_auth="uid")
+ 97 | /     with native_peer(1001) as (raw, pid):
+ 98 | |         with socket.socket(fileno=os.dup(raw.fileno())) as observer:
+    | |____________________________________________________________________^
+ 99 |               with pool.accept(raw) as lease:
+100 |                   assert (lease.uid, lease.pid) == (1001, pid)
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (112 > 100)
+   --> tests\safebox\gate\test_admission.py:108:101
+    |
+108 | @pytest.mark.parametrize("uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534])
+    |                                                                                                     ^^^^^^^^^^^^
+109 | def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+110 |     pool = Admission("sbox.sock", peer_auth="uid")
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\safebox\gate\test_admission.py:112:5
+    |
+110 |       pool = Admission("sbox.sock", peer_auth="uid")
+111 |       body = b'{"peer":"core","uid":1001,"v":1}'
+112 | /     with native_peer(uid, body) as (raw, _):
+113 | |         with socket.socket(fileno=os.dup(raw.fileno())) as observer:
+    | |____________________________________________________________________^
+114 |               with pytest.raises(AdmissionError, match="kernel peer refused"):
+115 |                   pool.accept(raw)
+    |
+help: Combine `with` statements
+
+multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\safebox\gate\test_admission.py:163:5
+    |
+161 |   def test_context_error_releases_exactly_one_slot(failure: type[BaseException]) -> None:
+162 |       pool = Admission("sbox.sock", peer_auth="uid")
+163 | /     with native_peer(1001) as (raw, _):
+164 | |         with pytest.raises(failure, match="test cancellation"):
+    | |_______________________________________________________________^
+165 |               with pool.accept(raw):
+166 |                   raise failure("test cancellation")
+    |
+help: Combine `with` statements
+    |
+162 |     pool = Admission("sbox.sock", peer_auth="uid")
+    -     with native_peer(1001) as (raw, _):
+    -         with pytest.raises(failure, match="test cancellation"):
+    -             with pool.accept(raw):
+    -                 raise failure("test cancellation")
+163 +     with native_peer(1001) as (raw, _), pytest.raises(failure, match="test cancellation"):
+164 +         with pool.accept(raw):
+165 +             raise failure("test cancellation")
+166 |     assert pool.connection_count == 0
+    |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\safebox\gate\test_conn.py:23:101
+   |
+21 |     document = json.loads(path.read_text(encoding="utf-8"))
+22 |     assert document["fixture_kind"] == "SYNTHETIC_DATA_NOT_AUTHORITY"
+23 |     return json.dumps(document["request_outer"], sort_keys=True, separators=(",", ":")).encode("ascii")
+   |                                                                                                     ^^^
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\safebox\gate\test_conn.py:51:5
+   |
+49 |     b'{"v":1,"verb":"gate.write","payload":{"n":NaN}}',
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+51 |     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+   |     ^^^^^^^^^^^^^^^^^
+52 | ])
+53 | def test_invalid_v1_shapes_are_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+   -     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+51 +     b"\xef\xbb\xbf{}", b'\xff', b'[]', b'{}',
+52 | ])
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\safebox\gate\test_conn.py:51:24
+   |
+49 |     b'{"v":1,"verb":"gate.write","payload":{"n":NaN}}',
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+51 |     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+   |                        ^^^^^^^
+52 | ])
+53 | def test_invalid_v1_shapes_are_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+   -     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+51 +     b'\xef\xbb\xbf{}', b"\xff", b'[]', b'{}',
+52 | ])
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\safebox\gate\test_conn.py:51:33
+   |
+49 |     b'{"v":1,"verb":"gate.write","payload":{"n":NaN}}',
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+51 |     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+   |                                 ^^^^^
+52 | ])
+53 | def test_invalid_v1_shapes_are_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+   -     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+51 +     b'\xef\xbb\xbf{}', b'\xff', b"[]", b'{}',
+52 | ])
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\safebox\gate\test_conn.py:51:40
+   |
+49 |     b'{"v":1,"verb":"gate.write","payload":{"n":NaN}}',
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+51 |     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+   |                                        ^^^^^
+52 | ])
+53 | def test_invalid_v1_shapes_are_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+50 |     b'{"v":1,"verb":"gate.write","payload":{"x":1,"x":2}}',
+   -     b'\xef\xbb\xbf{}', b'\xff', b'[]', b'{}',
+51 +     b'\xef\xbb\xbf{}', b'\xff', b'[]', b"{}",
+52 | ])
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\safebox\gate\test_conn.py:54:42
+   |
+52 | ])
+53 | def test_invalid_v1_shapes_are_refused(body: bytes) -> None:
+54 |     with pytest.raises(FrameError, match="invalid gate.write frame"):
+   |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+55 |         decode_write(body)
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\safebox\gate\test_conn.py:75:5
+   |
+73 |       data = framed(body)
+74 |       pool = Admission("sbox.sock", peer_auth="uid")
+75 | /     with native_peer(1001, data[:1], later=[(0.01, data[1:3]), (0.01, data[3:] + data)]) as (raw, _):
+76 | |         with pool.accept(raw) as lease:
+   | |_______________________________________^
+77 |               first = read_write(lease, clock=SystemClock())
+78 |               assert first.request_id == "SYNTHETIC_E7_REQUEST"
+   |
+help: Combine `with` statements
+
+line-too-long: Line too long (101 > 100)
+  --> tests\safebox\gate\test_conn.py:75:101
+   |
+73 |     data = framed(body)
+74 |     pool = Admission("sbox.sock", peer_auth="uid")
+75 |     with native_peer(1001, data[:1], later=[(0.01, data[1:3]), (0.01, data[3:] + data)]) as (raw, _):
+   |                                                                                                     ^
+76 |         with pool.accept(raw) as lease:
+77 |             first = read_write(lease, clock=SystemClock())
+   |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\safebox\gate\test_conn.py:90:5
+   |
+88 |       pool = Admission("sbox.sock", peer_auth="uid")
+89 |       marker = b"body must remain queued"
+90 | /     with native_peer(1001, length.to_bytes(4, "big") + marker) as (raw, _):
+91 | |         with socket.socket(fileno=os.dup(raw.fileno())) as observer:
+   | |____________________________________________________________________^
+92 |               lease = pool.accept(raw)
+93 |               with pytest.raises(FrameError, match="length refused"):
+   |
+help: Combine `with` statements
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\safebox\gate\test_conn.py:119:46
+    |
+117 |     with native_peer(1001, data[:1], later=[(0.60, data[1:4]), (0.60, data[4:])]) as (raw, _):
+118 |         lease = pool.accept(raw)
+119 |         with pytest.raises(FrameError, match="frame read failed|deadline exceeded"):
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+120 |             read_write(lease, clock=SystemClock())
+121 |         assert lease.closed
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\safebox\gate\test_conn.py:129:5
+    |
+127 |       pool = Admission("sbox.sock", peer_auth="uid")
+128 |       data = framed(golden())
+129 | /     with native_peer(1002, data) as (raw, _):
+130 | |         with socket.socket(fileno=os.dup(raw.fileno())) as observer:
+    | |____________________________________________________________________^
+131 |               lease = pool.accept(raw)
+132 |               with pytest.raises(AdmissionError, match="verb unavailable"):
+    |
+help: Combine `with` statements
+
+multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\safebox\gate\test_conn.py:158:5
+    |
+156 |       assert len(body) == 65536
+157 |       pool = Admission("sbox.sock", peer_auth="uid")
+158 | /     with native_peer(1001, framed(body)) as (raw, _):
+159 | |         with pool.accept(raw) as lease:
+    | |_______________________________________^
+160 |               value = read_write(lease, clock=SystemClock())
+161 |               assert len(value.params["padding"]) == 65536 - len(empty)
+    |
+help: Combine `with` statements
+    |
+157 |     pool = Admission("sbox.sock", peer_auth="uid")
+    -     with native_peer(1001, framed(body)) as (raw, _):
+    -         with pool.accept(raw) as lease:
+    -             value = read_write(lease, clock=SystemClock())
+    -             assert len(value.params["padding"]) == 65536 - len(empty)
+158 +     with native_peer(1001, framed(body)) as (raw, _), pool.accept(raw) as lease:
+159 +         value = read_write(lease, clock=SystemClock())
+160 +         assert len(value.params["padding"]) == 65536 - len(empty)
+161 |     assert pool.connection_count == 0
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\safebox\gate\test_conn.py:168:5
+    |
+166 |   def test_idle_wait_before_first_byte_does_not_spend_frame_deadline() -> None:
+167 |       pool = Admission("sbox.sock", peer_auth="uid")
+168 | /     with native_peer(1001, framed(golden()), before_first=1.1) as (raw, _):
+169 | |         with pool.accept(raw) as lease:
+    | |_______________________________________^
+170 |               assert read_write(lease, clock=SystemClock()).request_id == "SYNTHETIC_E7_REQUEST"
+171 |       assert pool.connection_count == 0
+    |
+help: Combine `with` statements
+
+typing-only-standard-library-import: Move standard library import `collections.abc.MutableMapping` into a type-checking block
+ --> tests\safebox\gate\test_peers.py:4:29
+  |
+3 | import hashlib
+4 | from collections.abc import MutableMapping
+  |                             ^^^^^^^^^^^^^^
+5 | from pathlib import Path
+6 | from typing import cast
+  |
+help: Move into type-checking block
+
+line-too-long: Line too long (104 > 100)
+  --> tests\safebox\gate\test_peers.py:20:101
+   |
+18 |     policy = socket_policy("sbox.sock")
+19 |     assert policy.path == "/run/trader-sbox/sbox.sock"
+20 |     assert (policy.max_frame_bytes, policy.frame_deadline_ms, policy.idle_close_s) == (65536, 1000, 300)
+   |                                                                                                     ^^^^
+21 |     assert policy.total_connections == 12
+22 |     assert {uid: row.max_connections for uid, row in policy.peers.items()} == {
+   |
+
+Found 49 errors.
+[*] 6 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).
+

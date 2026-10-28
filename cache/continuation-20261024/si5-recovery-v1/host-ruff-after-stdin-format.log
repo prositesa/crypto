@@ -1,0 +1,43 @@
+src\trader_safebox\gate\admission.py:12:19: typing-only-standard-library-import: Move standard library import `types.TracebackType` into a type-checking block
+src\trader_safebox\gate\admission.py:35:56: private-member-access: Private member accessed: `_seal`
+src\trader_safebox\gate\admission.py:57:16: private-member-access: Private member accessed: `_policy`
+src\trader_safebox\gate\admission.py:61:16: private-member-access: Private member accessed: `_policy`
+src\trader_safebox\gate\admission.py:65:16: private-member-access: Private member accessed: `_policy`
+src\trader_safebox\gate\admission.py:68:9: private-member-access: Private member accessed: `_require_active`
+src\trader_safebox\gate\admission.py:73:9: private-member-access: Private member accessed: `_require_active`
+src\trader_safebox\gate\admission.py:82:13: private-member-access: Private member accessed: `_release`
+src\trader_safebox\gate\admission.py:84:9: non-self-return-type: `__enter__` methods in classes like `AcceptedConnection` usually return `self` at runtime
+src\trader_safebox\gate\admission.py:85:9: private-member-access: Private member accessed: `_require_active`
+src\trader_safebox\gate\admission.py:127:17: raise-within-try: Abstract `raise` to an inner function
+src\trader_safebox\gate\admission.py:140:17: raise-within-try: Abstract `raise` to an inner function
+src\trader_safebox\gate\admission.py:146:21: raise-within-try: Abstract `raise` to an inner function
+src\trader_safebox\gate\admission.py:150:13: try-consider-else: Consider moving this statement to an `else` block
+src\trader_safebox\gate\conn.py:25:18: unused-function-argument: Unused function argument: `text`
+src\trader_safebox\gate\conn.py:55:9: try-consider-else: Consider moving this statement to an `else` block
+src\trader_safebox\gate\conn.py:78:17: private-member-access: Private member accessed: `_receive`
+src\trader_safebox\gate\conn.py:80:13: raise-within-try: Abstract `raise` to an inner function
+src\trader_safebox\gate\conn.py:90:21: raise-within-try: Abstract `raise` to an inner function
+src\trader_safebox\gate\conn.py:92:25: private-member-access: Private member accessed: `_receive`
+src\trader_safebox\gate\conn.py:95:21: raise-within-try: Abstract `raise` to an inner function
+src\trader_safebox\gate\conn.py:98:21: raise-within-try: Abstract `raise` to an inner function
+src\trader_safebox\gate\conn.py:104:13: raise-within-try: Abstract `raise` to an inner function
+tests\safebox\gate\test_admission.py:24:5: too-many-statements: Too many statements (60 > 50)
+tests\safebox\gate\test_admission.py:46:23: os-listdir: Use `pathlib.Path.iterdir()` instead.
+tests\safebox\gate\test_admission.py:49:17: suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+tests\safebox\gate\test_admission.py:61:21: banned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.
+tests\safebox\gate\test_admission.py:66:21: banned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.
+tests\safebox\gate\test_admission.py:74:16: blind-except: Do not catch blind exception: `BaseException`
+tests\safebox\gate\test_admission.py:97:5: multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_admission.py:114:5: multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_admission.py:165:5: multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_conn.py:62:42: pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+tests\safebox\gate\test_conn.py:83:5: multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_conn.py:101:5: multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_conn.py:130:46: pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+tests\safebox\gate\test_conn.py:140:5: multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_conn.py:169:5: multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_conn.py:179:5: multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+tests\safebox\gate\test_peers.py:4:29: typing-only-standard-library-import: Move standard library import `collections.abc.MutableMapping` into a type-checking block
+Found 40 errors.
+[*] 3 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).
+

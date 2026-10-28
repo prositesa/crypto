@@ -1241,3 +1241,12 @@ Continue from the latest saved checkpoint and close every open phase in dependen
 User: «كمل من نطاق كيمي من الخمسه اشتغلو بالتوازي انت وياه حط بالذاكره انكم شغالين بالتوازي خله يشوف انت وين وقفت وانت شوف هو وين وقف».
 
 Codex and Kimi work in parallel within Phase5 with disjoint file ownership and current shared HANDOFF/memory checkpoints. Read the other assistant's latest few assistant messages safely and compare the result to HANDOFF; record each assistant/session, owned files, actual last result, remaining work and exact NEXT after every meaningful step. Kimi keeps the already claimed IntentIntake files; Codex takes disjoint E2 timing preflight and the acceptance/integration queue. Neither may overwrite or edit the other's active files. Shared files must be re-read immediately before edits. Existing scope, acceptance, independent integrated review, verified merge and release rules remain.
+
+
+## 2026-10-28 — Stop all work, then resume only Phases 5 and 6
+
+User: «كلام واضح وضوح الشمس كمل مرحله ٥ و٦ وقفلها بشكل تام كل شغلك عليهم».
+
+The earlier stop was executed: Kimi's goal was paused, its app closed, SI2's container paused and its host controller stopped, preserving work and evidence. ROOT and the existing team now resume ONLY to finish Phases5 and6 completely. Later branches remain preserved and inactive. ROOT succeeds stopped Kimi on existing PR20 and preserves its uncommitted bytes before repair; Kimi stays closed.
+
+This changes workflow, ownership and priority only. Product scope, limits, test profiles, finite catalogues, authoritative acceptance, integrated independent review, verified merges and qualified release/deployment remain unchanged. Reuse valid results and record the pause and incomplete qualification honestly. Continue without routine permission questions. No LIVE/paid calls, credential access or gate waiver is authorized.

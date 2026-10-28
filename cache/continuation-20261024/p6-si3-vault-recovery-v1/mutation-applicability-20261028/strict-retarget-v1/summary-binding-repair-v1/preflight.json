@@ -1,0 +1,132 @@
+{
+  "schema": "si3-strict-linux-controller-preflight-v1",
+  "status": "STATIC_ONLY_NATIVE_NOT_EXECUTED",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+  "source_pins": 1513,
+  "source_zip_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+  "payload_sha256": "58d953a56053f7e0092df1f304453c5674e6cab279ef9e8c452f0327ddaf85f6",
+  "bundle": {
+    "controller.py": "37025bdf9a2f1473169036f2c7e34b7246ae33d95fb50486d2c755bf136ad187",
+    "inner.py": "c1f53248a32e14002a9d4a8c974d68dac7cf187d5f66ea5db59661f902adb77c",
+    "strict_plugin.py": "0f1ac9c4a3003eb72aa739b86421c5450795c0f183bd4090b350daeb9569d482",
+    "si3_common.py": "78be04fa992e0610504436d42051f56ca1425b9654b9346372fadddfdff5f5ae",
+    "payload.json": "58d953a56053f7e0092df1f304453c5674e6cab279ef9e8c452f0327ddaf85f6",
+    "proofs.json": "a3e0de6631b2546cebe87ed60525385374785bd9ca7ca023c4090d5573763521",
+    "provenance.json": "3637c8f2a61c6650c87e6267918d5e72ff736c35b8c95e6667b7f05b85cb6df8"
+  },
+  "effective_si_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+  "source_gate_sha256": "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949",
+  "literal_selectors": [
+    "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+    "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+    "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+  ],
+  "reserved_request_parametrize": [],
+  "mutations": [
+    {
+      "id": "M03-byte-length",
+      "selectors": [
+        "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+      ],
+      "mutated_target_sha256": {
+        "src/trader_safebox/vault/vaultkey.py": "c2171aebc4ed923dcf00d0c97fb7c36c6677b5ce0ee349106bc57c3f03ce0b9a"
+      }
+    },
+    {
+      "id": "E09-exact-old8d7-callback-donation",
+      "selectors": [
+        "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+      ],
+      "mutated_target_sha256": {
+        "src/trader_safebox/vault/envelope.py": "b8f5545f85e88cb02ffe899024c540bb8be1278cca32bf200eea8e80db006081"
+      }
+    },
+    {
+      "id": "R06-prev-as-primary",
+      "selectors": [
+        "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+      ],
+      "mutated_target_sha256": {
+        "src/trader_safebox/vault/filevault.py": "0237c852aa84a1922574ad9f2f7021e178ec50cb9bd3df43dd12dfb5bdfc72c6"
+      }
+    }
+  ],
+  "root_proofs": {
+    "claim": "37bc891c320bcdbd68a536bcf73c02c696196e0eef24feb687ed08614a907bc1",
+    "owner-coverage": "829c7a5a90db81afabdd2d12a6ad84aa9d221bf87d0e46571a8d47ce0440851a",
+    "retarget-candidates": "a0b996e5f4e73a915190b69f6de6dcdaa311e082b05018e6b90bf5e3c1bb1315",
+    "retarget-causal": "a2291614eb4cbfceef7eadfa987b5179e7bdcfbd1d6f7f40b0c3332621a53764",
+    "semantic-call-kills": "3f2e8e23d3cf49f580bf418dc2276f2e01d62d942528dccddb1a6f3c9e717b7e",
+    "input-frontier": "c85c51e52252925338113851f75d05d65113a6e363afacbb1dfa076c70c6d962",
+    "graph-control": "c5a86ff8c3b1437fb6c167632f31892024915ed039f18650ef9b5d578e3d9b20",
+    "count-erratum": "3b81f0ed189c5d027539bc2dd6cb54d46559f9e932b7dc87f9a282bb7dbf49eb",
+    "fullgate-qualified": "11993dac735788d43f2a0ed6363f68487c2bc7d4922a0263dc9541bd57b0fc85",
+    "fullgate-summary": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+    "arm-qualified": "68c9e08cb8859403274eaec399c71443a8e8a76672bff6488d4b8fa378b14c4b",
+    "canonical-fullgate-summary": "2bc3a0781915a3c561cef386b4bd82dd016035e57fadff2200ede56e3c40715d",
+    "canonical-fullgate-qualified": "2a722088c15b408e51393a9150c7ce74e88542bee1c1832dd568b994cda728f3"
+  },
+  "namespace_contract_checks": {
+    "positive": 3,
+    "negative": 10,
+    "native_runs": 0,
+    "raw_recorders_unchanged": true
+  },
+  "selected_test_file_pins": {
+    "tests/safebox/vault/test_authenticated_payload.py": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+    "tests/safebox/vault/test_file_vault_read.py": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+    "tests/safebox/vault/test_vault_key.py": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b"
+  },
+  "expected_node_ids": [
+    "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+    "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+    "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+  ],
+  "controller_contract_checks": {
+    "positive": 2,
+    "negative": 13,
+    "native_pytest_executed": false
+  },
+  "qualified_runtime_contract_checks": {
+    "positive": 1,
+    "negative": 4,
+    "native_runs": 0
+  },
+  "canonical_gate_companion": {
+    "counts": {
+      "pytest-A": {
+        "passed": 39444
+      },
+      "pytest-B": {
+        "passed": 39444
+      }
+    },
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "raw_requalified": true,
+    "new_native_runs": 0
+  },
+  "native_ready": false,
+  "limits": [
+    "Static validation only: parameter IDs remain pytest-validated at baseline.",
+    "Target supplied for preflight may be historical; execution requires exact source-bound authoritative gate and independent review.",
+    "No gate, mutation, full-SI3, P6 or release credit is granted.",
+    "Only three exact current target pins are supported; a target delta needs a new reviewed payload qualification."
+  ],
+  "execution_contract": {
+    "rounds": 2,
+    "mutants_per_round": 3,
+    "baseline": "exact3 selectors before; same collected IDs green after each round",
+    "kill": "named call AssertionError or pytest.raises DID NOT RAISE only; exact collection/call identities; zero errors/skips/deselection",
+    "identity": "all immutable source pins/inventory and inverse scratch inventory before/after each trial; restore in finally",
+    "isolation": "official ContainerSpec/run_container slot and offline prepare; readonly source/control/input/archive; uid1000/networknone/ext4 scratch",
+    "execution_requires": "source/bundle-bound CLOSED independent review receipt and actual GREEN strict full-gate summary"
+  }
+}

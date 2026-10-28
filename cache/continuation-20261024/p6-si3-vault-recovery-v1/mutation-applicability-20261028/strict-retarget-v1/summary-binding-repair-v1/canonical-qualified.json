@@ -1,0 +1,85 @@
+{
+  "schema": "si3-canonical-fullgate-binding-v1",
+  "status": "QUALIFIED_CANONICAL_FULL_GATE_SUMMARY_FROM_SAVED_RAW",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+  "source_zip_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+  "source_pins": 1513,
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux"
+  },
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "counts": {
+    "pytest-A": {
+      "passed": 39444
+    },
+    "pytest-B": {
+      "passed": 39444
+    }
+  },
+  "frozen_gate_sha256": "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949",
+  "canonical_summary_sha256": "2bc3a0781915a3c561cef386b4bd82dd016035e57fadff2200ede56e3c40715d",
+  "original_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+  "original_qualification_sha256": "11993dac735788d43f2a0ed6363f68487c2bc7d4922a0263dc9541bd57b0fc85",
+  "artifacts": {
+    "adapter": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\run_required_legs.py",
+      "sha256": "18386003419aa4244039e9c576c347cf634d1390f2cd20054bcd2f9f8e8e2e71"
+    },
+    "running": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\running.json",
+      "sha256": "b492f8c1f0dcd121eae7a2c35452947443f20b7f7296f5e3586583c97fbdf0d4"
+    },
+    "native-results": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\native-results.json",
+      "sha256": "a71d02b6d80d8eadbe05cac79644da96fe3a9fdfb5dc2623f8c74911c1e2431e"
+    },
+    "old-summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\summary.json",
+      "sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f"
+    },
+    "old-qualified": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\fullgate-qualified.json",
+      "sha256": "11993dac735788d43f2a0ed6363f68487c2bc7d4922a0263dc9541bd57b0fc85"
+    },
+    "observed-results": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\observed-results.json",
+      "sha256": "7686bfa636b4f54f13a7c2a11291378093fcf8d2cff46403f766f03a449dca85"
+    },
+    "failures": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\failures.json",
+      "sha256": "b16cb29a360dbf943b5fcd644c394394d9836a4dd69c933d73578dcef4866481"
+    },
+    "pytest-A-log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\native-full-legs\\pytest-A.log",
+      "sha256": "105af804d78c6870ee4103b958476c25778e7396440c38567522b109a0f7b350"
+    },
+    "pytest-B-log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\native-full-legs\\pytest-B.log",
+      "sha256": "012937734f40dff699134bb463e0c5093f4de8d27844bbd11f12b85c52b0a404"
+    },
+    "tools-log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI3-GATE-ARM-SOURCE-20261027\\source\\.cache\\linux-gate\\P6-SI3-AUTHORITATIVE-AFTER-REPAIR-20261027\\run-0001\\tools.log",
+      "sha256": "f8320e883438a414f7533ff66ceea8e9b681d97772916a3aa2f8c747abf767c6"
+    },
+    "builder": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\mutation-applicability-20261028\\strict-retarget-v1\\summary-binding-repair-v1\\build_companion.py",
+      "sha256": "078fe7e0e6a71b1ee238814090b6d00fc18f25c5a0ad922a7ee563df7cb9edd9"
+    }
+  },
+  "native_runs": 0,
+  "synthetic_native_results": false,
+  "qualification": "Parsed exactly one actual native result marker from each of three held raw logs, required exact equality to saved native-results, invoked unchanged frozen observe/compare, checked exact steps/counts/runtime/source ZIP/locks and original historical source+image held receipt.",
+  "historical_image_before_after_provenance": "Original fullgate-qualified receipt11993; current Docker image is separately checked by controller execute before and after released mutation run.",
+  "current_source_ZIP_and_canonical_locks_before_after_held": true,
+  "controls_sha256": "67da2a6331b41f3441989f9bece75ef7a882d75a25a540de93ffde181c4cc2b0"
+}

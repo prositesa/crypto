@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "negative_count": 8,
+  "negative_cases": [
+    {
+      "name": "missing-canonical-policy",
+      "rejected": true
+    },
+    {
+      "name": "missing-canonical-containers",
+      "rejected": true
+    },
+    {
+      "name": "foreign-canonical-container",
+      "rejected": true
+    },
+    {
+      "name": "forged-canonical-runtime",
+      "rejected": true
+    },
+    {
+      "name": "changed-canonical-count",
+      "rejected": true
+    },
+    {
+      "name": "missing-canonical-lock",
+      "rejected": true
+    },
+    {
+      "name": "unqualified-companion-status",
+      "rejected": true
+    },
+    {
+      "name": "foreign-raw-role-reference",
+      "rejected": true
+    }
+  ],
+  "uses_real_validator_and_saved_raw": true,
+  "native_runs": 0,
+  "old_raw_or_proofs_modified": false
+}

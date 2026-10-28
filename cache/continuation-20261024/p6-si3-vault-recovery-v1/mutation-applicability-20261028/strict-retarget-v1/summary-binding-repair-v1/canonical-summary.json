@@ -1,0 +1,88 @@
+{
+  "label": "P6-SI3-RESUME-FULL-LEGS-20261028",
+  "run": "native-full-legs",
+  "head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "policy": {
+    "mode": "strict",
+    "allowed_nonwindows_skips": []
+  },
+  "containers": {
+    "tools": {
+      "started_utc": "2026-10-27T03:51:06.388846+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 179092,
+      "durations": {
+        "snapshot": 11.0,
+        "install": 4.8,
+        "ruff-check": 0.3,
+        "ruff-format": 0.2,
+        "mypy": 1.8,
+        "lint-imports": 2.4,
+        "lock-verify": 0.5
+      }
+    },
+    "pytest-A": {
+      "started_utc": "2026-10-28T07:00:22.048808+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1087484,
+      "durations": {
+        "snapshot": 7.4,
+        "install": 3.1,
+        "pytest-A": 4355.4
+      }
+    },
+    "pytest-B": {
+      "started_utc": "2026-10-28T07:00:22.048799+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1086288,
+      "durations": {
+        "snapshot": 7.4,
+        "install": 3.1,
+        "pytest-B": 4369.7
+      }
+    }
+  },
+  "counts": {
+    "pytest-A": {
+      "passed": 39444
+    },
+    "pytest-B": {
+      "passed": 39444
+    }
+  },
+  "verdict": "GREEN",
+  "findings": [],
+  "notes": [],
+  "provenance": {
+    "kind": "CANONICAL_COMPANION_REEVALUATED_FROM_SAVED_ACTUAL_RAW",
+    "artifact_sha256": {
+      "adapter": "18386003419aa4244039e9c576c347cf634d1390f2cd20054bcd2f9f8e8e2e71",
+      "running": "b492f8c1f0dcd121eae7a2c35452947443f20b7f7296f5e3586583c97fbdf0d4",
+      "native-results": "a71d02b6d80d8eadbe05cac79644da96fe3a9fdfb5dc2623f8c74911c1e2431e",
+      "old-summary": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+      "old-qualified": "11993dac735788d43f2a0ed6363f68487c2bc7d4922a0263dc9541bd57b0fc85",
+      "observed-results": "7686bfa636b4f54f13a7c2a11291378093fcf8d2cff46403f766f03a449dca85",
+      "failures": "b16cb29a360dbf943b5fcd644c394394d9836a4dd69c933d73578dcef4866481",
+      "pytest-A-log": "105af804d78c6870ee4103b958476c25778e7396440c38567522b109a0f7b350",
+      "pytest-B-log": "012937734f40dff699134bb463e0c5093f4de8d27844bbd11f12b85c52b0a404",
+      "tools-log": "f8320e883438a414f7533ff66ceea8e9b681d97772916a3aa2f8c747abf767c6",
+      "builder": "078fe7e0e6a71b1ee238814090b6d00fc18f25c5a0ad922a7ee563df7cb9edd9"
+    },
+    "source_files": 1513,
+    "source_zip_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+    "historical_source_ZIP_image_held_receipt": "11993dac735788d43f2a0ed6363f68487c2bc7d4922a0263dc9541bd57b0fc85",
+    "new_native_runs": 0,
+    "synthetic_native_results": false
+  }
+}

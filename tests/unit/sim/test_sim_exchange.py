@@ -1,15 +1,20 @@
 """Actual Sim port transitions and native observations, not an OMS mirror."""
 
 import asyncio
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal, localcontext
+from fractions import Fraction
 
 import pytest
 
 from tests.unit.sim import NOW, frame, order, profile, simulation
-from trader.adapters.sim.scripts import PriceScript, PriceStep
+from trader.adapters.sim.exchange import SimExchange
+from trader.adapters.sim.scripts import FaultScript, PriceScript, PriceStep
+from trader.adapters.sim.settings import SimCapital, SimSettings
+from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import MarginType, Side, TimeInForce
 from trader_domain.exec_ids import Ownership
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_inputs import synthetic_paper_table
 from trader_domain.user_events import AccountEvent, OrderEvent
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -25,6 +30,7 @@ from trader_domain.venue_models import (
     WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken, VenueEvents, VenueReads, VenueWrites
+from trader_domain.venues import InstrumentKey
 
 D = Decimal
 DEADLINE = 10**15
@@ -332,3 +338,72 @@ def test_replayed_future_book_refusal_does_not_advance_time_or_native_state() ->
         exchange.clock.monotonic_ns(),
         exchange.cores[p.key].frame,
     ) == before
+
+
+def test_multiinstrument_unrealized_cancellation_is_ambient_precision_independent() -> None:
+    async def scenario() -> None:
+        p = profile(fee="0")
+        second_key = InstrumentKey(p.key.segment, "ETHUSDT")
+        second_table = synthetic_paper_table(second_key, p.family)
+        assert second_table is not None
+        second = p.model_copy(update={"key": second_key, "brackets": second_table})
+        settings = SimSettings(
+            scope=p.capabilities.scope,
+            profiles=(p, second),
+            capital=(
+                SimCapital(key=p.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10),
+                SimCapital(
+                    key=second.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10
+                ),
+            ),
+            dual_side_position=False,
+            multi_assets_margin=False,
+        )
+        exchange = SimExchange(settings, ManualClock(NOW), FaultScript(()))
+        exchange.observe(
+            p.key, frame(mark="1", contract="1", bids=(("0.99", "10"),), asks=(("1", "10"),))
+        )
+        exchange.observe(
+            second.key, frame(mark="2", contract="2", bids=(("2", "10"),), asks=(("2.01", "10"),))
+        )
+        buy, sell = order(p), order(second, serial=2, side=Side.SELL)
+        await exchange.submit_order(DispatchToken(buy.dispatch_key), buy, deadline_ns=DEADLINE)
+        await exchange.submit_order(DispatchToken(sell.dispatch_key), sell, deadline_ns=DEADLINE)
+        mark = "2." + "0" * 38 + "1"
+        exchange.observe(
+            p.key,
+            frame(
+                sequence=2,
+                now=NOW + 1,
+                mark=mark,
+                contract="2",
+                bids=(("1.99", "10"),),
+                asks=(("2.01", "10"),),
+            ),
+        )
+        exchange.observe(
+            second.key,
+            frame(
+                sequence=2,
+                now=NOW + 1,
+                mark="3",
+                contract="3",
+                bids=(("2.99", "10"),),
+                asks=(("3.01", "10"),),
+            ),
+        )
+        # Independent exact oracle: long(mark-1) + short(2-3) = 1e-39.
+        expected = (Fraction(D(mark)) - 1) + (2 - Fraction(3))
+        assert expected == Fraction(1, 10**39)
+        for precision in (6, 28, 80):
+            with localcontext() as context:
+                context.prec = precision
+                context.rounding = ROUND_DOWN
+                result = await exchange.balances(deadline_ns=DEADLINE)
+                assert result.snapshot is not None
+                assert len(result.snapshot) == 1
+                value = result.snapshot[0].unrealized_pnl
+                assert value is not None
+                assert Fraction(value) == expected
+
+    asyncio.run(scenario())

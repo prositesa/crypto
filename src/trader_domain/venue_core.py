@@ -528,6 +528,7 @@ class VenueCore:
                         self.profile.maker_fee if maker else self.profile.taker_fee
                     )
                     signed = amount if request.side is Side.BUY else -amount
+                    before_quantity = self.quantity
                     new, entry, change = self._booking(signed, price, fee)
                     self.quantity, self.entry_price = new, entry
                     self.wallet += change
@@ -545,10 +546,20 @@ class VenueCore:
                         ),
                         None,
                     )
+                    increases = (
+                        before_quantity == 0
+                        or before_quantity * new < 0
+                        or new.copy_abs() > before_quantity.copy_abs()
+                    )
                     if new and (
                         tier is None
-                        or self.leverage > tier.max_leverage
-                        or self.margin_value(new, price) / self.leverage > self.collateral
+                        or (
+                            increases
+                            and (
+                                self.leverage > tier.max_leverage
+                                or self.margin_value(new, price) / self.leverage > self.collateral
+                            )
+                        )
                         or self.wallet < 0
                     ):
                         valid = False
@@ -688,7 +699,7 @@ class VenueCore:
                         > self.profile.trigger_protect
                     ):
                         continue
-            quantity = abs(self.quantity) if request.close_position else request.quantity
+            quantity = self.quantity.copy_abs() if request.close_position else request.quantity
             if quantity is None or not quantity:
                 self.algos[identity] = replace(row, status=AlgoStatus.EXPIRED, updated_ns=now)
                 continue
@@ -753,16 +764,23 @@ class VenueCore:
             if self.quantity and self.collateral + self.unrealized(
                 frame.mark_price
             ) <= self.maintenance(frame.mark_price):
-                self._liquidate(frame.mark_price)
+                boundary = self.liquidation_price()
+                if boundary is None:
+                    raise ValueError(
+                        "no positive liquidation boundary in the supplied synthetic table"
+                    )
+                # P5§8 line979: execute at that computed approximation. The
+                # sampled adverse mark proves the cross, not a stop-style walk.
+                self._liquidate(boundary)
 
     def _liquidate(self, price: Decimal) -> None:
         for identity in tuple(self.orders):
             self.cancel(identity)
         for identity in tuple(self.algos):
             self.cancel_conditional(identity)
-        row = self._close_row(abs(self.quantity), "autoclose-PAPER")
+        row = self._close_row(self.quantity.copy_abs(), "autoclose-PAPER")
         self.orders[row.order_id] = self._fill(
-            row, price, abs(self.quantity), maker=False, liquidation=True
+            row, price, self.quantity.copy_abs(), maker=False, liquidation=True
         )
 
     def _close_row(self, quantity: Decimal, prefix: str) -> CoreOrder:
@@ -802,7 +820,7 @@ class VenueCore:
         _money(commission)
         if (
             not self.quantity
-            or quantity > abs(self.quantity)
+            or quantity > self.quantity.copy_abs()
             or (self.inverse and quantity != quantity.to_integral_value())
         ):
             raise ValueError("ADL can only reduce an existing native position")

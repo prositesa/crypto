@@ -544,3 +544,139 @@ def test_real_financial_store_constructor_and_issuer_have_exact_single_owned_cal
             counts[name] += count
     assert findings == []
     assert counts == dict.fromkeys(_FINANCIAL_CONSTRUCTION, 1)
+
+
+_PREPARED_CONSTRUCTION = {
+    "PreparedEntry": ("src/trader/risk/prepared.py", "_issue_prepared_entry"),
+    "_issue_prepared_entry": ("src/trader/risk/engine.py", "RiskEngine.prepare_entry"),
+    "_retire_prepared_entry": ("src/trader/risk/engine.py", "RiskEngine.prepare_entry"),
+}
+
+
+def _prepared_construction(tree: ast.Module, label: str) -> tuple[list[str], dict[str, int]]:
+    resolver = Resolver(tree)
+    findings: list[str] = []
+    counts = dict.fromkeys(_PREPARED_CONSTRUCTION, 0)
+    stack: list[str] = []
+
+    class Visitor(ast.NodeVisitor):
+        def visit_ClassDef(self, node: ast.ClassDef) -> None:
+            stack.append(node.name)
+            self.generic_visit(node)
+            stack.pop()
+
+        def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+            for value in (*node.decorator_list, *node.args.defaults, *node.args.kw_defaults):
+                if value is not None:
+                    self.visit(value)
+            stack.append(node.name)
+            for child in node.body:
+                self.visit(child)
+            stack.pop()
+
+        def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+            self.visit_FunctionDef(node)
+
+        def visit_Call(self, node: ast.Call) -> None:
+            target = resolver.qualified(node.func)
+            name = target
+            if target is not None and target.startswith("trader.risk.prepared."):
+                name = target.rsplit(".", 1)[-1]
+            if name in _PREPARED_CONSTRUCTION:
+                counts[name] += 1
+                if (label, ".".join(stack)) != _PREPARED_CONSTRUCTION[name]:
+                    findings.append(f"{label}:{node.lineno}: foreign prepared entry origin {name}")
+            self.generic_visit(node)
+
+    Visitor().visit(tree)
+    return findings, counts
+
+
+@pytest.mark.parametrize(
+    ("source", "label", "accepted"),
+    [
+        (
+            """
+def _issue_prepared_entry():
+ return PreparedEntry()
+""",
+            "src/trader/risk/prepared.py",
+            True,
+        ),
+        (
+            """
+from trader.risk.prepared import _issue_prepared_entry as mint
+class RiskEngine:
+ async def prepare_entry(self):
+  return mint()
+""",
+            "src/trader/risk/engine.py",
+            True,
+        ),
+        (
+            """
+from trader.risk.prepared import _retire_prepared_entry as close
+class RiskEngine:
+ async def prepare_entry(self):
+  close()
+""",
+            "src/trader/risk/engine.py",
+            True,
+        ),
+        (
+            """
+def copied():
+ return PreparedEntry()
+""",
+            "src/trader/risk/prepared.py",
+            False,
+        ),
+        (
+            """
+def _issue_prepared_entry():
+ return PreparedEntry()
+""",
+            "src/trader/risk/prepared_extra.py",
+            False,
+        ),
+        (
+            """
+from trader.risk.prepared import _issue_prepared_entry as mint
+class RiskEngine:
+ async def evaluate(self):
+  return mint()
+""",
+            "src/trader/risk/engine.py",
+            False,
+        ),
+        (
+            """
+from trader.risk.prepared import _retire_prepared_entry as close
+class RiskEngine:
+ async def prepare_entry(self):
+  close()
+""",
+            "src/trader/risk/engine.py.backup.py",
+            False,
+        ),
+    ],
+)
+def test_native_prepared_entry_issuer_and_lifetime_have_exact_origins(
+    source: str, label: str, *, accepted: bool
+) -> None:
+    findings, counts = _prepared_construction(ast.parse(source), label)
+    assert sum(counts.values()) == 1
+    assert (not findings) is accepted
+
+
+def test_real_native_prepared_entry_has_only_the_three_owned_origin_calls() -> None:
+    findings: list[str] = []
+    counts = dict.fromkeys(_PREPARED_CONSTRUCTION, 0)
+    for path in python_files("src"):
+        label = label_of(path)
+        rows, observed = _prepared_construction(parse_source(path.read_bytes(), label), label)
+        findings.extend(rows)
+        for name, count in observed.items():
+            counts[name] += count
+    assert findings == []
+    assert counts == dict.fromkeys(_PREPARED_CONSTRUCTION, 1)

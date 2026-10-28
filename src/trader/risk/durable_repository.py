@@ -57,11 +57,19 @@ from trader.risk.memory_store import (
     _trip_events,
     _tuple,
 )
+from trader.risk.prepared import EntryCommitted, PreparedEntry
+from trader.risk.reservations import Dispatch
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _PendingVirtual
-from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import GENESIS_HASH
-from trader_domain.risk_reservations import ReservationLedger, expire
+from trader_domain.risk_reservations import (
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationLedger,
+    expire,
+)
 from trader_domain.risk_state import StateStatus
 
 if TYPE_CHECKING:
@@ -74,6 +82,11 @@ if TYPE_CHECKING:
     from trader.risk.virtual_account import VirtualAccount
     from trader_domain.risk_state import RiskState
 
+type _EntryPublisher = Callable[
+    [object, bytes, bytes, bytes, TradeIntent, DispatchRecord | None, ReservationEvent | None],
+    object,
+]
+
 _STORE_BINDING_SEAL: Final = object()
 
 
@@ -84,15 +97,18 @@ class NativeFinancialStore:
     _load: Callable[[], bytes | None]
     _publish: Callable[[bytes | None, bytes], object]
     _verify: Callable[[], None]
+    _publish_entry: _EntryPublisher
     _seal: object
     _source: object
-    _operations: tuple[object, object, object]
+    _writer: object
+    _operations: tuple[object, object, object, object]
 
     def __init__(
         self,
         load: Callable[[], bytes | None],
         publish: Callable[[bytes | None, bytes], object],
         verify: Callable[[], None],
+        publish_entry: _EntryPublisher | None = None,
         *,
         seal: object,
     ) -> None:
@@ -102,20 +118,31 @@ class NativeFinancialStore:
             not isinstance(load, MethodType)
             or not isinstance(publish, MethodType)
             or not isinstance(verify, MethodType)
+            or not isinstance(publish_entry, MethodType)
         ):
             raise InvalidCommit("native financial Store original methods required")
         object.__setattr__(self, "_load", load)
         object.__setattr__(self, "_publish", publish)
         object.__setattr__(self, "_verify", verify)
+        object.__setattr__(self, "_publish_entry", publish_entry)
         object.__setattr__(self, "_seal", seal)
         object.__setattr__(self, "_source", load.__self__)
-        object.__setattr__(self, "_operations", (load.__func__, publish.__func__, verify.__func__))
+        object.__setattr__(self, "_writer", getattr(load.__self__, "owner", None))
+        object.__setattr__(
+            self,
+            "_operations",
+            (load.__func__, publish.__func__, verify.__func__, publish_entry.__func__),
+        )
 
     def _check(self) -> None:
         if type(self) is not NativeFinancialStore or self._seal is not _STORE_BINDING_SEAL:
             raise InvalidCommit("native financial Store binding changed")
+        if self._writer is None or getattr(self._source, "owner", None) is not self._writer:
+            raise InvalidCommit("native financial Store original writer changed")
         for operation, original in zip(
-            (self._load, self._publish, self._verify), self._operations, strict=True
+            (self._load, self._publish, self._verify, self._publish_entry),
+            self._operations,
+            strict=True,
         ):
             if not native_method_matches(operation, self._source, original):
                 raise InvalidCommit("native financial Store original operations changed")
@@ -133,6 +160,24 @@ class NativeFinancialStore:
         self._publish(before, after)
         self._check()
 
+    def publish_entry(
+        self,
+        before: bytes,
+        decision: bytes,
+        after: bytes,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(self._writer, before, decision, after, intent, record, event)
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+            raise AuditWriteError("native FULL entry Store did not commit") from exc
+        self._check()
+
 
 def native_method_matches(value: object, owner: object, original: object) -> bool:
     if type(value) is not MethodType:
@@ -144,18 +189,22 @@ def _issue_native_financial_store(
     load: Callable[[], bytes | None],
     publish: Callable[[bytes | None, bytes], object],
     verify: Callable[[], None],
+    publish_entry: _EntryPublisher,
 ) -> NativeFinancialStore:
     # Static confinement permits this call only in RiskPublicationRepository.native_binding.
     if (
         not isinstance(load, MethodType)
         or not isinstance(publish, MethodType)
         or not isinstance(verify, MethodType)
+        or not isinstance(publish_entry, MethodType)
     ):
         raise InvalidCommit("native financial Store methods required")
-    if load.__self__ is not publish.__self__ or load.__self__ is not verify.__self__:
+    if any(
+        operation.__self__ is not load.__self__ for operation in (publish, verify, publish_entry)
+    ):
         raise InvalidCommit("native financial Store methods name different owners")
     verify()
-    return NativeFinancialStore(load, publish, verify, seal=_STORE_BINDING_SEAL)
+    return NativeFinancialStore(load, publish, verify, publish_entry, seal=_STORE_BINDING_SEAL)
 
 
 class DurableRiskRepository:
@@ -371,6 +420,150 @@ class DurableRiskRepository:
                 raise RequestConflict("concurrent intent key has different original content")
             return Committed(_receipt(previous, state_copy=durable_state), duplicate=True)
         return Stale(self._current(latest, key[0]))
+
+    def _entry_successor(
+        self,
+        root: _Root,
+        receipt: DecisionReceipt,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+    ) -> tuple[_Root, bool]:
+        approval = receipt.answer.approval
+        if approval is None:
+            if record is not None or event is not None:
+                raise InvalidCommit("a refused native entry cannot have a dispatch")
+            return root, False
+        if (
+            type(record) is not DispatchRecord
+            or type(event) is not ReservationEvent
+            or event.kind is not ReservationEventKind.DISPATCH
+            or approval.reservation_id is None
+        ):
+            raise InvalidCommit("native approved entry requires its exact dispatch fact")
+        copied = _lifecycle(Dispatch(approval.reservation_id, event))
+        transition = _transition(root.books[approval.book].ledger, copied)
+        if transition.faults:
+            raise InvalidCommit("native entry dispatch raised a reservation conflict")
+        if transition.duplicate:
+            return root, True
+        if not transition.changed:
+            raise InvalidCommit("native entry dispatch did not advance its reservation")
+        after, _ = _lifecycle_unit(root, self._current(root, approval.book), transition)
+        return after, False
+
+    def _commit_known_entry(
+        self,
+        prepared: PreparedEntry,
+        base: _Root,
+        copied_record: DispatchRecord | None,
+        event: ReservationEvent | None,
+    ) -> EntryCommitted | Stale:
+        known = prepared._known  # noqa: SLF001 - original native owner/lease pins
+        if known is None:
+            raise InvalidCommit("native prepared retry lost its retained decision")
+        _request_value, key, content = _request(known.request)
+        held = self._find(base, key, content)
+        if held is None or held != known:
+            raise InvalidCommit("native prepared retry lost its committed receipt")
+        final, duplicate = self._entry_successor(base, held, copied_record, event)
+        returned = EntryCommitted(
+            _receipt(held, state_copy=durable_state),
+            _ledger(final.books[key[0]].ledger),
+            copied_record,
+            duplicate if copied_record is not None else True,
+        )
+        with self._publication:
+            if self._root is not base:
+                return Stale(self._current(self._root, key[0]))
+            data = encode_root(base)
+            self._store.publish_entry(
+                data,
+                data,
+                encode_root(final),
+                prepared._intent,  # noqa: SLF001 - original native owner/lease pins
+                copied_record,
+                event,
+            )
+            self._root = final
+        return returned
+
+    @staticmethod
+    def _entry_record(record: DispatchRecord | None) -> DispatchRecord | None:
+        if record is not None and type(record) is not DispatchRecord:
+            raise InvalidCommit("an exact native dispatch record is required")
+        return None if record is None else DispatchRecord.from_body(record.body())
+
+    def commit_entry(
+        self,
+        prepared: PreparedEntry,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+    ) -> EntryCommitted | Stale | CashBudgetRejected:
+        """Publish actual decision + dispatch in the native Store's single FULL transaction."""
+        if type(prepared) is not PreparedEntry:
+            raise InvalidCommit("an exact native prepared entry is required")
+        prepared._check(self)  # noqa: SLF001 - original native owner/lease pins
+        copied_record = self._entry_record(record)
+        base = self._capture_root()
+        if base is not prepared._root:  # noqa: SLF001 - original native owner/lease pins
+            return Stale(self._current(base, prepared._intent.book))  # noqa: SLF001 - original native owner/lease pins
+        if prepared._known is not None:  # noqa: SLF001 - original native owner/lease pins
+            return self._commit_known_entry(prepared, base, copied_record, event)
+        unit = prepared._unit  # noqa: SLF001 - original native owner/lease pins
+        if type(unit) is not PreparedDecision:
+            raise InvalidCommit("native prepared entry lost its original unit")
+
+        def publish(
+            repository: DurableRiskRepository,
+            associate: _FeeAssociate,
+            fees_current: _FeeCurrent,
+            candidate_unit: PreparedDecision,
+        ) -> EntryCommitted | Stale | CashBudgetRejected:
+            request, key, content = _request(candidate_unit.request)
+            expected = _stamp(candidate_unit.expected)
+            if expected != repository._current(base, key[0]):
+                return Stale(repository._current(base, key[0]))
+            candidate, outcome = MemoryRiskRepository._prepare(  # noqa: SLF001 - original native owner/lease pins
+                base, candidate_unit, request, key, content, expected, state_copy=durable_state
+            )
+            if candidate is None:
+                if not isinstance(outcome, CashBudgetRejected):
+                    raise InvalidCommit("native cash rejection lost its original result")
+                return outcome
+            if not isinstance(outcome, Committed):
+                raise InvalidCommit("native preparation did not return its complete receipt")
+            final, duplicate = repository._entry_successor(
+                candidate, outcome.receipt, copied_record, event
+            )
+            association = associate(repository, base, candidate, key)
+            returned = EntryCommitted(
+                outcome.receipt, _ledger(final.books[key[0]].ledger), copied_record, duplicate
+            )
+            with repository._publication:
+                if repository._root is not base:
+                    return Stale(repository._current(repository._root, key[0]))
+                if association is not None and not fees_current(
+                    association[0],
+                    base,
+                    association[1],
+                    association[2],
+                    association[3],
+                    association[4],
+                    association[5],
+                ):
+                    return Stale(repository._current(repository._root, key[0]))
+                repository._store.publish_entry(
+                    encode_root(base),
+                    encode_root(candidate),
+                    encode_root(final),
+                    prepared._intent,  # noqa: SLF001 - original native owner/lease pins
+                    copied_record,
+                    event,
+                )
+                repository._root = final
+            return returned
+
+        return _hold_fee_operations(publish)(self, unit)
 
     def apply_lifecycle(
         self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent

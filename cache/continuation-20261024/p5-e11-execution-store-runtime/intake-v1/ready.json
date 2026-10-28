@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "head": "30cb5f2265e8c6dd2f20786133af7245e5d38193",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E11-INTAKE-V1",
+  "archive_sha256": "70df7182130a410d6428893988389e4dc79a6d54e69ebfe70af3c0b2ac765fd7",
+  "files": 1575,
+  "pins": {
+    "src/trader/execution/intake.py": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+    "tests/unit/execution/test_intake.py": "986a8ebe2dd7a1f070b6fb0b9d776070f624c43b0c405fb7ecf3585a59cc6498"
+  },
+  "selectors": [
+    "tests/unit/execution/test_intake.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "expected_cases": 20,
+  "native_runs": 0,
+  "worktree_clean_at_freeze": true,
+  "host_evidence": "host-qualified.json",
+  "coordination": "No new Docker until ROOT reserved P5 timing diagnostic has completed and released the idle window; no second full gate",
+  "scope": "bounded intake qualification only; no E11 or Phase 5 acceptance"
+}

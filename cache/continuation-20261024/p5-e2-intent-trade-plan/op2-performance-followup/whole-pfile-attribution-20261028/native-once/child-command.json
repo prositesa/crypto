@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "utf8",
+    "/harness/child.py",
+    "/evidence/child-request.json"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "LC_ALL": "C",
+    "PYTHONHASHSEED": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/whole-pfile-pyc",
+    "HYPOTHESIS_PROFILE": "dev"
+  },
+  "children": 1,
+  "offline_install": false,
+  "project_origin": "exact snapshot sys.path; no editable installation"
+}

@@ -1,0 +1,37 @@
+{
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "/harness/inner.py",
+    "07ab6484fb9644260caff9f98978cde3f217a0515e18198375f4113b2d470dbf"
+  ],
+  "mounts": [
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-VERDICT-HASH-SOURCE-20261027\\source,target=/src,readonly",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-VERDICT-HASH-SOURCE-20261027,target=/archive,readonly",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\whole-pfile-attribution-20261028,target=/harness,readonly",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\whole-pfile-attribution-20261028\\native-once,target=/evidence",
+    "type=volume,target=/scratch"
+  ],
+  "environment": {
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "LC_ALL": "C",
+    "PYTHONHASHSEED": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "HYPOTHESIS_PROFILE": "dev"
+  },
+  "uid": "1000:1000",
+  "memory": "4g",
+  "network": "none",
+  "pull": "never",
+  "image": {
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "architecture": "amd64",
+    "os": "linux",
+    "gate_key": "c4c2f8cdce5c"
+  },
+  "CPU_flags_added": [],
+  "acceptance": false
+}

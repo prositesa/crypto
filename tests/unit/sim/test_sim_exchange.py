@@ -548,3 +548,101 @@ def test_sim_funding_failure_restores_native_capture_and_core_before_same_id_ret
         assert len(exchange.cores[p.key].income) == 1
 
     asyncio.run(scenario())
+
+
+def test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_finances() -> None:
+    async def scenario() -> None:
+        p = profile(fee="0")
+        exchange = SimExchange(
+            SimSettings(
+                scope=p.capabilities.scope,
+                profiles=(p,),
+                capital=(
+                    SimCapital(key=p.key, wallet=D(10), isolated_collateral=D(10), leverage=10),
+                ),
+                dual_side_position=False,
+                multi_assets_margin=False,
+            ),
+            ManualClock(NOW),
+            FaultScript(()),
+        )
+        exchange.observe(p.key, frame(asks=(("100", "100"),)))
+        entry = order(p)
+        await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+        exchange.observe(
+            p.key,
+            frame(
+                sequence=2,
+                now=NOW + 1,
+                mark="200",
+                contract="200",
+                bids=(("199", "100"),),
+                asks=(("201", "100"),),
+            ),
+        )
+        assert exchange.funding(p.key, "sim-covered-debt", D("0.1"), utc_ns=NOW + 1).amount == -20
+        closing = order(p, serial=2, quantity="0.1", side=Side.SELL, reduce_only=True)
+        result = await exchange.submit_order(
+            DispatchToken(closing.dispatch_key), closing, deadline_ns=DEADLINE
+        )
+        assert result.outcome.data_trustworthy
+        assert result.snapshot is not None
+        assert result.snapshot.status is OrderStatus.FILLED
+        assert result.snapshot.executed_quantity == D("0.1")
+        assert result.snapshot.average_price == 199
+        engine = exchange.cores[p.key]
+        assert engine.quantity == D("0.9")
+        assert engine.wallet == D("-0.1")
+        assert engine.collateral == D("-0.1")
+        before = (
+            engine.quantity,
+            engine.entry_price,
+            engine.wallet,
+            engine.collateral,
+            tuple(engine.fills),
+            tuple(engine.income),
+        )
+        for attempt in (
+            order(p, serial=3, quantity="0.1"),
+            order(p, serial=4, quantity="10", side=Side.SELL),
+        ):
+            refused = await exchange.submit_order(
+                DispatchToken(attempt.dispatch_key), attempt, deadline_ns=DEADLINE
+            )
+            assert refused.outcome.outcome_class is OutcomeClass.REJECTED
+            assert refused.outcome.exchange_code == -2019
+            assert refused.snapshot is None
+            assert (
+                engine.quantity,
+                engine.entry_price,
+                engine.wallet,
+                engine.collateral,
+                tuple(engine.fills),
+                tuple(engine.income),
+            ) == before
+        balances = await exchange.balances(deadline_ns=DEADLINE)
+        assert balances.snapshot is not None
+        assert balances.snapshot[0].wallet_balance == D("-0.1")
+        assert balances.snapshot[0].unrealized_pnl == 90
+        events = [event async for event in exchange.events()]
+        fills = [
+            event
+            for event in events
+            if isinstance(event, OrderEvent)
+            and event.client_id == closing.client_id
+            and event.execution_type == "TRADE"
+        ]
+        assert len(fills) == 1
+        assert fills[0].last_price == 199
+        assert fills[0].realized_pnl == D("9.9")
+        accounts = [
+            event
+            for event in events
+            if isinstance(event, AccountEvent)
+            and event.reason_raw == "ORDER"
+            and event.balances is not None
+            and event.balances[0].wallet_balance == D("-0.1")
+        ]
+        assert len(accounts) == 1
+
+    asyncio.run(scenario())

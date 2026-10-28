@@ -573,3 +573,64 @@ def test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry(
     assert engine.funding("retry-same-funding", D(-2), utc_ns=NOW).amount == -200
     assert engine.quantity == 0
     assert len(engine.income) == 1
+
+
+def test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_risk() -> None:
+    p = profile(fee="0")
+    clock = ManualClock(NOW)
+    engine = VenueCore(p, clock, wallet=D(10), isolated_collateral=D(10), leverage=10)
+    engine.observe(frame(asks=(("100", "100"),)))
+    engine.accept(order(p))
+    assert engine.entry_price == 100
+    clock.advance_ns(1)
+    engine.observe(
+        frame(
+            sequence=2,
+            now=clock.now_utc_ns(),
+            mark="200",
+            contract="200",
+            bids=(("199", "100"),),
+            asks=(("201", "100"),),
+        )
+    )
+    assert engine.funding("covered-cash-debt", D("0.1"), utc_ns=clock.now_utc_ns()).amount == -20
+    assert engine.quantity == 1
+    assert engine.wallet == -10
+    assert engine.collateral == -10
+    closing = engine.accept(order(p, serial=2, quantity="0.1", side=Side.SELL, reduce_only=True))
+    assert closing.status is OrderStatus.FILLED
+    assert closing.executed_quantity == D("0.1")
+    assert closing.fills[0].price == 199
+    assert closing.fills[0].realized_pnl == D("9.9")
+    assert engine.quantity == D("0.9")
+    assert engine.entry_price == 100
+    assert engine.wallet == D("-0.1")
+    assert engine.collateral == D("-0.1")
+    # Independent exact native-fact oracle at mark200: before90-2=88;
+    # after(-0.1+0.9*(200-100)) -0.9*200*1%=88.1, debt not clamped.
+    equity = Fraction(engine.collateral) + Fraction(engine.quantity) * (200 - 100)
+    maintenance = Fraction(engine.quantity) * 200 / 100
+    assert equity == Fraction(899, 10)
+    assert maintenance == Fraction(9, 5)
+    assert equity - maintenance == Fraction(881, 10)
+    assert equity - maintenance > 88
+    before = (
+        engine.quantity,
+        engine.entry_price,
+        engine.wallet,
+        engine.collateral,
+        tuple(engine.fills),
+        tuple(engine.income),
+    )
+    increasing = engine.accept(order(p, serial=3, quantity="0.1"))
+    flipping = engine.accept(order(p, serial=4, quantity="10", side=Side.SELL))
+    assert increasing.rejection_code == -2019
+    assert flipping.rejection_code == -2019
+    assert (
+        engine.quantity,
+        engine.entry_price,
+        engine.wallet,
+        engine.collateral,
+        tuple(engine.fills),
+        tuple(engine.income),
+    ) == before

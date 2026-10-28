@@ -576,9 +576,9 @@ class VenueCore:
                             and (
                                 self.leverage > tier.max_leverage
                                 or self.margin_value(new, price) / self.leverage > self.collateral
+                                or self.wallet < 0
                             )
                         )
-                        or self.wallet < 0
                     ):
                         valid = False
                         break

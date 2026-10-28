@@ -1,0 +1,148 @@
+{
+  "schema": "p5-e11-kimi-fill-readonly-review-v1",
+  "status": "STATIC_WIP_REVIEW_UNQUALIFIED_NO_TEST_EXECUTION",
+  "owner": "Kimi active, all three source files remain exclusively his",
+  "reviewer": "/root/si2_acceptance_audit",
+  "created_utc": "2026-10-28T12:18:55.296979+00:00",
+  "source_head": "8c270d9d915cd977da535b68a5ceccba68dc2934",
+  "snapshot_receipt_sha256": "f4dcabbaec85d9a228c891eb2d66772364a3cb5d43281956ded0d5f504c62d82",
+  "snapshot_pins": {
+    "src/trader/execution/oms.py": "8e1d3905a3b509e253ee08d0d572755633791669ba9a7e2d2b67aad2c571d38d",
+    "src/trader/store/repos/reservations.py": "e56c66243d48d0229dff81864f8fa8ab9898850a6f1227c875c6d9648ceaadfa",
+    "tests/unit/execution/test_oms_fills.py": "0cf14bd53f584b157c8b5166d8dd525dbe2cb679665cba6caf79a0722b302107"
+  },
+  "source_pins_after_review": {
+    "src/trader/execution/oms.py": "8e1d3905a3b509e253ee08d0d572755633791669ba9a7e2d2b67aad2c571d38d",
+    "src/trader/store/repos/reservations.py": "e56c66243d48d0229dff81864f8fa8ab9898850a6f1227c875c6d9648ceaadfa",
+    "tests/unit/execution/test_oms_fills.py": "0cf14bd53f584b157c8b5166d8dd525dbe2cb679665cba6caf79a0722b302107"
+  },
+  "source_stable_through_review": true,
+  "phase5_plan": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p5-design/PLAN.md",
+    "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "effective_obligations": [
+      "E11 mark_dispatched in tx1; apply_fill/release in outcome transaction; UNKNOWN retains whole reservation",
+      "E11 outbox in same transaction; idempotent effects/event identities",
+      "AMENDMENT5: Core remains keyless; no signing/network/write-authority expansion"
+    ]
+  },
+  "dependency_pins": {
+    "src/trader/store/journal_db.py": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/repos/base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+    "src/trader_domain/exec_machine.py": "93d68b5e91326a7ce1083f24fa2a6067c3fac7972f9b2b2a275a25293e5aee42",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/risk_reservations.py": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380"
+  },
+  "findings_count": 5,
+  "findings": [
+    {
+      "id": "F1",
+      "priority": "P1",
+      "classification": "STATIC_GUARANTEED_FIXTURE_BLOCKER",
+      "path": "tests/unit/execution/test_oms_fills.py",
+      "line": 75,
+      "trigger": "Every fill_rig() starts a new Store, computes reserve revision1 and dispatched revision2, then persists only revision2 with expected_revision=1.",
+      "source_proof": [
+        "tests/unit/execution/test_oms_fills.py:65 reserve(empty_ledger(...))",
+        "tests/unit/execution/test_oms_fills.py:74 mark_dispatched produces revision2 before initial persistence",
+        "src/trader/store/repos/reservations.py:273-275 previous=None and expected_revision!=None -> RESERVATION_LEDGER_UNKNOWN"
+      ],
+      "result": "Fixture aborts before any OMS.fill call; all seven new tests depend on it.",
+      "bounded_advice": "Seed the real reserve revision1 with expected_revision=None before CAS-persisting dispatched revision2 with expected_revision=1. Preserve keep_pending CAS/refusal rules; do not merely weaken them for the fixture."
+    },
+    {
+      "id": "F2",
+      "priority": "P1",
+      "classification": "STATIC_SIGNATURE_MISMATCH_BLOCKER",
+      "path": "tests/unit/execution/test_oms_fills.py",
+      "line": 98,
+      "trigger": "fill_evidence and the conflicting trade fixture pass event fields as extra kwargs to imported native().",
+      "source_proof": [
+        "tests/unit/execution/test_order_table.py:218-243 native accepts only source, observed, exchange_ms, expiry_reason as keyword-only arguments; it has no **kwargs.",
+        "test_oms_fills.py:98 adds last_quantity,last_price,trade_id,order_trade_time_ms,commission,commission_asset,average_price,realized_pnl",
+        "test_oms_fills.py:207 repeats four unsupported event kwargs"
+      ],
+      "result": "Python raises TypeError before constructing evidence or entering OMS.fill.",
+      "bounded_advice": "Within owned test_oms_fills.py, use the existing native helper's supported arguments, then replace the actual OrderEvent fields locally with the existing exact payload values. Do not expand/edit the shared unit-table helper or alter payloads/assertions."
+    },
+    {
+      "id": "F3",
+      "priority": "P1",
+      "classification": "STATIC_PRODUCTION_EFFECT_CONTRACT_BLOCKER",
+      "path": "src/trader/execution/oms.py",
+      "line": 160,
+      "trigger": "OMS.fill accepts len(effects)==1 with only PROTECT_FILL for native STREAM fills.",
+      "source_proof": [
+        "src/trader_domain/exec_machine.py:509-515 _fills emits PROTECT_FILL(delta) for a positive cumulative increment.",
+        "src/trader_domain/exec_machine.py:642-674 _native_step appends VERIFY_ORDER for EvidenceSource.STREAM on the normal SENT->partial/full path.",
+        "tests/unit/execution/test_oms_fills.py:fill_rig uses a SENT order; fill_evidence explicitly source STREAM."
+      ],
+      "result": "The valid stream fill has (PROTECT_FILL(delta), VERIFY_ORDER), so the new guard raises OmsEffectError before writer I/O.",
+      "bounded_advice": "Honor the exact existing E2 stream effect contract, preserving VERIFY_ORDER and the positive delta obligation; keep unsupported effects refused. Do not change frozen E2 effects or drop verification to make len==1 true."
+    },
+    {
+      "id": "F4",
+      "priority": "P1",
+      "classification": "STATIC_CANONICAL_LEDGER_READER_BLOCKER",
+      "path": "src/trader/store/repos/reservations.py",
+      "line": 98,
+      "trigger": "_spec_from_data feeds canonical JSON's original-reservation dict directly to ReservationView.model_validate(..., strict=True).",
+      "source_proof": [
+        "ledger_data -> risk_records.plain projects enum instances to their string values.",
+        "ReservationView fields book:RiskBook, venue:ContractVenue, direction:Side/PositionDirection need native enum instances for strict Python validation.",
+        "Existing repos/base.py::_decode explicitly restores enum instances before model_validate(strict=True).",
+        "ExactDecimal's existing BeforeValidator DOES accept canonical decimal text; Decimal text is not the blocker."
+      ],
+      "result": "A normally saved nonempty ledger cannot round-trip through this strict Python reader because the original enum fields remain strings; OMS._reservation fails before fill effects can commit.",
+      "bounded_advice": "Restore the explicit native enum fields under a closed input-shape check before strict native model validation, following the existing decoder pattern; preserve exact decimal parser, Fraction fields, unknown-key refusal and domain identity validation."
+    },
+    {
+      "id": "F5",
+      "priority": "P2",
+      "classification": "STATIC_FILL_FACT_LOSS",
+      "path": "src/trader/execution/oms.py",
+      "line": 362,
+      "trigger": "_stream_fill builds FillRow with commission but omits event.commission_asset; _same_fill also omits the field.",
+      "source_proof": [
+        "OrderEvent and FillRow both define commission_asset.",
+        "The owned test fixture provides commission_asset='USDT'.",
+        "FillRow commission_asset defaults None, so persisted row/audit/outbox lose the provided native fact."
+      ],
+      "result": "Successful fills would persist a fee amount without its supplied asset, including venues where the fee asset differs.",
+      "bounded_advice": "Carry event.commission_asset into FillRow and include it in the exact duplicate-content comparison. Preserve source-provided values; do not infer an asset or change fee arithmetic."
+    }
+  ],
+  "ordered_unblock": "F1 fixture CAS -> F2 local event-builder signature -> F3 stream effect contract -> F4 canonical/native ledger decoding; F5 native fee asset preservation.",
+  "bounded_static_observations": {
+    "sql_atomicity": "The code correctly uses one owner.call and WriterConnection.transaction for evidence/order/fill/reservation/audit/outbox; note_pending shares the same writer; BaseException rollback covers a later keep_pending failure. This is code inspection, not native proof.",
+    "fractions": "FILL delta and TERMINAL cumulative units use Fraction(Decimal), preserving exact rational values; existing native ledger validates order binding/book/key/trade_ref and retains filled exposure pending reconciliation.",
+    "dedupe_limit": "Current duplicate test retries with the original prefill order. With the already-updated order, E2 emits no PROTECT_FILL for the same cumulative quantity and current pre-I/O guard refuses before journal dedupe. Clarify the consumer's current-record duplicate path before claiming general stream dedupe; no new scope/source change requested by reviewer.",
+    "audit_reader": "last_snapshot/payload chain-check behavior is preexisting; not raised as a new OWN3 finding without a concrete changed integrity path."
+  },
+  "ACKED_prior_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\oms-v1\\native-qualified.json",
+    "sha256": "67d5cd83cff85029daa5f8b174287cf18eca24863630419ea30c28b988cb0347",
+    "qualified_scope": "bounded ACKED13, not fill",
+    "OMS_acknowledge_current_identity_matches_updatedrow_statepayload_AST_held": true,
+    "journal_sha256_held": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a",
+    "prior12_A_plus1_repair_B13_and_tools_not_replayed": true,
+    "no_new_pass_or_phase_acceptance_inferred": true
+  },
+  "limits": {
+    "source_snapshot_only_not_active_workcopy": true,
+    "source_writes_commits_Git_refs_Handoff_memory": 0,
+    "native_pytest_lint_or_completed_cohort_replays": 0,
+    "copied_files": [
+      "src/trader/execution/oms.py",
+      "src/trader/store/repos/reservations.py",
+      "tests/unit/execution/test_oms_fills.py"
+    ],
+    "not_whole_E11_review_or_acceptance": true,
+    "stability_warning": "Advice applies only to these exact WIP hashes; compare Kimi's next checkpoint before treating it as a current blocker."
+  }
+}

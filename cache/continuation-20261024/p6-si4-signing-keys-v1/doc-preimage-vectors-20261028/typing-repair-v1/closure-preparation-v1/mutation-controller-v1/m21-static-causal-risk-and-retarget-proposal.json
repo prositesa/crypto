@@ -1,0 +1,40 @@
+{
+  "status": "STATIC_CAUSAL_RISK_AND_PREPARATION_ONLY_RETARGET_PROPOSAL_NO_NATIVE_RESULT",
+  "source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "original_catalog_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "original_candidate": {
+    "id": "M21_BATCH_DOUBLE_PUBLICATION",
+    "source_path": "src/trader_safebox/vault/filevault.py",
+    "function": "_perform_owner",
+    "source_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "function_AST_sha256": "c8f6855089f342e8a044a504a56e54d36af8bc9f691cb6e7afd7614df1338215",
+    "exact_before": "    _publish(ctx, data, generation)",
+    "exact_after": "    _publish(ctx, data, generation)\n    if operation.kind == \"batch\":\n        _publish(ctx, data, generation)",
+    "mutant_source_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+    "selector": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+    "test_source_sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6",
+    "obligation": "Atomic producer invokes actual publication exactly once",
+    "required_call_failure_predicate": "AssertionError",
+    "AST_selector_and_mutant_syntax_validated": true,
+    "native_status": "NOTRUN_CANDIDATE_NOT_KILLED"
+  },
+  "risk": "Second _publish uses original ctx.old identity and may be refused by _replace_complete_at before final observer assertion; strict AssertionError-only trial thenUNQUALIFIED. No native failure or kill inferred.",
+  "proposed_only_replacement": {
+    "id": "M21_NATIVE_SIGNING_KEY_COPY_EXPORTED",
+    "source_path": "src/trader_safebox/vault/keys.py",
+    "function": "_NoExport.__copy__",
+    "source_sha256": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+    "function_AST_sha256": "5b3552bf01c4b78c27129ba568d80251c9c556e80ec2b5d6fe637ee3ff541e2f",
+    "exact_before": "raise TypeError(\"signing keys cannot be copied\")",
+    "exact_after": "return self",
+    "mutant_source_sha256": "6f5ea970e7d91fa116c2eb6b3da53b28fea34cf64a5395dff681f0bc0b7df2f8",
+    "selector": "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture",
+    "test_source_sha256": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2",
+    "obligation": "Native SigningKey publicfixture cannot be copied/exported; same bounded SI4 custody goal",
+    "required_call_failure_predicate": "Failed: DID NOT RAISE",
+    "AST_selector_and_mutant_syntax_validated": true,
+    "native_status": "NOTRUN_CANDIDATE_NOT_KILLED"
+  },
+  "scope": "Only controller payloadM21+explicit source/provenance binding; other21candidate objects exact; no source/test/gate/rootfullbundle/catalog edits; sourceca7e and ongoingnative unchanged",
+  "approval": "ROOT disposition pending; proposal not applied"
+}

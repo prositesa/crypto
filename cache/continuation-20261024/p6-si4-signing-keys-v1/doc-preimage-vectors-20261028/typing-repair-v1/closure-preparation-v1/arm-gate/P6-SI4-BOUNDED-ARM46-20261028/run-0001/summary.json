@@ -1,0 +1,168 @@
+{
+  "label": "P6-SI4-BOUNDED-ARM46-20261028",
+  "run": "run-0001",
+  "head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "archive_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "judge_sha256": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+  "ARM46": [
+    "tests/unit/scaffold/test_lock.py",
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/stream/test_ws_transport_live.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_determinism.py",
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py",
+    "tests/unit/vault/test_linux_vault_vectors.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "tests/unit/transport/test_signing_rsa.py",
+    "tests/unit/vault/test_process_guard.py",
+    "tests/safebox/vault/test_atomic_file_replace.py",
+    "tests/safebox/vault/test_authenticated_payload.py",
+    "tests/safebox/vault/test_composition.py",
+    "tests/safebox/vault/test_entry_payload.py",
+    "tests/safebox/vault/test_file_header.py",
+    "tests/safebox/vault/test_file_vault_read.py",
+    "tests/safebox/vault/test_held_index_auth.py",
+    "tests/safebox/vault/test_index_codec.py",
+    "tests/safebox/vault/test_key_intake.py",
+    "tests/safebox/vault/test_masker_floor.py",
+    "tests/safebox/vault/test_names.py",
+    "tests/safebox/vault/test_portable_contract.py",
+    "tests/safebox/vault/test_scrub.py",
+    "tests/safebox/vault/test_secret.py",
+    "tests/safebox/vault/test_secret_scan.py",
+    "tests/safebox/vault/test_shared_kat.py",
+    "tests/safebox/vault/test_subkeys.py",
+    "tests/safebox/vault/test_vault_contract.py",
+    "tests/safebox/vault/test_vault_key.py",
+    "tests/safebox/vault/test_writer_runtime.py",
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_custody.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_wsauth.py",
+    "tests/safebox/vault/test_atomic_batch.py"
+  ],
+  "required_official_steps": [
+    "install",
+    "pip-check",
+    "pytest-spot",
+    "ruff-src",
+    "snapshot",
+    "vp08-dev",
+    "vp08-runtime"
+  ],
+  "mode": "official ARM inner; pip-check/runtime-dev-import/src-Ruff/spot; no skip permitted",
+  "binding_before": {
+    "bundle_sha256": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+    "controls_sha256": "b28de248670e0bdee409fd23bc78e0e7ecc61d71c6af5ebc120a8894205e3630",
+    "root_release_sha256": "29d4f2c256eddf16b12ee7b25ba1408b9884b386833b692a0dd787ed498bedde"
+  },
+  "binding_after": {
+    "bundle_sha256": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+    "controls_sha256": "b28de248670e0bdee409fd23bc78e0e7ecc61d71c6af5ebc120a8894205e3630",
+    "root_release_sha256": "29d4f2c256eddf16b12ee7b25ba1408b9884b386833b692a0dd787ed498bedde"
+  },
+  "binding_bytes_held": true,
+  "root_release": {
+    "authority": "ROOT",
+    "source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+    "bundle_sha256": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+    "allowed_runs": [
+      "full-A-B",
+      "official-ARM46"
+    ],
+    "independent_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\root-adapter-review.json",
+      "sha256": "c39c046398f756edbd685dd3894f6cf82dbe9964a2685d4a6aec9de11fa48674"
+    },
+    "source_scope": "BoundedPR37signing/keycustody +requiredARM46/canary evidence; no source expansion.",
+    "repeat_policy": "Reuse finalactualtools a607280f/sourceca7e, run only missingcompleteA/B andARM46; mutation22notreleased. QualifiedPRmerges immediatelyonceactualgates/review/sourcecomplete, fullphaseacceptance separate."
+  },
+  "image": {
+    "tag": "trader-linux-test-arm64:844f8d0b8a3b",
+    "id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e"
+  },
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "policy": {
+    "mode": "strict",
+    "allowed_nonwindows_skips": []
+  },
+  "source_and_image_before_after_held": true,
+  "actual_container": {
+    "started_utc": "2026-10-28T11:58:02.561285+00:00",
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "max_rss_kib": 662480,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 40.9,
+        "tail": "{\"files\": 1546, \"directories\": 158, \"skipped\": 0}",
+        "files": 1546,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 52.6,
+        "tail": ""
+      },
+      "pip-check": {
+        "exit": 0,
+        "seconds": 11.1,
+        "tail": "No broken requirements found."
+      },
+      "vp08-runtime": {
+        "exit": 0,
+        "seconds": 53.5,
+        "tail": "      \"version\": \"17.2\"\n    },\n    {\n      \"module\": \"httpx2\",\n      \"distribution\": \"httpx2\",\n      \"ok\": true,\n      \"version\": \"2.13.1\"\n    },\n    {\n      \"module\": \"mcp\",\n      \"distribution\": \"mcp\",\n      \"ok\": true,\n      \"version\": \"2.3.0\"\n    },\n    {\n      \"module\": \"cryptography\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"cryptography.hazmat.primitives.asymmetric.ed25519\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"cryptography.hazmat.primitives.asymmetric.rsa\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"numpy\",\n      \"distribution\": \"numpy\",\n      \"ok\": true,\n      \"version\": \"2.5.3\"\n    }\n  ]\n}"
+      },
+      "vp08-dev": {
+        "exit": 0,
+        "seconds": 42.0,
+        "tail": "      \"version\": \"6.168.5\"\n    },\n    {\n      \"module\": \"coverage\",\n      \"distribution\": \"coverage\",\n      \"ok\": true,\n      \"version\": \"7.16.2\"\n    },\n    {\n      \"module\": \"pytest_cov\",\n      \"distribution\": \"pytest-cov\",\n      \"ok\": true,\n      \"version\": \"7.1.0\"\n    },\n    {\n      \"module\": \"mypy.version\",\n      \"distribution\": \"mypy\",\n      \"ok\": true,\n      \"version\": \"2.4.0\"\n    },\n    {\n      \"module\": \"importlinter\",\n      \"distribution\": \"import-linter\",\n      \"ok\": true,\n      \"version\": \"2.15\"\n    },\n    {\n      \"module\": \"grimp\",\n      \"distribution\": \"grimp\",\n      \"ok\": true,\n      \"version\": \"3.17\"\n    },\n    {\n      \"module\": \"setuptools\",\n      \"distribution\": \"setuptools\",\n      \"ok\": true,\n      \"version\": \"84.0.0\"\n    }\n  ]\n}"
+      },
+      "ruff-src": {
+        "exit": 0,
+        "seconds": 3.8,
+        "tail": "All checks passed!"
+      },
+      "pytest-spot": {
+        "exit": 0,
+        "seconds": 1171.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2983
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "process_exit": 0,
+  "verdict": "GREEN",
+  "findings": [],
+  "counts": {
+    "pytest-spot": {
+      "passed": 2983
+    }
+  }
+}

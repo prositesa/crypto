@@ -1,0 +1,26 @@
+{
+  "name": "X17-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+    "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+    "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [
+    "semantic CALL class/args/frame/source identity differs"
+  ],
+  "causal_classification": {
+    "primary_assertion_ids": [],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "3e041e9fe7825bce7dea91738fbeda0d5435ded70778ee92a25de0eef089a690",
+  "observation_sha256": "6b2dae4cda5736511311cb2cdfea4043a6d29a1314d4fd263ff3375ecbd1fe2b",
+  "log_sha256": "047743273f2b88bb1b6d7d950b022def8cbf3107998eb0372a800c040d90dabc"
+}

@@ -1,0 +1,33 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+      "kind": "failed",
+      "fingerprint": "3728d9c2ddc6d9c171d6eb3bab7ada6d0096f7f474476d2e9e962dc011244ec6",
+      "lines": [
+        "E       AssertionError: assert 'false' is False"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+      "kind": "failed",
+      "fingerprint": "c9195e9c38d66f5692d952fbc86accf62fd836cc884990b28adae29b06d269eb",
+      "lines": [
+        "E       assert b'{\"a\":\"true\",\"b\":\"x\\\\u00e9\",\"c\":7}' == b'{\"a\":true,\"b\":\"x\\\\u00e9\",\"c\":7}'",
+        "E",
+        "E         At index 5 diff: b'\"' != b't'",
+        "E",
+        "E         Full diff:",
+        "E         - (b'{\"a\":true,\"b\":\"x\\\\u00e9\",\"c\":7}')",
+        "E         + (b'{\"a\":\"true\",\"b\":\"x\\\\u00e9\",\"c\":7}')",
+        "E         ?         +    +"
+      ]
+    }
+  ],
+  "skips": {}
+}

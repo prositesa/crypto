@@ -1,0 +1,1037 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "head": "e415766b11ff31a06fe3bdf3ea5d2fbc76da4cea",
+  "source_manifest_sha256": "beb682f7f4dfb8a61eacdf5f11e3eb6169abc52a988748873a31635fb0523e85",
+  "source_zip_sha256": "cae35b02e19fdecd04c3fcc8148e10b941614b129df94a65e266cc25b78e73b9",
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "contracts_sha256": "22bea7f9398f5ce4c31eeb38f7c95c8e727d4a7f80e4ea53450eec5ec89ff670",
+  "resume_seal_sha256": "a6beebcbdd7105faf2c2f014e9149f886ffa80cac0eb8cf3ea83702eb1b77c96",
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "platform": "linux",
+  "semantic_adjudication": {
+    "X17": "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "mutations": [
+        {
+          "id": "M01",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M01-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M01-r1.official.json": "749be134336134962a3c8dda48da38a42fecf05b086887941dd23650fa353ab4",
+            "M01-r1.observation.json": "7f39ac52f13bc9859704487be7341cc29c33d5a347e6c7b330e6bd720a9879f0",
+            "M01-r1.log": "5671d2852b66f41e0e306cec8d5a80522b79062ffbbba0e3c6738ef91ea43a94"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "8794e748ac5b26b8f1fba8e8a159a6c6b4d57f662c56a528df23a5e1a4c31db3"
+          }
+        },
+        {
+          "id": "M02",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M02-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M02-r1.official.json": "eb5c3117bc462fa2b6fb6077a25e1bcb47ac6c4d48b341b6771c0c2783d0e77f",
+            "M02-r1.observation.json": "cd9a752958eeabebf6f1fb2a48fa6bf6c793336054c3580e59962ac3f384842b",
+            "M02-r1.log": "ccd4931dbcc218120f0564bf09cab6a35e36a2521d66bd28b22130607f96375b"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "c445b50e017c40bccbd66fbe4622136c209680a2cc0ac24bebdc52dbb816a1e4"
+          }
+        },
+        {
+          "id": "M03",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M03-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M03-r1.official.json": "f114d385a0c709d1c1f438c51143db62ba06162efbfd9fa292fd4bf22704e30d",
+            "M03-r1.observation.json": "cd0beb10143a1928f476f19fcb29ac76645d06df5a7f1f7b4352fc7ad2490bb1",
+            "M03-r1.log": "240b8ce7c5bf6dcb11f05ceb691fa1baf28d6e0e7a250288e3567548fecb13ad"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "3c22d2747cec17507147c055394270b45c6bc44ff2df4a6fb48218762f18fcc9"
+          }
+        },
+        {
+          "id": "M04",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M04-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M04-r1.official.json": "752c6143b057f924cf6bfd06a40259d20936fd673a42ba2ceae2104fa37dcabe",
+            "M04-r1.observation.json": "540e6ecad237ddd43ee98a42826fd948e919827ce84d3be00aaaa3e73e19ae14",
+            "M04-r1.log": "d1eaacc6b0eeab1944b685ee832b1ec3a19643abda22d3113e32e90e584d7582"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "1da6f7a57ba0c5239cba84d1123b82c7b70c1e3984a0c790b094385660a50c04"
+          }
+        },
+        {
+          "id": "M05",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M05-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M05-r1.official.json": "fc5d6036d917ea26074b80eef3ef5ea51726b7d717bddb5712c2cddd574174e9",
+            "M05-r1.observation.json": "9c00cd05dd78fc54826b318f667042fd49b2cd82f06ff18ee7152133c6d2ae41",
+            "M05-r1.log": "b4fe69a155f5dc4e76a95f21624436563381faf72e8e0a7c073d76801f1ca5ce"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "7cc31d09c21452077d979141c6c9f4e0569fa6f41704747140d7542e8ffd7bf2"
+          }
+        },
+        {
+          "id": "M06",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M06-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M06-r1.official.json": "19c527b0908ebce9d3f61d61de5cb96d3690e4d2c01a9f7af19f5c0d319533c4",
+            "M06-r1.observation.json": "cb08efb89ce4564780d62717c92afd7a7bf46e150328dc0fbb3f6c99a5ab453c",
+            "M06-r1.log": "b736773a8fb8ee6e0aac2dc2a76245b7c7e50ad3f6be23350697c8ae137850ed"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "46f8eb9c1345d0ab8df438f3adfbdf1edebc8d774e13f4a38a6f4818a0845861"
+          }
+        },
+        {
+          "id": "M06a",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M06a-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M06a-r1.official.json": "b39fc5524a035d1527e0bdb2fef44a595101880ac27251eea44ca50245e46743",
+            "M06a-r1.observation.json": "1966dea98d1f7520af4b4130825d58e4175b64dbb13998b4c1d10e507ca55177",
+            "M06a-r1.log": "cfd3340c421ba7179a04033f3d653c7dcf14c7dbf5b081ec321a5ebd04a553b7"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "d9d8f52ee6871c42916f8f1c2913a9a00c8ac681368308d4eaad3246f8129eac"
+          }
+        },
+        {
+          "id": "M06b",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M06b-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M06b-r1.official.json": "764795890f0550a7592cf0838267ffd7440f1fc748a4922684da4202f561ee46",
+            "M06b-r1.observation.json": "dec70116acaf8eb229aea703e8eebb5a193f3135fc508a8cfb6b4748ad43236b",
+            "M06b-r1.log": "2c7986dbda19e9ec8cec290b679dcdd27acb2c056ea4f29e7db8eba0900517dd"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "179d6cb6deb8c81f8ed496667ced24a949f0236c4e5954307f73eea4115c695b"
+          }
+        },
+        {
+          "id": "M07",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M07-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M07-r1.official.json": "76d9d69cf82b2675a89f0cccbf1d2146c2375a269081251f4e00aa728c374502",
+            "M07-r1.observation.json": "2967af7948d9fd721e332f585cda815859eec6b789f16d131b9bac88672656c9",
+            "M07-r1.log": "c60c1eeb25b0a140f616b768277c2329ed1689e7eb2f1dfa3d74a1ca9f939770"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "2d00d808cb13e00871952001059fc325db0fa4eb4b4ac69ba48c717c56c1a617"
+          }
+        },
+        {
+          "id": "M08",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M08-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M08-r1.official.json": "e7bbf72c61f1ee57569289e3dede47a18e9f8fd1d770cbf9217eeace5a0087f3",
+            "M08-r1.observation.json": "f28dedd3a3bd4135808e0b702a3c4cabc05cae96afa1cd207705611c46136db2",
+            "M08-r1.log": "80a0a3ee983cc66c47dd665bee7db0578fa170080e97dd7be1fd3f5904b6b668"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "9b590ffaa843e859cc0028a4364c91f2af21173860b02772ffbef5ce1b8049f7"
+          }
+        },
+        {
+          "id": "M09",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M09-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M09-r1.official.json": "2d0a50ebdbfda8f7f36b3444d64816f3f8bed58dd2c41aec720541fbefbe738d",
+            "M09-r1.observation.json": "ecf87cd6604e6c20dd098d7259a9fc4ff823ac91e0f9abe98fe522d89cdbe020",
+            "M09-r1.log": "7d88c18e806fce4701aa6bc4afc4a82d2923beeea778361b5f766942c0737e4a"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "ee2493f07e3f4df2cbbc83e5922d98d4b7cc5ff4558b7ece48631c54bd35aaaa"
+          }
+        },
+        {
+          "id": "M09b",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M09b-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M09b-r1.official.json": "a90e31fc27db523e0b34281fcf6715366f695048ca9edea9554cf92ae2f62e62",
+            "M09b-r1.observation.json": "2f848ca57a208f467987698bf69705f34e7e57cee3787a3143e8c876ef4aab27",
+            "M09b-r1.log": "d3e7c05e20df9146add5f455e3dc6dad5b89d4331a3e0fd1bd15b101260a3aba"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "0fa2870ebe64fbee21d89da6cdab2fe754686fffd91139d6ddd9ff055006c867"
+          }
+        },
+        {
+          "id": "M10",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M10-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M10-r1.official.json": "57d64b24f70dc5b87c2782ac0a1b76e52bec004a2324e2331d9b39cb84872779",
+            "M10-r1.observation.json": "44c3844cef03a4f8a3b76738bbb13904c5242842d80e5b29b04a43571966cddb",
+            "M10-r1.log": "1053438dedeedf0195e1dfe42d529a141f94f75e6991de3249ee11aa64f427ac"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "2486e21b0761b3a7466ddd1b94774a2eaa884cc0213ec61832483b37df6fc0fc"
+          }
+        },
+        {
+          "id": "M11",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M11-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M11-r1.official.json": "69a27b29231aa50a33b540a65e18035b4a52e9d451dc72f00362bb65b9bc989d",
+            "M11-r1.observation.json": "6e9c519045a8a826e7eacee9637f9199ae9edd70de76fb9ca0d16a61bc870e52",
+            "M11-r1.log": "7949742ad7f9e14c911b5c1220f802bf436b37bb33ca9502ded88e951690f098"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "5e970abd784cff96de1f9955643ed8574822fd666800aff81b54bac88b276e4c"
+          }
+        },
+        {
+          "id": "M12",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M12-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M12-r1.official.json": "e5686fdf1d1137de764f2e3904c0b720d7ba612658d0af5d6706fc5d8386927e",
+            "M12-r1.observation.json": "e942c9e9639c2899eda50ae58039b1c1666f38851ce69a75352a5d486f82b1f9",
+            "M12-r1.log": "afaf63c074a997d0cef2b86ce4ba4fa5af5fd38287cf2143e7bbaa09db695f54"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "5a77158f009f5a7d090d57c8713578b7bd13f809587f93bb81e3b1138ae1fabf"
+          }
+        },
+        {
+          "id": "M12b",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M12b-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M12b-r1.official.json": "d3afa72bd20914cca03102e0a14f7fb9e9207a4ef5e3c38b595f6b4c2ac3786b",
+            "M12b-r1.observation.json": "389f69ef0f90b015aef6ed9665953adc244e578b2f453dc13974036ccf264039",
+            "M12b-r1.log": "43c6383a01c0b11356c57ab4170b7f6cbafda473198b841ae61f5d3fb6426551"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "17d5fb8f7617622e67db52c78fc284dad2840358730cdeff976388e2e738b76f"
+          }
+        },
+        {
+          "id": "M13",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M13-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M13-r1.official.json": "0da1a8d14d9d2f479b3fe000504f0bd5bfb39705dd23126149aa9c98495df1ab",
+            "M13-r1.observation.json": "a1129c09441b8128a6b11316d31717f31bc2cbf4a562189e775fedd2b20ca77d",
+            "M13-r1.log": "ab316c800cdfb56b5704ae0ebb4447621d610273b6c19014bb366d0eec21ef7d"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "2efffe234a717951b1ac06ef91cd48202cbac38bd992855c2dbdf4706e46def3"
+          }
+        },
+        {
+          "id": "M14",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M14-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M14-r1.official.json": "ab6b6041941e4fb637f550344a8d660bdeed57e8410a34b4225830f4f7e01c8c",
+            "M14-r1.observation.json": "462413701578e11479c42c656087f2dbd0634b15604ee6cdd103f706b69fa7b8",
+            "M14-r1.log": "01b887ec57b5cb68d7a9bdcb734f1bcbf66a3c4aa57d801d111939b793eca791"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "524cc7dab8173083b5c8a30f4071c0665715d6ac494276b9c1ea67d557b99769"
+          }
+        },
+        {
+          "id": "M15",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M15-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M15-r1.official.json": "2626ac6f7c48b60026e60d0ff32b165093a8bec3667f71d875b4917a74f9e990",
+            "M15-r1.observation.json": "0ffa9290fc6267946c36bb7e6e7ba151c327aefffa6dbb6ef3d41c94ade99eb5",
+            "M15-r1.log": "1e091302f6871fc80af6d70e18f58431b545cd462d4250ecee444917d964865f"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "8341ab21bc7260eb7ea344ea096373371add1595941a0f1ec52ed97622aa7fb6"
+          }
+        },
+        {
+          "id": "M15b",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M15b-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M15b-r1.official.json": "a8b309267c7cde93270538567a66718604453ea96d659beae20b7ca7090b87fe",
+            "M15b-r1.observation.json": "bb13a95e356ba851ae0fd728fb209baf18720c2fc682247f936d56b17eaf9813",
+            "M15b-r1.log": "20c7b6762817fb1f729febd6049a790b22eae7befda03f8a763835676fb4a241"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "14d6873aad078e4a3aad08fccb2cc8efcc3e8bff666dd31fcf654f97ee3c4abe"
+          }
+        },
+        {
+          "id": "M16",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M16-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M16-r1.official.json": "2fc0a4e89bb29e159a69dc97094237320cb1c318bd9137d2737dc978bcc19e57",
+            "M16-r1.observation.json": "e8eac1dd52fd7a38f6409b2494ae4cc3cf9783fe983feafa6b7302e530670903",
+            "M16-r1.log": "d4219633365aa383b0ede86969adee5afea45e464c097970ec01f5a38b1c5d91"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "dddeabe98f319c71182d201baa8a42aa12f348e68535ff88ff4ee2ab982714f0"
+          }
+        },
+        {
+          "id": "M17",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M17-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M17-r1.official.json": "865e2f1415e6ff871efedd01538829d6f3f3fb62062e67049c033c75e6e39f51",
+            "M17-r1.observation.json": "a35ce9a30fd5f1a3a406f6f68a66f04f079f06c9601e8d9d18a22d4782c4079f",
+            "M17-r1.log": "b4df40f1be5d42e8d1047ba796b3d1970dabac8aec370e95cf1e15dbb25757a9"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "4cc3f64e8b5a01790946aa7c8f772cd98c867a59e98ca69693ccca61b536b69c"
+          }
+        },
+        {
+          "id": "M18",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M18-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M18-r1.official.json": "c29b404452405b3e7e10ff471af5b221f98a98015eae1e2049991d15fc4dc197",
+            "M18-r1.observation.json": "24cd0ec2941ddc52a5d3f5e32cc3dd856038be70167bf0c6ac18c0ca45966e03",
+            "M18-r1.log": "27989e93a5d268a2cddb9d8e08038ee4674618d752ddef34f54f95970e7ae47b"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "b621b27acc27c31770d78779a732b09a6a4935f0b9289745e5771dfccba7b308"
+          }
+        },
+        {
+          "id": "M19",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M19-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M19-r1.official.json": "066932e891defe3ba19bfd9484d48e2ca8c87cc654b111cea0a5d12b1001cd84",
+            "M19-r1.observation.json": "9ab371769d0f5ad67c97e2ac38184bd19401da4bfb4807e0705af67bb4c6a440",
+            "M19-r1.log": "84105921039ab1c71c8d2173a9d91b96af3d87ebf67ae82ded023186cb11d157"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "817b1740b18b21a555a00242c88d8c32d653884e71c431e49cb9b423b04c644a"
+          }
+        },
+        {
+          "id": "M20",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M20-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M20-r1.official.json": "65a98de426c75bb4e7fa3bd84efdac0dd5153870ff09bbd17171ddbdb7291de8",
+            "M20-r1.observation.json": "1ed5b347b27a58a11a74f36f6cd6027bbf22f07ee973237e0a2fbf6df7d618c5",
+            "M20-r1.log": "76c97f0c78f9c18222c0ef835933246e15a3908c7aea3b55c4929eccf53c53d9"
+          },
+          "mutated_files": {
+            "tests/safebox/frozen/test_allowlist_pins_binance.py": "1905ce31536087a6396a9461d79644878a1b3c2b388747380a46fa1fe4a97917"
+          }
+        },
+        {
+          "id": "M21",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M21-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M21-r1.official.json": "57157767458202a2cdbc7d92c68caa164ab84b97d888a6f316d7eab211c4e81c",
+            "M21-r1.observation.json": "0b2f93a1fb47fc0e9517eed63f957a093b0025eb7bdcf8ea122b8bc9352f49ac",
+            "M21-r1.log": "ff4beeade968b591668f3dab892b5a4261088c4a5b5d3586a183c2f133775383"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "d7816c5434c11e67a1ad3c26089d9f2631f57e853bbce92e66df0bbd0f32c031"
+          }
+        },
+        {
+          "id": "M21b",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "M21b-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "M21b-r1.official.json": "57157767458202a2cdbc7d92c68caa164ab84b97d888a6f316d7eab211c4e81c",
+            "M21b-r1.observation.json": "0b2f93a1fb47fc0e9517eed63f957a093b0025eb7bdcf8ea122b8bc9352f49ac",
+            "M21b-r1.log": "2e95286a9053c2281fad41631d3a50f342d715683dd56a2fdc40e9786107e213"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "d7816c5434c11e67a1ad3c26089d9f2631f57e853bbce92e66df0bbd0f32c031",
+            "src/trader_safebox/venues/common.py": "301a840c75b648d0d9c83f49f12b0dd5c99626e20976a75c943532a457460460"
+          }
+        },
+        {
+          "id": "X01",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X01-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X01-r1.official.json": "391a91731119e8be7080ac72f337f68f850b348330f39d7ac3c0dc51e513fcad",
+            "X01-r1.observation.json": "93ebf8c7d98f635914374321de0d3458d256470b8ad158682ed1111cc98af4dc",
+            "X01-r1.log": "3a6ad4ce77850b633b8c0885f32cf084d0530dc5da1973277f6766c1b5094e12"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "184e44a7b1048e62ca52587826a466d67f7475bd5637d5c7d27a3fe3a7c8f2dc"
+          }
+        },
+        {
+          "id": "X02",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X02-r1",
+          "prior_source_provenance": "OLD_R3_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X02-r1.official.json": "1ae208054b2088c246f0e8c9559ca43a664386cb034c5d68feacdf7a203fe4e9",
+            "X02-r1.observation.json": "8d1c24e0666270faa809a8048b83ad93591c225d335fc31adc1c1d207303116f",
+            "X02-r1.log": "f7c16e5a2e8d83f8b67591900bd3c4d82cfb6985d3dee3c1937811bbbdfc51a4"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "221ed483f5a43bba3769e91502ea4746f8407bfb8066ab626ed14ebadb2a5e38"
+          }
+        },
+        {
+          "id": "X03",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X03-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X03-r1.official.json": "c090e3755af508b8fbd04535a5c03d3d24d8fe867a274b6f4fd142505681f1fd",
+            "X03-r1.observation.json": "21451573f7fb19ac29ae5a6c5b90efcbcbf26284f1e29bdb2407349c6723b50b",
+            "X03-r1.log": "b15013a4c7264a5cd01a50af4ee01ed5a8f66ccf0743752098e6decc878da2f2"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "d70107b5a7411fb3373916f2e947d92c9da4f3648e35e6cedea3bcfcef3349d7"
+          }
+        },
+        {
+          "id": "X04",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X04-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X04-r1.official.json": "fc8cd6485fcd746b2cfd92f568d296fe553421c58123f68f3aa935d9d6bb375a",
+            "X04-r1.observation.json": "f39397785f20a87155f859bdaa01ce5d09aa0a01448e87cb5f3bbd25c42f741c",
+            "X04-r1.log": "3d4a53a908da25f37164e8fda3f376cc1261ffc6938a745a3beff1709276d8fb"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "1692d8b1c8dcf46d480194ded951e0a112738d5749663ac8d6d34739d66b0010"
+          }
+        },
+        {
+          "id": "X05",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X05-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X05-r1.official.json": "41605480c0bea0633d629c3e0d723b5da7dee812f7d7df41024c734663caaf0f",
+            "X05-r1.observation.json": "a42c05395abe0b5595bbbce3247724f602963a3e6e251983e9e5c14ebfe6cbf2",
+            "X05-r1.log": "2f2bc3dc2cd2f868ab68a07041ea8bee8524273bf5578241b9c5ed20dbcfae91"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "0185ca8ad7d8b37a5111c17aac3282dd7e1a2d7c438d3574f2d960060aebb371"
+          }
+        },
+        {
+          "id": "X06",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X06-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X06-r1.official.json": "6f2f28f69709c01e846d059b96a71f1b9e5e9d3a365bfbd460febe854248c8f6",
+            "X06-r1.observation.json": "9aed936807c2766cc8761bf46e448bdfeaf6e15c10900052dff4ea16f628ce2c",
+            "X06-r1.log": "8fe5913205852e121f24c680921c9181bf5cebb75de1973d3cef5881e3dbbe62"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "af99238c8cbde7333f01b3bb3e5c9cfa1861c3538203a76455a59c31747c1208"
+          }
+        },
+        {
+          "id": "X07",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X07-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X07-r1.official.json": "e8164d4907ad9054fc78afbaf2f0c6be5c45220c9c3ff487c807b1f12b39cc09",
+            "X07-r1.observation.json": "f12d600e5b18b4238a91388af6e4aa1b294f330409dbd55b138c8efe6474a498",
+            "X07-r1.log": "ed78b9cd0d3cb227bc90920659e0cd23d69a34a3046e0aa41bc8ec13585bf910"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "b1c957e183b86358b24e2ddff651e30c9e82ac9988bb07051e2a760e4c97b91e"
+          }
+        },
+        {
+          "id": "X08",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X08-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X08-r1.official.json": "a4d7feb9fe56c692abe5f62099a7540c3eb255d72319d8641d5f8f60bd24be32",
+            "X08-r1.observation.json": "5c8dcbf80947cdab2a8b6067fec0badab47dfda48f039c2781940abc6b6f678a",
+            "X08-r1.log": "e96b2cc58b0930d23c21b0f96461f3d4b17e01a0c0b054e79cecf44508961dfa"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "605dfdc4cae0768f100e49b798e251f2da7cf7e9e977bf2258488da2cb621214"
+          }
+        },
+        {
+          "id": "X09",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X09-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X09-r1.official.json": "00bf45424722fb3f0b2adcb0cdf2652031c9e5c1e920af09f1f1e5e989e07856",
+            "X09-r1.observation.json": "baa0f060427eacb55f27d0402d3938fa8661917656fa30374c67cbf201f79525",
+            "X09-r1.log": "eb6ef06af92ea11339f9757d28b28446c6e968325d58b5e204c09eaba3adcd2b"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "ac3e8f42d0b34c1dbd8d0e3ba4197be3940c438cb387d16346025d6a2c47243d"
+          }
+        },
+        {
+          "id": "X10",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X10-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X10-r1.official.json": "42df91d9ddc4ef3b36a8cf8652b9f58a0ffe5bd34ea90dec96f15f6a9460631e",
+            "X10-r1.observation.json": "643e54edc4111322fccaaecc72d6480df67a4597d5734b18caaee9e74b01b5ce",
+            "X10-r1.log": "39509b7485431f1de2a3c446594f145f42f276712eea14e78c9e836c1b8df930"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "f8d5abfd50030ead6197a62b6a33cc96a3cb861a8038aac2f9d2ceb88899f506"
+          }
+        },
+        {
+          "id": "X11",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X11-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X11-r1.official.json": "f9f27d8b29e82861e8aeb43b6bbdb836c6a1ddb6c69fee648064668ed8e390ea",
+            "X11-r1.observation.json": "5f097ab13aba3dc774ec96f96dc72e5d1d8f77f2d12df3625f13b75d732a5f7b",
+            "X11-r1.log": "dc1f6c446a7a23338f847deced0b07e51b335b9b2de7e2c6efff098ab0061ba5"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "dfb9071a51b4de1aef9750cc5d87185d208d975cb179e32096f7d6077bf139c0"
+          }
+        },
+        {
+          "id": "X12",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X12-r1",
+          "prior_source_provenance": "OLD_R4_SOURCE1530_COMPONENT_ONLY",
+          "prior_artifacts": {
+            "X12-r1.official.json": "9ce53c9e5a2f6c992a265e205a371efd7b2f00320b0f986c4a79a9e156152fa6",
+            "X12-r1.observation.json": "6f9f561fe93f2a1899b84ff0d04c314e16a7575ed3c629a874959c99ed43b2dd",
+            "X12-r1.log": "6fe4899433128a44550aeb4588a3be415160a8152959952ea1f9c095c6020e29"
+          },
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "f13a8b5f5f79afcc12ea053a5e78cf525efc6bca31be0fea6a2adc4f8afd6a9c"
+          }
+        },
+        {
+          "id": "X13",
+          "killed": true,
+          "restored_all_source_exact": true,
+          "provenance": "RETAINED_SOURCE_QUALIFIED_COMPONENT_NOT_NEW_NATIVE",
+          "prior_trial_name": "X13-r1",
+          "prior_source_provenance": "CURRENT1531_DIRECT_X13_ASSERTION_RESTORED",
+          "prior_artifacts": {
+            "X13-r1.official.json": "e1676be761823531347b3616f63f97192bf790a499bc7c63f9a556db27c6477c",
+            "X13-r1.observation.json": "0a3eccfa222c76eed54ccadaeed9422b949d5bc23452d25d725735bb62baacd6",
+            "X13-r1.log": "87847cbfd28a7036423754831a3ba945a946c27db9cfbfded7fb8d046bb70f5c"
+          },
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "425684406602f23557f93d65891a9e866614cff14912837102cc114a72221ee7"
+          }
+        },
+        {
+          "id": "X14",
+          "killed": true,
+          "provenance": "R5_ACTUAL_NATIVE",
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "9f4c37a9de65cd4401b1866bcaf58943168504ac20a8b6ffebd2526627241c39"
+          },
+          "trial": {
+            "name": "X14-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "ab48bf0ec369aae029c3f33ee75a58bb6ba402cd280c8fb2bfab40a3e98b5d06",
+            "observation_sha256": "4453a6938991e9ca4cbbba76b1e4529715b084eff8b98c7b77d58e6265163893",
+            "log_sha256": "74a0a50ffc785b8658e31661aebbf1ea21dac1c3fec5d7d60ee8701afb8c421b"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "X15",
+          "killed": true,
+          "provenance": "R5_ACTUAL_NATIVE",
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "2d496017e1519ee81ee9d955ef9d42b460968b0fd510ca4033fb3de92607c57e"
+          },
+          "trial": {
+            "name": "X15-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+              "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+              "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+                "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "1654fe939f78c899a51811ce51f13ecf418f7d57bcbfa64d32ca4f09bf411d50",
+            "observation_sha256": "c25af5840615b44fbe870f7c8f8cbeabb7b417dc37d1225075b2231974c144fb",
+            "log_sha256": "ff3c2790a4d0a8e82049e7989e4d005a12d1372857174dbedae00f88d81817ea"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "X16",
+          "killed": true,
+          "provenance": "R5_ACTUAL_NATIVE",
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "7cacb6a2df8427954c40a2948c827db2bcbbfcc8eb9419c1371f1dc0f41c173d"
+          },
+          "trial": {
+            "name": "X16-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "cb54cc4fd52a21a30cdca1d44f5b9fc75793865f03a1077ab9aa6b85fa692ddd",
+            "observation_sha256": "e8959e45fe231f38e40a027452afaa27faa9f40a3c2d50c17a7e922c66c2062e",
+            "log_sha256": "5c6ac4ba572516e7113e27e703d0b8c7440471e27bc55d6ea91697cc37151e85"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "X17",
+          "killed": false,
+          "provenance": "R5_ACTUAL_NATIVE",
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+          },
+          "restored_all_source_exact": true
+        }
+      ]
+    }
+  ],
+  "native_trials_executed": 5,
+  "actual_mutation_trials": 4,
+  "retained_mutation_trials": 40,
+  "identity_policy": "Full SOURCE endpoints; full executed WORK+dirs/inverse/archive/all7controls every boundary; transient unused mirror detection changed explicitly.",
+  "baseline": {
+    "name": "baseline",
+    "selectors": [
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds",
+      "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+      "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned",
+      "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused",
+      "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused",
+      "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused",
+      "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused",
+      "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+      "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+      "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only",
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price",
+      "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+      "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]",
+      "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+      "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15",
+      "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+      "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only",
+      "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+      "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix",
+      "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only",
+      "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+      "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+      "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form",
+      "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar",
+      "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path",
+      "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+    ],
+    "expected_node_ids": [
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-/api/v5/account/positions-params2]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-/api/v5/trade/orders-pending-params1]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_OPTION-BYBIT_LINEAR-BY-ORDER-CREATE-params1]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-OK-ORDER-params4]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params2]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params3]",
+      "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+      "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]",
+      "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs0]",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]",
+      "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/FAPI/v1/order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/%6Frder]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/../v1/order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/./order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1//order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/ord\\xe9r]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/order/]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/order?symbol=X]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v10/order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[fapi/v1/order]",
+      "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused",
+      "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused",
+      "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+      "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+      "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only",
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+      "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]",
+      "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+      "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/order/test]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]",
+      "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+      "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only",
+      "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+      "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1]",
+      "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[market]",
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc]",
+      "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+      "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+      "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form",
+      "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ENTL0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ent-L010000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL01000000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000I]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entX0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entl0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order]",
+      "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+    ],
+    "pytest_exit": 0,
+    "outcomes": {
+      "passed": 180
+    },
+    "problems": [],
+    "causal_classification": {
+      "primary_assertion_ids": [],
+      "ancillary_not_credited_ids": [],
+      "semantic_contract_breach_ids": []
+    },
+    "official_sha256": "683cfee9328ae7caed89d13b85a8bdbb160534ebeeb1c17a343b68c37fac0f27",
+    "observation_sha256": "e7aa051b5bc9ff174bb7eaf849a11e788fa028efb075932100b360117f37355e",
+    "log_sha256": "111deb8c0dc6ee1eed0a2115f4444efa7ec8226a360ee12b4ea64a4793095e2d"
+  },
+  "failure_type": "ValueError",
+  "failure": "X17-r1:['semantic CALL class/args/frame/source identity differs']",
+  "source_zip_before_after_exact": true,
+  "final_source_and_scratch_identity_exact": true
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/si2-control/inner.py", line 85, in main
+    record["trial"]=trial(item["id"]+"-r"+str(number),item["tests"],expected,item["id"]);record["killed"]=True
+                    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/inner.py", line 65, in trial
+    write_json(OUT/(name+".qualified.json"),record);identity(expected);require(not problems,name+":"+str(problems));return record
+                                                                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/si2_common.py", line 25, in require
+    raise ValueError(message)
+ValueError: X17-r1:['semantic CALL class/args/frame/source identity differs']

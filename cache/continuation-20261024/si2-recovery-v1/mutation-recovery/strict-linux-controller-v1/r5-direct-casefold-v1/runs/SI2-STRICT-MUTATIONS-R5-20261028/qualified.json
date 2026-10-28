@@ -1,0 +1,58 @@
+{
+  "source_head": "e415766b11ff31a06fe3bdf3ea5d2fbc76da4cea",
+  "source_manifest_sha256": "beb682f7f4dfb8a61eacdf5f11e3eb6169abc52a988748873a31635fb0523e85",
+  "bundle": {
+    "controller.py": "e8954a1e84271e2d21b9e8e887d87c16a3527ca59593bb030e1cee8cf3f6792d",
+    "inner.py": "1d58ced23383f45e79664765d38e237e435af33571cf06520d71eb6f9d9defa7",
+    "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5",
+    "si2_common.py": "43bf5ce02964bab216d9185575b69be664c0e39b14b23b81e31b9188d699b3cb",
+    "contracts-r5.json": "22bea7f9398f5ce4c31eeb38f7c95c8e727d4a7f80e4ea53450eec5ec89ff670",
+    "r5_support.py": "2671cbe15f8bafac8bf73fbc327f347f8506b55344595f8b21f2ce0d1fed5247",
+    "r4_support.py": "1bf0543965677408880f6a375274163b07aa6c228ff1426a2f58d218c586993a"
+  },
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "expected_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux",
+    "docker_platform": "linux/amd64"
+  },
+  "source_zip_sha256": "cae35b02e19fdecd04c3fcc8148e10b941614b129df94a65e266cc25b78e73b9",
+  "status": "RED_OR_UNQUALIFIED",
+  "acceptance_exit": 1,
+  "container_exit": 1,
+  "timed_out": false,
+  "official_result": {
+    "started_utc": "2026-10-28T14:57:15.272503+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 61464,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.7,
+        "tail": "{\"files\": 1531, \"directories\": 156, \"skipped\": 0}",
+        "files": 1531,
+        "directories": 156,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": ""
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 80.9,
+        "tail": ""
+      }
+    }
+  },
+  "native_status": "RED_OR_UNQUALIFIED",
+  "failure": "container failed/infra/missing official result",
+  "host_source_and_control_before_after_exact": true,
+  "container_log_sha256": "5e02b72292d39862f2e0bba1f1f24bd2cc3bda59e04dabc6be8edaf93f005f18"
+}

@@ -1,0 +1,32 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo",
+   "kind": "failed",
+   "fingerprint": "ab845d1291a69709d0f7abf40805dc5a1c0b6be910a217ae3f3b41e2c46cf963",
+   "lines": [
+    "E       AssertionError: assert {'algoClOrdId': 'stpL010123456789ABCDEFGHJKMNPQRS', 'instId': 'BTC-USDT-SWAP'} == [{'algoClOrdId': 'stpL010123456789ABCDEFGHJKMNPQRS', 'instId': 'BTC-USDT-SWAP'}]",
+    "E",
+    "E         Full diff:",
+    "E         + {",
+    "E         - [",
+    "E         -     {",
+    "E         -         'algoClOrdId': 'stpL010123456789ABCDEFGHJKMNPQRS',",
+    "E         ? ----",
+    "E         +     'algoClOrdId': 'stpL010123456789ABCDEFGHJKMNPQRS',",
+    "E         -         'instId': 'BTC-USDT-SWAP',",
+    "E         ? ----",
+    "E         +     'instId': 'BTC-USDT-SWAP',",
+    "E         + }",
+    "E         -     },",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

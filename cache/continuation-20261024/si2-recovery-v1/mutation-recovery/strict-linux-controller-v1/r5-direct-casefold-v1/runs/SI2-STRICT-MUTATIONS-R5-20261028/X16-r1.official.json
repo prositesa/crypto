@@ -1,0 +1,23 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_the_binance_valid_stop_form",
+   "kind": "failed",
+   "fingerprint": "74317df5e1f40c35f36d2a230c2b4bc055078dad2b1342b3e68d5899c467b3ae",
+   "lines": [
+    "E           AssertionError: {'workingType': 'CONTRACT_PRICE'}",
+    "E           assert not True",
+    "E            +  where True = valid_stop({'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', 'triggerPrice': '59000', 'workingType': 'CONTRACT_PRICE', 'priceProtect': 'FALSE', 'closePosition': 'true', 'clientAlgoId': 'stpL010123456789ABCDEFGHJKMNPQRS'})",
+    "E            +    where valid_stop = Row(id='BN-UM-ALGO-NEW', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('USD_M',), path='/fapi/v1/algoOrder', hosts=('fapi.binance.com',), families=('CRYPTO_PERPETUAL', 'QUARTERLY_DELIVERY', 'TRADIFI_PERPETUAL'), slot='MAIN', licensed=True, enabled=True, guard_only=False, pool='IP', weight=0, weight_without_symbol=None, body=<BodyShape.DEFAULT: 'DEFAULT'>",
+    "E            +    and   {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', 'triggerPrice': '59000', 'workingType': 'CONTRACT_PRICE', 'priceProtect': 'FALSE', 'closePosition': 'true', 'clientAlgoId': 'stpL010123456789ABCDEFGHJKMNPQRS'} = _with(mappingproxy({'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', 'triggerPrice': '59",
+    "E            +      where mappingproxy({'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', 'triggerPrice': '59000', 'workingType': 'MARK_PRICE', 'priceProtect': 'FALSE', 'closePosition': 'true', 'clientAlgoId': 'stpL010123456789ABCDEFGHJKMNPQRS'}) = samples.BINANCE_UM_STOP"
+   ]
+  }
+ ],
+ "skips": {}
+}

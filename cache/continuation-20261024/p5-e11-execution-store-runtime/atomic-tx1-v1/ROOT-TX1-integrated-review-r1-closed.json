@@ -1,0 +1,50 @@
+{
+  "status": "CLOSED",
+  "findings_count": 0,
+  "reviewer": "ROOT Codex 01a18144 / win-naji",
+  "source_head": "7dd3d09f19addbf79cdb6b08b3fee73d70eab329",
+  "source_files": 1595,
+  "source_zip_sha256": "e7979bc02e7b906e739ac5dc5a936ce6b4eaea7c4d9d7595fb964d1c4c5615cc",
+  "source_manifest_sha256": "f1deccb3be9ea440b8f569781b012c8caa547d74c7f7d788475e0d1f566d6e31",
+  "scope": "Integrated actual native prepared RiskEngine + SAME original Store FULL TX1 source and failure/concurrency/restart/origin tests; bounded OWN8 only.",
+  "source_pins": {
+    "src/trader/risk/durable_repository.py": "10634633a88a294e0f73c1c662a87ab09ec84aa19f13bcda9f9060abb61508a0",
+    "src/trader/risk/engine.py": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+    "src/trader/risk/prepared.py": "10774890b4b57feb0698f4e63bb0c02f7c642ae56056acdcb67df7154c9076e2",
+    "src/trader/store/repos/execution.py": "6545e498c5a86f4623e73c1c079471afab55ebfc7ad2e9799f249249d08ec105",
+    "src/trader/store/repos/risk_publication.py": "2ba91421b18c6fe7fd9d1b95661b32285df30da4df8b157c9ce25c3be5cf64ae",
+    "src/trader/sys/service/entry_publication.py": "78c609b24670ddbd3e782a07634c19f487ae4f59cd5d3a12f955f7d32fd94eb3",
+    "tests/architecture/test_exec_static.py": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4",
+    "tests/unit/execution/test_native_tx1.py": "401eb358f142008fd936eecf4d7dbb10dd5d47c6b7b7817a801f71108d5b2bd8"
+  },
+  "original_RiskEngine_all_methods_AST_exact": true,
+  "sole_new_RiskEngine_method": "prepare_entry",
+  "reviewed_behaviour": [
+    "Original _decide/_unit calculations and approval/context capture held; real admission async lease with same task/thread lifetime and finally retirement; no send token or LIVE authority.",
+    "Prepared entry binds actual repository/backend/original WriterThread and root; native typed copied intent/answer/spec and fingerprint; owner/backend swaps/expired lease refuse.",
+    "One native FULL transaction receives intent, appends original risk decision/receipt/cash/context/H1, reserves dispatch/order/audit/outbox and records two consecutive +1 financial checkpoints; final native root swap only after actual Store commit.",
+    "Original reservation NEW_TRADE trade_ref None is preserved; actual typed binding, request hash, sizing/expiry, current SQL ledger and original writer are independently verified.",
+    "Duplicate committed retry reloads actual dispatch and exact native retained receipt; no clock-derived fresh authority; stale root/clock returns stale without effect.",
+    "Fixed module-load fee operations captured before provider callbacks; late replacement refused by original held operations.",
+    "Actual SQL failure triggers at intent/dispatch/order/final checkpoint roll back SQL counts/audit/financial root; native simultaneous20 requests yield exactly1 dispatch; actual dual Stores and restart tested."
+  ],
+  "native_qualification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\atomic-tx1-v1\\first-repair-v1\\native-qualified.json",
+    "sha256": "4ab16fb9d17e6b02fd7a99a60e0186c8ceb4203af309166770582b87b6a7490e",
+    "fresh_A": 14,
+    "fresh_B": 14,
+    "retained_A": 17,
+    "retained_B": 2,
+    "distinct_A": 31,
+    "distinct_B": 16,
+    "not_fresh_31_16": true
+  },
+  "predecessor_review": "e5286d26e816b2d49d96d45c670d16bfde87189fc96cfc3ccd7b0d673db350c8",
+  "preserved_RED": [
+    "aa18a69f02ff985669c400523cff3a66919cb62a3df3ed4a23c8d72ea5117a55",
+    "842ff0b4",
+    "af8c0ccf"
+  ],
+  "remaining": "Native OMS fill/terminal financial outcome publication, actual complete Engine/Guard/Recon/suppliers/SI5 authority, full authoritative E11/P5 gate/ARM/mutations/verified merge/release/deployment; whole phases5/6 OPEN.",
+  "whole_phase_acceptance": false
+}

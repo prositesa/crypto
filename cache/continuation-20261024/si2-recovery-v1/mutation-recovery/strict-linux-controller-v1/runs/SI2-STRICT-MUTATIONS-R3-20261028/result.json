@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "RED_OR_UNQUALIFIED",
   "head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
   "rounds": [
     {
@@ -1201,6 +1201,41 @@
             "log_sha256": "f7c16e5a2e8d83f8b67591900bd3c4d82cfb6985d3dee3c1937811bbbdfc51a4"
           },
           "restored_all_source_exact": true
+        },
+        {
+          "id": "X03",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "d70107b5a7411fb3373916f2e947d92c9da4f3648e35e6cedea3bcfcef3349d7"
+          },
+          "trial": {
+            "name": "X03-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs0]",
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+                "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "c090e3755af508b8fbd04535a5c03d3d24d8fe867a274b6f4fd142505681f1fd",
+            "observation_sha256": "21451573f7fb19ac29ae5a6c5b90efcbcbf26284f1e29bdb2407349c6723b50b",
+            "log_sha256": "36278b15e600566c5d99cae89aae5b4155538b6936a789f2bf76478cbe646d95"
+          }
         }
       ]
     }
@@ -1215,7 +1250,7 @@
   "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
   "source_pins": 1530,
   "network": "none",
-  "native_trials_executed": 30,
+  "native_trials_executed": 31,
   "contracts_sha256": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
   "semantic_adjudication": {
     "X17": "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
@@ -1473,5 +1508,9 @@
     "official_sha256": "f30854cee16b5467fe9368cea802a2b7ac74036a8378fbecc6d78d7fff4de6f7",
     "observation_sha256": "2ba484c43e9a8d8a8601618b79339a716177549ba08097915a452cef140214d3",
     "log_sha256": "020718ac8e10069819799aee143d6119557f3557ce3f381d95525b3020c1cc28"
-  }
+  },
+  "failure_type": "KeyboardInterrupt",
+  "failure": "",
+  "source_zip_before_after_exact": true,
+  "final_source_and_scratch_identity_exact": true
 }

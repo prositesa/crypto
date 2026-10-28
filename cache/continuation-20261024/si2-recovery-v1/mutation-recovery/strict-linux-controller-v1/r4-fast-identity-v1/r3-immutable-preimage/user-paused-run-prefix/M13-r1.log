@@ -1,0 +1,975 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema _____
+
+    def test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema() -> None:
+        request = build_read(Venue.KRAKEN, "KRAKEN_PF", "KR-R-ORDERS-STATUS", {"cliOrdId": cid()})
+        assert (request.method, request.path, request.kind) == (
+            "POST",
+            "/derivatives/api/v3/orders/status",
+            Kind.READ,
+        )
+        assert request.body == f"cliOrdId={cid()}".encode()
+>       _read_refused(
+            Reason.PARAM_UNKNOWN,
+            Venue.KRAKEN,
+            "KRAKEN_PF",
+            "KR-R-ORDERS-STATUS",
+            {"cliOrdId": cid(), "symbol": "PF_XBTUSD"},
+        )
+
+tests/safebox/test_request_builders.py:832: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_UNKNOWN: 'PARAM_UNKNOWN'>
+venue = <Venue.KRAKEN: 'KRAKEN'>, segment = 'KRAKEN_PF'
+target = 'KR-R-ORDERS-STATUS'
+params = {'cliOrdId': 'entL010123456789ABCDEFGHJKMNPQRS', 'symbol': 'PF_XBTUSD'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:69: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists ___________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'KR-W1', 'kind': 'WRITE', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/sendorder', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'orderType': {'type': 'enum', 'values': ['lmt', 'post', 'ioc', 'fok', 'mkt', 'stp', 'take_profit', 'trailing_stop'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'size': {'type': 'decimal', 'required': True}, 'cliOrdId': {'type': 'client_id', 'required': True}, 'limitPrice': {'type': 'decimal', 'required': False}, 'stopPrice': {'type': 'decimal', 'required': False}, 'triggerSignal': {'type': 'enum', 'values': ['mark'], 'required': False}, 'reduceOnly': {'type': 'bool', 'required': False}, 'limitPriceOffsetValue': {'type': 'decimal', 'required': False}, 'limitPriceOffsetUnit': {'type': 'enum', 'values': ['QUOTE_CURRENCY', 'PERCENT'], 'required': False}, 'trailingStopMaxDeviation': {'type': 'decimal', 'required': False}, 'trailingStopDeviationUnit': {'type': 'enum', 'values': ['PERCENT'], 'required': False}, 'processBefore': {'type': 'pattern', 'pattern': '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'orderType', 'in': ['lmt', 'post', 'ioc', 'fok']}], 'then': [{'param': 'limitPrice', 'present': True}]}, {'when': [{'param': 'orderType', 'in': ['stp', 'take_profit', 'trailing_stop']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerSignal', 'in': ['mark']}]}, {'when': [{'param': 'orderType', 'in': ['stp', 'take_profit']}], 'then': [{'param': 'stopPrice', 'present': True}]}, {'when': [{'param': 'orderType', 'in': ['lmt', 'post', 'ioc', 'fok', 'mkt']}], 'then': [{'param': 'stopPrice', 'present': False}, {'param': 'triggerSignal', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['trailing_stop']}], 'then': [{'param': 'stopPrice', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['stp', 'mkt', 'trailing_stop']}], 'then': [{'param': 'limitPrice', 'present': False}]}, {'when': [{'param': 'limitPriceOffsetValue', 'present': True}], 'then': [{'param': 'orderType', 'in': ['take_profit']}]}, {'when': [{'param': 'limitPriceOffsetUnit', 'present': True}], 'then': [{'param': 'orderType', 'in': ['take_profit']}]}, {'when': [{'param': 'orderType', 'in': ['trailing_stop']}], 'then': [{'param': 'trailingStopMaxDeviation', 'present': True}, {'param': 'trailingStopDeviationUnit', 'present': True}]}, {'when': [{'param': 'trailingStopMaxDeviation', 'present': True}], 'then': [{'param': 'orderType', 'in': ['trailing_stop']}]}, {'when': [{'param': 'trailingStopDeviationUnit', 'present': True}], 'then': [{'param': 'orderType', 'in': ['trailing_stop']}]}, {'when': [{'param': 'orderType', 'in': ['mkt']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'cliOrdId', 'role_in': ['gps', 'gfl', 'gfd']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['stp']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerSignal', 'in': ['mark']}, {'param': 'limitPrice', 'present': False}, {'param': 'limitPriceOffsetValue', 'present': False}, {'param': 'limitPriceOffsetUnit', 'present': False}]}]}, {'id': 'KR-W2', 'kind': 'WRITE', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/editorder', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}, 'size': {'type': 'decimal', 'required': False}, 'limitPrice': {'type': 'decimal', 'required': False}, 'trailingStopMaxDeviation': {'type': 'decimal', 'required': False}, 'trailingStopDeviationUnit': {'type': 'enum', 'values': ['PERCENT'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}, {'when': [{'param': 'limitPrice', 'present': True}], 'then': [{'param': 'trailingStopMaxDeviation', 'present': False}, {'param': 'trailingStopDeviationUnit', 'present': False}]}], 'protect_forms': []}, {'id': 'KR-W3', 'kind': 'WRITE', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/cancelorder', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}], 'protect_forms': []}, {'id': 'KR-W4', 'kind': 'WRITE', 'method': 'PUT', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/leveragepreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': True}, 'maxLeverage': {'type': 'int', 'min': 1, 'max': 50, 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-W5', 'kind': 'WRITE', 'method': 'PUT', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/pnlpreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': True}, 'pnlPreference': {'type': 'enum', 'values': ['USD'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-ORDERS-STATUS', 'kind': 'READ', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/orders/status', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}, 'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}], 'protect_forms': []}, {'id': 'KR-R-ACCOUNTS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/accounts', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-OPEN-POSITIONS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/openpositions', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-OPEN-ORDERS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/openorders', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-FILLS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/fills', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-LEVERAGE-PREFERENCES', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/leveragepreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-PNL-PREFERENCES', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/pnlpreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-EXECUTIONS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/history/v3/executions', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'HISTORY', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-TRIGGERS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/history/v3/triggers', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'HISTORY', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-ACCOUNT-LOG', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/history/v3/account-log', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'HISTORY', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-API-KEYS-CHECK', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/auth/v1/api-keys/v3/check', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'AUTH', 'weight': None, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}] == [{'id': 'KR-W1', 'kind': 'WRITE', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/sendorder', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'orderType': {'type': 'enum', 'values': ['lmt', 'post', 'ioc', 'fok', 'mkt', 'stp', 'take_profit', 'trailing_stop'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'size': {'type': 'decimal', 'required': True}, 'cliOrdId': {'type': 'client_id', 'required': True}, 'limitPrice': {'type': 'decimal', 'required': False}, 'stopPrice': {'type': 'decimal', 'required': False}, 'triggerSignal': {'type': 'enum', 'values': ['mark'], 'required': False}, 'reduceOnly': {'type': 'bool', 'required': False}, 'limitPriceOffsetValue': {'type': 'decimal', 'required': False}, 'limitPriceOffsetUnit': {'type': 'enum', 'values': ['QUOTE_CURRENCY', 'PERCENT'], 'required': False}, 'trailingStopMaxDeviation': {'type': 'decimal', 'required': False}, 'trailingStopDeviationUnit': {'type': 'enum', 'values': ['PERCENT'], 'required': False}, 'processBefore': {'type': 'pattern', 'pattern': '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'orderType', 'in': ['lmt', 'post', 'ioc', 'fok']}], 'then': [{'param': 'limitPrice', 'present': True}]}, {'when': [{'param': 'orderType', 'in': ['stp', 'take_profit', 'trailing_stop']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerSignal', 'in': ['mark']}]}, {'when': [{'param': 'orderType', 'in': ['stp', 'take_profit']}], 'then': [{'param': 'stopPrice', 'present': True}]}, {'when': [{'param': 'orderType', 'in': ['lmt', 'post', 'ioc', 'fok', 'mkt']}], 'then': [{'param': 'stopPrice', 'present': False}, {'param': 'triggerSignal', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['trailing_stop']}], 'then': [{'param': 'stopPrice', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['stp', 'mkt', 'trailing_stop']}], 'then': [{'param': 'limitPrice', 'present': False}]}, {'when': [{'param': 'limitPriceOffsetValue', 'present': True}], 'then': [{'param': 'orderType', 'in': ['take_profit']}]}, {'when': [{'param': 'limitPriceOffsetUnit', 'present': True}], 'then': [{'param': 'orderType', 'in': ['take_profit']}]}, {'when': [{'param': 'orderType', 'in': ['trailing_stop']}], 'then': [{'param': 'trailingStopMaxDeviation', 'present': True}, {'param': 'trailingStopDeviationUnit', 'present': True}]}, {'when': [{'param': 'trailingStopMaxDeviation', 'present': True}], 'then': [{'param': 'orderType', 'in': ['trailing_stop']}]}, {'when': [{'param': 'trailingStopDeviationUnit', 'present': True}], 'then': [{'param': 'orderType', 'in': ['trailing_stop']}]}, {'when': [{'param': 'orderType', 'in': ['mkt']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'cliOrdId', 'role_in': ['gps', 'gfl', 'gfd']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['stp']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerSignal', 'in': ['mark']}, {'param': 'limitPrice', 'present': False}, {'param': 'limitPriceOffsetValue', 'present': False}, {'param': 'limitPriceOffsetUnit', 'present': False}]}]}, {'id': 'KR-W2', 'kind': 'WRITE', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/editorder', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}, 'size': {'type': 'decimal', 'required': False}, 'limitPrice': {'type': 'decimal', 'required': False}, 'trailingStopMaxDeviation': {'type': 'decimal', 'required': False}, 'trailingStopDeviationUnit': {'type': 'enum', 'values': ['PERCENT'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}, {'when': [{'param': 'limitPrice', 'present': True}], 'then': [{'param': 'trailingStopMaxDeviation', 'present': False}, {'param': 'trailingStopDeviationUnit', 'present': False}]}], 'protect_forms': []}, {'id': 'KR-W3', 'kind': 'WRITE', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/cancelorder', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}], 'protect_forms': []}, {'id': 'KR-W4', 'kind': 'WRITE', 'method': 'PUT', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/leveragepreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': True}, 'maxLeverage': {'type': 'int', 'min': 1, 'max': 50, 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-W5', 'kind': 'WRITE', 'method': 'PUT', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/pnlpreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': False, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 10, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': True}, 'pnlPreference': {'type': 'enum', 'values': ['USD'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-ORDERS-STATUS', 'kind': 'READ', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/orders/status', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}], 'protect_forms': []}, {'id': 'KR-R-ACCOUNTS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/accounts', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-OPEN-POSITIONS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/openpositions', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-OPEN-ORDERS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/openorders', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-FILLS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/fills', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-LEVERAGE-PREFERENCES', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/leveragepreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-PNL-PREFERENCES', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/pnlpreferences', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 2, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-EXECUTIONS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/history/v3/executions', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'HISTORY', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-TRIGGERS', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/history/v3/triggers', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'HISTORY', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-ACCOUNT-LOG', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/history/v3/account-log', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'HISTORY', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'KR-R-API-KEYS-CHECK', 'kind': 'READ', 'method': 'GET', 'segments': ['KRAKEN_PF'], 'path': '/api/auth/v1/api-keys/v3/check', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'AUTH', 'weight': None, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}]
+E             
+E             At index 5 diff: {'id': 'KR-R-ORDERS-STATUS', 'kind': 'READ', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/orders/status', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}, 'symbol': {'type': 'pattern', 'pattern': '^PF_[A-Z0-9]{1,30}USD$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}], 'protect_forms': []} != {'id': 'KR-R-ORDERS-STATUS', 'kind': 'READ', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/orders/status', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'cliOrdId', 'present': True}], 'then': [{'param': 'orderId', 'present': False}]}, {'when': [{'param': 'cliOrdId', 'present': False}], 'then': [{'param': 'orderId', 'present': True}]}], 'protect_forms': []}
+E             
+E             Full diff:
+E               [
+E                   {
+E                       'id': 'KR-W1',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/sendorder',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': False,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 10,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'orderType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'lmt',
+E                                   'post',
+E                                   'ioc',
+E                                   'fok',
+E                                   'mkt',
+E                                   'stp',
+E                                   'take_profit',
+E                                   'trailing_stop',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^PF_[A-Z0-9]{1,30}USD$',
+E                               'required': True,
+E                           },
+E                           'side': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'buy',
+E                                   'sell',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'size': {
+E                               'type': 'decimal',
+E                               'required': True,
+E                           },
+E                           'cliOrdId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                           'limitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'stopPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'triggerSignal': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'mark',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'reduceOnly': {
+E                               'type': 'bool',
+E                               'required': False,
+E                           },
+E                           'limitPriceOffsetValue': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'limitPriceOffsetUnit': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'QUOTE_CURRENCY',
+E                                   'PERCENT',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'trailingStopMaxDeviation': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'trailingStopDeviationUnit': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'PERCENT',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'processBefore': {
+E                               'type': 'pattern',
+E                               'pattern': '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$',
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'lmt',
+E                                           'post',
+E                                           'ioc',
+E                                           'fok',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'limitPrice',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'stp',
+E                                           'take_profit',
+E                                           'trailing_stop',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerSignal',
+E                                       'in': [
+E                                           'mark',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'stp',
+E                                           'take_profit',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'stopPrice',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'lmt',
+E                                           'post',
+E                                           'ioc',
+E                                           'fok',
+E                                           'mkt',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'stopPrice',
+E                                       'present': False,
+E                                   },
+E                                   {
+E                                       'param': 'triggerSignal',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'trailing_stop',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'stopPrice',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'stp',
+E                                           'mkt',
+E                                           'trailing_stop',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'limitPrice',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'limitPriceOffsetValue',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'take_profit',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'limitPriceOffsetUnit',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'take_profit',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'trailing_stop',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'trailingStopMaxDeviation',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'trailingStopDeviationUnit',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'trailingStopMaxDeviation',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'trailing_stop',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'trailingStopDeviationUnit',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'trailing_stop',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'mkt',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'cliOrdId',
+E                                       'role_in': [
+E                                           'gps',
+E                                           'gfl',
+E                                           'gfd',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [
+E                           {
+E                               'form': 'VALID_STOP',
+E                               'all': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'stp',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerSignal',
+E                                       'in': [
+E                                           'mark',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'limitPrice',
+E                                       'present': False,
+E                                   },
+E                                   {
+E                                       'param': 'limitPriceOffsetValue',
+E                                       'present': False,
+E                                   },
+E                                   {
+E                                       'param': 'limitPriceOffsetUnit',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                   },
+E                   {
+E                       'id': 'KR-W2',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/editorder',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': False,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 10,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'cliOrdId': {
+E                               'type': 'client_id',
+E                               'required': False,
+E                           },
+E                           'orderId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+E                               'required': False,
+E                           },
+E                           'size': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'limitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'trailingStopMaxDeviation': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'trailingStopDeviationUnit': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'PERCENT',
+E                               ],
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'cliOrdId',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderId',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'cliOrdId',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderId',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'limitPrice',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'trailingStopMaxDeviation',
+E                                       'present': False,
+E                                   },
+E                                   {
+E                                       'param': 'trailingStopDeviationUnit',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-W3',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/cancelorder',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': False,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 10,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'cliOrdId': {
+E                               'type': 'client_id',
+E                               'required': False,
+E                           },
+E                           'orderId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'cliOrdId',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderId',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'cliOrdId',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderId',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-W4',
+E                       'kind': 'WRITE',
+E                       'method': 'PUT',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/leveragepreferences',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': False,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 10,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^PF_[A-Z0-9]{1,30}USD$',
+E                               'required': True,
+E                           },
+E                           'maxLeverage': {
+E                               'type': 'int',
+E                               'min': 1,
+E                               'max': 50,
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-W5',
+E                       'kind': 'WRITE',
+E                       'method': 'PUT',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/pnlpreferences',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': False,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 10,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^PF_[A-Z0-9]{1,30}USD$',
+E                               'required': True,
+E                           },
+E                           'pnlPreference': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'USD',
+E                               ],
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-ORDERS-STATUS',
+E                       'kind': 'READ',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/orders/status',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'cliOrdId': {
+E                               'type': 'client_id',
+E                               'required': False,
+E                           },
+E                           'orderId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+E                               'required': False,
+E                           },
+E             +             'symbol': {
+E             +                 'type': 'pattern',
+E             +                 'pattern': '^PF_[A-Z0-9]{1,30}USD$',
+E             +                 'required': False,
+E             +             },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'cliOrdId',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderId',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'cliOrdId',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'orderId',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-ACCOUNTS',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/accounts',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 2,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-OPEN-POSITIONS',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/openpositions',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 2,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-OPEN-ORDERS',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/openorders',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 2,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-FILLS',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/fills',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 2,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-LEVERAGE-PREFERENCES',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/leveragepreferences',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 2,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-PNL-PREFERENCES',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/derivatives/api/v3/pnlpreferences',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'DERIVATIVES',
+E                       'weight': 2,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-EXECUTIONS',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/api/history/v3/executions',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'HISTORY',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-TRIGGERS',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/api/history/v3/triggers',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'HISTORY',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-ACCOUNT-LOG',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/api/history/v3/account-log',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'HISTORY',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'KR-R-API-KEYS-CHECK',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'KRAKEN_PF',
+E                       ],
+E                       'path': '/api/auth/v1/api-keys/v3/check',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'AUTH',
+E                       'weight': None,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E               ]
+
+tests/safebox/frozen/test_allowlist_pins_kraken.py:47: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema
+FAILED tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 1.07s

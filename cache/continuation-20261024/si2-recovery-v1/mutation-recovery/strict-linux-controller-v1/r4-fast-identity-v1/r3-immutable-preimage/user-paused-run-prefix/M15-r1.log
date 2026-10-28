@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_no_read_prefix_opens_the_key_service_or_the_spot_account_service _____
+
+    def test_no_read_prefix_opens_the_key_service_or_the_spot_account_service() -> None:
+        for venue in Venue:
+            for item in _document(venue)["read_prefixes"]:
+>               assert not item["prefix"].startswith(("/api/auth/", "/sapi/")), item
+E               AssertionError: {'host': 'futures.kraken.com', 'prefix': '/api/auth/v1/', 'segments': ['KRAKEN_PF'], 'pool': 'AUTH'}
+E               assert not True
+E                +  where True = <built-in method startswith of str object at 0x75f636c75ff0>(('/api/auth/', '/sapi/'))
+E                +    where <built-in method startswith of str object at 0x75f636c75ff0> = '/api/auth/v1/'.startswith
+
+tests/safebox/frozen/test_deny_pins.py:334: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service
+1 failed in 0.74s

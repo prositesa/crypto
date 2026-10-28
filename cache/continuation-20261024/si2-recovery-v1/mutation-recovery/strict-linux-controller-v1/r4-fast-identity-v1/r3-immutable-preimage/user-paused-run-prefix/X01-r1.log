@@ -1,0 +1,100 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_a_core_request_with_a_guard_role_is_refused[gps] _____________
+
+role = 'gps'
+
+    @pytest.mark.parametrize("role", ["gps", "gfl", "gfd"])
+    def test_a_core_request_with_a_guard_role_is_refused(role: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", newClientOrderId=cid(role))
+>       error = _refused(Reason.CLIENT_ROLE, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/test_request_builders.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.CLIENT_ROLE: 'CLIENT_ROLE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+____________ test_a_core_request_with_a_guard_role_is_refused[gfl] _____________
+
+role = 'gfl'
+
+    @pytest.mark.parametrize("role", ["gps", "gfl", "gfd"])
+    def test_a_core_request_with_a_guard_role_is_refused(role: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", newClientOrderId=cid(role))
+>       error = _refused(Reason.CLIENT_ROLE, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/test_request_builders.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.CLIENT_ROLE: 'CLIENT_ROLE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+____________ test_a_core_request_with_a_guard_role_is_refused[gfd] _____________
+
+role = 'gfd'
+
+    @pytest.mark.parametrize("role", ["gps", "gfl", "gfd"])
+    def test_a_core_request_with_a_guard_role_is_refused(role: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", newClientOrderId=cid(role))
+>       error = _refused(Reason.CLIENT_ROLE, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/test_request_builders.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.CLIENT_ROLE: 'CLIENT_ROLE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]
+FAILED tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]
+FAILED tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]
+3 failed in 0.82s

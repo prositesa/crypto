@@ -1,0 +1,428 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 38
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW]",
+      "kind": "failed",
+      "fingerprint": "acbf5340800fbbfd8295ce6959dde1eaa13fc04c7ada2e287f39ff05c4bb7da3",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL]",
+      "kind": "failed",
+      "fingerprint": "594c8b95c65b5e2153b05b315e8a2b2eaf3745cd12e0a48f9b8961f17b6f4a44",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND]",
+      "kind": "failed",
+      "fingerprint": "ac1b5761d1716c3c51856975e8cfb15bf1d050ad18d835e2f9dcda425d0c9db7",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW]",
+      "kind": "failed",
+      "fingerprint": "22c00971358bad1b682900cf774e6621c7e759a9ab2717ca9a6754653f0c2ab6",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL]",
+      "kind": "failed",
+      "fingerprint": "b09dbaefc90f6266b6d703bd967dd68944fe6cb099410319beeade52413ba082",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clientAlgoId')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clientAlgoId').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: clientAlgoId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clientAlgoId') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE]",
+      "kind": "failed",
+      "fingerprint": "3dc750568941160f2d144915aec3abb03bdad4247f7376a3d140abffeb21724e",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: leverage,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: leverage,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: leverage,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: leverage,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE]",
+      "kind": "failed",
+      "fingerprint": "99465426a949b27b3a40082d4075e0f1939cd663d2b41dfaee22a6fa94b63a85",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: marginType,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: marginType,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: marginType,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: marginType,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW]",
+      "kind": "failed",
+      "fingerprint": "9b67e7013830c171297c23da26d48f811a233d42efadb2ba26d7dc7fa637996e",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW')",
+        "E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW').reason",
+        "E        +    where AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP]",
+      "kind": "failed",
+      "fingerprint": "2ad19e896e99dfcd25cf2b4274c401dcd78a2a571f24903d70cc50cf3860f5ab",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP')",
+        "E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP').reason",
+        "E        +    where AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW]",
+      "kind": "failed",
+      "fingerprint": "24f0f7e25d6e5766b8997c8986eb9b1733975a4ea0b48f86161d796c16a5087c",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL]",
+      "kind": "failed",
+      "fingerprint": "594c8b95c65b5e2153b05b315e8a2b2eaf3745cd12e0a48f9b8961f17b6f4a44",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND]",
+      "kind": "failed",
+      "fingerprint": "ac1b5761d1716c3c51856975e8cfb15bf1d050ad18d835e2f9dcda425d0c9db7",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW]",
+      "kind": "failed",
+      "fingerprint": "22c00971358bad1b682900cf774e6621c7e759a9ab2717ca9a6754653f0c2ab6",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL]",
+      "kind": "failed",
+      "fingerprint": "b09dbaefc90f6266b6d703bd967dd68944fe6cb099410319beeade52413ba082",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clientAlgoId')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clientAlgoId').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: clientAlgoId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clientAlgoId') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE]",
+      "kind": "failed",
+      "fingerprint": "3dc750568941160f2d144915aec3abb03bdad4247f7376a3d140abffeb21724e",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: leverage,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: leverage,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: leverage,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: leverage,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE]",
+      "kind": "failed",
+      "fingerprint": "99465426a949b27b3a40082d4075e0f1939cd663d2b41dfaee22a6fa94b63a85",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: marginType,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: marginType,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: marginType,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: marginType,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW]",
+      "kind": "failed",
+      "fingerprint": "89ee088a9d3558d19541fac53ae6a3b26c65e69f0ada7415f4a9616ed9356f1b",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW')",
+        "E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW').reason",
+        "E        +    where AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP]",
+      "kind": "failed",
+      "fingerprint": "89580e1bafae71605edab9ac02ea5c112d1fd2e1a9fafd27e7ee2690b46bf957",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP')",
+        "E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP').reason",
+        "E        +    where AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE]",
+      "kind": "failed",
+      "fingerprint": "909f809b8c5d85f8346e126eb51ed77708031fc9ae920a65b840b5da6c50fd23",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND]",
+      "kind": "failed",
+      "fingerprint": "18ba59fbac080d4cb795dd33f846a955ed77a2e1554d7c9c1597831b710c18f6",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL]",
+      "kind": "failed",
+      "fingerprint": "18ba59fbac080d4cb795dd33f846a955ed77a2e1554d7c9c1597831b710c18f6",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE]",
+      "kind": "failed",
+      "fingerprint": "dd153a3060d614dbc5a0927062579d22f4eb1093dd6f8fc366ffd6d26e122499",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP]",
+      "kind": "failed",
+      "fingerprint": "1777da968fa4bbb68a940d3fbedf530bce8b890026d3e4bed97e7996dff85823",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE]",
+      "kind": "failed",
+      "fingerprint": "26d88de10ce4dd22f9964565de97d9061071df3561a611629703a37fe4599c06",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,mode')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,mode').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: category,mode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,mode') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE]",
+      "kind": "failed",
+      "fingerprint": "472edec4b1a0230f20859bdb99ca8fde4303636799d4f360dea9ad064d8bce13",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: setMarginMode')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: setMarginMode').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: setMarginMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: setMarginMode') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER]",
+      "kind": "failed",
+      "fingerprint": "9c5b5efa8222c14dcc630668be2ef60db2599374498bcd39e09ce81fb980a073",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND]",
+      "kind": "failed",
+      "fingerprint": "d9ab33634f8bd162f5359ad9b988a580b7617727384fd17576fe9926a8100954",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clOrdId,instId')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clOrdId,instId').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL]",
+      "kind": "failed",
+      "fingerprint": "d9ab33634f8bd162f5359ad9b988a580b7617727384fd17576fe9926a8100954",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clOrdId,instId')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clOrdId,instId').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO]",
+      "kind": "failed",
+      "fingerprint": "d5af4cb972d615d489f54f6922811a27f888a365e7ac87e229b6d1873c235e96",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS]",
+      "kind": "failed",
+      "fingerprint": "459a43177fc979822176cd61c6a8264d3a5513ccb45ae077367a494aefac951e",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE]",
+      "kind": "failed",
+      "fingerprint": "91c60f4444665fece55daddff53d0bd9bd16248f54761fd99989fef0b0da2558",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE]",
+      "kind": "failed",
+      "fingerprint": "b26f048c091a282b7cc2585dafb391940c2ac73335ad867e175ecd84ba0e0c02",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: posMode')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: posMode').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: posMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: posMode') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE]",
+      "kind": "failed",
+      "fingerprint": "c9cb1f025422abac7c3c371d13e0d546962f928c9695a5462846ab27d97b988f",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_MISSING: isoMode,type')",
+        "E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: isoMode,type').reason",
+        "E        +    where AllowlistRefusedError('PARAM_MISSING: isoMode,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: isoMode,type') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1]",
+      "kind": "failed",
+      "fingerprint": "03022f61800e0e7545e0f2c6256ecc5259bbd2794da5b41dfd608f44dbdaa212",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W1')",
+        "E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W1').reason",
+        "E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W1') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W1') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2]",
+      "kind": "failed",
+      "fingerprint": "9adaee9f9cff8be4465ba14b911c356b6612f35daf0a294af2bf24f30f7a4e88",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W2')",
+        "E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W2').reason",
+        "E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W2') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W2') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3]",
+      "kind": "failed",
+      "fingerprint": "795df2b19d474ccaeb3446cbc3e2323ffeaccc2ca3fec90ff19f379aefac7c15",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W3')",
+        "E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W3').reason",
+        "E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W3') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W3') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4]",
+      "kind": "failed",
+      "fingerprint": "e664b5137258a1cd9feb6e7e88c207a5d2d5156caf918171532bbac298cd4ec9",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W4')",
+        "E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W4').reason",
+        "E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W4') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W4') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5]",
+      "kind": "failed",
+      "fingerprint": "5fc35bc19b53e54e1a3ea112d41aa6d9cab6d792a031bf1198d2f59820c3a399",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W5')",
+        "E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>",
+        "E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W5').reason",
+        "E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W5') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W5') tblen=4>.value"
+      ]
+    }
+  ],
+  "skips": {}
+}

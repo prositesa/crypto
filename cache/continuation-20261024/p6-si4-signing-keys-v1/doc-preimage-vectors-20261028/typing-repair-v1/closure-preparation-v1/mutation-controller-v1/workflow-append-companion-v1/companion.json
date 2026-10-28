@@ -1,0 +1,108 @@
+{
+  "schema": "si4-exact-canonical-workflow-append-companion-v1",
+  "status": "EXACT_APPEND_AND_ACTUAL_DOC_CONSUMER_QUALIFIED_NO_NATIVE_REPLAY",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_files": 1546,
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md",
+  "old_sha256": "97b77d20e86f95b79ff260c82b52a342e5500139b57fa47bc374a809a53918fe",
+  "new_sha256": "c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd",
+  "old_prefix_bytes": 213118,
+  "new_bytes": 214140,
+  "old_prefix_byte_exact": true,
+  "append_sha256": "e14960af81b66676b4d43ef93cf2043136b8a47a62f3e0adf2710db6515fa3fa",
+  "append_utf8": "\n\n## 2026-10-28 — Stop all work, then resume only Phases 5 and 6\n\nUser: «كلام واضح وضوح الشمس كمل مرحله ٥ و٦ وقفلها بشكل تام كل شغلك عليهم».\n\nThe earlier stop was executed: Kimi's goal was paused, its app closed, SI2's container paused and its host controller stopped, preserving work and evidence. ROOT and the existing team now resume ONLY to finish Phases5 and6 completely. Later branches remain preserved and inactive. ROOT succeeds stopped Kimi on existing PR20 and preserves its uncommitted bytes before repair; Kimi stays closed.\n\nThis changes workflow, ownership and priority only. Product scope, limits, test profiles, finite catalogues, authoritative acceptance, integrated independent review, verified merges and qualified release/deployment remain unchanged. Reuse valid results and record the pause and incomplete qualification honestly. Continue without routine permission questions. No LIVE/paid calls, credential access or gate waiver is authorized.\n",
+  "Root_resume_claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-6-resume-20261028\\resume-claim.json",
+    "sha256": "3170f77df75b535b21609e024a8b5bef038be8aa9d716dd50ac380266ade7d56"
+  },
+  "actual_doc_consumer": {
+    "path": "tests/unit/config/test_deferred_keys.py",
+    "function": "test_the_answer_ids_exist_in_the_recorded_answers",
+    "file_sha256": "4a1a7e03f0f337dd98091f2aa5cd246403c044d48e5f3c91c1535df77e9b06f1",
+    "AST_sha256": "9df3627ee529b2060b754060ba6365e854d77a7d6ed496ca9b26a7f878a82eb7",
+    "answer_of_row_AST_sha256": "4294734a6188af8de88742a5537bceebcdd1f6e903de95d08490778ef985f53d",
+    "actual_answer_IDs": [
+      "RD-Q-19",
+      "RD-Q-29",
+      "RD-Q-33"
+    ],
+    "read_logic": "DOCS/spec/readme-answers.md readUTF8; re.search escaped wholeword answer; positive existence only",
+    "comparisons": [
+      {
+        "answer": "RD-Q-19",
+        "old_first_match_span": [
+          5608,
+          5615
+        ],
+        "new_first_match_span": [
+          5608,
+          5615
+        ],
+        "same_truth_and_first_match": true
+      },
+      {
+        "answer": "RD-Q-29",
+        "old_first_match_span": [
+          2768,
+          2775
+        ],
+        "new_first_match_span": [
+          2768,
+          2775
+        ],
+        "same_truth_and_first_match": true
+      },
+      {
+        "answer": "RD-Q-33",
+        "old_first_match_span": [
+          3093,
+          3100
+        ],
+        "new_first_match_span": [
+          3093,
+          3100
+        ],
+        "same_truth_and_first_match": true
+      }
+    ]
+  },
+  "frozen_snapshot_doc_sha256": "cf25267c284aadb29f6690c127ba1c3663d250d11a5862930ab24e61f3c77fce",
+  "native_snapshot_chain": [
+    {
+      "path": "scripts/linux_gate.py",
+      "function": "source_mount",
+      "file_sha256": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+      "AST_sha256": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "function": "snapshot",
+      "file_sha256": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+      "AST_sha256": "880451c497e970c23ee8bd2b4716eb0f29658fdea38bbf6056dcf79d40cce9a3"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "function": "leg_spec",
+      "file_sha256": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+      "AST_sha256": "233597d986bafa712e908848d4a4a585a8e77a967aa46db1bc6741bde936af13"
+    }
+  ],
+  "native_input_scope": "The probe reads /work snapshot copied from frozen /src=archive/source; live canonicalreadme is checked only by hostcontroller.preflight effective_inputs loop.",
+  "only_live_guard": {
+    "path": "controller.py",
+    "function": "preflight",
+    "old_file_sha256": "b9c3618ce6f47a963e0fb9df2720252c838d8c0accd9c1395748d73442e412c6",
+    "old_AST_sha256": "20a48d3b7f795ee1158ad18527c5f834ebf7343883ca71ffd4d98a812861a2d5",
+    "line": 23,
+    "exact_old_statement": " for path,digest in controls[\"effective_inputs\"].items():require(sha(Path(path).read_bytes())==digest,\"effective plan/decision input changed:\"+path)"
+  },
+  "other_effective_hashes": "Unchanged and still exact; no generic doc waiver or source/acceptance/selector amendment",
+  "immutable_originals": {
+    "actual11proofs_sha256": "cd30682b9ea5cb12afd1713d0ce0bbed014fc54400c59984ea02f7f013ab467f",
+    "frozen_probe_bundle": "7fa950acce6084546d5420c395aa2f33d6072cf2705f0d1a8f234884479f43db",
+    "code_peer_review_sha256": "9c3a45605f54bacdcd78ee2f1d8368413f80bd7d10091a362348008675009e5f",
+    "preserved_preimages": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\before-workflow-append-7fa950"
+  },
+  "native_runs": 0
+}

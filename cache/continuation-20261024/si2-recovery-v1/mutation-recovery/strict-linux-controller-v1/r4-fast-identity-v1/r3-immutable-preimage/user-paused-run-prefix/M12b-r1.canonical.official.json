@@ -1,0 +1,28 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 2,
+    "passed": 3
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+      "kind": "failed",
+      "fingerprint": "a2241eb8d8662b3836b5b8ee70dae960aab44315c1977c318477b540bd468ff2",
+      "lines": [
+        "E           AssertionError: ('path', '/api/v5/account/position/margin-balance')",
+        "E           assert ('path', '/api/v5/account/position/margin-balance', ('*',)) in {('token', 'deposit', ('*',)), ('token', 'transfer', ('*',)), ('path', '/api/v5/account/move-positions', ('*',)), ('path', '/api/v5/account/set-collateral-assets', ('*',)), ('token', 'cancelall', ('*',)), ('param', 'posSide', ('DELETE', 'PATCH', 'POST', 'PUT')), ('path', '/api/v5/account/set-account-level', ('*',)), "
+      ]
+    }
+  ],
+  "skips": {}
+}

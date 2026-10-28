@@ -1,0 +1,14 @@
+{
+  "owner": "ROOT Codex01a18144/win-naji",
+  "status": "CLAIMED",
+  "scope": "ROOT Codex01a18144/win-naji; same P5 foundation successor on codex/p5-e2-cold-fixtures, target SAMEPR20. P5PLAN9cc702a0/E11 lines1470-1508 and AMENDMENT5 remain effective; SI fef05, rulesebf5124, currentreadmec9238812 workflow-onlyappend. CLAIM NEW src/trader/bus/__init__.py, src/trader/bus/outbox.py, tests/unit/bus/__init__.py, tests/unit/bus/test_outbox.py only. Actual Store Outbox cursor/read/CAS API held; synchronous bounded delivery, ack only after successful consumer, stable event_id, stop at first failure, restart redelivery, no replay as native exchange input (AR-E-04). No callbacks asserted as Guard/Recon readiness. Agent phase_closure_audit owns disjoint OMS/reservation/fill; Root owns Bus; no other files/source grants before exact claim. NEXT implement actual Bus+real temporary Store interruption/restart/idempotence checks; consumers/runtime/fullE11P5 OPEN.",
+  "source_branch": "codex/p5-e2-cold-fixtures",
+  "result_sha256": "44ddf53839e132cfac4b00cbc2b7554237dedd1f48b2c3d7ba11b688651cf5df",
+  "cold_literal": {
+    "literal": "7 passed in 2.24s",
+    "passed": 7,
+    "seconds_decimal": "2.24",
+    "strictly_under_1_5_seconds": false
+  },
+  "product_limits_changed": false
+}

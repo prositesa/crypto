@@ -20,7 +20,12 @@ def preflight(archive):
  require(sha((parent/"bundle.json").read_bytes())==APPROVED_GATE_BUNDLE,"released fullgate bundle changed")
  controls=load(parent/"controls.json")
  require(sha((parent/"controls.json").read_bytes())==load(parent/"bundle.json")["files"]["controls.json"],"released gate controls changed")
- for path,digest in controls["effective_inputs"].items():require(sha(Path(path).read_bytes())==digest,"effective plan/decision input changed:"+path)
+ for path,digest in controls["effective_inputs"].items():
+  current=Path(path).read_bytes()
+  if sha(current)==digest:continue
+  # Exact ROOT-authorized workflow append only; every other input remains strict.
+  companion=HERE/"workflow-append-companion-v1/companion.json"
+  require(Path(path).resolve()==Path("C:/Users/NSDAA/CRYPTO/docs/spec/readme-answers.md").resolve()and digest=="97b77d20e86f95b79ff260c82b52a342e5500139b57fa47bc374a809a53918fe"and sha(current)=="c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd"and sha(current[:213118])=="97b77d20e86f95b79ff260c82b52a342e5500139b57fa47bc374a809a53918fe"and sha(companion.read_bytes())=="7d97819099fd570fa9c651f21d14d974bc256cd27107ad135f768d175f5f20e8","effective plan/decision input changed:"+path)
  pins=bundle_pins(HERE)
  result={"status":"PREPARED_STATIC_GREEN_BASELINE_PENDING","source_head":SOURCE_HEAD,"source_manifest_sha256":MANIFEST_SHA,"source_zip_sha256":ZIP_SHA,"source_files":1546,"payload_sha256":PAYLOAD_SHA,"bundle":pins,"bundle_sha256":sha(json.dumps(pins,sort_keys=True,separators=(",",":")).encode("utf-8")),"source_directory":str(source),"selectors":selectors,"mutants":22,"environment_legs":["A","B"],"expected_mutant_trials":44,"expected_pytest_trials":48,"explicit_pytest_config":"pyproject.toml","no_semantic_exception_allowlist":True,"effective_inputs":controls["effective_inputs"],"baseline_ready":False,"native_runs":0}
  if load(HERE/"proofs.json").get("status")=="BOUND_ACTUAL_GREEN_FULL_AB_AND_ARM46":

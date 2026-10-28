@@ -1,0 +1,28 @@
+{
+  "name": "M21b-r1",
+  "selectors": [
+    "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 3
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "57157767458202a2cdbc7d92c68caa164ab84b97d888a6f316d7eab211c4e81c",
+  "observation_sha256": "0b2f93a1fb47fc0e9517eed63f957a093b0025eb7bdcf8ea122b8bc9352f49ac",
+  "log_sha256": "2e95286a9053c2281fad41631d3a50f342d715683dd56a2fdc40e9786107e213"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "M18-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "c29b404452405b3e7e10ff471af5b221f98a98015eae1e2049991d15fc4dc197",
+  "observation_sha256": "24cd0ec2941ddc52a5d3f5e32cc3dd856038be70167bf0c6ac18c0ca45966e03",
+  "log_sha256": "27989e93a5d268a2cddb9d8e08038ee4674618d752ddef34f54f95970e7ae47b"
+}

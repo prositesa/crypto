@@ -1,0 +1,73 @@
+{
+  "schema": "si4-M21-probe-independent-code-review-v2",
+  "status": "CLOSED",
+  "findings_count": 0,
+  "findings": [],
+  "review_scope": "CODE_ONLY; pending actual full/ARM proof binding, not execution or mutation/phase acceptance",
+  "reviewer": "/root/si2_acceptance_audit",
+  "author": "/root/si4_acceptance_audit",
+  "reviewed_utc": "2026-10-28T12:43:53.652723+00:00",
+  "prepared_sha256": "24fdd72899e0452a8498d2ff66f0ee9e1b8e440a7189ac61155227a267503941",
+  "probe_bundle": {
+    "controller.py": "b9c3618ce6f47a963e0fb9df2720252c838d8c0accd9c1395748d73442e412c6",
+    "inner.py": "5f6b0fa6c7b9e775562929f473f3f1867d4f6ebdc7fcedb41c7be164d06b972d",
+    "strict_plugin.py": "c04a71c191dc6521bce1f05480285594aa09e51f6d70c9fb7267f8d32e56794f",
+    "si4_common.py": "53e7f395afed192a2d8076560b0593e9684c183d56d471688895e0f4dff8dcf0",
+    "payload.json": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+    "proofs.json": "ed51ae7d82bc7d626df674c67970920f9aafec711214f0a981f3730e9fb0a450",
+    "provenance.json": "0fc9c12b4cbcce2478f1b270e1ee75e8733455b4f95b67cc5150e13489d02012",
+    "probe_controller.py": "bbe1eb4442246a6c08832514ae7d5a5c5d038248f0b6ae159d2e74d0e28cf3ab",
+    "probe_inner.py": "e9c50e728d2c687eb7196e81f11bafa4d931a0400b28bdc321bf78b9238cd1de",
+    "probe_observer.py": "1b71ab8a2469d40343f6fcae5b3a7a4285b4cd07582d70479bee298c7084d574",
+    "probe-policy.json": "0134f20c7d0a14cb35d4bd6316aefcec4f7071560b2193c92ea62e57d512a7c5"
+  },
+  "probe_bundle_sha256": "ff759fd0a5c6c3163ae1ee90cc348c30c11b0db79fc531abb4c6d1a338ab99f8",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "payload_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "resolved_prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\independent-code-review-by-si2-v1.json",
+    "sha256": "90c651cee6cd929f484ffc41b44c0fb4b6c00d71f184dd1d179359c20e637779",
+    "R1": "Actual unchanged OWN4 receipt source_head/source_zip_sha256 keys read.",
+    "R2": "Observer closed flag sets exactly match native source Literal aliases, including UNCHANGED/NONE.",
+    "R3": "Actual pinned gate file regular/no-symlink/SHA validated before importing it.",
+    "R4": "Telemetry exit/phase/exact IDs and setup/call/teardown plus call-outcome parity validated; raw facts retained and canonical copy separate."
+  },
+  "independent_controls": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\independent-code-review-by-si2-v2-controls.json",
+    "sha256": "db6d14bebf49341662d24c1cca46c8a941de4332544d4efb1978ef01fb952f37",
+    "positive": 3,
+    "negative": 15,
+    "native_trials": 0
+  },
+  "scope_confirmed": {
+    "changed_helpers_only": [
+      "si4_common.py",
+      "probe_inner.py",
+      "probe_observer.py"
+    ],
+    "all_other8_bundle_entries_byteexact": true,
+    "original22catalog2cce_and_exact_M21source_edit_held": true,
+    "strict_original_AssertionError_predicate_no_exception_allowance": true,
+    "same_one_B_witness_pristine_mutant_restored_3_processes_only": true,
+    "source_NODE_origin_hash_configuration_and_new_telemetry_phase_identity": true,
+    "readonly_SOURCE_fullinventory_sourceZIP_runtime_image_proofs_release_before_after": true,
+    "scratch_exact_inverse_and_finally_target_restore": true,
+    "governed_offline_native_ContainerSpec_and_fresh_process_bytecode_prefix": true,
+    "telemetry_no_args_f_locals_Secretaccess_foreign_exception_text_or_clocks": true,
+    "function_attempts_and_closed_replacement_flags_never_assumed_two_actual_commits": true
+  },
+  "pending": {
+    "baseline_ready": false,
+    "actual_full_AB_and_ARM46_binding": "Pending proofs.json; re-evaluate actual raw/official summaries via unchanged strict judge after both GREEN. Binding changes final bundle and requires final exact Root review/release.",
+    "semantic_adjudication": "UNDECIDED; predicted VaultPermissionError/PERMISSIONS remains UNQUALIFIED diagnostic, never automatic acceptance.",
+    "execution_release_eligible_now": false,
+    "native_runs": 0
+  },
+  "limits": {
+    "no_source_test_toolbundle_Git_Handoff_memory_edits_by_reviewer": true,
+    "no_Docker_pytest_lint_native_executed": true,
+    "not_long21or22campaign_or_wholeSI4acceptance": true
+  }
+}

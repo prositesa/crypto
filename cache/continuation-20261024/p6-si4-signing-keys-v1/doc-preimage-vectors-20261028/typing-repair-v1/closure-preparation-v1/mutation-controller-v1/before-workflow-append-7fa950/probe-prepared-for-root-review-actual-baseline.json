@@ -1,0 +1,91 @@
+{
+  "status": "ACTUAL_FULL_AND_ARM_BASELINE_GREEN_CODE_HELD_PENDING_FINAL_ROOT_PROBE_REVIEW_RELEASE",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "source_files": 1546,
+  "payload_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "probe_id": "M21_BATCH_DOUBLE_PUBLICATION",
+  "probe_bundle": {
+    "controller.py": "b9c3618ce6f47a963e0fb9df2720252c838d8c0accd9c1395748d73442e412c6",
+    "inner.py": "5f6b0fa6c7b9e775562929f473f3f1867d4f6ebdc7fcedb41c7be164d06b972d",
+    "strict_plugin.py": "c04a71c191dc6521bce1f05480285594aa09e51f6d70c9fb7267f8d32e56794f",
+    "si4_common.py": "53e7f395afed192a2d8076560b0593e9684c183d56d471688895e0f4dff8dcf0",
+    "payload.json": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+    "proofs.json": "cd30682b9ea5cb12afd1713d0ce0bbed014fc54400c59984ea02f7f013ab467f",
+    "provenance.json": "0fc9c12b4cbcce2478f1b270e1ee75e8733455b4f95b67cc5150e13489d02012",
+    "probe_controller.py": "bbe1eb4442246a6c08832514ae7d5a5c5d038248f0b6ae159d2e74d0e28cf3ab",
+    "probe_inner.py": "e9c50e728d2c687eb7196e81f11bafa4d931a0400b28bdc321bf78b9238cd1de",
+    "probe_observer.py": "1b71ab8a2469d40343f6fcae5b3a7a4285b4cd07582d70479bee298c7084d574",
+    "probe-policy.json": "0134f20c7d0a14cb35d4bd6316aefcec4f7071560b2193c92ea62e57d512a7c5"
+  },
+  "probe_bundle_sha256": "7fa950acce6084546d5420c395aa2f33d6072cf2705f0d1a8f234884479f43db",
+  "baseline": {
+    "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+    "source_manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+    "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+    "source_files": 1546,
+    "judge_sha256": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux",
+    "full_counts": {
+      "pytest-A": 40058,
+      "pytest-B": 40058
+    },
+    "ARM_passed": 2983,
+    "proofs": {
+      "root-bundle": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+      "root-controls": "b28de248670e0bdee409fd23bc78e0e7ecc61d71c6af5ebc120a8894205e3630",
+      "root-release": "29d4f2c256eddf16b12ee7b25ba1408b9884b386833b692a0dd787ed498bedde",
+      "root-adapter-review": "c39c046398f756edbd685dd3894f6cf82dbe9964a2685d4a6aec9de11fa48674",
+      "source-own4-review": "2a7a99f044a1812b5615526e3495702dd47db56daeca0c4fc54df95f07a67032",
+      "full-summary": "736feffd6d9b5de2021205c0dc888e3781c5e23df60d0d5116ed8f6c9bf68a1d",
+      "pytest-A-log": "16eba6c9f1eea8f60c9f53f4bb0cf995a40000b1dee900bddb7296ee7a9d8e34",
+      "pytest-B-log": "f48e6f4c89e47081d4d74db6f2f50f222aff6cc653453e2678508401870a3f7b",
+      "tools-log": "a607280f5364428a8efdcd85ec7dc678f0119a617981d3991abcf210ef0834c2",
+      "arm-summary": "271c5872b3b2923f9e8ede808d78f9350500708afca2a606194a0ce59b6d4316",
+      "arm-log": "6cc43305e613eda8b60a821839c9a9e4c3951e82cd4ba720c30c816c64d64223"
+    },
+    "effective_inputs": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\fv-design\\PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "97b77d20e86f95b79ff260c82b52a342e5500139b57fa47bc374a809a53918fe",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+    }
+  },
+  "preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-preflight-actual-baseline-v1.json",
+    "sha256": "8522beab50b53b19153277c69a7ec86b41e090fcd09355f422691540aff77bc8"
+  },
+  "code_only_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\independent-code-review-by-si2-v2.json",
+    "sha256": "9c3a45605f54bacdcd78ee2f1d8368413f80bd7d10091a362348008675009e5f",
+    "original_bundle": "ff759fd0a5c6c3163ae1ee90cc348c30c11b0db79fc531abb4c6d1a338ab99f8",
+    "all_code_held": true
+  },
+  "only_bundle_delta": [
+    "proofs.json actual11 saved native proof bytes replacing explicitPENDING"
+  ],
+  "proofs_sha256": "cd30682b9ea5cb12afd1713d0ce0bbed014fc54400c59984ea02f7f013ab467f",
+  "baseline_qualified_sha256": "94b4512ab13696163da78535c9262f35a1f4378fd8012d4598be7f1b1e57b94d",
+  "native_legs": [
+    "B"
+  ],
+  "mutant_trials": 1,
+  "total_pytest_processes": 3,
+  "exception_acceptance": false,
+  "new_native_runs": 0,
+  "old_gates_or_tools_replayed": false,
+  "next": "Root final exact11proof bundle review/release forONE original M21 diagnostic; no longcampaign or exceptioncredit without explicitRoot adjudication."
+}

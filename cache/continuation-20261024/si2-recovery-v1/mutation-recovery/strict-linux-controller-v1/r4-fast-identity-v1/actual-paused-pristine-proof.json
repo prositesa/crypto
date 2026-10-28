@@ -1,0 +1,84 @@
+{
+  "schema": "si2-user-paused-pristine-nochild-proof-v1",
+  "status": "ACTUAL_PAUSED_PRISTINE_NO_CHILD_READONLY_VERIFIED",
+  "observed_utc": "2026-10-28T13:45:23.749235+00:00",
+  "container_id": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "container_started_at": "2026-10-28T12:26:00.385823242Z",
+  "container_paused": true,
+  "container_state": {
+    "Status": "paused",
+    "Running": true,
+    "Paused": true,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 54948,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-10-28T12:26:00.385823242Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "work_identity": {
+    "READONLY_DOCKER_CP_STREAM_NO_FILES_WRITTEN": true,
+    "container_id": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+    "paused_before_after": true,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+    "expected_files": 1530,
+    "actual_files": 1530,
+    "pristine": true,
+    "file_differences": [],
+    "unknown_files": [],
+    "nonregular": [],
+    "actual_directories": 156,
+    "expected_directories": 156,
+    "directories_equal": true,
+    "extra_dirs": [],
+    "missing_dirs": []
+  },
+  "full_readonly_docker_cp_stream_output_sha256": "ee5cefe549cea435c1cc39751c35decaac85463a6ad1253328a9d0fb0b228092",
+  "actual_filemap_equals_frozen_manifest": true,
+  "filemap_sha256": "37e56e1cd997a3f104e711e70cb3c9c46559a4b970dcbf2602f6f9ccb24f6d8d",
+  "manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "processes": [
+    {
+      "pid": 54948,
+      "ppid": 54925,
+      "stat": "Ss",
+      "cmdline": "/sbin/docker-init -- /opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+    },
+    {
+      "pid": 54962,
+      "ppid": 54948,
+      "stat": "S",
+      "cmdline": "/opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+    },
+    {
+      "pid": 54974,
+      "ppid": 54962,
+      "stat": "S",
+      "cmdline": "/opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+    }
+  ],
+  "inner_pid": 54974,
+  "inner_ppid": 54962,
+  "inner_cmdline_argv": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/si2-inner-r3",
+    "/si2-control/inner.py",
+    "3.14.8",
+    "x86_64",
+    "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+    "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+  ],
+  "inner_cmdline": "/opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH",
+  "no_pytest_child": true,
+  "full_top_text": "PID                 PPID                STAT                COMMAND\n54948               54925               Ss                  /sbin/docker-init -- /opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH\n54962               54948               S                   /opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH\n54974               54962               S                   /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH\n",
+  "source_bundles_or_container_mutated": false,
+  "signals_or_unpause_sent": false,
+  "authorization": "Evidence only. ROOT alone may verify /proc exactcmdline+PPid and still-paused/no-child preconditions, queue ONE SIGINT to this inner in host PID namespace, then unpause exact fullCID. Never send SIGINT to PID1/wrapper."
+}

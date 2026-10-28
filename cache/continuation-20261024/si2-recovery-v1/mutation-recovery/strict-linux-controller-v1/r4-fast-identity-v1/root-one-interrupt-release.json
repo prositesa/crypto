@@ -1,0 +1,24 @@
+{
+  "authority": "ROOT",
+  "status": "ONE_INTERRUPT_RELEASED_AFTER_ACTUAL_PAUSED_PRISTINE_PROOF",
+  "container": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "pid": 54974,
+  "parent": 54962,
+  "proof_sha256": "2ba988cb5ad9faadc4cb6f22fc59ec38f685c905d102465b9c974d30c8bec06f",
+  "top": [
+    [
+      54948,
+      54925
+    ],
+    [
+      54962,
+      54948
+    ],
+    [
+      54974,
+      54962
+    ]
+  ],
+  "action": "queue one SIGINT to exact inner then unpause same container; preserve actual cleanup/result; no host-final fabrication"
+}

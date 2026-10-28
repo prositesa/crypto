@@ -1,0 +1,104 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 11
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/order/test]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+      "kind": "failed",
+      "fingerprint": "ff0b5b15becaa6e350cb2be82800c32988be2c97fc9658938f4da5a20904271c",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_VALUE: positionSide')",
+        "E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.DENIED: 'DENIED'>",
+        "E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: positionSide').reason",
+        "E        +    where AllowlistRefusedError('PARAM_VALUE: positionSide') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: positionSide') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+      "kind": "failed",
+      "fingerprint": "ff0b5b15becaa6e350cb2be82800c32988be2c97fc9658938f4da5a20904271c",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_VALUE: positionSide')",
+        "E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.DENIED: 'DENIED'>",
+        "E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: positionSide').reason",
+        "E        +    where AllowlistRefusedError('PARAM_VALUE: positionSide') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: positionSide') tblen=4>.value"
+      ]
+    }
+  ],
+  "skips": {}
+}

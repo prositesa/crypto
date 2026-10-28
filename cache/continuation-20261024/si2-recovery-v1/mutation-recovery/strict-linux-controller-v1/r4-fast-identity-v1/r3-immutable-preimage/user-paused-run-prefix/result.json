@@ -1,0 +1,1516 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "rounds": [
+    {
+      "round": 1,
+      "mutations": [
+        {
+          "id": "M01",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "8794e748ac5b26b8f1fba8e8a159a6c6b4d57f662c56a528df23a5e1a4c31db3"
+          },
+          "trial": {
+            "name": "M01-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+              "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]"
+              ],
+              "ancillary_not_credited_ids": [
+                "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+              ],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "749be134336134962a3c8dda48da38a42fecf05b086887941dd23650fa353ab4",
+            "observation_sha256": "7f39ac52f13bc9859704487be7341cc29c33d5a347e6c7b330e6bd720a9879f0",
+            "log_sha256": "5671d2852b66f41e0e306cec8d5a80522b79062ffbbba0e3c6738ef91ea43a94"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M02",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "c445b50e017c40bccbd66fbe4622136c209680a2cc0ac24bebdc52dbb816a1e4"
+          },
+          "trial": {
+            "name": "M02-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix",
+              "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+              "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+              "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+              "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/order/test]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin]",
+              "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 11
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/order/test]",
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders]",
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders]",
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll]",
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin]",
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer]",
+                "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x]",
+                "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+                "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+                "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "eb5c3117bc462fa2b6fb6077a25e1bcb47ac6c4d48b341b6771c0c2783d0e77f",
+            "observation_sha256": "cd9a752958eeabebf6f1fb2a48fa6bf6c793336054c3580e59962ac3f384842b",
+            "log_sha256": "ccd4931dbcc218120f0564bf09cab6a35e36a2521d66bd28b22130607f96375b"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M03",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "3c22d2747cec17507147c055394270b45c6bc44ff2df4a6fb48218762f18fcc9"
+          },
+          "trial": {
+            "name": "M03-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "f114d385a0c709d1c1f438c51143db62ba06162efbfd9fa292fd4bf22704e30d",
+            "observation_sha256": "cd0beb10143a1928f476f19fcb29ac76645d06df5a7f1f7b4352fc7ad2490bb1",
+            "log_sha256": "240b8ce7c5bf6dcb11f05ceb691fa1baf28d6e0e7a250288e3567548fecb13ad"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M04",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "1da6f7a57ba0c5239cba84d1123b82c7b70c1e3984a0c790b094385660a50c04"
+          },
+          "trial": {
+            "name": "M04-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "752c6143b057f924cf6bfd06a40259d20936fd673a42ba2ceae2104fa37dcabe",
+            "observation_sha256": "540e6ecad237ddd43ee98a42826fd948e919827ce84d3be00aaaa3e73e19ae14",
+            "log_sha256": "d1eaacc6b0eeab1944b685ee832b1ec3a19643abda22d3113e32e90e584d7582"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M05",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "7cc31d09c21452077d979141c6c9f4e0569fa6f41704747140d7542e8ffd7bf2"
+          },
+          "trial": {
+            "name": "M05-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "fc5d6036d917ea26074b80eef3ef5ea51726b7d717bddb5712c2cddd574174e9",
+            "observation_sha256": "9c00cd05dd78fc54826b318f667042fd49b2cd82f06ff18ee7152133c6d2ae41",
+            "log_sha256": "b4fe69a155f5dc4e76a95f21624436563381faf72e8e0a7c073d76801f1ca5ce"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M06",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "46f8eb9c1345d0ab8df438f3adfbdf1edebc8d774e13f4a38a6f4818a0845861"
+          },
+          "trial": {
+            "name": "M06-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_OPTION-BYBIT_LINEAR-BY-ORDER-CREATE-params1]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-OK-ORDER-params4]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params2]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params3]",
+              "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 4
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+                "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "19c527b0908ebce9d3f61d61de5cb96d3690e4d2c01a9f7af19f5c0d319533c4",
+            "observation_sha256": "cb08efb89ce4564780d62717c92afd7a7bf46e150328dc0fbb3f6c99a5ab453c",
+            "log_sha256": "b736773a8fb8ee6e0aac2dc2a76245b7c7e50ad3f6be23350697c8ae137850ed"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M06a",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "d9d8f52ee6871c42916f8f1c2913a9a00c8ac681368308d4eaad3246f8129eac"
+          },
+          "trial": {
+            "name": "M06a-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+              "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+                "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "b39fc5524a035d1527e0bdb2fef44a595101880ac27251eea44ca50245e46743",
+            "observation_sha256": "1966dea98d1f7520af4b4130825d58e4175b64dbb13998b4c1d10e507ca55177",
+            "log_sha256": "cfd3340c421ba7179a04033f3d653c7dcf14c7dbf5b081ec321a5ebd04a553b7"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M06b",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "179d6cb6deb8c81f8ed496667ced24a949f0236c4e5954307f73eea4115c695b"
+          },
+          "trial": {
+            "name": "M06b-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+              "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+              "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1]",
+              "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4]",
+              "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3]",
+              "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2]",
+              "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 4
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+                "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "764795890f0550a7592cf0838267ffd7440f1fc748a4922684da4202f561ee46",
+            "observation_sha256": "dec70116acaf8eb229aea703e8eebb5a193f3135fc508a8cfb6b4748ad43236b",
+            "log_sha256": "2c7986dbda19e9ec8cec290b679dcdd27acb2c056ea4f29e7db8eba0900517dd"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M07",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "2d00d808cb13e00871952001059fc325db0fa4eb4b4ac69ba48c717c56c1a617"
+          },
+          "trial": {
+            "name": "M07-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+              "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+                "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "76d9d69cf82b2675a89f0cccbf1d2146c2375a269081251f4e00aa728c374502",
+            "observation_sha256": "2967af7948d9fd721e332f585cda815859eec6b789f16d131b9bac88672656c9",
+            "log_sha256": "c60c1eeb25b0a140f616b768277c2329ed1689e7eb2f1dfa3d74a1ca9f939770"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M08",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "9b590ffaa843e859cc0028a4364c91f2af21173860b02772ffbef5ce1b8049f7"
+          },
+          "trial": {
+            "name": "M08-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15",
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+              "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+              "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+              "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+              "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+              "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 6
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+                "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+                "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+                "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+                "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]",
+                "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "e7bbf72c61f1ee57569289e3dede47a18e9f8fd1d770cbf9217eeace5a0087f3",
+            "observation_sha256": "f28dedd3a3bd4135808e0b702a3c4cabc05cae96afa1cd207705611c46136db2",
+            "log_sha256": "80a0a3ee983cc66c47dd665bee7db0578fa170080e97dd7be1fd3f5904b6b668"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M09",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "ee2493f07e3f4df2cbbc83e5922d98d4b7cc5ff4558b7ece48631c54bd35aaaa"
+          },
+          "trial": {
+            "name": "M09-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "2d0a50ebdbfda8f7f36b3444d64816f3f8bed58dd2c41aec720541fbefbe738d",
+            "observation_sha256": "ecf87cd6604e6c20dd098d7259a9fc4ff823ac91e0f9abe98fe522d89cdbe020",
+            "log_sha256": "7d88c18e806fce4701aa6bc4afc4a82d2923beeea778361b5f766942c0737e4a"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M09b",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "0fa2870ebe64fbee21d89da6cdab2fe754686fffd91139d6ddd9ff055006c867"
+          },
+          "trial": {
+            "name": "M09b-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+              "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+              "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 3,
+              "passed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+                "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+                "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "a90e31fc27db523e0b34281fcf6715366f695048ca9edea9554cf92ae2f62e62",
+            "observation_sha256": "2f848ca57a208f467987698bf69705f34e7e57cee3787a3143e8c876ef4aab27",
+            "log_sha256": "d3e7c05e20df9146add5f455e3dc6dad5b89d4331a3e0fd1bd15b101260a3aba"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M10",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "2486e21b0761b3a7466ddd1b94774a2eaa884cc0213ec61832483b37df6fc0fc"
+          },
+          "trial": {
+            "name": "M10-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0]",
+              "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1]",
+              "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 26
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/]",
+                "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "57d64b24f70dc5b87c2782ac0a1b76e52bec004a2324e2331d9b39cb84872779",
+            "observation_sha256": "44c3844cef03a4f8a3b76738bbb13904c5242842d80e5b29b04a43571966cddb",
+            "log_sha256": "1053438dedeedf0195e1dfe42d529a141f94f75e6991de3249ee11aa64f427ac"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M11",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "5e970abd784cff96de1f9955643ed8574822fd666800aff81b54bac88b276e4c"
+          },
+          "trial": {
+            "name": "M11-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 38
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "69a27b29231aa50a33b540a65e18035b4a52e9d451dc72f00362bb65b9bc989d",
+            "observation_sha256": "6e9c519045a8a826e7eacee9637f9199ae9edd70de76fb9ca0d16a61bc870e52",
+            "log_sha256": "7949742ad7f9e14c911b5c1220f802bf436b37bb33ca9502ded88e951690f098"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M12",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "5a77158f009f5a7d090d57c8713578b7bd13f809587f93bb81e3b1138ae1fabf"
+          },
+          "trial": {
+            "name": "M12-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage]",
+              "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 7
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order]",
+                "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "e5686fdf1d1137de764f2e3904c0b720d7ba612658d0af5d6706fc5d8386927e",
+            "observation_sha256": "e942c9e9639c2899eda50ae58039b1c1666f38851ce69a75352a5d486f82b1f9",
+            "log_sha256": "afaf63c074a997d0cef2b86ce4ba4fa5af5fd38287cf2143e7bbaa09db695f54"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M12b",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "17d5fb8f7617622e67db52c78fc284dad2840358730cdeff976388e2e738b76f"
+          },
+          "trial": {
+            "name": "M12b-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+              "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+                "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "d3afa72bd20914cca03102e0a14f7fb9e9207a4ef5e3c38b595f6b4c2ac3786b",
+            "observation_sha256": "389f69ef0f90b015aef6ed9665953adc244e578b2f453dc13974036ccf264039",
+            "log_sha256": "43c6383a01c0b11356c57ab4170b7f6cbafda473198b841ae61f5d3fb6426551"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M13",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "2efffe234a717951b1ac06ef91cd48202cbac38bd992855c2dbdf4706e46def3"
+          },
+          "trial": {
+            "name": "M13-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+                "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "0da1a8d14d9d2f479b3fe000504f0bd5bfb39705dd23126149aa9c98495df1ab",
+            "observation_sha256": "a1129c09441b8128a6b11316d31717f31bc2cbf4a562189e775fedd2b20ca77d",
+            "log_sha256": "ab316c800cdfb56b5704ae0ebb4447621d610273b6c19014bb366d0eec21ef7d"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M14",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "524cc7dab8173083b5c8a30f4071c0665715d6ac494276b9c1ea67d557b99769"
+          },
+          "trial": {
+            "name": "M14-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+                "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "ab6b6041941e4fb637f550344a8d660bdeed57e8410a34b4225830f4f7e01c8c",
+            "observation_sha256": "462413701578e11479c42c656087f2dbd0634b15604ee6cdd103f706b69fa7b8",
+            "log_sha256": "01b887ec57b5cb68d7a9bdcb734f1bcbf66a3c4aa57d801d111939b793eca791"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M15",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "8341ab21bc7260eb7ea344ea096373371add1595941a0f1ec52ed97622aa7fb6"
+          },
+          "trial": {
+            "name": "M15-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "2626ac6f7c48b60026e60d0ff32b165093a8bec3667f71d875b4917a74f9e990",
+            "observation_sha256": "0ffa9290fc6267946c36bb7e6e7ba151c327aefffa6dbb6ef3d41c94ade99eb5",
+            "log_sha256": "1e091302f6871fc80af6d70e18f58431b545cd462d4250ecee444917d964865f"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M15b",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/kraken.json": "14d6873aad078e4a3aad08fccb2cc8efcc3e8bff666dd31fcf654f97ee3c4abe"
+          },
+          "trial": {
+            "name": "M15b-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+              "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+                "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "a8b309267c7cde93270538567a66718604453ea96d659beae20b7ca7090b87fe",
+            "observation_sha256": "bb13a95e356ba851ae0fd728fb209baf18720c2fc682247f936d56b17eaf9813",
+            "log_sha256": "20c7b6762817fb1f729febd6049a790b22eae7befda03f8a763835676fb4a241"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M16",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "dddeabe98f319c71182d201baa8a42aa12f348e68535ff88ff4ee2ab982714f0"
+          },
+          "trial": {
+            "name": "M16-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+              "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+                "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+                "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "2fc0a4e89bb29e159a69dc97094237320cb1c318bd9137d2737dc978bcc19e57",
+            "observation_sha256": "e8eac1dd52fd7a38f6409b2494ae4cc3cf9783fe983feafa6b7302e530670903",
+            "log_sha256": "d4219633365aa383b0ede86969adee5afea45e464c097970ec01f5a38b1c5d91"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M17",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "4cc3f64e8b5a01790946aa7c8f772cd98c867a59e98ca69693ccca61b536b69c"
+          },
+          "trial": {
+            "name": "M17-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]",
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]",
+              "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]",
+                "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]",
+                "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "865e2f1415e6ff871efedd01538829d6f3f3fb62062e67049c033c75e6e39f51",
+            "observation_sha256": "a35ce9a30fd5f1a3a406f6f68a66f04f079f06c9601e8d9d18a22d4782c4079f",
+            "log_sha256": "b4df40f1be5d42e8d1047ba796b3d1970dabac8aec370e95cf1e15dbb25757a9"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M18",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "b621b27acc27c31770d78779a732b09a6a4935f0b9289745e5771dfccba7b308"
+          },
+          "trial": {
+            "name": "M18-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "c29b404452405b3e7e10ff471af5b221f98a98015eae1e2049991d15fc4dc197",
+            "observation_sha256": "24cd0ec2941ddc52a5d3f5e32cc3dd856038be70167bf0c6ac18c0ca45966e03",
+            "log_sha256": "27989e93a5d268a2cddb9d8e08038ee4674618d752ddef34f54f95970e7ae47b"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M19",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/okx.json": "817b1740b18b21a555a00242c88d8c32d653884e71c431e49cb9b423b04c644a"
+          },
+          "trial": {
+            "name": "M19-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+              "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+                "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "066932e891defe3ba19bfd9484d48e2ca8c87cc654b111cea0a5d12b1001cd84",
+            "observation_sha256": "9ab371769d0f5ad67c97e2ac38184bd19401da4bfb4807e0705af67bb4c6a440",
+            "log_sha256": "84105921039ab1c71c8d2173a9d91b96af3d87ebf67ae82ded023186cb11d157"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M20",
+          "killed": true,
+          "mutated_files": {
+            "tests/safebox/frozen/test_allowlist_pins_binance.py": "1905ce31536087a6396a9461d79644878a1b3c2b388747380a46fa1fe4a97917"
+          },
+          "trial": {
+            "name": "M20-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "65a98de426c75bb4e7fa3bd84efdac0dd5153870ff09bbd17171ddbdb7291de8",
+            "observation_sha256": "1ed5b347b27a58a11a74f36f6cd6027bbf22f07ee973237e0a2fbf6df7d618c5",
+            "log_sha256": "76c97f0c78f9c18222c0ef835933246e15a3908c7aea3b55c4929eccf53c53d9"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M21",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "d7816c5434c11e67a1ad3c26089d9f2631f57e853bbce92e66df0bbd0f32c031"
+          },
+          "trial": {
+            "name": "M21-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "57157767458202a2cdbc7d92c68caa164ab84b97d888a6f316d7eab211c4e81c",
+            "observation_sha256": "0b2f93a1fb47fc0e9517eed63f957a093b0025eb7bdcf8ea122b8bc9352f49ac",
+            "log_sha256": "ff4beeade968b591668f3dab892b5a4261088c4a5b5d3586a183c2f133775383"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M21b",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "d7816c5434c11e67a1ad3c26089d9f2631f57e853bbce92e66df0bbd0f32c031",
+            "src/trader_safebox/venues/common.py": "301a840c75b648d0d9c83f49f12b0dd5c99626e20976a75c943532a457460460"
+          },
+          "trial": {
+            "name": "M21b-r1",
+            "selectors": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+              "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "57157767458202a2cdbc7d92c68caa164ab84b97d888a6f316d7eab211c4e81c",
+            "observation_sha256": "0b2f93a1fb47fc0e9517eed63f957a093b0025eb7bdcf8ea122b8bc9352f49ac",
+            "log_sha256": "2e95286a9053c2281fad41631d3a50f342d715683dd56a2fdc40e9786107e213"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "X01",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "184e44a7b1048e62ca52587826a466d67f7475bd5637d5c7d27a3fe3a7c8f2dc"
+          },
+          "trial": {
+            "name": "X01-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]",
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+              "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 3
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]",
+                "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+                "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "391a91731119e8be7080ac72f337f68f850b348330f39d7ac3c0dc51e513fcad",
+            "observation_sha256": "93ebf8c7d98f635914374321de0d3458d256470b8ad158682ed1111cc98af4dc",
+            "log_sha256": "3a6ad4ce77850b633b8c0885f32cf084d0530dc5da1973277f6766c1b5094e12"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "X02",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "221ed483f5a43bba3769e91502ea4746f8407bfb8066ab626ed14ebadb2a5e38"
+          },
+          "trial": {
+            "name": "X02-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ENTL0100000000000000000000000000]",
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ent-L010000000000000000000000000]",
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL01000000000000000000000000000]",
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000I]",
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000]",
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entX0100000000000000000000000000]",
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entl0100000000000000000000000000]",
+              "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 7
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "1ae208054b2088c246f0e8c9559ca43a664386cb034c5d68feacdf7a203fe4e9",
+            "observation_sha256": "8d1c24e0666270faa809a8048b83ad93591c225d335fc31adc1c1d207303116f",
+            "log_sha256": "f7c16e5a2e8d83f8b67591900bd3c4d82cfb6985d3dee3c1937811bbbdfc51a4"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "X03",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/venues/common.py": "d70107b5a7411fb3373916f2e947d92c9da4f3648e35e6cedea3bcfcef3349d7"
+          },
+          "trial": {
+            "name": "X03-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs0]",
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+              "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 1
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+                "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "c090e3755af508b8fbd04535a5c03d3d24d8fe867a274b6f4fd142505681f1fd",
+            "observation_sha256": "21451573f7fb19ac29ae5a6c5b90efcbcbf26284f1e29bdb2407349c6723b50b",
+            "log_sha256": "36278b15e600566c5d99cae89aae5b4155538b6936a789f2bf76478cbe646d95"
+          }
+        }
+      ]
+    }
+  ],
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "platform": "linux",
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "source_pins": 1530,
+  "network": "none",
+  "native_trials_executed": 31,
+  "contracts_sha256": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
+  "semantic_adjudication": {
+    "X17": "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+  },
+  "baseline": {
+    "name": "baseline",
+    "selectors": [
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds",
+      "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+      "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused",
+      "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused",
+      "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused",
+      "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused",
+      "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+      "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+      "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only",
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price",
+      "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+      "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]",
+      "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+      "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15",
+      "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+      "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only",
+      "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+      "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix",
+      "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only",
+      "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+      "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+      "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form",
+      "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar",
+      "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path",
+      "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+    ],
+    "expected_node_ids": [
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-/api/v5/account/positions-params2]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-/api/v5/trade/orders-pending-params1]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_OPTION-BYBIT_LINEAR-BY-ORDER-CREATE-params1]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-OK-ORDER-params4]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params2]",
+      "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params3]",
+      "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+      "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs0]",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]",
+      "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3]",
+      "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/FAPI/v1/order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/%6Frder]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/../v1/order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/./order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1//order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/ord\\xe9r]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/order/]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/order?symbol=X]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v10/order]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1]",
+      "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[fapi/v1/order]",
+      "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused",
+      "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused",
+      "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+      "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+      "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only",
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+      "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]",
+      "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+      "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/order/test]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin]",
+      "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]",
+      "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+      "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only",
+      "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+      "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0]",
+      "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1]",
+      "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[market]",
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc]",
+      "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+      "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+      "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form",
+      "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ENTL0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ent-L010000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL01000000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000I]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entX0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entl0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]",
+      "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage]",
+      "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order]",
+      "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+    ],
+    "pytest_exit": 0,
+    "outcomes": {
+      "passed": 179
+    },
+    "problems": [],
+    "causal_classification": {
+      "primary_assertion_ids": [],
+      "ancillary_not_credited_ids": [],
+      "semantic_contract_breach_ids": []
+    },
+    "official_sha256": "f30854cee16b5467fe9368cea802a2b7ac74036a8378fbecc6d78d7fff4de6f7",
+    "observation_sha256": "2ba484c43e9a8d8a8601618b79339a716177549ba08097915a452cef140214d3",
+    "log_sha256": "020718ac8e10069819799aee143d6119557f3557ce3f381d95525b3020c1cc28"
+  },
+  "failure_type": "KeyboardInterrupt",
+  "failure": "",
+  "source_zip_before_after_exact": true,
+  "final_source_and_scratch_identity_exact": true
+}

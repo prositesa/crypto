@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/si2-control/inner.py", line 112, in main
+    identity(pristine)
+    ~~~~~~~~^^^^^^^^^^
+  File "/si2-control/inner.py", line 46, in identity
+    require(inventory(SOURCE, gate.PRUNED_DIRECTORIES) == pins, "read-only complete source inventory/hash/type drift")
+            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/si2_common.py", line 54, in inventory
+    result[path.relative_to(root).as_posix()] = sha(path.read_bytes())
+                                                    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 778, in read_bytes
+    return f.read()
+           ~~~~~~^^
+KeyboardInterrupt

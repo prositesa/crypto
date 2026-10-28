@@ -1,0 +1,24 @@
+{
+  "name": "M03-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "f114d385a0c709d1c1f438c51143db62ba06162efbfd9fa292fd4bf22704e30d",
+  "observation_sha256": "cd0beb10143a1928f476f19fcb29ac76645d06df5a7f1f7b4352fc7ad2490bb1",
+  "log_sha256": "240b8ce7c5bf6dcb11f05ceb691fa1baf28d6e0e7a250288e3567548fecb13ad"
+}

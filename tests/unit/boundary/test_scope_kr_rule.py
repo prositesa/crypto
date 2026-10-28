@@ -53,7 +53,11 @@ from tests.architecture.rules.scope_kr import (
     pinned_kraken_stream_grants,
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS
-from tests.architecture.rules.scope_sb import SB_GRANTS
+from tests.architecture.rules.scope_sb import (
+    PINNED_SB_SIGNING_STREAM,
+    SB_GRANTS,
+    pinned_safe_box_signing_stream_grants,
+)
 from tests.architecture.rules.sources import rules_of, scan_files, scan_text
 from tests.conftest import PROJECT_ROOT
 
@@ -551,13 +555,14 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 
 
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
-    """Review of KR4: the raw SCOPE-STREAM tripwire exempts only the pinned Kraken rows. This
-    standing test makes the SCOPE-STREAM rows of EVERY grant table exactly those rows (by
-    identity), so a SCOPE-STREAM row in any other table fails here, and a tripwire widened to
-    every table would still exempt nothing more."""
+    """Retain the exact KR2 identity oracle alongside the pinned SI4 pure signing rows."""
     every_table = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS
     every_table += KR_GRANTS
     stream_rows = [grant for grant in every_table if grant.rule == "SCOPE-STREAM"]
-    exempt = pinned_kraken_stream_grants()
-    assert len(stream_rows) == len(exempt) == len(PINNED_KR_STREAM)
+    kraken = pinned_kraken_stream_grants()
+    safe_box = pinned_safe_box_signing_stream_grants()
+    assert len(kraken) == len(PINNED_KR_STREAM) == 2
+    assert len(safe_box) == len(PINNED_SB_SIGNING_STREAM) == 9
+    exempt = safe_box + kraken
+    assert len(stream_rows) == len(exempt)
     assert all(row is grant for row, grant in zip(stream_rows, exempt, strict=True))

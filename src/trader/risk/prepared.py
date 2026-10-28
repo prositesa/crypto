@@ -19,6 +19,7 @@ from trader.risk.memory_store import (
     InvalidCommit,
     PreparedDecision,
     _model,
+    _spec,
 )
 from trader_domain.risk_intent import TradeIntent
 from trader_domain.risk_ports import GateAnswer
@@ -26,7 +27,7 @@ from trader_domain.risk_ports import GateAnswer
 if TYPE_CHECKING:
     from trader.risk.durable_repository import DurableRiskRepository
     from trader_domain.exec_journal import DispatchRecord
-    from trader_domain.risk_reservations import ReservationLedger
+    from trader_domain.risk_reservations import ReservationLedger, ReservationSpec
 
 _SEAL: Final = object()
 _LIVE: Final[set[object]] = set()
@@ -103,6 +104,22 @@ class PreparedEntry:
         if value is None:
             raise InvalidCommit("native prepared entry decision disappeared")
         return _model(GateAnswer, value.answer)
+
+    @property
+    def reservation_spec(self) -> ReservationSpec | None:
+        """Copy the actual original H1 spec; NEW_TRADE has no invented trade identity."""
+        self._check(self._repository)
+        if self._unit is not None:
+            return None if self._unit.reservation_spec is None else _spec(self._unit.reservation_spec)
+        known = self._known
+        if known is None or known.answer.approval is None:
+            return None
+        reservation_id = known.answer.approval.reservation_id
+        matches = [item.spec for item in known.ledger_after.items
+                   if item.spec.original.reservation_id == reservation_id]
+        if len(matches) != 1:
+            raise InvalidCommit("native prepared entry lost its original reservation spec")
+        return _spec(matches[0])
 
     def _check(self, repository: DurableRiskRepository) -> None:
         if type(self) is not PreparedEntry or getattr(self, "_seal", None) is not _SEAL:

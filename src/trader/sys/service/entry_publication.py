@@ -78,15 +78,16 @@ class NativeEntryPublication:
             answer.approval.verify()
             if type(record) is not DispatchRecord or record.client_id is None:
                 raise InvalidCommit("native TX1 approved entry requires its real dispatch record")
-            intent = prepared.intent
+            spec = prepared.reservation_spec
+            if spec is None:
+                raise InvalidCommit("native TX1 lost its actual original reservation")
+            original = spec.original
             event = ReservationEvent(
                 ReservationEventKind.DISPATCH,
                 content_hash(
                     {"dispatch": record.body(), "reservation": answer.approval.reservation_id}
                 ),
-                OrderBinding(
-                    intent.book, intent.instrument_key, intent.trade_ref, record.client_id
-                ),
+                OrderBinding(original.book, original.key, original.trade_ref, record.client_id),
                 None,
                 record.request_hash,
             )

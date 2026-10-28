@@ -19,6 +19,7 @@ from tests.unit.execution.test_reservations_handoff import (
     handoff_rig,
 )
 from tests.unit.risk.test_engine_evaluate import RELEASE
+from trader.risk import memory_store as native_memory
 from trader.risk.engine import PreviewPacket, RiskEngine
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import AdmissionStamp, InvalidCommit, Stale
@@ -100,7 +101,7 @@ def counts(current: HandoffRig) -> tuple[int, ...]:
             "SELECT COUNT(*) FROM trade_intent",
             "SELECT COUNT(*) FROM dispatch",
             'SELECT COUNT(*) FROM "order"',
-            "SELECT COUNT(*) FROM outbox",
+            "SELECT COUNT(*) FROM event_outbox",
         ):
             value = writer.query(query)[0][0]
             assert type(value) is int
@@ -218,6 +219,8 @@ def test_real_sql_failure_rolls_back_whole_native_tx1(tmp_path: Path, stage: str
 
 
 def test_foreign_real_full_store_with_identical_native_genesis_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "one").mkdir()
+    (tmp_path / "two").mkdir()
     with handoff_rig(tmp_path / "one") as one, handoff_rig(tmp_path / "two") as two:
         assert (
             one.durable.repository.financial_snapshot()
@@ -229,6 +232,8 @@ def test_foreign_real_full_store_with_identical_native_genesis_is_refused(tmp_pa
 
 @pytest.mark.parametrize("target", ["owner", "backend"])
 def test_postprepare_foreign_real_store_replacement_is_refused(tmp_path: Path, target: str) -> None:
+    (tmp_path / "one").mkdir()
+    (tmp_path / "two").mkdir()
     with handoff_rig(tmp_path / "one") as one, handoff_rig(tmp_path / "two") as two:
         service = publication(one)
         before_one, before_two = counts(one), counts(two)
@@ -365,3 +370,31 @@ def test_actual_native_source_failure_publishes_rejection_without_dispatch(tmp_p
             ("REJECTED",)
         ]
         assert counts(current)[1:5] == (1, 1, 0, 0)
+
+
+def test_original_fee_operations_are_held_before_the_actual_source_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with handoff_rig(tmp_path) as current:
+        def forbidden(*_args: object, **_kwargs: object) -> None:
+            raise AssertionError("late fee-association replacement must not be used")
+
+        class LateChangingSource(HandoffSource):
+            async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+                packet = await super().collect(intent, expected)
+                monkeypatch.setattr(native_memory, "_fee_association", forbidden)
+                return packet
+
+        repository = current.durable.repository
+        engine = RiskEngine(
+            repository, LateChangingSource(current.world, repository), release_sha256=RELEASE
+        )
+        service = NativeEntryPublication(engine, current.durable, current.runtime.intents)
+        async def run() -> EntryCommitted:
+            async with engine.prepare_entry(current.world.intents[0]) as prepared:
+                result = service.commit(prepared, dispatch_data(prepared))
+                assert isinstance(result, EntryCommitted)
+                return result
+        result = asyncio.run(run())
+        assert result.ledger.items[0].phase is ReservationPhase.DISPATCHED
+        assert current.durable.is_durable() is True

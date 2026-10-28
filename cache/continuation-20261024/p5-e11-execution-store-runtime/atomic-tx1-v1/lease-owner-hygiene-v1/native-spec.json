@@ -1,0 +1,37 @@
+{
+  "source_head": "002dd504fbf7a899ac31ae7f6acfea80b7a1247e",
+  "source_manifest_sha256": "163da616b6f3f6471b5496a2383787046eddfaad5e47fb2509fee0405c1da6ce",
+  "source_zip_sha256": "cc611d119de32f65f424372a1863be8f0cbd00d810d23897f4a96949672cd8b4",
+  "source_count": 1599,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "selectors_A": [
+    "tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease",
+    "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "selectors_B": [
+    "tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease",
+    "tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease",
+    "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors"
+  ],
+  "expected_counts": {
+    "A": 11,
+    "B": 10
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "ExactRootactualHYG2 repair OWN3. NEW7leasecontrols+1real20concurrency+2financialfillconstructor dependencies+AonlyactualHYG. No oldTX1/OMScohorts replay; Rootretains20dispatcherA andrunsactualaffectedRisk->TX2+HYG aftertransfer.",
+  "source_proof_sha256": "c53d6e515c64599427eb72be40036fe4b9db4825d35e84acff2c2608389beb0b",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

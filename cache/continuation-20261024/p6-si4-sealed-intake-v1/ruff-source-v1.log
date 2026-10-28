@@ -1,0 +1,65 @@
+typing-only-first-party-import: Move application import `trader_safebox.vault.clock.Clock` into a type-checking block
+  --> src\trader_safebox\vault\intake.py:31:40
+   |
+29 | from typing import TYPE_CHECKING, NoReturn, Self
+30 |
+31 | from trader_safebox.vault.clock import Clock
+   |                                        ^^^^^
+32 | from trader_safebox.vault.keys import HmacSigningKey, validate_api_key_id
+33 | from trader_safebox.vault.scrub import Masker
+   |
+help: Move into type-checking block
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+   --> src\trader_safebox\vault\intake.py:196:29
+    |
+194 |     if (
+195 |         len(public_key) != _POINT_BYTES
+196 |         or public_key[0] != 4
+    |                             ^
+197 |         or len(iv) != _IV_BYTES
+198 |         or len(ciphertext) <= _TAG_BYTES
+    |
+
+unnecessary-encode-utf8: [*] Unnecessary UTF-8 `encoding` argument to `encode`
+   --> src\trader_safebox\vault\intake.py:256:18
+    |
+254 |             length=32,
+255 |             salt=offer.intake_id.encode("utf-8"),
+256 |             info=f"trader-venue-key-v1|{offer.venue}|{offer.purpose}".encode("utf-8"),
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+257 |         ).derive(shared)
+258 |         plaintext = AESGCM(key).decrypt(envelope.iv, envelope.ciphertext, offer.aad())
+    |
+help: Remove unnecessary `encoding` argument
+    |
+255 |             salt=offer.intake_id.encode("utf-8"),
+    -             info=f"trader-venue-key-v1|{offer.venue}|{offer.purpose}".encode("utf-8"),
+256 +             info=f"trader-venue-key-v1|{offer.venue}|{offer.purpose}".encode(),
+257 |         ).derive(shared)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `32` with a constant variable
+   --> src\trader_safebox\vault\intake.py:303:39
+    |
+301 |             or purpose not in _PURPOSES
+302 |             or type(device_binding) is not bytes
+303 |             or len(device_binding) != 32
+    |                                       ^^
+304 |             or type(ttl_s) is not int
+305 |             or ttl_s <= 0
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+   --> src\trader_safebox\vault\intake.py:319:68
+    |
+317 |             private = _new_private()
+318 |             public_key = _public(private)
+319 |             if len(public_key) != _POINT_BYTES or public_key[0] != 4:
+    |                                                                    ^
+320 |                 _refuse()
+321 |         except Exception:  # noqa: BLE001 -- No SDK/identifier error value crosses the public boundary.
+    |
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

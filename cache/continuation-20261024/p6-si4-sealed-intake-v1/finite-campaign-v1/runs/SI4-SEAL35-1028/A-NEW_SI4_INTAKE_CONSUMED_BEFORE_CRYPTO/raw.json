@@ -1,0 +1,58 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\finite-campaign-v1\\runs\\SI4-SEAL35-1028\\A-NEW_SI4_INTAKE_CONSUMED_BEFORE_CRYPTO\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T20:33:03.000090+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79992,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.5,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+              "kind": "failed",
+              "fingerprint": "b65225c9643bb7fdbe76f8f5c990346bbbb57fd3a26341c2656becfdc313129a",
+              "lines": [
+                "E       assert [False] == [True]",
+                "E",
+                "E         At index 0 diff: False != True",
+                "E",
+                "E         Full diff:",
+                "E           [",
+                "E         -     True,",
+                "E         +     False,",
+                "E           ]"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

@@ -1,0 +1,64 @@
+{
+  "status": "PREPARATION_ONLY_NO_CURRENT_MUTATION_CREDIT",
+  "rows": [
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "path": "src/trader_domain/exec_machine.py",
+      "source_scope": "_intent_decision",
+      "source_head": "040e4ba4eeda75f93619af549f23282713c7e5c7",
+      "base_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "current_scope_AST_sha256": "3120f8027942dec9a665732ee8bdcf061629b11473539780668d42b4da9896da",
+      "candidate_sha256": "aed99170b15733b23309229ed7b34139d42a6ea35442b755bf0a4cc12f9a8f56",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if record.state not in {IntentState.RECEIVED, IntentState.APPROVED}:\n",
+        "old": "    if record.state is not IntentState.RECEIVED:\n",
+        "scope": "_intent_decision"
+      },
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "only_named_scope_changed": true,
+      "byte_exact_inverse": true,
+      "status": "CURRENT_PAYLOAD_STATIC_QUALIFIED_NOT_EXECUTED",
+      "native": 0,
+      "accepted_current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "path": "src/trader_domain/exec_machine.py",
+      "source_scope": "_intent_dispatch",
+      "source_head": "040e4ba4eeda75f93619af549f23282713c7e5c7",
+      "base_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "current_scope_AST_sha256": "abaa3e9ce85273f7c3b5e251c2960c9f0ec06488c90fa47f15f14c51e99bb25a",
+      "candidate_sha256": "116bb949ea1dd06d33e5dbea695f96043a2f9fb662f5360d905b451739efbbda",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        if record.state is IntentState.DISPATCHED and record.request == evidence.request:\n            return record, (IntentEffectKind.DISPATCH_RECORDED,)\n        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "old": "        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "scope": "_intent_dispatch"
+      },
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "only_named_scope_changed": true,
+      "byte_exact_inverse": true,
+      "status": "CURRENT_PAYLOAD_STATIC_QUALIFIED_NOT_EXECUTED",
+      "native": 0,
+      "accepted_current_kill_credit": 0
+    }
+  ],
+  "scope": "Only2changedanchors; sixunchanged acceptednormal E2 mappings held separately; do notreplaceopaque7M5 IDs",
+  "trialcontract": "originaladopted E2: positivebaseline exactselectedtests, freshprocess pertrial, named CALL AssertionError/DIDNOTRAISE only, no errors/skips/deselection/infra; allsource/test/dependency/tool/image pins before+after andbyteexact restore+freshrestoredGREEN",
+  "execute_authorization": "notreleased; controller/cacheclaim/reviewrequired beforeanytrial"
+}

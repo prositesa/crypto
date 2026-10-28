@@ -1,0 +1,21 @@
+{
+  "status": "STATIC_PAYLOAD_ONLY_NOT_EXECUTED",
+  "id": "M5-07",
+  "source_head": "040e4ba4eeda75f93619af549f23282713c7e5c7",
+  "path": "src/trader/store/migrations/0001_core.sql",
+  "base_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+  "mutant_sha256": "8104fe4d7ee98aeab301fcdaa416ff57a3efcd137c3140880a70c1fc85bd66ff",
+  "application": {
+    "old": "    dk TEXT PRIMARY KEY,\n",
+    "new": "    dk TEXT NOT NULL,\n",
+    "matches": 1
+  },
+  "preserves": "allotherSQL, allCHECK/FK/clientIDuniqueness, dkNOTNULL preserved; onlyDK uniquenessremoved",
+  "byte_exact_inverse": true,
+  "primary_selector": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+  "test_sha256": "b73d74253db8a1e18f2486e79d36affbbd72dc57e1f0316f2526760dc56e09b8",
+  "expected_badresult": "actual INSERT duplicateDK succeeds: namedpytest DIDNOTRAISE at exact SQLiteIntegrityError dispatch.dk witness, before independentPKassert",
+  "credit": 0,
+  "native": 0,
+  "release": "Rootactualcurrentbaseline+strictcontrollerclaim/review/release required; no trialstarted"
+}

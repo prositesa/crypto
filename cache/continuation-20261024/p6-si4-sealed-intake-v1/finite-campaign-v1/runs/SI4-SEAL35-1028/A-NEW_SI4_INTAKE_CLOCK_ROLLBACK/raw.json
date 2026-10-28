@@ -1,0 +1,58 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\finite-campaign-v1\\runs\\SI4-SEAL35-1028\\A-NEW_SI4_INTAKE_CLOCK_ROLLBACK\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T20:34:23.198688+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78552,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.7,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+              "kind": "failed",
+              "fingerprint": "3e00e29e61d5be7d6a91f6c5db439e1a83b4343d7cd0c57afef0374302ab1ded",
+              "lines": [
+                "E       assert [1] == []",
+                "E",
+                "E         Left contains one more item: 1",
+                "E",
+                "E         Full diff:",
+                "E         - []",
+                "E         + [",
+                "E         +     1,",
+                "E         + ]"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=7b212da0da1291e47439884ef2b764baa01ab6ce9b5d6d6631d9fc0f0f741713 tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_backwards_clock_refuses_relative_to_creation_before_crypto ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a1d6437c3e0>
+
+    def test_backwards_clock_refuses_relative_to_creation_before_crypto(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        clock = ManualClock()
+        clock.value = 10
+        slot = session(monkeypatch, clock=clock)
+        clock.value = 9
+        calls: list[int] = []
+        monkeypatch.setattr(intake, "_open", lambda *_args: calls.append(1))
+        with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+            slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+>       assert calls == []
+E       assert [1] == []
+E         
+E         Left contains one more item: 1
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     1,
+E         + ]
+
+tests/safebox/vault/test_intake.py:501: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto
+1 failed in 1.05s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T20:34:23.198688+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78552, "steps": {"snapshot": {"exit": 0, "seconds": 17.7, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto", "kind": "failed", "fingerprint": "3e00e29e61d5be7d6a91f6c5db439e1a83b4343d7cd0c57afef0374302ab1ded", "lines": ["E       assert [1] == []", "E", "E         Left contains one more item: 1", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     1,", "E         + ]"]}], "skips": {}}}}}

@@ -1,0 +1,19 @@
+{
+  "name": "A-NEW_SI4_INTAKE_TTL_EXPIRY",
+  "leg": "A",
+  "selectors": [
+    "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]"
+  ],
+  "expected_ids": [
+    "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "exit": 1,
+  "raw_sha256": "ceca12da7482363c578c951f767a703aad2f19fea22fcac68a16f2421bb92353",
+  "log_sha256": "878117056b02af785cfd46f981e4a6e2674f23926415c5012f81a6784653d631",
+  "observation_sha256": "e91fe913181ad56d39c10becfa078cdc49d08a988d04350dd40b2334d69619b2",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

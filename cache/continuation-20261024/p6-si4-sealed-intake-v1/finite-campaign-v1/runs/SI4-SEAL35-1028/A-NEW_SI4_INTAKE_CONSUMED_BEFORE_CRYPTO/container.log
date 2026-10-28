@@ -1,0 +1,48 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=8a0bb83ed7eabb0011490b0e0b1cb086270143dffb1d32d5273c18e0255688b5 tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_session_is_consumed_before_crypto_and_cannot_be_replayed _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ef1646483e0>
+
+    def test_session_is_consumed_before_crypto_and_cannot_be_replayed(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        slot = session(monkeypatch)
+        original = intake._open
+        consumed: list[bool] = []
+    
+        def observed(
+            private: ec.EllipticCurvePrivateKey,
+            envelope: intake._Envelope,
+            offer: IntakeOffer,
+            masker: Masker,
+        ) -> HmacSigningKey | None:
+            consumed.append(slot.consumed)
+            return original(private, envelope, offer, masker)
+    
+        monkeypatch.setattr(intake, "_open", observed)
+        packet = VECTORS[0]["envelope_utf8"].encode()
+        signer = slot.consume(packet, device_binding=DEVICE)
+        signer.close()
+        with pytest.raises(IntakeRefusedError):
+            slot.consume(packet, device_binding=DEVICE)
+>       assert consumed == [True]
+E       assert [False] == [True]
+E         
+E         At index 0 diff: False != True
+E         
+E         Full diff:
+E           [
+E         -     True,
+E         +     False,
+E           ]
+
+tests/safebox/vault/test_intake.py:274: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed
+1 failed in 1.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T20:33:03.000090+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79992, "steps": {"snapshot": {"exit": 0, "seconds": 18.5, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed", "kind": "failed", "fingerprint": "b65225c9643bb7fdbe76f8f5c990346bbbb57fd3a26341c2656becfdc313129a", "lines": ["E       assert [False] == [True]", "E", "E         At index 0 diff: False != True", "E", "E         Full diff:", "E           [", "E         -     True,", "E         +     False,", "E           ]"]}], "skips": {}}}}}

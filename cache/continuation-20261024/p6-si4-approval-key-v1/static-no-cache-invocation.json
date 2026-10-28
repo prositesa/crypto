@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "format",
+    "--check",
+    "--no-cache",
+    "src/trader_safebox/approve/__init__.py",
+    "src/trader_safebox/approve/keys.py",
+    "tests/safebox/vault/test_approval_keys.py"
+  ],
+  "exit": 1,
+  "stdout": "unformatted: File would be reformatted\n   --> tests\\safebox\\vault\\test_approval_keys.py:305:20\n    |\n304 |     assert base64.b64encode(PRIVATE_DER).decode(\"ascii\") not in rendered\n    -     for action in (lambda: copy.copy(producer), lambda: copy.deepcopy(producer), lambda: pickle.dumps(producer)):\n305 +     for action in (\n306 +         lambda: copy.copy(producer),\n307 +         lambda: copy.deepcopy(producer),\n308 +         lambda: pickle.dumps(producer),\n309 +     ):\n310 |         error = None\n    |\n\n1 file would be reformatted, 2 files already formatted\n",
+  "stderr": "",
+  "native_runs": 0
+}

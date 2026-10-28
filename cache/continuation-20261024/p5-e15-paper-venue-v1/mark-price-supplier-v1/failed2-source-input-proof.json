@@ -1,0 +1,33 @@
+{
+  "status": "EXACT_TWO_CLOCK_FIXTURE_INPUT_REPAIR_STATIC_QUALIFIED_NATIVE0",
+  "initial_source": "542a78654624ff1b69ad9622df6ffcb55026c12f",
+  "initial_ZIP": "274d1411b4a679c9c233de69accae7bdf51e50a1ad639dc1605146ab042bad2e",
+  "initial_raw_sha256": "d45975a8bd41b7569316f0f4a4542a4c2a7a2ec5d547f987d3362a2025075f99",
+  "initial_summary_sha256": "c7fe20bcc1a023ab91cc4cdcebd1ab9b6ec2a52663ecee39768ab457b7604726",
+  "original_whole_result_remains_RED": true,
+  "actual_initial_outcomes": {
+    "failed": 2,
+    "passed": 140
+  },
+  "changed_only": "tests/unit/binance_market/test_mark_price_klines.py",
+  "source_pins": {
+    "src/trader/adapters/binance/market_client.py": "f873dc0475bcf80970d631212eb262ab9ffc850e66d885e8872cb9d8d25603e7",
+    "src/trader/adapters/binance/market_endpoints.py": "b555c94f2454f88ee081f8c5a166678a36348fc49976c0d96c99e1b808216cd0",
+    "src/trader/adapters/binance/parse_mark_price_klines.py": "97e307ff76e84e2bd2038bd756d3c509d55667f4a8f4455c7a7eea54c5c89df0",
+    "src/trader_domain/mark_price_klines.py": "ee3868b6831b8ee7308187ceefdec92056127f73730c39abd41fc9b911e24270",
+    "tests/unit/binance_market/test_mark_price_klines.py": "b98ffdbb6c7f2c4f7a6bcbe71b346344442418b164e79524e0ef644120029868",
+    "tests/unit/domain/test_mark_price_klines.py": "230f100bd0a8fc404f4a23bdaa873462112e3d935ad2222bba6b12d80bc02ef4"
+  },
+  "entire_module_inverse_after_only_61000_and_121000_clock_literals": true,
+  "all_assertions_retained": true,
+  "original_default_owned_uncertainty_ms": 147,
+  "cause": "59999 and119999 close times remainforming atnow60000/120000 minus147; tests intendedclosedbars. Native correctcut preserved.",
+  "repair": "numericnow61000; closedwindowcase121000; rawforming60000 andallbudget/guards/assertions unchanged",
+  "retained_actual140": "Official140PASS/no skip/deselect/error; all5product/domaintestbytesheld, oldAPImodule/allold50AST held; forming60000 branch remainsfalse under old120000 andnew121000 comparison, sameClock/input/request. No claimed fresh140.",
+  "fresh_required": [
+    "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent",
+    "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[121000]"
+  ],
+  "static_sha256": "c330051c259e6e647b8635c1e16e19987915e7169e2fc2b267cb926d31ac7dce",
+  "native_after_initial": 0
+}

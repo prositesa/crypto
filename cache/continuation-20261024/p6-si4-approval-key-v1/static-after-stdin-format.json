@@ -1,0 +1,13 @@
+{
+  "status": "WIP_UNFROZEN",
+  "results": [
+    {
+      "step": "ruff-check",
+      "exit": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\safebox\\vault\\test_approval_keys.py:197:5\n    |\n195 |     assert len(calls) == 1\n196 |     assert world.vault.names() == (\"winner\",)\n197 |     assert owned and all(value.is_wiped for value in owned)\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n198 |     assert all(not any(value._buffer) for value in owned)\n    |\nhelp: Break down assertion into multiple parts\n    |\n196 |     assert world.vault.names() == (\"winner\",)\n    -     assert owned and all(value.is_wiped for value in owned)\n197 +     assert owned\n198 +     assert all(value.is_wiped for value in owned)\n199 |     assert all(not any(value._buffer) for value in owned)\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    }
+  ],
+  "manifest_old_prefix_byteexact": true,
+  "native_runs": 0
+}

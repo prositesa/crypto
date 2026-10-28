@@ -1227,3 +1227,10 @@ Kimi Code resumes the stopped work in the existing branches and shared project s
 User: «دايما ارفع عالراوتر من حالك ووافق على كل شئ من حالك لان انا الحين بكون اجازه وحطيتكم اثنينكم اون لاين شغالين الى ان تنجزو المشروع وتنشرونه».
 
 Continue implementation, ordinary commits and pushes, required reviews, verified merges and release work autonomously without routine hand-over questions. Deploy eligible components to the router only through `scripts/sync_state.py deploy` after their required scope, authoritative checks, independent integrated review and release prerequisites are complete, with the existing self-check and rollback evidence. Do not infer permission for unqualified final deployment, LIVE trading, paid provider calls, secret access, lock breaking, destructive shortcuts, gate waivers or bypassing mandatory human risk decisions. This decision changes no acceptance requirement and authorizes no deployment by itself.
+
+
+## 2026-10-28 — Resume and close all phases in order, 1–20
+
+User: «كمل من اخر توقف وركز على اغلاق المراحل المفتوحه بالتسلسل من 1 - 20 لابد نغلق كل شئ».
+
+Continue from the latest saved checkpoint and close every open phase in dependency order. Reuse the accepted Phases1–4 and all qualified component evidence; Phase5 then6 remain the next full closure targets, followed by7–20. Preserve current disjoint ownership and unfinished branches. Completion still requires actual full scope, authoritative acceptance, independent integrated review, verified merges, required release/deployment and current HANDOFF/shared memory. This grants no gate waiver, LIVE/paid requests or credential access.

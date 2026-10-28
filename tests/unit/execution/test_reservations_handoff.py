@@ -9,10 +9,12 @@ import json
 import sqlite3
 from collections import Counter
 from collections.abc import Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
+from threading import Event, get_ident
 
 import pytest
 
@@ -37,7 +39,7 @@ from trader.risk.reservations import Dispatch, Fill, Revoke, Terminal, Unknown
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
-from trader.store.repos.risk_publication import RiskPublicationRepository
+from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.canonical_json import canonical_bytes
@@ -481,3 +483,70 @@ def test_new_store_cannot_bootstrap_a_callers_ready_state(tmp_path: Path) -> Non
         assert store.load() is None
     finally:
         runtime.close()
+
+
+def test_durable_observation_is_coherent_with_a_real_concurrent_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with handoff_rig(tmp_path) as current:
+        approve(current)
+        repository = current.durable.repository
+        before = repository.read(RiskBook.LIVE)
+        assert before is not None
+        item = before.ledger.items[0].spec.original
+        binding = OrderBinding(item.book, item.key, item.trade_ref, "synthetic-concurrent-cid")
+        dispatch = Dispatch(
+            item.reservation_id,
+            ReservationEvent(
+                ReservationEventKind.DISPATCH, "concurrent-dispatch", binding, None, "f" * 64
+            ),
+        )
+        loaded, release, publishing = Event(), Event(), Event()
+        observer_threads: list[int] = []
+        original_result = Future.result
+
+        def scheduled_result[T](future: Future[T], timeout: float | None = None) -> T:
+            result = original_result(future, timeout)
+            if (
+                observer_threads
+                and get_ident() == observer_threads[0]
+                and type(result) is FinancialPublication
+            ):
+                loaded.set()
+                if not release.wait(5):
+                    raise TimeoutError("real Store observation was not released")
+            return result
+
+        monkeypatch.setattr(Future, "result", scheduled_result)
+
+        def observe() -> bool:
+            observer_threads.append(get_ident())
+            return repository.is_durable()
+
+        def publish() -> LifecycleApplied | object:
+            publishing.set()
+            return repository.apply_lifecycle(RiskBook.LIVE, before.stamp, dispatch)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            observation = pool.submit(observe)
+            try:
+                assert loaded.wait(5), "observer must read the actual FULL Store"
+                # Scheduling only: with the fence held, release the observer first;
+                # without it, finish the real commit inside the vulnerable gap.
+                fenced = repository._publication.locked()
+                publication = pool.submit(publish)
+                assert publishing.wait(5)
+                if not fenced:
+                    assert isinstance(publication.result(timeout=5), LifecycleApplied)
+                release.set()
+                assert observation.result(timeout=5) is True
+                applied = publication.result(timeout=5)
+                assert isinstance(applied, LifecycleApplied)
+                assert not applied.duplicate
+            finally:
+                release.set()
+        stored = RiskPublicationRepository(current.runtime.journal.owner).load()
+        assert stored is not None
+        assert stored.snapshot == repository.financial_snapshot()
+        assert decode_state(stored.snapshot).books[0].ledger == applied.ledger
+        assert repository.is_durable() is True

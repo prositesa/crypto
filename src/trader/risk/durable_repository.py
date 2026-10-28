@@ -227,9 +227,10 @@ class DurableRiskRepository:
         return encode_root(self._capture_root())
 
     def is_durable(self) -> bool:
-        actual = self._store.load_snapshot()
-        if actual is None or actual != self.financial_snapshot():
-            raise AuditWriteError("actual FULL financial Store is not current")
+        with self._publication:
+            actual = self._store.load_snapshot()
+            if actual is None or actual != encode_root(self._root):
+                raise AuditWriteError("actual FULL financial Store is not current")
         return True
 
     def _persist(self, before: _Root, after: _Root) -> None:

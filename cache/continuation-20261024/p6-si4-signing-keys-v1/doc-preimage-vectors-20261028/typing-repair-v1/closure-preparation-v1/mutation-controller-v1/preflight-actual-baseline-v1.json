@@ -1,0 +1,104 @@
+{
+  "status": "PREPARED_STATIC_AND_ACTUAL_BASELINE_GREEN_NATIVE_RELEASE_PENDING",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "source_files": 1546,
+  "payload_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "bundle": {
+    "controller.py": "b9c3618ce6f47a963e0fb9df2720252c838d8c0accd9c1395748d73442e412c6",
+    "inner.py": "5f6b0fa6c7b9e775562929f473f3f1867d4f6ebdc7fcedb41c7be164d06b972d",
+    "strict_plugin.py": "c04a71c191dc6521bce1f05480285594aa09e51f6d70c9fb7267f8d32e56794f",
+    "si4_common.py": "53e7f395afed192a2d8076560b0593e9684c183d56d471688895e0f4dff8dcf0",
+    "payload.json": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+    "proofs.json": "cd30682b9ea5cb12afd1713d0ce0bbed014fc54400c59984ea02f7f013ab467f",
+    "provenance.json": "0fc9c12b4cbcce2478f1b270e1ee75e8733455b4f95b67cc5150e13489d02012"
+  },
+  "bundle_sha256": "bd25d1ec604284a6253757b99686db7df5bd8b3f3a77d8484a9810a0d42aff8a",
+  "source_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-BOUNDED-ACCEPTANCE-SOURCE-20261028\\source",
+  "selectors": [
+    "tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last",
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-get]",
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]",
+    "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant",
+    "tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body",
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601",
+    "tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer",
+    "tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format",
+    "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+    "tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation",
+    "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch",
+    "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material",
+    "tests/safebox/vault/test_keys.py::test_native_private_public_mismatch_is_refused",
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture",
+    "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+    "tests/safebox/vault/test_keys.py::test_partial_existing_pair_never_overwrites_or_compensates",
+    "tests/safebox/vault/test_keys.py::test_stale_activation_leaves_active_and_next_bytes_unchanged",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers"
+  ],
+  "mutants": 22,
+  "environment_legs": [
+    "A",
+    "B"
+  ],
+  "expected_mutant_trials": 44,
+  "expected_pytest_trials": 48,
+  "explicit_pytest_config": "pyproject.toml",
+  "no_semantic_exception_allowlist": true,
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\fv-design\\PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "97b77d20e86f95b79ff260c82b52a342e5500139b57fa47bc374a809a53918fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+  },
+  "baseline_ready": true,
+  "native_runs": 0,
+  "baseline": {
+    "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+    "source_manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+    "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+    "source_files": 1546,
+    "judge_sha256": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux",
+    "full_counts": {
+      "pytest-A": 40058,
+      "pytest-B": 40058
+    },
+    "ARM_passed": 2983,
+    "proofs": {
+      "root-bundle": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+      "root-controls": "b28de248670e0bdee409fd23bc78e0e7ecc61d71c6af5ebc120a8894205e3630",
+      "root-release": "29d4f2c256eddf16b12ee7b25ba1408b9884b386833b692a0dd787ed498bedde",
+      "root-adapter-review": "c39c046398f756edbd685dd3894f6cf82dbe9964a2685d4a6aec9de11fa48674",
+      "source-own4-review": "2a7a99f044a1812b5615526e3495702dd47db56daeca0c4fc54df95f07a67032",
+      "full-summary": "736feffd6d9b5de2021205c0dc888e3781c5e23df60d0d5116ed8f6c9bf68a1d",
+      "pytest-A-log": "16eba6c9f1eea8f60c9f53f4bb0cf995a40000b1dee900bddb7296ee7a9d8e34",
+      "pytest-B-log": "f48e6f4c89e47081d4d74db6f2f50f222aff6cc653453e2678508401870a3f7b",
+      "tools-log": "a607280f5364428a8efdcd85ec7dc678f0119a617981d3991abcf210ef0834c2",
+      "arm-summary": "271c5872b3b2923f9e8ede808d78f9350500708afca2a606194a0ce59b6d4316",
+      "arm-log": "6cc43305e613eda8b60a821839c9a9e4c3951e82cd4ba720c30c816c64d64223"
+    },
+    "effective_inputs": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\fv-design\\PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "97b77d20e86f95b79ff260c82b52a342e5500139b57fa47bc374a809a53918fe",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+    }
+  }
+}

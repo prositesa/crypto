@@ -1,0 +1,26 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+      "kind": "failed",
+      "fingerprint": "59615dde6a9de70d52cb06994db2d618849316a3dac7f6d68b3cd4cad75ad3a2",
+      "lines": [
+        "E       AssertionError: assert [b'public opaque canary, not JSON'] == []",
+        "E",
+        "E         Left contains one more item: b'public opaque canary, not JSON'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     b'public opaque canary, not JSON',",
+        "E         + ]"
+      ]
+    }
+  ],
+  "skips": {}
+}

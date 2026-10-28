@@ -1,0 +1,40 @@
+{
+  "status": "EXACT_OWN4_SOURCE_APPLIED_STATIC_PENDING",
+  "claim_sha256": "0afba9ab56bbd440130ff3801b43efaea57ffd824ef83abb9cc9869a2e64e0db",
+  "base_qualified_source": "1edb6c2f764ed067bcb4aa717941e8e06e220430",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "files": {
+    "scripts/linux_gate.py": {
+      "before": "14363a47adea5f96ee8c83d166bca3c56f498d47e08f0af19254a3876717291f",
+      "after": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "before": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142",
+      "after": "b0c1255e44e84989e8a47ca94d231cb05e3c256a8d61ca8361de1e07480daffe"
+    },
+    "tests/safebox/vault/test_keys.py": {
+      "before": "42df6bc6727fd7c58a966347a6055b988f9072b1d47432f1a279cb6431cc7c8c",
+      "after": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "before": "7958dc287e5805c10779d6d2eabfaa9b1244bddf9957763cdfc743306afd6a81",
+      "after": "58f408adf3294f33b5b47af8ce0f2fcbe315445a2c5754ee0737d4af476320ef"
+    }
+  },
+  "ARM_prefix45_exact": true,
+  "ARM_append": [
+    "tests/safebox/vault/test_atomic_batch.py"
+  ],
+  "ARM_count": 46,
+  "gate_inverse_bytes_exact": true,
+  "all_old_test_function_ASTs_exact": true,
+  "independent_ARM_expected_literal46": true,
+  "canary_real_native_SigningKey_existing_public_RFC_fixture": true,
+  "MANIFEST_rows": 130,
+  "MANIFEST_changed_FILEhashes": [
+    "tests/safebox/vault/test_keys.py"
+  ],
+  "MANIFEST_inverse_bytes_exact": true,
+  "no_product_algorithm_or_existing_assertion_change": true,
+  "native": "NOTRUN_OWN4"
+}

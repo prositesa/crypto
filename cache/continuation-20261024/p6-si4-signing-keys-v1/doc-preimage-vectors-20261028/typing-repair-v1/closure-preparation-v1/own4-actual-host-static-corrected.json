@@ -1,0 +1,29 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/safebox/vault/test_keys.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/safebox/vault/test_keys.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  }
+]

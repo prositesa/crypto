@@ -1,0 +1,15 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/safebox/vault/test_keys.py"
+    ],
+    "exit": 1,
+    "stdout": "yoda-conditions: [*] Yoda condition detected\n    --> tests\\unit\\scaffold\\test_linux_gate.py:1016:12\n     |\n1014 |         \"tests/safebox/vault/test_atomic_batch.py\",\n1015 |     )\n1016 |     assert ARM64_SPOT_TESTS == expected\n     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1017 |     assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 46\n1018 |     for name in expected:\n     |\nhelp: Rewrite as `expected == ARM64_SPOT_TESTS`\n     |\n1015 |     )\n     -     assert ARM64_SPOT_TESTS == expected\n1016 +     assert expected == ARM64_SPOT_TESTS\n1017 |     assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 46\n     |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "schema": "si4-own4-independent-review-v1",
+  "status": "CLOSED",
+  "findings_count": 0,
+  "findings": [],
+  "reviewer": "/root/si2_acceptance_audit",
+  "author": "/root/si4_acceptance_audit",
+  "reviewed_utc": "2026-10-28T11:45:20.284149+00:00",
+  "scope": "Independent static/source review of exact OWN4 ARM registration + real SigningKey public fixture canary. This is not whole SI4/P6 acceptance.",
+  "branch": "codex/p6-si4-signing-keys",
+  "PR": 37,
+  "claim_commit": "57b46eec0",
+  "qualified_base_source": "1edb6c2f764ed067bcb4aa717941e8e06e220430",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "source_files": 1546,
+  "effective_SI_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+  "reviewed_owned_pins": {
+    "scripts/linux_gate.py": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+    "tests/unit/scaffold/test_linux_gate.py": "06495f9e632f0355975073650951ab4f6d64a4723f442a738750ece7c00e768a",
+    "tests/safebox/vault/test_keys.py": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2",
+    "src/trader_safebox/data/MANIFEST.toml": "58f408adf3294f33b5b47af8ce0f2fcbe315445a2c5754ee0737d4af476320ef"
+  },
+  "evidence_sha256": {
+    "own4-claim.json": "0afba9ab56bbd440130ff3801b43efaea57ffd824ef83abb9cc9869a2e64e0db",
+    "own4-source-proof.json": "09a3673ab016d529b6ca887d861d421f2077e00a96784d30e93eec508125a622",
+    "own4-actual-full-host-mypy.json": "dc9b955d2c5df1e8612b287796ba1b584ee5f435c5842fc113b53fbd09e8f6d8",
+    "own4-actual-host-static-corrected.json": "49912d09733fc8447001796728c2f99bbf4b248cd58250270046d4083e9cf55d",
+    "own4-actual-host-static.json": "33e1e5bc7d6cce4b27bd8f7c62343837dbcf3467b1c3485dfadee32f1cd482de",
+    "own4-freeze-pins.json": "90bafd86fc4e7067de5604319b0c12a167d6194a141df0229e7c292897ae7fce"
+  },
+  "independent_proofs": {
+    "all1546_source_manifest_pins_verified": true,
+    "all1546_ZIP_entries_and_bytes_verified": true,
+    "all1541_nonowned_nondoc_source_files_match_base_Git_blobs": true,
+    "only_coordination_exception": "docs/HANDOFF.md",
+    "gate_exact_inverse_bytes": "Removing the one appended atomic_batch path line restores the base gate bytes exactly.",
+    "ARM64_old45_prefix_exact": true,
+    "ARM64_only_new46": "tests/safebox/vault/test_atomic_batch.py",
+    "all_other_gate_AST_policy_threshold_environment_and_slot_code_exact": true,
+    "old_test_top_level_definitions_AST_exact": {
+      "tests/unit/scaffold/test_linux_gate.py": 67,
+      "tests/safebox/vault/test_keys.py": 14
+    },
+    "old_recursive_function_definitions_AST_exact": {
+      "tests/unit/scaffold/test_linux_gate.py": 70,
+      "tests/safebox/vault/test_keys.py": 16
+    },
+    "all_old_test_constants_and_fixture_bindings_AST_held": true,
+    "only_added_imports": [
+      "copy",
+      "logging",
+      "pickle"
+    ],
+    "exact_new_test_selectors_AST_valid": [
+      "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+      "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture"
+    ],
+    "new_tests_have_no_literal_parametrize_or_reserved_request_name": true,
+    "manifest_rows": 130,
+    "manifest_other129_rows_order_kinds_values_held": true,
+    "manifest_only_FILE_hash_changed": "tests/safebox/vault/test_keys.py",
+    "manifest_new_hash_matches_frozen_test_bytes": true,
+    "manifest_inverse_bytes_exact": true
+  },
+  "meaningfulness": {
+    "ARM_guard": "Independent literal46 tuple equals imported ARM64_SPOT_TESTS; explicit uniqueness/count46 and real path existence. Literal is not computed from the subject tuple.",
+    "canary_constructor": "Existing unchanged known(world, monkeypatch) supplies public RFC8032/8410 DER/seed literals; KeyManager generates metadata in the existing temporary FileVault, and real manager.signer performs native pair validation before returning an exact owner.SigningKey.",
+    "canary_render_log": "Checks exact masked repr/str/arbitrary-format and actual logger %r/%s/f-string messages through record.getMessage(); three exact masked messages plus DERhex/seedhex/base64/reprbytes absence.",
+    "canary_copy_pickle": "copy.copy, copy.deepcopy and pickle.dumps must raise TypeError on the actual holder; no fake success/refusal object.",
+    "canary_cleanup": "try/finally closes the holder around rendering/logging/copy/pickle assertions; checks Secret wiped, masked closed representation, fixed post-close KeyMismatchError and no chained exception.",
+    "no_real_key_or_credential_read": true,
+    "no_new_public_fixture_bytes_or_product_payload_copy": true,
+    "no_refusal_assertion_financial_limit_or_skip_weakening": true,
+    "no_product_algorithm_change": true
+  },
+  "retained_checks_inspected": {
+    "host_Ruff_check3_exit": 0,
+    "host_Ruff_actual_format3_exit": 0,
+    "host_full_required_mypy1139_exit": 0,
+    "initial_new_yoda_Ruff_failure_preserved": true,
+    "replayed_by_reviewer": false
+  },
+  "limits": {
+    "native_tests_run_by_reviewer": 0,
+    "Docker_calls_by_reviewer": 0,
+    "source_tests_Git_Handoff_memory_edits_by_reviewer": false,
+    "focused_actual_native_tools_A_B4": "Author reports separately running under ROOT release; no result/acceptance credit inferred here.",
+    "full_gate_ARM46_mutations_and_merge": "Remain separately required on the exact reviewed source; no evidence inflation or phase-complete claim."
+  }
+}

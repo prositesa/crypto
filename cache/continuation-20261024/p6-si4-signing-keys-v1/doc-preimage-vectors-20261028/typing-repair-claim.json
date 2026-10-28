@@ -1,0 +1,33 @@
+{
+  "status": "CLAIMED_BEFORE_TYPING_EDITS",
+  "owner": "Codex01a18144 / si4_acceptance_audit / win-naji",
+  "effective_SI_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+  "required_mypy_scope": "src,tests,scripts,tools unchanged",
+  "original_required_errors": 100,
+  "exact_owned_definitions": {
+    "tests/safebox/sign/__init__.py": [
+      "changed"
+    ],
+    "tests/safebox/vault/test_keys.py": [
+      "test_real_generation_and_standard_public_verifier",
+      "test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+      "test_generation_race_uses_actual_batch_cas_and_wipes_owned_material"
+    ],
+    "tests/safebox/sign/test_custody.py": [
+      "test_native_hmac_holder_rechecks_mutated_key_id_and_secret_without_callback"
+    ],
+    "tests/safebox/sign/test_wsauth.py": [
+      "test_bybit_websocket_rsa_uses_same_native_vault_key"
+    ],
+    "tests/safebox/sign/test_bybit.py": [
+      "test_rsa_uses_pkcs1v15_sha256_not_pss"
+    ],
+    "tests/safebox/sign/test_binance.py": [
+      "test_real_si2_built_read_with_vault_ed25519_key"
+    ]
+  },
+  "metadata_only": "Update ONLY six existing FILE hashes in MANIFEST; preserve130rows/kinds/locks/allotherhashes.",
+  "edits": "Concrete Ed/RSA isinstance assertions before unchanged verifier calls, one list[Secret]annotation, type-only Callable/Secret casts for deliberatelyinvalid fixtures. No Any/ignore/suppression/configscope narrowing; preserveallpayloads/oldassertions/productalgorithms. Eight affected definitions, sevennativefunctions/eightcases plusNEW5 DOCpreimagecases; do not replayold115.",
+  "native_release": true,
+  "original_failures": "41diagnostic thenbaseline7 thenfull100 inventory preserved; no claim oldstaticGREEN was fullSI4acceptance"
+}

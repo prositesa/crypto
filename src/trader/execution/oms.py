@@ -2,23 +2,46 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from trader.store.audit_db import AuditContext
-from trader.store.journal_db import DbJournal
-from trader.store.repos.base import effect_hash, load_row, outbox_pending, replace_pending
-from trader.store.repos.models import OrderRow
+from trader.store.audit_db import AuditContext, AuditLog, now
+from trader.store.journal_db import DbJournal, key_text
+from trader.store.repos.base import (
+    effect_hash,
+    insert_pending,
+    load_row,
+    outbox_pending,
+    replace_pending,
+)
+from trader.store.repos.models import FillRow, OrderRow
+from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy
 from trader.store.writer_thread import WriterThread
-from trader_domain.exec_ids import DispatchKey
+from trader_domain.canonical_json import loads_strict
+from trader_domain.exchange_models import PositionDirection, Side
+from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.exec_journal import note_payload
 from trader_domain.exec_machine import (
+    EffectKind,
+    EvidenceSource,
     OrderEffect,
     OrderEvidence,
     OrderRecord,
     OrderState,
     apply_evidence,
 )
-from trader_domain.risk_records import plain_object
+from trader_domain.risk_records import content_hash, plain_object
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationItem,
+    ReservationLedger,
+    apply_fill as apply_reservation_fill,
+    confirm_terminal,
+)
+from trader_domain.user_events import OrderEvent
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
@@ -49,6 +72,22 @@ class OrderTransition:
             raise TypeError("native order effects are required")
         if type(self.duplicate) is not bool:
             raise TypeError("the duplicate marker must be boolean")
+
+
+@dataclass(frozen=True, slots=True)
+class FillTransition:
+    order: OrderRecord
+    effects: tuple[OrderEffect, ...]
+    ledger: ReservationLedger
+    reservation_id: str
+    duplicate: bool = False
+
+    def __post_init__(self) -> None:
+        OrderTransition.__post_init__(self)
+        if type(self.ledger) is not ReservationLedger:
+            raise TypeError("a native reservation ledger is required")
+        if type(self.reservation_id) is not str or not self.reservation_id:
+            raise ValueError("a reservation identity is required")
 
 
 class OMS:
@@ -103,6 +142,91 @@ class OMS:
                     sequence,
                 )
                 return OrderTransition(updated, effects)
+
+        return self._owner.call(write, wait_timeout_ms=self._journal.timeout_ms)
+
+    def fill(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> FillTransition:
+        """Commit one exact native stream fill and its reservation outcome."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        delta = updated.cumulative_quantity - order.cumulative_quantity
+        if (
+            updated.state not in {OrderState.PARTIALLY_FILLED, OrderState.FILLED}
+            or len(effects) != 1
+            or effects[0].kind is not EffectKind.PROTECT_FILL
+            or effects[0].quantity != delta
+            or delta <= 0
+        ):
+            raise OmsEffectError(effects)
+
+        def write(writer: WriterConnection) -> FillTransition:
+            with writer.transaction():
+                previous = self._current(writer, key, order)
+                snapshot, item, reservation_id = _reservation(writer, key, order, previous)
+                if self._journal.note_pending(writer, key, evidence):
+                    if not _matches(previous, updated, key):
+                        raise OmsConflictError("OMS_DUPLICATE_STATE_CONFLICT")
+                    _, fill_row = _stream_fill(
+                        key, order, updated, evidence, item, previous, now(self._owner.clock)
+                    )
+                    if not _same_fill(_existing_fill(writer, self._owner, previous, fill_row), fill_row):
+                        raise OmsConflictError("OMS_DUPLICATE_FILL_MISSING_OR_CHANGED")
+                    return FillTransition(updated, effects, snapshot, reservation_id, duplicate=True)
+                if not _matches(previous, order, key):
+                    raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
+                reservation_event, fill_row = _stream_fill(
+                    key, order, updated, evidence, item, previous, now(self._owner.clock)
+                )
+                if _existing_fill(writer, self._owner, previous, fill_row) is not None:
+                    raise OmsConflictError("OMS_FILL_ID_CONFLICT")
+                transition = apply_reservation_fill(snapshot, reservation_id, reservation_event)
+                if transition.duplicate or transition.faults:
+                    raise OmsConflictError("OMS_RESERVATION_FILL_REFUSED")
+                ledger = transition.ledger
+                if updated.state is OrderState.FILLED:
+                    terminal = replace(
+                        reservation_event,
+                        kind=ReservationEventKind.TERMINAL,
+                        units=Fraction(updated.cumulative_quantity),
+                    )
+                    confirmed = confirm_terminal(ledger, reservation_id, terminal)
+                    if confirmed.duplicate or confirmed.faults:
+                        raise OmsConflictError("OMS_RESERVATION_TERMINAL_REFUSED")
+                    ledger = confirmed.ledger
+                if ledger.revision <= snapshot.revision:
+                    raise OmsConflictError("OMS_RESERVATION_DID_NOT_ADVANCE")
+                stream = evidence.event
+                if type(stream) is not OrderEvent:
+                    raise OmsEffectError(effects)
+                row = _updated_fill_row(previous, updated, stream, now(self._owner.clock))
+                context = AuditContext(previous.origin, "execution.oms.fill", previous.book)
+                payload = _fill_payload(fill_row)
+                fill_sequence = AuditLog(writer, self._owner.clock).append_pending(
+                    "OMS_FILL_RECORDED", payload, context
+                ).sequence
+                insert_pending(writer, fill_row, fill_sequence)
+                replace_pending(
+                    writer, row, previous, self._owner.clock, context, "OMS_ORDER_FILLED"
+                )
+                keep_pending(writer, self._owner, ledger, snapshot.revision)
+                outbox_pending(
+                    writer,
+                    self._owner.clock,
+                    context,
+                    "ORDER_PARTIAL_FILL"
+                    if updated.state is OrderState.PARTIALLY_FILLED
+                    else "ORDER_FILLED",
+                    payload,
+                    fill_sequence,
+                )
+                return FillTransition(updated, effects, ledger, reservation_id)
 
         return self._owner.call(write, wait_timeout_ms=self._journal.timeout_ms)
 
@@ -167,4 +291,151 @@ def _state_payload(row: OrderRow, previous: OrderRow) -> dict[str, object]:
         "after": plain_object(row),
         "effect_hash": effect_hash(row),
         "before_hash": effect_hash(previous),
+    }
+
+
+def _reservation(
+    writer: WriterConnection,
+    key: DispatchKey,
+    order: OrderRecord,
+    previous: OrderRow,
+) -> tuple[ReservationLedger, ReservationItem, str]:
+    reservation_id = previous.reservation_id
+    snapshot = last_snapshot(writer, order.scope.book)
+    if snapshot is None or reservation_id is None:
+        raise OmsConflictError("OMS_RESERVATION_NOT_FOUND")
+    ledger = ledger_copy(snapshot.get("ledger"))
+    if (
+        type(ledger) is not ReservationLedger
+        or ledger.book is not order.scope.book
+        or snapshot.get("ledger_revision") != ledger.revision
+    ):
+        raise OmsConflictError("OMS_RESERVATION_SNAPSHOT_REFUSED")
+    for item in ledger.items:
+        original = item.spec.original
+        if (
+            original.reservation_id == reservation_id
+            and original.intent_id == key.intent_id
+            and original.key == order.key
+            and original.quantity == order.quantity
+            and item.binding is not None
+            and item.binding.client_order_id == order.client_id
+        ):
+            return ledger, item, reservation_id
+    raise OmsConflictError("OMS_RESERVATION_BINDING_REFUSED")
+
+
+def _stream_fill(
+    key: DispatchKey,
+    order: OrderRecord,
+    updated: OrderRecord,
+    evidence: OrderEvidence,
+    item: ReservationItem,
+    previous: OrderRow,
+    timestamp: int,
+) -> tuple[ReservationEvent, FillRow]:
+    event = evidence.event
+    if evidence.source is not EvidenceSource.STREAM or type(event) is not OrderEvent:
+        raise OmsEffectError((OrderEffect(EffectKind.PROTECT_FILL),))
+    delta = updated.cumulative_quantity - order.cumulative_quantity
+    original = item.spec.original
+    if (
+        type(event.trade_id) is not str
+        or not event.trade_id
+        or event.last_quantity != delta
+        or delta <= 0
+        or event.last_price is None
+        or event.order_trade_time_ms is None
+        or updated.order_id is None
+        or previous.side != event.side.value
+        or (original.direction is PositionDirection.LONG and event.side is not Side.BUY)
+        or (original.direction is PositionDirection.SHORT and event.side is not Side.SELL)
+    ):
+        raise OmsConflictError("OMS_FILL_FACTS_REFUSED")
+    encoded = note_payload(key, evidence)
+    evidence_hash = content_hash(loads_strict(encoded))
+    event_id = content_hash({"dk": key_text(key), "evidence": loads_strict(encoded)})
+    binding = OrderBinding(order.scope.book, order.key, original.trade_ref, order.client_id)
+    reservation_event = ReservationEvent(
+        ReservationEventKind.FILL, event_id, binding, Fraction(delta), evidence_hash
+    )
+    fill_row = FillRow(
+        book=order.scope.book,
+        venue_id=order.scope.venue_id,
+        venue=order.key.segment,
+        symbol=order.key.symbol,
+        trade_id=event.trade_id,
+        order_id=updated.order_id,
+        client_id=order.client_id,
+        trade_ref=original.trade_ref,
+        side=event.side.value,
+        qty=event.last_quantity,
+        price=event.last_price,
+        commission=event.commission,
+        realized_pnl=event.realized_pnl,
+        event_time_ms=event.order_trade_time_ms,
+        ownership=Ownership.OWN.value,
+        ts_utc_ns=timestamp,
+    )
+    return reservation_event, fill_row
+
+
+def _existing_fill(
+    writer: WriterConnection, owner: WriterThread, previous: OrderRow, row: FillRow
+) -> FillRow | None:
+    return load_row(
+        writer,
+        FillRow,
+        (previous.venue_id.value, previous.venue.value, previous.symbol, row.trade_id),
+        owner.clock,
+    )
+
+
+def _same_fill(existing: FillRow | None, proposed: FillRow) -> bool:
+    if existing is None:
+        return False
+    names = (
+        "book",
+        "venue_id",
+        "venue",
+        "symbol",
+        "trade_id",
+        "order_id",
+        "client_id",
+        "trade_ref",
+        "side",
+        "qty",
+        "price",
+        "commission",
+        "realized_pnl",
+        "event_time_ms",
+        "ownership",
+    )
+    return all(getattr(existing, name) == getattr(proposed, name) for name in names)
+
+
+def _updated_fill_row(
+    previous: OrderRow, order: OrderRecord, evidence: OrderEvent, timestamp: int
+) -> OrderRow:
+    row = _updated_row(previous, order, timestamp)
+    return OrderRow.model_validate(
+        {
+            **vars(row),
+            "avg_price": row.avg_price if evidence.average_price is None else evidence.average_price,
+            "terminal_unfilled_qty": (
+                order.quantity - order.cumulative_quantity
+                if order.state is OrderState.FILLED
+                else row.terminal_unfilled_qty
+            ),
+        },
+        strict=True,
+    )
+
+
+def _fill_payload(row: FillRow) -> dict[str, object]:
+    return {
+        "table": "fill",
+        "key": (row.venue_id.value, row.venue.value, row.symbol, row.trade_id),
+        "after": plain_object(row),
+        "effect_hash": effect_hash(row),
     }

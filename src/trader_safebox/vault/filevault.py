@@ -48,6 +48,7 @@ from trader_safebox.vault.errors import (
     VaultFileAbsentError,
     VaultFileCorruptError,
     VaultFormatError,
+    VaultGenerationChangedError,
     VaultKeyMissingError,
     VaultKeyWrongError,
     VaultPermissionError,
@@ -657,6 +658,7 @@ _LOCK_CADENCE_NS = 25_000_000
 _NS_PER_SECOND = 1_000_000_000
 _UINT64_MAX = 2**64 - 1
 _BACKUP_COUNT = 10
+_BATCH_STORE_FIELDS = 2
 _BACKUP_RECOVERY_COUNT = _BACKUP_COUNT + 1
 _BACKUP_NAME = re.compile(r"vault\.tv1\.g([0-9]{12,20})\Z")
 _owner_nonce = secrets.token_bytes
@@ -727,6 +729,13 @@ class _OwnerConfig:
     clock: Clock
 
 
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
+class _BatchInput:
+    expected_generation: int
+    stores: tuple[tuple[str, Secret], ...]
+    deletes: tuple[str, ...]
+
+
 @dataclass(slots=True, repr=False, eq=False)
 class _Operation:
     kind: str
@@ -735,6 +744,7 @@ class _Operation:
     selector: BackupSelector | None = None
     destination: str = ""
     destination_uid: int = 0
+    batch: _BatchInput | None = None
 
 
 @dataclass(slots=True, repr=False, eq=False)
@@ -1400,11 +1410,105 @@ def _store_index(
     return make_index(ctx.config.namespace, tuple(sorted(records, key=lambda item: item.name)))
 
 
+def _raise_batch(reason: str) -> NoReturn:
+    if reason == "GENERATION_CHANGED":
+        raise VaultGenerationChangedError
+    if reason == "INVALID_BATCH":
+        raise VaultUnavailableError("INVALID_BATCH")
+    _raise_owner(reason)
+
+
+def _finish_batch(result: _OwnerResult) -> _OwnerResult:
+    if result.reason != "OK":
+        _raise_batch(result.reason)
+    return result
+
+
+def _batch_stores(value: object) -> tuple[tuple[str, Secret], ...] | None:
+    if type(value) is not tuple:
+        return None
+    result: list[tuple[str, Secret]] = []
+    for pair in value:
+        if (
+            type(pair) is not tuple
+            or len(pair) != _BATCH_STORE_FIELDS
+            or type(pair[1]) is not Secret
+        ):
+            return None
+        result.append((_validate_public_name(pair[0]), pair[1]))
+    return tuple(result)
+
+
+def _batch_deletes(value: object) -> tuple[str, ...] | None:
+    if type(value) is not tuple:
+        return None
+    return tuple(_validate_public_name(name) for name in value)
+
+
+def _capture_batch(
+    expected_generation: object, stores: object, deletes: object
+) -> tuple[_BatchInput | None, str]:
+    result = captured_stores = captured_deletes = None
+    reason = "INVALID_BATCH"
+    try:
+        if type(expected_generation) is int and 0 <= expected_generation <= _UINT64_MAX:
+            captured_stores = _batch_stores(stores)
+            captured_deletes = _batch_deletes(deletes)
+            if captured_stores is not None and captured_deletes is not None:
+                names = tuple(name for name, _ in captured_stores) + captured_deletes
+                if len(set(names)) == len(names):
+                    result = _BatchInput(expected_generation, captured_stores, captured_deletes)
+    except Exception as error:  # noqa: BLE001 -- Fixed refusal after caller references clear.
+        reason = _owner_reason(error)
+    finally:
+        del expected_generation, stores, deletes
+        captured_stores = captured_deletes = None
+    return result, reason
+
+
+def _check_batch_generation(operation: _Operation, opened: _Opened | None) -> None:
+    if operation.kind != "batch":
+        return
+    if operation.batch is None or opened is None:
+        raise _OwnerRefusalError("UNAVAILABLE")
+    if operation.batch.expected_generation != opened[0].generation:
+        raise _OwnerRefusalError("GENERATION_CHANGED")
+
+
+def _prepare_batch(
+    ctx: _OwnerContext, operation: _Operation, opened: _Opened
+) -> tuple[bytes, int] | None:
+    batch = operation.batch
+    if batch is None:
+        raise _OwnerRefusalError("UNAVAILABLE")
+    records = tuple(record for record in opened[1].entries if record.name not in batch.deletes)
+    if not batch.stores and len(records) == len(opened[1].entries):
+        return None
+    generation = _next_generation([opened[0].generation])
+    written = _written_time(ctx.config)
+    index = make_index(ctx.config.namespace, records)
+    for name, value in batch.stores:
+        index = _store_index(
+            ctx, _Operation("store", name=name, value=value), (opened[0], index, opened[2]), written
+        )
+    data = seal_index_file(
+        opened[2],
+        index,
+        generation,
+        written,
+        _owner_nonce,
+        expected_namespace=ctx.config.namespace,
+    )
+    return data, generation
+
+
 def _prepare_update(
     ctx: _OwnerContext, operation: _Operation, opened: _Opened, generations: list[int]
 ) -> tuple[bytes, int] | None:
     if any(g > opened[0].generation for g in generations):
         raise _OwnerRefusalError("STORAGE")
+    if operation.kind == "batch":
+        return _prepare_batch(ctx, operation, opened)
     if operation.kind == "delete" and not any(
         record.name == operation.name for record in opened[1].entries
     ):
@@ -1623,6 +1727,7 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
     if operation.kind in ("store", "delete"):
         operation.name = _validate_public_name(operation.name)
     opened = _load_owner_current(ctx, operation.kind)
+    _check_batch_generation(operation, opened)
     _open_backup_directory(ctx)
     generations = _scan_managed(ctx)
     prepared: tuple[bytes, int] | None
@@ -1682,6 +1787,7 @@ def _run_owner(config: _OwnerConfig, operation: _Operation) -> _OwnerResult:
             elif result.reason == "OK":
                 result.reason = "STORAGE"
         operation.value = None
+        operation.batch = None
         del context, config, operation
     return result
 
@@ -1909,6 +2015,28 @@ class FileVault:
     def _read(self) -> _Opened:
         config = self._config
         return _checked_read(config.directory, config.keys, config.uid, config.namespace)
+
+    def batch(
+        self,
+        expected_generation: int,
+        *,
+        stores: tuple[tuple[str, Secret], ...],
+        deletes: tuple[str, ...],
+    ) -> CommitReceipt:
+        """Compare the authenticated generation and publish every edit together.
+
+        Caller-owned Secrets are never wiped here. A generation conflict has no
+        publication or entropy side effect; callers must re-read their inputs.
+        """
+        captured, reason = _capture_batch(expected_generation, stores, deletes)
+        result = None
+        if captured is not None:
+            result = _run_owner(self._config, _Operation("batch", batch=captured))
+        del self, expected_generation, stores, deletes, captured
+        if result is None:
+            _raise_batch(reason)
+        result = _finish_batch(result)
+        return CommitReceipt(result.generation, result.changed)
 
     def store(self, name: str, secret: Secret) -> None:
         operation = _Operation("store", name=name, value=secret)

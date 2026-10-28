@@ -55,7 +55,14 @@ from tests.architecture.rules.scope_kr import (
     pinned_kraken_stream_grants,
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
-from tests.architecture.rules.scope_sb import PINNED_SB_RESTRICTED, SB_GRANTS, SB_PACKAGES, SB_PLAN
+from tests.architecture.rules.scope_sb import (
+    PINNED_SB_RESTRICTED,
+    PINNED_SB_SIGNING_STREAM,
+    SB_GRANTS,
+    SB_PACKAGES,
+    SB_PLAN,
+    pinned_safe_box_signing_stream_grants,
+)
 from tests.architecture.rules.sources import (
     CODE_ROOTS,
     SRC_ROOT,
@@ -268,11 +275,16 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     identity-checked Kraken table (KR AMENDMENT 2026-10-23,
     tests/architecture/rules/scope_kr.py): a finding that a row of ``KR_GRANTS`` names exactly AND
     that ``PINNED_KR_STREAM`` pins (task KR4: the two challenge fields the scrubber redacts).
+    SI4 additionally owns exactly nine identity-pinned signing vocabulary rows at twelve
+    fixed occurrences; the independent literal/count checks below reject any expansion.
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
-    allowed = pinned_kraken_stream_grants() + tuple(
-        grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM"
+    _assert_si4_signing_vocabulary_occurrences(stream)
+    allowed = (
+        pinned_kraken_stream_grants()
+        + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+        + pinned_safe_box_signing_stream_grants()
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -733,6 +745,16 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+        ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -795,7 +817,7 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 
 
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
-    """Retain the Kraken identity oracle; only three guarded Phase5 type rows are additional."""
+    """Retain Kraken identity; Phase5 type rows and exact SI4 signing rows are additional."""
     exempt = pinned_kraken_stream_grants()
     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
@@ -804,12 +826,13 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
     )
     _assert_e1_expiry_notification_context(_e1_expiry_source())
+    safe_box = pinned_safe_box_signing_stream_grants()
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
-    rows = [row for row in all_rows if not any(row is owned for owned in phase5)]
+    rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
     assert all(any(row is grant for grant in exempt) for row in rows)
-    assert len(all_rows) == len(rows) + len(phase5)
-    assert all(sum(row is owned for row in all_rows) == 1 for owned in phase5)
+    assert len(all_rows) == len(rows) + len(phase5) + len(safe_box)
+    assert all(sum(row is owned for row in all_rows) == 1 for owned in phase5 + safe_box)
 
 
 def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:
@@ -1509,3 +1532,78 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
                 "SCOPE-URL",
                 "SCOPE-STREAM",
             }
+
+
+def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:
+    """Nine literal identities own exactly twelve existing pure-signing occurrences."""
+    expected = (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'", 1),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'", 2),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'", 3),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'", 1),
+    )
+    paths = {row[0] for row in expected}
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path in paths and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+
+
+def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:
+    """Independent literal pin and actual scanner counts; no general SafeBox exemption."""
+    assert PINNED_SB_SIGNING_STREAM == (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+    )
+    owned = pinned_safe_box_signing_stream_grants()
+    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_SB_SIGNING_STREAM
+    assert len(owned) == 9
+    assert all(sum(row is grant for grant in SB_GRANTS) == 1 for row in owned)
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    _assert_si4_signing_vocabulary_occurrences(scan_files(scan_scope_law, paths))
+
+
+@pytest.mark.parametrize(
+    "fault", ["copied-row", "foreign-path", "unpinned-row", "extra-http-call", "removed-literal"]
+)
+def test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:
+    """Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary."""
+    owned = pinned_safe_box_signing_stream_grants()
+    original = owned[1]
+    assert original.detail == "literal 'POST'"
+    if fault in {"copied-row", "foreign-path", "unpinned-row"}:
+        path = original.path if fault != "foreign-path" else "src/trader/other.py"
+        detail = original.detail if fault != "unpinned-row" else "literal 'UNPINNED'"
+        candidate = Grant(path, original.rule, detail, original.document, original.reason)
+        assert candidate is not original
+        assert pinned_safe_box_signing_stream_grants((candidate,)) == ()
+        return
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    target = "src/trader_safebox/sign/__init__.py"
+    text = (PROJECT_ROOT / target).read_text(encoding="utf-8")
+    if fault == "extra-http-call":
+        changed = text + '\nwriter.request("POST", "/orders")\n'
+    else:
+        changed = text.replace('"GET", "POST", "PUT", "DELETE"', '"GET", "PUT", "DELETE"', 1)
+    assert changed != text
+    findings = scan_files(scan_scope_law, [path for path in paths if path != PROJECT_ROOT / target])
+    findings += scan_scope_law(ast.parse(changed), target)
+    with pytest.raises(AssertionError):
+        _assert_si4_signing_vocabulary_occurrences(findings)

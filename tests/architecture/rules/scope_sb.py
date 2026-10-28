@@ -80,6 +80,76 @@ SB_GRANTS: tuple[Grant, ...] = (
         "The existing SI3 vault Protocol; no executable trading or future-phase runtime.",
     ),
     Grant(
+        "src/trader_safebox/vault/keys.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI4; venue signing/key custody; Q-SI3-1/A3 separate vault",
+        "Generate/sign only inside vault-owned holders; no Core import, network or key export.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/__init__.py",
+        "SCOPE-STREAM",
+        "literal 'DELETE'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/__init__.py",
+        "SCOPE-STREAM",
+        "literal 'POST'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/__init__.py",
+        "SCOPE-STREAM",
+        "literal 'PUT'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/bybit.py",
+        "SCOPE-STREAM",
+        "literal 'POST'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/kraken.py",
+        "SCOPE-STREAM",
+        "literal '/derivatives/api/v3/'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/kraken.py",
+        "SCOPE-STREAM",
+        "literal '/api/auth/v1/'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/kraken.py",
+        "SCOPE-STREAM",
+        "literal '/api/history/v3/'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/kraken.py",
+        "SCOPE-STREAM",
+        "literal '/api/auth/v1'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
+        "src/trader_safebox/sign/kraken.py",
+        "SCOPE-STREAM",
+        "literal '/api/history/v3'",
+        SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
+        "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
+    ),
+    Grant(
         "src/trader_safebox/gate/admission.py",
         "SCOPE-NET",
         "imports socket",
@@ -94,5 +164,43 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+    ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+    ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+    ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
+
+
+PINNED_SB_SIGNING_STREAM: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+    ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+    ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+    ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+)
+"""Only the nine SI4 pure signing vocabulary rows, not an I/O capability."""
+
+
+def pinned_safe_box_signing_stream_grants(
+    table: tuple[Grant, ...] | None = None,
+) -> tuple[Grant, ...]:
+    """Only identity-owned, exactly pinned SI4 vocabulary rows may exempt a raw finding."""
+    rows = SB_GRANTS if table is None else table
+    return tuple(
+        grant
+        for grant in rows
+        if any(grant is owned for owned in SB_GRANTS)
+        and grant.rule == "SCOPE-STREAM"
+        and (grant.path, grant.rule, grant.detail) in PINNED_SB_SIGNING_STREAM
+    )

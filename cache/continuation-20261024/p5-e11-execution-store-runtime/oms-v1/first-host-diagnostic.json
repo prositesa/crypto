@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "scope": "first uncommitted OMS implementation; host diagnostic only",
+  "ruff": {
+    "exit": 1,
+    "findings": 6,
+    "details": ["unused now import", "runtime annotation import", "two validation-only unused locals", "test import ordering", "one 102-character test line"]
+  },
+  "pytest_collection": {
+    "exit": 2,
+    "passed": 0,
+    "collection_errors": 1,
+    "error": "ModuleNotFoundError: No module named 'fcntl' from the actual Linux WriterLock import chain",
+    "classification": "PLATFORM_INFRA on Windows; not a functional test verdict and not a reason to replace the real Store or add a Windows backend"
+  },
+  "next": "fix only lint/import/form issues, then run the actual temporary Store and rollback cases in locked Linux",
+  "preservation": "no passing OMS test claimed; no native acceptance or phase credit"
+}

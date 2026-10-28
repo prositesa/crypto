@@ -70,7 +70,7 @@ def selector_ast(source, selector):
     require(sum(isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)) and x.name == name for x in tree.body) == 1,
             "unknown literal function: " + selector)
 
-def qualify(report, observation, code, expected, *, kill):
+def qualify(report, observation, code, expected, *, kill, predicate=None):
     problems = []
     outcomes = report.get("outcomes", {})
     if observation.get("exit_status") != code:
@@ -98,6 +98,10 @@ def qualify(report, observation, code, expected, *, kill):
             problems.append("no named assertion failure")
         if any(not c.get("assertion_failure", False) for c in failed):
             problems.append("unexpected exception is not a causal assertion kill")
+        if predicate not in {"AssertionError", "Failed: DID NOT RAISE"}:
+            problems.append("exact declared predicate missing")
+        if any(c.get("predicate") != predicate for c in failed):
+            problems.append("failed CALL differs from exact declared causal predicate")
         if any(f.get("kind") != "failed" or f.get("id") not in {c.get("id") for c in failed} for f in recorded):
             problems.append("unrelated recorded failure")
         if len(recorded) != len(failed):

@@ -1,0 +1,135 @@
+{
+  "status": "PURE_PREPARATION_CONTROLS_GREEN_NOT_NATIVE_KILLS",
+  "synthetic_models_disclosed": true,
+  "positive_assertion": 1,
+  "negative_cases": [
+    {
+      "name": "missing_predicate",
+      "findings": [
+        "exact declared predicate missing",
+        "failed CALL differs from exact declared causal predicate"
+      ]
+    },
+    {
+      "name": "wrong_predicate",
+      "findings": [
+        "failed CALL differs from exact declared causal predicate"
+      ]
+    },
+    {
+      "name": "wrong_native_exit",
+      "findings": [
+        "control recorder exit mismatch",
+        "unexpected pytest exit"
+      ]
+    },
+    {
+      "name": "wrong_official_exit",
+      "findings": [
+        "unexpected pytest exit"
+      ]
+    },
+    {
+      "name": "wrong_control_exit",
+      "findings": [
+        "control recorder exit mismatch"
+      ]
+    },
+    {
+      "name": "other_outcome_errors",
+      "findings": [
+        "collection/error/skip/xfail outcome"
+      ]
+    },
+    {
+      "name": "other_outcome_skipped",
+      "findings": [
+        "collection/error/skip/xfail outcome"
+      ]
+    },
+    {
+      "name": "other_outcome_xfailed",
+      "findings": [
+        "collection/error/skip/xfail outcome"
+      ]
+    },
+    {
+      "name": "other_outcome_xpassed",
+      "findings": [
+        "collection/error/skip/xfail outcome"
+      ]
+    },
+    {
+      "name": "deselected",
+      "findings": [
+        "skip or deselection"
+      ]
+    },
+    {
+      "name": "skip_reason",
+      "findings": [
+        "skip or deselection"
+      ]
+    },
+    {
+      "name": "collected_duplicate",
+      "findings": [
+        "collected identity differs"
+      ]
+    },
+    {
+      "name": "collected_foreign",
+      "findings": [
+        "collected identity differs"
+      ]
+    },
+    {
+      "name": "missing_call",
+      "findings": [
+        "call identity differs",
+        "no named assertion failure",
+        "unrelated recorded failure",
+        "failure recorder mismatch"
+      ]
+    },
+    {
+      "name": "non_assertion_call",
+      "findings": [
+        "unexpected exception is not a causal assertion kill"
+      ]
+    },
+    {
+      "name": "generic_runtimeerror",
+      "findings": [
+        "unexpected exception is not a causal assertion kill",
+        "failed CALL differs from exact declared causal predicate"
+      ]
+    },
+    {
+      "name": "wrong_failure_kind",
+      "findings": [
+        "unrelated recorded failure"
+      ]
+    },
+    {
+      "name": "foreign_failure",
+      "findings": [
+        "unrelated recorded failure"
+      ]
+    },
+    {
+      "name": "missing_failure_record",
+      "findings": [
+        "failure recorder mismatch"
+      ]
+    },
+    {
+      "name": "passed_count_mismatch",
+      "findings": [
+        "passed outcome recorder mismatch"
+      ]
+    }
+  ],
+  "native_runs": 0,
+  "source_or_tests_changed": false
+}

@@ -8,6 +8,8 @@ import asyncio
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -32,6 +34,8 @@ from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_machine import EffectKind, EvidenceSource, OrderEvidence, OrderState
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
+from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+from trader_domain.venue_models import VenueResult
 from trader_domain.risk_reservations import ReservationPhase, empty_ledger
 
 
@@ -417,3 +421,252 @@ def test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_at
         assert evidence_count(current.fill) == 3
         assert outbox(current.fill)[-1].kind == "ORDER_FILLED"
         assert_current(current)
+
+
+@contextmanager
+def native_sent_rig(tmp_path: Path) -> Iterator[NativeFillRig]:
+    """Real native TX1/SENT with no fabricated ACK or exchange observation."""
+    with handoff_rig(tmp_path) as risk:
+        entry = publication(risk)
+
+        async def commit() -> EntryCommitted:
+            async with risk.engine.prepare_entry(risk.world.intents[0]) as prepared:
+                result = entry.commit(prepared, dispatch_data(prepared))
+                assert isinstance(result, EntryCommitted)
+                return result
+
+        accepted = asyncio.run(commit())
+        record = accepted.dispatch
+        assert record is not None
+        assert record.quantity is not None
+        assert record.client_id is not None
+        journal = risk.runtime.journal
+        journal.mark_sent(record.key)
+        oms = OMS(journal)
+        sent = order(quantity=record.quantity, client_id=record.client_id, scope=record.scope,
+                     key=record.instrument, family=record.family)
+        snapshot = risk.durable.repository.read(RiskBook.LIVE)
+        assert snapshot is not None
+        current = FillRig(risk.runtime, journal, oms, record, sent, snapshot.ledger)
+        yield NativeFillRig(risk, current, NativeOmsPublication(oms, risk.durable))
+
+
+def classified_evidence(current: NativeFillRig, outcome: OutcomeClass) -> OrderEvidence:
+    return OrderEvidence(
+        EvidenceSource.REST, current.fill.order.scope, current.fill.order.key,
+        current.fill.order.family, current.fill.order.client_id, 12_000_000_000,
+        result=VenueResult(
+            ClassifiedWriteOutcome(outcome, "synthetic:declared_write_observation",
+                                   segment=current.fill.order.scope.segment), None,
+        ),
+    )
+
+
+@pytest.mark.parametrize("status", [OrderStatus.CANCELED, OrderStatus.EXPIRED, OrderStatus.REJECTED])
+def test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction(
+    tmp_path: Path, status: OrderStatus,
+) -> None:
+    with native_fill_rig(tmp_path) as current:
+        before = decode_state(current.risk.durable.repository.financial_snapshot())
+        count = financial_count(current)
+        evidence = native(current.fill.order, status, Decimal(0), exchange_ms=1200)
+        result = current.publisher.outcome(current.fill.dispatch.key, current.fill.order, evidence)
+        expected = {OrderStatus.CANCELED: (OrderState.CANCELED, "ORDER_CANCELED"),
+                    OrderStatus.EXPIRED: (OrderState.EXPIRED, "ORDER_EXPIRED"),
+                    OrderStatus.REJECTED: (OrderState.REJECTED, "ORDER_REJECTED")}
+        state, kind = expected[status]
+        assert result.order.state is state
+        assert not result.duplicate
+        assert result.ledger.items[0].phase is ReservationPhase.RELEASED
+        assert result.ledger.items[0].retained_units == 0
+        assert result.ledger.items[0].known_filled_units == 0
+        assert result.effects[0].kind is EffectKind.RELEASE_UNFILLED
+        assert result.effects[0].quantity == current.fill.order.quantity
+        after = decode_state(current.risk.durable.repository.financial_snapshot())
+        assert after == replace(before, books=(replace(before.books[0],
+                             revision=before.books[0].revision+1, ledger=result.ledger),))
+        assert financial_count(current) == count+1
+        assert stored_order(current.fill).terminal_unfilled_qty == current.fill.order.quantity
+        assert fill_count(current.fill) == 0
+        assert evidence_count(current.fill) == 2
+        assert outbox(current.fill)[-1].kind == kind
+        assert_current(current)
+
+
+def test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation(
+    tmp_path: Path,
+) -> None:
+    with native_fill_rig(tmp_path) as current:
+        filled = current.publisher.fill(current.fill.dispatch.key, current.fill.order, partial(current))
+        before = decode_state(current.risk.durable.repository.financial_snapshot())
+        evidence = native(filled.order, OrderStatus.CANCELED, filled.order.cumulative_quantity,
+                          exchange_ms=1200)
+        result = current.publisher.outcome(current.fill.dispatch.key, filled.order, evidence)
+        assert result.order.state is OrderState.CANCELED
+        item = result.ledger.items[0]
+        assert item.phase is ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+        assert item.retained_units == Fraction(filled.order.cumulative_quantity)
+        assert item.known_filled_units == Fraction(filled.order.cumulative_quantity)
+        assert result.effects[0].kind is EffectKind.RELEASE_UNFILLED
+        assert result.effects[0].quantity == filled.order.quantity-filled.order.cumulative_quantity
+        after = decode_state(current.risk.durable.repository.financial_snapshot())
+        assert after == replace(before, books=(replace(before.books[0],
+                             revision=before.books[0].revision+1, ledger=result.ledger),))
+        assert fill_count(current.fill) == 1
+        assert outbox(current.fill)[-1].kind == "ORDER_CANCELED"
+        assert_current(current)
+
+
+def test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations(
+    tmp_path: Path,
+) -> None:
+    with native_sent_rig(tmp_path) as current:
+        count = financial_count(current)
+        evidence = classified_evidence(current, OutcomeClass.INDETERMINATE)
+        result = current.publisher.outcome(current.fill.dispatch.key, current.fill.order, evidence)
+        assert result.order.state is OrderState.UNKNOWN
+        item = result.ledger.items[0]
+        assert item.phase is ReservationPhase.UNKNOWN
+        assert item.retained_units == Fraction(current.fill.order.quantity)
+        assert item.known_filled_units == 0
+        assert tuple(effect.kind for effect in result.effects) == (
+            EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.VERIFY_ORDER
+        )
+        assert outbox(current.fill)[-1].kind == "ORDER_OUTCOME_UNKNOWN"
+        assert outbox(current.fill)[-1].payload["effects"] == [
+            {"kind": "FREEZE_ENTRY", "quantity": None},
+            {"kind": "KEEP_RESERVATION", "quantity": None},
+            {"kind": "VERIFY_ORDER", "quantity": None},
+        ]
+        assert financial_count(current) == count+1
+        assert fill_count(current.fill) == 0
+        assert evidence_count(current.fill) == 1
+        assert_current(current)
+
+
+def test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack(
+    tmp_path: Path,
+) -> None:
+    with native_sent_rig(tmp_path) as current:
+        evidence = classified_evidence(current, OutcomeClass.REJECTED)
+        result = current.publisher.outcome(current.fill.dispatch.key, current.fill.order, evidence)
+        assert result.order.state is OrderState.REJECTED
+        assert result.ledger.items[0].phase is ReservationPhase.RELEASED
+        assert result.ledger.items[0].retained_units == 0
+        assert tuple(effect.kind for effect in result.effects) == (
+            EffectKind.RELEASE_RESERVATION, EffectKind.INTENT_FAILED
+        )
+        assert outbox(current.fill)[-1].kind == "ORDER_REJECTED"
+        assert fill_count(current.fill) == 0
+        assert_current(current)
+
+
+@pytest.mark.parametrize("mode", ["terminal", "unknown"])
+def test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay(
+    tmp_path: Path, mode: str,
+) -> None:
+    with native_sent_rig(tmp_path) as current:
+        evidence = (classified_evidence(current, OutcomeClass.INDETERMINATE)
+                    if mode == "unknown" else native(current.fill.order, OrderStatus.CANCELED,
+                                                     Decimal(0), exchange_ms=1200))
+        first = current.publisher.outcome(current.fill.dispatch.key, current.fill.order, evidence)
+        before = current.risk.durable.repository.financial_snapshot()
+        previous = stored_order(current.fill), outbox(current.fill), audit_head(current.fill)
+        count = financial_count(current)
+        again = current.publisher.outcome(current.fill.dispatch.key, first.order, evidence)
+        assert again.duplicate
+        assert again.effects == first.effects
+        assert again.ledger == first.ledger
+        assert (stored_order(current.fill), outbox(current.fill), audit_head(current.fill)) == previous
+        current.risk.runtime.close()
+        later = ExecutionStoreRuntime(ManualClock(current.risk.world.inputs.now_utc_ns), journal_timeout_ms=500)
+        try:
+            later.open_writer(core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True)
+            financial = DurableRiskPublication(later.journal.owner, states=(current.risk.world.state,),
+                         ledgers=(empty_ledger(RiskBook.LIVE),), clock_config=clock_config(current.risk.world))
+            oms = OMS(later.journal)
+            successor = NativeOmsPublication(oms, financial)
+            latest = replace(current.fill, runtime=later, journal=later.journal, oms=oms,
+                             order=first.order, reservation=first.ledger)
+            startup = audit_head(latest)
+            recovered = successor.outcome(latest.dispatch.key, latest.order, evidence)
+            assert recovered.duplicate
+            assert recovered.effects == first.effects
+            assert recovered.ledger == first.ledger
+            assert stored_order(latest) == previous[0]
+            assert outbox(latest) == previous[1]
+            assert audit_head(latest) == startup
+            assert financial.repository.financial_snapshot() == before
+            assert RepositoryClock(financial.repository).now_utc_ns() is None
+            assert len(later.journal.owner.call(lambda writer: writer.query("SELECT seq FROM risk_publication"))) == count
+            assert financial.is_durable() is True
+        finally:
+            later.close()
+
+
+@pytest.mark.parametrize("stage", ["order", "outbox", "last_checkpoint"])
+def test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state(
+    tmp_path: Path, stage: str,
+) -> None:
+    with native_sent_rig(tmp_path) as current:
+        before = current.risk.durable.repository.financial_snapshot()
+        previous = stored_order(current.fill), outbox(current.fill), audit_head(current.fill)
+        count = financial_count(current)
+        owner = current.fill.journal.owner
+        table = {"order": "'order'", "outbox": "event_outbox", "last_checkpoint": "risk_publication"}[stage]
+        action = "UPDATE" if stage == "order" else "INSERT"
+        owner.call(lambda writer: writer.execute(
+            "CREATE TRIGGER synthetic_native_outcome_failure BEFORE "+action+" ON "+table+
+            " BEGIN SELECT RAISE(ABORT,'synthetic native outcome failure'); END"))
+        try:
+            with pytest.raises(AuditWriteError, match="native FULL OMS order outcome Store did not commit"):
+                current.publisher.outcome(current.fill.dispatch.key, current.fill.order,
+                                          classified_evidence(current, OutcomeClass.INDETERMINATE))
+            assert current.risk.durable.repository.financial_snapshot() == before
+            assert financial_count(current) == count
+            assert (stored_order(current.fill), outbox(current.fill), audit_head(current.fill)) == previous
+            assert evidence_count(current.fill) == 0
+            assert_current(current)
+        finally:
+            owner.call(lambda writer: writer.execute("DROP TRIGGER synthetic_native_outcome_failure"))
+
+
+def test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill(tmp_path: Path) -> None:
+    with native_fill_rig(tmp_path) as current:
+        before = current.risk.durable.repository.financial_snapshot()
+        previous = stored_order(current.fill), outbox(current.fill), audit_head(current.fill)
+        evidence = native(current.fill.order, OrderStatus.CANCELED,
+                          current.fill.order.quantity/2, exchange_ms=1200)
+        with pytest.raises(OmsConflictError, match="REQUIRES_UNIQUE_NATIVE_FILLS"):
+            current.publisher.outcome(current.fill.dispatch.key, current.fill.order, evidence)
+        assert current.risk.durable.repository.financial_snapshot() == before
+        assert (stored_order(current.fill), outbox(current.fill), audit_head(current.fill)) == previous
+        assert fill_count(current.fill) == 0
+
+
+def test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome(tmp_path: Path) -> None:
+    (tmp_path/"one").mkdir()
+    (tmp_path/"two").mkdir()
+    with native_sent_rig(tmp_path/"one") as one, native_sent_rig(tmp_path/"two") as two:
+        before_one = one.risk.durable.repository.financial_snapshot()
+        before_two = two.risk.durable.repository.financial_snapshot()
+        evidence = classified_evidence(one, OutcomeClass.INDETERMINATE)
+        prepared = one.fill.oms.prepare_order_outcome(one.fill.dispatch.key, one.fill.order, evidence)
+        with pytest.raises(InvalidCommit, match="original writer changed"):
+            one.risk.durable.repository.commit_order_outcome(prepared, two.publisher._order_outcome)
+        assert one.risk.durable.repository.financial_snapshot() == before_one
+        assert two.risk.durable.repository.financial_snapshot() == before_two
+        assert evidence_count(one.fill) == evidence_count(two.fill) == 0
+
+
+def test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay(tmp_path: Path) -> None:
+    with native_sent_rig(tmp_path) as current:
+        evidence = classified_evidence(current, OutcomeClass.INDETERMINATE)
+        prepared = current.fill.oms.prepare_order_outcome(current.fill.dispatch.key, current.fill.order, evidence)
+        current.publisher.outcome(current.fill.dispatch.key, current.fill.order, evidence)
+        before = current.risk.durable.repository.financial_snapshot()
+        previous = outbox(current.fill), audit_head(current.fill)
+        result = current.risk.durable.repository.commit_order_outcome(prepared, current.publisher._order_outcome)
+        assert isinstance(result, Stale)
+        assert current.risk.durable.repository.financial_snapshot() == before
+        assert (outbox(current.fill), audit_head(current.fill)) == previous

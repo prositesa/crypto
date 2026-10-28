@@ -27,7 +27,7 @@ from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_
 from trader.store.repos.risk import append_pending
 from trader.store.writer_thread import WriterThread
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exec_publication import FillPublicationData
+from trader_domain.exec_publication import FillPublicationData, OrderOutcomeData
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord
@@ -38,6 +38,7 @@ from trader_domain.risk_reservations import (
     mark_dispatched,
 )
 from trader_domain.risk_reservations import apply_fill as native_apply_fill
+from trader_domain.risk_reservations import mark_unknown as native_mark_unknown
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
@@ -567,3 +568,82 @@ class RiskPublicationRepository:
         expected_snapshot = candidates[-1] if candidates else before
         if actual is None or actual.snapshot != expected_snapshot:
             raise AuditWriteError("DB_FINANCIAL_OMS_FINAL_CHECKPOINT_CHANGED")
+
+    def complete_order_outcome_pending(
+        self,
+        writer: WriterConnection,
+        before: bytes,
+        candidates: tuple[bytes, ...],
+        data: OrderOutcomeData,
+    ) -> None:
+        """Close original OMS SQL effects with the complete native financial checkpoint chain."""
+        require_full(writer)
+        if type(data) is not OrderOutcomeData:
+            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_NATIVE_DATA_REQUIRED")
+        events = () if data.lifecycle is None else (data.lifecycle,)
+        previous = self._history(writer)
+        if previous is None or previous.snapshot != before:
+            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_PARENT_CHANGED")
+        prior = decode_state(before)
+        if prior.books[0].ledger != data.ledger_before or len(candidates) != len(events):
+            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_PREPARED_LEDGER_CHANGED")
+        for raw, event in zip(candidates, events, strict=True):
+            state = decode_state(raw)
+            if event.kind is ReservationEventKind.UNKNOWN:
+                step = native_mark_unknown(prior.books[0].ledger, data.reservation_id, event)
+            elif event.kind is ReservationEventKind.TERMINAL:
+                step = confirm_terminal(prior.books[0].ledger, data.reservation_id, event)
+            else:
+                raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_LIFECYCLE_KIND_REFUSED")
+            if step.duplicate or step.faults or not step.changed:
+                raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_LIFECYCLE_NOT_FRESH")
+            expected = replace(
+                prior,
+                books=(
+                    replace(
+                        prior.books[0], revision=prior.books[0].revision + 1, ledger=step.ledger
+                    ),
+                ),
+            )
+            if state != expected or state.books[0].revision != previous.sequence:
+                raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_COMPLETE_SUCCESSOR_CHANGED")
+            sequence = previous.sequence + 1
+            digest = _digest(raw)
+            timestamp = now(self.owner.clock)
+            row = FinancialPublication(
+                sequence, raw, digest, previous.sha256, state.head, 0, timestamp
+            )
+            audit = AuditLog(writer, self.owner.clock).append_pending(
+                "RISK_FINANCIAL_PUBLICATION",
+                _payload(row),
+                AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
+            )
+            writer.execute(
+                "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
+                "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    sequence,
+                    RiskBook.LIVE.value,
+                    raw.decode("ascii"),
+                    digest,
+                    previous.sha256,
+                    state.head,
+                    audit.sequence,
+                    timestamp,
+                ),
+            )
+            previous = FinancialPublication(
+                sequence, raw, digest, previous.sha256, state.head, audit.sequence, timestamp
+            )
+            prior = state
+        observed = last_snapshot(writer, RiskBook.LIVE)
+        if (
+            prior.books[0].ledger != data.ledger_after
+            or observed is None
+            or observed.get("ledger") != ledger_data(data.ledger_after)
+        ):
+            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_FINAL_LEDGER_CHANGED")
+        actual = self._read(writer)
+        expected_snapshot = candidates[-1] if candidates else before
+        if actual is None or actual.snapshot != expected_snapshot:
+            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_FINAL_CHECKPOINT_CHANGED")

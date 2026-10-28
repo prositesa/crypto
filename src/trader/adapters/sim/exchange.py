@@ -165,6 +165,7 @@ class SimExchange:
         seen_algos = self._seen_algos.copy()
         seen_fills = self._seen_fills.copy()
         with core.funding_transaction():
+            committed = False
             try:
                 income = core.funding(transaction_id, rate, utc_ns=utc_ns)
                 result = VenueIncome(
@@ -178,18 +179,18 @@ class SimExchange:
                 )
                 self._account(core, "FUNDING_FEE", income.amount, utc_ns)
                 self._capture(core)
-            except BaseException:
-                self._events.clear()
-                self._events.extend(events)
-                self._seen_orders.clear()
-                self._seen_orders.update(seen_orders)
-                self._seen_algos.clear()
-                self._seen_algos.update(seen_algos)
-                self._seen_fills.clear()
-                self._seen_fills.update(seen_fills)
-                raise
-            else:
-                return result
+                committed = True
+            finally:
+                if not committed:
+                    self._events.clear()
+                    self._events.extend(events)
+                    self._seen_orders.clear()
+                    self._seen_orders.update(seen_orders)
+                    self._seen_algos.clear()
+                    self._seen_algos.update(seen_algos)
+                    self._seen_fills.clear()
+                    self._seen_fills.update(seen_fills)
+            return result
 
     def _stamp(self, utc_ns: int | None) -> EventStamp:
         native_ms = None if utc_ns is None else utc_ns // NS_PER_MS

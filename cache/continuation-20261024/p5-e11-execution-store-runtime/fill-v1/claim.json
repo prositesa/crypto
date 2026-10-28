@@ -14,6 +14,7 @@
   },
   "owned_source_paths": [
     "src/trader/execution/oms.py",
+    "src/trader/store/repos/reservations.py",
     "tests/unit/execution/test_oms_fills.py"
   ],
   "coordination_paths": ["docs/HANDOFF.md"],
@@ -21,7 +22,8 @@
     "existing_models": "OrderRecord/apply_evidence, Venue stream OrderEvent, ReservationEvent and ReservationLedger",
     "existing_store": "DbJournal.note_pending, FillRow, RiskReservationRow, last_snapshot/keep_pending, AuditLog, replace_pending and outbox_pending",
     "no_schema_change": "commission_asset remains in the native evidence JSON; FillRow keeps its existing fields",
-    "fixtures": "actual ReservationSpec plus dispatch binding and persisted ledger, not an order with missing reservation_id"
+    "fixtures": "actual ReservationSpec plus dispatch binding and persisted ledger, not an order with missing reservation_id",
+    "snapshot_reader": "last_snapshot returns JSON and no public full-ledger rehydration exists; add ledger_from_data using exact native constructors for every spec, binding, event, conflict and Fraction, never a guessed default"
   },
   "contract": {
     "operation": "OMS.fill(DispatchKey, OrderRecord, OrderEvidence) -> FillTransition",
@@ -41,7 +43,7 @@
   ],
   "verification": [
     "seven real temporary-Store tests: partial, terminal, duplicate, native-id conflict, missing/mismatched fill facts, REST refusal and full rollback",
-    "Ruff/format/mypy for the two owned files",
+    "Ruff/format/mypy for the three owned files",
     "literal AST selector and reserved pytest request-name preflight",
     "frozen Linux A/B for the new seven and seven affected architecture cases, then official tools",
     "no replay of accepted intake, governor or whole phase suites"

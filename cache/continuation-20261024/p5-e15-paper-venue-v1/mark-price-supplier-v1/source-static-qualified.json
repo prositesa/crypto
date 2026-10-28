@@ -1,0 +1,32 @@
+{
+  "status": "EXACT_SIX_SOURCE_FILES_STATIC_QUALIFIED_NATIVE_PENDING",
+  "claim_sha256": "9ff8b827ac880a1b7d61d4bef953983d5ae432eb835b54f507288ef3e39c0bf0",
+  "source_pins": {
+    "src/trader/adapters/binance/market_client.py": "6ea524036780c97cad2783ba9f849341e2a5805807ff6210cda8b6c8d65269a8",
+    "src/trader/adapters/binance/market_endpoints.py": "b555c94f2454f88ee081f8c5a166678a36348fc49976c0d96c99e1b808216cd0",
+    "src/trader/adapters/binance/parse_mark_price_klines.py": "65f00d36d1185e6fe30879bc1bdad2a61b0a9ae61b2eeb07b5bb3f9b9cd1ba4b",
+    "src/trader_domain/mark_price_klines.py": "5319a57b8ead079e25dc2839d4572544aafdea9c0cd866356179afa234245c23",
+    "tests/unit/binance_market/test_mark_price_klines.py": "2b7fa4b39537d7a3a1c9b0fc510ca632cd431d5008e32c3a17527270abccd127",
+    "tests/unit/domain/test_mark_price_klines.py": "230f100bd0a8fc404f4a23bdaa873462112e3d935ad2222bba6b12d80bc02ef4"
+  },
+  "entire_old_market_client_AST_inverse_except_one_additive_read_and_imports": true,
+  "entire_old_market_endpoints_AST_inverse_except_eight_mark_rows_helpers_exports": true,
+  "old_public_pinned_read_surfaces_unchanged": true,
+  "new_literal_test_cases": {
+    "tests/unit/binance_market/test_mark_price_klines.py": 29,
+    "tests/unit/domain/test_mark_price_klines.py": 21
+  },
+  "new_cases_total": 50,
+  "static_receipts": {
+    "v4": "1d6ae6342cc1e61393d02c0737cac415334b860a6a98855b5bf44c9dc45782ac",
+    "v5_changed_test_only": "9b21da30483350da00a7bfee74655a7aadee224acab5872ce71594d646f94cc8"
+  },
+  "static_qualification": "Ruff+format6GREEN; mypyv4 only4 intentional-invalid-input annotation diagnostics inone newtest, fixedvia transparent casts; changedtestalone v5all3GREEN. Other5bytes/inputs held. No new global exemptions.",
+  "native_tests": 0,
+  "earlier_static_and_host_refusals_preserved": true,
+  "remaining": [
+    "Independent integrated supplier source review",
+    "First native new50+affectedmarket table/architecture checks on frozen source",
+    "Gap replay/actual contract source/PAPER financial integration/whole E15 acceptance"
+  ]
+}

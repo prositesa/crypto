@@ -1,0 +1,469 @@
+{
+  "collected": [
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+    "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+    "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+    "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+    "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+    "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+  ],
+  "calls": [
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    }
+  ],
+  "node_origins": {
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate": {
+      "path": "tests/unit/store/test_e4_journal.py",
+      "sha256": "388422f1002134af58b14db772c6c38b64e39d3917f42224189051daeb866045"
+    },
+    "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit": {
+      "path": "tests/unit/store/test_e4_repositories.py",
+      "sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775"
+    },
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect": {
+      "path": "tests/unit/store/test_e4_repositories.py",
+      "sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775"
+    },
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]": {
+      "path": "tests/unit/store/test_e4_journal.py",
+      "sha256": "388422f1002134af58b14db772c6c38b64e39d3917f42224189051daeb866045"
+    },
+    "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations": {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "sha256": "de2b60dc205f962c395e249ed4361a01d32717c53753b8a8eb060eae2849c706"
+    },
+    "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness": {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c"
+    },
+    "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable": {
+      "path": "tests/unit/execution/test_ej_replay.py",
+      "sha256": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de"
+    },
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]": {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c"
+    },
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]": {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c"
+    },
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]": {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c"
+    },
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route": {
+      "path": "tests/unit/adapters/binance/test_trade_endpoints.py",
+      "sha256": "dd6b26b4a22062458a9191d78fa92e81ee842b289be93f5a67e5e1ba2f9c4958"
+    },
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag": {
+      "path": "tests/unit/adapters/binance/test_trade_endpoints.py",
+      "sha256": "dd6b26b4a22062458a9191d78fa92e81ee842b289be93f5a67e5e1ba2f9c4958"
+    },
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass": {
+      "path": "tests/unit/transport/test_software_live_lock.py",
+      "sha256": "11faf5ca3e388184203a3c90389da1f2468513bf9f9f1d8094438aa6160aa706"
+    },
+    "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot": {
+      "path": "tests/unit/adapters/binance/test_parse_trade.py",
+      "sha256": "e6b191a11037ddf38a57375df99ea64a4ec25c12962f907a4700d508fc0502d3"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pid": 15,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "exit_status": 0,
+  "raw_to_canonical": {
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+    "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]": "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+    "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+    "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+    "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable": "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag": "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+    "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot": "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+  }
+}

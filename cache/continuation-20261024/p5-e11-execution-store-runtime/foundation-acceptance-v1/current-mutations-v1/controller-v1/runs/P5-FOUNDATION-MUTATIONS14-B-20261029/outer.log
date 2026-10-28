@@ -1,0 +1,4 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T22:31:39.062585+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 121272, "steps": {"snapshot": {"exit": 0, "seconds": 18.9, "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}", "files": 1685, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "run": {"exit": 1, "seconds": 68.1, "tail": ""}}}

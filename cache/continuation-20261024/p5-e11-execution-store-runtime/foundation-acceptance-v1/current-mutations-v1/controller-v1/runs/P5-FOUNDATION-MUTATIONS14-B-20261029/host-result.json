@@ -1,0 +1,56 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "controls": {
+    "controller.py": "341a5bee84257354159d9aef6935fcea5b080c45651f1d0e21f2a56d1e5323eb",
+    "inner.py": "29b85927ec43fe3e0135aa1dfb84903d36f518faf3f9d756b03638f2682b8ef0",
+    "m5_common.py": "b667d1e995fd20e3b41efd5a6f69c2405f97cbb4354c6ce86937a8d508d32d6f",
+    "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
+    "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
+    "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
+    "plan.json": "3afcd03daab774edf7eae1cc5a02767fb4e3a6f39925985d87893cc206a596be",
+    "proofs.json": "147739c4fb566d8c2ac11a86453b3073724022b018f5a6765e3bb499e2e21c18",
+    "selfcheck.py": "5d2f5d1b7dfc3ab76b4a4b6ade16f1abc4a2996b48befe3aa14b38630183ee39"
+  },
+  "release_sha256": "35bd7f19186eb48c0c2cc8956be704937d49422f3ddd00e30a5bf52582090bc8",
+  "review_sha256": "5a6956bdacb941fe4a5c6550866c9f3d4a6f3e188f252c3daf9966df546bb241",
+  "prepared_sha256": "f241f8f07d9c06f0cf1751d1f242a23d6218e8095a83ac876848ceea933ac859",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "leg": "B",
+  "mutants": 14,
+  "processes": 29,
+  "exit": 1,
+  "timed_out": false,
+  "summary": {
+    "started_utc": "2026-10-28T22:31:39.062585+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 121272,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.9,
+        "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+        "files": 1685,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 68.1,
+        "tail": ""
+      }
+    }
+  },
+  "outer_log_sha256": "87a88cdb3e7e22c4bf26683dc5c00fe09408df8b180d3848f9aa000004cda8b2",
+  "failure_type": "ValueError",
+  "failure": "container failed/timeout/no result",
+  "host_final_SOURCE_ZIP_image_controls_review_release_exact": true
+}

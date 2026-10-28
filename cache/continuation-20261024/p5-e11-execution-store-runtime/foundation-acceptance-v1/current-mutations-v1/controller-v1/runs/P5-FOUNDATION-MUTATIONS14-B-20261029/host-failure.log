@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p5-e11-execution-store-runtime\foundation-acceptance-v1\current-mutations-v1\controller-v1\controller.py", line 59, in execute
+    require(outcome.exit_code==0 and not outcome.timed_out and outcome.result is not None,'container failed/timeout/no result')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p5-e11-execution-store-runtime\foundation-acceptance-v1\current-mutations-v1\controller-v1\m5_common.py", line 8, in require
+    raise ValueError(message)
+ValueError: container failed/timeout/no result

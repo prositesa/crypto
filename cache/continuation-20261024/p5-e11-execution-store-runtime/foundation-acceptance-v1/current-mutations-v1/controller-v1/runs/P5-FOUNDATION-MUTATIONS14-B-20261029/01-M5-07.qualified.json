@@ -1,0 +1,52 @@
+{
+  "name": "01-M5-07",
+  "selectors": [
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+  ],
+  "expected_node_ids": [
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [
+    "generic nonassertion cannot kill"
+  ],
+  "pid": 37,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-01-M5-07",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/01-M5-07.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/01-M5-07.observation.json",
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-01-M5-07"
+  },
+  "official_sha256": "d793ffb5922542c02a56f9210096f6bf453f084005b82cbb9ad4b49151d287f5",
+  "observation_sha256": "b3b8b70f88bffbe4f0a3b0ae3393759c6588167be96429653fd4e831b5c540cf",
+  "log_sha256": "6050ad157ef889250ef87155eccf1fd64c535a1f984ed364529e87e88485b3b6",
+  "identity_before_after": true
+}

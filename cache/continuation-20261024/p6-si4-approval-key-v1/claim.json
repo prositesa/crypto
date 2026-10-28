@@ -1,0 +1,60 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "machine_verified_by_sync": "win-naji (successful sync78535 exit0 atmain00786882)",
+  "created_utc": "2026-10-28T22:36:28.735427+00:00",
+  "canonical_base_head": "00786882a2c9bac0fb8c99fe02174e94b7e80876",
+  "branch": "codex/p6-si4-approval-key",
+  "worktree": "isolated app-managed temporary task worktree after published claim; canonical cache/memory only",
+  "preflight_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\next-si4-prerequisite-preflight-20261029.json",
+  "preflight_sha256": "75e5a78340170a8b5d1eeb14c35629e7979a7b61993c3c726d271171ae58220b",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "987700f6cd500ad622bc5522c22bfdcc8cf448972efdd8b58200e46e71c22aac",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "effective_owner": "SI4 plan1854/1859 and approval pins901-907; P5 AMENDMENT5 / Q-SI3-1/A3; ONLY Phases5/6",
+  "goal": "fixed durable Ed25519 approval-key producer using accepted KeyManager/FileVault public APIs",
+  "owned_new_paths": [
+    "src/trader_safebox/approve/__init__.py",
+    "src/trader_safebox/approve/keys.py",
+    "tests/safebox/vault/test_approval_keys.py"
+  ],
+  "owned_existing_paths": {
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "before_sha256": "cee2c78849a629bd3b4c94f5b11f8ae3ce1155f52be034d027af4d67f4dc9889",
+      "only_change": "exact three FILE rows for the owned new paths; preserve all old rows/kinds/PIN/INVARIANT/LOCKED bytes"
+    },
+    "docs/HANDOFF.md": {
+      "only_change": "own Now/one board row/current summary per milestone"
+    }
+  },
+  "new_fixed_contract": {
+    "internal_key_label": "approval",
+    "algorithm": "KeyAlgorithm.ED25519 only",
+    "public_API": "ApprovalKeyProducer explicit create/read-public/sign through actual opaque vault SigningKey; no caller label/algorithm/staging/default real vault path",
+    "refusal": "missing/corrupt/wrongalgorithm/CAS never triggers automatic regeneration; close owned signer even on failure",
+    "outputs": "existing GeneratedKey public PEM/fingerprint/generation and signature bytes, no private SDK outside vault or raw secret export"
+  },
+  "frozen_reused_sources": {
+    "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b"
+  },
+  "no_extra_scope": [
+    "No direct crypto import/new CRED grant",
+    "No SI6A/SI13 policy/tokens/pins/authority",
+    "No SI9/CA/backup/key activation/UI/network/real keys/production creation",
+    "No PR39 source/controller/oracle changes; full78292 frozenfe2 continues"
+  ],
+  "required_work": [
+    "claim commit/push main and ordinary sync attempt before source",
+    "create isolated claimed app worktree on existing main claim commit/new codex branch",
+    "meaningful native public-fixture persistence/reopen/actual signature verifier/CAS/refusal/canary/cleanup tests, AST selectors before native",
+    "affected manifest/importgraph controls, source freeze/one integrated review/finite causal mutations/authoritative acceptance on final dependencies before verified merge"
+  ],
+  "native_runs": 0,
+  "source_edits": 0
+}

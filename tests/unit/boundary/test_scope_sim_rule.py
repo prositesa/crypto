@@ -1,10 +1,15 @@
 """E10 exact grants never follow Sim names into another source home."""
 
 import ast
+import pickle
+import pickletools
 
 import pytest
 
 from tests.architecture.rules.scope import PHASE_5_GRANTS, apply_grants, scan_scope_law
+from trader.adapters.base.transport import ratelimit as legacy_headers
+from trader.adapters.binance import budget as legacy_budget
+from trader_domain import rate_budget
 
 
 @pytest.mark.parametrize(
@@ -43,3 +48,37 @@ def test_sim_metadata_has_only_exact_literal_class_write_and_expiry_data_rows() 
         (scripts, "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
         (scripts, "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
     }
+
+
+def test_budget_legacy_aliases_keep_all_ten_post_construction_module_identities() -> None:
+    budget_names = (
+        "Lane",
+        "RefusalReason",
+        "BudgetRefusal",
+        "_RefundMark",
+        "_RefundReceipt",
+        "Ticket",
+        "BudgetSnapshot",
+    )
+    header_names = ("RateLimitKind", "RateLimitReading", "RateLimitHeaders")
+    for name in budget_names:
+        native = getattr(rate_budget, name)
+        assert native is getattr(legacy_budget, name)
+        assert native.__module__ == "trader.adapters.binance.budget"
+    for name in header_names:
+        native = getattr(rate_budget, name)
+        assert native is getattr(legacy_headers, name)
+        assert native.__module__ == "trader.adapters.base.transport.ratelimit"
+    ticket = rate_budget.Ticket(7, rate_budget.Lane.PROTECT, 1, 0)
+    headers = rate_budget.RateLimitHeaders(readings=(), malformed=())
+    for value, module, name in (
+        (ticket, "trader.adapters.binance.budget", "Ticket"),
+        (headers, "trader.adapters.base.transport.ratelimit", "RateLimitHeaders"),
+    ):
+        # Inspect self-produced wire metadata without executing a pickle payload.
+        operations = list(pickletools.genops(pickle.dumps(value)))
+        strings = [argument for _, argument, _ in operations if type(argument) is str]
+        assert module in strings
+        assert name in strings
+        assert any(opcode.name in {"GLOBAL", "STACK_GLOBAL"} for opcode, _, _ in operations)
+        assert "trader_domain.rate_budget" not in strings

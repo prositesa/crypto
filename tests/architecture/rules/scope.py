@@ -984,6 +984,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "storage and calls.",
     ),
     Grant(
+        "src/trader/execution/oms.py",
+        "SCOPE-LATER",
+        "class OMS",
+        _PHASE_5 + " E11; M61; atomic order evidence, fills and durable effect producer",
+        "Exact OMS definition; existing single-writer Store and outbox only, "
+        "no effect execution, signing, network or trading-authority capability.",
+    ),
+    Grant(
         "src/trader/adapters/sim/exchange.py",
         "SCOPE-LATER",
         "class SimExchange",

@@ -136,16 +136,13 @@ class WeightBudgetFactory(Protocol):
     ) -> WeightBudget: ...
 
 
-for _budget_type in (
-    Lane,
-    RefusalReason,
-    BudgetRefusal,
-    _RefundMark,
-    _RefundReceipt,
-    Ticket,
-    BudgetSnapshot,
-):
-    _budget_type.__module__ = "trader.adapters.binance.budget"
-
-for _header_type in (RateLimitKind, RateLimitReading, RateLimitHeaders):
-    _header_type.__module__ = "trader.adapters.base.transport.ratelimit"
+Lane.__module__ = "trader.adapters.binance.budget"
+RefusalReason.__module__ = "trader.adapters.binance.budget"
+BudgetRefusal.__module__ = "trader.adapters.binance.budget"
+_RefundMark.__module__ = "trader.adapters.binance.budget"
+_RefundReceipt.__module__ = "trader.adapters.binance.budget"
+Ticket.__module__ = "trader.adapters.binance.budget"
+BudgetSnapshot.__module__ = "trader.adapters.binance.budget"
+RateLimitKind.__module__ = "trader.adapters.base.transport.ratelimit"
+RateLimitReading.__module__ = "trader.adapters.base.transport.ratelimit"
+RateLimitHeaders.__module__ = "trader.adapters.base.transport.ratelimit"

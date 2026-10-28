@@ -1,71 +1,31 @@
 """Real Linux accepted AF_UNIX sockets and kernel UIDs; no caller peer double."""
 
 import asyncio
+import base64
+import json
 import os
-import select
 import socket
 import sys
 import uuid
 from collections.abc import Iterator, Sequence
-from contextlib import ExitStack, contextmanager, suppress
+from contextlib import ExitStack, contextmanager
 from dataclasses import replace
-from pathlib import Path
 from types import MappingProxyType
 from typing import cast
 
 import pytest
+from scripts.linux_uid_peer_fixture import (
+    CONTROL_PATH,
+    FixtureError,
+    Sender,
+    start_sender,
+    validate_command,
+    validate_plan,
+)
 
 from trader_safebox.gate.admission import Admission, AdmissionError
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux SO_PEERCRED prerequisite")
-
-
-def _close_inherited(ready_w: int, hold_r: int) -> None:
-    for entry in Path("/proc/self/fd").iterdir():
-        fd = int(entry.name)
-        if fd > 2 and fd not in {ready_w, hold_r}:
-            with suppress(OSError):
-                os.close(fd)
-
-
-def _child_sender(
-    uid: int,
-    address: str,
-    data: bytes,
-    later: Sequence[tuple[float, bytes]],
-    finish_write: bool,
-    before_first: float,
-    pipes: tuple[int, int],
-) -> None:
-    ready_w, hold_r = pipes
-    code = 31
-    try:
-        _close_inherited(ready_w, hold_r)
-        os.setgroups([])
-        os.setgid(uid)
-        os.setuid(uid)
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-            client.connect(address)
-            if before_first:
-                os.write(ready_w, b"R")
-                if select.select([hold_r], [], [], before_first)[0]:
-                    return
-            client.sendall(data)
-            if not before_first:
-                os.write(ready_w, b"R")
-            for delay, part in later:
-                if select.select([hold_r], [], [], delay)[0]:
-                    break
-                try:
-                    client.sendall(part)
-                except BrokenPipeError:
-                    break
-            if finish_write:
-                client.shutdown(socket.SHUT_WR)
-            os.read(hold_r, 1)
-        code = 0
-    finally:
-        os._exit(code)
 
 
 @contextmanager
@@ -78,33 +38,26 @@ def native_peer(
     before_first: float = 0,
 ) -> Iterator[tuple[socket.socket, int]]:
     """A real child changes uid before connect; parent owns only its accepted FD."""
-    assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+    assert os.getresuid() == (1000, 1000, 1000)
+    assert os.getresgid() == (1000, 1000, 1000)
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     listener.settimeout(5)
-    address = "\x00si5-" + uuid.uuid4().hex
+    address = "\0si5-peer-" + uuid.uuid4().hex
     listener.bind(address)
     listener.listen(1)
-    ready_r, ready_w = os.pipe()
-    hold_r, hold_w = os.pipe()
-    pid = os.fork()
-    if pid == 0:
-        _child_sender(uid, address, data, later, finish_write, before_first, (ready_w, hold_r))
-    os.close(ready_w)
-    os.close(hold_r)
+    sender: Sender | None = None
     raw: socket.socket | None = None
     try:
+        sender = start_sender(uid, address, data, later, before_first, finish_write=finish_write)
+        pid = sender.ready()
         raw, _ = listener.accept()
-        assert select.select([ready_r], [], [], 5)[0], "child did not publish bytes"
-        assert os.read(ready_r, 1) == b"R", "child failed before native peer setup"
-        yield (raw, pid)
+        yield raw, pid
     finally:
         if raw is not None:
             raw.close()
         listener.close()
-        os.close(ready_r)
-        os.close(hold_w)
-        _, status = os.waitpid(pid, 0)
-        assert os.waitstatus_to_exitcode(status) == 0
+        if sender is not None:
+            sender.close()
 
 
 def test_actual_kernel_uid_pid_and_admission_reads_zero_bytes() -> None:
@@ -208,3 +161,117 @@ def test_caller_peer_object_is_not_a_native_admission() -> None:
     with pytest.raises(AdmissionError, match="native accepted socket"):
         pool.accept(cast("socket.socket", {"uid": 1001, "peer": "core"}))
     assert pool.connection_count == 0
+
+
+def fixture_plan() -> dict[str, object]:
+    return {
+        "uid": 1001,
+        "address": "\0si5-peer-" + "a" * 32,
+        "data": "",
+        "later": [],
+        "before_ms": 0,
+        "finish_write": False,
+    }
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("uid", True),
+        ("uid", 1010),
+        ("uid", 65535),
+        ("address", "/run/trader-sbox/sbox.sock"),
+        ("address", "\0si5-broker-1"),
+        ("address", "\0si5-peer-" + "a" * 31 + "/"),
+        ("before_ms", 2001),
+        ("before_ms", True),
+        ("finish_write", 1),
+        ("later", [[2001, ""]]),
+        ("data", "!" * 196609),
+        ("data", base64.b64encode(b"x" * 131081).decode("ascii")),
+    ],
+)
+def test_fixture_protocol_has_no_uid_path_or_resource_escape(field: str, value: object) -> None:
+    plan = fixture_plan()
+    plan[field] = value
+    with pytest.raises(FixtureError):
+        validate_plan(plan)
+
+
+def test_fixture_protocol_refuses_unknown_commands_and_arbitrary_programs() -> None:
+    plan = fixture_plan()
+    plan["command"] = "/bin/sh"
+    with pytest.raises(FixtureError):
+        validate_plan(plan)
+    with pytest.raises(FixtureError):
+        validate_command(["/bin/sh", "-c", "true"])
+    with pytest.raises(FixtureError):
+        validate_command(
+            ["/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner", "run"]
+        )
+
+
+def test_live_broker_rejects_a_filesystem_target_without_a_sender() -> None:
+    plan = fixture_plan()
+    plan["address"] = "/run/trader-sbox/sbox.sock"
+    body = json.dumps(plan).encode("ascii")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as control:
+        control.settimeout(5)
+        control.connect(str(CONTROL_PATH))
+        control.sendall(len(body).to_bytes(4, "big") + body)
+        size = int.from_bytes(control.recv(4), "big")
+        assert 0 < size < 256
+        response = bytearray()
+        while len(response) < size:
+            part = control.recv(size - len(response))
+            assert part
+            response.extend(part)
+        assert json.loads(response) == {"error": "native UID fixture refused"}
+
+
+def _forked_worker_probe() -> None:
+    code = 31
+    try:
+        assert os.getresuid() == (1000, 1000, 1000)
+        assert os.getresgid() == (1000, 1000, 1000)
+        assert os.getgroups() == []
+        try:
+            os.setresuid(0, 0, 0)
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError("saved root identity was retained")
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with native_peer(1001) as (raw, pid), pool.accept(raw) as lease:
+            assert (lease.uid, lease.pid) == (1001, pid)
+        assert pool.connection_count == 0
+        code = 0
+    finally:
+        os._exit(code)
+
+
+def test_forked_pytest_worker_finds_broker_and_cannot_regain_root() -> None:
+    child = os.fork()
+    if child == 0:
+        _forked_worker_probe()
+    _, status = os.waitpid(child, 0)
+    assert os.waitstatus_to_exitcode(status) == 0
+
+
+def test_fixture_caps_live_senders_at_sixteen_and_cleans_every_one() -> None:
+    with ExitStack() as stack:
+        pids = [stack.enter_context(native_peer(1001))[1] for _ in range(16)]
+        assert len(set(pids)) == 16
+        with pytest.raises(FixtureError), native_peer(1001):
+            raise AssertionError("seventeenth sender was started")
+    for pid in pids:
+        with pytest.raises(ProcessLookupError):
+            os.kill(pid, 0)
+
+
+def test_fixture_protocol_accepts_the_exact_public_data_plan() -> None:
+    plan = validate_plan(fixture_plan())
+    assert plan.uid == 1001
+    assert plan.address == "\0si5-peer-" + "a" * 32
+    assert plan.data == b""
+    assert plan.later == ()

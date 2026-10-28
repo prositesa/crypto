@@ -1,0 +1,143 @@
+"""Idempotent intent admission with explicit ownership and injected risk decisions."""
+
+import asyncio
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from types import MappingProxyType
+
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, TradeIntent
+from trader_domain.risk_ports import GateAnswer, RiskGate
+from trader_domain.venues import InstrumentKey
+
+
+@dataclass(frozen=True, slots=True)
+class OccupiedInstruments:
+    """Authoritative ownership facts, keyed by venue segment and symbol."""
+
+    owners: Mapping[InstrumentKey, IntentOrigin]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.owners, Mapping):
+            raise TypeError("occupancy must be an explicit instrument mapping")
+        for key, origin in self.owners.items():
+            if type(key) is not InstrumentKey:
+                raise ValueError("every occupancy key must be an InstrumentKey")
+            if type(origin) is not IntentOrigin:
+                raise ValueError("every occupied instrument must have an explicit native origin")
+        object.__setattr__(self, "owners", MappingProxyType(dict(self.owners)))
+
+    def owner(self, key: InstrumentKey) -> IntentOrigin | None:
+        return self.owners.get(key)
+
+
+@dataclass(frozen=True, slots=True)
+class IntakeResult:
+    """The latest native risk answer or a local admission refusal."""
+
+    intent: TradeIntent
+    answer: GateAnswer | None = None
+    refusal: RiskCode | None = None
+    replayed: bool = False
+
+    def __post_init__(self) -> None:
+        if type(self.intent) is not TradeIntent:
+            raise ValueError("a native TradeIntent is required")
+        if self.answer is not None and type(self.answer) is not GateAnswer:
+            raise ValueError("a native GateAnswer is required")
+        if self.refusal is not None and type(self.refusal) is not RiskCode:
+            raise ValueError("a native RiskCode is required")
+        if (self.answer is None) == (self.refusal is None):
+            raise ValueError("an intake result has exactly one answer or refusal")
+        if type(self.replayed) is not bool:
+            raise ValueError("the replay marker must be boolean")
+
+
+@dataclass(slots=True)
+class _IntentRecord:
+    intent: TradeIntent
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    result: IntakeResult | None = None
+
+
+class IntentIntake:
+    """Serialize each intent id while keeping unrelated ids independent."""
+
+    def __init__(self, risk_gate: RiskGate) -> None:
+        if not isinstance(risk_gate, RiskGate):
+            raise TypeError("a native RiskGate implementation is required")
+        self._risk_gate = risk_gate
+        self._records: dict[str, _IntentRecord] = {}
+
+    async def evaluate(self, intent: TradeIntent, occupancy: OccupiedInstruments) -> IntakeResult:
+        """Evaluate once, returning the current result for an exact replay."""
+        if type(intent) is not TradeIntent or type(occupancy) is not OccupiedInstruments:
+            raise ValueError("native intent and explicit occupancy are required")
+        record = self._records.get(intent.intent_id)
+        if record is not None and record.intent != intent:
+            return IntakeResult(intent, refusal=RiskCode.DUPLICATE_INTENT, replayed=True)
+        if record is None:
+            record = _IntentRecord(intent)
+            self._records[intent.intent_id] = record
+        async with record.lock:
+            if record.result is not None:
+                return replace(record.result, replayed=True)
+            result = await self._decide(intent, occupancy)
+            record.result = result
+            return result
+
+    async def recheck(self, prior: IntakeResult, occupancy: OccupiedInstruments) -> IntakeResult:
+        """Recheck only the latest prior answer, never a stale or foreign receipt."""
+        if type(prior) is not IntakeResult or type(occupancy) is not OccupiedInstruments:
+            raise ValueError("a native prior result and explicit occupancy are required")
+        record = self._records.get(prior.intent.intent_id)
+        if record is None:
+            raise ValueError("the intake does not hold this prior result")
+        async with record.lock:
+            if record.result is None or record.result.answer is not prior.answer:
+                raise ValueError("only the latest prior result may be rechecked")
+            if prior.answer is None:
+                raise ValueError("a local refusal cannot be rechecked as a risk answer")
+            result = await self._decide(record.intent, occupancy, prior.answer)
+            record.result = result
+            return result
+
+    async def _decide(
+        self,
+        intent: TradeIntent,
+        occupancy: OccupiedInstruments,
+        prior: GateAnswer | None = None,
+    ) -> IntakeResult:
+        refusal = _ownership_refusal(intent, occupancy.owner(intent.instrument_key))
+        if refusal is not None:
+            return IntakeResult(intent, refusal=refusal)
+        answer = (
+            await self._risk_gate.evaluate(intent)
+            if prior is None
+            else await self._risk_gate.recheck(intent, prior)
+        )
+        if type(answer) is not GateAnswer:
+            raise ValueError("RiskGate must return a native GateAnswer")
+        if (answer.verdict.intent_id, answer.verdict.book, answer.verdict.venue) != (
+            intent.intent_id,
+            intent.book,
+            intent.venue,
+        ):
+            raise ValueError("the risk answer belongs to another intent")
+        if answer.approval is not None:
+            answer.approval.verify()
+        if answer.protection_approval is not None:
+            answer.protection_approval.verify()
+        return IntakeResult(intent, answer=answer)
+
+
+def _ownership_refusal(intent: TradeIntent, owner: IntentOrigin | None) -> RiskCode | None:
+    if owner is None:
+        return None
+    if intent.origin is IntentOrigin.AI and owner is IntentOrigin.MANUAL:
+        return RiskCode.SYMBOL_LOCKED_MANUAL
+    if intent.origin is IntentOrigin.MANUAL and owner is IntentOrigin.AI:
+        return RiskCode.POSITION_CONFLICT
+    if intent.action in NEW_TRADE_ACTIONS:
+        return RiskCode.POSITION_CONFLICT
+    return None

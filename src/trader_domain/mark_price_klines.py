@@ -101,6 +101,9 @@ class MarkPriceKlinePage:
             if (
                 bar.open_time_ms % frame.milliseconds
                 or bar.close_time_ms != bar.open_time_ms + frame.milliseconds - 1
+                or (self.end_ms is not None and bar.open_time_ms > self.end_ms)
                 or not is_bar_closed(bar.close_time_ms, self.exchange_now_ms, self.uncertainty_ms)
             ):
-                raise ValueError("mark bar is unaligned or not closed at original clock cut")
+                raise ValueError(
+                    "unaligned mark bar, outside endTime or not closed at original clock cut"
+                )

@@ -77,9 +77,9 @@ def _codec_record(record: Record, money_codec: PaperMoneyCodec | None) -> None:
 def _stored_codec(
     payload: Mapping[str, object], requested: PaperMoneyCodec | None
 ) -> PaperMoneyCodec | None:
-    marker = payload.get(PAPER_MONEY_CODEC_FIELD)
-    if marker is None:
-        return None  # Original unmarked rows retain the original GL40/30 codec/hash.
+    if PAPER_MONEY_CODEC_FIELD not in payload:
+        return None  # Only an ABSENT marker is the original legacy representation.
+    marker = payload[PAPER_MONEY_CODEC_FIELD]
     if type(marker) is not str or marker != PaperMoneyCodec.DERIVED_V1.value:
         raise RepositoryError("PAPER_MONEY_CODEC_VERSION_REFUSED")
     if requested is not PaperMoneyCodec.DERIVED_V1:
@@ -204,6 +204,12 @@ def load_row[R: Record](
     verify_effect: bool = True,
     money_codec: PaperMoneyCodec | None = None,
 ) -> R | None:
+    """Read a row under a verified explicit version or the original legacy codec.
+
+    The default verified path refuses marked rows without an explicit context.
+    verify_effect=False with the default context is deliberately an unverified
+    legacy <=40 read: it does not inspect audit/version or gain400 permission.
+    """
     validate_class_home(handle, cls)
     _codec_class(cls, money_codec)
     table, primary, _ = ROW_TABLES[cls]

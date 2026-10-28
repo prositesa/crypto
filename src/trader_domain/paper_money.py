@@ -28,8 +28,6 @@ def paper_decimal_text(value: Decimal) -> str:
     if type(value) is not Decimal or not value.is_finite():
         raise ValueError("derived PAPER money requires a finite native Decimal")
     parts = value.as_tuple()
-    if len(parts.digits) > PAPER_MONEY_MAX_DIGITS:
-        raise ValueError("derived PAPER money exceeds Core400 coefficient policy")
     if not value:
         return "0"
     digits = list(parts.digits)
@@ -37,6 +35,8 @@ def paper_decimal_text(value: Decimal) -> str:
     while digits[-1] == 0:
         digits.pop()
         exponent += 1
+    if len(digits) > PAPER_MONEY_MAX_DIGITS:
+        raise ValueError("derived PAPER money exceeds Core400 significant coefficient policy")
     point = len(digits) + exponent
     if exponent >= 0:
         length = point
@@ -64,4 +64,12 @@ def paper_decimal_from_text(text: str) -> Decimal:
     value = Decimal(text)
     if paper_decimal_text(value) != text:
         raise ValueError("derived PAPER money text is not canonical")
-    return value
+    if not value:
+        return Decimal(0)
+    parts = value.as_tuple()
+    digits = list(parts.digits)
+    exponent = int(parts.exponent)
+    while digits[-1] == 0:
+        digits.pop()
+        exponent += 1
+    return Decimal((parts.sign, tuple(digits), exponent))

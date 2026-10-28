@@ -1,0 +1,73 @@
+{
+  "status": "SOURCE_PEER_CORRECTIONS_STATIC_GREEN_NATIVE0_REVIEW_PENDING",
+  "retained_predecessor": "4dd2d7ee2325150423732a842403a9ff4ab20343",
+  "source_pins": {
+    "src/trader_domain/paper_money.py": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+    "src/trader/store/repos/base.py": "66be9c1794f19e297127fba926c6e392e67e57a728488e83a20920f275909af3",
+    "src/trader/store/repos/paper.py": "40086e893f4bff65afb8b8ab444da2124abad30a66b272af1d98fb4014f6ffbf",
+    "src/trader_domain/paper_ports.py": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220",
+    "tests/unit/paper/test_durable_before_reply.py": "c124ee72b8a75dcd03b1754164f6ac2030fb089dcdff9106537473acb305e335",
+    "tests/unit/paper/test_wire.py": "cfb57fcf009400b8f3a7303e14ddcd89f14f12b58c594b2deffd5f3b2ddf1f9a",
+    "docs/spec/readme-answers.md": "92493b84050918becc4f7ffa29529e4bcee3e8d13d875911d597916843839ed8"
+  },
+  "scope_from_predecessor": [
+    "docs/spec/readme-answers.md",
+    "src/trader/store/repos/base.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader_domain/paper_money.py",
+    "tests/unit/paper/test_wire.py"
+  ],
+  "old_test_assertions_AST_held": 23,
+  "new_test_assertions": 8,
+  "new_literal_cases": {
+    "test_exact_derived_paper_text_preserves_value_at_actual_bounds": 5,
+    "test_derived_paper_text_refuses_foreign_nonfinite_or_unstorable_values": 7,
+    "test_derived_paper_decode_cannot_change_noncanonical_wire_money": 3,
+    "test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit": 1
+  },
+  "expected_passed_by_leg": {
+    "A": 18,
+    "B": 53
+  },
+  "native_selectors_by_leg": {
+    "A": [
+      "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+      "tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids",
+      "tests/unit/paper/test_wire.py::test_exact_derived_paper_text_preserves_value_at_actual_bounds",
+      "tests/unit/paper/test_wire.py::test_derived_paper_text_refuses_foreign_nonfinite_or_unstorable_values",
+      "tests/unit/paper/test_wire.py::test_derived_paper_decode_cannot_change_noncanonical_wire_money",
+      "tests/unit/paper/test_wire.py::test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit"
+    ],
+    "B": [
+      "tests/unit/paper",
+      "tests/contract/venue/test_paper_venue.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "finding_closure": [
+    {
+      "id": "PRESENT_NULL_IS_NOT_LEGACY",
+      "change": "Only keyabsence is legacy in sharedverifiedrow and Paperjournal. Presentnull/unknown invalid; genuineoriginalWriter/Audit nullrow+genericreader refusal added."
+    },
+    {
+      "id": "POSITIVE_EXPONENT_CODEC_CLOSURE",
+      "change": "Canonical trailingzero stripping/exponent adjustment BEFORE400significantcoefficient bound, with no arithmeticnormalize/rounding/context use. Existing1024length proof holds; decodertuplecompact exact. Publicscalar1e400 andrealgenericStore/outbox/read1e400 added; maxpositive1e1023 existingcase retained."
+    }
+  ],
+  "verified_default_contract": "Verified default refuses taggedrows without explicitcontext. verify_effect=False/default intentionallyunverified legacy<=40 interpretation; no audit/versionintegritycredit and no400permission. Actualsmalltaggedunverified read andlarge400unverified refusal tests added.",
+  "static_changed4_sha256": "acc01aecf827eff05ff25b92626d6eba7f0c36c357c05ab80d57f3290cd5c9c8",
+  "retained_static2": "ports45f27f1f/durablec124ee72 byteexact fromstatic5",
+  "Core31_and_global40_schema_held": true,
+  "answer_original_prefix_exact": true,
+  "canonical_answers_plan_mutated": false,
+  "retained_A35_input_review_still_required": true,
+  "no_native_since13PASS2FAIL": true,
+  "whole_E15_PAPERfinancial_acceptance": false
+}

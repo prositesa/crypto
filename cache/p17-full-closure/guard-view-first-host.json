@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "scope": "first guard_view host diagnostic, not native acceptance",
+  "ruff": {"exit": 1, "findings": 4, "details": ["unused ContractVenue import", "one long production line", "two long test lines"]},
+  "pytest": {"exit": 1, "passed": 6, "failed": 1, "failed_node": "test_duplicate_instruments_and_future_rows_are_refused", "cause": "last_protect_verified_ns mismatch was raised before the intended future-row guard"},
+  "repair": "keep the duplicate test; use a view timestamp before the row so the future-row guard is actually reached, without changing the production rule; fix only lint/form",
+  "history_evidence": "merged-source history test A/B48 each, source unchanged, rawA89ccc759/rawB786b0e73; no full-phase or deployment acceptance"
+}

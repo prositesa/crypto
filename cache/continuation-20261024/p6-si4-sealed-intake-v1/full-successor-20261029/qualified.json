@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "QUALIFIED_ORIGINAL_FULL_TOOLS_A_B_PENDING_ROOT_ACCEPTANCE",
   "source_head": "fe2f633d70b4cdf9f203d0ca3a969d1c109d0cfe",
   "source_files": 1559,
   "source_zip_sha256": "a0dce78d924fd240e04b8d67a86eb5cd62509b5eca6fefe8f602441ddb34688b",
@@ -23,5 +23,198 @@
   "only_gate_configuration_delta": "LOG_ROOT relocated to canonical evidence; original gate_main/specs/argv/limits/settings/judge untouched",
   "original_git_head_behavior": "unknown for archive without .git; preserve stock summary field truthfully; explicit source binding is this1559file archive+ZIP+manifest",
   "full_phase_acceptance": false,
-  "acceptance_exit": 1
+  "acceptance_exit": 0,
+  "original_gate_exit": 0,
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\full-successor-20261029\\stock\\P6-SI4-SEALED-INTAKE-FULL-20261029\\run-0001\\summary.json",
+  "summary_sha256": "f21f5b7e11b860a583f722b37affb09ecd1a8139896900f3de2f166a810adae0",
+  "actual_original_summary": {
+    "label": "P6-SI4-SEALED-INTAKE-FULL-20261029",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": []
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-28T22:11:58.033680+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 168696,
+        "durations": {
+          "snapshot": 16.1,
+          "install": 2.8,
+          "ruff-check": 0.3,
+          "ruff-format": 0.1,
+          "mypy": 2.1,
+          "lint-imports": 1.8,
+          "lock-verify": 0.4
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-10-28T22:11:59.097164+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1105320,
+        "durations": {
+          "snapshot": 15.2,
+          "install": 2.1,
+          "pytest-B": 5300.4
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-10-28T22:11:59.420379+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1106068,
+        "durations": {
+          "snapshot": 17.1,
+          "install": 2.3,
+          "pytest-A": 5298.7
+        }
+      }
+    },
+    "counts": {
+      "pytest-B": {
+        "passed": 40217
+      },
+      "pytest-A": {
+        "passed": 40217
+      }
+    },
+    "verdict": "GREEN",
+    "findings": [],
+    "notes": []
+  },
+  "tools_log_sha256": "8bc80fe0bd6268f41b7ef2dc23582f929f69361c6c843e12fab1316d24bf1963",
+  "pytest-A_log_sha256": "e5942d9d047b9f524635a24e83aff073c41afd0f82a74cb2d24643fff79668b0",
+  "pytest-B_log_sha256": "3e9f88fc20918cb108ed873f7c88b136259563b6ae2e66d0e43ae031809af57b",
+  "actual_raw_results": {
+    "tools": {
+      "started_utc": "2026-10-28T22:11:58.033680+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 168696,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 16.1,
+          "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+          "files": 1559,
+          "directories": 160,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.8,
+          "tail": ""
+        },
+        "ruff-check": {
+          "exit": 0,
+          "seconds": 0.3,
+          "tail": "All checks passed!"
+        },
+        "ruff-format": {
+          "exit": 0,
+          "seconds": 0.1,
+          "tail": "1176 files already formatted"
+        },
+        "mypy": {
+          "exit": 0,
+          "seconds": 2.1,
+          "tail": "Success: no issues found in 1151 source files",
+          "errors": []
+        },
+        "lint-imports": {
+          "exit": 0,
+          "seconds": 1.8,
+          "tail": "Contracts\n---------\n\nAnalyzed 471 files, 3827 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."
+        },
+        "lock-verify": {
+          "exit": 0,
+          "seconds": 0.4,
+          "tail": "lock files: OK"
+        }
+      }
+    },
+    "pytest-A": {
+      "started_utc": "2026-10-28T22:11:59.420379+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1106068,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 17.1,
+          "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+          "files": 1559,
+          "directories": 160,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.3,
+          "tail": ""
+        },
+        "pytest-A": {
+          "exit": 0,
+          "seconds": 5298.7,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 40217
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "pytest-B": {
+      "started_utc": "2026-10-28T22:11:59.097164+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1105320,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 15.2,
+          "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+          "files": 1559,
+          "directories": 160,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.1,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 5300.4,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 40217
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    }
+  },
+  "all_source_ZIP_controls_release_image_before_after_exact": true
 }

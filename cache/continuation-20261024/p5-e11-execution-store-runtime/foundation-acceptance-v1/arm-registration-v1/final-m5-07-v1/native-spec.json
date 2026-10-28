@@ -1,0 +1,43 @@
+{
+  "source_head": "040e4ba4eeda75f93619af549f23282713c7e5c7",
+  "source_manifest_sha256": "c1bf7679f9544b27976cdc59e3cb744a28adfb734e0c6935763ff6d30ec24781",
+  "source_zip_sha256": "da4fb38aa7b52af57526f063e43505eea80d51003837bed46914f02222f82ff6",
+  "source_count": 1685,
+  "gate_sha256": "8df93a1200fc0de2b4060d3a986dd6b3a0ff5e4a589a32a1f339558c81fcc731",
+  "selectors_A": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+  ],
+  "selectors_B": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+  ],
+  "expected_counts": {
+    "A": 3,
+    "B": 3
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Root approved exactARM10 +NEWONE M5-07/A3B3; finalhelperreview pending before native. Historical52/645NOTRUN untouched.",
+  "source_proof_sha256": "d9f9b7afe9a1f9b35d2ab0c17325f3aaa464ba46d570f5f4a8b425d8957fa43f",
+  "native_before_preflight": 0,
+  "reserved_request": [],
+  "arm_image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "arm_selectors": [
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_risk_publication.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/adapters/binance/test_trade_face.py"
+  ],
+  "expected_arm_machine": "aarch64",
+  "M5_07_sourceproof_sha256": "dedaa775de995c7f2e92ea47b5006f503453598a5c0745c18a6acd3cc5ec6753"
+}

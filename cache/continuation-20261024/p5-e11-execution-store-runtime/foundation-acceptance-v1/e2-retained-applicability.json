@@ -1,0 +1,258 @@
+{
+  "status": "SOURCE_ONLY_MAPPING_NOT_NEW_KILL_CREDIT",
+  "catalogue_sha256": "fd2f45134ae3802ad6ea28425989292e5687d77c912579d734f1eaf1e478343c",
+  "accepted8_receipts": {
+    "Root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\ROOT-actual-primary-cause-review.json",
+    "independent": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\independent-review\\actual-review-v1.json"
+  },
+  "rows": [
+    {
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "path": "src/trader_domain/exec_plan.py",
+      "scope": "_entry_tif",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "30f3288329e388ef73cdd458572138f0c05472eb5fc0ae560ece667b443770de",
+      "current_scope_AST": "30f3288329e388ef73cdd458572138f0c05472eb5fc0ae560ece667b443770de",
+      "anchor_exact": true,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd",
+          "old_AST": "49b8f3a47698cb595a43e00c9a8512e1aeef8eacc485f6145f59790d2b25c370",
+          "current_AST": "49b8f3a47698cb595a43e00c9a8512e1aeef8eacc485f6145f59790d2b25c370"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "REUSE_CANDIDATE_NORMAL_PATH_AND_ORACLES_AST_EXACT; qualify helper relocation/inputdelta with retainedsourceproof +current fullgate baseline; no blind replay",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None\n",
+        "old": "            return Tif.GTX, None, facts.now_mono_ns + facts.gtx_ttl_s * _NS\n",
+        "scope": "_entry_tif"
+      },
+      "current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "path": "src/trader_domain/exec_machine.py",
+      "scope": "_terminal_step",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25",
+      "current_scope_AST": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25",
+      "anchor_exact": true,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill",
+          "old_AST": "496853ba2448babb38ef19ba431efefad36bf1045c2671fe149a8c104624b546",
+          "current_AST": "496853ba2448babb38ef19ba431efefad36bf1045c2671fe149a8c104624b546"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o18_late_absent_order_is_adopted_protected_and_incident_marked",
+          "old_AST": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a",
+          "current_AST": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "REUSE_CANDIDATE_NORMAL_PATH_AND_ORACLES_AST_EXACT; qualify helper relocation/inputdelta with retainedsourceproof +current fullgate baseline; no blind replay",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if order.state in {OrderState.CANCELED, OrderState.EXPIRED}:\n        return _remember(order, evidence, native, candidate, quantity), effects\n    if order.state not in TERMINAL:\n        return None\n",
+        "old": "    if order.state not in TERMINAL:\n        return None\n",
+        "scope": "_terminal_step"
+      },
+      "current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "path": "src/trader_domain/exec_machine.py",
+      "scope": "_fills",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8",
+      "current_scope_AST": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8",
+      "anchor_exact": true,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one",
+          "old_AST": "9b5ee909fd5e35259dc4fb34312a70e19a4bfb3d0d01c9716406df5168a0b492",
+          "current_AST": "9b5ee909fd5e35259dc4fb34312a70e19a4bfb3d0d01c9716406df5168a0b492"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta",
+          "old_AST": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd",
+          "current_AST": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "REUSE_CANDIDATE_NORMAL_PATH_AND_ORACLES_AST_EXACT; qualify helper relocation/inputdelta with retainedsourceproof +current fullgate baseline; no blind replay",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if native.quantity is not None and native.quantity != quantity:\n",
+        "old": "    if native.quantity is not None and native.quantity > quantity:\n",
+        "scope": "_fills"
+      },
+      "current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "path": "src/trader_domain/exec_machine.py",
+      "scope": "_older",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3",
+      "current_scope_AST": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3",
+      "anchor_exact": true,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time",
+          "old_AST": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568",
+          "current_AST": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill",
+          "old_AST": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "current_AST": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "REUSE_CANDIDATE_NORMAL_PATH_AND_ORACLES_AST_EXACT; qualify helper relocation/inputdelta with retainedsourceproof +current fullgate baseline; no blind replay",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            return _PRIORITY[evidence.source] > _PRIORITY[order.last_source]\n",
+        "old": "            return _PRIORITY[evidence.source] < _PRIORITY[order.last_source]\n",
+        "scope": "_older"
+      },
+      "current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "path": "src/trader_domain/exec_machine.py",
+      "scope": "_STATE_OF",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "4307abe3dadf1bdddcb1291ca546589e8bd7491150672e357e5af5649406c044",
+      "current_scope_AST": "4307abe3dadf1bdddcb1291ca546589e8bd7491150672e357e5af5649406c044",
+      "anchor_exact": true,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success",
+          "old_AST": "e252de1acd8dea4d9ca64fa6d72e0c14a31cea81db0ec8906ec5bb47a88cd9c0",
+          "current_AST": "e252de1acd8dea4d9ca64fa6d72e0c14a31cea81db0ec8906ec5bb47a88cd9c0"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill",
+          "old_AST": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "current_AST": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "REUSE_CANDIDATE_NORMAL_PATH_AND_ORACLES_AST_EXACT; qualify helper relocation/inputdelta with retainedsourceproof +current fullgate baseline; no blind replay",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    OrderStatus.UNKNOWN: OrderState.ACKED,\n",
+        "old": "    OrderStatus.UNKNOWN: OrderState.UNKNOWN,\n",
+        "scope": null
+      },
+      "current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "path": "src/trader_domain/exec_machine.py",
+      "scope": "_absence_reads",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "24442407a88d59a950a5f0892ed6c31a8af35520cbcf1a0fbd61e063a14bd5c4",
+      "current_scope_AST": "24442407a88d59a950a5f0892ed6c31a8af35520cbcf1a0fbd61e063a14bd5c4",
+      "anchor_exact": true,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence",
+          "old_AST": "b47e9b697d503473d5fd4f0cef699898068629c54bbdf77b61980f9fc240c894",
+          "current_AST": "b47e9b697d503473d5fd4f0cef699898068629c54bbdf77b61980f9fc240c894"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "REUSE_CANDIDATE_NORMAL_PATH_AND_ORACLES_AST_EXACT; qualify helper relocation/inputdelta with retainedsourceproof +current fullgate baseline; no blind replay",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "        and _clear_orders(order, all_rows)\n",
+        "scope": "_absence_reads"
+      },
+      "current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "path": "src/trader_domain/exec_machine.py",
+      "scope": "_intent_decision",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "3322900c1aeb72fb65f6bef1cc97851c4e5d8093e96ef55b873e298756de0ed3",
+      "current_scope_AST": "3120f8027942dec9a665732ee8bdcf061629b11473539780668d42b4da9896da",
+      "anchor_exact": false,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "old_AST": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "current_AST": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4"
+        },
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "old_AST": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "current_AST": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "CURRENT_RETARGET_REQUIRED_ONLY; oldfullfilepayloadmustnotapplyblindly; currentanchor nativeverdict changed, alloracleASTexact",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if record.state not in {IntentState.RECEIVED, IntentState.APPROVED}:\n",
+        "old": "    if record.state is not IntentState.RECEIVED:\n",
+        "scope": "_intent_decision"
+      },
+      "current_kill_credit": 0
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "path": "src/trader_domain/exec_machine.py",
+      "scope": "_intent_dispatch",
+      "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "original_scope_AST": "c09d401e5e74f14aa4a89463d20fdefe40dc0273a40d774583db236f3d5b9541",
+      "current_scope_AST": "abaa3e9ce85273f7c3b5e251c2960c9f0ec06488c90fa47f15f14c51e99bb25a",
+      "anchor_exact": false,
+      "oracle_ASTs": [
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "old_AST": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "current_AST": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e"
+        },
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "old_AST": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "current_AST": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4"
+        }
+      ],
+      "accepted_old_actual_credit": true,
+      "current_disposition": "CURRENT_RETARGET_REQUIRED_ONLY; oldfullfilepayloadmustnotapplyblindly; currentanchor nativeverdict changed, alloracleASTexact",
+      "payload": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        if record.state is IntentState.DISPATCHED and record.request == evidence.request:\n            return record, (IntentEffectKind.DISPATCH_RECORDED,)\n        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "old": "        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "scope": "_intent_dispatch"
+      },
+      "current_kill_credit": 0
+    }
+  ],
+  "current_retarget_count": 2,
+  "old_original7IDs_UNKNOWN_preserved": [
+    "M5-10",
+    "M5-18",
+    "M5-22",
+    "M5-23",
+    "M5-24",
+    "M5-25",
+    "M5-34"
+  ]
+}

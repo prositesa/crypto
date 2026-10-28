@@ -1,0 +1,23 @@
+{
+  "status": "ONE_REQUIRED_M5_07_WITNESS_STATIC_READY",
+  "claim_sha256": "cf49c28cfee278ddd9dbc104129fc6ac30d4d6ec26615f3ff0f01944896c4b9a",
+  "test_sha256": "b73d74253db8a1e18f2486e79d36affbbd72dc57e1f0316f2526760dc56e09b8",
+  "old_two_test_AST_exact": true,
+  "product_changes": 0,
+  "new_function": "test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+  "new_AST_sha256": "d329832a56009f71198466b31e03b6de207b2c6cd11ef92649e6c3cdf8756755",
+  "original_sql_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+  "SQL_native_projection_exact_all36": true,
+  "only_client_id_changed_to_NULL": true,
+  "no_other_constraint_masks_DK_duplicate": "first valid nativeSQLrow cloned, samevalidvalues for everyCHECK/FK, clientIDNullableNULL legal independentUNIQUE, exacterrorregexdispatch.dk only",
+  "causal_primary": "actualSQLduplicate in FULL owner transaction; DIDNOTRAISE ifDKPKremoved",
+  "independent_secondary": "nativePRAGMA table_info dispatch dk pk1",
+  "rollback": "actualearlierrevisionupdate +failedduplicate inside same native BEGIN IMMEDIATE; originalrows/audit/outbox compare",
+  "literal_selectors": [
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+  ],
+  "reserved_request": [],
+  "static_sha256": "31fc9090f012ca8a07b0e2dce7753117447e4344cd552ca0292d70124ea7559a",
+  "native_actions": 0,
+  "first_static_and_proof_refusals_preserved": true
+}

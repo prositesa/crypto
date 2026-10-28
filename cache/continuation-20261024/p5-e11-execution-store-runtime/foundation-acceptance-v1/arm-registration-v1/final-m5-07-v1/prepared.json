@@ -1,0 +1,80 @@
+{
+  "status": "FINAL_SOURCE_PREPARED_A3_B3_ARM10_PENDING_ROOT_HELPER_READ",
+  "head": "040e4ba4eeda75f93619af549f23282713c7e5c7",
+  "source_files": 1685,
+  "ZIPsha256": "da4fb38aa7b52af57526f063e43505eea80d51003837bed46914f02222f82ff6",
+  "manifestsha256": "c1bf7679f9544b27976cdc59e3cb744a28adfb734e0c6935763ff6d30ec24781",
+  "tools": {
+    "run_native.py": "0b92668da0b74301875359500f8fd6870db063fc97f0d158269115fd514e7971",
+    "arm10_inner.py": "cac3b637557822613f62814dfa3cc0951b3c593c223f01b8b49dddc51f5ccac7",
+    "native-spec.json": "a92c8e280d90b3b3e57215b077ef798046935cf51aca51d1f3cc4d40a2b47c02",
+    "native-control-pins.json": "039063047a826f39fa5b8327a7a78c7bd200caaceafaa942c8ccee4e8742a9ad"
+  },
+  "source_delta_from52": [
+    "docs/HANDOFF.md",
+    "tests/unit/store/test_e4_journal.py"
+  ],
+  "all1683_otherpinsheld": true,
+  "frozen_AST_request_preflight": [
+    {
+      "path": "tests/unit/execution/test_journal_sink_contract.py",
+      "sha256": "d417d8a201b5affb34b066b4f6e3cce778e29af6790f108f403faf508d2491d4",
+      "literal_functions": 7
+    },
+    {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c",
+      "literal_functions": 17
+    },
+    {
+      "path": "tests/unit/execution/test_ej_replay.py",
+      "sha256": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de",
+      "literal_functions": 22
+    },
+    {
+      "path": "tests/unit/store/test_e4_journal.py",
+      "sha256": "b73d74253db8a1e18f2486e79d36affbbd72dc57e1f0316f2526760dc56e09b8",
+      "literal_functions": 3
+    },
+    {
+      "path": "tests/unit/store/test_risk_publication.py",
+      "sha256": "109fd7ca2769db459c06b389fa4e26b7b3b5503fc7c1054d050fd0d9f6898a24",
+      "literal_functions": 2
+    },
+    {
+      "path": "tests/unit/execution/test_native_tx1.py",
+      "sha256": "401eb358f142008fd936eecf4d7dbb10dd5d47c6b7b7817a801f71108d5b2bd8",
+      "literal_functions": 10
+    },
+    {
+      "path": "tests/unit/execution/test_native_oms_outcome.py",
+      "sha256": "7a5b31bfadfd86352d11e83918e88b7beadd0f77b41978bee96dc6cf82d090c5",
+      "literal_functions": 21
+    },
+    {
+      "path": "tests/unit/execution/test_dispatch_runtime.py",
+      "sha256": "82c18a2e7c637c955f9608172cc1e0d900cb1bfac1b94460bfad8a41bc0d30ad",
+      "literal_functions": 12
+    },
+    {
+      "path": "tests/unit/transport/test_sbox_client.py",
+      "sha256": "2fbc246e9d6625f8c79db2c886a6839a1004352961ceb60171aa8ceb0a56adf0",
+      "literal_functions": 18
+    },
+    {
+      "path": "tests/unit/adapters/binance/test_trade_face.py",
+      "sha256": "40e8d32ced3026e906a28a780f3a0a1d46a582377a1ccdb9478a09c1eabe58a6",
+      "literal_functions": 22
+    }
+  ],
+  "selectors_A_B": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+    "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+  ],
+  "all46prefix_otherGateASTheld": true,
+  "M5_07_sourceproof_sha256": "dedaa775de995c7f2e92ea47b5006f503453598a5c0745c18a6acd3cc5ec6753",
+  "old52_prepared645_NOTRUN": true,
+  "inner_identical_to_reviewable52helper": true,
+  "native": 0
+}

@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from si3_common import (BUNDLE, PAYLOAD_SHA, TARGETS, gate_module, inventory, load,
                         mutated_files, payload_at, qualify, require, selector_ast,
-                        sha, verify_pins, write_json, proof_documents, source_directories, normalize_recorders)
+                        sha, verify_pins, write_json, proof_documents, source_directories, normalize_recorders, validate_gate_companion)
 
 HERE = Path(__file__).resolve().parent
 INPUT = HERE
@@ -162,6 +162,7 @@ def preflight(archive):
     require(inventory(source, gate.PRUNED_DIRECTORIES) == pins, "source inventory differs from manifest")
     require(len(source_directories(source, gate.PRUNED_DIRECTORIES)) == 155, "source directory count differs")
     proofs = proof_documents(HERE, check_original=True)
+    canonical_gate = validate_gate_companion(HERE, source, proofs)
     require(proofs["owner-coverage"]["source_head"] == manifest["head"], "owner coverage source differs")
     require({p.name for p in HERE.glob("*.py")} == {n for n in BUNDLE if n.endswith(".py")}, "extra control Python source")
     for path, digest in load(HERE / "provenance.json")["plans"].items():
@@ -190,6 +191,7 @@ def preflight(archive):
             "selected_test_file_pins": {selector.partition("::")[0]: pins[selector.partition("::")[0]] for selector in selectors},
             "expected_node_ids": selectors,
             "controller_contract_checks": static_contract_checks(), "qualified_runtime_contract_checks": runtime_contract_checks(),
+            "canonical_gate_companion": {"counts": canonical_gate["counts"], "image": canonical_gate["image"], "locks": canonical_gate["locks"], "raw_requalified": True, "new_native_runs": 0},
             "native_ready": False,
             "limits": ["Static validation only: parameter IDs remain pytest-validated at baseline.",
                        "Target supplied for preflight may be historical; execution requires exact source-bound authoritative gate and independent review.",
@@ -219,7 +221,8 @@ def execute(archive, release_path, label):
     require(review["status"] == "CLOSED" and review["findings_count"] == 0 and review["bundle"] == prepared["bundle"], "controller review is not closed on exact bundle")
     require(review["source_head"] == prepared["source_head"] and review["payload_sha256"] == PAYLOAD_SHA, "review source/payload differs")
     proofs = proof_documents(HERE, check_original=True)
-    gate_binding, full_gate = proofs["fullgate-qualified"], proofs["fullgate-summary"]
+    gate_binding = proofs["fullgate-qualified"]
+    full_gate = validate_gate_companion(HERE, archive.resolve() / "source", proofs)
     require(gate_binding["status"] == "GREEN_REQUIRED_FULL_GATE_ONLY" and gate_binding["source"] == prepared["source_head"] and gate_binding["files"] == 1513 and gate_binding["ZIP"] == prepared["source_zip_sha256"] and gate_binding["all_source_ZIP_image_before_after_held"] is True, "actual SI3 gate qualification differs")
     require(gate_binding["summary_sha256"] == load(HERE / "proofs.json")["entries"]["fullgate-summary"]["sha256"], "gate summary proof differs")
     require(full_gate["verdict"] == "GREEN" and not full_gate["findings"] and full_gate["policy"]["mode"] == "strict", "actual full gate not strict GREEN")

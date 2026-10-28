@@ -194,7 +194,7 @@ def proof_documents(control, *, check_original=False):
             root = Path("C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024").resolve()
             require(path.is_relative_to(root) and path.is_file() and sha(path.read_bytes()) == item["sha256"], "original ROOT proof differs: " + name)
         values[name] = json.loads(data.decode("utf-8"))
-    require(set(values) == {"claim", "owner-coverage", "retarget-candidates", "retarget-causal", "semantic-call-kills", "input-frontier", "graph-control", "count-erratum", "fullgate-qualified", "fullgate-summary", "arm-qualified"}, "ROOT proof inventory differs")
+    require(set(values) == {"claim", "owner-coverage", "retarget-candidates", "retarget-causal", "semantic-call-kills", "input-frontier", "graph-control", "count-erratum", "fullgate-qualified", "fullgate-summary", "arm-qualified", "canonical-fullgate-summary", "canonical-fullgate-qualified"}, "ROOT proof inventory differs")
     return values
 
 
@@ -208,3 +208,161 @@ def source_directories(root, pruned):
             require(not path.is_symlink(), "source directory symlink")
             result.append(path.relative_to(root).as_posix())
     return sorted(result)
+
+
+def derive_saved_gate_summary(gate, manifest, proofs, documents, locks, artifact_hashes):
+    """Pure re-evaluation of saved actual records; no default or synthetic native result."""
+    qualified = proofs["fullgate-qualified"]
+    old_summary = proofs["fullgate-summary"]
+    require(documents["old-qualified"] == qualified and documents["old-summary"] == old_summary,
+            "original full gate documents differ")
+    require(qualified["status"] == "GREEN_REQUIRED_FULL_GATE_ONLY" and qualified["source"] == manifest["head"]
+            and qualified["files"] == len(manifest["files"]) == 1513
+            and qualified["ZIP"] == manifest["archive_sha256"]
+            and qualified["all_source_ZIP_image_before_after_held"] is True
+            and qualified["zero_fail_error_skip_deselected"] is True, "original source/identity qualification differs")
+    require(qualified["summary_sha256"] == artifact_hashes["old-summary"]
+            and qualified["native_results_sha256"] == artifact_hashes["native-results"]
+            and qualified["raw_A_sha256"] == artifact_hashes["pytest-A-log"]
+            and qualified["raw_B_sha256"] == artifact_hashes["pytest-B-log"]
+            and qualified["retained_tools_sha256"] == artifact_hashes["tools-log"],
+            "original qualified raw provenance differs")
+    require(artifact_hashes["adapter"] == "18386003419aa4244039e9c576c347cf634d1390f2cd20054bcd2f9f8e8e2e71",
+            "reviewed original resume adapter differs")
+    require(old_summary["source"] == manifest["head"] and old_summary["files"] == 1513
+            and old_summary["archive_sha256"] == manifest["archive_sha256"]
+            and old_summary["source_unchanged_before"] is True and old_summary["source_unchanged_after"] is True
+            and old_summary["infra"] == [] and old_summary["verdict"] == "GREEN"
+            and old_summary["findings"] == [] and old_summary["acceptance_exit"] == 0,
+            "old full gate completion/source proof differs")
+    require(documents["running"] == {k: v for k, v in old_summary.items()
+            if k not in {"source_unchanged_after", "counts", "native_result_keys", "infra",
+                         "verdict", "findings", "notes", "acceptance_exit"}}, "original run-start provenance differs")
+    image = qualified["image"]
+    require(image == old_summary["image"] == documents["running"]["image"]
+            and image == {"tag": "trader-linux-test:c4c2f8cdce5c",
+                          "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"},
+            "actual retained gate image differs")
+    results = documents["native-results"]
+    require(set(results) == set(documents["raw-results"]) == {"tools", "pytest-A", "pytest-B"}
+            and results == documents["raw-results"], "foreign/missing or non-raw native result")
+    require(results["tools"] == old_summary["retained_tools"]["result"]
+            and old_summary["retained_tools"]["sha256"] == artifact_hashes["tools-log"],
+            "retained tools raw result differs")
+    expected_steps = {"tools": {"snapshot", "install", *gate.TOOL_STEPS},
+                      "pytest-A": {"snapshot", "install", "pytest-A"},
+                      "pytest-B": {"snapshot", "install", "pytest-B"}}
+    for name, result in results.items():
+        require(result.get("machine") == "x86_64" and result.get("python") == "3.14.8",
+                "actual saved native runtime differs: " + name)
+        steps = result.get("steps")
+        require(isinstance(steps, dict) and set(steps) == expected_steps[name]
+                and all(step.get("exit") == 0 for step in steps.values()),
+                "saved actual step inventory/exits differ: " + name)
+        snap = steps["snapshot"]
+        require(snap.get("files") == 1513 and snap.get("directories") == 155
+                and snap.get("skipped") == 0, "saved snapshot inventory differs: " + name)
+        if name != "tools":
+            report = steps[name].get("report")
+            require(isinstance(report, dict) and report.get("exit_status") == 0
+                    and report.get("outcomes") == {"passed": 39444}
+                    and report.get("deselected") == 0 and report.get("skips") == {}
+                    and report.get("failures") == [], "saved full leg report differs: " + name)
+    require(set(locks) == set(gate.IMAGE_LOCKS)
+            and all(locks[name] == manifest["files"][name] for name in gate.IMAGE_LOCKS),
+            "gate/source lock inventory differs")
+    observed = gate.observe(results)
+    findings, notes = gate.compare(observed)
+    require(findings == [] and notes == [], "unchanged strict judge rejects saved actual results")
+    about = {"label": "P6-SI3-RESUME-FULL-LEGS-20261028",
+             "run": "native-full-legs", "head": manifest["head"]}
+    require(documents["observed-results"] == gate.observed_results(observed, about),
+            "saved observed results differ from unchanged judge")
+    require(documents["failures"] == {**about, "failures": gate.failure_evidence(observed)},
+            "saved failure evidence differs from unchanged judge")
+    counts = gate._counts(results)
+    require(counts == old_summary["counts"] == {"pytest-A": {"passed": 39444},
+            "pytest-B": {"passed": 39444}}, "actual full leg counts differ")
+    return {**about, "image": image, "locks": locks,
+            "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(gate.ALLOWED_NONWINDOWS_SKIPS)},
+            "containers": {name: {key: value for key, value in result.items() if key != "steps"}
+                | {"durations": {step: outcome.get("seconds") for step, outcome in result["steps"].items()}}
+                for name, result in results.items()},
+            "counts": counts, "verdict": "GREEN", "findings": findings, "notes": notes,
+            "provenance": {"kind": "CANONICAL_COMPANION_REEVALUATED_FROM_SAVED_ACTUAL_RAW",
+                "artifact_sha256": artifact_hashes, "source_files": 1513,
+                "source_zip_sha256": manifest["archive_sha256"],
+                "historical_source_ZIP_image_held_receipt": artifact_hashes["old-qualified"],
+                "new_native_runs": 0, "synthetic_native_results": False}}
+
+def requalify_saved_gate(source, proofs, artifacts):
+    """Read hash-bound raw evidence and run only frozen stdlib observe/compare."""
+    required = {"adapter", "running", "native-results", "old-summary", "old-qualified",
+                "tools-log", "pytest-A-log", "pytest-B-log", "observed-results", "failures", "builder"}
+    require(set(artifacts) == required, "canonical companion artifact inventory differs")
+    root = Path("C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024").resolve()
+    raw = {}
+    hashes = {}
+    for name, ref in artifacts.items():
+        path = Path(ref["path"]).resolve()
+        require(path.is_relative_to(root) and path.is_file() and not path.is_symlink(),
+                "unqualified companion artifact path: " + name)
+        data = path.read_bytes()
+        require(sha(data) == ref["sha256"], "companion actual raw artifact drift: " + name)
+        raw[name], hashes[name] = data, ref["sha256"]
+    manifest = load(source.parent / "manifest.json")
+    require(manifest["head"] == "76df5bd658edba777eaebcc590b0eb8cbaefd2f5"
+            and len(manifest["files"]) == 1513
+            and sha((source.parent / "manifest.json").read_bytes()) == "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a"
+            and sha((source.parent / "source.zip").read_bytes()) == manifest["archive_sha256"]
+            == "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+            "companion source manifest/ZIP differs")
+    verify_pins(source, manifest["files"])
+    require(sha((source / "scripts/linux_gate.py").read_bytes())
+            == manifest["files"]["scripts/linux_gate.py"]
+            == "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949",
+            "frozen strict judge differs")
+    gate = gate_module(source)
+    require(inventory(source, gate.PRUNED_DIRECTORIES) == manifest["files"], "companion source inventory differs")
+    documents = {name: json.loads(raw[name].decode("utf-8")) for name in
+                 ("running", "native-results", "old-summary", "old-qualified", "observed-results", "failures")}
+    documents["raw-results"] = {}
+    for key, name in (("tools", "tools-log"), ("pytest-A", "pytest-A-log"), ("pytest-B", "pytest-B-log")):
+        text = raw[name].decode("utf-8")
+        require(sum(line.startswith(gate.RESULT_MARKER) for line in text.splitlines()) == 1,
+                "missing/ambiguous raw result marker: " + name)
+        result = gate.find_result(text)
+        require(isinstance(result, dict), "raw actual result missing: " + name)
+        documents["raw-results"][key] = result
+    locks = {name: sha((source / name).read_bytes()) for name in gate.IMAGE_LOCKS}
+    canonical = Path("C:/Users/NSDAA/CRYPTO")
+    require(all(sha((canonical / name).read_bytes()) == digest for name, digest in locks.items()),
+            "canonical current gate locks differ from frozen source")
+    result = derive_saved_gate_summary(gate, manifest, proofs, documents, locks, hashes)
+    verify_pins(source, manifest["files"])
+    require(sha((source.parent / "source.zip").read_bytes()) == manifest["archive_sha256"]
+            and all(sha((canonical / name).read_bytes()) == digest for name, digest in locks.items()),
+            "companion source ZIP/current lock drift after raw re-evaluation")
+    return result, documents, gate, manifest
+
+def validate_gate_companion(control, source, proofs):
+    receipt = proofs["canonical-fullgate-qualified"]
+    companion = proofs["canonical-fullgate-summary"]
+    require(receipt["status"] == "QUALIFIED_CANONICAL_FULL_GATE_SUMMARY_FROM_SAVED_RAW"
+            and receipt["native_runs"] == 0 and receipt["synthetic_native_results"] is False,
+            "canonical companion qualification missing")
+    entries = load(control / "proofs.json")["entries"]
+    require(receipt["canonical_summary_sha256"] == entries["canonical-fullgate-summary"]["sha256"]
+            and receipt["original_summary_sha256"] == entries["fullgate-summary"]["sha256"]
+            and receipt["original_qualification_sha256"] == entries["fullgate-qualified"]["sha256"],
+            "canonical companion proof linkage differs")
+    actual, _, _, manifest = requalify_saved_gate(source, proofs, receipt["artifacts"])
+    require(companion == actual, "canonical summary differs from actual raw/frozen judge")
+    require(receipt["source_head"] == manifest["head"]
+            and receipt["source_manifest_sha256"] == sha((source.parent / "manifest.json").read_bytes())
+            and receipt["source_zip_sha256"] == manifest["archive_sha256"]
+            and receipt["locks"] == actual["locks"] and receipt["image"] == actual["image"]
+            and receipt["counts"] == actual["counts"]
+            and receipt["frozen_gate_sha256"] == manifest["files"]["scripts/linux_gate.py"],
+            "canonical companion source/runtime contract differs")
+    return actual

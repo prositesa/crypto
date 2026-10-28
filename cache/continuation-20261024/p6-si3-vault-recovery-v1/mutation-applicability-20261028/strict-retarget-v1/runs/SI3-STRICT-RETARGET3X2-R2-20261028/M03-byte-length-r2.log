@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_memoryview_length_counts_bytes_instead_of_elements ____________
+
+    def test_memoryview_length_counts_bytes_instead_of_elements() -> None:
+        many_bytes = memoryview(array("H", range(32)))
+        assert len(many_bytes) == 32
+        assert many_bytes.nbytes == 64
+>       with pytest.raises(VaultKeyMalformedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultKeyMalformedError
+
+tests/safebox/vault/test_vault_key.py:143: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements
+1 failed in 0.70s

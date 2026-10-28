@@ -1,0 +1,18 @@
+{
+  "status": "FIRST_EXPORT_UNQUALIFIED_POSTCHECK_PRESERVED",
+  "helper_exit": 1,
+  "failure": "worktree drift after freeze: docs/HANDOFF.md",
+  "source_head": "3b13f7be9db898dde5c4efc4bc596c92f260a693",
+  "tracked_state_clean": true,
+  "changed_vs_ff40": [
+    "docs/HANDOFF.md",
+    "src/trader_domain/exec_machine.py"
+  ],
+  "cause": "The completed Git export contains canonical committed LF; clean checked-out HANDOFF uses CRLF. An added whole-worktree-vs-Git-blob check treated that pre-existing representation difference as drift. Runtime source/test/owned pins are exact.",
+  "working_HANDOFF_sha256": "949103cba367ee32999e08a219ef9dcbd2f20fcfa4b1ebc23d4b0e062daf2d7f",
+  "committed_HANDOFF_sha256": "e27d77214757babfd399ba858aefb1f9bc923c1f41be629dfac528573bc916a1",
+  "normalized_doc_bytes_exact": true,
+  "existing_export": "P5-E2-PRIVATE-SNAPSHOT-ALLOCATION-SOURCE-20261028",
+  "next": "Qualify the retained completed export against the exact1579 derived committed pins and a new full raw worktree before/after window; do not redo the completed Git archive or call the refused first export GREEN.",
+  "native_runs": 0
+}

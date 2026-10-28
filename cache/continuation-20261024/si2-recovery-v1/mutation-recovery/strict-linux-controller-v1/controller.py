@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from si2_common import (BUNDLE, PAYLOAD_SHA, TARGETS, gate_module, inventory, load,
                         mutated_files, payload_at, qualify, require, selector_ast,
-                        sha, verify_pins, write_json)
+                        sha, verify_pins, write_json, contracts_at, causal_contract_checks)
 
 HERE = Path(__file__).resolve().parent
 INPUT = HERE.parent
@@ -117,10 +117,13 @@ def preflight(archive):
     gate = gate_module(source)
     require(inventory(source, gate.PRUNED_DIRECTORIES) == pins, "source inventory differs from manifest")
     require(sha((CANONICAL / ".cache/si-design/PLAN.md").read_bytes()) == PLAN_SHA, "effective SI plan changed; requalify scope")
-    payload, selectors = payload_at(INPUT / "payload.json")
+    payload, original_selectors = payload_at(INPUT / "payload.json")
+    contracts, payload, selectors = contracts_at(HERE, source, payload)
+    require(sha((HERE / "root-r3-contract-disposition-v1.json").read_bytes()) == contracts["root_disposition_sha256"], "ROOT R3 disposition drift")
     require(all(pins.get(name) == digest for name, digest in TARGETS.items()), "original six target pins changed; requalify payload")
     for name in BUNDLE:
-        ast.parse((HERE / name).read_text(encoding="utf-8"), filename=name)
+        if name.endswith(".py"):
+            ast.parse((HERE / name).read_text(encoding="utf-8"), filename=name)
     for selector in selectors:
         selector_ast(source, selector)
     edits = []
@@ -133,15 +136,17 @@ def preflight(archive):
             "source_head": manifest["head"], "source_manifest_sha256": sha(manifest_path.read_bytes()),
             "source_pins": len(pins), "source_zip_sha256": manifest["archive_sha256"], "payload_sha256": PAYLOAD_SHA, "bundle": bundle_pins(),
             "effective_si_plan_sha256": PLAN_SHA, "source_gate_sha256": pins["scripts/linux_gate.py"],
-            "literal_selectors": selectors, "reserved_request_parametrize": [], "mutations": edits,
+            "literal_selectors": selectors, "original_literal_selectors": original_selectors, "reserved_request_parametrize": [], "mutations": edits,
+            "contracts_sha256": sha((HERE / "contracts-r3.json").read_bytes()), "expected_node_ids": contracts["effective_expected_ids"],
+            "r3_contract_checks": causal_contract_checks(contracts), "root_disposition_sha256": contracts["root_disposition_sha256"],
             "controller_contract_checks": static_contract_checks(), "qualified_runtime_contract_checks": runtime_contract_checks(),
             "native_ready": False,
             "limits": ["Static validation only: parameter IDs remain pytest-validated at baseline.",
                        "Target supplied for preflight may be historical; execution requires newly source-bound authoritative gate and independent review.",
                        "No gate, mutation, full-SI2, P6 or release credit is granted.",
                        "Only six exact historical target pins are supported; a target delta needs a new reviewed payload qualification."],
-            "execution_contract": {"rounds": 2, "mutants_per_round": 44, "baseline": "union57 selectors before; same collected IDs green after each round",
-                                   "kill": "named call AssertionError or pytest.raises DID NOT RAISE only; exact collection/call identities; zero errors/skips/deselection",
+            "execution_contract": {"rounds": 2, "mutants_per_round": 44, "baseline": "effective55 selectors/exact179 nodes before; same179 green after each round",
+                                   "kill": "Strict assertions except exact M01 ancillary noncredited and separately approved X17 both typed-refusal CALLs; zero errors/skips/deselection",
                                    "identity": "all immutable source pins/inventory and inverse scratch inventory before/after each trial; restore in finally",
                                    "isolation": "official ContainerSpec/run_container slot and offline prepare; readonly source/control/input/archive; uid1000/networknone/ext4 scratch",
                                    "execution_requires": "source/bundle-bound CLOSED independent review receipt and actual GREEN strict full-gate summary"}}
@@ -158,10 +163,13 @@ def execute(archive, release_path, label):
     release_path = contained(release_path, CACHE, "execution release")
     release = load(release_path)
     require(release["status"] == "RELEASED_AFTER_INDEPENDENT_REVIEW", "ROOT execution release missing")
-    for key in ("source_head", "source_manifest_sha256", "source_zip_sha256", "payload_sha256", "bundle"):
+    for key in ("source_head", "source_manifest_sha256", "source_zip_sha256", "payload_sha256", "bundle", "contracts_sha256", "root_disposition_sha256"):
         require(release[key] == prepared[key], "release does not bind " + key)
     review = bound_receipt(release, "independent_review")
     require(review["status"] == "CLOSED" and review["findings_count"] == 0 and review["bundle"] == prepared["bundle"], "controller review is not closed on exact bundle")
+    require(review.get("contracts_sha256") == prepared["contracts_sha256"] and review.get("source_head") == prepared["source_head"], "review does not bind R3 contracts/source")
+    semantic = "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+    require(release.get("semantic_adjudication", {}).get("X17") == semantic and review.get("semantic_adjudication", {}).get("X17") == semantic, "X17 exact semantic adjudication must be separately reviewed and released")
     gate_binding = bound_receipt(release, "authoritative_gate_binding")
     require(gate_binding["source_manifest_sha256"] == prepared["source_manifest_sha256"] and gate_binding["source_head"] == prepared["source_head"], "gate source identity differs")
     require(gate_binding["status"] == "QUALIFIED_AUTHORITATIVE_GATE_GREEN" and gate_binding["source_before_after_exact"] is True, "gate source qualification missing")
@@ -169,9 +177,10 @@ def execute(archive, release_path, label):
     require(full_gate["verdict"] == "GREEN" and not full_gate["findings"] and full_gate["policy"]["mode"] == "strict", "actual full gate not strict GREEN")
     require(full_gate["head"] in {prepared["source_head"], "unknown"}, "gate summary head differs")
     require(set(full_gate["containers"]) == {"tools", "pytest-A", "pytest-B"}, "not an actual full gate")
-    require(all(full_gate["counts"]["pytest-" + leg].get("passed", 0) >= 15800 for leg in ("A", "B")), "full gate leg missing")
+    require(all(full_gate["counts"]["pytest-" + leg].get("passed", 0) == 39948 for leg in ("A", "B")), "full gate leg missing")
     source = archive.resolve() / "source"
     gate = gate_module(source)
+    require(full_gate["locks"] == {name: sha((source / name).read_bytes()) for name in gate.IMAGE_LOCKS}, "actual full-gate frozen locks differ")
     tag, image_key = gate.runner_tag("amd64", source)
     require(gate._image_exists(tag), "required pinned runner image unavailable; no build/download is performed")
     image_before = gate._image_id(tag)
@@ -182,7 +191,7 @@ def execute(archive, release_path, label):
     write_json(out / "preflight.json", prepared)
     write_json(out / "execution-release.json", release)
     spec = gate.ContainerSpec(image=image_before,
-        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "/si2-control/inner.py", expected_runtime["python"], expected_runtime["machine"], prepared["source_zip_sha256"])),
+        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "-B", "-X", "pycache_prefix=/scratch/si2-inner-r3", "/si2-control/inner.py", expected_runtime["python"], expected_runtime["machine"], prepared["source_zip_sha256"], semantic)),
         platform=expected_runtime["docker_platform"],
         mounts=(gate.source_mount(source), gate.Mount(target=gate.SCRATCH),
                 gate.Mount(target="/si2-control", source=str(HERE), kind="bind", readonly=True),
@@ -206,6 +215,7 @@ def execute(archive, release_path, label):
         require(outcome.result["python"] == expected_runtime["python"] and outcome.result["machine"] == expected_runtime["machine"], "official campaign runtime differs from qualified full gate")
         require(native.get("python") == expected_runtime["python"] and native.get("machine") == expected_runtime["machine"] and native.get("platform") == "linux", "native campaign runtime differs from qualified full gate")
         require(native.get("source_zip_sha256") == prepared["source_zip_sha256"] and native.get("source_zip_before_after_exact") is True, "native ZIP identity not qualified")
+        require(native.get("contracts_sha256") == prepared["contracts_sha256"] and native.get("semantic_adjudication", {}).get("X17") == semantic, "native R3 contract/semantic release differs")
         require(native.get("status") == "STRICT_LINUX_44X2_GREEN" and native.get("final_source_and_scratch_identity_exact") is True, "strict campaign is not green")
         result["status"] = "STRICT_LINUX_44X2_GREEN_PENDING_ROOT_ACCEPTANCE"
         result["acceptance_exit"] = 0

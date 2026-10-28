@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "FINITE_SOURCE_PREFLIGHT_CLAIMED_NATIVE0",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji SAME PR20",
+  "base": "137fc965eb1db579dcf9bc36bb7bb168a7d8de25",
+  "qualified_dependency": "9a5e93007/1592/ZIPac0dafb3; durable qualificationad097eac and currentnativeproofs38distinctA/22B; source/integratedP2 finalreview Rootpending",
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "precedence_sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+  "effective_scope": "P5 E4/E11/H5-08 + AMEND4 perVenue and AMEND5 keylessCore overrides oldcore signer; Q-SI3-1/A3 custody retained doesnotpermit exchange writes. This nativeStore producer creates NO send token/authority. Original Domain-only dispatch constraint remains.",
+  "owned_existing": [
+    "src/trader/risk/engine.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/store/repos/execution.py",
+    "tests/architecture/test_exec_static.py"
+  ],
+  "owned_new": [
+    "src/trader/risk/prepared.py",
+    "src/trader/sys/service/entry_publication.py",
+    "tests/unit/execution/test_native_tx1.py"
+  ],
+  "preimage_pins": {
+    "src/trader/risk/engine.py": "299b798423ad9946b8630ee1931407ce635bbcf8c070eec64dee61395083c94a",
+    "src/trader/risk/durable_repository.py": "d5f95f4fc9d390e5b9340e192a0243c03775d5a8b45827f55d8449509011a99d",
+    "src/trader/store/repos/risk_publication.py": "39d241eeaa47fb5046c395fe57085c22a0bc64495a052db26df7cbb7e70c6359",
+    "src/trader/store/repos/execution.py": "02975edd48be6e286f56f9b3f29f23864265e939e18fa33d9c52f0b40b136308",
+    "tests/architecture/test_exec_static.py": "c3df5dfd1fc25fa7829cd9a344f4e683310b44eba023b6a31172b6b7aa796dc2"
+  },
+  "actual_reused_contracts": {
+    "risk": "RiskEngine._decide/_judge/_unit and PreparedDecision; original MemoryRiskRepository._prepare/cash/context validation and native _lifecycle_unit Dispatch",
+    "store": "IntentRepository receive/record_verdict/tx1, actual TradeIntentRow and Tx1Receipt; actual DbJournal.reserve_pending/initial_order; actual FinancialPublication and FULL WriterThread; keep_pending/append_pending/audit/outbox",
+    "dispatch": "existing DispatchRecord, DispatchKey and ReservationEvent/OrderBinding bind canonical request hash; all existing IntentRepository.tx1 approval/context/current-ledger/expiry/UNIQUE/CAS checks retained",
+    "planning": "existing plan_dispatch(ApprovedOrderIntent,InstrumentRiskSpec,PlanFacts) creates requestdata, never send authority. Missing actual registry/profile/read producers remain explicit."
+  },
+  "finite_source_goal": [
+    "Expose a private sealed native prepared-entry mechanism over original _decide/_judge/_unit under real admission lease; no risk arithmetic duplication or change to public evaluate/recheck behavior. Unsupported/nonentry/reduction cases are not silently treated as entry; all actual rejections remain native decisions.",
+    "Durable owner validates exact issuer/root/request/unit and uses original _prepare and fee/current CAS, then native Dispatch transition; no callerGateAnswer/ledger/bool. Capture actual current source identity and never publish private financial root before the realStore commit.",
+    "Refactor actual Store methods into fixed typed pending prepare/commit operations, preserving all old public checks/semantics; no arbitrary generic write callback. New nativeEntry publisher is bound/pinned from actual nativeStore issuer only.",
+    "One FULL transaction creates/decides actual intent, actual riskrecords/receipts/cash/context/reservation, marked-dispatched ledger, dispatch/order, audit/outbox. Preserve existing +1 native revision/seq invariant by two appendonly financial checkpoints in SAME transaction (reserved then dispatched), only finalroot becomes visible. Split native tx1 prepare/check from effectcommit so ledger identity stays coherent; no nestedWritertransaction/awaitinsideSQL, no second unrelated persistence.",
+    "Meaningful actualStore rollback at intermediate/lastwrites, concurrentduplicate, stale/CAS, hostile/fakeprepared/foreignrequest, exactnative receipt/context/cash restart and unknownreservationretention tests; frozenAST/request before native. ExistingdefaultMemory/RiskEnginecalculation/math and all deadlines/limits/examples remain."
+  ],
+  "real_remaining_after_goal": [
+    "Full ExecEngine production admission and verified ExecutionReport",
+    "Actual Registry/Rate/Profile/read/SI5/LiveGate/authority suppliers and guard/clock fresh bounds",
+    "OMS native financialroot +fill/order/evidence/audit/outbox joint outcome transaction",
+    "Guard PROTECT_FILL and Recon VERIFY_ORDER durable consumer execution",
+    "Fullphase5/6 gates, ARM/mutations/integratedreview/verifiedmerge/release/deploy and E2 strict timing"
+  ],
+  "disjoint_root_owned": [
+    "src/trader_domain/canonical_json.py",
+    "src/trader_domain/risk_records.py"
+  ],
+  "disjoint_sibling_owned": "E10 VenueCore/Sim +newtests and potentialscope.py/test_tripwires/test_oms_properties; notownedhere",
+  "native": "No new Docker/native in thisclaim until changed frozen selectors/request preflight. PrioractualGREEN retained with concrete input qualification; no blindreplay."
+}

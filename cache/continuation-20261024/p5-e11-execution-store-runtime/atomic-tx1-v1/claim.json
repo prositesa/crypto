@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "status": "CLAIMED_SOURCE_PREPARED_NATIVE_TX1",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji SAME PR20",
+  "base": "137fc965eb1db579dcf9bc36bb7bb168a7d8de25",
+  "preflight_sha256": "4feacbaf63f7eb9320ba2fd3e8a2c8dff05b28d77cf7f0d37bd01bcd2ae9ff61",
+  "owned_existing": [
+    "src/trader/risk/engine.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/store/repos/execution.py",
+    "tests/architecture/test_exec_static.py"
+  ],
+  "owned_new": [
+    "src/trader/risk/prepared.py",
+    "src/trader/sys/service/entry_publication.py",
+    "tests/unit/execution/test_native_tx1.py"
+  ],
+  "preimage_pins": {
+    "src/trader/risk/engine.py": "299b798423ad9946b8630ee1931407ce635bbcf8c070eec64dee61395083c94a",
+    "src/trader/risk/durable_repository.py": "d5f95f4fc9d390e5b9340e192a0243c03775d5a8b45827f55d8449509011a99d",
+    "src/trader/store/repos/risk_publication.py": "39d241eeaa47fb5046c395fe57085c22a0bc64495a052db26df7cbb7e70c6359",
+    "src/trader/store/repos/execution.py": "02975edd48be6e286f56f9b3f29f23864265e939e18fa33d9c52f0b40b136308",
+    "tests/architecture/test_exec_static.py": "c3df5dfd1fc25fa7829cd9a344f4e683310b44eba023b6a31172b6b7aa796dc2"
+  },
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "authorization": "Root: prioritize genuine Engine/OMS atomicTX1 afterdurable qualifies; nativeprepared/publish mechanism boundactualintent/decision permitted; exactminimalpaths claimbeforeedits, no per-slicereviewhold. User resumes ONLY5/6 to fullclosure."
+}

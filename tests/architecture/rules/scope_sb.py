@@ -79,6 +79,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " SI3; Q-SI3-1/A3 own Linux vault",
         "The existing SI3 vault Protocol; no executable trading or future-phase runtime.",
     ),
+    Grant(
+        "src/trader_safebox/gate/admission.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.4; SI5 SI1-only peer/frame prerequisite",
+        "Check raw AF_UNIX kernel peers before reads; fixed quotas, no listener.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 

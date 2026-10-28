@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from fractions import Fraction
+from types import MethodType
 from typing import TYPE_CHECKING
 
 from trader.store.audit_db import AuditContext, AuditLog, now
 from trader.store.journal_db import DbJournal, key_text
+from trader.store.migrate import require_full
 from trader.store.repos.base import (
     effect_hash,
     insert_pending,
@@ -18,6 +20,7 @@ from trader.store.repos.base import (
 from trader.store.repos.events import read_events
 from trader.store.repos.models import FillRow, OrderRow
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_from_data
+from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import PositionDirection, Side
@@ -32,6 +35,13 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
+from trader_domain.exec_publication import (
+    FillDisposition,
+    FillPublicationData,
+    PreparedFill,
+    _issue_prepared_fill,
+)
+from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
 from trader_domain.risk_reservations import (
     OrderBinding,
@@ -187,20 +197,9 @@ class OMS:
 
     def _fill_commit(self, writer: WriterConnection, request: _FillRequest) -> FillTransition:
         with writer.transaction():
-            previous = self._current(writer, request.key, request.order)
-            reservation = _reservation(writer, request.key, request.order, previous)
-            event = request.evidence.event
-            if type(event) is not OrderEvent or type(event.trade_id) is not str:
-                raise OmsConflictError("OMS_FILL_FACTS_REFUSED")
-            existing = _existing_fill(writer, self._owner, previous, event.trade_id)
-            if existing is not None:
-                return self._duplicate_fill(writer, previous, reservation, request, existing)
-            delta = request.updated.cumulative_quantity - request.order.cumulative_quantity
-            if not _fill_effects(request.updated, request.effects, delta):
-                raise OmsEffectError(request.effects)
-            if self._journal.note_pending(writer, request.key, request.evidence):
-                raise OmsConflictError("OMS_DUPLICATE_FILL_MISSING_OR_CHANGED")
-            return self._commit_new_fill(writer, previous, reservation, request)
+            if writer.query("SELECT seq FROM risk_publication LIMIT 1"):
+                raise OmsConflictError("OMS_NATIVE_FINANCIAL_PUBLISHER_REQUIRED")
+            return self._fill_pending(writer, request)
 
     def _duplicate_fill(
         self,
@@ -290,6 +289,182 @@ class OMS:
         if ledger.revision <= snapshot.revision:
             raise OmsConflictError("OMS_RESERVATION_DID_NOT_ADVANCE")
         return ledger
+
+    def _fill_pending(self, writer: WriterConnection, request: _FillRequest) -> FillTransition:
+        """The original exact fill body inside its native publisher's FULL transaction."""
+        previous = self._current(writer, request.key, request.order)
+        reservation = _reservation(writer, request.key, request.order, previous)
+        event = request.evidence.event
+        if type(event) is not OrderEvent or type(event.trade_id) is not str:
+            raise OmsConflictError("OMS_FILL_FACTS_REFUSED")
+        existing = _existing_fill(writer, self._owner, previous, event.trade_id)
+        if existing is not None:
+            return self._duplicate_fill(writer, previous, reservation, request, existing)
+        delta = request.updated.cumulative_quantity - request.order.cumulative_quantity
+        if not _fill_effects(request.updated, request.effects, delta):
+            raise OmsEffectError(request.effects)
+        if self._journal.note_pending(writer, request.key, request.evidence):
+            raise OmsConflictError("OMS_DUPLICATE_FILL_MISSING_OR_CHANGED")
+        return self._commit_new_fill(writer, previous, reservation, request)
+
+    def verify_native_owner(self) -> None:
+        if (
+            type(self) is not OMS
+            or set(vars(self)) != {"_owner", "_journal"}
+            or type(self._journal) is not DbJournal
+            or type(self._owner) is not WriterThread
+            or self._journal.owner is not self._owner
+            or self._owner.schema.database_name != "core.db"
+        ):
+            raise OmsConflictError("OMS_NATIVE_ORIGINAL_OWNER_REQUIRED")
+        operation = self._owner.call
+        if (
+            type(operation) is not MethodType
+            or operation.__self__ is not self._owner
+            or operation.__func__ is not WriterThread.call
+        ):
+            raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_OPERATION_CHANGED")
+        operation(require_full)
+
+    def prepare_fill(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> PreparedFill:
+        """Read original audited rows and native fill facts; publish no effect or authority."""
+        self.verify_native_owner()
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if evidence.source is not EvidenceSource.STREAM or type(evidence.event) is not OrderEvent:
+            raise OmsEffectError(effects)
+        delta = updated.cumulative_quantity - order.cumulative_quantity
+        if delta > 0 and not _fill_effects(updated, effects, delta):
+            raise OmsEffectError(effects)
+        request = _FillRequest(key, order, updated, evidence, effects)
+
+        original_writer = self._owner
+
+        def read(writer: WriterConnection) -> FillPublicationData:
+            previous = self._current(writer, key, order)
+            reservation = _reservation(writer, key, order, previous)
+            stream = evidence.event
+            if type(stream) is not OrderEvent or type(stream.trade_id) is not str:
+                raise OmsConflictError("OMS_FILL_FACTS_REFUSED")
+            existing = _existing_fill(writer, original_writer, previous, stream.trade_id)
+            ledger, item, reservation_id = reservation
+            if existing is not None:
+                retained = self._duplicate_fill(writer, previous, reservation, request, existing)
+                return FillPublicationData(
+                    key,
+                    order,
+                    retained.order,
+                    evidence,
+                    retained.effects,
+                    ledger,
+                    retained.ledger,
+                    reservation_id,
+                    effect_hash(previous),
+                    effect_hash(existing),
+                    FillDisposition.RETAINED,
+                    (),
+                )
+            if not _matches(previous, order, key):
+                raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
+            delta = request.updated.cumulative_quantity - order.cumulative_quantity
+            if not _fill_effects(request.updated, request.effects, delta):
+                raise OmsEffectError(request.effects)
+            event, _ = _stream_fill(request, item, previous, now(original_writer.clock))
+            after = self._reservation_outcome(reservation, request.updated, event)
+            events: tuple[ReservationEvent, ...] = (event,)
+            if request.updated.state is OrderState.FILLED:
+                events = (
+                    *events,
+                    replace(
+                        event,
+                        kind=ReservationEventKind.TERMINAL,
+                        units=Fraction(request.updated.cumulative_quantity),
+                    ),
+                )
+            return FillPublicationData(
+                key,
+                order,
+                request.updated,
+                evidence,
+                request.effects,
+                ledger,
+                after,
+                reservation_id,
+                effect_hash(previous),
+                None,
+                FillDisposition.FRESH,
+                events,
+            )
+
+        data = original_writer.call(read)
+        if self._owner is not original_writer or self._journal.owner is not original_writer:
+            raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
+        return _issue_prepared_fill(original_writer, data)
+
+    def publish_financial_fill(
+        self,
+        original_writer: object,
+        before: bytes,
+        candidates: tuple[bytes, ...],
+        prepared: PreparedFill,
+    ) -> FillTransition:
+        """Commit original OMS effects and full financial checkpoints in one FULL transaction."""
+        if type(original_writer) is not WriterThread or self._owner is not original_writer:
+            raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
+        self.verify_native_owner()
+        prepared.check(original_writer)
+        data = prepared.data
+        bound = OMS(DbJournal(original_writer, timeout_ms=self._journal.timeout_ms))
+        operation = original_writer.call
+
+        def write(writer: WriterConnection) -> FillTransition:
+            require_full(writer)
+            with writer.transaction():
+                if self._owner is not original_writer or self._journal.owner is not original_writer:
+                    raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
+                financial = RiskPublicationRepository(original_writer)
+                current = financial._read(writer)  # noqa: SLF001 - same native writer/publication boundary
+                if current is None or current.snapshot != before:
+                    raise AuditWriteError("DB_FINANCIAL_OMS_CAS_LOST")
+                previous = bound._current(writer, data.key, data.before)
+                if effect_hash(previous) != data.order_sha256:
+                    raise OmsConflictError("OMS_NATIVE_PREPARED_ORDER_CHANGED")
+                ledger, _, _ = _reservation(writer, data.key, data.before, previous)
+                if ledger != data.ledger_before:
+                    raise OmsConflictError("OMS_NATIVE_PREPARED_LEDGER_CHANGED")
+                stream = data.evidence.event
+                if type(stream) is not OrderEvent or type(stream.trade_id) is not str:
+                    raise OmsConflictError("OMS_FILL_FACTS_REFUSED")
+                existing = _existing_fill(writer, original_writer, previous, stream.trade_id)
+                if data.disposition is FillDisposition.RETAINED:
+                    if existing is None or effect_hash(existing) != data.fill_sha256:
+                        raise OmsConflictError("OMS_NATIVE_PREPARED_FILL_CHANGED")
+                elif existing is not None:
+                    raise OmsConflictError("OMS_NATIVE_PREPARED_FILL_ALREADY_RECORDED")
+                updated, effects = apply_evidence(data.before, data.evidence)
+                request = _FillRequest(data.key, data.before, updated, data.evidence, effects)
+                result = bound._fill_pending(writer, request)
+                if (
+                    result.order != data.after
+                    or result.effects != data.effects
+                    or result.ledger != data.ledger_after
+                    or result.reservation_id != data.reservation_id
+                    or result.duplicate is not (data.disposition is FillDisposition.RETAINED)
+                ):
+                    raise OmsConflictError("OMS_NATIVE_PREPARED_OUTCOME_CHANGED")
+                financial.complete_fill_pending(writer, before, candidates, data)
+                return result
+
+        # Native financial publication waits for actual commit, like the existing
+        # financial Store. The legacy journal caller wait budget remains unchanged.
+        return operation(write)
 
     def _current(self, writer: WriterConnection, key: DispatchKey, order: OrderRecord) -> OrderRow:
         row = load_row(writer, OrderRow, (order.client_id,), self._owner.clock)

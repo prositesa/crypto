@@ -1,0 +1,39 @@
+{
+  "status": "CLOSED_0_SOURCE_REPAIR_REVIEW_NATIVE_PENDING",
+  "reviewer": "si2_acceptance_audit independent of Root repair author",
+  "source_commit": "9ca04de25293234450601baed5bf8f06d4a50296",
+  "source_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+  "test_sha256": "a2a5d5cae7af60c8cae3e9a5285f4b22919d925bce9cd604c0773f510b60de8e",
+  "source_proof_sha256": "db5b109a4e52ad9ff3e28cd67a1c2792294433b5a2d5e3bca3b8b3300b129144",
+  "initial_finding_ledger_sha256": "4952913c1f68aa946062c685e4a1da28bda6a7e04c2425d43ebb9b8c22dd7305",
+  "changed_source_functions": [
+    "_join_event",
+    "join_buffered_stream"
+  ],
+  "all_other_source_AST_exact": true,
+  "entire_old_test_byteprefix_exact": true,
+  "new_test_functions": [
+    "test_rc12_discarded_order_does_not_shadow_eligible_same_financial_fact",
+    "test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact"
+  ],
+  "new_literal_cases": 4,
+  "findings": [],
+  "closed_findings": [
+    "E3-RC12-NONCONTRIBUTING-EVENT-CONSUMES-DEDUPE source repair"
+  ],
+  "review": [
+    "Invalid source/epoch/age returns false before native dispatch; cut/binding/native ValueError paths produce no StreamReducerEffects, so do not consume seen identity.",
+    "Successful native ORDER/ALGO reducer appends StreamReducerEffects even if NATIVE_UNRESOLVED; count delta true consumes exactly once and preserves all PROTECT_FILL/VERIFY_ORDER/native effects. No E2 method or reducer call changed.",
+    "Valid lifecycle/partial payload keeps its original FULL_RESYNC/UNSUPPORTED_PROJECTION note and returns true, retaining its existing duplicate handling.",
+    "Financial identity/fingerprints/pre-scan/conflict policy/cut chronology/E2 priority/snapshot baseline/retained events/order remain byte/AST unchanged outside the two declared functions. Loop now adds seen only after true.",
+    "ORDER two literal cut/stale cases require literal q1, one retained contribution and one PROTECT_FILL; ALGO cases compare the unchanged native E2 reduction and all effects, alongside independent cut/stale/note/count/original-authoritative-baseline/event-retention assertions. Exact same-financial-body duplicate still contributes once.",
+    "Initial pure Algo fixture refusal preserved; corrected direct native InstrumentKey getter mapping changes construction only. No old test assertion/byte prefix dropped."
+  ],
+  "native_runs_by_reviewer": 0,
+  "source_edits_by_reviewer": 0,
+  "limits": [
+    "Review closes only the exact9ca source repair; author/Root still owns current frozen affected native result and full source/gate binding.",
+    "New additional audit-trigger witness tests owned by phaseagent are not part of this reviewed9ca two-file product delta; Root binds that separate test-only addition.",
+    "Existing E3 runtime/cut/epoch/private-stream/partial-account producer prerequisites remain open. No wholeE3/PR20/Phase5 acceptance or merge claim."
+  ]
+}

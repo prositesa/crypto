@@ -1,0 +1,64 @@
+{
+  "source_head": "fe2f633d70b4cdf9f203d0ca3a969d1c109d0cfe",
+  "source_files": 1559,
+  "source_zip_sha256": "a0dce78d924fd240e04b8d67a86eb5cd62509b5eca6fefe8f602441ddb34688b",
+  "source_manifest_sha256": "21ef0cbc752f63cf0df2220b59728bee95c0cedb6775954e0a688315f6434991",
+  "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-SEALED-INTAKE-FIXTURE-SOURCE-20261029",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "987700f6cd500ad622bc5522c22bfdcc8cf448972efdd8b58200e46e71c22aac",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "candidate_count": 36,
+  "expected_trials": 59,
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "consumed_SOURCE_controls": [
+    "scripts/linux_gate.py",
+    "src/trader_domain/clock.py",
+    "scripts/linux_uid_peer_fixture.py"
+  ],
+  "native_policy": "UNCHANGED previously reviewed SI5 official fresh leg_spec per trial; fixed root bootstrap permanently drops real/effective/saved IDs/groups to1000 before original inner argv. Same image/limits/scheduler/pytest argv/judge; no custom inner.",
+  "source_policy": "UNCHANGED accepted finite fast policy: full unused SOURCE endpoints; consumed SOURCE target/control pins per trial before import/edit; full actual executed trial mirror and WORK files/types/directories, capturedZIP/allmembers, controls/release and exact finally restores eachtrial.",
+  "semantic_exception_allowlist": [],
+  "phase_scope": "Bounded SI4 one-use sealed HMAC intake only; fullSI4/SI5/SI8/P6 and fullgate/merge remainopen.",
+  "dependency_source_proof_sha256": "ca7313f5f3a9299e0a71a5d52425a570feb526d684ea647a90b6f24b812d4f80",
+  "dependency_input_qualification_sha256": "e6e2ad2b5357f11e2eabd736f18a5c49bee6243c7e8df5f86ea663a96e161af2",
+  "full_gate_must_follow_root_dependency_queue": true,
+  "expected_new_mutants": 55,
+  "total_mutant_obligations": 72,
+  "retained_A17_ids": [
+    "NEW_SI4_INTAKE_DEVICE_BINDING",
+    "NEW_SI4_INTAKE_CONSUMED_BEFORE_CRYPTO",
+    "NEW_SI4_INTAKE_SINGLE_WINNER",
+    "NEW_SI4_INTAKE_TTL_EXPIRY",
+    "NEW_SI4_INTAKE_CLOCK_ROLLBACK",
+    "NEW_SI4_INTAKE_TTL_UNITS",
+    "NEW_SI4_INTAKE_SIZE_BOUND",
+    "NEW_SI4_INTAKE_UNKNOWN_ENVELOPE_FIELD",
+    "NEW_SI4_INTAKE_EXACT_INT_VERSION",
+    "NEW_SI4_INTAKE_CONTEXT_INTAKE_ID",
+    "NEW_SI4_INTAKE_CONTEXT_VENUE",
+    "NEW_SI4_INTAKE_CONTEXT_PURPOSE",
+    "NEW_SI4_INTAKE_CANONICAL_ENVELOPE",
+    "NEW_SI4_INTAKE_CANONICAL_BASE64URL",
+    "NEW_SI4_INTAKE_RAW_POINT_FORM",
+    "NEW_SI4_INTAKE_EXACT_IV12",
+    "NEW_SI4_INTAKE_DUPLICATE_PLAINTEXT"
+  ],
+  "retained_A17_input_proof_sha256": "e91d5a2c2ee345092e623d9087b5b9e825f853053e8d29b53e3818fdea4a1372",
+  "repair_source_proof_sha256": "34c14102ea3dd30f14cfba548f60a5cb65b5f80928cbcd55e763e4ddb59b3456",
+  "repair_native7_sha256": "640c1154bf68c45954fa8ee4ef1a2fbf702f89afb262d63dcb248544563d0d98",
+  "root_repair_review_sha256": "fa9c28082fc6c13bc25e8df7d892a63c8816ac0be720fc2ca1bfd021b456f4d4",
+  "full_gate_still_held": true
+}

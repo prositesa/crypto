@@ -1,0 +1,120 @@
+--- original35.py
++++ fixed-successor59.py
+@@ -1,4 +1,4 @@
+-"""Finite35 SI4 sealed intake component faults, two official native legs, four union controls.
++"""Exact successor55 remaining SI4 faults plus4 controls, retaining original17A, two official native legs, four union controls.
+ Preparation requires no native execution. Execution requires exact ROOT integrated release.
+ """
+ from pathlib import Path
+@@ -9,14 +9,14 @@
+ if not stat.S_ISREG(_common.lstat().st_mode)or _common.is_symlink()or hashlib.sha256(_common.read_bytes()).hexdigest()!="586d72e319477cb38d9caccfacc976d38168f46f86d3e87632bc89ecc3e64c77":raise ValueError("host helper pin/type differs before import")
+ sys.path.insert(0,str(HERE))
+ from common import archive_identity,controls,directory,inventory,load,mutant,node_matches,normalize,qualify,regular,require,selector_ast,sha,target,write
+-import argparse,ast,base64,dataclasses,importlib.util,json,re,shutil,traceback
++import argparse,ast,base64,copy,dataclasses,importlib.util,json,re,shutil,traceback
+ NAMES=("controller.py","common.py","observer.py","catalog.json","policy.json","baseline.json")
+ def pins():return {n:sha((HERE/n).read_bytes())for n in NAMES}
+ def gate_module(source,m,policy):
+  for name in policy["consumed_SOURCE_controls"]:target(source,name,m["files"][name])
+  spec=importlib.util.spec_from_file_location("si5_frozen_official_gate",source/"scripts/linux_gate.py");g=importlib.util.module_from_spec(spec);sys.modules[spec.name]=g;spec.loader.exec_module(g);return g
+ 
+-def validate_baseline(check_original=True):
++def validate_original_baseline(check_original=True):
+  d=load(HERE/"baseline.json");require(d["status"]=="ACTUAL_SEALED_INTAKE_FOCUSED96_AND_CURRENT_DEPENDENCY_BASELINE_BOUND_FULL_GATE_PENDING","actual intake baseline missing")
+  values={}
+  for name,item in d["entries"].items():
+@@ -36,30 +36,65 @@
+  saved=values["native-first/saved-A-qualified.json"];require(saved["actual_passed"]==84 and saved["new_cases"]==59 and saved["affected_cases"]==25 and not saved["native_replayed"]and saved["raw_sha256"]==d["entries"]["native-first/A-raw.json"]["sha256"],"saved actual A84 qualification differs")
+  old=values["native-first/qualified.json"];require(old["acceptance_exit"]==1 and old["failure"]=="exactaffected/noother report differs"and old["all_source_ZIP_adapter_final_exact"],"original strict count failure lost")
+  proof=values["oracle-source-proof.json"];require(proof["entire_old63_test_byteprefix_function_AST_helpers_constants_exact"]and proof["production420line_intake_and_gate_ARM47_all_byteexact"]and proof["manifest_inverse_sha_only_owned_test_FILE_exact"],"test-only oracle dependency proof differs")
+- current_proof=values["dependency-union-v1/source-proof.json"];inputs=values["dependency-union-v1/input-qualification.json"];policy=load(HERE/"policy.json")
++ current_proof=values["dependency-union-v1/source-proof.json"];inputs=values["dependency-union-v1/input-qualification.json"];policy=load(HERE/"baseline.json")["original_policy"]
+  require(current_proof["all_incoming_nonowned_blobs_exact"]==1551 and current_proof["all_owned_intake_test71_blobs_exact"]and current_proof["manifest_main139_complete_prefix_plus_twoFILE141_all_other_kinds_locks_exact"]and current_proof["whole_main_gate_UIDhelper_code_other_than_sole_ARM47_AST_exact"]and current_proof["scope_main_exact_plus_sole_intake_CRED_grant_PIN_inverse_exact"],"current union source proof differs")
+  require(inputs["closure_count"]==27 and inputs["retained_component96_each_qualified_by_exact_runtime27_and_changed_input_checks"]and inputs["current_ARM_runtime_import_manifest47_and_UIDspec_checks_actual_green"],"current retained behavior inputs not qualified")
+  require(current["source_head"]==d["source_head"]==policy["source_head"]and current["source_files"]==d["source_files"]==policy["source_files"]==1559 and current["source_zip_sha256"]==d["source_zip_sha256"]==policy["source_zip_sha256"]and current["source_manifest_sha256"]==d["source_manifest_sha256"]==policy["source_manifest_sha256"],"current baseline source binding differs")
+  require(policy["dependency_source_proof_sha256"]==d["entries"]["dependency-union-v1/source-proof.json"]["sha256"]and policy["dependency_input_qualification_sha256"]==d["entries"]["dependency-union-v1/input-qualification.json"]["sha256"],"union proof pins differ")
+  return {"baseline_sha256":sha((HERE/"baseline.json").read_bytes()),"entry_count":len(d["entries"]),"focused_component_distinct_each":96,"current_union_source_head":current["source_head"],"current_union_counts":{"A":29,"B":29,"ARM":8},"full_gate_pending_root_queue":True}
+ 
++def validate_baseline(check_original=True):
++ original=validate_original_baseline(check_original);d=load(HERE/"baseline.json");policy=load(HERE/"policy.json");values={}
++ original_bytes=base64.b64decode(d["original_baseline_bytes_b64"],validate=True);require(sha(original_bytes)==d["original_baseline_sha256"],"original baseline preimage differs")
++ original_data=json.loads(original_bytes.decode("utf-8"));require(all(d["entries"][key]==item for key,item in original_data["entries"].items()),"old48 proof snapshots changed")
++ for key,item in d["entries"].items():
++  raw=base64.b64decode(item["bytes_b64"],validate=True);require(sha(raw)==item["sha256"],"baseline bytes differ")
++  if key.endswith(".json"):values[key]=json.loads(raw.decode("utf-8"))
++ q=values["repair/qualified.json"];require(q["acceptance_exit"]==0 and q["all_source_ZIP_adapter_final_exact"]and [(r["kind"],r["passed"])for r in q["native"]]==[("A",7),("B",7),("ARM",7)],"actual repair7 baseline missing")
++ require(all(q[key]==policy[key]==d["repair_current_source"][key]for key in ["source_head","source_files","source_zip_sha256","source_manifest_sha256"]),"current repaired source differs")
++ for entry in q["native"]:
++  kind=entry["kind"];leg="B"if kind=="ARM"else kind
++  for suffix,field in [("-raw.json","raw_sha256"),(".log","log_sha256"),(".xml","junit_sha256")]:require(d["entries"]["repair/"+kind+suffix]["sha256"]==entry[field],"repair actual receipt pin differs")
++  raw=values["repair/"+kind+"-raw.json"];r=raw["result"];steps=r["steps"]
++  require(raw["exit_code"]==0 and not raw["timed_out"]and r["python"]=="3.14.8"and r["machine"]==("aarch64"if kind=="ARM"else"x86_64")and set(steps)=={"snapshot","install","pytest-"+leg}and all(v["exit"]==0 for v in steps.values())and steps["snapshot"]["files"]==1559 and steps["snapshot"]["skipped"]==0,"repair native runtime differs")
++  require(steps["pytest-"+leg]["report"]=={"exit_status":0,"outcomes":{"passed":7},"deselected":0,"failures":[],"skips":{}},"repair strict report differs")
++ proof=values["repair/source-proof.json"];require(proof["only_auth_decorator4literal_changes_plus1newcase_whole_module_AST_inverse_exact"]and proof["all_assertions_bodies_other_test_AST_imports_globals_exact"]and proof["all_other1556_blobs_exact"]and proof["sole_MANIFEST_test_FILE_hash_inverse_exact"],"repair inverse/input proof differs")
++ require(d["entries"]["repair/source-proof.json"]["sha256"]==policy["repair_source_proof_sha256"]and d["entries"]["repair/qualified.json"]["sha256"]==policy["repair_native7_sha256"]and d["entries"]["repair/root-review.json"]["sha256"]==policy["root_repair_review_sha256"],"repair proof bindings differ")
++ old_result=values["retained/result.json"];oldcat=values["retained/catalog35.json"];history=values["repair/retained-A17-input-proof.json"];catalog=load(HERE/"catalog.json")
++ require(old_result["status"]=="RED_OR_UNQUALIFIED"and old_result["acceptance_exit"]==1 and old_result["all_source_WORK_restores_ZIP_controls_release_final_exact"]and len(old_result["rounds"])==1,"first survivor history lost")
++ records=old_result["rounds"][0]["mutations"];require(len(records)==18 and all(r["killed"]for r in records[:17])and not records[17]["killed"],"exact old17+firstsurvivor differs")
++ ids=[r["id"]for r in records[:17]];require(ids==d["retained_A17_ids"]==policy["retained_A17_ids"]==[r["id"]for r in history["retained_A"]]==[r["id"]for r in catalog["candidates"][:17]],"fixed retainedA17 identity/order differs")
++ require(d["entries"]["repair/retained-A17-input-proof.json"]["sha256"]==policy["retained_A17_input_proof_sha256"],"retained input proof pin differs")
++ oldpolicy=d["original_policy"];oldm,unused=archive_identity(Path(oldpolicy["archive_path"]),oldpolicy);current_source=Path(policy["archive_path"])/"source"
++ for index,record in enumerate(records[:17]):
++  olditem=oldcat["candidates"][index];current=catalog["candidates"][index];require(all(olditem[key]==current[key]for key in ["id","source_path","function","source_sha256","function_AST_sha256","edits","mutant_source_sha256","selector","failure_predicate"]),"retained original payload/predicate differs")
++  require(olditem["witness"]["AST_sha256"]==current["witness"]["AST_sha256"]and sha(ast.dump(selector_ast(current_source,current["selector"]),include_attributes=False).encode())==olditem["witness"]["AST_sha256"],"retained witness behavior differs")
++  trial=record["trial"];key="retained/"+trial["name"]+"/"
++  for name,field in [("raw.json","raw_sha256"),("container.log","log_sha256"),("observation.json","observation_sha256")]:require(d["entries"][key+name]["sha256"]==trial[field],"retained actual receipt pin differs")
++  require(values[key+"qualified.json"]==trial,"retained actual qualified record differs")
++  raw=copy.deepcopy(values[key+"raw.json"]);obs=copy.deepcopy(values[key+"observation.json"]);expected=dict(oldm["files"]);expected[olditem["source_path"]]=olditem["mutant_source_sha256"];report=raw["result"]["steps"]["pytest-A"]["report"]
++  normalize(report,obs,expected);qualify(report,obs,raw["exit_code"],[olditem["selector"]],olditem)
++  require(record["trial_source_pristine_restored"]and trial["source_ZIP_controls_release_before_after_exact"],"retained actual restores lost")
++ return {"baseline_sha256":sha((HERE/"baseline.json").read_bytes()),"entry_count":len(d["entries"]),"original_baseline_sha256":d["original_baseline_sha256"],"repair_source_head":q["source_head"],"repair_actual_counts":{"A":7,"B":7,"ARM":7},"retained_A17":{"ids":ids,"count":17,"original_source":old_result["source_head"],"original_result_sha256":d["entries"]["retained/result.json"]["sha256"],"input_proof_sha256":policy["retained_A17_input_proof_sha256"]},"full_gate_pending":True}
++
++
+ 
+ def preflight():
+  policy=load(HERE/"policy.json");archive=Path(policy["archive_path"]);m,dirs=archive_identity(archive,policy);source=archive/"source";g=gate_module(source,m,policy);require(inventory(source,g.PRUNED_DIRECTORIES)==(m["files"],dirs),"all pristine SOURCE inventory/types/dirs differ")
+  require(not g.ALLOWED_NONWINDOWS_SKIPS,"strict official gate required")
+  for path,digest in policy["effective_inputs"].items():regular(Path(path));require(sha(Path(path).read_bytes())==digest,"effective input changed:"+path)
+- catalog=load(HERE/"catalog.json");require(catalog["source_head"]==policy["source_head"]and catalog["source_zip_sha256"]==policy["source_zip_sha256"]and len(catalog["candidates"])==policy["candidate_count"]==35 and catalog["rounds"]==policy["rounds"]==["A","B"],"exact finite source/scope differs")
+- require(len({e["id"]for e in catalog["candidates"]})==35,"duplicate mutation ID")
++ catalog=load(HERE/"catalog.json");require(catalog["source_head"]==policy["source_head"]and catalog["source_zip_sha256"]==policy["source_zip_sha256"]and len(catalog["candidates"])==policy["candidate_count"]==36 and catalog["rounds"]==policy["rounds"]==["A","B"],"exact finite source/scope differs")
++ require(len({e["id"]for e in catalog["candidates"]})==36,"duplicate mutation ID")
+  for item in catalog["candidates"]:
+   mutant(source,item);f=selector_ast(source,item["selector"]);require(sha(ast.dump(f,include_attributes=False).encode())==item["witness"]["AST_sha256"],"original witness AST differs")
+   require(item["failure_predicate"]in {"AssertionError","Failed: DID NOT RAISE"}and item["native_status"]=="NOTRUN_CANDIDATE_NO_KILL_CREDIT","catalog predicate/status changed")
+  for name in ["common.py","controller.py","observer.py"]:ast.parse((HERE/name).read_text(encoding="utf-8"),filename=name)
+  control=pins();controls(HERE,control);baseline=validate_baseline()
+- return {"status":"PREPARED_COMPONENT_BASELINE_BOUND_ROOT_INTEGRATED_REVIEW_RELEASE_PENDING","source_head":policy["source_head"],"source_files":policy["source_files"],"source_zip_sha256":policy["source_zip_sha256"],"source_manifest_sha256":policy["source_manifest_sha256"],"catalog_sha256":control["catalog.json"],"bundle":control,"bundle_sha256":sha(json.dumps(control,sort_keys=True,separators=(",",":")).encode()),"baseline":baseline,"effective_inputs":policy["effective_inputs"],"candidate_count":35,"rounds":["A","B"],"expected_mutant_trials":70,"expected_union_controls":4,"expected_pytest_trials":74,"selectors":sorted({e["selector"]for e in catalog["candidates"]}),"native_trials":0,"all_whole_SI4_obligations_closed":False,"known_limits":catalog["known_oracle_limits"],"equivalent_not_counted":catalog["equivalent_not_counted"]}
++ return {"status":"PREPARED_COMPONENT_BASELINE_BOUND_ROOT_INTEGRATED_REVIEW_RELEASE_PENDING","source_head":policy["source_head"],"source_files":policy["source_files"],"source_zip_sha256":policy["source_zip_sha256"],"source_manifest_sha256":policy["source_manifest_sha256"],"catalog_sha256":control["catalog.json"],"bundle":control,"bundle_sha256":sha(json.dumps(control,sort_keys=True,separators=(",",":")).encode()),"baseline":baseline,"retained_A17":baseline["retained_A17"],"effective_inputs":policy["effective_inputs"],"candidate_count":36,"rounds":["A","B"],"expected_mutant_trials":55,"expected_union_controls":4,"expected_pytest_trials":59,"selectors":sorted({e["selector"]for e in catalog["candidates"]}),"native_trials":0,"all_whole_SI4_obligations_closed":False,"known_limits":catalog["known_oracle_limits"],"equivalent_not_counted":catalog["equivalent_not_counted"]}
+ 
+ def authorize(path,prepared):
+- regular(path);release=load(path);require(release["authority"]=="ROOT"and release["status"]=="RELEASED_SI4_SEALED_INTAKE_FINITE_MUTATIONS","ROOT exact release missing")
+- for key in ["source_head","source_files","source_zip_sha256","source_manifest_sha256","catalog_sha256","bundle","bundle_sha256","baseline","effective_inputs","candidate_count","rounds","expected_mutant_trials","expected_union_controls","expected_pytest_trials"]:require(release[key]==prepared[key],"ROOT release binding differs:"+key)
++ regular(path);release=load(path);require(release["authority"]=="ROOT"and release["status"]=="RELEASED_SI4_SEALED_INTAKE_SUCCESSOR59_MUTATIONS","ROOT exact release missing")
++ for key in ["source_head","source_files","source_zip_sha256","source_manifest_sha256","catalog_sha256","bundle","bundle_sha256","baseline","effective_inputs","candidate_count","rounds","expected_mutant_trials","expected_union_controls","expected_pytest_trials","retained_A17"]:require(release[key]==prepared[key],"ROOT release binding differs:"+key)
+  require(release["semantic_exception_allowlist"]==[]and release["collection_fixture_error_credit"]is False,"no generic exception/error allowance")
+  review=release["independent_review"];regular(Path(review["path"]));raw=Path(review["path"]).read_bytes();d=json.loads(raw.decode("utf-8"));require(sha(raw)==review["sha256"]and d["status"]=="CLOSED"and d["findings_count"]==0 and d["bundle"]==prepared["bundle"]and d["source_head"]==prepared["source_head"],"exact integrated review not CLOSED0")
+  return release
+@@ -94,8 +129,10 @@
+  try:
+   union_ids=None
+   for leg in ["A","B"]:
+-   round={"leg":leg,"mutations":[]};result["rounds"].append(round);selectors=prepared["selectors"];base=trial(leg+"-pristine",leg,selectors,union_ids);union_ids=base["expected_ids"];round["pristine"]=base
++   round={"leg":leg,"mutations":[],"retained_mutations":[]};result["rounds"].append(round);selectors=prepared["selectors"];base=trial(leg+"-pristine",leg,selectors,union_ids);union_ids=base["expected_ids"];round["pristine"]=base
+    for item in catalog["candidates"]:
++    if leg=="A"and item["id"]in prepared["retained_A17"]["ids"]:
++     round["retained_mutations"].append(item["id"]);continue
+     require(inventory(mirror,g.PRUNED_DIRECTORIES)==(m["files"],dirs),"trial mirror not pristine before mutation");target(source,item["source_path"],item["source_sha256"]);p=mirror/item["source_path"];original=p.read_bytes();changed=mutant(source,item);record={"id":item["id"],"killed":False};round["mutations"].append(record)
+     try:
+      p.write_bytes(changed);record["trial"]=trial(leg+"-"+item["id"],leg,[item["selector"]],[item["selector"]],item);record["killed"]=True
+@@ -103,8 +140,8 @@
+      p.write_bytes(original);require(inventory(mirror,g.PRUNED_DIRECTORIES)==(m["files"],dirs),"host actual trial mirror restore differs");record["trial_source_pristine_restored"]=True;write(run/"result.json",result)
+     print("SI5-MUTATION "+leg+" "+item["id"]+" qualified/restored",flush=True)
+    round["restored"]=trial(leg+"-restored",leg,selectors,union_ids);write(run/"result.json",result)
+-  require(result["native_trials"]==74 and result["mutant_trials"]==70 and all(len(r["mutations"])==35 and all(x["killed"]and x["trial_source_pristine_restored"]for x in r["mutations"])for r in result["rounds"]),"finite35x2+4 union controls incomplete")
+-  result["status"]="QUALIFIED_FINITE35_TWO_ROUNDS_PENDING_ROOT_ACCEPTANCE";code=0
++  require(result["native_trials"]==59 and result["mutant_trials"]==55 and [(r["leg"],len(r["mutations"]),len(r["retained_mutations"]))for r in result["rounds"]]==[("A",19,17),("B",36,0)]and all(all(x["killed"]and x["trial_source_pristine_restored"]for x in r["mutations"])for r in result["rounds"]),"exact remaining55+4 controls andretained17 incomplete")
++  result["status"]="QUALIFIED_SUCCESSOR59_WITH_ORIGINAL_A17_PENDING_ROOT_ACCEPTANCE";code=0
+  except BaseException as e:
+   result.update(status="RED_OR_UNQUALIFIED",failure_type=type(e).__name__,failure=str(e));(run/"failure.log").write_text(traceback.format_exc(),encoding="utf-8")
+  finally:

@@ -1,0 +1,44 @@
+{
+  "status": "APPROVED_EXACT_SEMANTIC_CALL_PREDICATE_BEFORE_ANY_TRIAL",
+  "reviewer": "ROOT01a18144/win-naji",
+  "id": "M5-85",
+  "source_file": "src/trader/store/repos/base.py",
+  "base_sha256": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+  "payload_sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b",
+  "test_path": "tests/unit/store/test_e4_repositories.py",
+  "test_sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775",
+  "witness_AST_sha256": "f838c8efbdb8beff1e0fd272b4416b1ac5a83c0acf72a1ded368c55b13f3ea40",
+  "scope_review": "ActualRepository.insertnativeeffectINSERTmovedbeforeROW_INSERTaudit; predictedactualnextsequenceonlynecessaryforreorder. Wholepayloadinverseexact; no explicitraise/testnamebranch/fakeSQLite/fixturechange. RootreadoriginalnativeBEFOREINSERTrequire_prior_audittriggerandfullRepositorybase.",
+  "accepted_failure_only": {
+    "phase": "call",
+    "exception_module": "sqlite3",
+    "exception_qualname": "IntegrityError",
+    "exact_args": [
+      "audit was late"
+    ],
+    "actual_native_SQL_trigger": "require_prior_audit",
+    "first_bad_effect": "BEFORE INSERT ON guard_job seesnoROW_INSERTauditseqforNEW.audit_seq",
+    "required_native_source_frames": [
+      "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "src/trader/store/repos/base.py::Repository.insert.apply",
+      "src/trader/store/repos/base.py::insert_pending",
+      "src/trader/store/connection.py::WriterConnection.execute"
+    ],
+    "connection_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f"
+  },
+  "rejected": [
+    "otherIntegrityError/message/args",
+    "genericAssertionError/error/nonzero",
+    "import/setup/teardown/collection/syntax/type/infra/timeout/deselection/skip",
+    "messagefromwrapper/manualraise/faultyfixture/sourceidentityfailure"
+  ],
+  "conditions": [
+    "currentpristinebaselinepasses",
+    "allactualofficial/observerphaseparity+nativeframe/hashpins",
+    "sourceandtestnamespaceallidentityheld",
+    "byteexactrestoreandfreshrestoredpositive",
+    "finalsource/controller/rootfinitebatchreleasepending"
+  ],
+  "native_runs_or_credit": 0,
+  "full_campaign_release": false
+}

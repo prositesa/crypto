@@ -1,0 +1,17 @@
+{
+  "native_credit": 0,
+  "runs": [
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout": "1 file reformatted, 1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff",
+      "exit": 1,
+      "stdout": "superfluous-else-return: [*] Unnecessary `elif` after `return` statement\n    --> src\\trader_domain\\recon_model.py:3894:5\n     |\n3892 |         join.note(issue, buffered, None)\n3893 |         return False\n3894 |     elif isinstance(event, OrderEvent):\n     |     ^^^^\n3895 |         _apply_buffered_order(join, buffered, event)\n3896 |     elif isinstance(event, AlgoEvent):\n     |\nhelp: Remove unnecessary `elif`\n     |\n3893 |         return False\n     -     elif isinstance(event, OrderEvent):\n3894 +     if isinstance(event, OrderEvent):\n3895 |         _apply_buffered_order(join, buffered, event)\n     |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    }
+  ]
+}

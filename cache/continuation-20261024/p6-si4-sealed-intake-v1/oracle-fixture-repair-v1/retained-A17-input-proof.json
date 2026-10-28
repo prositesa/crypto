@@ -1,0 +1,479 @@
+{
+  "status": "EXACT_A17_HISTORY_AND_FINAL_INPUT_AST_REUSE_PROOF_PENDING_ROOT_ADJUDICATION",
+  "original_source": "7f15eaf9a83449ba63944a02a0e7fe76f0357349",
+  "original_result_sha256": "ec6a91f2428bcc2837097c445a8fcc9e77f8465220e3e4eca3c13a685219bcd4",
+  "retained_A": [
+    {
+      "id": "NEW_SI4_INTAKE_DEVICE_BINDING",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_DEVICE_BINDING",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "d9fa90bf57c6434f4aab56ab64f9f550fa91b7b124eb6d8341efad16bc8c827d",
+        "log_sha256": "8b4fafd38ce67bf961204d867c35569e752bed7c29b2b446fce58f7d1f40d2e3",
+        "observation_sha256": "00f787787169f266862b01c5a1ac1cd45bc8c330ca03b1d0a2c8e3f1a4b4bc1c",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "1ad82d209f9df5d40a36e1d90c75ca46f364e010deea6c84a58c6c8360fd6571",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONSUMED_BEFORE_CRYPTO",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_CONSUMED_BEFORE_CRYPTO",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "ae52e8db2910040c4e9c18979ceb0fa951a45e844cec87f4ba8666e128a32f38",
+        "log_sha256": "916f4ee2ddec55aaf0d225f842415a2d8bff82eb87b6804b7e467bf2fc352ad4",
+        "observation_sha256": "74248f01f74eb120779105326940acf3b515d6bd18702932e0447e671ba9d4dc",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "37037ec84e3e6fe043b703a3c8ce26b581a85aa17df093df4745e2d313c9596d",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_SINGLE_WINNER",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_SINGLE_WINNER",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "7b030d82896df79698e25691ea69f32ee0617ba3d2ba14651142338082c0f26d",
+        "log_sha256": "b340da8a54337939942a44639aea90a56ed599772d1363c5da962f3464a53794",
+        "observation_sha256": "397e0988f54936a534f2eb572498eb72a179f829893e56aeeab52ad0a36f4bef",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "13059b67f513021305fa922ed7b3ecf0b402b2b0642305359028873c0af3c9eb",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_TTL_EXPIRY",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_TTL_EXPIRY",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "ceca12da7482363c578c951f767a703aad2f19fea22fcac68a16f2421bb92353",
+        "log_sha256": "878117056b02af785cfd46f981e4a6e2674f23926415c5012f81a6784653d631",
+        "observation_sha256": "e91fe913181ad56d39c10becfa078cdc49d08a988d04350dd40b2334d69619b2",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "fc60707e360801922a8001a0478ad2c9a2510d0e30b91fae60a3b08877dcb65c",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CLOCK_ROLLBACK",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_CLOCK_ROLLBACK",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "1e0326a6a3f306d52e084b48bf08a7476c874aac950d897f47a3141b1d74017f",
+        "log_sha256": "5ff3b6436ef28a184d63ba5bf697b771c5c0e0b6a4674787cca821d4e673d5fc",
+        "observation_sha256": "22d9d3d1adeb678df121e6ed7fc2e0b42d4f83c4a9e5138456721ce51dbd08ea",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "f6dbb31b3c5ec47bfb45377081a2169b4e3b3d227a7d690c69b015c67255936b",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_TTL_UNITS",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_TTL_UNITS",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "0e69c522bd3dbb76c6cfb8327cb9d55dc98af88c5383eb920df7ee78dafdbc07",
+        "log_sha256": "dcc4bfa30ea2bd7a4bdf5f0e9d1fc384c66807b25feaf8bf08bed302e43aa072",
+        "observation_sha256": "e3878dfba631879f81a681b4c74386990eed5267fd60e92d41cb16281e70370e",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "400ce55e6726d84de1b07ab778904071a1309c85ef5d916971983e9f84437ed8",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_SIZE_BOUND",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_SIZE_BOUND",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "3086e4fdef2445ebce4dc3e9d20ce5d5713da3d39500f8d869ae92e724403f29",
+        "log_sha256": "388db1b80290979a01a3f84c5ae988ed03df6262e184e2fd986e165bbc48dfc7",
+        "observation_sha256": "c548c4cde97ef463f092600c4cef4cbcf9eb09ca728c8e6191c3551ce9bb744b",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "1bfc0b12dde2b742c304bfa5ed37eb9b4fc45d09d7d14fe09d9e9c1606c0efee",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_UNKNOWN_ENVELOPE_FIELD",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_UNKNOWN_ENVELOPE_FIELD",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "9c56811e136dad85ddb4740a936821da71557763b8c3a924240f359091c0450b",
+        "log_sha256": "066cc44e89319893f5f098ceb0fbb9b1fed333219a8dd922a4bcec34968a4cf8",
+        "observation_sha256": "ae26ef543528a6528700c72a6e5166b7706545f8bef8bec5f5cce6aa1ed60e1c",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_EXACT_INT_VERSION",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_EXACT_INT_VERSION",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "7df48f08a6883f53efc84e4374146f032e68c23e55dd7312449521dcf743a070",
+        "log_sha256": "fc12ac926e4b785da0d719b9069cea7b0ef656990fd7ca3d0a27b0c4bbedfc71",
+        "observation_sha256": "a830749f2276d4899a33ca8ad42e03516b0bab680281f72a022c22ec99eb434a",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONTEXT_INTAKE_ID",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_CONTEXT_INTAKE_ID",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "be6cfd5cb611735ce19d792b714ad49f28a12e8a7bf3bda9adf5f2edc9fe3936",
+        "log_sha256": "c1478ef81853bf6be305b4d3b1f6a7ede8f72ed080f1222f32b42a3308e1d488",
+        "observation_sha256": "42ab3b50c309743e44850753bafdf234cb935e5cd7f4e08ac7fd5c27fe602511",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONTEXT_VENUE",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_CONTEXT_VENUE",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "35b06b6ebd078793b6094bc3aa02061fcc390bb6b11bc1f2c4624206440d6219",
+        "log_sha256": "c9020b184a8643174a9e7ae8a7a7272984685a04f820cd09c4a3779731b946a4",
+        "observation_sha256": "2c23412e34e5a23a78b80b8036b1ae6a0557589021d6a316d2862b88b3ff97c4",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CONTEXT_PURPOSE",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_CONTEXT_PURPOSE",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "033ff51ba2730c38f2db0131364aad72bdb1632004f97e89fe5591c4c73a7447",
+        "log_sha256": "23433b5a559f71867f9337ca93766b65af21ae483cd2e8736cee4544ec519c0d",
+        "observation_sha256": "baa607aa325cb89ff919391ea6b50265b11cad8a83baca85a1e882b931e31e0b",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "75928f796df132d004bda90a9d32d796c297022bff9ffe2d2ff0e40055c8d3a3",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CANONICAL_ENVELOPE",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_CANONICAL_ENVELOPE",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "f1beb1f376f561054655a87c6cd769b57f06bd3d276c42b4b1d4e6000be48869",
+        "log_sha256": "515c486aff201f948b5076038d8c3e32436d136d226e5a1bd33f70951319bd1d",
+        "observation_sha256": "e52f709b30a91aeee351678be50d80673a8137adfdbd3c1be011bd53211cc160",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "42ec2504ad966ab97f172d402c62483c95d826263e2fc6c1c8b56c16c1e7b7e5",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_CANONICAL_BASE64URL",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_CANONICAL_BASE64URL",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "ab530040693a0109d9442103f4661081c782ea66db9846e77954c3466bd09aa9",
+        "log_sha256": "358460de2364b991a8006863b791e4b5cbbeffb5050023242218189467b28ba6",
+        "observation_sha256": "95799f31c2695a4b298b0efe4e6f2b94350cd8ecf1a6fe8ed67a36dfe0ea8f03",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "00d63feb7b484fd4344b9b133d8ef17976911f17caebb57306f5454c00882017",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_RAW_POINT_FORM",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_RAW_POINT_FORM",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "78c1fa878180db23234887ca0e31dc8cd36018a745366105dd346459f6db39de",
+        "log_sha256": "c708db4e6843704d0edb9e7a9d79e37eb28c4ee308063f27b635f15050d2b04c",
+        "observation_sha256": "1b845372d9480afb048968e8acff05b01ad9d2681b97dd0de3d0abd3f89fb1c3",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "3502db5381c614ac2fa33957f57b584f444618d8405452d1c73d01a7ae3be7e6",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_EXACT_IV12",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_EXACT_IV12",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "5e405602602ff0d3b4c0b5cdf9ad95579495cd842032d4abb7e89c8173dc4149",
+        "log_sha256": "ab555a9ae76dff04f3da72c14fb6cc96dba5ed8369534de4a0c42b82148822bd",
+        "observation_sha256": "50dc5af7ee5abc48fa6651a6c7f82d054d532a34e42ed3322a87a160419b1282",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "3502db5381c614ac2fa33957f57b584f444618d8405452d1c73d01a7ae3be7e6",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    {
+      "id": "NEW_SI4_INTAKE_DUPLICATE_PLAINTEXT",
+      "leg": "A",
+      "selector": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+      "original_trial": {
+        "name": "A-NEW_SI4_INTAKE_DUPLICATE_PLAINTEXT",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]"
+        ],
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "raw_sha256": "38fd0adc1f9323db38582d500fdc2f131a8716effe94bb0364e3b272fd9be438",
+        "log_sha256": "349eedcf14bb7d7d1d5d209d9e1f26d1549b48b2c3bc89490dfe460bb349d158",
+        "observation_sha256": "fe679e2649dcdeb103a87756259eb94d5a1db89d1e5447cfc9bfde37c7291f00",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "current_same_witness_AST_sha256": "3502db5381c614ac2fa33957f57b584f444618d8405452d1c73d01a7ae3be7e6",
+      "original_file_sha_not_relabelled": "18b37bdad8537a3e78ebc608fb647c60af7f958f2fd6542ac66e4eaa1292de55",
+      "new_file_sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    }
+  ],
+  "retained_count": 17,
+  "no_relabel_original_file_hash_frame_source_or_native_receipt": true,
+  "all_product_algorithms_and_test_globals_helpers_except_unselected_auth_decorator_data_held": true,
+  "current_authorization_status": "ROOTreview_pending_beforeexecution",
+  "current_pristine_restored_union_controls_required": 4,
+  "old_pristine23_not_claimed_current": true,
+  "remaining": {
+    "A": 19,
+    "B": 36,
+    "mutants": 55,
+    "controls": 4,
+    "native_total": 59
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "status": "RED_PEER_FIX_SOURCE_TEST_NATIVE0",
+  "paths": [
+    "src/trader_domain/paper_money.py",
+    "src/trader/store/repos/base.py",
+    "src/trader/store/repos/paper.py",
+    "tests/unit/paper/test_wire.py"
+  ],
+  "pins": {
+    "src/trader_domain/paper_money.py": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+    "src/trader/store/repos/base.py": "66be9c1794f19e297127fba926c6e392e67e57a728488e83a20920f275909af3",
+    "src/trader/store/repos/paper.py": "40086e893f4bff65afb8b8ab444da2124abad30a66b272af1d98fb4014f6ffbf",
+    "tests/unit/paper/test_wire.py": "c3861c596b1164115c8c937f83b25131ff69458971d0c1af2d3dc45be8bc13bb"
+  },
+  "retained2_prior_static5": "paper_ports45f27f1f anddurabletestc124ee72 unchanged",
+  "results": {
+    "ruff": {
+      "exit": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\paper\\test_wire.py:156:5\n    |\n154 |     decoded = generic.get(PaperOrderRow, boundary.client_id)\n155 |     assert decoded == boundary\n156 |     assert decoded is not None and decoded.avg_price is not None\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n157 |     assert len(decoded.avg_price.as_tuple().digits) == 1\n158 |     events = r.owner.call(lambda writer: read_events(writer, after=0, limit=256))\n    |\nhelp: Break down assertion into multiple parts\n    |\n155 |     assert decoded == boundary\n    -     assert decoded is not None and decoded.avg_price is not None\n156 +     assert decoded is not None\n157 +     assert decoded.avg_price is not None\n158 |     assert len(decoded.avg_price.as_tuple().digits) == 1\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    }
+  }
+}

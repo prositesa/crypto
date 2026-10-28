@@ -1,0 +1,58 @@
+{
+  "status": "SOURCE_READY_NATIVE_HOLD_PENDING_ROOT_CURRENT_SOURCE_REVIEW",
+  "base_commit": "a0872746da4b89e7a17a95bf0be15a36d632ba98",
+  "changed_product_function_only": "PaperVenue._events",
+  "identity": "Persisted globalappend ordinal, not equal-value lookup; per-order previously emitted prefix held.",
+  "old_other_Venue_methods_AST_exact": 65,
+  "all_prior_test_module_AST_exact_plus_one_new_case": true,
+  "new_causal_case": "test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids",
+  "source_pins": {
+    "src/trader/adapters/paper/venue.py": "cb5a0d5412bdb59b6a3c51df771503681c2748252ac2d48a4901e3109da5f229",
+    "tests/unit/paper/test_durable_before_reply.py": "62fd48c55c35b31de09a16bf27431bd2aabb4e2f8c68e8720c48b3c47e946999"
+  },
+  "same_actual_scope_findings": true,
+  "zero_actual_exec_control_findings": true,
+  "retained_A18_input_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\typed-fixture-repair-v1\\native-field-scanner-retention.json",
+  "retained_A18_input_proof_sha256": "bcd7084a9fde8544f60f61624ec58a60a5533b3a8e2ac4590d35dc730aa64481",
+  "prior_raw_whole_RED_unchanged": true,
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit",
+      "tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id",
+      "tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers",
+      "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+      "tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link",
+      "tests/unit/paper/test_market.py::test_public_snapshot_is_detached_complete_and_restores_consumed_budget",
+      "tests/unit/paper/test_market.py::test_market_refuses_changed_bytes_under_same_book_identity",
+      "tests/unit/paper/test_market.py::test_snapshot_refuses_future_serial_malformed_native_time_and_detaches_models",
+      "tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book",
+      "tests/unit/paper/test_market.py::test_native_income_malformed_time_or_type_is_refused_before_restore",
+      "tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book",
+      "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+      "tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries",
+      "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+      "tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity",
+      "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal",
+      "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float",
+      "tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids"
+    ],
+    "B": [
+      "tests/unit/paper",
+      "tests/contract/venue/test_paper_venue.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 18,
+    "B": 36
+  },
+  "static_sha256": "cd792b78f768cbfe18a3fd9a55840c02ebc0548ae14e85d3e25d078704c79cbd",
+  "native_runs_after_first_refusal": 0
+}

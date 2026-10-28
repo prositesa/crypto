@@ -1,0 +1,50 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\oracle-fixture-repair-v1\\finite59-v1\\runs\\SI4-SEAL36-1029\\B-NEW_SI4_INTAKE_CONTEXT_VENUE\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T21:55:47.016904+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 80120,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.6,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+              "kind": "failed",
+              "fingerprint": "051255dfebc7c6187d563b26e7a2ebe4918296b5bcaa84823059418973079019",
+              "lines": [
+                "E       Failed: DID NOT RAISE IntakeRefusedError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

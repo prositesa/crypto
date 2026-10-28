@@ -1,0 +1,78 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=5cce526a60596b1721520a34ef3dbc90cafe93c148621516a0c39f683e92b753 tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x706d0e708c30>
+fault = 'iv-11'
+
+    @pytest.mark.parametrize("fault", ["compressed-point", "iv-11", "duplicate-plaintext"])
+    def test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract(
+        monkeypatch: pytest.MonkeyPatch, fault: str
+    ) -> None:
+        slot = session(monkeypatch)
+        offer = slot.offer
+        plaintext = canonical(VECTORS[0]["credentials"])
+        if fault == "duplicate-plaintext":
+            plaintext = b'{"api_key_id":"SYNTHETIC_OKX_ID",' + plaintext[1:]
+            assert json.loads(plaintext) == VECTORS[0]["credentials"]
+        packet = json.loads(reference_seal(offer, plaintext))
+        client = ec.derive_private_key(2, ec.SECP256R1())
+        raw_server = base64.urlsafe_b64decode(offer.public_key + "=")
+        server = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw_server)
+        shared = client.exchange(ec.ECDH(), server)
+        key = HKDF(
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt=offer.intake_id.encode("ascii"),
+            info=f"trader-venue-key-v1|{offer.venue}|{offer.purpose}".encode(),
+        ).derive(shared)
+        aad = canonical(
+            {"v": 1, "intake_id": offer.intake_id, "venue": offer.venue, "purpose": offer.purpose}
+        )
+        iv = bytes(range(12))
+        if fault == "compressed-point":
+            raw = base64.urlsafe_b64decode(packet["ephemeral_public_key"] + "=")
+            compressed = bytes([2 + (raw[-1] & 1)]) + raw[1:33]
+            assert len(compressed) == 33
+            sdk_peer = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), compressed)
+            assert sdk_peer.public_numbers() == client.public_key().public_numbers()
+            packet["ephemeral_public_key"] = binary(compressed)
+        elif fault == "iv-11":
+            iv = bytes(range(11))
+            packet["iv"] = binary(iv)
+            packet["ciphertext"] = binary(AESGCM(key).encrypt(iv, plaintext, aad))
+        raw_ciphertext = base64.urlsafe_b64decode(
+            packet["ciphertext"] + "=" * (-len(packet["ciphertext"]) % 4)
+        )
+        assert AESGCM(key).decrypt(iv, raw_ciphertext, aad) == plaintext
+        original = intake._open
+        calls: list[int] = []
+        opened: list[HmacSigningKey] = []
+    
+        def observed(
+            private: ec.EllipticCurvePrivateKey,
+            envelope: intake._Envelope,
+            context: IntakeOffer,
+            masker: Masker,
+        ) -> HmacSigningKey | None:
+            calls.append(1)
+            result = original(private, envelope, context, masker)
+            if result is not None:
+                opened.append(result)
+            return result
+    
+        monkeypatch.setattr(intake, "_open", observed)
+        try:
+>           with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntakeRefusedError
+
+tests/safebox/vault/test_intake.py:745: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]
+1 failed in 1.09s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:58:06.121692+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80328, "steps": {"snapshot": {"exit": 0, "seconds": 17.2, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]", "kind": "failed", "fingerprint": "2fafdd169161a46cb14c893eeab68b6ebe681c4d8b7e09a445ce1e5e17140ee2", "lines": ["E           Failed: DID NOT RAISE IntakeRefusedError"]}], "skips": {}}}}}

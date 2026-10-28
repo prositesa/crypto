@@ -1,0 +1,58 @@
+{
+  "status": "CLOSED_ZERO_OPEN_FINDINGS_FOR_BOUNDED_PAPER_SOURCE",
+  "reviewer": "Root",
+  "source_head": "11eca13ff74dff5dbd20e43463edbdb4f36308a5",
+  "source_files": 1611,
+  "ZIP": "fcda0c271a3ad5c4a9f4e1069969de6da485b2df7fc3ed9c13bf43209f43b235",
+  "manifest_sha256": "a203682ceb4547041db60d4a5cde0bc7cd1aa2e6ab865965bf1bc38485ab6ad3",
+  "source_and_unique_ZIP_independently_verified": true,
+  "product_pins": {
+    "src/trader/adapters/paper/__init__.py": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+    "src/trader/adapters/paper/market.py": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+    "src/trader/adapters/paper/settings.py": "0c1e21093322ffabc2201b8ebfb2cf73923a0d9adaea08ccfa6f4b1b2f882262",
+    "src/trader/adapters/paper/state.py": "3fda6f509cd4cbe1f4b69a1bf562d61962a36eb0580ef0900f68a9ce1002fcf3",
+    "src/trader/adapters/paper/venue.py": "cb5a0d5412bdb59b6a3c51df771503681c2748252ac2d48a4901e3109da5f229",
+    "src/trader/adapters/paper/wire.py": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360",
+    "src/trader_domain/paper_ports.py": "fb8bc6575d7bea3cd8c9d172ceaa0567534e3b80ac641f606bfe84ae4a36edcd",
+    "src/trader_domain/venue_core.py": "ed9cacf74f8e8d876701b11d0b27ced51e67a404e6e9e2c42a386e10a4ea0e5c",
+    "src/trader/store/repos/paper.py": "be51f675a31bdb15379f4c7369e968a8792d69a70b4727057c4f464d2a8fbd55"
+  },
+  "review_scope": [
+    "Complete Paper venue, settings, state, market, wire, native ports/projection, original FULL repository",
+    "Complete public CoreSnapshot/export/restore/mark-only API; all 31 previous financial/matching methods AST exact",
+    "All public query methods use committed state; no invented matching on reads",
+    "Actual native field-preserving fixture/profile/event/context repairs",
+    "Equal-content distinct append fill event identity repair and complete causal native query/event/restart regression"
+  ],
+  "findings_disposition": [
+    {
+      "finding": "normalized native InstrumentKey/DispatchKey bindings",
+      "status": "SOURCE_FIXED_NATIVE_PENDING"
+    },
+    {
+      "finding": "equal CoreFill values reused first event trade identity",
+      "status": "SOURCE_FIXED_NATIVE_PENDING",
+      "resolution": "Persisted global append ordinal shared by events and userTrades, preserves per-order new prefix",
+      "new_case": "test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids"
+    }
+  ],
+  "controls": {
+    "source-ready.json": "79fa1fcf4a21096079214518f88fc079695ee3698cd6ca18465fbe9adb05bc53",
+    "final-source-input-proof.json": "759901395453cfb26342a96d402d77a40610bd5003555d4fbd74c330fcb506c8",
+    "native-spec.json": "517250d08ca9ce13d0297416d6e0e7fedfde0bba9ffbebab4b5bff8eae27adfa",
+    "run_bindings.py": "8880a6f062600e697d4a4ea1a55a5d241b7f60896dc9fb7375e5447ce2560aa5",
+    "source-input-proof.json": "c5cbf78891af09afc764e40f22d07a1a2ed41c799139f2f68c34e5665f797cd0",
+    "native-field-static-v2.json": "2eed54413523e3b1f246bd8db727a9f0bca5962a6e4398109a63da1f1ea1bac2",
+    "native-field-scanner-retention.json": "bcd7084a9fde8544f60f61624ec58a60a5533b3a8e2ac4590d35dc730aa64481",
+    "fill-ordinal-source-proof.json": "ade46f97adf5e4013bae88a5641d8611e35824b9a7bef341c7449dce583c0bc6",
+    "fill-ordinal-static-v2.json": "cd792b78f768cbfe18a3fd9a55840c02ebc0548ae14e85d3e25d078704c79cbd",
+    "static-qualified-fixed.json": "963e38c1e4a5aea39a947fd24183f9ac2e30a7577ad538f3674a0ca242e72640"
+  },
+  "source_review_is_not_native_or_whole_phase_acceptance": true,
+  "remaining": [
+    "Affected A18 and first B36",
+    "Actual PAPER financial root, virtual capital and Guard RESTORED",
+    "Original Phase3 contract trade/mark-klines/gap supplier",
+    "Dependency integration, whole authoritative gates, integrated phase acceptance, verified merge and required release"
+  ]
+}

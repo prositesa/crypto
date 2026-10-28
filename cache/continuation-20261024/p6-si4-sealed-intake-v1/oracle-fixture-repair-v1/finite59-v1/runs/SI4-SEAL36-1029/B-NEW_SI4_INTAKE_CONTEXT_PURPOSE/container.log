@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=2b26d7088c0ed009953733249556e6f2265bb2fad2f2c9b200c32a0a9f431c62 tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75ffb35f8c30>
+field = 'purpose', value = 'RENEW'
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("v", True),
+            ("v", 2),
+            ("venue", "bybit"),
+            ("purpose", "RENEW"),
+            ("intake_id", "f" * 32),
+            ("iv", "AA"),
+            ("ephemeral_public_key", "AA"),
+            ("ciphertext", "AA"),
+            ("device", "SYNTHETIC"),
+            ("ciphertext", "padded="),
+            ("ephemeral_public_key", "BA" + "A" * 85),
+        ],
+    )
+    def test_exact_envelope_fields_and_canonical_binary_are_required_once(
+        monkeypatch: pytest.MonkeyPatch, field: str, value: object
+    ) -> None:
+        slot = session(monkeypatch)
+        packet = json.loads(VECTORS[0]["envelope_utf8"])
+        packet[field] = value
+>       with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntakeRefusedError
+
+tests/safebox/vault/test_intake.py:362: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]
+1 failed in 1.18s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:56:17.369512+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79844, "steps": {"snapshot": {"exit": 0, "seconds": 21.5, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]", "kind": "failed", "fingerprint": "051255dfebc7c6187d563b26e7a2ebe4918296b5bcaa84823059418973079019", "lines": ["E       Failed: DID NOT RAISE IntakeRefusedError"]}], "skips": {}}}}}

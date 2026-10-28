@@ -1,0 +1,50 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\oracle-fixture-repair-v1\\finite59-v1\\runs\\SI4-SEAL36-1029\\B-NEW_SI4_INTAKE_DUPLICATE_PLAINTEXT\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T21:58:31.415961+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79780,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.2,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+              "kind": "failed",
+              "fingerprint": "2fafdd169161a46cb14c893eeab68b6ebe681c4d8b7e09a445ce1e5e17140ee2",
+              "lines": [
+                "E           Failed: DID NOT RAISE IntakeRefusedError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

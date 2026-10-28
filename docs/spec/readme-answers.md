@@ -1213,6 +1213,7 @@ Continuation under the existing parallel-phase and autonomous-continuation decis
 The user explicitly prioritizes complete closure of Phases 5 and 6 first because they unlock later dependencies. Preserve the existing parallel team and all completed work, with exclusive file ownership; redirect available work to the actual prerequisites and producers blocking these two phases. Preserve unfinished Phases 7–16 on their current branches rather than discarding or repeating them.
 
 Each pull request must have one concrete goal and a smaller reviewable scope. Fix actual RED immediately (including Phase 17, still owned by Kimi), preserving the original failure and requiring a proven repair before another whole-gate run. Do not repeat GREEN checks without a changed, failed or concretely affected input. ROOT maintains one explicit merge-priority queue in the existing HANDOFF. Queue membership is tracking priority, not auto-merge authorization for unfinished work; scope, authoritative gates, integrated review, source identity, verified merge and required deployment remain the closure contract. Keep parallelism and strict ownership; do not relax risk, secret, LIVE or paid-call gates.
+<<<<<<< HEAD
 
 
 ## 2026-10-27 — Resume stopped work and close Phases 5–20
@@ -1279,3 +1280,5 @@ User explicitly assigns Kimi Code the whole Phase 17 portal to final closure, wh
 Implement the actual portal, required producers, UI and bindings, original authoritative gates, applicable ARM/container and mutation checks, integrated independent review, verified merges and required Linux release/deployment. A kernel, fixture, bounded component or draft PR is never phase acceptance. Record missing upstream producers/contracts with their owners and coordinate shared files through HANDOFF instead of inventing readiness. ROOT coordinates main and the merge queue.
 
 The Phase 17 full gate waits for a ROOT-coordinated window while PR39 and foundation ARM run; do not run two full gates in parallel. Independent work and changed/failed/affected checks may continue on an exact frozen source. No new automation, purchase, LIVE or paid calls, real secret access or gate waiver is authorized. Update the Arabic summary, Now, the Phase 17 board row and the existing shared memory with each meaningful result in the same commit.
+=======
+>>>>>>> origin/kimi/p17-history-boundary

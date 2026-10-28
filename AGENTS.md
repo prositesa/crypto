@@ -173,6 +173,7 @@ and ask for access to the existing source, rather than claiming automatic contin
   ROOT owns the explicit priority merge queue in HANDOFF. A queued unfinished PR is not
   ready for auto-merge; all existing acceptance/review/verified-merge rules still apply.
 
+<<<<<<< HEAD
 - Phase 17 exception (user, 2026-10-29): Kimi Code resumes ONLY whole Phase 17 to final
   closure on `kimi/p17-portal-view` and `kimi/p17-history-boundary`, while ROOT and the
   Codex team continue Phases 5 and 6. Do not resume PR20 or edit their execution, Paper,
@@ -181,6 +182,8 @@ and ask for access to the existing source, rather than claiming automatic contin
   never run two full gates in parallel. Keep original failures and do not treat PR36, a
   fixture, a bounded component or a draft PR as phase acceptance.
 
+=======
+>>>>>>> origin/kimi/p17-history-boundary
 - Independent review (user, 2026-10-24; readme-answers.md, "Cancel the per-slice
   independent-review blocking rule"): per-slice peer review is NOT a blocking requirement.
   Continue claimed source changes and their meaningful checks without waiting for another

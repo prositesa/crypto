@@ -9,7 +9,7 @@ import pytest
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from tests.unit.store.support import Child, spawn
-from trader.admin.audit.audit import Audit
+from trader.admin.audit.audit import Audit, AuditContext
 from trader.store import core_database_settings
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal, key_text
@@ -100,3 +100,35 @@ def test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplic
     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before_audit
     # Independent native schema evidence; SQL above is the first causal oracle.
     assert [(row[1], row[5]) for row in columns if row[1] == "dk"] == [("dk", 1)]
+
+
+@pytest.mark.parametrize("operation", ["UPDATE", "DELETE"])
+def test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer(
+    owner: WriterThread, operation: str
+) -> None:
+    """Original E4 audit-trigger fault: SQLite itself protects the real chain."""
+    owner.call(
+        lambda writer: Audit(writer, owner.clock).append(
+            "SYNTHETIC_TRIGGER_WITNESS", {}, AuditContext("SYSTEM", "test.native_trigger")
+        )
+    )
+    before = owner.call(lambda writer: writer.query("SELECT * FROM audit_log ORDER BY seq"))
+    before_head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+    if operation == "UPDATE":
+        statement = "UPDATE audit_log SET action='forged'"
+        expected = r"^append-only row$"
+    else:
+        statement = "DELETE FROM audit_log"
+        expected = r"^Phase5 rows cannot be deleted$"
+    # This actual independent SQLite connection has no Store WriterAuthorizer.
+    # Foreign keys remain enabled; the native audit row has no dependent effect.
+    raw = sqlite3.connect(owner.settings.path, timeout=1, autocommit=True)
+    try:
+        raw.execute("PRAGMA foreign_keys=ON")
+        assert raw.execute("SELECT * FROM audit_log ORDER BY seq").fetchall() == before
+        with pytest.raises(sqlite3.IntegrityError, match=expected):
+            raw.execute(statement)
+        assert raw.execute("SELECT * FROM audit_log ORDER BY seq").fetchall() == before
+    finally:
+        raw.close()
+    assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before_head

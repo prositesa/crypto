@@ -69,7 +69,9 @@ def native_fill_rig(tmp_path: Path) -> Iterator[NativeFillRig]:
             family=record.family,
         )
         ack = oms.acknowledge(
-            record.key, sent, native(sent, OrderStatus.NEW, source=EvidenceSource.STREAM)
+            record.key,
+            sent,
+            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
         )
         snapshot = risk.durable.repository.read(RiskBook.LIVE)
         assert snapshot is not None
@@ -379,4 +381,39 @@ def test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects(
         snapshot = current.risk.durable.repository.read(RiskBook.LIVE)
         assert snapshot is not None
         assert first.ledger == snapshot.ledger
+        assert_current(current)
+
+
+def test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically(
+    tmp_path: Path,
+) -> None:
+    with native_fill_rig(tmp_path) as current:
+        initial = financial_count(current)
+        first_evidence = partial(current)
+        first = current.publisher.fill(
+            current.fill.dispatch.key, current.fill.order, first_evidence
+        )
+        latest = replace(current.fill, order=first.order, reservation=first.ledger)
+        final_evidence = fill_evidence(
+            latest, OrderStatus.FILLED, latest.order.quantity, "trade-final", 13_000_000_000
+        )
+        assert final_evidence.event is not None
+        remaining = latest.order.quantity - latest.order.cumulative_quantity
+        final_evidence = replace(
+            final_evidence,
+            event=event_copy(
+                final_evidence.event, last_quantity=remaining, order_trade_time_ms=1200
+            ),
+        )
+        final = current.publisher.fill(latest.dispatch.key, latest.order, final_evidence)
+        assert final.order.state is OrderState.FILLED
+        assert not final.duplicate
+        assert final.effects[0].kind is EffectKind.PROTECT_FILL
+        assert final.effects[0].quantity == remaining
+        assert final.effects[1].kind is EffectKind.VERIFY_ORDER
+        assert final.ledger.revision == first.ledger.revision + 2
+        assert financial_count(current) == initial + 3
+        assert fill_count(current.fill) == 2
+        assert evidence_count(current.fill) == 3
+        assert outbox(current.fill)[-1].kind == "ORDER_FILLED"
         assert_current(current)

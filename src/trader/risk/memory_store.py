@@ -1485,6 +1485,8 @@ class MemoryRiskRepository:
         clock_config: OwnedClockConfig,
         pending_virtual: tuple[VirtualAccountConfig, ...] = (),
         audit_tap: AuditSink | None = None,
+        financial_publisher: Callable[[bytes, bytes], None] | None = None,
+        restored_financial: bytes | None = None,
     ) -> None:
         """Configure explicit scopes and one ledger per book; never invent history.
 
@@ -1538,6 +1540,17 @@ class MemoryRiskRepository:
             ),
             None,
         )
+        if financial_publisher is not None and (
+            not callable(financial_publisher) or audit_tap is not None
+        ):
+            raise InvalidCommit("one native financial publisher owns its atomic audit unit")
+        if restored_financial is not None:
+            if financial_publisher is None:
+                raise InvalidCommit("financial restoration requires its actual publication owner")
+            from trader.risk.durable_state import restore_root  # noqa: PLC0415 - owned native root codec
+
+            self._root = restore_root(self._root, restored_financial)
+        self._financial_publisher = financial_publisher
         self._publication = Lock()
         self._audit_tap = audit_tap
         self._admissions = {book: AdmissionLock() for book in books}
@@ -1594,6 +1607,25 @@ class MemoryRiskRepository:
             return None
         root = self._capture_root()
         return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
+
+    def financial_snapshot(self) -> bytes:
+        """Detached complete financial data; the memory owner remains nondurable."""
+        from trader.risk.durable_state import encode_root  # noqa: PLC0415 - owned native root codec
+
+        return encode_root(self._capture_root())
+
+    def _publish_financial(self, before: _Root, after: _Root) -> None:
+        publisher = self._financial_publisher
+        if publisher is None:
+            return
+        from trader.risk.durable_state import encode_root  # noqa: PLC0415 - owned native root codec
+
+        try:
+            publisher(encode_root(before), encode_root(after))
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+            raise AuditWriteError("the financial publication did not commit") from exc
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""
@@ -1720,6 +1752,7 @@ class MemoryRiskRepository:
                 if candidate is not None:
                     if tapped is not None:
                         self._write_tap(tapped)  # an AuditWriteError aborts the swap
+                    self._publish_financial(base, candidate)
                     self._root = candidate
                 decided = True
             else:
@@ -1840,6 +1873,7 @@ class MemoryRiskRepository:
             latest = self._root
             published = latest is base
             if published:
+                self._publish_financial(base, candidate)
                 self._root = candidate
         return applied if published else Stale(self._current(latest, book))
 
@@ -1890,6 +1924,7 @@ class MemoryRiskRepository:
             if published:
                 if tapped is not None:
                     self._tap_state_unit(tapped, expected.audit_head)  # a refusal aborts the swap
+                self._publish_financial(base, candidate)
                 self._root = candidate
         return returned if published else Stale(self._current(latest, expected.book))
 
@@ -1931,6 +1966,7 @@ class MemoryRiskRepository:
             with self._publication:
                 swapped = self._root is base
                 if swapped:
+                    self._publish_financial(base, candidate)
                     self._root = candidate
             if swapped:
                 return applied

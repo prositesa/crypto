@@ -267,9 +267,14 @@ def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
 def test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids(tmp_path: Path) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "paper") as r:
+            r.inputs.bids = ((Decimal(98), Decimal(100)),)
             p = r.settings.profiles[0]
-            req = order(p, quantity="2")
+            req = order(p, quantity="2", price="100")
             await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            # Establish GTC resting on the original book after the measured20ms acknowledgement.
+            r.inputs.publish()
+            await r.venue.refresh()
+            r.inputs.asks = ((Decimal(99), Decimal(1)),)
             r.inputs.publish(new_book=True)
             await r.venue.refresh()
             # A real second book update replenishes one unit without advancing the clock.
@@ -278,6 +283,7 @@ def test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids(tmp_
             fills = saved.transition.state.engines[0].fills
             assert len(fills) == 2
             assert fills[0] == fills[1]
+            assert all(fill.maker for fill in fills)
             native = await r.venue.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
             assert native.snapshot is not None
             expected = (f"PAPERF-{p.key.text}-1", f"PAPERF-{p.key.text}-2")

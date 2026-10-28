@@ -14,11 +14,11 @@ assert archive.is_relative_to(root / ".cache/continuation-20261024/linux-archive
 assert tree.is_relative_to(root)
 assert label.replace("-", "").isalnum() and leg in ("A", "B", "tools")
 manifest = json.loads((archive / "manifest.json").read_text(encoding="utf-8"))
-ready = json.loads((evidence / "ready.json").read_text(encoding="utf-8"))
+ready = json.loads((evidence / "ready-v2.json").read_text(encoding="utf-8"))
 source = archive / "source"
 pins = manifest["files"]
 selectors = json.loads((evidence / "selectors.json").read_text(encoding="utf-8"))
-assert ready["expected_cases"] == 20
+assert ready["expected_cases"] == 21
 assert len(selectors) == 8 and selectors == ready["selectors"]
 assert ready["native_runs"] == 0
 assert manifest["head"] == ready["head"]

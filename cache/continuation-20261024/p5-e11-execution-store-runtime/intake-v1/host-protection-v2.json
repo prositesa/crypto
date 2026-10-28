@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "scope": "additional protection-approval integrity case; Windows diagnostic only",
+  "prior_evidence": "host-qualified.json: exact 13PASS and static GREEN on the previous test file",
+  "new_case": {
+    "node": "tests/unit/execution/test_intake.py::test_modified_protection_approval_is_never_returned",
+    "exit": 0,
+    "passed": 1,
+    "wall_seconds_reported": 0.40,
+    "checks": "real sealed protection approval accepted; a stop modified after sealing fails verify() during recheck"
+  },
+  "qualified_distinct_host_cases": "13 retained plus 1 new = 14, not a fresh 14-case replay",
+  "current_static": {
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS: 2 files already formatted",
+    "mypy": "PASS: no issues found in 2 source files"
+  },
+  "intermediate_failures_preserved": "one alias-import ordering finding and two mypy branch-variable errors; fixed test-only naming/import form without weakening assertions",
+  "source_sha256": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+  "test_sha256": "49e6f42b1d64ed4d2a0c60d2e6c8092081ebe674a9520830f18527e155dc8ccf",
+  "previous_archive": "P5-E11-INTAKE-V1 retained; it ran zero native tests",
+  "next": "commit, freeze a new archive, then 14 intake + 7 affected architecture cases in each Linux leg and official tools"
+}

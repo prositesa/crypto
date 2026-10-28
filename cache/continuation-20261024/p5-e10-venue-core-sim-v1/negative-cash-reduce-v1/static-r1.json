@@ -1,0 +1,54 @@
+{
+  "attempt": "r1",
+  "files": {
+    "src/trader_domain/venue_core.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "e2d2e722f7fe268cb344719bcb4879a0538cd3a64bd0cf7db7ccae01ec143032"
+    },
+    "tests/unit/sim/test_venue_core.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "redefined-while-unused: Redefinition of unused `OrderStatus` from line 15\n  --> tests\\unit\\sim\\test_sim_exchange.py:26:5\n   |\n24 |     CancelRequest,\n25 |     ConfigKind,\n26 |     OrderStatus,\n   |     ^^^^^^^^^^^ `OrderStatus` redefined here\n27 |     OrderStore,\n28 |     RespType,\n   |\n  ::: tests\\unit\\sim\\test_sim_exchange.py:15:55\n   |\n13 | from trader.adapters.sim.settings import SimCapital, SimSettings\n14 | from trader_domain.clock import ManualClock\n15 | from trader_domain.exchange_models import MarginType, OrderStatus, Side, TimeInForce\n   |                                                       ----------- previous definition of `OrderStatus` here\n16 | from trader_domain.exec_ids import Ownership\n17 | from trader_domain.outcomes import OutcomeClass\n   |\nhelp: Remove definition: `OrderStatus`\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:559:101\n    |\n557 |             SimSettings(\n558 |                 scope=p.capabilities.scope, profiles=(p,),\n559 |                 capital=(SimCapital(key=p.key, wallet=D(10), isolated_collateral=D(10), leverage=10),),\n    |                                                                                                     ^^^\n560 |                 dual_side_position=False, multi_assets_margin=False,\n561 |             ), ManualClock(NOW), FaultScript(()),\n    |\n\nline-too-long: Line too long (112 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:572:101\n    |\n570 |         assert exchange.funding(p.key, \"sim-covered-debt\", D(\"0.1\"), utc_ns=NOW + 1).amount == -20\n571 |         closing = order(p, serial=2, quantity=\"0.1\", side=Side.SELL, reduce_only=True)\n572 |         result = await exchange.submit_order(DispatchToken(closing.dispatch_key), closing, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^^^^^^^^^\n573 |         assert result.outcome.data_trustworthy\n574 |         assert result.snapshot is not None\n    |\n\nline-too-long: Line too long (117 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:586:101\n    |\n584 |         for attempt in (order(p, serial=3, quantity=\"0.1\"),\n585 |                         order(p, serial=4, quantity=\"10\", side=Side.SELL)):\n586 |             refused = await exchange.submit_order(DispatchToken(attempt.dispatch_key), attempt, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^^^^^^^^^^^^^^\n587 |             assert refused.outcome.outcome_class is OutcomeClass.REJECTED\n588 |             assert refused.outcome.exchange_code == -2019\n    |\n\nFound 4 errors.\n",
+      "format_exit": 0,
+      "sha256": "1b341816cde4facb62ab25a112a515341c96962c669db9754b410c86eb2a9820"
+    }
+  },
+  "native": 0,
+  "ruff": {
+    "exit": 1,
+    "diagnostics": [
+      {
+        "cell": null,
+        "code": "F811",
+        "end_location": {
+          "column": 16,
+          "row": 26
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_sim_exchange.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 26
+        },
+        "message": "Redefinition of unused `OrderStatus` from line 15: `OrderStatus` redefined here",
+        "name": "redefined-while-unused",
+        "noqa_row": 26,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+      }
+    ],
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=9d62d17c5dfb9a072db8bc1ddaf3a1d3fdcfe34c8d7be2eb8f7388906c075a9d tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1000] ___________
+
+uid = 1000
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+        with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+>           with pytest.raises(AdmissionError, match="kernel peer refused"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AdmissionError
+
+tests/safebox/gate/test_admission.py:82: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]
+1 failed in 1.30s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:47:31.103848+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69740, "steps": {"snapshot": {"exit": 0, "seconds": 17.5, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]", "kind": "failed", "fingerprint": "0411923582a8e80a4e1130ac409ef49d83703baf5c651202d78e0d2acf77f183", "lines": ["E           Failed: DID NOT RAISE AdmissionError"]}], "skips": {}}}}}

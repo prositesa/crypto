@@ -1,0 +1,61 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_KERNEL_PID_FABRICATED\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:48:26.507617+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 69548,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.3,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+              "kind": "failed",
+              "fingerprint": "39fbe88e0d563f5ee8a6362d509e50bcff4d6a0479c1d4ad79b02be902b05b72",
+              "lines": [
+                "E               assert (1001, 0) == (1001, 17)",
+                "E",
+                "E                 At index 1 diff: 0 != 17",
+                "E",
+                "E                 Full diff:",
+                "E                   (",
+                "E                       1001,",
+                "E                 -     17,",
+                "E                 ?     ^^",
+                "E                 +     0,",
+                "E                 ?     ^",
+                "E                   )"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

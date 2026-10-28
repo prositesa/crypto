@@ -1,0 +1,57 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_PREAUTH_READ\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:47:58.368556+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 69680,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.5,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+              "kind": "failed",
+              "fingerprint": "72e8450c09f127e2b02dda8796a0ccb428f060bd5f1eff5fda58e1b87fc40d21",
+              "lines": [
+                "E           assert b'\"peer\":\"core\",\"uid\":1001,\"v\":1}' == b'{\"peer\":\"core\",\"uid\":1001,\"v\":1}'",
+                "E",
+                "E             At index 0 diff: b'\"' != b'{'",
+                "E",
+                "E             Full diff:",
+                "E             - (b'{\"peer\":\"core\",\"uid\":1001,\"v\":1}')",
+                "E             ?    -",
+                "E             + (b'\"peer\":\"core\",\"uid\":1001,\"v\":1}')"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

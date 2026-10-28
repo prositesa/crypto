@@ -1,0 +1,75 @@
+{
+  "status": "PREPARED_COMPONENT_BASELINE_BOUND_ROOT_INTEGRATED_REVIEW_RELEASE_PENDING",
+  "source_head": "078eba0c9aeeeaf6d0ed285810b09025a296625a",
+  "source_files": 1557,
+  "source_zip_sha256": "7a6e38646d97f5ac7ec357702ac03c17afb1eb400b38dc8bdcc62befb17fdf96",
+  "source_manifest_sha256": "eb2f31f95366a98b0f1daba988ea4a304fff0c8afc72d420477bc7fa9db175b3",
+  "catalog_sha256": "761a34cdd64053f5c66534b4cc23927df28db8a3c5a9f6e6b05405543a520fad",
+  "bundle": {
+    "controller.py": "2ac1ee9b1cd74c9fb0f68bd1eea54993bf4bfd43054fc61e289f70125dd91ecb",
+    "common.py": "586d72e319477cb38d9caccfacc976d38168f46f86d3e87632bc89ecc3e64c77",
+    "observer.py": "36b6196978dcc997e2903864dc218e44f2011b326261c4fec64c2dbbe1abeb0b",
+    "catalog.json": "761a34cdd64053f5c66534b4cc23927df28db8a3c5a9f6e6b05405543a520fad",
+    "policy.json": "2fb6442d1deead11062fe02b2e4b2dfc2a4e152094a94420e34546220b8a8111",
+    "baseline.json": "3c57f8d1f73095397b75bac3ec0bc2c2ca1c651331dd1fab92b25bc083bee2e8"
+  },
+  "bundle_sha256": "53bd35aa7c234f6ee75aa337926f80c6ce74c36077f90facf9e3649da3bdd8ee",
+  "baseline": {
+    "baseline_sha256": "3c57f8d1f73095397b75bac3ec0bc2c2ca1c651331dd1fab92b25bc083bee2e8",
+    "component_metadata_receipt_sha256": "afdb68e431c0109f81e43caa83203f89d4a3c93a0fdcb3eddb8b4f1d749357a0",
+    "retained_input_qualification_sha256": "d29575170ccf9883e32527d161d22267af69f9f2e1c46bcc1b19fec119831e33",
+    "current_dependency_source_head": "078eba0c9aeeeaf6d0ed285810b09025a296625a",
+    "current_dependency_precheck_sha256": "9656b50a7d1a9bd77023be6d5a000027d2a05799bfdf58aff558f8d3424df488",
+    "current_dependency_input_qualification_sha256": "ce75796338dfd39ea48971260b3fd7da535467dc7656333d09824a8b5fa18c41",
+    "full_current_gate": "PENDING; never inferred from focused passes"
+  },
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd"
+  },
+  "candidate_count": 20,
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "expected_mutant_trials": 40,
+  "expected_union_controls": 4,
+  "expected_pytest_trials": 44,
+  "selectors": [
+    "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+    "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+    "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+    "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+    "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+    "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+    "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+    "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+    "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+  ],
+  "native_trials": 0,
+  "all_whole_SI5_obligations_closed": false,
+  "known_limits": [
+    "No complete valid duplicate-key fault kill claimed from malformed-payload fixtures. Existing canonical-byte guard still covered by positive/negative baseline.",
+    "Rewinding/exact-boundary fake-clock baseline remains reusable; disabling those guards can exhaust scripted clock before a named assertion, so no generic exception kill claimed.",
+    "No fixture/helper mutation kill credit; actual native provider controls and integrated helper review remain separate required evidence."
+  ],
+  "equivalent_not_counted": [
+    {
+      "fault": "remove total12 only",
+      "reason": "unchanged matrix perpeer caps sum12; separate runtime quota kill would be equivalent. Existing raised-cap test is conditional defense evidence only."
+    },
+    {
+      "fault": "remove native-type/family guard only",
+      "reason": "real SO_PEERCRED/getpeername and exact raw socket API may still refuse; no generic exception credit."
+    }
+  ]
+}

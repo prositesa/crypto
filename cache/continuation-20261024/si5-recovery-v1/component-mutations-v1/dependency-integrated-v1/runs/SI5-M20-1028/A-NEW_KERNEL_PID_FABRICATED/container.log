@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=70c1d79295a08a1d0d715275c241459d0157db42d279a921df0201071f4c6063 tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_actual_kernel_uid_pid_and_admission_reads_zero_bytes ___________
+
+    def test_actual_kernel_uid_pid_and_admission_reads_zero_bytes() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with native_peer(1001) as (raw, pid), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+            with pool.accept(raw) as lease:
+>               assert (lease.uid, lease.pid) == (1001, pid)
+E               assert (1001, 0) == (1001, 17)
+E                 
+E                 At index 1 diff: 0 != 17
+E                 
+E                 Full diff:
+E                   (
+E                       1001,
+E                 -     17,
+E                 ?     ^^
+E                 +     0,
+E                 ?     ^
+E                   )
+
+tests/safebox/gate/test_admission.py:67: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes
+1 failed in 1.01s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:48:26.507617+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69548, "steps": {"snapshot": {"exit": 0, "seconds": 16.3, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes", "kind": "failed", "fingerprint": "39fbe88e0d563f5ee8a6362d509e50bcff4d6a0479c1d4ad79b02be902b05b72", "lines": ["E               assert (1001, 0) == (1001, 17)", "E", "E                 At index 1 diff: 0 != 17", "E", "E                 Full diff:", "E                   (", "E                       1001,", "E                 -     17,", "E                 ?     ^^", "E                 +     0,", "E                 ?     ^", "E                   )"]}], "skips": {}}}}}

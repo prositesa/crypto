@@ -1,0 +1,19 @@
+{
+  "name": "A-SI5_CONNECTION_QUOTA_REMOVED",
+  "leg": "A",
+  "selectors": [
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+  ],
+  "expected_ids": [
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "exit": 1,
+  "raw_sha256": "46d5d7a6a943f179dc68a7c887394c330f04bd51a662a722850728b2cc673ed9",
+  "log_sha256": "1565b035e5ccb53d47a9590dd60da6e41dcdb4cd2bd39f79c373898b973490d4",
+  "observation_sha256": "a2e24311b347693b10c3c8ddadb04c14b584c53e05e5b813e8831df725782f37",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

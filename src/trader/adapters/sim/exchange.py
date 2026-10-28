@@ -809,13 +809,10 @@ class SimExchange:
                     available_balance=None,
                     unrealized_pnl=None
                     if any(core.frame is None for core in cores)
-                    else sum(
-                        (
-                            core.unrealized(core.frame.mark_price)
-                            for core in cores
-                            if core.frame is not None
-                        ),
-                        _ZERO,
+                    else _total(
+                        core.unrealized(core.frame.mark_price)
+                        for core in cores
+                        if core.frame is not None
                     ),
                     update_time_ms=self.clock.now_utc_ns() // NS_PER_MS,
                 )

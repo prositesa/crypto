@@ -52,3 +52,12 @@ def test_profile_and_nested_capabilities_are_frozen() -> None:
         _change(p.capabilities, "gtd", value=False)
     assert p.profile_id == "E10-PUBLIC-SYNTHETIC-V1"
     assert p.brackets.source.value == "SYNTHETIC_PAPER"
+
+
+def test_native_nul_assets_are_refused_before_matching() -> None:
+    original = profile()
+    fields = {name: getattr(original, name) for name in VenueProfile.model_fields}
+    fields["margin_asset"] = "\x00"
+    fields["commission_asset"] = "\x00"
+    with pytest.raises(ValidationError, match="contains no NUL"):
+        VenueProfile.model_validate(fields, strict=True)

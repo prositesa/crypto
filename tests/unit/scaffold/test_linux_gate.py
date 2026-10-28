@@ -177,7 +177,16 @@ def test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume(leg: s
     options = {mount.option() for mount in spec.mounts}
     assert "type=volume,target=/scratch" in options
     assert f"type=volume,source=trader-linux-hyp-{leg},target=/work/.cache/hypothesis" in options
-    parsed = gate._parser().parse_args(list(spec.command[3:]))
+    assert spec.user == "0:0"
+    assert spec.command[:5] == (
+        "/opt/venv/bin/python", "-I", "/src/scripts/linux_uid_peer_fixture.py",
+        "--lifetime=7230", "--",
+    )
+    original = spec.command[5:]
+    assert original[:4] == (
+        "/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner",
+    )
+    parsed = gate._parser().parse_args(list(original[3:]))
     assert (parsed.command, parsed.mode, parsed.leg) == ("inner", "pytest", leg)
     assert gate._rest(parsed.rest) == ["-k", "x"]
     assert (gate.LABEL_KEY + ".step", f"pytest-{leg}") in spec.labels
@@ -963,3 +972,26 @@ def test_a_legacy_exception_file_cannot_authorise_an_actual_failure(
     _fake_gate(monkeypatch, tmp_path, _strict_results(failure=("tests/t.py::broken", "failed")))
     assert gate.main(["gate", "--label", "L7"]) == EXIT_RED
     assert json.loads(exception_file.read_text(encoding="utf-8"))["pytest"][0]["owner"] == "L99"
+
+
+def test_uid_fixture_preserves_every_original_spec_field_except_bootstrap() -> None:
+    original = ContainerSpec(
+        image="img:1", command=("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner", "arm64"),
+        platform="linux/arm64", mounts=(Mount(target="/src", source="fixed", kind="bind", readonly=True),),
+        env=(("LC_ALL", "C"),), labels=(("fixed", "label"),),
+    )
+    wrapped = gate.uid_fixture_spec(original, 5400)
+    assert wrapped.user == "0:0"
+    assert wrapped.command[:5] == (
+        "/opt/venv/bin/python", "-I", "/src/scripts/linux_uid_peer_fixture.py", "--lifetime=5430", "--",
+    )
+    assert wrapped.command[5:] == original.command
+    assert gate.replace(wrapped, command=original.command, user=original.user) == original
+
+
+def test_uid_fixture_leaves_tools_at_original_uid_and_command() -> None:
+    spec = tools_spec("img:1", "L1", ["mypy"])
+    assert spec.user == "1000:1000"
+    assert spec.command[:4] == ("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner")
+    assert "linux_uid_peer_fixture.py" not in " ".join(spec.command)
+    assert spec.network is False

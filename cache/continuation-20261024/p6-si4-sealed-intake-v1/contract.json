@@ -1,0 +1,72 @@
+{
+  "status": "FROZEN_BEFORE_SOURCE_AND_NATIVE",
+  "product_scope": "MV4.6/SI4 bounded one-use sealed HMAC credential intake for existing Bybit fallback/OKX; no persistence/_next/activation before actual future read-only checks. Binance generation alreadyqualified; KR19/FV31 accountslots and fullSI8 flow remainopen.",
+  "wire": "strict canonical ASCII JSON (sorted keys, compact separators, no duplicate/unknown fields, exactintversion1); raw public points/binary ciphertext encoded canonical unpaddedbase64url",
+  "curve": "ECDH P-256; both public points exactly65bytes SEC1 uncompressed04||X||Y, SDK pointvalidation; private SDK key generated andheld onlyinsidevault",
+  "crypto": "HKDF-SHA256 length32; salt=UTF8 textual intake_id exactly; info=UTF8 trader-venue-key-v1|<venue>|<purpose>; AES256GCM IV12bytes/tag128bits/ciphertext concatenatedtag",
+  "intake_id": "server-generated128bit random encoded32lowercasehex text; no caller-selected identifier; HKDFsalt is that exact text, never hash/padding/hex-decoding",
+  "AAD": "canonical JSON of EXACT {v:1,intake_id:<sessionid>,venue:<bybit|okx>,purpose:<CONNECT|RENEW>} only; no extra fields or alternate capitalization",
+  "offer_fields": [
+    "v",
+    "intake_id",
+    "venue",
+    "purpose",
+    "public_key",
+    "ttl_s"
+  ],
+  "envelope_fields": [
+    "v",
+    "intake_id",
+    "venue",
+    "purpose",
+    "ephemeral_public_key",
+    "iv",
+    "ciphertext"
+  ],
+  "plaintext_fields": {
+    "bybit": [
+      "api_key_id",
+      "secret"
+    ],
+    "okx": [
+      "api_key_id",
+      "secret",
+      "passphrase"
+    ]
+  },
+  "plaintext": "strict JSON; existing apiKeyId/HmacSigningKey validation, Secret-owned buffers; register individual values with existingMasker; constantrefusal/noecho; return only existingopaqueHmacSigningKey capability forfuturein-box read-onlychecking, no plaintext/privateSDK export",
+  "bounds": "whole serialized envelope<=8192bytes; TTL uses explicit trusted caller ttl_s configdata (MVdefault600), no inventedlimitproducer/profile; nativecontractchecks600; monotonicclock/one-shot transition underlock beforedecryption; cancel/expiry refuse",
+  "device_binding": "server-side exact opaque32byte devicecookieSHA256 data perSI8 storeonlysha256(cookie); no wiredevicefield/no added AAD field; passed only byfutureauthenticatedSI8 caller, thisprimitive doesnotassertpairing/authorization; wrongdevice refused withoutdecrypt",
+  "authorities": "no ready/paired/approved flags; no HTTP/UI/listener/network/signsend/storage/activation/CA or deploy/LIVE permission",
+  "primary_sources": [
+    {
+      "url": "https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/#ecdh-operations",
+      "support": "raw EC import/export SEC1 uncompressed points; algorithm P-256"
+    },
+    {
+      "url": "https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/#aes-gcm-operations",
+      "support": "GCM returns C concatenated T; tag128 selected explicitly"
+    },
+    {
+      "url": "https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/#hkdf",
+      "support": "hash/salt/info byte inputs for HKDF"
+    },
+    {
+      "url": "https://www.secg.org/sec1-v2.pdf",
+      "support": "SEC1v2 sections2.3.3-2.3.4: uncompressed04 X Y and pointvalidation"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5869",
+      "support": "HKDF extract-expand with independent salt/info"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc4648#section-5",
+      "support": "URL-safe base64 alphabet; canonicalencoding checkedby reencode; nopadding is protocolchoice"
+    },
+    {
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf",
+      "support": "GCM96bit IV interoperability recommendation; no alternate mode or own crypto"
+    }
+  ],
+  "independent_reference": "ONE offline public-seed nativeWebCrypto interoperability vector afterclaim; provenance/executable/version/fullcommand/known publicfixture inputs/rawciphertext savedbeforeSUTexpectations. No exploratorynative loop; failure/design blockers toROOT first."
+}

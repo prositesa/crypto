@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=1a9a39162343c7840d8a28eaf32108057cb7a6c4ba5a6887330ddae131383e30 tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1000] ___________
+
+uid = 1000
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+        with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+            with pytest.raises(AdmissionError, match="kernel peer refused"):
+                pool.accept(raw)
+            assert raw.fileno() == -1
+>           assert observer.recv(len(body), socket.MSG_PEEK) == body
+E           assert b'"peer":"core","uid":1001,"v":1}' == b'{"peer":"core","uid":1001,"v":1}'
+E             
+E             At index 0 diff: b'"' != b'{'
+E             
+E             Full diff:
+E             - (b'{"peer":"core","uid":1001,"v":1}')
+E             ?    -
+E             + (b'"peer":"core","uid":1001,"v":1}')
+
+tests/safebox/gate/test_admission.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]
+1 failed in 1.04s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:57:51.361122+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69916, "steps": {"snapshot": {"exit": 0, "seconds": 16.3, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]", "kind": "failed", "fingerprint": "72e8450c09f127e2b02dda8796a0ccb428f060bd5f1eff5fda58e1b87fc40d21", "lines": ["E           assert b'\"peer\":\"core\",\"uid\":1001,\"v\":1}' == b'{\"peer\":\"core\",\"uid\":1001,\"v\":1}'", "E", "E             At index 0 diff: b'\"' != b'{'", "E", "E             Full diff:", "E             - (b'{\"peer\":\"core\",\"uid\":1001,\"v\":1}')", "E             ?    -", "E             + (b'\"peer\":\"core\",\"uid\":1001,\"v\":1}')"]}], "skips": {}}}}}

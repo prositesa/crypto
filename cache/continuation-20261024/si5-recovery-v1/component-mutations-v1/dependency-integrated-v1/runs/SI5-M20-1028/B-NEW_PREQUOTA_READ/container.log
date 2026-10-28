@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=e273ddb8620f693b13a746d3ea7c4ad08fb5c06def7dc863161ca9756f56c826 tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_core_quota_refuses_before_read_and_release_allows_next_connection ____
+
+    def test_core_quota_refuses_before_read_and_release_allows_next_connection() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with ExitStack() as stack:
+            leases = []
+            for _ in range(6):
+                raw, _ = stack.enter_context(native_peer(1001))
+                leases.append(stack.enter_context(pool.accept(raw)))
+            assert pool.connection_count == 6
+            raw, _ = stack.enter_context(native_peer(1001))
+            with socket.socket(fileno=os.dup(raw.fileno())) as observer:
+                with pytest.raises(AdmissionError, match="quota"):
+                    pool.accept(raw)
+>               assert observer.recv(100, socket.MSG_PEEK) == b"queued native bytes"
+E               AssertionError: assert b'ueued native bytes' == b'queued native bytes'
+E                 
+E                 At index 0 diff: b'u' != b'q'
+E                 
+E                 Full diff:
+E                 - (b'queued native bytes')
+E                 ?    -
+E                 + (b'ueued native bytes')
+
+tests/safebox/gate/test_admission.py:101: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection
+1 failed in 1.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:59:12.451863+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70000, "steps": {"snapshot": {"exit": 0, "seconds": 16.2, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection", "kind": "failed", "fingerprint": "1457081d796e0d0e6dcd279140289cb365ad8d1c0fe8b2e990f8c376e5dc71ea", "lines": ["E               AssertionError: assert b'ueued native bytes' == b'queued native bytes'", "E", "E                 At index 0 diff: b'u' != b'q'", "E", "E                 Full diff:", "E                 - (b'queued native bytes')", "E                 ?    -", "E                 + (b'ueued native bytes')"]}], "skips": {}}}}}

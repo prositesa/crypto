@@ -1,0 +1,19 @@
+{
+  "name": "B-NEW_PREQUOTA_READ",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+  ],
+  "expected_ids": [
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "exit": 1,
+  "raw_sha256": "129c9ece988e2a3a4ee97277005d9f85c919a0056a3b361f71502e5a6e2af99e",
+  "log_sha256": "7c8bd9d8752f383de1e45e9974d47c39df79fff8fa272be35fc56ac330906e37",
+  "observation_sha256": "274ffe63dd2d4d5cb9f25ab8b7413c250315749394169097d7a5e55e4f88b099",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

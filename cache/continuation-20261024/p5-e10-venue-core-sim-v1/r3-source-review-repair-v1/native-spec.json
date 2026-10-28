@@ -1,0 +1,19 @@
+{
+  "selectors": [
+    "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance",
+    "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context",
+    "tests/unit/sim/test_sim_exchange.py::test_multiinstrument_unrealized_cancellation_is_ambient_precision_independent",
+    "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee",
+    "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation"
+  ],
+  "literal_test_functions": {
+    "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance": 1,
+    "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_multiinstrument_unrealized_cancellation_is_ambient_precision_independent": 1,
+    "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation": 1
+  },
+  "scope": "only new Root financial regressions and concretely affected existing funding-liquidation check; no A727/B89 or oldPfile replay",
+  "expected_minimum_passed": 6,
+  "whole_phase_acceptance": false
+}

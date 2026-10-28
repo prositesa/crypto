@@ -1,0 +1,49 @@
+{
+  "name": "B-pristine",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+    "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+    "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+    "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+    "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+    "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+    "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+    "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+    "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+  ],
+  "expected_ids": [
+    "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+    "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+    "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+    "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+    "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+    "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+    "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+    "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+    "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+  ],
+  "outcomes": {
+    "passed": 16
+  },
+  "exit": 0,
+  "raw_sha256": "3efd43803720596a0c56b69f0ab9ffe93bf294e62be5e3082a93e4a7f5197f8d",
+  "log_sha256": "94b648b01972bb254836ec71741faecc98a9a8cb8407d550b107bd61985ee697",
+  "observation_sha256": "1c182d9722d94e08abc951ffb99a628ebdfc2ae36711d94aa359ed1a5cfc4c7b",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

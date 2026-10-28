@@ -1,0 +1,775 @@
+{
+  "status": "RUNNING",
+  "source_head": "078eba0c9aeeeaf6d0ed285810b09025a296625a",
+  "bundle": {
+    "controller.py": "2ac1ee9b1cd74c9fb0f68bd1eea54993bf4bfd43054fc61e289f70125dd91ecb",
+    "common.py": "586d72e319477cb38d9caccfacc976d38168f46f86d3e87632bc89ecc3e64c77",
+    "observer.py": "36b6196978dcc997e2903864dc218e44f2011b326261c4fec64c2dbbe1abeb0b",
+    "catalog.json": "761a34cdd64053f5c66534b4cc23927df28db8a3c5a9f6e6b05405543a520fad",
+    "policy.json": "2fb6442d1deead11062fe02b2e4b2dfc2a4e152094a94420e34546220b8a8111",
+    "baseline.json": "3c57f8d1f73095397b75bac3ec0bc2c2ca1c651331dd1fab92b25bc083bee2e8"
+  },
+  "ROOT_release_sha256": "5395e4d8f37299d17774d98dcb0743cc6b46458ca9fa8564c332713ad8ceca0f",
+  "rounds": [
+    {
+      "leg": "A",
+      "mutations": [
+        {
+          "id": "SI5_PEER1000_ACCEPTED",
+          "killed": true,
+          "trial": {
+            "name": "A-SI5_PEER1000_ACCEPTED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "40106c6d0b67e7a5be79ebfd24475929bb7124e666cf0cca4391fb2eab199bb9",
+            "log_sha256": "875acae47c97f26be230d66b421bd543e3829296c569b667ea15dd01805b10a7",
+            "observation_sha256": "5169618dd69bfef7e8ee7313f87395b9cfd1ed6a024d6f1871348c974028422f",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_PREAUTH_READ",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_PREAUTH_READ",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "8f281920b4a73cabfc47cb200375ef09f5d1d68019126a3b97fe9be05ceb0678",
+            "log_sha256": "1575b4802608b0525e1b2c8162a89ff566cbf97a7528404f3e7805b678800302",
+            "observation_sha256": "cbdbd2c6da9650176a70f213093a6f02fe3d841694866ee11ab4c3bf9096e3f6",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_KERNEL_PID_FABRICATED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_KERNEL_PID_FABRICATED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "a8fd1db30e8744e95723036070de7997df24555aaa8697a920885f377c508e6e",
+            "log_sha256": "b7c5483b315e3d36b94a19339c398c80f9045bf75202e05590f27125e842cf80",
+            "observation_sha256": "191d08dd32fcd7c82521f8bfd83266c22757b10a65bc04a78450c083a823996e",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "SI5_CONNECTION_QUOTA_REMOVED",
+          "killed": true,
+          "trial": {
+            "name": "A-SI5_CONNECTION_QUOTA_REMOVED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "46d5d7a6a943f179dc68a7c887394c330f04bd51a662a722850728b2cc673ed9",
+            "log_sha256": "1565b035e5ccb53d47a9590dd60da6e41dcdb4cd2bd39f79c373898b973490d4",
+            "observation_sha256": "a2e24311b347693b10c3c8ddadb04c14b584c53e05e5b813e8831df725782f37",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_PREQUOTA_READ",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_PREQUOTA_READ",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "31593f1767d7605249c46071424c0ff7cf273fa562d3c6d174f13a1238c6884b",
+            "log_sha256": "b5f11d3032ded19221dfc9904b02a2b06060e79772efe002a30c25635e2d2a00",
+            "observation_sha256": "274ffe63dd2d4d5cb9f25ab8b7413c250315749394169097d7a5e55e4f88b099",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_REFUSED_SOCKET_NOT_CLOSED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_REFUSED_SOCKET_NOT_CLOSED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "0edea46b912c1af2bd2a711eb89580cfeb74ffd62ea13b767161d74976b0a5ae",
+            "log_sha256": "d9f0a0364494f728a7130abfec86e03dc314b0dc5b07e36aa54998f36ecd44b4",
+            "observation_sha256": "c1af9338e166da1562a438c34da84b66d9c6cb83af4f85fc1dfaeedc045ce594",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_LEASE_QUOTA_NOT_RELEASED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_LEASE_QUOTA_NOT_RELEASED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "e3c77482cf9da6e5c28c73878edd620b23fc6bddd0d44f8511f4fbb42fb36717",
+            "log_sha256": "24f4000f5bb1163889b5ac4c61716f0e87130251285538372f8adcf35c38856f",
+            "observation_sha256": "90e5baf1ac9b26e3ec3c926374acbac6b4ee8d215233e9e3f18ca3303d98d23b",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_FRAME_FAILURE_LEASE_NOT_CLOSED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_FRAME_FAILURE_LEASE_NOT_CLOSED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "bb3d30123e20cbabd9a13fe7e87a42d45a6b75826f222b019f0a566000613436",
+            "log_sha256": "c27a53d72d44fda224fd9885b3c70098e65fbfec9834870c34f87fa76eab21fb",
+            "observation_sha256": "12661bc15546df748e86d737ccf724720746eaad7f8ed6faa6211592b1ea6018",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_NONCORE_WRITE_VERB_ACCEPTED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_NONCORE_WRITE_VERB_ACCEPTED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "90b1e676d560eb85382e77da9dfeb373266fd1b3c2a689dae0e550c95baea869",
+            "log_sha256": "45f3019f280644ce3c6759c8572e11c351518f75472ee619da3050032ffab141",
+            "observation_sha256": "7b3a48bc8176184917ffe42b3769484dfe34c9e9d4f173fc30f6ec80a67b2854",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_OVERSIZE_BODY_READ_BEFORE_REFUSAL",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_OVERSIZE_BODY_READ_BEFORE_REFUSAL",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "775fa2633b1b848e751f9ffd8c040dc3bb121488751486f0b34a5c128464cb65",
+            "log_sha256": "0ae8301bb69b2e4a9b8189fd32f3bf1fd1df8f9bda79936f4c79eda47f30f1c8",
+            "observation_sha256": "cc48a197aee0177e46afcdd6ccc5aaf62c305f6d2d08483e735f535a0efaae1a",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "SI5_FRAME_DEADLINE_REMOVED",
+          "killed": true,
+          "trial": {
+            "name": "A-SI5_FRAME_DEADLINE_REMOVED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "870512d13e5bd1651f85a7f4cdeca898ed942cc66bb4b1c7fd6b839990514dcd",
+            "log_sha256": "a892bb0e2f9f85f6a09a5c3991a0f23e68f8feaa1a16c55c44c128348ab3aa38",
+            "observation_sha256": "620e8cab0a9009f1a6fa7dd07cb85f68977619ee380150e5e8b29315749a75cc",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_NEXT_FRAME_PREFETCH",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_NEXT_FRAME_PREFETCH",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "92f5ec2b7b5d55cefac3ec4e7d36ea8a9ee574a1031099fa1b5b89a2d7babe28",
+            "log_sha256": "f68571299652554b02f3010c3d1cc2c923276b5cdcae0e2ac1c8cea4a3e89f84",
+            "observation_sha256": "9ecadf6e11aa869f2d1131d4e8a244ec079dc6f326bf05c084d867b3fae50741",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "SI5_HUMAN_VERB_WIDENED",
+          "killed": true,
+          "trial": {
+            "name": "A-SI5_HUMAN_VERB_WIDENED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "c685e8252d1d5aba90f605417079f97d4c3032de69a2fb34505d6a0efc905c31",
+            "log_sha256": "49ef71acbdcd627bfae88a11a24a0ebc78e7c6cb939a49160b05af2ca7f89974",
+            "observation_sha256": "4001c2098b10a9073405f03e93bb15e028becf41496241cda789094d76e6dd52",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_BOOL_VERSION_ACCEPTED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_BOOL_VERSION_ACCEPTED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "6fb76c1470066a4076e9d8809e228688f5e695254595222b3fc5a18b90355da9",
+            "log_sha256": "ff045e0b8198734c69ee1f4b2b8484924863ba3d7278e9b8e6fcbf364809043c",
+            "observation_sha256": "9df7a765dc1e7b95fc7a6b3c5b2b17c774888a7038115ac36a184700fcb323af",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_UNKNOWN_VERSION_ACCEPTED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_UNKNOWN_VERSION_ACCEPTED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "9857a68dd600e6e2236cf63b0c7476c93468612e54f115595e73c83437022ddb",
+            "log_sha256": "96c4e7532970eeb9475378555a486e0637166b54059d9ce4e21bd8cfab45a54a",
+            "observation_sha256": "41127340578a8e062df2487b71053d4052309b1ac32069c9e514e5aa3e36d31e",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_OUTER_PEER_FIELDS_IGNORED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_OUTER_PEER_FIELDS_IGNORED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "ff60f87df9cf36feaa3fa6a3b6d1ab7fdbe94076110634df960b8906d29cdb26",
+            "log_sha256": "a850e86c8cd305ca58f24b24179ce8d0c40a564bdb67a8bdd3e22eebd8ff0395",
+            "observation_sha256": "b80b9d3de2b3d37133052925068d6ae25b89156b18bd9424f31be89d1e58a1f6",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_NONCANONICAL_FRAME_ACCEPTED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_NONCANONICAL_FRAME_ACCEPTED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "42de5b8261acf819f7371652c0ed0882ba370448c3d891eff72fdf7dad467ff9",
+            "log_sha256": "00cd38c14da70939b9193f358f2682543425119ee2a413f1a0e57e61559a8fc3",
+            "observation_sha256": "e8fc7aa3cc8d26dc6e1a227235efe8cbc346ce129322b71157acbfff4dbea066",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_PEER_POLICY_MUTABLE",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_PEER_POLICY_MUTABLE",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "5ed488252159fdc1e229a77b4d8b310486fa1afb8a7325b8500b410bd8049123",
+            "log_sha256": "a0c280d131371ec9d63b1cb7f7714faf67e1be87bf05a8ef0e6a8e0a9e786841",
+            "observation_sha256": "b8c991c26810a740070f3d7502e20e7cc0d89ef4e4b2a8eff6146f767cd7b433",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_UNSUPPORTED_PA_MODE_FALLBACK",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_UNSUPPORTED_PA_MODE_FALLBACK",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "716d4aa17f981e7892d288ab42fb4cb8a0b2bb6046148707aca7d4f091af0898",
+            "log_sha256": "25e4a9abd70bdd3199a0710967878061e5826a8120d34d7e7114aa9784186222",
+            "observation_sha256": "e8fedaff3562be769e9ab17fa5d9d0bac118ecf28a997660129ad569f5544725",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_CANCELLATION_LEASE_NOT_CLOSED",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_CANCELLATION_LEASE_NOT_CLOSED",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "4167d1d13a18a95fce4e8415c90d65931352f8bb0946ba8a017e9055651cf6cf",
+            "log_sha256": "b28bee1c646004519534bcb3b8de8d7f01d27f22e8d5f2cfbadaa7cbf6eddbfa",
+            "observation_sha256": "ca4e89ce86ea53937f893da4a40e176be7ab49c4aae31e04f12a74e7a67858cc",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        }
+      ],
+      "pristine": {
+        "name": "A-pristine",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+          "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+          "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+          "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+          "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+          "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+          "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+          "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+          "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+          "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+          "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+          "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+        ],
+        "expected_ids": [
+          "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+          "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+          "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+          "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+          "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+          "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+          "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+          "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+          "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+          "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+          "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+          "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+        ],
+        "outcomes": {
+          "passed": 16
+        },
+        "exit": 0,
+        "raw_sha256": "7d5cb0b59578e430d5945d9bb1cfe4a7322e7164976520ca22337c09ce15706c",
+        "log_sha256": "5d5f278aaca35c37a9285de6b8127380f6e10117632b046d1c7e8aacb9cfe3b8",
+        "observation_sha256": "1c182d9722d94e08abc951ffb99a628ebdfc2ae36711d94aa359ed1a5cfc4c7b",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      },
+      "restored": {
+        "name": "A-restored",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+          "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+          "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+          "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+          "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+          "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+          "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+          "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+          "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+          "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+          "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+          "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+        ],
+        "expected_ids": [
+          "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+          "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+          "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+          "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+          "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+          "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+          "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+          "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+          "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+          "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+          "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+          "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+        ],
+        "outcomes": {
+          "passed": 16
+        },
+        "exit": 0,
+        "raw_sha256": "275a08a8fba65a25deb75c544497fd02441a1d34c505e36e064852d80ebd8fe3",
+        "log_sha256": "c61dd9017b07e5ad516be946ec341eaa0e5e4e23391ff2a200ccb777b51dae40",
+        "observation_sha256": "1c182d9722d94e08abc951ffb99a628ebdfc2ae36711d94aa359ed1a5cfc4c7b",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      }
+    },
+    {
+      "leg": "B",
+      "mutations": [
+        {
+          "id": "SI5_PEER1000_ACCEPTED",
+          "killed": true,
+          "trial": {
+            "name": "B-SI5_PEER1000_ACCEPTED",
+            "leg": "B",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "be3ea98af0daba84cffa913b2cf79a933ef5ae852070f6e8e30b999427d2b027",
+            "log_sha256": "9a0f8609aa9b942f4497976f7f41d1d4d71283842a0e491611373125934a687a",
+            "observation_sha256": "5169618dd69bfef7e8ee7313f87395b9cfd1ed6a024d6f1871348c974028422f",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_PREAUTH_READ",
+          "killed": true,
+          "trial": {
+            "name": "B-NEW_PREAUTH_READ",
+            "leg": "B",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "9a4d16e1e8b9e6c0e64db8cc2a993b17ea70af4214ea831998c126105717b027",
+            "log_sha256": "2854465baeec46862e2bcd8284bb767c0894e33cc927f7559856e01237df4659",
+            "observation_sha256": "cbdbd2c6da9650176a70f213093a6f02fe3d841694866ee11ab4c3bf9096e3f6",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_KERNEL_PID_FABRICATED",
+          "killed": true,
+          "trial": {
+            "name": "B-NEW_KERNEL_PID_FABRICATED",
+            "leg": "B",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "736637c95a7a9766c6b4e09344f3eacbb110b72f7dfc0769b6eeeb3b264e7152",
+            "log_sha256": "a64f294e91386f4a247301124a01895339fdddf21c9029acd4c04fd2ea36c294",
+            "observation_sha256": "191d08dd32fcd7c82521f8bfd83266c22757b10a65bc04a78450c083a823996e",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "SI5_CONNECTION_QUOTA_REMOVED",
+          "killed": true,
+          "trial": {
+            "name": "B-SI5_CONNECTION_QUOTA_REMOVED",
+            "leg": "B",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "bac99ff1cc92ebed57d199aa96a0fb7c17aeb981517bc39259c4709a4a35ba0a",
+            "log_sha256": "bbfdba0ce0cea6137ce5e0cd1b308d5d9e35d92a91d6936f54f8a3a52570f931",
+            "observation_sha256": "a2e24311b347693b10c3c8ddadb04c14b584c53e05e5b813e8831df725782f37",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_PREQUOTA_READ",
+          "killed": true,
+          "trial": {
+            "name": "B-NEW_PREQUOTA_READ",
+            "leg": "B",
+            "selectors": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "expected_ids": [
+              "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "129c9ece988e2a3a4ee97277005d9f85c919a0056a3b361f71502e5a6e2af99e",
+            "log_sha256": "7c8bd9d8752f383de1e45e9974d47c39df79fff8fa272be35fc56ac330906e37",
+            "observation_sha256": "274ffe63dd2d4d5cb9f25ab8b7413c250315749394169097d7a5e55e4f88b099",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        }
+      ],
+      "pristine": {
+        "name": "B-pristine",
+        "leg": "B",
+        "selectors": [
+          "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+          "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+          "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+          "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+          "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+          "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+          "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+          "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+          "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+          "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+          "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+          "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+        ],
+        "expected_ids": [
+          "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+          "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+          "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+          "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+          "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+          "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+          "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+          "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+          "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+          "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+          "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+          "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]",
+          "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+        ],
+        "outcomes": {
+          "passed": 16
+        },
+        "exit": 0,
+        "raw_sha256": "3efd43803720596a0c56b69f0ab9ffe93bf294e62be5e3082a93e4a7f5197f8d",
+        "log_sha256": "94b648b01972bb254836ec71741faecc98a9a8cb8407d550b107bd61985ee697",
+        "observation_sha256": "1c182d9722d94e08abc951ffb99a628ebdfc2ae36711d94aa359ed1a5cfc4c7b",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      }
+    }
+  ],
+  "native_trials": 28,
+  "mutant_trials": 25,
+  "full_phase_acceptance": false
+}

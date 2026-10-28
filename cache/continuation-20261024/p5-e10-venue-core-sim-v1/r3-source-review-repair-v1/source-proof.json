@@ -1,0 +1,33 @@
+{
+  "status": "EXACT_ROOT_REVIEW_SOURCE_REPAIR_SCOPE_GREEN_NATIVE_PENDING",
+  "base_source": "a874c0885c7f8c88a34dde9f7b49591d31f18527",
+  "claim_sha256": "8153ec033c57f1285fbe2c8486f5b69a69ab6815da20e52cbfa7fa54903aa7c8",
+  "owned_sha256": {
+    "src/trader_domain/venue_core.py": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
+    "src/trader/adapters/sim/exchange.py": "2381a1d602d2f35e684913ae1c7439a659f85bce36fd385f8f9ee035d53b8a55",
+    "tests/unit/sim/test_venue_core.py": "2c2b66be86a47b256092325bc2211bc34963d3ead1e71f24978a9b213f0fce37",
+    "tests/unit/sim/test_sim_exchange.py": "7773be79f4430df3ce404794d123600c28ffa1fc1402aca5ad713832c347b33f"
+  },
+  "only_changed_Core_methods": [
+    "_check_liquidation",
+    "_execute",
+    "_liquidate",
+    "_triggers",
+    "delever"
+  ],
+  "exact_original_new_increase_leverage_and_initial_margin_checks_held": true,
+  "tier_and_negative_wallet_checks_held": true,
+  "all_other_Core_and_Sim_AST_held_except_single_total_call": true,
+  "all_old_test_function_AST_held_except_exact_liquidation_requirement_correction": true,
+  "liquidation_assertion_indices_changed_only": [
+    3,
+    5
+  ],
+  "liquidation_requirement": "P5plan9cc \u00a78 line979 computed isolated liquidationprice;978 separately walked stops. Old mark90/fee1.125 model assertion historical requirement-unqualified. New exactFraction1000/11price and25/22fee.",
+  "no_precision_waiver": "MATH400/SUM400 unchanged; exact copy_abs for ambient magnitude paths; existing _total aggregate.",
+  "Pfile8_bytes_and_all_profiles_threshold_configuration_held": true,
+  "Pfile8_sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
+  "old_4_M5_witness_AST_held": true,
+  "no_extra_source_scope": true,
+  "whole_E10_or_phase_acceptance": false
+}

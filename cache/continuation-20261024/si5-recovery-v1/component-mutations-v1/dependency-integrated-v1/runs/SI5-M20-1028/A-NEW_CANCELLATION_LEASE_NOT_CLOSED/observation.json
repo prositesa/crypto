@@ -1,0 +1,67 @@
+{
+  "collected": [
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]"
+  ],
+  "node_origins": {
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]": {
+      "path": "tests/safebox/gate/test_admission.py",
+      "sha256": "ff236992375146becafa7eff97fb660660b979b5a9bfe2793e44d7b9bb4196b2"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+      "phase": "call",
+      "outcome": "failed",
+      "predicate": "AssertionError",
+      "exception_type": "AssertionError",
+      "project_frames": [
+        {
+          "path": "tests/safebox/gate/test_admission.py",
+          "function": "test_context_error_releases_exactly_one_slot",
+          "line": 136,
+          "sha256": "ff236992375146becafa7eff97fb660660b979b5a9bfe2793e44d7b9bb4196b2"
+        }
+      ]
+    },
+    {
+      "id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    }
+  ],
+  "actual_worker_uid_gid_groups": {
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "gid": [
+      1000,
+      1000,
+      1000
+    ],
+    "groups": []
+  },
+  "WORK_before_collection_exact": true,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "WORK_expected_before_and_after_tests": true,
+  "source_ZIP_controls_release_exact": true,
+  "WORK_final_pristine_restored": true,
+  "exit_status": 1
+}

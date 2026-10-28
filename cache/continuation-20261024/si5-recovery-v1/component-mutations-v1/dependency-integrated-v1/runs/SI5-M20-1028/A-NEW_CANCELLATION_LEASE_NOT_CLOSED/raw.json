@@ -1,0 +1,51 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_CANCELLATION_LEASE_NOT_CLOSED\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:56:10.919720+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 69884,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.7,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 2.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+              "kind": "failed",
+              "fingerprint": "70d9c4d02411414a304b10a1c75eb2f76ed5c26c24dddb689f5d18b3e4f95c56",
+              "lines": [
+                "E       assert 1 == 0",
+                "E        +  where 1 = <trader_safebox.gate.admission.Admission object at 0x?>.connection_count"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

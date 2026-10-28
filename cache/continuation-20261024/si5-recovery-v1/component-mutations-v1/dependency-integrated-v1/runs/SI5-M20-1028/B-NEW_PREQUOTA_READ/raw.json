@@ -1,0 +1,57 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\B-NEW_PREQUOTA_READ\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:59:12.451863+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 70000,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.2,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+              "kind": "failed",
+              "fingerprint": "1457081d796e0d0e6dcd279140289cb365ad8d1c0fe8b2e990f8c376e5dc71ea",
+              "lines": [
+                "E               AssertionError: assert b'ueued native bytes' == b'queued native bytes'",
+                "E",
+                "E                 At index 0 diff: b'u' != b'q'",
+                "E",
+                "E                 Full diff:",
+                "E                 - (b'queued native bytes')",
+                "E                 ?    -",
+                "E                 + (b'ueued native bytes')"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

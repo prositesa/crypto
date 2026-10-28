@@ -1,0 +1,40 @@
+{
+  "attempt": "r1",
+  "files": {
+    "src/trader_domain/venue_core.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (104 > 100)\n   --> src\\trader_domain\\venue_core.py:766:101\n    |\n764 |                 boundary = self.liquidation_price()\n765 |                 if boundary is None:\n766 |                     raise ValueError(\"no positive liquidation boundary in the supplied synthetic table\")\n    |                                                                                                     ^^^^\n767 |                 # P5\u00a78 line979: execute at that computed approximation. The\n768 |                 # sampled adverse mark proves the cross, not a stop-style walk.\n    |\n\nFound 1 error.\n",
+      "format_exit": 0,
+      "sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b"
+    },
+    "src/trader/adapters/sim/exchange.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "2381a1d602d2f35e684913ae1c7439a659f85bce36fd385f8f9ee035d53b8a55"
+    },
+    "tests/unit/sim/test_venue_core.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (110 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:388:101\n    |\n386 |     assert engine.quantity == 1\n387 |     # Exact independent facts: equity4+(100-101)=3 > maintenance100*0.01=1.\n388 |     closing = engine.accept(order(engine.profile, serial=2, quantity=\"0.5\", side=Side.SELL, reduce_only=True))\n    |                                                                                                     ^^^^^^^^^^\n389 |     assert closing.status is OrderStatus.FILLED\n390 |     assert closing.executed_quantity == D(\"0.5\")\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:403:101\n    |\n402 | @pytest.mark.parametrize(\"operation\", [\"close_position\", \"adl\"])\n403 | def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context(operation: str) -> None:\n    |                                                                                                     ^^^^^\n404 |     whole = D(\"1.\" + \"0\" * 38 + \"1\")\n405 |     p = profile(fee=\"0\").model_copy(update={\"quantity_step\": D(\"1e-39\"), \"minimum_quantity\": D(\"1e-39\")})\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:405:101\n    |\n403 | def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context(operation: str) -> None:\n404 |     whole = D(\"1.\" + \"0\" * 38 + \"1\")\n405 |     p = profile(fee=\"0\").model_copy(update={\"quantity_step\": D(\"1e-39\"), \"minimum_quantity\": D(\"1e-39\")})\n    |                                                                                                     ^^^^^\n406 |     engine, clock = core(p)\n407 |     engine.observe(frame())\n    |\n\nline-too-long: Line too long (139 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:424:101\n    |\n422 | \u2026\n423 | \u2026\n424 | \u2026.now_utc_ns(), mark=\"95\", bids=((\"94\", \"10\"),), asks=((\"96\", \"10\"),), contract=\"95\"))\n    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n425 | \u2026_order_id\n426 | \u2026\n    |\n\nFound 10 errors (6 fixed, 4 remaining).\n",
+      "format_exit": 0,
+      "sha256": "2c2b66be86a47b256092325bc2211bc34963d3ead1e71f24978a9b213f0fce37"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (104 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:352:101\n    |\n350 |         second = p.model_copy(update={\"key\": second_key, \"brackets\": second_table})\n351 |         settings = SimSettings(scope=p.capabilities.scope, profiles=(p, second),\n352 |             capital=(SimCapital(key=p.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10),\n    |                                                                                                     ^^^^\n353 |                      SimCapital(key=second.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10)),\n354 |             dual_side_position=False, multi_assets_margin=False)\n    |\n\nline-too-long: Line too long (110 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:353:101\n    |\n351 |         settings = SimSettings(scope=p.capabilities.scope, profiles=(p, second),\n352 |             capital=(SimCapital(key=p.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10),\n353 |                      SimCapital(key=second.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10)),\n    |                                                                                                     ^^^^^^^^^^\n354 |             dual_side_position=False, multi_assets_margin=False)\n355 |         exchange = SimExchange(settings, ManualClock(NOW), FaultScript(()))\n    |\n\nline-too-long: Line too long (107 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:356:101\n    |\n354 |             dual_side_position=False, multi_assets_margin=False)\n355 |         exchange = SimExchange(settings, ManualClock(NOW), FaultScript(()))\n356 |         exchange.observe(p.key, frame(mark=\"1\", contract=\"1\", bids=((\"0.99\", \"10\"),), asks=((\"1\", \"10\"),)))\n    |                                                                                                     ^^^^^^^\n357 |         exchange.observe(second.key, frame(mark=\"2\", contract=\"2\", bids=((\"2\", \"10\"),), asks=((\"2.01\", \"10\"),)))\n358 |         buy, sell = order(p), order(second, serial=2, side=Side.SELL)\n    |\n\nline-too-long: Line too long (112 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:357:101\n    |\n355 |         exchange = SimExchange(settings, ManualClock(NOW), FaultScript(()))\n356 |         exchange.observe(p.key, frame(mark=\"1\", contract=\"1\", bids=((\"0.99\", \"10\"),), asks=((\"1\", \"10\"),)))\n357 |         exchange.observe(second.key, frame(mark=\"2\", contract=\"2\", bids=((\"2\", \"10\"),), asks=((\"2.01\", \"10\"),)))\n    |                                                                                                     ^^^^^^^^^^^^\n358 |         buy, sell = order(p), order(second, serial=2, side=Side.SELL)\n359 |         await exchange.submit_order(DispatchToken(buy.dispatch_key), buy, deadline_ns=DEADLINE)\n    |\n\nline-too-long: Line too long (134 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:362:101\n    |\n360 | \u2026ell.dispatch_key), sell, deadline_ns=DEADLINE)\n361 | \u2026\n362 | \u2026ow=NOW+1, mark=mark, contract=\"2\", bids=((\"1.99\", \"10\"),), asks=((\"2.01\", \"10\"),)))\n    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n363 | \u2026=2, now=NOW+1, mark=\"3\", contract=\"3\", bids=((\"2.99\", \"10\"),), asks=((\"3.01\", \"10\"),)))\n364 | \u2026short(2-3) = 1e-39.\n    |\n\nline-too-long: Line too long (138 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:363:101\n    |\n361 | \u2026\n362 | \u2026=NOW+1, mark=mark, contract=\"2\", bids=((\"1.99\", \"10\"),), asks=((\"2.01\", \"10\"),)))\n363 | \u2026, now=NOW+1, mark=\"3\", contract=\"3\", bids=((\"2.99\", \"10\"),), asks=((\"3.01\", \"10\"),)))\n    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n364 | \u2026ort(2-3) = 1e-39.\n365 | \u2026ction(3))\n    |\n\nFound 9 errors (3 fixed, 6 remaining).\n",
+      "format_exit": 0,
+      "sha256": "7773be79f4430df3ce404794d123600c28ffa1fc1402aca5ad713832c347b33f"
+    }
+  },
+  "native": 0,
+  "ruff": {
+    "exit": 0,
+    "diagnostics": [],
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 4 source files\n",
+    "stderr": ""
+  }
+}

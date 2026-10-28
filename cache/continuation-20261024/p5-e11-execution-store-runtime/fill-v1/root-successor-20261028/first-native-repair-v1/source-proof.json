@@ -1,0 +1,24 @@
+{
+  "status": "REPAIR_STATIC_READY_NATIVE_NOT_RUN",
+  "pins": {
+    "tests/unit/execution/test_oms_fills.py": "82fd4e47d27c5ee3319be7933c52eefa83e74d0470a79b10541f2bcd089687d8",
+    "tests/architecture/rules/scope.py": "73a68ba4dbe805f627bf4a4f116b0519db76700575e07227098d8ee0947f973d"
+  },
+  "selectors_A": [
+    "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects"
+  ],
+  "counts": {
+    "A": 3,
+    "B": 1
+  },
+  "all_old_grants_held_AST": true,
+  "OMS_product_and_reservation_source_unchanged": true,
+  "all_assertions_unchanged": true,
+  "reserved_request": [],
+  "reason_A3": "2 failed plus directly affected old stale-grant check; no unrelated replay"
+}

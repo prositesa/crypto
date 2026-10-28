@@ -92,13 +92,16 @@ def record_qualifies(prior,record,contracts,pins,mutant=None,round_number=None):
             and sorted(record["expected_node_ids"])==sorted(ids) and record["problems"]==[],"trial scope/problems differ")
     expected={**pins,**(bound["mutated_target_sha256"] if mutant else {})};raw={};artifacts={}
     for kind,field in (("official","official_sha256"),("observation","observation_sha256"),("log","log_sha256")):
-        rel=name+("."+kind+".json" if kind!="log" else ".log");data=(prior/rel).read_bytes()
+        rel=name+("."+kind+".json" if kind!="log" else ".log");path=prior/rel
+        require(not path.is_symlink() and stat.S_ISREG(path.lstat().st_mode),"prior raw must be regular")
+        data=path.read_bytes()
         require(sha(data)==record[field],"prior raw artifact differs:"+rel)
         artifacts[rel]=sha(data)
         if kind!="log":raw[kind]=json.loads(data.decode("utf-8"))
     report,observation=normalize_recorders(raw["official"],raw["observation"],expected)
     code=1 if mutant else 0
-    require(record["pytest_exit"]==code and record["outcomes"]==report["outcomes"],"prior native outcome differs")
+    require(type(record["pytest_exit"]) is int and type(report["exit_status"]) is int and type(observation["exit_status"]) is int
+            and record["pytest_exit"]==code and record["outcomes"]==report["outcomes"],"prior native outcome differs")
     require(not qualify(report,observation,code,ids,kill=bool(mutant),contract=bound,semantic_approved=True),"prior raw causal proof refuses")
     _,classification=causal_failures([c for c in observation["calls"] if c["outcome"]=="failed"],bound,semantic_approved=True)
     require(record["causal_classification"]==classification,"prior causal classification differs")
@@ -152,9 +155,14 @@ def create_recovery_seal(control,archive,prior,gate):
             and sha((control/"strict_plugin.py").read_bytes())==OLD_BUNDLE["strict_plugin.py"],"observer/qualification changed")
     data=prior_checkpoint(prior,manifest,contracts)
     proof=load(control/"actual-paused-pristine-proof.json");issued=load(control/"root-one-interrupt-issued.json");signal=load(control/"root-one-interrupt-release.json")
+    require(proof["manifest_sha256"]==MANIFEST_SHA and proof["work_identity"]["source_head"]==SOURCE_HEAD
+            and proof["filemap_sha256"]==sha(json.dumps(manifest["files"],sort_keys=True,separators=(",",":")).encode("utf-8")), "paused WORK proof belongs to different source")
     require(proof["status"]=="ACTUAL_PAUSED_PRISTINE_NO_CHILD_READONLY_VERIFIED"
             and proof["work_identity"]["pristine"] is True and proof["work_identity"]["actual_files"]==1530
             and proof["work_identity"]["directories_equal"] is True and proof["no_pytest_child"] is True,"actual user-paused WORK/nochild proof missing")
+    require(signal["status"]=="ONE_INTERRUPT_RELEASED_AFTER_ACTUAL_PAUSED_PRISTINE_PROOF"
+            and issued["helper_stdout"]=="ONE_SIGINT_QUEUED_TO_EXACT_INNER_54974"
+            and issued["unpause_stdout"]==proof["container_id"], "Root one-signal execution facts differ")
     require(signal["authority"]=="ROOT" and signal["proof_sha256"]==sha((control/"actual-paused-pristine-proof.json").read_bytes())
             and signal["pid"]==proof["inner_pid"]==54974 and signal["parent"]==proof["inner_ppid"]==54962
             and issued["status"]=="ONE_SIGINT_QUEUED_AND_UNPAUSED"
@@ -180,6 +188,10 @@ def create_recovery_seal(control,archive,prior,gate):
                "source_manifest_sha256":MANIFEST_SHA,"source_zip_sha256":ZIP_SHA,"actual_paused_root_chain":external,
                "native_final_SOURCE_WORK_ZIP_true":True,"fresh_host_SOURCE_endpoint_exact":True,
                "whole_old_attempt":"RED_OR_UNQUALIFIED retained","qualified_reuse_count":29,"native_replays":0}
+    expected_dirs={"."}
+    for name in manifest["files"]:
+        expected_dirs.update(parent.as_posix() for parent in Path(name).parents)
+    require(directories(archive/"source",gate.PRUNED_DIRECTORIES)==expected_dirs, "qualified SOURCE directory inventory differs")
     return {"schema":"SI2_ONE_USER_PAUSED_R3_SEAL_V1","source_head":SOURCE_HEAD,"source_manifest_sha256":MANIFEST_SHA,
             "source_zip_sha256":ZIP_SHA,"payload_sha256":PAYLOAD_SHA,"contracts_sha256":OLD_BUNDLE["contracts-r3.json"],
             "old_bundle":OLD_BUNDLE,"old_run":OLD_RUN,"companion":companion,"checkpoint":data,

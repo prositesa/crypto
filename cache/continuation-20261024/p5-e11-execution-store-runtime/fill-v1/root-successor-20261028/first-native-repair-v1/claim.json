@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "status": "CLAIM_BEFORE_FAILED_CAUSE_REPAIR",
+  "source_head": "93ee08eed8f12ce223a5745e64396681ddb24e65",
+  "owner": "ROOT Codex01a18144/phase_closure_audit/win-naji",
+  "explicit_scope_extension": "ROOT authorizes exact OMS SCOPE-LATER row in scope.py under existing E11; no general grant/skip/hash bypass and no Bus row edit",
+  "paths": [
+    "tests/unit/execution/test_oms_fills.py",
+    "tests/architecture/rules/scope.py"
+  ],
+  "preimage_pins": {
+    "tests/unit/execution/test_oms_fills.py": "5fb8be77804615e90d587edc090daa9df38d4b9ebc04f8cf365f6d58cb7b3122",
+    "tests/architecture/rules/scope.py": "c65133b34a25ce88a88c81c7b4ef8adfb383d3b123ae84772ebb24433497864c"
+  },
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "source_product_unchanged": [
+    "src/trader/execution/oms.py",
+    "src/trader/store/repos/reservations.py"
+  ],
+  "failure_preserved_sha256": "bffbea4aa97af4e9277408004bba766ed659c8f90f6b6c19a03674bc055619b6",
+  "repair": "Capture reopened startup audit head before duplicate; add exact missing class OMS grant, all old grants held. Re-run failed reopen A/B, failed scope A and direct stale-grant A because its actual grant-set input changed.",
+  "no_native_before_freeze_AST": true
+}

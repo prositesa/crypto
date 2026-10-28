@@ -1,0 +1,145 @@
+{
+  "authority": "ROOT",
+  "status": "ACCEPT_EXACT_M21_POSITIVE_CALL_CONTRACT_BREACH_B_ONLY",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_files": 1546,
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "catalog_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "original_candidate": {
+    "id": "M21_BATCH_DOUBLE_PUBLICATION",
+    "source_path": "src/trader_safebox/vault/filevault.py",
+    "function": "_perform_owner",
+    "source_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "function_AST_sha256": "c8f6855089f342e8a044a504a56e54d36af8bc9f691cb6e7afd7614df1338215",
+    "exact_before": "    _publish(ctx, data, generation)",
+    "exact_after": "    _publish(ctx, data, generation)\n    if operation.kind == \"batch\":\n        _publish(ctx, data, generation)",
+    "mutant_source_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+    "selector": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+    "test_source_sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6",
+    "obligation": "Atomic producer invokes actual publication exactly once",
+    "required_call_failure_predicate": "AssertionError",
+    "AST_selector_and_mutant_syntax_validated": true,
+    "native_status": "NOTRUN_CANDIDATE_NOT_KILLED"
+  },
+  "causal_summary": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\causal-summary.pending-ROOT.json",
+    "sha256": "26f217ffb384680100e31bd97073001880bf1def9718472db6f64f861dabab6b"
+  },
+  "actual_CALL": {
+    "id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+    "phase": "call",
+    "outcome": "failed",
+    "exception_type": "trader_safebox.vault.errors.VaultPermissionError",
+    "is_predicted_fixed_exception": true,
+    "message_matches_prediction": true,
+    "context_is_none": true,
+    "project_traceback": [
+      {
+        "path": "tests/safebox/vault/test_atomic_batch.py",
+        "function": "test_batch_calls_the_actual_publication_once_with_a_complete_index",
+        "line": 67,
+        "file_sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6",
+        "matches_expected_trial_source": true
+      },
+      {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "FileVault.batch",
+        "line": 2040,
+        "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+        "matches_expected_trial_source": true
+      },
+      {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_finish_batch",
+        "line": 1423,
+        "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+        "matches_expected_trial_source": true
+      },
+      {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_raise_batch",
+        "line": 1418,
+        "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+        "matches_expected_trial_source": true
+      },
+      {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_raise_owner",
+        "line": 849,
+        "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+        "matches_expected_trial_source": true
+      },
+      {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_refuse_read",
+        "line": 322,
+        "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+        "matches_expected_trial_source": true
+      }
+    ]
+  },
+  "actual_publication_attempt_counts": {
+    "owner1": 1,
+    "owner2": 1,
+    "batch_owner3": 2
+  },
+  "actual_return_facts": [
+    {
+      "shape_matches_expected": true,
+      "primary": "REPLACE_RETURNED",
+      "previous": "REPLACE_RETURNED",
+      "barrier": "PRIMARY_FSYNC_RETURNED",
+      "reason": "OK",
+      "cleanup_failed": false
+    },
+    {
+      "shape_matches_expected": true,
+      "primary": "NOT_ATTEMPTED",
+      "previous": "UNCHANGED",
+      "barrier": "NONE",
+      "reason": "PERMISSIONS",
+      "cleanup_failed": false
+    }
+  ],
+  "reason": "The sole source mutation invokes batch publication twice. The first publication commits; the second attempt encounters its original stale inode and returns PERMISSIONS, making the otherwise valid positive batch call fail before the final assertion. Passing pristine/restored executions, exact mutated source frames and closed metadata prove the same once-only producer obligation. This does not prove two commits.",
+  "strict_probe_original_status_unchanged": "UNQUALIFIED_SINGLE_M21_DIAGNOSTIC_PRESERVED_FOR_ROOT_ADJUDICATION",
+  "strict_probe_exit_unchanged": 1,
+  "generic_exception_acceptance": false,
+  "exact_M21_exception_accepted": true,
+  "qualification_scope": "Only this exact M21 source/payload/test CALL/public type + PERMISSIONS + no context + six exact source frames, with official no foreign phase/setup/collection/skip and exact restore/identity. All other21 rows keep strict causal assertion predicates.",
+  "reuse": "Reuse this actual B mutant + pristine/restored same-witness proof; no probe replay. Future campaign needs only remaining43 of original44 mutant obligations plus its actual union calibration controls. No full-phase acceptance.",
+  "artifacts": {
+    "qualified.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\qualified.json",
+      "sha256": "dba4ebcedf716611157a464df75db6d1a965564e8ae288646fc1697b0867cbe9"
+    },
+    "probe-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\probe-result.json",
+      "sha256": "90c2d429745ea9df01367849704369422bf4383a0c028d33bb80bac3f8e079a1"
+    },
+    "container.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\container.log",
+      "sha256": "c3a273ea146148884517fcf154d9d5272fcb7c72195dbe24e05b1742beb35033"
+    },
+    "pristine.official.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\pristine.official.json",
+      "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+    },
+    "mutant.official.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\mutant.official.json",
+      "sha256": "6388770e19860ecfa818399872c36f47aad530f9243a3c02709deccf830542fb"
+    },
+    "restored.official.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\restored.official.json",
+      "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+    },
+    "mutant.observation.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\mutant.observation.json",
+      "sha256": "6d1353b60837425e8e106f352ac70ebd294726e203dcf9ea27fca3102f34e9d0"
+    },
+    "mutant.telemetry.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\probe-runs\\P6-SI4-ONE-M21-B-PROBE-20261028\\mutant.telemetry.json",
+      "sha256": "10c96ec46c53058e981f1b5b14f40c801b629173ab27afe024cd47dd3d92fd6c"
+    }
+  }
+}

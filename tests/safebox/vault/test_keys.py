@@ -1,9 +1,12 @@
 """Real isolated-vault key custody; RFC8032/8410 literals are public test data."""
 
 import base64
+import copy
 import hashlib
 import hmac
 import json
+import logging
+import pickle
 from typing import cast
 
 import pytest
@@ -262,3 +265,41 @@ def test_frozen_native_record_is_revalidated_before_signing(
     with pytest.raises(KeyRecordCorruptError, match="key record refused"):
         key.sign(b"")
     key.close()
+
+
+def test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture(
+    world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    manager = known(world, monkeypatch)
+    manager.generate("binance")
+    key = manager.signer("binance")
+    assert type(key) is owner.SigningKey
+    try:
+        assert repr(key) == str(key) == format(key, "anything") == "***"
+        caplog.clear()
+        logger = logging.getLogger("si4.public-rfc-signing-key")
+        with caplog.at_level(logging.INFO, logger=logger.name):
+            logger.info("key=%r", key)
+            logger.info("key=%s", key)
+            logger.info("key=%s", f"{key}")
+        messages = [record.getMessage() for record in caplog.records]
+        assert messages == ["key=***", "key=***", "key=***"]
+        rendered = "\n".join(messages)
+        for canary in (
+            PRIVATE_DER.hex(),
+            SEED.hex(),
+            base64.b64encode(PRIVATE_DER).decode("ascii"),
+            repr(PRIVATE_DER),
+        ):
+            assert canary not in rendered
+        for action in (copy.copy, copy.deepcopy, pickle.dumps):
+            with pytest.raises(TypeError):
+                action(key)
+    finally:
+        key.close()
+    assert key._private.is_wiped
+    assert repr(key) == str(key) == "***"
+    with pytest.raises(KeyMismatchError, match="key operation refused") as error:
+        key.sign(b"public-message")
+    assert error.value.__context__ is None
+    assert PRIVATE_DER.hex() not in str(error.value)

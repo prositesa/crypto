@@ -228,6 +228,7 @@ ARM64_SPOT_TESTS: Final = (
     "tests/safebox/sign/test_kraken.py",
     "tests/safebox/sign/test_okx.py",
     "tests/safebox/sign/test_wsauth.py",
+    "tests/safebox/vault/test_atomic_batch.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------

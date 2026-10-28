@@ -963,3 +963,58 @@ def test_a_legacy_exception_file_cannot_authorise_an_actual_failure(
     _fake_gate(monkeypatch, tmp_path, _strict_results(failure=("tests/t.py::broken", "failed")))
     assert gate.main(["gate", "--label", "L7"]) == EXIT_RED
     assert json.loads(exception_file.read_text(encoding="utf-8"))["pytest"][0]["owner"] == "L99"
+
+
+def test_arm64_spot_list_pins_atomic_batch_keys_and_signers() -> None:
+    expected = (
+        "tests/unit/scaffold/test_lock.py",
+        "tests/unit/store/test_volume.py",
+        "tests/unit/store/test_database_names.py",
+        "tests/unit/store/test_database_aliases.py",
+        "tests/unit/store/test_writer_lock.py",
+        "tests/unit/store/test_fault_kill.py",
+        "tests/unit/transport/test_wire_and_tls.py",
+        "tests/contract/stream/test_ws_transport_live.py",
+        "tests/unit/risk/test_risk_math_golden.py",
+        "tests/unit/risk/test_risk_math_properties.py",
+        "tests/unit/risk/test_determinism.py",
+        "tests/safebox/test_guard_rules.py",
+        "tests/safebox/frozen/test_guard_properties.py",
+        "tests/unit/vault/test_linux_vault_vectors.py",
+        "tests/unit/vault/test_file_vault_io.py",
+        "tests/unit/vault/test_linux_cli.py",
+        "tests/unit/transport/test_signing_rsa.py",
+        "tests/unit/vault/test_process_guard.py",
+        "tests/safebox/vault/test_atomic_file_replace.py",
+        "tests/safebox/vault/test_authenticated_payload.py",
+        "tests/safebox/vault/test_composition.py",
+        "tests/safebox/vault/test_entry_payload.py",
+        "tests/safebox/vault/test_file_header.py",
+        "tests/safebox/vault/test_file_vault_read.py",
+        "tests/safebox/vault/test_held_index_auth.py",
+        "tests/safebox/vault/test_index_codec.py",
+        "tests/safebox/vault/test_key_intake.py",
+        "tests/safebox/vault/test_masker_floor.py",
+        "tests/safebox/vault/test_names.py",
+        "tests/safebox/vault/test_portable_contract.py",
+        "tests/safebox/vault/test_scrub.py",
+        "tests/safebox/vault/test_secret.py",
+        "tests/safebox/vault/test_secret_scan.py",
+        "tests/safebox/vault/test_shared_kat.py",
+        "tests/safebox/vault/test_subkeys.py",
+        "tests/safebox/vault/test_vault_contract.py",
+        "tests/safebox/vault/test_vault_key.py",
+        "tests/safebox/vault/test_writer_runtime.py",
+        "tests/safebox/vault/test_keys.py",
+        "tests/safebox/sign/test_binance.py",
+        "tests/safebox/sign/test_bybit.py",
+        "tests/safebox/sign/test_custody.py",
+        "tests/safebox/sign/test_kraken.py",
+        "tests/safebox/sign/test_okx.py",
+        "tests/safebox/sign/test_wsauth.py",
+        "tests/safebox/vault/test_atomic_batch.py",
+    )
+    assert expected == ARM64_SPOT_TESTS
+    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 46
+    for name in expected:
+        assert (PROJECT_ROOT / name).is_file(), name

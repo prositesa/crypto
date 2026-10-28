@@ -8,7 +8,7 @@ from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.market_ports import MarketView
 from trader_domain.market_quality import VerdictStatus
 from trader_domain.order_book import BookState
-from trader_domain.paper_ports import PaperContractPrices, PaperEngineRecord
+from trader_domain.paper_ports import PaperContractPrices, PaperContractPrint, PaperEngineRecord
 from trader_domain.venue_core import LiquidityLevel, MarketFrame
 from trader_domain.venue_profile import VenueProfile
 
@@ -18,6 +18,7 @@ class PaperObservation:
     frame: MarketFrame
     book_update_id: int
     mark_event_ms: int
+    contract_event_ms: int
     new_book: bool
 
 
@@ -59,6 +60,9 @@ class PaperMarket:
             or snapshot.record.family is not profile.family
         ):
             raise ValueError("exact listing snapshot and book are required")
+        if type(contract) is not PaperContractPrint:
+            raise ValueError("exact original native contract-price publication required")
+        contract=PaperContractPrint.model_validate(dict(vars(contract)),strict=True)
         mark = snapshot.mark
         top = snapshot.top
         if (
@@ -94,8 +98,19 @@ class PaperMarket:
             or top.update_id < book.last_update_id
         ):
             raise ValueError("book/top lineage is unavailable or inconsistent")
-        if self.view.verdict(key.symbol).status is not VerdictStatus.PASS:
+        verdict = self.view.verdict(key.symbol)
+        if (
+            verdict.status is not VerdictStatus.PASS
+            or verdict.provisional
+            or verdict.excluded
+            or not verdict.gate_open
+            or not verdict.book_judged
+        ):
             raise ValueError("Phase3 market verdict does not permit current Paper matching")
+        if prior.mark_event_ms is not None and mark.event_ms < prior.mark_event_ms:
+            raise ValueError("mark publication regressed across committed state")
+        if prior.contract_event_ms is not None and contract.event_ms < prior.contract_event_ms:
+            raise ValueError("contract-price publication regressed across committed state")
         new_book = prior.book_update_id != book.last_update_id
         if prior.book_update_id is not None and book.last_update_id < prior.book_update_id:
             raise ValueError("book identity regressed")
@@ -114,4 +129,6 @@ class PaperMarket:
             and (frame.bids != prior.frame.bids or frame.asks != prior.frame.asks)
         ):
             raise ValueError("same book identity changed bytes")
-        return PaperObservation(frame, book.last_update_id, mark.event_ms, new_book)
+        return PaperObservation(
+            frame, book.last_update_id, mark.event_ms, contract.event_ms, new_book
+        )

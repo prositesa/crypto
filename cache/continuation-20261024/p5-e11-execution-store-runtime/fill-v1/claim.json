@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "task": "P5 E11 bounded native fill and reservation outcome transaction",
+  "owner": "KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af / win-naji",
+  "branch": "codex/p5-e2-order-state",
+  "base_head": "ef65ee2d4ea6927345f2bee918f3e3900ddf7de8",
+  "claimed_date": "2026-10-28",
+  "plan": {
+    "path": ".cache/p5-design/PLAN.md",
+    "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "sections": ["2 steps 5-6", "5.1 O5-O6", "5.4 intent lifecycle", "E11 ReservationLedger outcome transaction"],
+    "amendments": ["P5 AMENDMENT 4 per-venue binding", "P5 AMENDMENT 5 no signing or venue-write authority"],
+    "effective_owner": "existing PR20 E11 owner; ROOT retains integrated review and merge"
+  },
+  "owned_source_paths": [
+    "src/trader/execution/oms.py",
+    "tests/unit/execution/test_oms_fills.py"
+  ],
+  "coordination_paths": ["docs/HANDOFF.md"],
+  "preflight": {
+    "existing_models": "OrderRecord/apply_evidence, Venue stream OrderEvent, ReservationEvent and ReservationLedger",
+    "existing_store": "DbJournal.note_pending, FillRow, RiskReservationRow, last_snapshot/keep_pending, AuditLog, replace_pending and outbox_pending",
+    "no_schema_change": "commission_asset remains in the native evidence JSON; FillRow keeps its existing fields",
+    "fixtures": "actual ReservationSpec plus dispatch binding and persisted ledger, not an order with missing reservation_id"
+  },
+  "contract": {
+    "operation": "OMS.fill(DispatchKey, OrderRecord, OrderEvidence) -> FillTransition",
+    "evidence_scope": "STREAM OrderEvent with exact trade_id, positive last_quantity equal to the state delta, last_price and order_trade_time_ms; REST/aggregate snapshots without those facts refuse",
+    "state": "PARTIALLY_FILLED or FILLED only, with exactly the pure PROTECT_FILL effect returned for a later Guard owner; no protection is claimed",
+    "reservation": "load the actual whole-book snapshot and reservation bound by reservation_id, DispatchKey, instrument, quantity and client id; apply_fill then confirm_terminal for FILLED, preserving filled exposure pending reconciliation",
+    "atomicity": "OrderEvent, FillRow, OrderRow, ReservationLedger, audit and the correctly typed outbox event in one WriterConnection.transaction",
+    "idempotency": "identical evidence returns the stored result without a new state revision, fill, reservation event, audit row or outbox; a different event with an existing native trade id refuses and rolls back",
+    "conflicts": "stale order snapshots, reservation faults, missing native fill facts, inconsistent trade ids or quantity bindings refuse without committing",
+    "metadata": "only the actual average_price and terminal zero-unfilled values update the OrderRow; unknown fields stay unknown"
+  },
+  "excluded": [
+    "schema, SQLAlchemy or a second writer",
+    "protection execution, risk arithmetic, engine, dispatch, network, signing or LIVE authority",
+    "aggregate REST fill synthesis, cancellation, recovery, system intents or unknown ownership",
+    "full OMS/E11/Phase5 acceptance, ARM, mutations, integrated review, merge or deployment"
+  ],
+  "verification": [
+    "seven real temporary-Store tests: partial, terminal, duplicate, native-id conflict, missing/mismatched fill facts, REST refusal and full rollback",
+    "Ruff/format/mypy for the two owned files",
+    "literal AST selector and reserved pytest request-name preflight",
+    "frozen Linux A/B for the new seven and seven affected architecture cases, then official tools",
+    "no replay of accepted intake, governor or whole phase suites"
+  ],
+  "sync_observation": "latest status returned the existing sync lock held; no lock break, watcher stop or deletion",
+  "status": "CLAIMED_BEFORE_SOURCE"
+}

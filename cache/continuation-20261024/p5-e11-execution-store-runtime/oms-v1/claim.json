@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "task": "P5 E11 OMS bounded atomic acknowledgement writer",
+  "owner": "KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af / win-naji",
+  "branch": "codex/p5-e2-order-state",
+  "base_head": "9b13a9e96cac26eff7a84209e701ab3d6ad7e834",
+  "claimed_date": "2026-10-28",
+  "plan": {
+    "path": ".cache/p5-design/PLAN.md",
+    "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "sections": ["2 steps 4-5", "5.1 O4 and idempotent native evidence", "E11 lines 1470-1508"],
+    "amendments": ["P5 AMENDMENT 4 per-venue binding", "P5 AMENDMENT 5 no signing or venue-write authority in OMS"],
+    "effective_owner": "existing PR20 E11 owner; ROOT retains integrated review and merge"
+  },
+  "owned_source_paths": [
+    "src/trader/execution/oms.py",
+    "src/trader/store/journal_db.py",
+    "tests/unit/execution/test_oms.py"
+  ],
+  "coordination_paths": ["docs/HANDOFF.md"],
+  "preflight": {
+    "native_models": "OrderRecord/OrderEvidence and apply_evidence in trader_domain.exec_machine are reused; no parallel state machine",
+    "actual_store": "one WriterThread, DbJournal, OrderRow, replace_pending CAS, AuditLog and event_outbox",
+    "atomicity_gap": "DbJournal.note currently opens its own transaction; add note_pending for a caller-owned transaction instead of nesting",
+    "legacy_behavior": "note retains its existing independent transaction and idempotent event behavior by delegating to note_pending"
+  },
+  "contract": {
+    "constructor": "OMS takes the actual DbJournal and its one WriterThread; no separate owner or database",
+    "operation": "acknowledge(DispatchKey, OrderRecord, OrderEvidence) -> OrderTransition",
+    "scope": "native evidence whose resulting state is ACKED with no external effects; duplicate evidence is idempotent; stale snapshots and mismatched row bindings refuse",
+    "transaction": "load and check the current OrderRow; insert evidence and audit; CAS the order state and audit; insert the matching outbox event in the same WriterConnection.transaction",
+    "duplicate": "a previously committed identical evidence event returns the current result without a new state revision, audit row or outbox event",
+    "rollback": "failure after the evidence insert rolls back evidence, order state, audit and outbox together",
+    "unsupported": "nonempty effects, fills, reservation changes, protection, cancel and other transitions refuse before I/O; no silent omission or pretend completion"
+  },
+  "excluded": [
+    "schema changes, SQLAlchemy or a second writer",
+    "engine, dispatch, network, signing, venue calls or LIVE authority",
+    "fills, ReservationLedger mutation, protection, cancellation, recovery or system intents",
+    "OMS restoration defaults for fields not present in OrderRow",
+    "full OMS/E11/Phase5 acceptance, ARM, mutations, integrated review, merge or deployment"
+  ],
+  "verification": [
+    "six real temporary-Store cases covering atomic commit, idempotency, stale binding, rollback, unsupported effects and legacy note",
+    "Ruff, format and mypy on the three owned files",
+    "literal AST selector and reserved pytest request-name preflight",
+    "frozen Linux A/B for new cases and concretely affected import/architecture checks, then official tools",
+    "no replay of accepted RateGovernor, intake or whole phase gates"
+  ],
+  "sync_observation": "latest status returned the existing sync lock held; no lock break, watcher stop or deletion",
+  "status": "CLAIMED_BEFORE_SOURCE"
+}

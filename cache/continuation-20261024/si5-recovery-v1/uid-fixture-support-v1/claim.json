@@ -1,0 +1,67 @@
+{
+  "status": "CLAIMED_BEFORE_EDIT_ROOT_EXPLICIT_EXTENSION",
+  "source_before": "84374ed4e5b3032f33b45d5cec805518dfbf5798",
+  "new_file": "scripts/linux_uid_peer_fixture.py",
+  "existing_exact_scope": {
+    "scripts/linux_gate.py": [
+      "add uid_fixture_spec wrapper",
+      "leg_spec wraps original ContainerSpec",
+      "arm64_main wraps original ContainerSpec",
+      "needed dataclasses.replace import only"
+    ],
+    "tests/unit/scaffold/test_linux_gate.py": [
+      "test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume exact inner-argv adapter assertions preserved",
+      "append finite fixture profile/control tests only"
+    ],
+    "tests/safebox/gate/test_admission.py": [
+      "native_peer and child fixture helpers replaced with bounded broker client",
+      "append bounded protocol tests only; ALL old testfunction AST/payload/assertions held"
+    ],
+    "src/trader_safebox/data/MANIFEST.toml": [
+      "sole existing FILE hash for test_admission.py"
+    ]
+  },
+  "held_test_function_AST": {
+    "tests/safebox/gate/test_admission.py": {
+      "test_actual_kernel_uid_pid_and_admission_reads_zero_bytes": "aed2839f5662e56e0ab6caad32f1b52e8b903e3ee10fa3e9359513f55dbee400",
+      "test_unlisted_kernel_uid_is_closed_before_any_read": "6e4799620ffea794e36bd140400e5de38b7e9ea074c5cfa99e7352c5b0cf54a4",
+      "test_core_quota_refuses_before_read_and_release_allows_next_connection": "c4cf94682396fdffde0662d29dcfe97234403a852600b30582a8a35dcb4a3856",
+      "test_twelve_actual_connections_and_independent_total_quota_guard": "ce9e6450b139af2f9dca313eeef5857c7d3266f7f9b8b8803589fc289f01ede3",
+      "test_context_error_releases_exactly_one_slot": "0191b877355e876145380753255470986821d40f354356393bcd5033d825de9c",
+      "test_unsupported_modes_are_refused_without_a_fallback": "c44c0ca8dbd62a8f3fcd3b66520050c6efc687282d79eb5d2929267b8ddee5e2",
+      "test_a_tcp_or_listening_socket_cannot_be_admitted": "03685e3f06af3630905d3d3bd97e0c9315848e67b308629fe153c66f6cce6bf1",
+      "test_caller_peer_object_is_not_a_native_admission": "73084adf390ed5be72ff8073d676b86d8cedd9dded4eed6cf331a5e7da7d8784"
+    },
+    "tests/safebox/gate/test_conn.py": {
+      "test_exact_golden_uses_independent_codecs_without_production_cross_import": "65d9d7c6ea3549390f26b1a51fc81bf408b6392d5a002dd32ffff243f12df26f",
+      "test_invalid_v1_shapes_are_refused": "e99f46c132e6c54d930b81eebf103f799743641e553b0cc414715483e6ee3202",
+      "test_outer_and_payload_bytes_must_be_canonical": "b39d5e91da238c678d041b3324a7cb1a60fa8161087461437989f15e799d1c1c",
+      "test_split_prefix_and_two_frames_never_prefetch_the_next_frame": "c5cb041564a4ab068f2b452acc41a986ea27682229f8bbaba1d07c6c9670f1a9",
+      "test_oversize_prefix_refuses_before_reading_or_allocating_body": "73acf7dee19be24d36c234e023908c86f7baf33ff7d1e383ace523c0b85c274a",
+      "test_eof_at_every_frame_phase_closes_and_releases": "b3f6eba49997d25a60fd8350c2dbc8559ea1e5c4c0b6bb33ee8093d24d9cb80e",
+      "test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body": "5f03aa1786367db5b8d4515fad9da2502963d9fe8a376d9353f5856b3fec1872",
+      "test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes": "e2928d9d31a554ba47a299b860c9da612c6068f8dfaf774e341c3dedeb48d4dc",
+      "test_invalid_body_closes_native_connection_and_releases_slot": "5212b45f82e7035cc0abf5b5e896e0be8aa8e0e69bbe3478a170302902393406",
+      "test_exact_64kib_body_is_accepted_without_raising_the_cap": "24daec056dfe587253747ccd1c828009051d38bfa288be2bac267a4522a49360",
+      "test_idle_wait_before_first_byte_does_not_spend_frame_deadline": "19859192bd454be38ed17b971a3feb26ab0bca8a20337a415fd119cc37aff8df",
+      "test_rewinding_or_exactly_expired_clock_refuses_and_releases": "0edf4636c998850ca54d57f7e7c8438a6fc711367e55ad9285e2000307c14d92"
+    },
+    "tests/safebox/gate/test_peers.py": {
+      "test_socket_matrix_is_the_accepted_si1_data": "c6c5a66dd32db02c0c7a4f209dc889833e7ca8f5c86a8e0bcf791388ac76bf10",
+      "test_other_socket_quotas_and_local_pid_requirement_are_preserved": "86885c7c27ba9404d9b2f821eac79998d5fbe141c9f7cc186e04987d7804df71",
+      "test_unknown_socket_is_refused_without_a_fallback": "7675066f43f9b69a3b2e7ef53a84f350943786845d6bf9ad37c939812e1b1a49",
+      "test_policy_is_an_immutable_copy_of_data": "f9535fa95461fe7379ab82e421a1e32e4cb52fdc505e4b6295190bac3a403a87"
+    }
+  },
+  "old_A": {
+    "passed": 1789,
+    "failed": 32,
+    "new_passed": 28,
+    "affected_passed": 1761,
+    "all_failures": "native fixture root precondition only; official testuid1000",
+    "raw_sha256": "ca832c8e52895cd18da6ec73ec9e686ccacd996479b96973add0af5e4ea0554d"
+  },
+  "controls": "Fixed root-owned0710 directory/socket under fresh private /scratch; existing/symlink refusal; actual kernel1000 control peer, native fixed UID whitelist/abstractsi5-peer-only target, bounded bytes/delays/cap16/child30s/broker<=7500s/full owned-child cleanup; main irreversible real/effective/saved UID/GID1000/groups[] before fixed original inner argv; no environment/profile/limits/judge/floor/skip change, image/compiler/network/productsource unchanged",
+  "original_tools": "7GREEN retained53b; new changed static/gate input tools required later",
+  "native_runs_after_claim": 0
+}

@@ -1,0 +1,63 @@
+{
+  "status": "CLOSED",
+  "findings_count": 0,
+  "reviewer": "si2_acceptance_audit independent of ROOT author",
+  "scope": "One integrated read-only review of exactly2 scalar-dispatch functions; no source/test/claim/HANDOFF/memory edits, no native/timing launched by reviewer",
+  "source_head": "8ce96985ea502ccb756d47c1bc92f269f0d82f59",
+  "source_files": 1582,
+  "source_zip_sha256": "dde6301260f89619678afd6967df98b89e19b7826fc5d9b2004558c622d8cae9",
+  "source_manifest_sha256": "3605183292b61cd432d0065f5a15679e4530b003d42bfff9e5cf996adcccea05",
+  "claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\scalar-dispatch-v1\\claim.json",
+    "sha256": "75fd1b526fa74d58038c3efe5569a5720126ef2eadf5ac19f58133c8189b5d44"
+  },
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\scalar-dispatch-v1\\source-proof-fixed.json",
+    "sha256": "af1f4522a99173e6d23067bfc42a202174aca349c3b811b9300462e0ebee5658"
+  },
+  "static_final": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\scalar-dispatch-v1\\static-final.json",
+    "sha256": "3424061f7fc08babaae319e325202dee309f3ad2cb32096975f5d2718f6375d0"
+  },
+  "owned_function_checks": [
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "function": "_plain",
+      "before_sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "after_sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "all_other_module_AST_exact": true,
+      "original_nonfast_fallback_AST_exact": true
+    },
+    {
+      "path": "src/trader_domain/risk_records.py",
+      "function": "plain",
+      "before_sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "after_sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "all_other_module_AST_exact": true,
+      "original_nonfast_fallback_AST_exact": true
+    }
+  ],
+  "semantic_disposition": {
+    "native_scalars": "Exact None/bool/int preserve original values; exact str still passes _text Unicode validation.",
+    "Enums": "IntEnum/StrEnum are not exact builtins; risk_records scalar union explicitly excludes Enum, retaining enum.value recursion.",
+    "subclasses": "Canonical scalar subclasses retain original _scalar path/conversion; risk_records non-Enum scalar subclasses retain original scalar return; no wrapper/copy/cache introduced.",
+    "Unicode": "_text UTF-8 lone-surrogate refusal and ASCII canonical emission remain exact; mappingkey normalization/duplicate-text refusal untouched.",
+    "float_Decimal": "Floats/NaN/infinity remain refused; Decimal path/bounds/canonical text unchanged.",
+    "nesting": "Original Mapping/list/tuple depth guard and recursive depth increments exact; scalar leaf depth behaviour unchanged.",
+    "hash_and_integrity": "canonical_bytes options, hash/content IDs, record model_dump/sealing/verification and all remaining AST exact; no verify/trusted-cache or financial-limit change."
+  },
+  "actual_saved_native_affected": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\scalar-dispatch-v1\\native-qualified.json",
+    "sha256": "12a94d236c7fcbe1990e4ea3649313b0fe09a57fcbe4342c85c702b1d1606380"
+  },
+  "actual_saved_native_197_each": true,
+  "actual_saved_thorough": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\scalar-dispatch-v1\\thorough-qualified-fixed.json",
+    "sha256": "f15a3095aa4961eeb197daeb5993e0cf2125c13ced76fc19563851d8403b7e30"
+  },
+  "no_test_grant_limit_profile_examplecount_or_config_edits": true,
+  "archive_full_inventory_and_each_member_verified": true,
+  "before_after_source_inputs_held": true,
+  "performance_or_whole_phase_acceptance": false,
+  "limits": "Source semantic review and saved correctness evidence only. Original literal cold timing2.24s/strict1.5RED preserved; no speed claim or unchanged timing replay."
+}

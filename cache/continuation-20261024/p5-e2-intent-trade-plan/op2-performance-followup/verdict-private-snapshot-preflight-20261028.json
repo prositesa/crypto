@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "status": "READONLY_PREFLIGHT_RECOMMEND_PRIVATE_SNAPSHOT_REUSE_NOT_FUSED_COMPARISON",
+  "scope_owner": "ROOT Codex01a18144; KimiCodebf64e024 retains OMS/reservations/fill/app/service ownership",
+  "source": {
+    "head": "ff40f758481fa3abe65de02d781b06c1ad171148",
+    "files": 1579,
+    "ZIP_sha256": "8dca11d032de73cd0bbaa88729e8ff59fc0dd84d52d56da3461dbc312b9211bc",
+    "manifest_sha256": "a815e156078188de3cdfa0cbe4f423aa6c029f97b866bd2632712d41bfd8b780",
+    "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO",
+    "exec_machine_sha256": "93d68b5e91326a7ce1083f24fa2a6067c3fac7972f9b2b2a275a25293e5aee42",
+    "risk_verdict_sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "exec_machine_byte_exact_profiled_3c7_source": true,
+    "P5_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127"
+  },
+  "current_timing_context": {
+    "reported_and_current_HANDOFF_confirmed": "ONE original cold whole7 dev100, ACTUAL7PASS1.87seconds; strict less-than1.5 remainsRED by0.37. No unchanged retry.",
+    "source": "ff40f758481fa3abe65de02d781b06c1ad171148",
+    "timing_native_run_by_this_preflight": false
+  },
+  "profile_evidence": {
+    "qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\whole-pfile-attribution-20261028\\native-qualified.json",
+    "qualification_sha256": "7803a3c508b9f7789b34f08c979afc9fa385df95c8cbd84c06679a16be3076da",
+    "attribution_sha256": "eca3b2196efc1d6892fd9515c5b1467bbf9e9546ec54b501d22d8bf3b3eb3194",
+    "profiled_source": "3c7fb04ccae5dd52af65c49499d0d6b6bac0a7d6",
+    "whole_profiled_seconds": 12.553680728,
+    "properties": 7,
+    "valid_generated_each": 100,
+    "failed_generated": 0,
+    "profiled_functions": {
+      "_intent_verdict": {
+        "file": "/work/src/trader_domain/exec_machine.py",
+        "line": 1908,
+        "name": "_intent_verdict",
+        "qualname": "_intent_verdict",
+        "bytecode_sha256": "6155ff790156768a0d51f05b3ff19ac6f45bd2a8ac89012c4da00d7c3ec14a31",
+        "calls": 1039,
+        "recursive_calls": 0,
+        "self_seconds": 0.003145721,
+        "cumulative_seconds": 0.359720241
+      },
+      "_verdict_payload": {
+        "file": "/work/src/trader_domain/exec_machine.py",
+        "line": 1871,
+        "name": "_verdict_payload",
+        "qualname": "_verdict_payload",
+        "bytecode_sha256": "f50d48752c6d61c8be3143a6268cf95aa9f642420d8628e3ab27b44a1382447f",
+        "calls": 4156,
+        "recursive_calls": 2078,
+        "self_seconds": 0.04548001,
+        "cumulative_seconds": 0.170294875
+      },
+      "_verdict_fields": {
+        "file": "/work/src/trader_domain/exec_machine.py",
+        "line": 1837,
+        "name": "_verdict_fields",
+        "qualname": "_verdict_fields",
+        "bytecode_sha256": "3ae9bd060e6965f72fcfcfebec2adfa052ec1258d98c0a94ad8557e7c87d10e7",
+        "calls": 4156,
+        "recursive_calls": 0,
+        "self_seconds": 0.036601485,
+        "cumulative_seconds": 0.067046017
+      },
+      "_verdict_leaf": {
+        "file": "/work/src/trader_domain/exec_machine.py",
+        "line": 1860,
+        "name": "_verdict_leaf",
+        "qualname": "_verdict_leaf",
+        "bytecode_sha256": "15d48a8b6ede42ff2649709db0a4487d402fb347c7125cab0a68447e33aa29d1",
+        "calls": 76886,
+        "recursive_calls": 0,
+        "self_seconds": 0.032585127000000005,
+        "cumulative_seconds": 0.056398043
+      },
+      "_same_verdict_values": {
+        "file": "/work/src/trader_domain/exec_machine.py",
+        "line": 1893,
+        "name": "_same_verdict_values",
+        "qualname": "_same_verdict_values",
+        "bytecode_sha256": "cead6cc6f047d9b00a47d99a4a923447c8d8f036466e1effda2f0eaf78af2181",
+        "calls": 41560,
+        "recursive_calls": 40521,
+        "self_seconds": 0.07627065300000001,
+        "cumulative_seconds": 0.10197120300000001
+      },
+      "ApprovedOrderIntent.verify": {
+        "file": "/work/src/trader_domain/risk_verdict.py",
+        "line": 499,
+        "name": "verify",
+        "qualname": "ApprovedOrderIntent.verify",
+        "bytecode_sha256": "3dac66967d4dcdf12c243b1f040c32991ea8908be5c81e400ac7b7e68a5410c2",
+        "calls": 1039,
+        "recursive_calls": 0,
+        "self_seconds": 0.00514996,
+        "cumulative_seconds": 0.497848369
+      }
+    },
+    "cost_bound": "_verdict_payload4156 calls/0.170294875s cumulative contains _verdict_leaf76886 calls/0.056398043s and _verdict_fields4156/0.067046017. These costs are NONADDITIVE. Entire _intent_verdict1039calls/0.359720241s includes validation/comparison. The candidate removes only redundant allocations within payload/leaf, not those complete costs.",
+    "limits": "12.553680728s is profiled old3c7 full7, with profiler overhead and older collection imports. Current exec_machine bytes are identical, so call-site attribution is useful; shares/callcounts are not a measured bound on the new1.87s run, and cannot predict0.37s savings."
+  },
+  "fusion_disposition": {
+    "status": "DO_NOT_RECOMMEND_WITHOUT_CLOSED_CALLBACK_PROOF",
+    "reason": "Old _verdict_payload(copied) snapshots/structurally validates the entire model tree before _same_verdict_values invokes equality. A fused visitor interleaves equality with later snapshots. _verdict_leaf permits Enum instances and hash-based native-type membership; hostile equality/metadata callbacks could alter later nested fields. Strict Pydantic intent alone is not a proved blanket callback-free leaf contract.",
+    "safe_choice": "Keep BOTH complete _verdict_payload passes, strict RiskVerdict.model_validate(payload, strict=True), then the unchanged _same_verdict_values over the two completed snapshots."
+  },
+  "finite_source_claim_recommendation": {
+    "existing_file": "src/trader_domain/exec_machine.py",
+    "modify_existing_functions": [
+      "_verdict_payload",
+      "_verdict_leaf"
+    ],
+    "add_one_module_helper": "_native_verdict_leaf (same predicate body as current nested native; name must be checked before edit)",
+    "existing_guard_region": [
+      " _verdict_fields",
+      "_verdict_leaf",
+      "_verdict_payload",
+      "_same_verdict_values"
+    ],
+    "unchanged_required": [
+      " _verdict_fields",
+      "_same_verdict_values",
+      "_intent_verdict",
+      "IntentRecord and every caller/dataclass.replace",
+      "all risk_verdict models/validators/canonical hashes and both approval.verify implementations",
+      "tests/fixtures/examples/profiles/timing threshold/Root and Kimi producer scopes"
+    ],
+    "claim_before_source_write": true,
+    "implementation_notes": [
+      "In _verdict_payload, take payload = _verdict_fields(value). It is the existing private dict(raw) copy, never value.__dict__ itself. Iterate that snapshot in the same insertion order and replace only existing values; never add/remove/reorder keys.",
+      "Compute is_verdict = type(value) is RiskVerdict once per payload after the guarded private snapshot. Keep exact tuple utilization check and each LimitUse/GateReport exact native-type check at their same branch.",
+      "Retain recursive child order, uses list and final tuple conversion, optional gates None behavior, all _verdict_leaf calls and fixed refusal messages. Do not compare leaf values during the tree walk.",
+      "Move the current native predicate body verbatim to the single module helper. Preserve item is None, exact type membership in the same set-based expression and isinstance(item, Enum); do not substitute tuple membership or alter accepted leaves. Bind the helper locally within _verdict_leaf if retaining the original per-invocation callable binding through a flat tuple.",
+      "Do not introduce a shared class-field cache, micro/model-dump serialization, trusted-instance path, verifier bypass or changed approval call count.",
+      "Whole-module inverse AST should differ only by these two existing helper bodies and the one added predicate helper. Preserve every source/test function outside the exact claim."
+    ],
+    "engineering_benefit": "On the retained trace, avoid one redundant private destination dict per4156 payload invocation and repeated nested predicate-function construction per76886 leaf invocation. This is an allocation/work reduction rationale, not a speed claim."
+  },
+  "current_helper_AST_pins": {
+    "_verdict_fields": {
+      "line": 1837,
+      "AST_sha256": "6e74e0c4c6112959515eccb8ec392de5d04a8a404e0482be2032029958792601"
+    },
+    "_verdict_leaf": {
+      "line": 1860,
+      "AST_sha256": "abb93334a9c2961314bb29e653e631c8a603678afff7e84faf65acba3b1f7538"
+    },
+    "_verdict_payload": {
+      "line": 1871,
+      "AST_sha256": "e3d9d6054ee86b7588f44026ead4a9bd7ce4cd6e12e1968d414debddafc2a151"
+    },
+    "_same_verdict_values": {
+      "line": 1893,
+      "AST_sha256": "4a8363a50e2bcfc418a40f2f12caf21dba0a279e4672736816d2d88d987a2473"
+    },
+    "_intent_verdict": {
+      "line": 1908,
+      "AST_sha256": "0fa7ea2d38cc9522f994157bd0edb00dafa1ba776ce753ac7157179f50dbc45c"
+    }
+  },
+  "approval_verifier_boundary_pins": {
+    "IntentRecord._copy_verdict": {
+      "line": 1971,
+      "AST_sha256": "c98a7d516e5168e0fb2d98119e623671e9fce4206024ea6507d540c9ae76af1a"
+    },
+    "_intent_request_authorized": {
+      "line": 2179,
+      "AST_sha256": "09fc904e35a46d0eb5dfe663e866954af48e1457f2b407d13a77b5cdce2be578"
+    },
+    "_trade_adjust": {
+      "line": 2970,
+      "AST_sha256": "c98dc095947f7b9d6ba293a1f744bd9df7215154e4756ea5e71a20886d0c1a6d"
+    },
+    "ApprovedOrderIntent.verify": {
+      "line": 499,
+      "AST_sha256": "b56d719e1b64c80ff30e6f899854b0b1257ef3a6c5f364db6bac6fee33c2d77a"
+    },
+    "ApprovedProtectionIntent.verify": {
+      "line": 599,
+      "AST_sha256": "c5d1116cd05e02714a0409bc341e8c452a00bd04b1a5bed4c21b54d32273f0b9"
+    }
+  },
+  "existing_impacted_selectors_AST_verified": {
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "line": 87,
+      "AST_sha256": "5121883c575916c0785bf52d39906c7e31d16aadcd4cf537f36d49caf43f91b9"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "line": 101,
+      "AST_sha256": "f67ff45bd3a836c440e03955dce530d0029954a71f850bf5911e3438d1851877"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "line": 132,
+      "AST_sha256": "f4a575a6c01ff18c1b550b16c9d8b63371c834c4df96477d5846e7bd9a76bf01"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "line": 140,
+      "AST_sha256": "286da6e972b7e58ca27e33be3f3c0c45fea9a4cc9acbf8917811d72cb90f9f13"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "line": 164,
+      "AST_sha256": "e7ffaae0f8485417c2b1e413677749b45cc414e2c145b88a67f05e48fa2904c3"
+    },
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "line": 65,
+      "AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e"
+    },
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "line": 80,
+      "AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "line": 91,
+      "AST_sha256": "37e7cec2c0863e4b98f86db5e094c1bcfb5507a7cdd7e9ffe554861ee31e9dea"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "line": 396,
+      "AST_sha256": "27987221056a23be550cc7a23313c7d1d292df430ebf580f0a29ca78ff7f82f4"
+    },
+    "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope": {
+      "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "line": 107,
+      "AST_sha256": "fc39baa497f8bac6d604b700121f0c60b265ead2728f422e4446bba897da11ff"
+    },
+    "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority": {
+      "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "line": 152,
+      "AST_sha256": "50266fe8ff8e007949d34c58316b0d8ae1a2170f59e2086057fcae50d5c03205"
+    },
+    "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request": {
+      "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "line": 159,
+      "AST_sha256": "44ccd61bb4142061a91ca726dda7eda1a835de182f1072d6eacd4394cda6452b"
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch": {
+      "file_sha256": "c95e5cbbeb7897d886d702d1e1778b333a9cad0e600c34211e7450540be1af15",
+      "line": 344,
+      "AST_sha256": "a7590f5bf5c997a1a1659784a2c1952cec58f25ca52403cf6cddb78857624289"
+    }
+  },
+  "proposed_additional_parity_selectors_not_authored_or_executed": [
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_payload_transforms_only_a_private_snapshot",
+      "purpose": "Valid root + nonempty LimitUse + GateReport: all original raw dictionaries/nested model identities remain unchanged, output is independently owned, leaf types/values and default None semantics match the original payload. Detect accidental raw.__dict__ reuse."
+    },
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_native_leaf_preserves_hash_membership_refusal",
+      "purpose": "A hostile metaclass with an observable/raising __hash__ pins the original set-membership behavior; do not silently change it to tuple comparisons. This is a before/after refusal parity witness, not acceptance of a foreign leaf."
+    },
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_payload_snapshot_precedes_hostile_equality",
+      "purpose": "Keep copied root/LimitUse/GateReport snapshots complete before any hostile equality callback mutates a later nested field; catches the unsafe fusion alternative. Add only if ROOT chooses to claim this extra test scope."
+    }
+  ],
+  "meaningful_old_negative_scope": [
+    "Three public native-verdict boundaries record/decision/recheck retain malformed scalar, six envelope faults, same-canonical-hash Decimal-text refusal and caller/nested alias protection.",
+    "Revised sealed payload, recheck failure, expired/cross-family/unsealed approvals and OP2 dispatch-once remain affected. Existing assertions/payloads stay exact.",
+    "Current tests cover root envelope faults strongly; GateReport/private copied-child and hostile callback parity should be explicit if their behavior is changed. Do not invent collection counts before AST/pytest-qualified selectors."
+  ],
+  "semantic_review_risks": [
+    "Replacing payload values during dict.items iteration must not change dictionary size or keys. The loop must operate on the private copy returned by unchanged _verdict_fields.",
+    "Do not tighten fields_set from existing valid subset to equality/all-fields, compare dictionary order instead of keys, compare enum identity instead of old exact-type equality, or normalize Decimal representation.",
+    "The one-per-payload exact-type flag must not replace nested exact native-kind guards. Native model-class/metadata mutation during a callback is an explicit parity concern if included in the threat model; do not assert arbitrary callback-free semantics from strict validation alone.",
+    "A hoisted global predicate changes lookup/lifetime compared with a newly created local function; retain per-leaf local binding and immutable code ownership, and preserve the hash-membership expression."
+  ],
+  "Kimi_exclusions": [
+    "src/trader/execution/oms.py",
+    "src/trader/store/repos/reservations.py",
+    "tests/unit/execution/test_oms_fills.py",
+    "Kimi app/service/fill/reservation/intake producer paths"
+  ],
+  "native_or_tests_run": 0,
+  "source_tests_HANDOFF_memory_Git_modified": false,
+  "no_speed_or_acceptance_claim": true
+}

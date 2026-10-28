@@ -1,0 +1,21 @@
+{
+  "name": "baseline",
+  "selectors": [
+    "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+    "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+    "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+    "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+    "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+  ],
+  "pytest_exit": 0,
+  "outcomes": {
+    "passed": 3
+  },
+  "problems": [],
+  "official_sha256": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+  "observation_sha256": "f38b8f65104c899622944d8062f983f815ba05d98080275614bc26e2bf380c51",
+  "log_sha256": "a418c47504043a1d44192edbf5716f76be97d45a078454b2040f9559a22a8cba"
+}

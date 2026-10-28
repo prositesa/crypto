@@ -1,0 +1,43 @@
+{
+  "status": "RUNNING",
+  "head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "rounds": [
+    {
+      "round": 1,
+      "mutations": []
+    }
+  ],
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "platform": "linux",
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "source_zip_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+  "payload_sha256": "58d953a56053f7e0092df1f304453c5674e6cab279ef9e8c452f0327ddaf85f6",
+  "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+  "source_pins": 1513,
+  "network": "none",
+  "native_trials_executed": 1,
+  "scratch_initial_extra_files": {},
+  "baseline": {
+    "name": "baseline",
+    "selectors": [
+      "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+      "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+      "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+    ],
+    "expected_node_ids": [
+      "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+      "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+      "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+    ],
+    "pytest_exit": 0,
+    "outcomes": {
+      "passed": 3
+    },
+    "problems": [],
+    "official_sha256": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+    "observation_sha256": "f38b8f65104c899622944d8062f983f815ba05d98080275614bc26e2bf380c51",
+    "log_sha256": "a418c47504043a1d44192edbf5716f76be97d45a078454b2040f9559a22a8cba"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "status": "CLAIMED_BEFORE_OWN4_EDIT",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "branch": "codex/p6-si4-signing-keys",
+  "PR": 37,
+  "qualified_source": "1edb6c2f764ed067bcb4aa717941e8e06e220430",
+  "before_HEAD": "3aba64af60de5c920e8d27c2a1a355efa92f00ba",
+  "owned": {
+    "scripts/linux_gate.py": "14363a47adea5f96ee8c83d166bca3c56f498d47e08f0af19254a3876717291f",
+    "tests/unit/scaffold/test_linux_gate.py": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142",
+    "tests/safebox/vault/test_keys.py": "42df6bc6727fd7c58a966347a6055b988f9072b1d47432f1a279cb6431cc7c8c",
+    "src/trader_safebox/data/MANIFEST.toml": "7958dc287e5805c10779d6d2eabfaa9b1244bddf9957763cdfc743306afd6a81"
+  },
+  "exact_scope": {
+    "scripts/linux_gate.py": "Append only tests/safebox/vault/test_atomic_batch.py after old45 ARM literal entries; all other ASTs/policy held",
+    "tests/unit/scaffold/test_linux_gate.py": "Append independent exact46 literal/uniqueness guard; all old defs held",
+    "tests/safebox/vault/test_keys.py": "Append one real SigningKey rendering/logging/copy/pickle public RFC canary + stdlib copy/logging/pickle imports; all old defs held",
+    "src/trader_safebox/data/MANIFEST.toml": "Sole FILE hash test_keys.py;130rows/kinds/other129rows held"
+  },
+  "release": "ROOT explicit OWN4 release 2026-10-28",
+  "retained": "sourcebatch7045 and testdelta0f70CLOSED0; fulltools c304/A14B14 retained for1edb source; earlier115/79/24/523 no replay",
+  "native": "NONE forOWN4; final source requiredtools/focusednew2+affectedcontrol then fullA/B+ARM+finite mutations require ROOT adapter review/release",
+  "next": "Apply exactOWN4 and static inverse proof, freeze finalsource and regenerate adapters for ROOT review"
+}

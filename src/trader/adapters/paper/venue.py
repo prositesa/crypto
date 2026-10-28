@@ -528,6 +528,7 @@ class PaperVenue:
         records = {row.profile.key: row for row in before.engines}
         for key, core in cores.items():
             values = core.profile.model_dump(mode="python", warnings="error")
+            values["key"] = core.profile.key
             values["latency_ns"] = plan.rtt_ns
             core.profile = type(core.profile).model_validate(values, strict=True)
             observation = self.market.observation(
@@ -1239,7 +1240,11 @@ class PaperVenue:
                     transaction_time_ms=event.stamp.transaction_time_ms,
                 )
                 yield type(event).model_validate(
-                    {**event.model_dump(mode="python"), "stamp": stamp}, strict=True
+                    {
+                        **{name: getattr(event, name) for name in type(event).model_fields},
+                        "stamp": stamp,
+                    },
+                    strict=True,
                 )
             await self.store.acknowledge(
                 self.scope, sequence=saved.sequence, expected_revision=revision

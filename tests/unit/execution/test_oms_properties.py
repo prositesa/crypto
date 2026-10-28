@@ -192,7 +192,7 @@ def test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(
 
 # E2 OP-1 suffix only. The qualified E1/OP-4 prefix above is byte-exact.
 # isort: off
-from tests.unit.execution import test_order_table as _op1_cases  # noqa: E402
+from tests.unit.execution import oms_normal_inputs as _op1_cases  # noqa: E402
 from trader_domain import exec_machine as _op1_machine  # noqa: E402
 from trader_domain.exchange_models import OrderStatus as _Op1Status  # noqa: E402
 # isort: on
@@ -332,7 +332,7 @@ def test_op1_literal_q_over_r_over_s_and_unknown_status_laws(
 # E2 intent/trade properties: original full dcc6 bytes above remain unchanged.
 # isort: off
 from tests.unit.execution import oms_property_inputs as _op2_cases  # noqa: E402
-from tests.unit.execution import test_trade_table as _trade_cases  # noqa: E402
+from tests.unit.execution import oms_property_inputs as _trade_cases  # noqa: E402
 # isort: on
 
 

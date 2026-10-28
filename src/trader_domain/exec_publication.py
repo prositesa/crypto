@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from hashlib import sha256
 from typing import ClassVar, Final
@@ -11,6 +11,7 @@ from pydantic import ConfigDict, TypeAdapter
 
 from trader_domain.exec_ids import DispatchKey  # noqa: TC001 - runtime Pydantic data schema
 from trader_domain.exec_machine import OrderEffect, OrderEvidence, OrderRecord, OrderState
+from trader_domain.outcomes import ClassifiedOutcome, ClassifiedWriteOutcome
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationEventKind,
@@ -168,7 +169,12 @@ class OrderOutcomeData:
 def _outcome_bytes(data: OrderOutcomeData) -> bytes:
     if type(data) is not OrderOutcomeData:
         raise ValueError("exact native order outcome data required")
-    return TypeAdapter(OrderOutcomeData).dump_json(data, warnings="error")
+    observed = data.evidence.result
+    if observed is not None and type(observed.outcome) not in {ClassifiedOutcome, ClassifiedWriteOutcome}:
+        raise ValueError("exact native read or write outcome required")
+    # The declared VenueResult outcome type is the base class. Full native write
+    # fields must participate in the seal, rather than being projected to base.
+    return TypeAdapter(OrderOutcomeData).dump_json(data, warnings="error", serialize_as_any=True)
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -201,7 +207,25 @@ class PreparedOrderOutcome:
     @property
     def data(self) -> OrderOutcomeData:
         self.check(self._writer)
-        return TypeAdapter(OrderOutcomeData).validate_json(_outcome_bytes(self._data), strict=True)
+        raw = _outcome_bytes(self._data)
+        copied = TypeAdapter(OrderOutcomeData).validate_json(raw, strict=True)
+        original = self._data.evidence.result
+        if original is not None:
+            target = copied.evidence.result
+            if target is None:
+                raise ValueError("native order outcome disappeared during copy")
+            if type(original.outcome) is ClassifiedWriteOutcome:
+                adapter = TypeAdapter(ClassifiedWriteOutcome)
+                classified = adapter.validate_json(
+                    adapter.dump_json(original.outcome, warnings="error"), strict=True
+                )
+                copied = replace(copied, evidence=replace(copied.evidence,
+                                 result=replace(target, outcome=classified)))
+            if copied.evidence.result is None or type(copied.evidence.result.outcome) is not type(original.outcome):
+                raise ValueError("native order outcome type changed during copy")
+        if _outcome_bytes(copied) != raw:
+            raise ValueError("native order outcome full payload changed during copy")
+        return copied
 
 
 def _issue_prepared_order_outcome(writer: object, data: OrderOutcomeData) -> PreparedOrderOutcome:

@@ -1,0 +1,45 @@
+{
+  "ruff": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format=json",
+      "src/trader/risk/memory_store.py",
+      "src/trader/store/migrate.py",
+      "tests/unit/store/test_e4_migrate.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "tests/unit/store/test_risk_publication.py",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"RUF100\",\n    \"end_location\": {\n      \"column\": 114,\n      \"row\": 128\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader\\\\store\\\\migrate.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 169,\n            \"row\": 128\n          },\n          \"location\": {\n            \"column\": 100,\n            \"row\": 128\n          }\n        }\n      ],\n      \"message\": \"Remove unused `noqa` directive\"\n    },\n    \"location\": {\n      \"column\": 102,\n      \"row\": 128\n    },\n    \"message\": \"Unused `noqa` directive (unused: `C901`)\",\n    \"name\": \"unused-noqa\",\n    \"noqa_row\": 128,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-noqa\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 111,\n      \"row\": 62\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader\\\\store\\\\repos\\\\risk_publication.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 62\n    },\n    \"message\": \"Line too long (110 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 62,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 104,\n      \"row\": 131\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader\\\\store\\\\repos\\\\risk_publication.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 131\n    },\n    \"message\": \"Line too long (103 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 131,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 103,\n      \"row\": 156\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader\\\\store\\\\repos\\\\risk_publication.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 156\n    },\n    \"message\": \"Line too long (102 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 156,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 158,\n      \"row\": 297\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\unit\\\\execution\\\\test_reservations_handoff.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 297\n    },\n    \"message\": \"Line too long (157 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 297,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"RUF043\",\n    \"end_location\": {\n      \"column\": 69,\n      \"row\": 341\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\unit\\\\execution\\\\test_reservations_handoff.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 46,\n      \"row\": 341\n    },\n    \"message\": \"Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\",\n    \"name\": \"pytest-raises-ambiguous-pattern\",\n    \"noqa_row\": 341,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 115,\n      \"row\": 32\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\unit\\\\store\\\\test_risk_publication.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 32\n    },\n    \"message\": \"Line too long (114 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 32,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]",
+    "stderr": ""
+  },
+  "mypy": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\durable-risk-publication-v1\\mypy-cache",
+      "src/trader/risk/memory_store.py",
+      "src/trader/store/migrate.py",
+      "tests/unit/store/test_e4_migrate.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "tests/unit/store/test_risk_publication.py",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\execution\\test_reservations_handoff.py:354: error: Cannot infer type of lambda  [misc]\nFound 1 error in 1 file (checked 9 source files)\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "ruff": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader/risk/memory_store.py",
+      "src/trader/store/migrate.py",
+      "tests/unit/store/test_e4_migrate.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "tests/unit/store/test_risk_publication.py",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/risk/memory_store.py",
+      "src/trader/store/migrate.py",
+      "tests/unit/store/test_e4_migrate.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "tests/unit/store/test_risk_publication.py",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "exit": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\durable-risk-publication-v1\\mypy-cache",
+      "src/trader/risk/memory_store.py",
+      "src/trader/store/migrate.py",
+      "tests/unit/store/test_e4_migrate.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "tests/unit/store/test_risk_publication.py",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 9 source files\n",
+    "stderr": ""
+  }
+}

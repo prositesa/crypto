@@ -1,0 +1,25 @@
+{
+  "status": "ONE_STP_RESET_TWO_NEW_FUNCTIONS_SIX_CASES_STATIC_READY",
+  "claim_sha256": "62a03d7733197e2c4cb324e495c063010d132f88efd074852e04dc2daef0e793",
+  "fake_source_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef",
+  "fidelity_sha256": "7736c2a428f5fd286d0ddb048298af6f3d9dd3e046445128f78b6532ff607621",
+  "all_other_Fake_AST_imports_exact": true,
+  "old_fidelity_prefix_AST_asserts_and_F7meta_exact": true,
+  "only_change": "FakeBinance._modify aftervalidmodifyId+quantity/pricecommit: order.stp=NONE beforecancel/remember/event",
+  "new_functions": [
+    "test_valid_amend_resets_stp_before_native_event_query_and_self_trade",
+    "test_rejected_amend_preserves_native_stp_order_query_and_events"
+  ],
+  "new_cases": 6,
+  "reserved_request": [],
+  "native_selectors": [
+    "tests/contract/venue/test_fake_fidelity.py::test_valid_amend_resets_stp_before_native_event_query_and_self_trade",
+    "tests/contract/venue/test_fake_fidelity.py::test_rejected_amend_preserves_native_stp_order_query_and_events"
+  ],
+  "query_scope": "actualqueryorderstate/qty/modifyid; nativeorder.stp+eventV verifySTP; no fabricatedRESTfield/Order.body change",
+  "positive_and_negative": "all3modereset+selftrade nofalseexpiry; all3rejectedbadmodifyid preservepriorSTP/order/query/event",
+  "static_sha256": "32daab17df73bae54794109d32ce77367be8937276c4e137d049e2e73fae30b1",
+  "Rootfinding": "4a133e8cf1be1438814513c38d60361f1844c089b74cfd78b7bf23012ba54b1e",
+  "native": 0,
+  "no_F7_replay": true
+}

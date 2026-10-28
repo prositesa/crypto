@@ -1,0 +1,37 @@
+[
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/contract/venue/binance_venue.py",
+      "tests\\contract\\venue\\test_fake_fidelity.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/contract/venue/binance_venue.py",
+      "tests\\contract\\venue\\test_fake_fidelity.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\e6-amend-stp-v1\\mypy-cache",
+      "tests/contract/venue/binance_venue.py",
+      "tests\\contract\\venue\\test_fake_fidelity.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

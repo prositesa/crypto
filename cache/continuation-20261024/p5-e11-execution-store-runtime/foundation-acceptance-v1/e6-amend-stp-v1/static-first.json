@@ -1,0 +1,25 @@
+[
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/contract/venue/binance_venue.py",
+      "tests/contract/venue/test_fake_fidelity.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/contract/venue/binance_venue.py",
+      "tests/contract/venue/test_fake_fidelity.py"
+    ],
+    "exit": 1,
+    "stdout": "unformatted: File would be reformatted\n   --> tests\\contract\\venue\\test_fake_fidelity.py:735:20\n    |\n734 |     maker = placed(venue, order_request(client_id=\"amend-maker\", side=\"SELL\", price=\"60100\"))\n    -     taker = placed(\n    -         venue, order_request(client_id=\"amend-taker\", selfTradePreventionMode=stp_mode)\n    -     )\n735 +     taker = placed(venue, order_request(client_id=\"amend-taker\", selfTradePreventionMode=stp_mode))\n736 |     assert venue.orders[taker].stp == stp_mode\n737 |     assert event_order(venue.events[\"fapi\"][-1])[\"V\"] == stp_mode\n738 |     reply = venue.handle(\n739 |         request(\n    -             \"PUT\", \"order\",\n    -             {\"symbol\": \"BTCUSDT\", \"orderId\": str(taker), \"side\": \"BUY\",\n    -              \"quantity\": \"0.02\", \"price\": \"59800\", \"modifyId\": \"42\"},\n740 +             \"PUT\",\n741 +             \"order\",\n742 +             {\n743 +                 \"symbol\": \"BTCUSDT\",\n744 +                 \"orderId\": str(taker),\n745 +                 \"side\": \"BUY\",\n746 +                 \"quantity\": \"0.02\",\n747 +                 \"price\": \"59800\",\n748 +                 \"modifyId\": \"42\",\n749 +             },\n750 |         )\n--------------------------------------------------------------------------------\n788 |         request(\n    -             \"PUT\", \"order\",\n    -             {\"symbol\": \"BTCUSDT\", \"orderId\": str(identity), \"side\": \"BUY\",\n    -              \"quantity\": \"0.02\", \"price\": \"59800\", \"modifyId\": \"bad\"},\n789 +             \"PUT\",\n790 +             \"order\",\n791 +             {\n792 +                 \"symbol\": \"BTCUSDT\",\n793 +                 \"orderId\": str(identity),\n794 +                 \"side\": \"BUY\",\n795 +                 \"quantity\": \"0.02\",\n796 +                 \"price\": \"59800\",\n797 +                 \"modifyId\": \"bad\",\n798 +             },\n799 |         ),\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+    "stderr": ""
+  }
+]

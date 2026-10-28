@@ -1,0 +1,135 @@
+{
+  "status": "INTERRUPTED_BY_ROOT_BEFORE_TEST_ONLY_ORACLE_REPAIR",
+  "source_head": "7f15eaf9a83449ba63944a02a0e7fe76f0357349",
+  "host_session": 26004,
+  "original_wrapper_result_sha256": "bd8230676326ad9752b3783071b6b487337ac0c5c27e5bca8aafd3b7b762b77f",
+  "original_summary_sha256": "0f47001904a0d1c0c67321b83ac4a1b0fccc95d20fe5b19a17a5656734f17a03",
+  "original_verdict_not_relabelled": "RED",
+  "signal_inventory_sha256": "a5b8977fd9094b5a601b6d8dc385c820fba3040f6702569d8b977fcc86bc27ec",
+  "signal_sent_sha256": "b2d0404992c93c69ef9b2cefd4b2d5f6ebff0eb2b43d3eac9e526762e0d554e7",
+  "tools_green_preserved": true,
+  "partial_originals": {
+    "tools": {
+      "log_sha256": "7fdaf7e726d4d831d9177d74abb3a218b439c35cf7aa4f1874154cc0773ef081",
+      "result": {
+        "started_utc": "2026-10-28T20:32:37.726116+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 182312,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 13.7,
+            "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+            "files": 1559,
+            "directories": 160,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.7,
+            "tail": ""
+          },
+          "ruff-check": {
+            "exit": 0,
+            "seconds": 0.3,
+            "tail": "All checks passed!"
+          },
+          "ruff-format": {
+            "exit": 0,
+            "seconds": 0.1,
+            "tail": "1176 files already formatted"
+          },
+          "mypy": {
+            "exit": 0,
+            "seconds": 2.4,
+            "tail": "Success: no issues found in 1151 source files",
+            "errors": []
+          },
+          "lint-imports": {
+            "exit": 0,
+            "seconds": 1.9,
+            "tail": "Contracts\n---------\n\nAnalyzed 471 files, 3827 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."
+          },
+          "lock-verify": {
+            "exit": 0,
+            "seconds": 0.4,
+            "tail": "lock files: OK"
+          }
+        }
+      }
+    },
+    "pytest-A": {
+      "log_sha256": "9f222a05c44f539a01b2f6991149ac45fa38b436dc56ba51a192135f5fe3cb7a",
+      "result": {
+        "started_utc": "2026-10-28T20:32:38.034411+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1106164,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 19.3,
+            "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+            "files": 1559,
+            "directories": 160,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.5,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 2,
+            "seconds": 1366.2,
+            "tail": "",
+            "report": {
+              "exit_status": 2,
+              "outcomes": {
+                "passed": 18496
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      }
+    },
+    "pytest-B": {
+      "log_sha256": "5230d51881679728e4cdf9b31171de09c1be79eb8ecd5883638a1cd5701006b3",
+      "result": {
+        "started_utc": "2026-10-28T20:32:37.591314+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 4200428,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 13.7,
+            "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+            "files": 1559,
+            "directories": 160,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.0,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": -9,
+            "seconds": 1455.3,
+            "tail": "no report was written",
+            "report": null
+          }
+        }
+      }
+    }
+  },
+  "exact_own_A_B_containers_gone": true,
+  "SIGINT_only_no_SIGTERM_or_broader_stop": true,
+  "source_controls_image_final_identity_exact": true,
+  "full_acceptance": false
+}

@@ -1,0 +1,19 @@
+{
+  "status": "BEFORE_SOURCE_EDIT",
+  "owner": "phase_closure_audit win-naji SAME PR20",
+  "source_before": "ffb77a6d243046815a8851ce2aaacff518e49abf",
+  "paths": {
+    "tests/contract/venue/binance_venue.py": "FakeBinance._modify only appendorder.stp=NONE afterallvalidation beforecancel/remember/event; allotherAST/imports held",
+    "tests/contract/venue/test_fake_fidelity.py": "append2newtestfunctions each3modes EXPIRE_TAKER/MAKER/BOTH; validamend query/state+eventVNONE+self_trade nofalseexpiry; rejectedmodifyIdbad preservesoriginalSTP/row/query/event; alloldAST/asserts/F7meta held"
+  },
+  "before": {
+    "tests/contract/venue/binance_venue.py": "ed6c903d586e2683d6349c18dc064316de295e6cf4a8a1ddc93198f0ba6bf37b",
+    "tests/contract/venue/test_fake_fidelity.py": "0baeb0255432d02d0dd26b732dfd2d300f94bebce886eb1183a9dff6b2eadd4c"
+  },
+  "Root_finding": "4a133e8cf1be1438814513c38d60361f1844c089b74cfd78b7bf23012ba54b1e",
+  "plan": "P5 PLAN725 Amend resetsSTPtoNONE; no newvenue/API/runtimeauthority",
+  "scope": "test-only independentFake truth; actualquerycurrentlyomitsSTPfield, queryassertsactualorderstate; eventV+nativeorder.stp proveSTP. Do notinventqueryfield or widenOrder.body underthisclaim",
+  "native": 0,
+  "no_F7_replay": true,
+  "no_finalARM_or_full_before_repair": true
+}

@@ -1,0 +1,52 @@
+{
+  "status": "CLOSED_ZERO_OPEN_SOURCE_FINDINGS_BOUNDED_E2_MODELS",
+  "reviewer": "ROOT01a18144/win-naji",
+  "source_head": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+  "currentpins": {
+    "src/trader_domain/exec_machine.py": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/risk_records.py": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+  },
+  "retained_reviews": {
+    "integrated-review/producer-repair-review-r1.json": "4fd62fa93fc6b2da9d63cd9f5d87137e020efaa310b87e58917b85245eeacfe6",
+    "integrated-review/f3-final-source-delta-v2.json": "1950abbd112c23a9c00a1fdc7d03dc22d193a040eba9dcbafad646f4c692abb8",
+    "integrated-review/f3-native-closure.json": "e989dcdd93a32af22d007d348c46003825de869ef7c56c639b7b87aa5447dcea",
+    "op2-performance-followup/private-snapshot-allocation-20261028/independent-review-by-phase.json": "11e0c9fa5cbf7901934c6b27c3e1094f4405499446efba76a83e932041c81989",
+    "op2-performance-followup/scalar-dispatch-v1/independent-review-by-si2.json": "092b64890a64eda9c119ece6a5ca55ce7a404471faa1b209d4e58c5a7c5d88cc"
+  },
+  "historical_finding_disposition": "r1 CHANGES_REQUIRED immutable: original F1/F2/F4/F5 sourceclosed initsfield, remainingF3-R1/F3-TIF-R1 actuallyclosed1950/e989 nativeB22. Do not relabel wholeoldr1statusGREEN.",
+  "independent_current_delta_read": {
+    "old_f3_source": "d91221130434f7ce676316f9c7da74e4b068b59a",
+    "old_source_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "old_defs": 130,
+    "current_defs": 137,
+    "old_defs_removed": [],
+    "only_old_changed_defs": [
+      "IntentRecord",
+      "_intent_decision",
+      "_intent_dispatch"
+    ],
+    "new_defs": [
+      "ExitReason",
+      "_intent_verdict",
+      "_native_verdict_leaf",
+      "_same_verdict_values",
+      "_verdict_fields",
+      "_verdict_leaf",
+      "_verdict_payload"
+    ],
+    "all_three_approved_entry_binding_helpers_AST_held": true,
+    "actual_delta": "3replacementcalls RiskVerdict.model_validate(existinginstance)->_intent_verdict; nativefields snapshots+strictfreshvalidation+recursiveexacttypevaluecomparison rejectcoercion/aliases/undeclared/privatefields. All130olddefs exceptthose3ASTexact. ExitReason isDATAonly.",
+    "privateallocation": "whole8b46current sourceexact independentreview11e0/sourceproofc445; payloadprivatecopy/onlyexistingkeyschanged; allchecksheld",
+    "scalar": "currentcanonical_plain f4e510 andriskrecords_plain7d24 exactindependentreview092b6489; native197each/thoroughf15retainedseparate"
+  },
+  "native_runs_by_reviewer": 0,
+  "not_closed": [
+    "currentfiniteCF06/07retarget andinputqualifiedsix retention",
+    "wholePfiletiming sourceapplicability, no unchangedtimingretry",
+    "wholefoundationoriginalgate/ARM/verifiedmerge",
+    "actualEngine/Guard/Recon/nativefinancial/PAPER/release/fullE2/P5"
+  ],
+  "whole_foundation_or_phase_accepted": false
+}

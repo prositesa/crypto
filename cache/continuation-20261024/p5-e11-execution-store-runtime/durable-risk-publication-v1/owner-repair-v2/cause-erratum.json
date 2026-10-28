@@ -1,0 +1,8 @@
+{
+  "status": "RETAINED_PRIOR_PROSE_ERRATUM",
+  "original_claim": "b319162afcf0e89edc0450bcfececc8154de3661edcf7a8218999ff628f3b413",
+  "wrong_prose": "newer fixture hardcodesversion3 / proposedmax+1",
+  "actual_source": "Original UPDATE sets version=999 on BOTH schema_migrations rows1and3; unique collision occurs before observe_schema.",
+  "actual_repair": "Same999payload and same pytest.raises(MigrationError) assertion; constrain UPDATE to WHEREversion=(SELECTMAX(version)FROMschema_migrations). Onlylatest3becomes999, first1unchanged; actual newer refusal exercised.",
+  "source_or_native_credit": "No credit inferred; failedAcase rerunrequired afterfrozenASTpreflight; raw failure and oldclaim remainbyteexact."
+}

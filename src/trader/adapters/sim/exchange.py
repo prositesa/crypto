@@ -91,6 +91,8 @@ class SimExchange:
             or type(faults) is not FaultScript
         ):
             raise TypeError("Sim requires native settings, virtual clock and fault script")
+        if type(clock.monotonic_ns()) is not int or clock.monotonic_ns() < 0:
+            raise ValueError("virtual monotonic clock must start at native nonnegative nanoseconds")
         self.settings = SimSettings.model_validate(settings, strict=True)
         self.clock = clock
         self.faults = faults
@@ -138,6 +140,8 @@ class SimExchange:
         core = self._core(key)
         if type(frame) is not MarketFrame or frame.utc_ns < self.clock.now_utc_ns():
             raise ValueError("script observations have native nondecreasing virtual time")
+        if core.frame is not None and frame.sequence <= core.frame.sequence:
+            raise ValueError("script frame sequence must advance before changing virtual time")
         # Publish the supplied current book before matching latency-ready orders.
         # PriceScript must not execute them against the previous frame first.
         self.clock.advance_ns(frame.utc_ns - self.clock.now_utc_ns())

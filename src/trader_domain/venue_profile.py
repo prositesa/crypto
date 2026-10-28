@@ -5,9 +5,11 @@ fee, capability, contract conversion and labelled liquidation table. MV20 owns
 production profiles; the pure simulator never infers them from a symbol.
 """
 
+from decimal import Decimal
 from typing import Annotated, Literal, Self
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -18,18 +20,31 @@ from pydantic import (
 )
 
 from trader_domain.contract_family import ContractFamily, QuantityUnit, quantity_unit_of
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
 from trader_domain.risk_inputs import (
     BracketSource,
     BracketTable,
-    NotNegative,
-    Number,
-    Positive,
     segment_families,
 )
 from trader_domain.venue_models import VenueCapabilities
 from trader_domain.venues import InstrumentKey
 
-Nonnegative = NotNegative
+
+def _bounded_native(value: Decimal) -> Decimal:
+    if (
+        type(value) is not Decimal
+        or len(value.as_tuple().digits) > DECIMAL_MAX_DIGITS
+        or (value and abs(value.adjusted()) > DECIMAL_MAX_EXPONENT)
+    ):
+        raise ValueError("a native Decimal inside the supported financial range is required")
+    return value
+
+
+Number = Annotated[
+    Decimal, Field(strict=True, allow_inf_nan=False), AfterValidator(_bounded_native)
+]
+Positive = Annotated[Number, Field(gt=0)]
+Nonnegative = Annotated[Number, Field(ge=0)]
 Rate = Annotated[Number, Field(gt=-1, lt=1)]
 Text = Annotated[StrictStr, Field(min_length=1)]
 

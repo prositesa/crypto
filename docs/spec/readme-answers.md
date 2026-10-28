@@ -1227,3 +1227,31 @@ Kimi Code resumes the stopped work in the existing branches and shared project s
 User: «دايما ارفع عالراوتر من حالك ووافق على كل شئ من حالك لان انا الحين بكون اجازه وحطيتكم اثنينكم اون لاين شغالين الى ان تنجزو المشروع وتنشرونه».
 
 Continue implementation, ordinary commits and pushes, required reviews, verified merges and release work autonomously without routine hand-over questions. Deploy eligible components to the router only through `scripts/sync_state.py deploy` after their required scope, authoritative checks, independent integrated review and release prerequisites are complete, with the existing self-check and rollback evidence. Do not infer permission for unqualified final deployment, LIVE trading, paid provider calls, secret access, lock breaking, destructive shortcuts, gate waivers or bypassing mandatory human risk decisions. This decision changes no acceptance requirement and authorizes no deployment by itself.
+
+
+### User decision 2026-10-29: exact derived PAPER money persistence (P5 E15)
+
+قال المستخدم: «اعتمد الحفظ الدقيق المخصص».
+
+يُعتمد ترميز صريح ذو إصدار للقيم المالية المشتقة داخل PAPER فقط: تُحفظ قيمة
+Decimal الحالية المحسوبة بدقة Core البالغة 400 رقم معامل دون تقريب إضافي، ضمن
+حد الحقل النصي القياسي الحالي البالغ 1024 محرفًا. هذا حفظ دقيق للقيمة العشرية
+المحسوبة الحالية، وليس ادعاء أنها الكسر التحليلي الدقيق للصيغة. تبقى حدود مدخلات
+البورصة والحسابات الحقيقية والعقد العام 40 رقمًا/أسّ معدل30، ودقة Core400،
+وقواعد السعر والهامش والتصفية ومخطط SQL كما هي. لا يوضع حد مشتق افتراضي للأس30؛
+يُطبق حد طول النص الحالي بعد التحقق من الحجم قبل التخصيص. تُرفض القيم غير المنتهية
+والأنواع الأجنبية والتجاوزات والصيغ غير القياسية، ولا تُحذف أموال معلومة ولا تُستبدل
+بـNone ولا يُلغى دين أو يُختلق رصيد تأمين.
+
+يشمل التنفيذ الكتابة والقراءة ومفتاح الأثر وبصمته وربط إصدار الترميز ببيانات التدقيق
+والـoutbox، والتحقق عبر قارئ Store العام وإعادة تشغيل السجل والاسترجاع. المسار
+الافتراضي والسجلات القديمة تظل على عقدها الأصلي، ولا يُسمح بالترميز الجديد
+لسجلات LIVE أو SIMULATION أو BACKTEST أو لأنواع صفوف غير معلنة. قبول مكوّن التخزين
+لا يصدر موافقة تداول أو PAPER financial RESTORED؛ تبقى مورّدات البيانات والاعتماد
+المالي والمراجعة والبوابات والدمج الكامل واجبة.
+
+This is an additive, explicitly versioned derived-PAPER persistence contract. The
+original exchange/global Decimal codec and existing SQL schema are not widened.
+Only the current native PAPER order/fill row kinds are selected by the first
+implementation. Verified legacy unmarked rows retain their original codec and
+canonical effect hashes; an unknown version cannot receive fallback credit.

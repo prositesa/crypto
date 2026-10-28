@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "reviewer": "Codex /root/phase_closure_audit",
+  "status": "OPEN_FINDINGS",
+  "findings_count": 1,
+  "bundle": {
+    "controller.py": "bd4c29c3bd1f3f94002c66d72341dbe110f72d8d89faed1876ecdd39502b1c63",
+    "inner.py": "6211364495b2638fcf4db37e529a6870a43adc81b5e13afc456ff99f90c7fad8",
+    "strict_plugin.py": "333a63dee354c97fc755cc5da006965a512071af260caaf312f4bb01793da4de",
+    "si2_common.py": "4a212ea14f72d8ed07a5363c5783c0edb1bef0b7935fedec133113b3963464d3"
+  },
+  "preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\preflight-historical-source-v3.json",
+    "sha256": "b25b39c9469efeec861e27097918070f5f5bca033a6b1dced6cb6c077293f7bd",
+    "qualification": "Historical ea1b69c51/1489 source static preflight only; not current integration or native acceptance."
+  },
+  "findings": [
+    {
+      "id": "SI2-CTRL-R1",
+      "priority": 1,
+      "file": "controller.py",
+      "scope": "execute(): runner_tag/_image_id after authoritative full-gate receipt validation",
+      "problem": "The native campaign image is resolved from the current tag but is never compared to the immutable image ID and tag recorded by the qualifying authoritative full-gate summary. A stable retagged image can run and finish with before/after identity held while differing from the environment that supplied the gate. The inner check also accepts any Python3.14 patch.",
+      "required_repair": "Require current image ID and tag to equal the qualified full-gate image; bind the expected Linux architecture and exact Python version from the qualified gate and require them in official and native campaign reports. Keep image-ID execution and after-run image equality. Re-preflight/re-review the changed bundle before release."
+    }
+  ],
+  "verified_without_native": [
+    "Original payload bytes retain SHA91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11,44 unique mutants,57 literal selectors and six exact targets.",
+    "Two rounds each apply44 mutants separately, with baseline union before the campaign and identical collected IDs green after each round.",
+    "Named call assertions and pytest.raises DID NOT RAISE are the only accepted kills; setup/teardown/collection errors, arbitrary call exceptions, skip/xfail/deselection, missing/unrelated identities, report/process exit mismatch and nonzero infra are rejected.",
+    "Every trial has a fresh pytest process, -B and a unique bytecode-cache prefix. Mutated scratch bytes restore in finally and full inverse inventory is checked.",
+    "Host preflight binds source manifest, full pruned source inventory, payload, complete helper bundle and effective plan before and after; original source/control/input/archive mounts are readonly and execution uses the official slot/prepare/container machinery."
+  ],
+  "limits": [
+    "No native pytest or mutation trial was executed by this reviewer.",
+    "This review covers controller tooling only. Current source integration/gate/integrated source review, actual44x2 evidence and SI2/P6 acceptance remain open.",
+    "Archive qualification currently binds the complete tested source tree and manifest; if the release claims source.zip preservation, add its explicit before/after hash because preflight does not check ZIP bytes."
+  ],
+  "native_runs_by_reviewer": 0,
+  "source_or_git_mutations_by_reviewer": 0
+}

@@ -1,0 +1,39 @@
+{
+  "head": "52b35793e27453b1989bbd11e99e363a436e2d75",
+  "selectors": [
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_custody.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_wsauth.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist"
+  ],
+  "literal_names_checked": 120,
+  "new_literal_cases": 79,
+  "case_counts": {
+    "tests/safebox/vault/test_keys.py": 20,
+    "tests/safebox/sign/test_binance.py": 18,
+    "tests/safebox/sign/test_bybit.py": 6,
+    "tests/safebox/sign/test_custody.py": 11,
+    "tests/safebox/sign/test_kraken.py": 11,
+    "tests/safebox/sign/test_okx.py": 6,
+    "tests/safebox/sign/test_wsauth.py": 7
+  },
+  "source_pins_checked": 22,
+  "original_first": "interrupted/unqualified noacceptedPASS",
+  "oldatomic24_SI2523_replayed": false
+}

@@ -1,0 +1,97 @@
+{
+  "source": "52b35793e27453b1989bbd11e99e363a436e2d75",
+  "archive_sha256": "f9a70c1a0502f26b8b9e08c90d09e4ada5c633e4836aefc66130eb3a6d2a227e",
+  "files": 1546,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "legs": [
+    {
+      "leg": "A",
+      "exit": 1,
+      "source_unchanged": true,
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_unchanged": true,
+      "log_sha256": "d12e5733cb35fc39d09d2a5821e6d62dc13d0628e26547f2225adcc7efd6ed5e",
+      "summary": {
+        "label": "P6-SI4-UTC-REPAIR-FIRST-A-20261028",
+        "head": "unknown",
+        "verdict": "RED",
+        "findings": [
+          "step pytest-A failed with exit 1",
+          "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+        ],
+        "started_utc": "2026-10-28T07:03:31.086431+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 100244,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 17.2,
+            "tail": "{\"files\": 1546, \"directories\": 158, \"skipped\": 0}",
+            "files": 1546,
+            "directories": 158,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.1,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 73.7,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 104
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+                  "kind": "failed",
+                  "fingerprint": "9f511c92843f7c194ee69195cb9c0e917f1aef8ed49cda7fd18a591f27d08924",
+                  "lines": [
+                    "E       assert [\"src/trader_safebox/sign/__init__.py:N [SCOPE-STREAM] literal 'DELETE'\", \"src/trader_safebox/sign/__init__.py:N [SCOPE-STREAM] literal 'POST'\", \"src/trader_safebox/sign/__init__.py:N [SCOPE-STREAM] literal 'PUT'\", \"src/trader_safebox/sign/bybit.py:N [SCOPE-STREAM] literal 'POST'\", \"src/trader_safebox/sign/bybit.py:N [SCOPE-STREAM] literal 'POST'\", \"src/trader_safebox/sign/kraken.py",
+                    "E",
+                    "E         Left contains 12 more items, first extra item: \"src/trader_safebox/sign/__init__.py:N [SCOPE-STREAM] literal 'DELETE'\"",
+                    "E",
+                    "E         Full diff:",
+                    "E         - []",
+                    "E         + [",
+                    "E         +     \"src/trader_safebox/sign/__init__.py:N [SCOPE-STREAM] literal 'DELETE'\",",
+                    "E         +     \"src/trader_safebox/sign/__init__.py:N [SCOPE-STREAM] literal 'POST'\",",
+                    "E         +     \"src/trader_safebox/sign/__init__.py:N [SCOPE-STREAM] literal 'PUT'\",",
+                    "E         +     \"src/trader_safebox/sign/bybit.py:N [SCOPE-STREAM] literal 'POST'\",",
+                    "E         +     \"src/trader_safebox/sign/bybit.py:N [SCOPE-STREAM] literal 'POST'\",",
+                    "E         +     'src/trader_safebox/sign/kraken.py:N [SCOPE-STREAM] literal '",
+                    "E         +     \"'/derivatives/api/v3/'\",",
+                    "E         +     'src/trader_safebox/sign/kraken.py:N [SCOPE-STREAM] literal '",
+                    "E         +     \"'/api/auth/v1/'\",",
+                    "E         +     'src/trader_safebox/sign/kraken.py:N [SCOPE-STREAM] literal '",
+                    "E         +     \"'/api/history/v3/'\",",
+                    "E         +     'src/trader_safebox/sign/kraken.py:N [SCOPE-STREAM] literal '",
+                    "E         +     \"'/api/auth/v1'\",",
+                    "E         +     'src/trader_safebox/sign/kraken.py:N [SCOPE-STREAM] literal '",
+                    "E         +     \"'/api/history/v3'\",",
+                    "E         +     'src/trader_safebox/sign/kraken.py:N [SCOPE-STREAM] literal '",
+                    "E         +     \"'/api/history/v3/'\",",
+                    "E         +     'src/trader_safebox/sign/kraken.py:N [SCOPE-STREAM] literal '",
+                    "E         +     \"'/api/history/v3/'\",",
+                    "E         + ]"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "strict_qualified": false
+    }
+  ],
+  "phase_acceptance": "OPEN",
+  "status": "RED_OR_UNQUALIFIED"
+}

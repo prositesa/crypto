@@ -574,6 +574,7 @@ class PaperVenue:
                     core,
                     book_update_id=records[key].book_update_id,
                     mark_event_ms=records[key].mark_event_ms,
+                    contract_event_ms=records[key].contract_event_ms,
                     captured_utc_ns=clock.now_utc_ns(),
                 )
                 for key, core in cores.items()
@@ -636,6 +637,7 @@ class PaperVenue:
                 core,
                 book_update_id=observation.book_update_id,
                 mark_event_ms=observation.mark_event_ms,
+                contract_event_ms=observation.contract_event_ms,
                 captured_utc_ns=clock.now_utc_ns(),
             )
         return cores, records
@@ -707,13 +709,20 @@ class PaperVenue:
         if saved.transition.wire_fault == "BEFORE_NOT_SENT":
             return self._outcome(OutcomeClass.NOT_SENT, "original_not_sent")
         snapshot = reply_type.model_validate_json(saved.transition.reply_json, strict=True)
-        if self._is_rejected(snapshot):
-            return self._outcome(OutcomeClass.REJECTED, "original_matching_refusal", code=-2010)
+        code=self._matching_refusal(saved,snapshot)
+        if code is not None:
+            return self._outcome(OutcomeClass.REJECTED, "original_matching_refusal", code=code)
         return self._outcome(OutcomeClass.ACCEPTED, "original_committed_result", snapshot)
 
     @staticmethod
-    def _is_rejected(value: object) -> bool:
-        return isinstance(value, VenueOrder) and value.status is OrderStatus.REJECTED
+    def _matching_refusal(saved: PaperSaved, value: object) -> int | None:
+        if not isinstance(value,VenueOrder) or value.status is not OrderStatus.REJECTED:
+            return None
+        matches=[row for engine in saved.transition.state.engines if engine.profile.key==value.key
+                 for row in engine.orders if row.order_id==value.order_id]
+        if len(matches)!=1 or type(matches[0].rejection_code) is not int:
+            raise ValueError("committed native refusal has no exact Core reason")
+        return matches[0].rejection_code
 
     @staticmethod
     def _reply_kind(reply_type: type[VenueOrder | VenueAlgo | VenueConfig]) -> ReplyKind:
@@ -828,8 +837,9 @@ class PaperVenue:
         await self.waiter.wait_until(clock.monotonic_ns() + plan.rtt_ns)
         if plan.fault == "AFTER_LOST_REPLY" or self.market.clock.monotonic_ns() >= deadline_ns:
             return self._outcome(OutcomeClass.INDETERMINATE, "committed_reply_lost")
-        if self._is_rejected(snapshot):
-            return self._outcome(OutcomeClass.REJECTED, "matching_refusal", code=-2010)
+        code=self._matching_refusal(saved,snapshot)
+        if code is not None:
+            return self._outcome(OutcomeClass.REJECTED, "matching_refusal", code=code)
         return self._outcome(
             OutcomeClass.ACCEPTED,
             "durable_reply",

@@ -41,6 +41,7 @@ def capture_engine(
     book_update_id: int | None,
     mark_event_ms: int | None,
     captured_utc_ns: int,
+    contract_event_ms: int | None = None,
 ) -> PaperEngineRecord:
     if type(core) is not VenueCore:
         raise TypeError("exact shared VenueCore required")
@@ -67,6 +68,7 @@ def capture_engine(
         captured_utc_ns=captured_utc_ns,
         book_update_id=book_update_id,
         mark_event_ms=mark_event_ms,
+        contract_event_ms=contract_event_ms,
     )
 
 

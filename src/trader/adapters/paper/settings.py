@@ -6,6 +6,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
 from trader_domain.risk_intent import RiskBook
+from trader_domain.contract_family import ContractVenue
 from trader_domain.venue_models import AckSemantics, ConditionalStore, MarginModeScope, VenueScope
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey
@@ -55,6 +56,9 @@ class PaperSettings(BaseModel):
             or self.multi_assets_margin
         ):
             raise ValueError("only an explicit isolated one-way PAPER scope is implemented")
+        expected_host={ContractVenue.USD_M:"fapi",ContractVenue.COIN_M:"dapi"}.get(self.scope.segment)
+        if expected_host!=self.rest_host:
+            raise ValueError("RTT host must match the actual supported Phase3 listing segment")
         keys = {row.key for row in self.profiles}
         if (
             len(keys) != len(self.profiles)

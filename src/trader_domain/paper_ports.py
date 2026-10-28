@@ -1,17 +1,24 @@
 """P5 E15 typed persistence/input facts. No clock reads, SQL or trading authority."""
 
-from collections import Counter
 from decimal import Decimal
 from typing import Literal, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
 
 from trader_domain.canonical_json import loads_strict
-from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.exchange_models import Side
+from trader_domain.exec_ids import DispatchKey
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json, plain_object
 from trader_domain.user_events import UserEvent
-from trader_domain.venue_core import CoreAlgo, CoreFill, CoreIncome, CoreOrder, MarketFrame
+from trader_domain.venue_core import (
+    CoreAlgo,
+    CoreFill,
+    CoreIncome,
+    CoreOrder,
+    CoreSnapshot,
+    MarketFrame,
+)
 from trader_domain.venue_models import Text, VenueAlgo, VenueFill, VenueOrder, VenueScope
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey
@@ -82,100 +89,34 @@ class PaperEngineRecord(_Facts):
     captured_utc_ns: StrictInt = Field(ge=0)
     book_update_id: StrictInt | None
     mark_event_ms: StrictInt | None
+    contract_event_ms: StrictInt | None
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
-        self._requests()
-        self._fills()
-        self._funding()
-        self._liquidity()
-        return self
-
-    def _requests(self) -> None:
-        scope = self.profile.capabilities.scope
-        if scope.book is not RiskBook.PAPER:
-            raise ValueError("paper state requires PAPER, never LIVE or SIMULATION")
-        if self.last_time_ns > self.captured_utc_ns or (
-            self.frame is not None and self.frame.utc_ns > self.captured_utc_ns
-        ):
-            raise ValueError("state contains future engine time")
-        if len({row.order_id for row in self.orders}) != len(self.orders) or len(
-            {row.algo_id for row in self.algos}
-        ) != len(self.algos):
-            raise ValueError("duplicate native identity")
-        rows: tuple[CoreOrder | CoreAlgo, ...] = (*self.orders, *self.algos)
-        for row in rows:
-            if (
-                row.request.scope != scope
-                or row.request.key != self.profile.key
-                or row.request.envelope is not None
-            ):
-                raise ValueError("stored request scope/key or authority is foreign")
-            if row.updated_ns > self.captured_utc_ns:
-                raise ValueError("native order time is in the future")
-        for order in self.orders:
-            if (
-                any(fill.order_id != order.order_id for fill in order.fills)
-                or order.executed_quantity > order.request.quantity
-            ):
-                raise ValueError("order fill linkage/quantity changed")
-
-    def _fills(self) -> None:
-        by_order = {row.order_id: row for row in self.orders}
-        if Counter(fill for row in self.orders for fill in row.fills) != Counter(self.fills):
-            raise ValueError("complete order and global fill histories differ")
-        for fill in self.fills:
-            if (
-                fill.order_id not in by_order
-                or not fill.quantity.is_finite()
-                or fill.quantity <= 0
-                or not fill.price.is_finite()
-                or fill.price <= 0
-                or not fill.commission.is_finite()
-                or not fill.realized_pnl.is_finite()
-                or fill.utc_ns > self.captured_utc_ns
-                or fill.adl
-            ):
-                raise ValueError("invalid native Paper fill or unsupported ADL")
-            if fill.liquidation:
-                if (
-                    fill.liquidation_reason
-                    not in {"SYNTHETIC_COMPUTED_BOUNDARY", "SYNTHETIC_FUNDING_BANKRUPTCY"}
-                    or fill.liquidation_price_source
-                    not in {"COMPUTED_BOUNDARY", "INJECTED_OBSERVED_MARK"}
-                    or by_order[fill.order_id].ownership is not Ownership.EXCHANGE_LIQUIDATION
-                ):
-                    raise ValueError("liquidation provenance changed")
-            elif fill.liquidation_reason is not None or fill.liquidation_price_source is not None:
-                raise ValueError("non-liquidation has liquidation metadata")
-
-    def _funding(self) -> None:
         if (
-            len(set(self.funding_ids)) != len(self.funding_ids)
-            or {row.transaction_id for row in self.income} != set(self.funding_ids)
-            or len(self.income) != len(self.funding_ids)
+            self.profile.capabilities.scope.book is not RiskBook.PAPER
+            or self.last_time_ns > self.captured_utc_ns
         ):
-            raise ValueError("funding identity/history mismatch")
-        if any(
-            not row.amount.is_finite() or row.utc_ns > self.captured_utc_ns for row in self.income
-        ):
-            raise ValueError("invalid native funding")
-
-    def _liquidity(self) -> None:
-        if len({(row.side, row.price) for row in self.budget}) != len(self.budget):
-            raise ValueError("duplicate liquidity budget")
-        if self.frame is None and self.budget:
-            raise ValueError("budget without book")
-        if self.frame is not None:
-            levels = {
-                (side, row.price): row.quantity
-                for side, rows in (("BUY", self.frame.asks), ("SELL", self.frame.bids))
-                for row in rows
-            }
-            if set(levels) != {(row.side, row.price) for row in self.budget} or any(
-                row.quantity > levels[(row.side, row.price)] for row in self.budget
-            ):
-                raise ValueError("liquidity budget not bounded by exact book")
+            raise ValueError("complete PAPER engine state and captured chronology required")
+        # Reuse the public native invariant checker before any SQL publication.
+        CoreSnapshot(
+            self.profile,
+            self.wallet,
+            self.collateral,
+            self.leverage,
+            self.quantity,
+            self.entry_price,
+            self.frame,
+            self.orders,
+            self.algos,
+            self.fills,
+            self.income,
+            tuple((Side(row.side), row.price, row.quantity) for row in self.budget),
+            self.funding_ids,
+            self.serial,
+            self.last_time_ns,
+        )
+        return self
 
 
 class PaperDelivery(_Facts):

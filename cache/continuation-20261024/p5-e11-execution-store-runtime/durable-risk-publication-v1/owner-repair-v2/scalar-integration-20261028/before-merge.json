@@ -1,0 +1,36 @@
+{
+  "ours": "c976382a6670e10009dafe5861833a99041c6493",
+  "incoming": "11a37cfdcd495049505d1b163c9871a958bbcaa4",
+  "incoming_source": "8ce96985",
+  "base": "e7552341eb51e8cb995caa88b662390b2da69b51",
+  "files": [
+    "docs/HANDOFF.md",
+    "src/trader_domain/canonical_json.py",
+    "src/trader_domain/risk_records.py"
+  ],
+  "owned": {
+    "src/trader/risk/memory_store.py": "83e6c6818b01e331edb17e30671fb4506d79cc6c3803c2ca5a96a40257c50b1d",
+    "src/trader/store/migrate.py": "e05dbbeda4d8484bf933a26406bf2d29ca8d4c016fb1bd002855c49375fed088",
+    "docs/ARCHITECTURE.md": "45c7d77a7ef2bb7d7be651561f334f9bba633b68abc76ff7e7d7c1ebfe16d64a",
+    "tests/unit/store/test_e4_migrate.py": "de2b60dc205f962c395e249ed4361a01d32717c53753b8a8eb060eae2849c706",
+    "tests/unit/store/test_execution_runtime.py": "08c34586087f54c1a9cdaa1cb350c69600d8f028cb04c786a70c78bfd0069265",
+    "src/trader/risk/engine.py": "299b798423ad9946b8630ee1931407ce635bbcf8c070eec64dee61395083c94a",
+    "src/trader/risk/inputs.py": "e65bf6ef3f065ed4ac95a9327e6f132524e06bafab24d6b5143dda0f2b5191c9",
+    "src/trader/risk/market_source.py": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8",
+    "src/trader/risk/portfolio.py": "14f8a35f80bb242a82f9c42a13b06418045f4adca9326306e4142615fdf39bae",
+    "src/trader/risk/settlement.py": "89379e8c3bd136344443570b4a94989b74d617b8b0ab58c9356b8f9a44c8c718",
+    "src/trader/risk/resume.py": "b9e00af9b28d59eaa638b2d131cd6c73475abc9f488042b8f887ec52d885687d",
+    "src/trader/risk/durable_state.py": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+    "src/trader/store/repos/risk_publication.py": "39d241eeaa47fb5046c395fe57085c22a0bc64495a052db26df7cbb7e70c6359",
+    "src/trader/store/migrations/0003_risk_publication.sql": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+    "src/trader/sys/service/risk_wiring.py": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+    "tests/unit/store/test_risk_publication.py": "109fd7ca2769db459c06b389fa4e26b7b3b5503fc7c1054d050fd0d9f6898a24",
+    "tests/unit/execution/test_reservations_handoff.py": "829de5f32f701ab6d70014aad97ca376a0e091ad637780c4aad26a04b20bce60",
+    "src/trader/risk/durable_repository.py": "1a79b0f47f9bb347a10ef8a04f2edf90b0ee6c5b2d936be7733d071ccd88fa75",
+    "tests/architecture/test_exec_static.py": "c3df5dfd1fc25fa7829cd9a344f4e683310b44eba023b6a31172b6b7aa796dc2"
+  },
+  "native_qualification": "12a94d236c7fcbe1990e4ea3649313b0fe09a57fcbe4342c85c702b1d1606380 A197/B197 andOP2thorough10000f15a3095",
+  "review": "092b6489 CLOSED0",
+  "timing": "NOTRUN onscalar; original2.24strict1.5RED remains",
+  "authorization": "Root ordinary featuremerge atcleancheckpoint; source2disjoint, no routine replay"
+}

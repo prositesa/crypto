@@ -177,6 +177,8 @@ def source_contract(archive):
  require(sha((archive/"manifest.json").read_bytes())==MANIFEST_SHA,"source manifest differs")
  require(manifest["head"]==SOURCE_HEAD and len(manifest["files"])==1546,"source head/count differs")
  require(sha((archive/"source.zip").read_bytes())==manifest["archive_sha256"]==ZIP_SHA,"sourceZIP differs")
+ gate_path=source/"scripts/linux_gate.py"
+ require(gate_path.is_file()and not gate_path.is_symlink()and sha(gate_path.read_bytes())==manifest["files"]["scripts/linux_gate.py"],"frozen gate pin mismatch before import")
  gate=gate_module(source)
  require(inventory(source,gate.PRUNED_DIRECTORIES)==manifest["files"],"all source bytes/inventory differs")
  require(not gate.ALLOWED_NONWINDOWS_SKIPS and gate.PASSED_FLOOR==15800,"official strict judge differs")
@@ -228,7 +230,7 @@ def validate_baseline(control,archive,check_original=False):
  require(release["authority"]=="ROOT"and release["source"]==SOURCE_HEAD and release["bundle_sha256"]==APPROVED_GATE_BUNDLE,"ROOT full/ARM release differs")
  require(release["independent_review"]["sha256"]==sha(raw["root-adapter-review"]),"ROOT review/release linkage differs")
  owned=values["source-own4-review"]
- require(owned["status"]=="CLOSED"and owned["findings_count"]==0 and owned["source"]==SOURCE_HEAD and owned["archive_sha256"]==ZIP_SHA,"source integrated OWN4 review differs")
+ require(owned["status"]=="CLOSED"and owned["findings_count"]==0 and owned["source_head"]==SOURCE_HEAD and owned["source_zip_sha256"]==ZIP_SHA,"source integrated OWN4 review differs")
  require(gate_bundle["files"]["independent-own4-review-by-si2.json"]==sha(raw["source-own4-review"]),"source review pin differs")
  require(controls["source"]==SOURCE_HEAD and controls["files"]==1546 and controls["archive_sha256"]==ZIP_SHA and controls["manifest_sha256"]==MANIFEST_SHA,"source controls differ")
  require(controls["judge_sha256"]==manifest["files"]["scripts/linux_gate.py"],"frozen judge differs")

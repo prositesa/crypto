@@ -45,7 +45,7 @@ def owning_call(frame):
 def public_outcome(value):
  # Only closed structural flags from the pinned native _ReplaceOutcome may be read.
  if type(value).__name__!="_ReplaceOutcome"or type(value).__module__!="trader_safebox.vault.filevault":return {"shape_matches_expected":False}
- allowed={"primary":{"NOT_ATTEMPTED","ATTEMPTED_UNKNOWN","REPLACE_RETURNED"},"previous":{"NOT_ATTEMPTED","ATTEMPTED_UNKNOWN","REPLACE_RETURNED"},"barrier":{"NOT_ATTEMPTED","PREVIOUS_FSYNC_RETURNED","PRIMARY_FSYNC_RETURNED"},"reason":{"OK","PERMISSIONS","STORAGE","SHAPE"}}
+ allowed={"primary":{"NOT_ATTEMPTED","ATTEMPTED_UNKNOWN","REPLACE_RETURNED"},"previous":{"UNCHANGED","ATTEMPTED_UNKNOWN","REPLACE_RETURNED"},"barrier":{"NONE","PREVIOUS_FSYNC_RETURNED","PRIMARY_FSYNC_RETURNED"},"reason":{"OK","PERMISSIONS","STORAGE","SHAPE"}}
  result={"shape_matches_expected":True}
  for name,values in allowed.items():
   actual=getattr(value,name)

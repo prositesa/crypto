@@ -6,6 +6,26 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import json,platform,subprocess,traceback
 from si4_common import (PAYLOAD_SHA,SOURCE_HEAD,ZIP_SHA,inventory,load,mutated_files,normalize_recorders,payload_at,proof_documents,qualify,require,sha,source_contract,source_directories,validate_baseline,verify_pins,write_json)
 CONTROL=Path("/si4-control");ARCHIVE=Path("/si4-archive");SOURCE=Path("/src");WORK=Path("/work");OUT=Path("/si4-evidence")
+
+def telemetry_parity(facts,observation,report,code,name,expected_ids):
+ require(type(facts.get("exit_status"))is int and facts["exit_status"]==code==report["exit_status"]==observation["exit_status"],"telemetry/native/official/control exit mismatch")
+ require(facts.get("phase")==name,"telemetry trial phase label mismatch")
+ mapping=observation["raw_to_canonical"]
+ require(set(observation["collected"])==set(expected_ids),"telemetry expected collected IDs differ")
+ result=json.loads(json.dumps(facts))
+ seen=set();calls={call["id"]:call["outcome"]for call in observation["calls"]}
+ require(len(calls)==len(observation["calls"])==len(expected_ids),"telemetry control call inventory differs")
+ for phase in result.get("phases",[]):
+  raw=phase.get("id");require(raw in mapping,"telemetry raw node missing exact origin")
+  node=mapping[raw];when=phase.get("phase")
+  require(node in expected_ids and when in {"setup","call","teardown"}and(node,when)not in seen,"telemetry node/phase inventory mismatch")
+  seen.add((node,when));phase["raw_id"]=raw;phase["id"]=node
+  if when=="call":require(phase.get("outcome")==calls[node],"telemetry/control CALL outcome mismatch")
+  else:require(phase.get("outcome")=="passed","telemetry setup/teardown notpassed")
+ require(seen=={(node,when)for node in expected_ids for when in ("setup","call","teardown")},"telemetry exact setup/CALL/teardown coverage missing")
+ result["raw_to_canonical"]=mapping
+ return result
+
 def main():
  require(len(sys.argv)==2,"exact probe bundle required");controls=json.loads(sys.argv[1]);verify_pins(CONTROL,controls)
  manifest,archive_source,gate=source_contract(ARCHIVE);baseline=validate_baseline(CONTROL,ARCHIVE);payload,_=payload_at(CONTROL)
@@ -33,11 +53,12 @@ def main():
   require(observed["pytest_root"]=="."and observed["pytest_config"]["path"]=="pyproject.toml","probe fullgate config/root required")
   expected_ids=[item["selector"]]
   problems=qualify(report,observed,done.returncode,expected_ids,kill=kill,predicate=item["required_call_failure_predicate"]if kill else None)
-  facts=load(telemetry);require(not facts["observer_errors"],"probe telemetry observer failed")
+  facts=telemetry_parity(load(telemetry),observed,report,done.returncode,name,expected_ids)
+  require(not facts["observer_errors"],"probe telemetry observer failed")
   require(all(event["source"]["matches_expected_trial_source"]for event in facts["events"]),"probe event source SHA differs")
   require(all(frame["matches_expected_trial_source"]for phase in facts["phases"]for frame in phase.get("project_traceback",[])),"probe traceback source SHA differs")
   if not kill:require(not problems,"probe same-witness calibration failed:"+",".join(problems))
-  write_json(OUT/(name+".canonical.official.json"),report);write_json(OUT/(name+".canonical.observation.json"),observed)
+  write_json(OUT/(name+".canonical.official.json"),report);write_json(OUT/(name+".canonical.observation.json"),observed);write_json(OUT/(name+".canonical.telemetry.json"),facts)
   identity(expected)
   return {"phase":name,"pytest_exit":done.returncode,"outcomes":report["outcomes"],"strict_problems":problems,"official_sha256":sha(official.read_bytes()),"observation_sha256":sha(observation.read_bytes()),"telemetry_sha256":sha(telemetry.read_bytes()),"log_sha256":sha((OUT/(name+".log")).read_bytes()),"telemetry":facts}
  try:
@@ -52,7 +73,7 @@ def main():
   result["restored"]=trial("restored",pristine);result["restored_pass"]=True
   require(result["native_trials_executed"]==3,"probe expanded beyond three processes")
   facts=result["mutant"]["telemetry"]
-  calls=[phase for phase in facts["phases"]if phase["phase"]=="call"]
+  calls=[phase for phase in facts["phases"]if phase["phase"]=="call"and phase["id"]==item["selector"]]
   result["predicted_fixed_refusal_observed"]=len(calls)==1 and calls[0].get("is_predicted_fixed_exception")is True and calls[0].get("message_matches_prediction")is True
   result["strict_qualifier_problems"]=result["mutant"]["strict_problems"]
   if not result["strict_qualifier_problems"]:

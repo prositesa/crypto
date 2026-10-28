@@ -1,0 +1,1043 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_bybit_the_schema_itself_is_category_linear_only[spot] __________
+
+category = 'spot'
+
+    @pytest.mark.parametrize("category", ["spot", "option", "inverse", "LINEAR"])
+    def test_bybit_the_schema_itself_is_category_linear_only(category: str) -> None:
+        schema = table(Venue.BYBIT).rows["BY-ORDER-CREATE"].params
+        assert schema is not None
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:415: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists ___________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'BY-ORDER-CREATE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/create', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear', 'spot'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'side': {'type': 'enum', 'values': ['Buy', 'Sell'], 'required': True}, 'orderType': {'type': 'enum', 'values': ['Limit', 'Market'], 'required': True}, 'qty': {'type': 'decimal', 'required': True}, 'price': {'type': 'decimal', 'required': False}, 'timeInForce': {'type': 'enum', 'values': ['GTC', 'IOC', 'FOK', 'PostOnly'], 'required': False}, 'orderLinkId': {'type': 'client_id', 'required': True}, 'positionIdx': {'type': 'enum', 'values': ['0'], 'required': False, 'json': 'number'}, 'reduceOnly': {'type': 'bool', 'required': False}, 'closeOnTrigger': {'type': 'bool', 'required': False}, 'triggerPrice': {'type': 'decimal', 'required': False}, 'triggerDirection': {'type': 'enum', 'values': ['1', '2'], 'required': False, 'json': 'number'}, 'triggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'smpType': {'type': 'enum', 'values': ['CancelMaker', 'CancelTaker', 'CancelBoth'], 'required': True}, 'takeProfit': {'type': 'decimal', 'required': False}, 'stopLoss': {'type': 'decimal', 'required': False}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpslMode': {'type': 'enum', 'values': ['Full', 'Partial'], 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}, 'tpOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}, 'slOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'orderType', 'in': ['Market']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'price', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['Limit']}], 'then': [{'param': 'price', 'present': True}]}, {'when': [{'param': 'triggerPrice', 'present': True}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerDirection', 'present': True}, {'param': 'triggerBy', 'present': True}]}, {'when': [{'param': 'triggerDirection', 'present': True}], 'then': [{'param': 'triggerPrice', 'present': True}]}, {'when': [{'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'stopLoss', 'present': True}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'closeOnTrigger', 'in': ['true']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'stopLoss', 'present': True}, {'param': 'slTriggerBy', 'in': ['MarkPrice']}, {'param': 'tpslMode', 'in': ['Full']}, {'param': 'slOrderType', 'not_in': ['Limit']}]}]}, {'id': 'BY-ORDER-AMEND', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/amend', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'orderLinkId': {'type': 'client_id', 'required': True}, 'qty': {'type': 'decimal', 'required': False}, 'price': {'type': 'decimal', 'required': False}, 'triggerPrice': {'type': 'decimal', 'required': False}, 'triggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'takeProfit': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'stopLoss': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'stopLoss', 'present': True}, {'param': 'stopLoss', 'not_in': ['0']}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}], 'protect_forms': []}, {'id': 'BY-ORDER-CANCEL', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/cancel', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'orderLinkId': {'type': 'client_id', 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'BY-SET-LEVERAGE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/position/set-leverage', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'buyLeverage': {'type': 'int', 'min': 1, 'max': 50, 'required': True}, 'sellLeverage': {'type': 'int', 'min': 1, 'max': 50, 'required': True}}, 'headers': {}, 'rules': [{'when': [], 'then': [{'same': ['buyLeverage', 'sellLeverage']}]}], 'protect_forms': []}, {'id': 'BY-TRADING-STOP', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/position/trading-stop', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'tpslMode': {'type': 'enum', 'values': ['Full', 'Partial'], 'required': True}, 'positionIdx': {'type': 'enum', 'values': ['0'], 'required': True, 'json': 'number'}, 'takeProfit': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'stopLoss': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'trailingStop': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'activePrice': {'type': 'decimal', 'required': False}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpSize': {'type': 'decimal', 'required': False}, 'slSize': {'type': 'decimal', 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}, 'tpOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}, 'slOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'stopLoss', 'present': True}, {'param': 'stopLoss', 'not_in': ['0']}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'tpslMode', 'in': ['Full']}, {'param': 'stopLoss', 'present': True}, {'param': 'stopLoss', 'not_in': ['0']}, {'param': 'slTriggerBy', 'in': ['MarkPrice']}, {'param': 'slOrderType', 'not_in': ['Limit']}]}]}, {'id': 'BY-SWITCH-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/position/switch-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': False}, 'coin': {'type': 'enum', 'values': ['USDT'], 'required': False}, 'mode': {'type': 'enum', 'values': ['0'], 'required': True, 'json': 'number'}}, 'headers': {}, 'rules': [{'when': [{'param': 'symbol', 'present': True}], 'then': [{'param': 'coin', 'present': False}]}, {'when': [{'param': 'symbol', 'present': False}], 'then': [{'param': 'coin', 'present': True}]}], 'protect_forms': []}, {'id': 'BY-SET-MARGIN-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/account/set-margin-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'setMarginMode': {'type': 'enum', 'values': ['ISOLATED_MARGIN'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'BY-R-QUERY-API', 'kind': 'READ', 'method': 'GET', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/user/query-api', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}] == [{'id': 'BY-ORDER-CREATE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/create', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'side': {'type': 'enum', 'values': ['Buy', 'Sell'], 'required': True}, 'orderType': {'type': 'enum', 'values': ['Limit', 'Market'], 'required': True}, 'qty': {'type': 'decimal', 'required': True}, 'price': {'type': 'decimal', 'required': False}, 'timeInForce': {'type': 'enum', 'values': ['GTC', 'IOC', 'FOK', 'PostOnly'], 'required': False}, 'orderLinkId': {'type': 'client_id', 'required': True}, 'positionIdx': {'type': 'enum', 'values': ['0'], 'required': False, 'json': 'number'}, 'reduceOnly': {'type': 'bool', 'required': False}, 'closeOnTrigger': {'type': 'bool', 'required': False}, 'triggerPrice': {'type': 'decimal', 'required': False}, 'triggerDirection': {'type': 'enum', 'values': ['1', '2'], 'required': False, 'json': 'number'}, 'triggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'smpType': {'type': 'enum', 'values': ['CancelMaker', 'CancelTaker', 'CancelBoth'], 'required': True}, 'takeProfit': {'type': 'decimal', 'required': False}, 'stopLoss': {'type': 'decimal', 'required': False}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpslMode': {'type': 'enum', 'values': ['Full', 'Partial'], 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}, 'tpOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}, 'slOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'orderType', 'in': ['Market']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'price', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['Limit']}], 'then': [{'param': 'price', 'present': True}]}, {'when': [{'param': 'triggerPrice', 'present': True}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerDirection', 'present': True}, {'param': 'triggerBy', 'present': True}]}, {'when': [{'param': 'triggerDirection', 'present': True}], 'then': [{'param': 'triggerPrice', 'present': True}]}, {'when': [{'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'stopLoss', 'present': True}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'closeOnTrigger', 'in': ['true']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'stopLoss', 'present': True}, {'param': 'slTriggerBy', 'in': ['MarkPrice']}, {'param': 'tpslMode', 'in': ['Full']}, {'param': 'slOrderType', 'not_in': ['Limit']}]}]}, {'id': 'BY-ORDER-AMEND', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/amend', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'orderLinkId': {'type': 'client_id', 'required': True}, 'qty': {'type': 'decimal', 'required': False}, 'price': {'type': 'decimal', 'required': False}, 'triggerPrice': {'type': 'decimal', 'required': False}, 'triggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'takeProfit': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'stopLoss': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'stopLoss', 'present': True}, {'param': 'stopLoss', 'not_in': ['0']}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}], 'protect_forms': []}, {'id': 'BY-ORDER-CANCEL', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/cancel', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'orderLinkId': {'type': 'client_id', 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'BY-SET-LEVERAGE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/position/set-leverage', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'buyLeverage': {'type': 'int', 'min': 1, 'max': 50, 'required': True}, 'sellLeverage': {'type': 'int', 'min': 1, 'max': 50, 'required': True}}, 'headers': {}, 'rules': [{'when': [], 'then': [{'same': ['buyLeverage', 'sellLeverage']}]}], 'protect_forms': []}, {'id': 'BY-TRADING-STOP', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/position/trading-stop', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'tpslMode': {'type': 'enum', 'values': ['Full', 'Partial'], 'required': True}, 'positionIdx': {'type': 'enum', 'values': ['0'], 'required': True, 'json': 'number'}, 'takeProfit': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'stopLoss': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'trailingStop': {'type': 'decimal', 'required': False, 'extras': ['0']}, 'activePrice': {'type': 'decimal', 'required': False}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpSize': {'type': 'decimal', 'required': False}, 'slSize': {'type': 'decimal', 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}, 'tpOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}, 'slOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'stopLoss', 'present': True}, {'param': 'stopLoss', 'not_in': ['0']}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'tpslMode', 'in': ['Full']}, {'param': 'stopLoss', 'present': True}, {'param': 'stopLoss', 'not_in': ['0']}, {'param': 'slTriggerBy', 'in': ['MarkPrice']}, {'param': 'slOrderType', 'not_in': ['Limit']}]}]}, {'id': 'BY-SWITCH-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/position/switch-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': False}, 'coin': {'type': 'enum', 'values': ['USDT'], 'required': False}, 'mode': {'type': 'enum', 'values': ['0'], 'required': True, 'json': 'number'}}, 'headers': {}, 'rules': [{'when': [{'param': 'symbol', 'present': True}], 'then': [{'param': 'coin', 'present': False}]}, {'when': [{'param': 'symbol', 'present': False}], 'then': [{'param': 'coin', 'present': True}]}], 'protect_forms': []}, {'id': 'BY-SET-MARGIN-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/account/set-margin-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'setMarginMode': {'type': 'enum', 'values': ['ISOLATED_MARGIN'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'BY-R-QUERY-API', 'kind': 'READ', 'method': 'GET', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/user/query-api', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': None, 'headers': {}, 'rules': [], 'protect_forms': []}]
+E             
+E             At index 0 diff: {'id': 'BY-ORDER-CREATE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/create', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear', 'spot'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'side': {'type': 'enum', 'values': ['Buy', 'Sell'], 'required': True}, 'orderType': {'type': 'enum', 'values': ['Limit', 'Market'], 'required': True}, 'qty': {'type': 'decimal', 'required': True}, 'price': {'type': 'decimal', 'required': False}, 'timeInForce': {'type': 'enum', 'values': ['GTC', 'IOC', 'FOK', 'PostOnly'], 'required': False}, 'orderLinkId': {'type': 'client_id', 'required': True}, 'positionIdx': {'type': 'enum', 'values': ['0'], 'required': False, 'json': 'number'}, 'reduceOnly': {'type': 'bool', 'required': False}, 'closeOnTrigger': {'type': 'bool', 'required': False}, 'triggerPrice': {'type': 'decimal', 'required': False}, 'triggerDirection': {'type': 'enum', 'values': ['1', '2'], 'required': False, 'json': 'number'}, 'triggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'smpType': {'type': 'enum', 'values': ['CancelMaker', 'CancelTaker', 'CancelBoth'], 'required': True}, 'takeProfit': {'type': 'decimal', 'required': False}, 'stopLoss': {'type': 'decimal', 'required': False}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpslMode': {'type': 'enum', 'values': ['Full', 'Partial'], 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}, 'tpOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}, 'slOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'orderType', 'in': ['Market']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'price', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['Limit']}], 'then': [{'param': 'price', 'present': True}]}, {'when': [{'param': 'triggerPrice', 'present': True}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerDirection', 'present': True}, {'param': 'triggerBy', 'present': True}]}, {'when': [{'param': 'triggerDirection', 'present': True}], 'then': [{'param': 'triggerPrice', 'present': True}]}, {'when': [{'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'stopLoss', 'present': True}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'closeOnTrigger', 'in': ['true']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'stopLoss', 'present': True}, {'param': 'slTriggerBy', 'in': ['MarkPrice']}, {'param': 'tpslMode', 'in': ['Full']}, {'param': 'slOrderType', 'not_in': ['Limit']}]}]} != {'id': 'BY-ORDER-CREATE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/create', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'side': {'type': 'enum', 'values': ['Buy', 'Sell'], 'required': True}, 'orderType': {'type': 'enum', 'values': ['Limit', 'Market'], 'required': True}, 'qty': {'type': 'decimal', 'required': True}, 'price': {'type': 'decimal', 'required': False}, 'timeInForce': {'type': 'enum', 'values': ['GTC', 'IOC', 'FOK', 'PostOnly'], 'required': False}, 'orderLinkId': {'type': 'client_id', 'required': True}, 'positionIdx': {'type': 'enum', 'values': ['0'], 'required': False, 'json': 'number'}, 'reduceOnly': {'type': 'bool', 'required': False}, 'closeOnTrigger': {'type': 'bool', 'required': False}, 'triggerPrice': {'type': 'decimal', 'required': False}, 'triggerDirection': {'type': 'enum', 'values': ['1', '2'], 'required': False, 'json': 'number'}, 'triggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'smpType': {'type': 'enum', 'values': ['CancelMaker', 'CancelTaker', 'CancelBoth'], 'required': True}, 'takeProfit': {'type': 'decimal', 'required': False}, 'stopLoss': {'type': 'decimal', 'required': False}, 'tpTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'slTriggerBy': {'type': 'enum', 'values': ['LastPrice', 'IndexPrice', 'MarkPrice'], 'required': False}, 'tpslMode': {'type': 'enum', 'values': ['Full', 'Partial'], 'required': False}, 'tpLimitPrice': {'type': 'decimal', 'required': False}, 'slLimitPrice': {'type': 'decimal', 'required': False}, 'tpOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}, 'slOrderType': {'type': 'enum', 'values': ['Market', 'Limit'], 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'orderType', 'in': ['Market']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'price', 'present': False}]}, {'when': [{'param': 'orderType', 'in': ['Limit']}], 'then': [{'param': 'price', 'present': True}]}, {'when': [{'param': 'triggerPrice', 'present': True}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'triggerDirection', 'present': True}, {'param': 'triggerBy', 'present': True}]}, {'when': [{'param': 'triggerDirection', 'present': True}], 'then': [{'param': 'triggerPrice', 'present': True}]}, {'when': [{'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}], 'then': [{'param': 'triggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'stopLoss', 'present': True}], 'then': [{'param': 'slTriggerBy', 'in': ['MarkPrice']}]}, {'when': [{'param': 'closeOnTrigger', 'in': ['true']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Sell']}, {'param': 'triggerDirection', 'in': ['2']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'orderType', 'in': ['Market']}, {'param': 'triggerPrice', 'present': True}, {'param': 'triggerBy', 'in': ['MarkPrice']}, {'param': 'reduceOnly', 'in': ['true']}, {'param': 'closeOnTrigger', 'in': ['true']}, {'param': 'side', 'in': ['Buy']}, {'param': 'triggerDirection', 'in': ['1']}]}, {'form': 'VALID_STOP', 'all': [{'param': 'stopLoss', 'present': True}, {'param': 'slTriggerBy', 'in': ['MarkPrice']}, {'param': 'tpslMode', 'in': ['Full']}, {'param': 'slOrderType', 'not_in': ['Limit']}]}]}
+E             
+E             Full diff:
+E               [
+E                   {
+E                       'id': 'BY-ORDER-CREATE',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/order/create',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'category': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'linear',
+E             +                     'spot',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{2,30}USDT$',
+E                               'required': True,
+E                           },
+E                           'side': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Buy',
+E                                   'Sell',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'orderType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Limit',
+E                                   'Market',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'qty': {
+E                               'type': 'decimal',
+E                               'required': True,
+E                           },
+E                           'price': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'timeInForce': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'GTC',
+E                                   'IOC',
+E                                   'FOK',
+E                                   'PostOnly',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'orderLinkId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                           'positionIdx': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   '0',
+E                               ],
+E                               'required': False,
+E                               'json': 'number',
+E                           },
+E                           'reduceOnly': {
+E                               'type': 'bool',
+E                               'required': False,
+E                           },
+E                           'closeOnTrigger': {
+E                               'type': 'bool',
+E                               'required': False,
+E                           },
+E                           'triggerPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'triggerDirection': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   '1',
+E                                   '2',
+E                               ],
+E                               'required': False,
+E                               'json': 'number',
+E                           },
+E                           'triggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'smpType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'CancelMaker',
+E                                   'CancelTaker',
+E                                   'CancelBoth',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'takeProfit': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'stopLoss': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'tpTriggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'slTriggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'tpslMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Full',
+E                                   'Partial',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'tpLimitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'slLimitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'tpOrderType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Market',
+E                                   'Limit',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'slOrderType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Market',
+E                                   'Limit',
+E                               ],
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'Market',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'price',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'Limit',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'price',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'triggerPrice',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerDirection',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'triggerBy',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'triggerDirection',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'triggerPrice',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'side',
+E                                       'in': [
+E                                           'Sell',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerDirection',
+E                                       'in': [
+E                                           '2',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'triggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'side',
+E                                       'in': [
+E                                           'Buy',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerDirection',
+E                                       'in': [
+E                                           '1',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'triggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'slTriggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'closeOnTrigger',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [
+E                           {
+E                               'form': 'VALID_STOP',
+E                               'all': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'Market',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerPrice',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'triggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'closeOnTrigger',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'side',
+E                                       'in': [
+E                                           'Sell',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerDirection',
+E                                       'in': [
+E                                           '2',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'form': 'VALID_STOP',
+E                               'all': [
+E                                   {
+E                                       'param': 'orderType',
+E                                       'in': [
+E                                           'Market',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerPrice',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'triggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'closeOnTrigger',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'side',
+E                                       'in': [
+E                                           'Buy',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'triggerDirection',
+E                                       'in': [
+E                                           '1',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'form': 'VALID_STOP',
+E                               'all': [
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'slTriggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'tpslMode',
+E                                       'in': [
+E                                           'Full',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'slOrderType',
+E                                       'not_in': [
+E                                           'Limit',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                   },
+E                   {
+E                       'id': 'BY-ORDER-AMEND',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/order/amend',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'category': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'linear',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{2,30}USDT$',
+E                               'required': True,
+E                           },
+E                           'orderLinkId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                           'qty': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'price': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'triggerPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'triggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'takeProfit': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                               'extras': [
+E                                   '0',
+E                               ],
+E                           },
+E                           'stopLoss': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                               'extras': [
+E                                   '0',
+E                               ],
+E                           },
+E                           'tpTriggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'slTriggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'tpLimitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'slLimitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'not_in': [
+E                                           '0',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'slTriggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'BY-ORDER-CANCEL',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/order/cancel',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'category': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'linear',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{2,30}USDT$',
+E                               'required': True,
+E                           },
+E                           'orderLinkId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'BY-SET-LEVERAGE',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/position/set-leverage',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'category': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'linear',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{2,30}USDT$',
+E                               'required': True,
+E                           },
+E                           'buyLeverage': {
+E                               'type': 'int',
+E                               'min': 1,
+E                               'max': 50,
+E                               'required': True,
+E                           },
+E                           'sellLeverage': {
+E                               'type': 'int',
+E                               'min': 1,
+E                               'max': 50,
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [],
+E                               'then': [
+E                                   {
+E                                       'same': [
+E                                           'buyLeverage',
+E                                           'sellLeverage',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'BY-TRADING-STOP',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/position/trading-stop',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'category': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'linear',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{2,30}USDT$',
+E                               'required': True,
+E                           },
+E                           'tpslMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Full',
+E                                   'Partial',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'positionIdx': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   '0',
+E                               ],
+E                               'required': True,
+E                               'json': 'number',
+E                           },
+E                           'takeProfit': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                               'extras': [
+E                                   '0',
+E                               ],
+E                           },
+E                           'stopLoss': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                               'extras': [
+E                                   '0',
+E                               ],
+E                           },
+E                           'trailingStop': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                               'extras': [
+E                                   '0',
+E                               ],
+E                           },
+E                           'activePrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'tpTriggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'slTriggerBy': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'LastPrice',
+E                                   'IndexPrice',
+E                                   'MarkPrice',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'tpSize': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'slSize': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'tpLimitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'slLimitPrice': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'tpOrderType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Market',
+E                                   'Limit',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'slOrderType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'Market',
+E                                   'Limit',
+E                               ],
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'not_in': [
+E                                           '0',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'slTriggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [
+E                           {
+E                               'form': 'VALID_STOP',
+E                               'all': [
+E                                   {
+E                                       'param': 'tpslMode',
+E                                       'in': [
+E                                           'Full',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'stopLoss',
+E                                       'not_in': [
+E                                           '0',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'slTriggerBy',
+E                                       'in': [
+E                                           'MarkPrice',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'slOrderType',
+E                                       'not_in': [
+E                                           'Limit',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                   },
+E                   {
+E                       'id': 'BY-SWITCH-MODE',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/position/switch-mode',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'category': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'linear',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'symbol': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{2,30}USDT$',
+E                               'required': False,
+E                           },
+E                           'coin': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'USDT',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'mode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   '0',
+E                               ],
+E                               'required': True,
+E                               'json': 'number',
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'symbol',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'coin',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'symbol',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'coin',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'BY-SET-MARGIN-MODE',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/account/set-margin-mode',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'setMarginMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'ISOLATED_MARGIN',
+E                               ],
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'BY-R-QUERY-API',
+E                       'kind': 'READ',
+E                       'method': 'GET',
+E                       'segments': [
+E                           'BYBIT_LINEAR',
+E                       ],
+E                       'path': '/v5/user/query-api',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': None,
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E               ]
+
+tests/safebox/frozen/test_allowlist_pins_bybit.py:46: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]
+FAILED tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 0.91s

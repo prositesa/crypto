@@ -1,0 +1,75 @@
+{
+  "status": "PREPARED_SINGLE_M21_DIAGNOSTIC_NOT_RELEASED",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "catalog_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "candidate_id": "M21_BATCH_DOUBLE_PUBLICATION",
+  "candidate": {
+    "id": "M21_BATCH_DOUBLE_PUBLICATION",
+    "source_path": "src/trader_safebox/vault/filevault.py",
+    "function": "_perform_owner",
+    "source_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "function_AST_sha256": "c8f6855089f342e8a044a504a56e54d36af8bc9f691cb6e7afd7614df1338215",
+    "exact_before": "    _publish(ctx, data, generation)",
+    "exact_after": "    _publish(ctx, data, generation)\n    if operation.kind == \"batch\":\n        _publish(ctx, data, generation)",
+    "mutant_source_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+    "selector": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+    "test_source_sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6",
+    "obligation": "Atomic producer invokes actual publication exactly once",
+    "required_call_failure_predicate": "AssertionError",
+    "AST_selector_and_mutant_syntax_validated": true,
+    "native_status": "NOTRUN_CANDIDATE_NOT_KILLED"
+  },
+  "scope": "Same batch doublepublication-attempt positive CALL contract; never claim two actual commits.",
+  "environment": "B",
+  "native_trial_names": [
+    "pristine-witness",
+    "M21-mutant",
+    "restored-witness"
+  ],
+  "mutant_trials": 1,
+  "total_pytest_processes": 3,
+  "required_actual_baseline": "Strict complete A/B+officialARM46 GREEN on exact source; ROOTreview/release on exact probe bundle",
+  "fixed_exception_prediction": {
+    "module": "trader_safebox.vault.errors",
+    "type": "VaultPermissionError",
+    "message": "PERMISSIONS",
+    "phase": "call",
+    "status": "PREDICTED_FROM_PINNED_SOURCE_NOT_AN_ALLOWANCE"
+  },
+  "expected_project_traceback_subsequence": [
+    "test_batch_calls_the_actual_publication_once_with_a_complete_index",
+    "FileVault.batch",
+    "_finish_batch",
+    "_raise_batch",
+    "_raise_owner",
+    "_refuse_read"
+  ],
+  "telemetry_scope": {
+    "source_file": "src/trader_safebox/vault/filevault.py",
+    "functions": [
+      "_perform_owner",
+      "_publish",
+      "_replace_complete_at",
+      "_apply_outcome",
+      "_write_preflight"
+    ],
+    "public_replace_outcome_fields": [
+      "primary",
+      "previous",
+      "barrier",
+      "reason",
+      "cleanup_failed"
+    ],
+    "frame_fields": [
+      "path",
+      "function",
+      "line",
+      "file_sha256",
+      "matches_expected_trial_source"
+    ],
+    "no_argument_or_secret_local_values": true,
+    "no_clock_or_performance_fields": true
+  },
+  "qualification": "Original AssertionError-only M21 predicate remains; unexpected fixed exception is UNQUALIFIED, preserved for explicit ROOT same-obligation adjudication. No arbitrary exception allowance.",
+  "original_copyguard_retarget_proposal": "REJECTED_NOT_APPLIED; preserved historical eaca7e9554 only; catalog2cce unchanged"
+}

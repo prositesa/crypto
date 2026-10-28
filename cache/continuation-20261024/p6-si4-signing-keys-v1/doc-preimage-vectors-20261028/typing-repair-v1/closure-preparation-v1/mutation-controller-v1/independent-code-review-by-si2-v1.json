@@ -1,0 +1,88 @@
+{
+  "schema": "si4-M21-probe-independent-code-review-v1",
+  "status": "OPEN",
+  "findings_count": 4,
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "file": "si4_common.py",
+      "line": 231,
+      "problem": "validate_baseline uses owned['source']/owned['archive_sha256'], but actual source-own4 review2a7a99f0 uses source_head/source_zip_sha256. Actual proof binding will KeyError before any probe.",
+      "actual_owned_review_sha256": "2a7a99f044a1812b5615526e3495702dd47db56daeca0c4fc54df95f07a67032",
+      "repair": "Read actual existing source_head/source_zip_sha256 keys and preserve original review/rootbundle bytes."
+    },
+    {
+      "id": "R2",
+      "priority": "P1",
+      "file": "probe_observer.py",
+      "line": 48,
+      "problem": "Closed previous/barrier flag sets are incompatible with pinned _ReplaceOutcome. Actual _PreviousState includes UNCHANGED and _BarrierState includes NONE, while observer omits these and permits NOT_ATTEMPTED instead. Expected second preflight refusal facts become <unexpected-closed-flag>/shapeFalse.",
+      "expected_previous": [
+        "UNCHANGED",
+        "ATTEMPTED_UNKNOWN",
+        "REPLACE_RETURNED"
+      ],
+      "expected_barrier": [
+        "NONE",
+        "PREVIOUS_FSYNC_RETURNED",
+        "PRIMARY_FSYNC_RETURNED"
+      ],
+      "repair": "Use exact pinned Literal sets; keep closed primitive telemetry only, never a generic str allowance."
+    },
+    {
+      "id": "R3",
+      "priority": "P1",
+      "file": "si4_common.py",
+      "line": 180,
+      "problem": "source_contract imports source/scripts/linux_gate.py before its actual byte hash is checked by complete inventory. A changed runner can execute before rejection.",
+      "repair": "Require actual gate-file SHA equals pinned manifest entry before gate_module(source); keep full source/ZIP/inventory check afterward."
+    },
+    {
+      "id": "R4",
+      "priority": "P2",
+      "file": "probe_inner.py",
+      "line": 36,
+      "problem": "Telemetry facts are consumed without exit_status, phase label, exact test node ID, complete setup/call/teardown and outcome parity checks. predicted_fixed_refusal_observed only checks one call class/message, not that call's witness ID.",
+      "repair": "Validate exact telemetry phase/exit/node/outcome parity against the already normalized official/control result before recording the predicted same-witness refusal. Preserve source-frame checks and diagnostic-only nonassert disposition."
+    }
+  ],
+  "reviewer": "/root/si2_acceptance_audit",
+  "author": "/root/si4_acceptance_audit",
+  "reviewed_utc": "2026-10-28T12:39:13.341600+00:00",
+  "prepared_sha256": "357d897f65c465cbbabe39bf0e59ca7488c4bbb68b4d9e7fcbbc86fd6773ccdf",
+  "probe_bundle": {
+    "controller.py": "b9c3618ce6f47a963e0fb9df2720252c838d8c0accd9c1395748d73442e412c6",
+    "inner.py": "5f6b0fa6c7b9e775562929f473f3f1867d4f6ebdc7fcedb41c7be164d06b972d",
+    "strict_plugin.py": "c04a71c191dc6521bce1f05480285594aa09e51f6d70c9fb7267f8d32e56794f",
+    "si4_common.py": "c11b45b9f94f0efac4419368a2e037f2a89ac7387b35ce7d7f852913e290a926",
+    "payload.json": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+    "proofs.json": "ed51ae7d82bc7d626df674c67970920f9aafec711214f0a981f3730e9fb0a450",
+    "provenance.json": "0fc9c12b4cbcce2478f1b270e1ee75e8733455b4f95b67cc5150e13489d02012",
+    "probe_controller.py": "bbe1eb4442246a6c08832514ae7d5a5c5d038248f0b6ae159d2e74d0e28cf3ab",
+    "probe_inner.py": "8534b5be971c37fa880eed7389ed797424f088e68e92e6196abb4aa1b2939256",
+    "probe_observer.py": "5c98a247ce19b318d96ff9c77f81e8aa322e6f17bda5fab7acbbc4d8bf8acbaa",
+    "probe-policy.json": "0134f20c7d0a14cb35d4bd6316aefcec4f7071560b2193c92ea62e57d512a7c5"
+  },
+  "probe_bundle_sha256": "5446f95240afd6658b4d3ff197750e404dc24208c835fffd70271489ed0c3d4d",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "payload_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "bounded_correct_parts": {
+    "original22catalog_and_exactM21_bytes_held": true,
+    "strict_M21_AssertionError_predicate_no_semantic_exception_fallback": true,
+    "one_same_witness_pristine_mutant_restored_B_process_each": true,
+    "finally_restores_exact_target_and_full_scratch_inverse": true,
+    "controller_governed_offline_ContainerSpec_and_image_runtime_sourceZIP_release_before_after_bindings": true,
+    "public_profile_metadata_only_no_args_f_locals_private_Secret_or_foreign_exception_text_copies": true,
+    "function_attempt_counts_not_two_actual_commit_proof": true
+  },
+  "pending": {
+    "actual_full_AB_ARM46_binding": "proofs.json intentionally PENDING; cannot execute or close final source/proof/release acceptance.",
+    "Root_causal_adjudication": "UNDECIDED; VaultPermissionError/PERMISSIONS after first actual replacement is a prediction/diagnostic, not a qualifying original assertion witness or proof of two commits.",
+    "next": "Owner preserve current11preimages and correct only these new helpers; re-review exact new code bundle. Actual proof binding later changes bundle and requires final Root review/release."
+  },
+  "no_source_test_toolbundle_Git_Handoff_memory_edits_by_reviewer": true,
+  "native_trials_Docker_pytest_lint": 0
+}

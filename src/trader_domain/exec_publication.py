@@ -103,3 +103,99 @@ class PreparedFill:
 
 def _issue_prepared_fill(writer: object, data: FillPublicationData) -> PreparedFill:
     return PreparedFill(writer, data, seal=_FILL_SEAL)
+
+
+_OUTCOME_SEAL: Final = object()
+
+
+class OutcomeDisposition(StrEnum):
+    FRESH = "FRESH"
+    RETAINED = "RETAINED"
+
+
+class OrderOutcomeKind(StrEnum):
+    CANCELED = "ORDER_CANCELED"
+    REJECTED = "ORDER_REJECTED"
+    EXPIRED = "ORDER_EXPIRED"
+    UNKNOWN = "ORDER_OUTCOME_UNKNOWN"
+
+
+@dataclass(frozen=True, slots=True)
+class OrderOutcomeData:
+    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(strict=True, extra="forbid")
+    key: DispatchKey
+    before: OrderRecord
+    after: OrderRecord
+    evidence: OrderEvidence
+    effects: tuple[OrderEffect, ...]
+    ledger_before: ReservationLedger
+    ledger_after: ReservationLedger
+    reservation_id: str
+    order_sha256: str
+    cause_event_id: str
+    kind: OrderOutcomeKind
+    disposition: OutcomeDisposition
+    lifecycle: ReservationEvent | None
+
+    def __post_init__(self) -> None:
+        if type(self.kind) is not OrderOutcomeKind or type(self.disposition) is not OutcomeDisposition:
+            raise ValueError("exact native order outcome kind and disposition required")
+        expected = {
+            OrderOutcomeKind.CANCELED: OrderState.CANCELED,
+            OrderOutcomeKind.REJECTED: OrderState.REJECTED,
+            OrderOutcomeKind.EXPIRED: OrderState.EXPIRED,
+            OrderOutcomeKind.UNKNOWN: OrderState.UNKNOWN,
+        }[self.kind]
+        if self.after.state is not expected or self.ledger_before.book is not self.ledger_after.book:
+            raise ValueError("native order outcome state or ledger book changed")
+        if self.disposition is OutcomeDisposition.RETAINED:
+            if self.lifecycle is not None or self.ledger_before != self.ledger_after:
+                raise ValueError("retained outcome cannot replay native lifecycle input")
+        elif self.lifecycle is None or self.lifecycle.kind is not (
+            ReservationEventKind.UNKNOWN
+            if self.kind is OrderOutcomeKind.UNKNOWN else ReservationEventKind.TERMINAL
+        ):
+            raise ValueError("fresh order outcome needs its exact native lifecycle step")
+
+
+def _outcome_bytes(data: OrderOutcomeData) -> bytes:
+    if type(data) is not OrderOutcomeData:
+        raise ValueError("exact native order outcome data required")
+    return TypeAdapter(OrderOutcomeData).dump_json(data, warnings="error")
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class PreparedOrderOutcome:
+    """Original native observations read by the exact OMS owner, never authority."""
+
+    _writer: object
+    _data: OrderOutcomeData
+    _sha256: str
+    _seal: object
+
+    def __init__(self, writer: object, data: OrderOutcomeData, *, seal: object) -> None:
+        if seal is not _OUTCOME_SEAL:
+            raise ValueError("native OMS outcome preparation issuer refused")
+        raw = _outcome_bytes(data)
+        object.__setattr__(self, "_writer", writer)
+        object.__setattr__(self, "_data", data)
+        object.__setattr__(self, "_sha256", sha256(raw).hexdigest())
+        object.__setattr__(self, "_seal", seal)
+
+    def check(self, writer: object) -> None:
+        if (
+            type(self) is not PreparedOrderOutcome
+            or getattr(self, "_seal", None) is not _OUTCOME_SEAL
+            or self._writer is not writer
+            or sha256(_outcome_bytes(self._data)).hexdigest() != self._sha256
+        ):
+            raise ValueError("native OMS outcome preparation owner or data changed")
+
+    @property
+    def data(self) -> OrderOutcomeData:
+        self.check(self._writer)
+        return TypeAdapter(OrderOutcomeData).validate_json(_outcome_bytes(self._data), strict=True)
+
+
+def _issue_prepared_order_outcome(writer: object, data: OrderOutcomeData) -> PreparedOrderOutcome:
+    return PreparedOrderOutcome(writer, data, seal=_OUTCOME_SEAL)

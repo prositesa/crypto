@@ -1,0 +1,35 @@
+{
+  "leg": "A",
+  "source_head": "4d188d4cd33209c13b128e84b2cc51f13eaafea1",
+  "source_files": 1595,
+  "ZIP": "0b535f9ba5cb42f44412bcbb9fc15009f66529e33905d2d6ff8beea58e7fd00b",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 0,
+  "actual_passed": 2,
+  "outcomes": {
+    "passed": 2
+  },
+  "problems": [],
+  "source_archive_controls_before_after_held": true,
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-VENUE-SIM-FUNCTIONAL-R3-VALID-SOURCE-20261028\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E10-VENUE-SIM-R3-VALID-A-20261028",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context"
+  ],
+  "summary_sha256": "bc778aeebca350dc0ba6288946d54644b8defc34d84f847c6a6bdd6c20be43e2",
+  "raw_sha256": "a6d0cc37689074dc83afa1581d6eaded1ff01237281d95df8bb11552ce9799de",
+  "whole_E10_or_phase_acceptance": false
+}

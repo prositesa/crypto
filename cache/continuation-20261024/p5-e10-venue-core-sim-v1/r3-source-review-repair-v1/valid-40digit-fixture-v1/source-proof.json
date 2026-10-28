@@ -1,0 +1,25 @@
+{
+  "status": "FIXTURE_DELTA_GREEN_RETAIN_FIVE_A_PASSES",
+  "previous_source": "ce8bea382ca0b306dc4594e471d076a25e406c07",
+  "changed_source_paths": [
+    "tests/unit/sim/test_venue_core.py"
+  ],
+  "only_changed_function": "test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context",
+  "all_assertion_decorator_and_signature_AST_held": true,
+  "all_product_and_other_test_bytes_held": true,
+  "preserved_actual_A5_of7": true,
+  "new_native_scope": {
+    "A": [
+      "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context"
+    ],
+    "B": [
+      "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance",
+      "tests/unit/sim/test_venue_core.py::test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context",
+      "tests/unit/sim/test_sim_exchange.py::test_multiinstrument_unrealized_cancellation_is_ambient_precision_independent",
+      "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee",
+      "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation",
+      "tests/unit/sim/test_venue_profile.py::test_native_nul_assets_are_refused_before_matching"
+    ]
+  },
+  "no_other_native_replay": true
+}

@@ -6,6 +6,320 @@
   "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "image_tag": "trader-linux-test:c4c2f8cdce5c",
   "image_key": "c4c2f8cdce5c",
-  "status": "RUNNING",
-  "legs": {}
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T18:14:00.421275+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 154464,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 13.9,
+            "tail": "{\"files\": 1598, \"directories\": 159, \"skipped\": 0}",
+            "files": 1598,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.3,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 205.9,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 14,
+                "passed": 20
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "d1c96b802e46a86f3b031358e27b7e56638417e208a0123c9a1b2c33b0c14f6e"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T18:14:01.315997+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 132436,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 13.6,
+            "tail": "{\"files\": 1598, \"directories\": 159, \"skipped\": 0}",
+            "files": 1598,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.4,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 147.7,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 14,
+                "passed": 3
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+                  "kind": "failed",
+                  "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4",
+                  "lines": [
+                    "E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "ffe2cd60fdeefe3da13d8fb6e6f676cce1e18b89ee760208ba842c9846ced982"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
 }

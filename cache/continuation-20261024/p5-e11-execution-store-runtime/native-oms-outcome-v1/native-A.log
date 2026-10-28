@@ -1,0 +1,597 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects tests/architecture/test_exec_static.py::test_native_fill_data_and_publication_have_exact_issuer_origins tests/architecture/test_exec_static.py::test_real_native_fill_issuers_have_only_four_exact_owned_calls tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls tests/unit/execution/test_oms_fills.py::test_partial_fill_commits_order_fill_ledger_audit_and_outbox tests/unit/execution/test_oms_fills.py::test_fill_outbox_preserves_original_ordered_protection_and_verification tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects
+FFFFFFFFFFFFFF....................                                       [100%]
+=================================== FAILURES ===================================
+_ test_native_fill_commits_original_effects_and_complete_financial_successors[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_fill_commits_origi0')
+complete = False
+
+    @pytest.mark.parametrize("complete", [False, True])
+    def test_native_fill_commits_original_effects_and_complete_financial_successors(
+        tmp_path: Path, *, complete: bool
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c08ab230>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_native_fill_commits_original_effects_and_complete_financial_successors[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_fill_commits_origi1')
+complete = True
+
+    @pytest.mark.parametrize("complete", [False, True])
+    def test_native_fill_commits_original_effects_and_complete_financial_successors(
+        tmp_path: Path, *, complete: bool
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c29c1f90>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_duplicate_uses_com0')
+later_receive = False
+
+    @pytest.mark.parametrize("later_receive", [False, True])
+    def test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay(
+        tmp_path: Path, *, later_receive: bool
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c09a5d10>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_duplicate_uses_com1')
+later_receive = True
+
+    @pytest.mark.parametrize("later_receive", [False, True])
+    def test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay(
+        tmp_path: Path, *, later_receive: bool
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c22f5940>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_sql_failure_rolls_0')
+stage = 'fill'
+
+    @pytest.mark.parametrize("stage", ["fill", "order", "outbox", "last_financial_checkpoint"])
+    def test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps(
+        tmp_path: Path, stage: str
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c488cfc0>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_sql_failure_rolls_1')
+stage = 'order'
+
+    @pytest.mark.parametrize("stage", ["fill", "order", "outbox", "last_financial_checkpoint"])
+    def test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps(
+        tmp_path: Path, stage: str
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c489dfd0>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_sql_failure_rolls_2')
+stage = 'outbox'
+
+    @pytest.mark.parametrize("stage", ["fill", "order", "outbox", "last_financial_checkpoint"])
+    def test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps(
+        tmp_path: Path, stage: str
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c2353ce0>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_sql_failure_rolls_3')
+stage = 'last_financial_checkpoint'
+
+    @pytest.mark.parametrize("stage", ["fill", "order", "outbox", "last_financial_checkpoint"])
+    def test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps(
+        tmp_path: Path, stage: str
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c4725370>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+____ test_legacy_fill_cannot_split_an_existing_native_financial_publication ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_legacy_fill_cannot_split_0')
+
+    def test_legacy_fill_cannot_split_an_existing_native_financial_publication(tmp_path: Path) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c0807d50>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+__ test_foreign_real_store_with_matching_native_state_cannot_publish_outcome ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_real_store_with_m0')
+
+    def test_foreign_real_store_with_matching_native_state_cannot_publish_outcome(
+        tmp_path: Path,
+    ) -> None:
+        (tmp_path / "one").mkdir()
+        (tmp_path / "two").mkdir()
+>       with native_fill_rig(tmp_path / "one") as one, native_fill_rig(tmp_path / "two") as two:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c0807e50>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_________ test_postprepare_replacement_of_actual_oms_writer_is_refused _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_postprepare_replacement_o0')
+
+    def test_postprepare_replacement_of_actual_oms_writer_is_refused(tmp_path: Path) -> None:
+        (tmp_path / "one").mkdir()
+        (tmp_path / "two").mkdir()
+>       with native_fill_rig(tmp_path / "one") as one, native_fill_rig(tmp_path / "two") as two:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c23454f0>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+______ test_changed_native_trade_fact_refuses_before_any_financial_write _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_changed_native_trade_fact0')
+
+    def test_changed_native_trade_fact_refuses_before_any_financial_write(tmp_path: Path) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c0827890>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority _
+
+tmp_path = PosixPath('/scratch/basetemp/test_restart_recovers_financia0')
+
+    def test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority(
+        tmp_path: Path,
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c0652890>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+_ test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects __
+
+tmp_path = PosixPath('/scratch/basetemp/test_prepared_fill_loses_actua0')
+
+    def test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects(
+        tmp_path: Path,
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:71: in native_fill_rig
+    ack = oms.acknowledge(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.oms.OMS object at 0x70f7c2912510>
+key = DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...ized_pnl=None, stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        """Commit an ACKED result and its evidence atomically, or replay it unchanged."""
+        if (
+            type(key) is not DispatchKey
+            or type(order) is not OrderRecord
+            or type(evidence) is not OrderEvidence
+        ):
+            raise TypeError("native dispatch, order and evidence values are required")
+        updated, effects = apply_evidence(order, evidence)
+        if updated.state is not OrderState.ACKED or effects:
+>           raise OmsEffectError(effects)
+E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED
+
+src/trader/execution/oms.py:144: OmsEffectError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects
+14 failed, 20 passed in 203.63s (0:03:23)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:14:00.421275+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 154464, "steps": {"snapshot": {"exit": 0, "seconds": 13.9, "tail": "{\"files\": 1598, \"directories\": 159, \"skipped\": 0}", "files": 1598, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 205.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 20}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects", "kind": "failed", "fingerprint": "6a1e1a58c69450f497c5207ead9dc7b4f9357b265be76226add50b2835081ed4", "lines": ["E           trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED"]}], "skips": {}}}}}

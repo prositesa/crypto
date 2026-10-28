@@ -1,0 +1,27 @@
+{
+  "status": "FROZEN_SOURCE_READY_FIRST_NATIVE_NEW_AND_AFFECTED_ONLY",
+  "head": "370eb817436fe7e828611242ed3e3a53c72c5678",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-DISPATCH-RUNTIME-SOURCE-20261028",
+  "source_files": 1597,
+  "source_zip_sha256": "42c26cabf91901b9494f3a40ec12ed53cb2e7b96a66297a32f0a1776b0f37aa5",
+  "source_manifest_sha256": "2a323bddc9621f1abec693c07f8d10fdfa2a013be37cfef7503be3ed5e1718f4",
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "sourceproof_sha256": "1f16151c05dcf37f73922a86b9d05384d5201632f8e72fe4b3caad66f0296c56",
+  "new_test_functions": [
+    "test_real_tx2_commits_before_one_native_token_first_write",
+    "test_two_actual_journal_facades_and_twenty_callers_handoff_only_once",
+    "test_missing_actual_tx1_refuses_without_native_write",
+    "test_actual_tx2_sql_failure_rolls_back_and_emits_zero_calls",
+    "test_changed_original_record_is_refused_by_actual_store_even_with_same_key",
+    "test_native_binding_faults_refuse_before_actual_tx2",
+    "test_expired_local_horizon_emits_zero_calls_and_no_tx2",
+    "test_actual_slow_tx2_expires_before_any_native_write",
+    "test_lost_reply_never_retries_or_returns_verified_state",
+    "test_cancellation_and_actual_store_reopen_cannot_resend_old_tx2",
+    "test_all_seven_native_verbs_handoff_only_after_actual_tx2",
+    "test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff"
+  ],
+  "expected_new_cases": 21,
+  "native_tests": 0,
+  "scope": "ActualexclusiveTX2/Domain dispatcher/SENT context/5grants; currentfundamentalEngine/OMS/Guard/Recon/fullE11P5 OPEN."
+}

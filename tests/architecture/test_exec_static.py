@@ -23,6 +23,7 @@ from tests.architecture.rules.exec_static import (
 )
 from tests.architecture.rules.sources import (
     SRC_ROOT,
+    Resolver,
     label_of,
     parse_source,
     python_files,
@@ -383,3 +384,163 @@ def test_current_phase5_packages_use_only_allowed_controls() -> None:
             findings.extend(scan_exec_controls(tree, label))
     assert SRC_ROOT.is_dir()
     assert findings == [], "\n".join(row.render() for row in findings)
+
+
+_FINANCIAL_CONSTRUCTION = {
+    "NativeFinancialStore": (
+        "src/trader/risk/durable_repository.py",
+        "_issue_native_financial_store",
+    ),
+    "_issue_native_financial_store": (
+        "src/trader/store/repos/risk_publication.py",
+        "RiskPublicationRepository.native_binding",
+    ),
+    "DurableRiskRepository": (
+        "src/trader/sys/service/risk_wiring.py",
+        "DurableRiskPublication.__init__",
+    ),
+}
+
+
+def _financial_target(target: str | None) -> str | None:
+    if target in _FINANCIAL_CONSTRUCTION:
+        return target
+    if target is not None and target.startswith("trader.risk.durable_repository."):
+        candidate = target.rsplit(".", 1)[-1]
+        if candidate in _FINANCIAL_CONSTRUCTION:
+            return candidate
+    return None
+
+
+def _financial_construction(tree: ast.Module, label: str) -> tuple[list[str], dict[str, int]]:
+    resolver = Resolver(tree)
+    findings: list[str] = []
+    counts = dict.fromkeys(_FINANCIAL_CONSTRUCTION, 0)
+    stack: list[str] = []
+
+    class Visitor(ast.NodeVisitor):
+        def visit_ClassDef(self, node: ast.ClassDef) -> None:
+            stack.append(node.name)
+            self.generic_visit(node)
+            stack.pop()
+
+        def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+            for value in (*node.decorator_list, *node.args.defaults, *node.args.kw_defaults):
+                if value is not None:
+                    self.visit(value)
+            stack.append(node.name)
+            for child in node.body:
+                self.visit(child)
+            stack.pop()
+
+        def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+            self.visit_FunctionDef(node)
+
+        def visit_Call(self, node: ast.Call) -> None:
+            name = _financial_target(resolver.qualified(node.func))
+            if name is not None:
+                counts[name] += 1
+                if (label, ".".join(stack)) != _FINANCIAL_CONSTRUCTION[name]:
+                    findings.append(f"{label}:{node.lineno}: foreign financial construction {name}")
+            self.generic_visit(node)
+
+    Visitor().visit(tree)
+    return findings, counts
+
+
+@pytest.mark.parametrize(
+    ("source", "label", "accepted"),
+    [
+        (
+            """
+def _issue_native_financial_store():
+ return NativeFinancialStore()
+""",
+            "src/trader/risk/durable_repository.py",
+            True,
+        ),
+        (
+            """
+from trader.risk.durable_repository import _issue_native_financial_store as mint
+class RiskPublicationRepository:
+ def native_binding(self):
+  return mint()
+""",
+            "src/trader/store/repos/risk_publication.py",
+            True,
+        ),
+        (
+            """
+from trader.risk.durable_repository import DurableRiskRepository as Repository
+class DurableRiskPublication:
+ def __init__(self):
+  Repository()
+""",
+            "src/trader/sys/service/risk_wiring.py",
+            True,
+        ),
+        (
+            """
+from trader.risk.durable_repository import NativeFinancialStore
+NativeFinancialStore()
+""",
+            "src/trader/sys/service/risk_wiring.py",
+            False,
+        ),
+        (
+            """
+def copied_issuer():
+ return NativeFinancialStore()
+""",
+            "src/trader/risk/durable_repository.py",
+            False,
+        ),
+        (
+            """
+from trader.risk.durable_repository import _issue_native_financial_store as mint
+class RiskPublicationRepository:
+ def foreign(self):
+  return mint()
+""",
+            "src/trader/store/repos/risk_publication.py",
+            False,
+        ),
+        (
+            """
+from trader.risk.durable_repository import DurableRiskRepository
+class Foreign:
+ def __init__(self):
+  DurableRiskRepository()
+""",
+            "src/trader/sys/service/risk_wiring.py",
+            False,
+        ),
+        (
+            """
+from trader.risk.durable_repository import DurableRiskRepository
+DurableRiskRepository()
+""",
+            "src/trader/execution/engine.py",
+            False,
+        ),
+    ],
+)
+def test_native_financial_store_construction_has_exact_owned_origins(
+    source: str, label: str, *, accepted: bool
+) -> None:
+    findings, counts = _financial_construction(ast.parse(source), label)
+    assert sum(counts.values()) == 1
+    assert (not findings) is accepted
+
+
+def test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls() -> None:
+    findings = []
+    counts = dict.fromkeys(_FINANCIAL_CONSTRUCTION, 0)
+    for path in python_files("src"):
+        label = label_of(path)
+        rows, observed = _financial_construction(parse_source(path.read_bytes(), label), label)
+        findings.extend(rows)
+        for name, count in observed.items():
+            counts[name] += count
+    assert findings == []
+    assert counts == dict.fromkeys(_FINANCIAL_CONSTRUCTION, 1)

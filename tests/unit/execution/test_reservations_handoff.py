@@ -7,23 +7,29 @@ consent, a real guard/registry or exchange evidence. No VenueWrites is composed.
 import asyncio
 import json
 import sqlite3
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
 from tests.unit.risk.engine_support import entry_case, on_book
-from tests.unit.risk.test_engine_evaluate import RELEASE, Source, World
+from tests.unit.risk.test_engine_evaluate import RELEASE, World
 from trader.risk.clock_source import OwnedClockConfig
+from trader.risk.durable_repository import DurableRiskRepository, NativeFinancialStore
 from trader.risk.durable_state import decode_state
-from trader.risk.engine import RiskEngine
+from trader.risk.engine import PreviewPacket, RiskEngine
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import (
+    AdmissionStamp,
     EvaluationRequest,
+    InvalidCommit,
     LifecycleApplied,
+    MemoryRiskRepository,
+    NativeRiskRepository,
     PreparedStateEvents,
     StateEventsCommitted,
 )
@@ -36,13 +42,14 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
     ReservationEventKind,
     empty_ledger,
+    reservation_views,
 )
 from trader_domain.risk_state import RiskState, establish_restored, transition_records
 from trader_domain.venues import VenueId
@@ -75,6 +82,32 @@ def clock_config(world: World) -> OwnedClockConfig:
         clock=ManualClock(world.inputs.now_utc_ns),
         time_source=FixtureTime(world.inputs.now_utc_ns // 1_000_000),
     )
+
+
+@dataclass
+class HandoffSource:
+    """The retained read-only fixture packet pattern over either exact native owner."""
+
+    world: World
+    repository: NativeRiskRepository
+    calls: Counter[str] = field(default_factory=Counter)
+
+    async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        self.calls[intent.intent_id] += 1
+        await asyncio.sleep(0)
+        snapshot = self.repository.read(intent.book)
+        assert snapshot is not None
+        return PreviewPacket(
+            intent=intent,
+            expected=expected,
+            inputs=self.world.inputs.model_copy(
+                update={"reservations": reservation_views(snapshot.ledger).views}
+            ),
+            limits=self.world.limits,
+            policy=self.world.policy_of(intent),
+            derived=self.world.derived,
+            stage_a=None,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,7 +153,7 @@ def handoff_rig(tmp_path: Path) -> Iterator[HandoffRig]:
         result = repository.commit_state_events(unit)
         assert isinstance(result, StateEventsCommitted)
         asyncio.run(repository.clock_source().probe_once())
-        engine = RiskEngine(repository, Source(world, repository), release_sha256=RELEASE)
+        engine = RiskEngine(repository, HandoffSource(world, repository), release_sha256=RELEASE)
         yield HandoffRig(runtime, durable, engine, world)
     finally:
         runtime.close()
@@ -150,7 +183,8 @@ def test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records
         assert stored is not None
         assert stored.snapshot == data
         assert current.durable.is_durable() is True
-        assert current.durable.repository.is_durable() is False
+        assert type(current.durable.repository) is DurableRiskRepository
+        assert current.durable.repository.is_durable() is True
         rows = current.runtime.journal.owner.call(
             lambda writer: writer.query("SELECT check_id FROM risk_check")
         )
@@ -180,7 +214,7 @@ def test_restart_restores_same_native_financial_graph_and_exact_original_answer(
             assert restored.repository.financial_snapshot() == data
             assert restored.repository.lookup(EvaluationRequest(current.world.intents[0])) == before
             assert RepositoryClock(restored.repository).now_utc_ns() is None
-            source = Source(current.world, restored.repository)
+            source = HandoffSource(current.world, restored.repository)
             engine = RiskEngine(restored.repository, source, release_sha256=RELEASE)
             again = asyncio.run(engine.evaluate(current.world.intents[0]))
             assert before is not None
@@ -359,3 +393,64 @@ def test_append_only_financial_rows_cannot_be_updated_or_deleted(tmp_path: Path)
             with pytest.raises(sqlite3.Error, match="append-only"):
                 owner.call(attempt)
         assert current.durable.is_durable() is True
+
+
+def test_memory_owner_still_refuses_restored_durable_state() -> None:
+    world = live_world()
+    memory = MemoryRiskRepository(
+        states=(world.state,),
+        ledgers=(empty_ledger(RiskBook.LIVE),),
+        clock_config=clock_config(world),
+    )
+    assert memory.is_durable() is False
+    restored = establish_restored(
+        world.state,
+        ledger=world.state.ledger,
+        day=world.state.day,
+        now_ns=world.inputs.now_utc_ns,
+        reconciled=True,
+    ).state
+    with pytest.raises(InvalidCommit, match="memory cannot establish a restored durable baseline"):
+        MemoryRiskRepository(
+            states=(restored,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=clock_config(world),
+        )
+
+
+class DuckFinancialStore:
+    def load_snapshot(self) -> bytes | None:
+        return None
+
+    def publish(self, _before: bytes | None, _after: bytes) -> None:
+        return None
+
+    def is_durable(self) -> bool:
+        return True
+
+
+@pytest.mark.parametrize("fake", [True, False, object(), DuckFinancialStore()])
+def test_durable_owner_refuses_non_native_store_binding(fake: object) -> None:
+    world = live_world()
+    with pytest.raises(InvalidCommit, match="actual native FULL financial Store binding required"):
+        DurableRiskRepository(
+            fake,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=clock_config(world),
+        )
+
+
+def test_native_store_binding_cannot_be_constructed_with_a_foreign_seal() -> None:
+    with pytest.raises(InvalidCommit, match="native financial Store binding refused"):
+        NativeFinancialStore(
+            lambda: None, lambda _before, _after: None, lambda: None, seal=object()
+        )
+
+
+def test_native_store_binding_detects_reflectively_replaced_operations(tmp_path: Path) -> None:
+    with handoff_rig(tmp_path) as current:
+        binding = RiskPublicationRepository(current.runtime.journal.owner).native_binding()
+        object.__setattr__(binding, "_load", lambda: b"foreign")
+        with pytest.raises(InvalidCommit, match="original operations changed"):
+            binding.load_snapshot()

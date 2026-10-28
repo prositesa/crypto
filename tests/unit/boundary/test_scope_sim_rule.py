@@ -50,12 +50,11 @@ def test_sim_metadata_has_only_exact_literal_class_write_and_expiry_data_rows() 
     }
 
 
-def test_budget_legacy_aliases_keep_all_ten_post_construction_module_identities() -> None:
+def test_budget_legacy_aliases_and_ten_post_construction_module_identities() -> None:
     budget_names = (
         "Lane",
         "RefusalReason",
         "BudgetRefusal",
-        "_RefundMark",
         "_RefundReceipt",
         "Ticket",
         "BudgetSnapshot",
@@ -69,6 +68,13 @@ def test_budget_legacy_aliases_keep_all_ten_post_construction_module_identities(
         native = getattr(rate_budget, name)
         assert native is getattr(legacy_headers, name)
         assert native.__module__ == "trader.adapters.base.transport.ratelimit"
+    # This private factory was never a facade export; preserve its actual link.
+    assert rate_budget._RefundMark.__module__ == "trader.adapters.binance.budget"
+    assert not hasattr(legacy_budget, "_RefundMark")
+    assert (
+        rate_budget._RefundReceipt.__dataclass_fields__["mark"].default_factory
+        is rate_budget._RefundMark
+    )
     ticket = rate_budget.Ticket(7, rate_budget.Lane.PROTECT, 1, 0)
     headers = rate_budget.RateLimitHeaders(readings=(), malformed=())
     for value, module, name in (

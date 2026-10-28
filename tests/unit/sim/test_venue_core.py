@@ -335,3 +335,40 @@ def test_adl_injection_refuses_off_step_native_quantity_without_accounting_chang
     with pytest.raises(ValueError, match="step"):
         engine.delever(D("0.0005"), D(99), D(0))
     assert (engine.quantity, engine.wallet, engine.collateral, tuple(engine.fills)) == before
+
+
+def test_conditional_refuses_profile_without_verified_parameters() -> None:
+    p = profile()
+    p = p.model_copy(
+        update={"capabilities": p.capabilities.model_copy(update={"algo_params_verified": False})}
+    )
+    engine, _ = core(p)
+    engine.observe(frame())
+    base = order(p)
+    conditional = AlgoRequest(
+        scope=base.scope,
+        key=base.key,
+        dispatch_key=base.dispatch_key,
+        envelope=None,
+        client_id=base.client_id,
+        side=Side.SELL,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        algo_type=AlgoType.STOP_MARKET,
+        quantity=None,
+        trigger_price=D(95),
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=False,
+        close_position=True,
+        price_protect=False,
+        callback_rate=None,
+        activation_price=None,
+    )
+    with pytest.raises(ValueError, match="verified"):
+        engine.conditional(conditional)
+    assert not engine.algos
+    assert not engine.orders
+    assert engine.quantity == 0

@@ -583,6 +583,10 @@ class OMS:
     def _order_outcome_pending(
         self, writer: WriterConnection, data: OrderOutcomeData
     ) -> OrderOutcomeTransition:
+        encoded = note_payload(data.key, data.evidence)
+        cause = content_hash({"dk": key_text(data.key), "evidence": loads_strict(encoded)})
+        if cause != data.cause_event_id:
+            raise OmsConflictError("OMS_PREPARED_ORDER_OUTCOME_CAUSAL_BYTES_CHANGED")
         previous = self._current(writer, data.key, data.before)
         ledger, item, reservation_id = _reservation(writer, data.key, data.before, previous)
         if effect_hash(previous) != data.order_sha256 or ledger != data.ledger_before:

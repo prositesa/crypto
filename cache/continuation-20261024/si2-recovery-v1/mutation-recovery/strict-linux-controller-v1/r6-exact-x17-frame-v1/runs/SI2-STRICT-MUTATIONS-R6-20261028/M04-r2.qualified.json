@@ -1,0 +1,27 @@
+{
+  "name": "M04-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+    "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "752c6143b057f924cf6bfd06a40259d20936fd673a42ba2ceae2104fa37dcabe",
+  "observation_sha256": "540e6ecad237ddd43ee98a42826fd948e919827ce84d3be00aaaa3e73e19ae14",
+  "log_sha256": "829aaeee76e3f92192959ed0b0d4124087524687ec96a7a3ec19dde6f36349aa"
+}

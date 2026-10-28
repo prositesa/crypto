@@ -1,0 +1,103 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_binance_stop_types_need_working_type_mark_price[STOP_MARKET] _______
+
+stop_type = 'STOP_MARKET'
+
+    @pytest.mark.parametrize("stop_type", ["STOP_MARKET", "STOP", "TRAILING_STOP_MARKET"])
+    def test_binance_stop_types_need_working_type_mark_price(stop_type: str) -> None:
+        params = _stop(stop_type)
+        for working in (None, "CONTRACT_PRICE"):
+            changed = _with(params, workingType=working)
+>           _refused(Reason.PARAM_RULE, Venue.BINANCE, "USD_M", "BN-UM-ALGO-NEW", changed)
+
+tests/safebox/test_request_builders.py:280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ALGO-NEW'
+params = {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+__________ test_binance_stop_types_need_working_type_mark_price[STOP] __________
+
+stop_type = 'STOP'
+
+    @pytest.mark.parametrize("stop_type", ["STOP_MARKET", "STOP", "TRAILING_STOP_MARKET"])
+    def test_binance_stop_types_need_working_type_mark_price(stop_type: str) -> None:
+        params = _stop(stop_type)
+        for working in (None, "CONTRACT_PRICE"):
+            changed = _with(params, workingType=working)
+>           _refused(Reason.PARAM_RULE, Venue.BINANCE, "USD_M", "BN-UM-ALGO-NEW", changed)
+
+tests/safebox/test_request_builders.py:280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ALGO-NEW'
+params = {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+__ test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET] __
+
+stop_type = 'TRAILING_STOP_MARKET'
+
+    @pytest.mark.parametrize("stop_type", ["STOP_MARKET", "STOP", "TRAILING_STOP_MARKET"])
+    def test_binance_stop_types_need_working_type_mark_price(stop_type: str) -> None:
+        params = _stop(stop_type)
+        for working in (None, "CONTRACT_PRICE"):
+            changed = _with(params, workingType=working)
+>           _refused(Reason.PARAM_RULE, Venue.BINANCE, "USD_M", "BN-UM-ALGO-NEW", changed)
+
+tests/safebox/test_request_builders.py:280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ALGO-NEW'
+params = {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'TRAILING_STOP_MARKET', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]
+FAILED tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]
+FAILED tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]
+3 failed in 1.76s

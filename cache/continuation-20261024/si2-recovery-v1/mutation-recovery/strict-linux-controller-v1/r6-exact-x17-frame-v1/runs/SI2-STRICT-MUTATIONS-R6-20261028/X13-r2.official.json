@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path",
+   "kind": "failed",
+   "fingerprint": "860e203b2d49eaaa0484e4967268702eb41d50be6b4c007c9faf3cbd9746b973",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = refuses('GET', 'fapi.binance.com', '/fapi/v1/BATCHORDERS', {})",
+    "E        +    where refuses = DenyEntry(match=<DenyMatch.SUBSTRING: 'token'>, value='batch', methods=frozenset({'*'}), excepts=(), why='4.6: batch requests are refused by name', allowed=None, refused=None, path=None).refuses"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,24 @@
+{
+  "name": "X13-r2",
+  "selectors": [
+    "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "e1676be761823531347b3616f63f97192bf790a499bc7c63f9a556db27c6477c",
+  "observation_sha256": "0a3eccfa222c76eed54ccadaeed9422b949d5bc23452d25d725735bb62baacd6",
+  "log_sha256": "20dbf52eb9a5a687412d6e66f08d44ce1cab4dabdf8888d79e42081956a79eb3"
+}

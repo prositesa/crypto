@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/risk_records.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/risk_records.py"
+      ],
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\scalar-dispatch-v1\\mypy-cache",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/risk_records.py"
+      ],
+      "exit": 0,
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "GREEN": true,
+  "refusals_preserved": true,
+  "rule_or_config_change": false
+}

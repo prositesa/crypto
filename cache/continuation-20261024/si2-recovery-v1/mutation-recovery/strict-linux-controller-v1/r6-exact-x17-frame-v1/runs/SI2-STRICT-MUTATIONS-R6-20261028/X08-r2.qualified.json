@@ -1,0 +1,27 @@
+{
+  "name": "X08-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned",
+    "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "a4d7feb9fe56c692abe5f62099a7540c3eb255d72319d8641d5f8f60bd24be32",
+  "observation_sha256": "5c8dcbf80947cdab2a8b6067fec0badab47dfda48f039c2781940abc6b6f678a",
+  "log_sha256": "ae123d27dc4ecb0f7dbc36ac70e477d12073e8565dca28bb5ef251a40d08d9ee"
+}

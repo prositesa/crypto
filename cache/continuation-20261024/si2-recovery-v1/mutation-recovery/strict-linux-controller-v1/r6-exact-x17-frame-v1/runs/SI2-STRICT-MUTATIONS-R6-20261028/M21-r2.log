@@ -1,0 +1,22 @@
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE] _______
+
+venue = <Venue.BINANCE: 'BINANCE'>
+
+    @pytest.mark.parametrize("venue", list(Venue))
+    def test_the_registrable_domain_set_of_each_venue_is_pinned(venue: Venue) -> None:
+        document = _document(venue)
+        assert set(document["domains"]) == DOMAINS[venue]
+        for host in _hosts(document):
+            assert host == host.lower(), host
+            assert ":" not in host, host
+>           assert any(host == domain or host.endswith(f".{domain}") for domain in DOMAINS[venue]), host
+E           AssertionError: fapi.binance.co
+E           assert False
+E            +  where False = any(<generator object test_the_registrable_domain_set_of_each_venue_is_pinned.<locals>.<genexpr> at 0x7c1ddc5517b0>)
+
+tests/safebox/frozen/test_deny_pins.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]
+1 failed, 3 passed in 1.25s

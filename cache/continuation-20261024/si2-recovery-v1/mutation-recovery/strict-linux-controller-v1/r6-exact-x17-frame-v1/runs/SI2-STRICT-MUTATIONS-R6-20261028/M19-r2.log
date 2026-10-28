@@ -1,0 +1,808 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_okx_conditional_stop_requires_mark_trigger[last] _____________
+
+price_type = 'last'
+
+    @pytest.mark.parametrize("price_type", ["last", "index", None])
+    def test_okx_conditional_stop_requires_mark_trigger(price_type: str | None) -> None:
+        params = _sample(Venue.OKX, "OK-ALGO", slTriggerPxType=price_type)
+>       _refused(Reason.PARAM_RULE, Venue.OKX, "OKX_SWAP", "OK-ALGO", params)
+
+tests/safebox/test_request_builders.py:592: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', row_id = 'OK-ALGO'
+params = {'instId': 'BTC-USDT-SWAP', 'tdMode': 'isolated', 'side': 'sell', 'ordType': 'conditional', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists ___________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'OK-ORDER', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type': 'enum', 'values': ['limit', 'post_only', 'ioc', 'fok', 'market', 'optimal_limit_ioc'], 'required': True}, 'sz': {'type': 'decimal', 'required': True}, 'px': {'type': 'decimal', 'required': False}, 'reduceOnly': {'type': 'bool', 'required': False}, 'clOrdId': {'type': 'client_id', 'required': True}, 'stpMode': {'type': 'enum', 'values': ['cancel_maker', 'cancel_taker', 'cancel_both'], 'required': True}, 'posSide': {'type': 'enum', 'values': ['net'], 'required': False}, 'tag': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,16}$', 'required': False}}, 'headers': {'expTime': {'type': 'int', 'min': 1, 'max': 253402300799000, 'required': False}}, 'rules': [{'when': [{'param': 'ordType', 'in': ['market', 'optimal_limit_ioc']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'px', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['limit', 'post_only', 'ioc', 'fok']}], 'then': [{'param': 'px', 'present': True}]}], 'protect_forms': []}, {'id': 'OK-AMEND', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/amend-order', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'clOrdId': {'type': 'client_id', 'required': True}, 'newSz': {'type': 'decimal', 'required': False}, 'newPx': {'type': 'decimal', 'required': False}, 'cxlOnFail': {'type': 'bool', 'required': False}, 'reqId': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,32}$', 'required': False}}, 'headers': {'expTime': {'type': 'int', 'min': 1, 'max': 253402300799000, 'required': False}}, 'rules': [{'when': [{'param': 'newSz', 'present': False}], 'then': [{'param': 'newPx', 'present': True}]}], 'protect_forms': []}, {'id': 'OK-CANCEL', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/cancel-order', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'clOrdId': {'type': 'client_id', 'required': True}}, 'headers': {'expTime': {'type': 'int', 'min': 1, 'max': 253402300799000, 'required': False}}, 'rules': [], 'protect_forms': []}, {'id': 'OK-ALGO', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order-algo', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type': 'enum', 'values': ['conditional', 'oco', 'move_order_stop'], 'required': True}, 'sz': {'type': 'decimal', 'required': False}, 'closeFraction': {'type': 'enum', 'values': ['1'], 'required': False}, 'reduceOnly': {'type': 'enum', 'values': ['true'], 'required': True, 'json': 'bool'}, 'algoClOrdId': {'type': 'client_id', 'required': True}, 'slTriggerPx': {'type': 'decimal', 'required': False}, 'slOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'slTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'tpTriggerPx': {'type': 'decimal', 'required': False}, 'tpOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'tpTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'callbackRatio': {'type': 'decimal', 'required': False}, 'callbackSpread': {'type': 'decimal', 'required': False}, 'activePx': {'type': 'decimal', 'required': False}, 'posSide': {'type': 'enum', 'values': ['net'], 'required': False}, 'tag': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,16}$', 'required': False}, 'cxlOnClosePos': {'type': 'bool', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'slTriggerPx', 'present': True}], 'then': [{'param': 'slTriggerPxType', 'in': ['mark', 'last']}, {'param': 'slOrdPx', 'present': True}]}, {'when': [{'param': 'tpTriggerPx', 'present': True}], 'then': [{'param': 'tpOrdPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['conditional', 'oco']}], 'then': [{'param': 'callbackRatio', 'present': False}, {'param': 'callbackSpread', 'present': False}, {'param': 'activePx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['conditional']}, {'param': 'slTriggerPx', 'present': False}], 'then': [{'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['oco']}], 'then': [{'param': 'slTriggerPx', 'present': True}, {'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}], 'then': [{'param': 'slTriggerPx', 'present': False}, {'param': 'tpTriggerPx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}, {'param': 'callbackRatio', 'present': False}], 'then': [{'param': 'callbackSpread', 'present': True}]}, {'when': [{'param': 'closeFraction', 'present': True}], 'then': [{'param': 'sz', 'present': False}]}, {'when': [{'param': 'closeFraction', 'present': False}], 'then': [{'param': 'sz', 'present': True}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'ordType', 'in': ['conditional', 'oco']}, {'param': 'slTriggerPx', 'present': True}, {'param': 'slOrdPx', 'in': ['-1']}, {'param': 'slTriggerPxType', 'in': ['mark']}, {'param': 'reduceOnly', 'in': ['true']}]}]}, {'id': 'OK-CANCEL-ALGOS', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/cancel-algos', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'JSON_ARRAY_ONE', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'algoClOrdId': {'type': 'client_id', 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'OK-SET-LEVERAGE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/account/set-leverage', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'lever': {'type': 'int', 'min': 1, 'max': 50, 'required': True}, 'mgnMode': {'type': 'enum', 'values': ['isolated'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'OK-SET-POSITION-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/account/set-position-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'posMode': {'type': 'enum', 'values': ['net_mode'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'OK-SET-ISOLATED-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/account/set-isolated-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'isoMode': {'type': 'enum', 'values': ['automatic'], 'required': True}, 'type': {'type': 'enum', 'values': ['CONTRACTS'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}] == [{'id': 'OK-ORDER', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type': 'enum', 'values': ['limit', 'post_only', 'ioc', 'fok', 'market', 'optimal_limit_ioc'], 'required': True}, 'sz': {'type': 'decimal', 'required': True}, 'px': {'type': 'decimal', 'required': False}, 'reduceOnly': {'type': 'bool', 'required': False}, 'clOrdId': {'type': 'client_id', 'required': True}, 'stpMode': {'type': 'enum', 'values': ['cancel_maker', 'cancel_taker', 'cancel_both'], 'required': True}, 'posSide': {'type': 'enum', 'values': ['net'], 'required': False}, 'tag': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,16}$', 'required': False}}, 'headers': {'expTime': {'type': 'int', 'min': 1, 'max': 253402300799000, 'required': False}}, 'rules': [{'when': [{'param': 'ordType', 'in': ['market', 'optimal_limit_ioc']}], 'then': [{'param': 'reduceOnly', 'in': ['true']}, {'param': 'px', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['limit', 'post_only', 'ioc', 'fok']}], 'then': [{'param': 'px', 'present': True}]}], 'protect_forms': []}, {'id': 'OK-AMEND', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/amend-order', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'clOrdId': {'type': 'client_id', 'required': True}, 'newSz': {'type': 'decimal', 'required': False}, 'newPx': {'type': 'decimal', 'required': False}, 'cxlOnFail': {'type': 'bool', 'required': False}, 'reqId': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,32}$', 'required': False}}, 'headers': {'expTime': {'type': 'int', 'min': 1, 'max': 253402300799000, 'required': False}}, 'rules': [{'when': [{'param': 'newSz', 'present': False}], 'then': [{'param': 'newPx', 'present': True}]}], 'protect_forms': []}, {'id': 'OK-CANCEL', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/cancel-order', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'clOrdId': {'type': 'client_id', 'required': True}}, 'headers': {'expTime': {'type': 'int', 'min': 1, 'max': 253402300799000, 'required': False}}, 'rules': [], 'protect_forms': []}, {'id': 'OK-ALGO', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order-algo', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type': 'enum', 'values': ['conditional', 'oco', 'move_order_stop'], 'required': True}, 'sz': {'type': 'decimal', 'required': False}, 'closeFraction': {'type': 'enum', 'values': ['1'], 'required': False}, 'reduceOnly': {'type': 'enum', 'values': ['true'], 'required': True, 'json': 'bool'}, 'algoClOrdId': {'type': 'client_id', 'required': True}, 'slTriggerPx': {'type': 'decimal', 'required': False}, 'slOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'slTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'tpTriggerPx': {'type': 'decimal', 'required': False}, 'tpOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'tpTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'callbackRatio': {'type': 'decimal', 'required': False}, 'callbackSpread': {'type': 'decimal', 'required': False}, 'activePx': {'type': 'decimal', 'required': False}, 'posSide': {'type': 'enum', 'values': ['net'], 'required': False}, 'tag': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,16}$', 'required': False}, 'cxlOnClosePos': {'type': 'bool', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'slTriggerPx', 'present': True}], 'then': [{'param': 'slTriggerPxType', 'in': ['mark']}, {'param': 'slOrdPx', 'present': True}]}, {'when': [{'param': 'tpTriggerPx', 'present': True}], 'then': [{'param': 'tpOrdPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['conditional', 'oco']}], 'then': [{'param': 'callbackRatio', 'present': False}, {'param': 'callbackSpread', 'present': False}, {'param': 'activePx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['conditional']}, {'param': 'slTriggerPx', 'present': False}], 'then': [{'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['oco']}], 'then': [{'param': 'slTriggerPx', 'present': True}, {'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}], 'then': [{'param': 'slTriggerPx', 'present': False}, {'param': 'tpTriggerPx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}, {'param': 'callbackRatio', 'present': False}], 'then': [{'param': 'callbackSpread', 'present': True}]}, {'when': [{'param': 'closeFraction', 'present': True}], 'then': [{'param': 'sz', 'present': False}]}, {'when': [{'param': 'closeFraction', 'present': False}], 'then': [{'param': 'sz', 'present': True}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'ordType', 'in': ['conditional', 'oco']}, {'param': 'slTriggerPx', 'present': True}, {'param': 'slOrdPx', 'in': ['-1']}, {'param': 'slTriggerPxType', 'in': ['mark']}, {'param': 'reduceOnly', 'in': ['true']}]}]}, {'id': 'OK-CANCEL-ALGOS', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/cancel-algos', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'JSON_ARRAY_ONE', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'algoClOrdId': {'type': 'client_id', 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'OK-SET-LEVERAGE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/account/set-leverage', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'lever': {'type': 'int', 'min': 1, 'max': 50, 'required': True}, 'mgnMode': {'type': 'enum', 'values': ['isolated'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'OK-SET-POSITION-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/account/set-position-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'posMode': {'type': 'enum', 'values': ['net_mode'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}, {'id': 'OK-SET-ISOLATED-MODE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/account/set-isolated-mode', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'isoMode': {'type': 'enum', 'values': ['automatic'], 'required': True}, 'type': {'type': 'enum', 'values': ['CONTRACTS'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []}]
+E             
+E             At index 3 diff: {'id': 'OK-ALGO', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order-algo', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type': 'enum', 'values': ['conditional', 'oco', 'move_order_stop'], 'required': True}, 'sz': {'type': 'decimal', 'required': False}, 'closeFraction': {'type': 'enum', 'values': ['1'], 'required': False}, 'reduceOnly': {'type': 'enum', 'values': ['true'], 'required': True, 'json': 'bool'}, 'algoClOrdId': {'type': 'client_id', 'required': True}, 'slTriggerPx': {'type': 'decimal', 'required': False}, 'slOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'slTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'tpTriggerPx': {'type': 'decimal', 'required': False}, 'tpOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'tpTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'callbackRatio': {'type': 'decimal', 'required': False}, 'callbackSpread': {'type': 'decimal', 'required': False}, 'activePx': {'type': 'decimal', 'required': False}, 'posSide': {'type': 'enum', 'values': ['net'], 'required': False}, 'tag': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,16}$', 'required': False}, 'cxlOnClosePos': {'type': 'bool', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'slTriggerPx', 'present': True}], 'then': [{'param': 'slTriggerPxType', 'in': ['mark', 'last']}, {'param': 'slOrdPx', 'present': True}]}, {'when': [{'param': 'tpTriggerPx', 'present': True}], 'then': [{'param': 'tpOrdPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['conditional', 'oco']}], 'then': [{'param': 'callbackRatio', 'present': False}, {'param': 'callbackSpread', 'present': False}, {'param': 'activePx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['conditional']}, {'param': 'slTriggerPx', 'present': False}], 'then': [{'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['oco']}], 'then': [{'param': 'slTriggerPx', 'present': True}, {'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}], 'then': [{'param': 'slTriggerPx', 'present': False}, {'param': 'tpTriggerPx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}, {'param': 'callbackRatio', 'present': False}], 'then': [{'param': 'callbackSpread', 'present': True}]}, {'when': [{'param': 'closeFraction', 'present': True}], 'then': [{'param': 'sz', 'present': False}]}, {'when': [{'param': 'closeFraction', 'present': False}], 'then': [{'param': 'sz', 'present': True}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'ordType', 'in': ['conditional', 'oco']}, {'param': 'slTriggerPx', 'present': True}, {'param': 'slOrdPx', 'in': ['-1']}, {'param': 'slTriggerPxType', 'in': ['mark']}, {'param': 'reduceOnly', 'in': ['true']}]}]} != {'id': 'OK-ALGO', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order-algo', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type': 'enum', 'values': ['conditional', 'oco', 'move_order_stop'], 'required': True}, 'sz': {'type': 'decimal', 'required': False}, 'closeFraction': {'type': 'enum', 'values': ['1'], 'required': False}, 'reduceOnly': {'type': 'enum', 'values': ['true'], 'required': True, 'json': 'bool'}, 'algoClOrdId': {'type': 'client_id', 'required': True}, 'slTriggerPx': {'type': 'decimal', 'required': False}, 'slOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'slTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'tpTriggerPx': {'type': 'decimal', 'required': False}, 'tpOrdPx': {'type': 'decimal', 'required': False, 'extras': ['-1']}, 'tpTriggerPxType': {'type': 'enum', 'values': ['last', 'index', 'mark'], 'required': False}, 'callbackRatio': {'type': 'decimal', 'required': False}, 'callbackSpread': {'type': 'decimal', 'required': False}, 'activePx': {'type': 'decimal', 'required': False}, 'posSide': {'type': 'enum', 'values': ['net'], 'required': False}, 'tag': {'type': 'pattern', 'pattern': '^[A-Za-z0-9]{1,16}$', 'required': False}, 'cxlOnClosePos': {'type': 'bool', 'required': False}}, 'headers': {}, 'rules': [{'when': [{'param': 'slTriggerPx', 'present': True}], 'then': [{'param': 'slTriggerPxType', 'in': ['mark']}, {'param': 'slOrdPx', 'present': True}]}, {'when': [{'param': 'tpTriggerPx', 'present': True}], 'then': [{'param': 'tpOrdPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['conditional', 'oco']}], 'then': [{'param': 'callbackRatio', 'present': False}, {'param': 'callbackSpread', 'present': False}, {'param': 'activePx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['conditional']}, {'param': 'slTriggerPx', 'present': False}], 'then': [{'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['oco']}], 'then': [{'param': 'slTriggerPx', 'present': True}, {'param': 'tpTriggerPx', 'present': True}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}], 'then': [{'param': 'slTriggerPx', 'present': False}, {'param': 'tpTriggerPx', 'present': False}]}, {'when': [{'param': 'ordType', 'in': ['move_order_stop']}, {'param': 'callbackRatio', 'present': False}], 'then': [{'param': 'callbackSpread', 'present': True}]}, {'when': [{'param': 'closeFraction', 'present': True}], 'then': [{'param': 'sz', 'present': False}]}, {'when': [{'param': 'closeFraction', 'present': False}], 'then': [{'param': 'sz', 'present': True}]}], 'protect_forms': [{'form': 'VALID_STOP', 'all': [{'param': 'ordType', 'in': ['conditional', 'oco']}, {'param': 'slTriggerPx', 'present': True}, {'param': 'slOrdPx', 'in': ['-1']}, {'param': 'slTriggerPxType', 'in': ['mark']}, {'param': 'reduceOnly', 'in': ['true']}]}]}
+E             
+E             Full diff:
+E               [
+E                   {
+E                       'id': 'OK-ORDER',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/trade/order',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'instId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$',
+E                               'required': True,
+E                           },
+E                           'tdMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'isolated',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'side': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'buy',
+E                                   'sell',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'ordType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'limit',
+E                                   'post_only',
+E                                   'ioc',
+E                                   'fok',
+E                                   'market',
+E                                   'optimal_limit_ioc',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'sz': {
+E                               'type': 'decimal',
+E                               'required': True,
+E                           },
+E                           'px': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'reduceOnly': {
+E                               'type': 'bool',
+E                               'required': False,
+E                           },
+E                           'clOrdId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                           'stpMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'cancel_maker',
+E                                   'cancel_taker',
+E                                   'cancel_both',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'posSide': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'net',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'tag': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Za-z0-9]{1,16}$',
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {
+E                           'expTime': {
+E                               'type': 'int',
+E                               'min': 1,
+E                               'max': 253402300799000,
+E                               'required': False,
+E                           },
+E                       },
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'market',
+E                                           'optimal_limit_ioc',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'px',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'limit',
+E                                           'post_only',
+E                                           'ioc',
+E                                           'fok',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'px',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'OK-AMEND',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/trade/amend-order',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'instId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$',
+E                               'required': True,
+E                           },
+E                           'clOrdId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                           'newSz': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'newPx': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'cxlOnFail': {
+E                               'type': 'bool',
+E                               'required': False,
+E                           },
+E                           'reqId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Za-z0-9]{1,32}$',
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {
+E                           'expTime': {
+E                               'type': 'int',
+E                               'min': 1,
+E                               'max': 253402300799000,
+E                               'required': False,
+E                           },
+E                       },
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'newSz',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'newPx',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'OK-CANCEL',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/trade/cancel-order',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'instId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$',
+E                               'required': True,
+E                           },
+E                           'clOrdId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {
+E                           'expTime': {
+E                               'type': 'int',
+E                               'min': 1,
+E                               'max': 253402300799000,
+E                               'required': False,
+E                           },
+E                       },
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'OK-ALGO',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/trade/order-algo',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'instId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$',
+E                               'required': True,
+E                           },
+E                           'tdMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'isolated',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'side': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'buy',
+E                                   'sell',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'ordType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'conditional',
+E                                   'oco',
+E                                   'move_order_stop',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'sz': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'closeFraction': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   '1',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'reduceOnly': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'true',
+E                               ],
+E                               'required': True,
+E                               'json': 'bool',
+E                           },
+E                           'algoClOrdId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                           'slTriggerPx': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'slOrdPx': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                               'extras': [
+E                                   '-1',
+E                               ],
+E                           },
+E                           'slTriggerPxType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'last',
+E                                   'index',
+E                                   'mark',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'tpTriggerPx': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'tpOrdPx': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                               'extras': [
+E                                   '-1',
+E                               ],
+E                           },
+E                           'tpTriggerPxType': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'last',
+E                                   'index',
+E                                   'mark',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'callbackRatio': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'callbackSpread': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'activePx': {
+E                               'type': 'decimal',
+E                               'required': False,
+E                           },
+E                           'posSide': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'net',
+E                               ],
+E                               'required': False,
+E                           },
+E                           'tag': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Za-z0-9]{1,16}$',
+E                               'required': False,
+E                           },
+E                           'cxlOnClosePos': {
+E                               'type': 'bool',
+E                               'required': False,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'slTriggerPx',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'slTriggerPxType',
+E                                       'in': [
+E                                           'mark',
+E             +                             'last',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'slOrdPx',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'tpTriggerPx',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'tpOrdPx',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'conditional',
+E                                           'oco',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'callbackRatio',
+E                                       'present': False,
+E                                   },
+E                                   {
+E                                       'param': 'callbackSpread',
+E                                       'present': False,
+E                                   },
+E                                   {
+E                                       'param': 'activePx',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'conditional',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'slTriggerPx',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'tpTriggerPx',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'oco',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'slTriggerPx',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'tpTriggerPx',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'move_order_stop',
+E                                       ],
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'slTriggerPx',
+E                                       'present': False,
+E                                   },
+E                                   {
+E                                       'param': 'tpTriggerPx',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'move_order_stop',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'callbackRatio',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'callbackSpread',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'closeFraction',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'sz',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                           },
+E                           {
+E                               'when': [
+E                                   {
+E                                       'param': 'closeFraction',
+E                                       'present': False,
+E                                   },
+E                               ],
+E                               'then': [
+E                                   {
+E                                       'param': 'sz',
+E                                       'present': True,
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                       'protect_forms': [
+E                           {
+E                               'form': 'VALID_STOP',
+E                               'all': [
+E                                   {
+E                                       'param': 'ordType',
+E                                       'in': [
+E                                           'conditional',
+E                                           'oco',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'slTriggerPx',
+E                                       'present': True,
+E                                   },
+E                                   {
+E                                       'param': 'slOrdPx',
+E                                       'in': [
+E                                           '-1',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'slTriggerPxType',
+E                                       'in': [
+E                                           'mark',
+E                                       ],
+E                                   },
+E                                   {
+E                                       'param': 'reduceOnly',
+E                                       'in': [
+E                                           'true',
+E                                       ],
+E                                   },
+E                               ],
+E                           },
+E                       ],
+E                   },
+E                   {
+E                       'id': 'OK-CANCEL-ALGOS',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/trade/cancel-algos',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'JSON_ARRAY_ONE',
+E                       'params': {
+E                           'instId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$',
+E                               'required': True,
+E                           },
+E                           'algoClOrdId': {
+E                               'type': 'client_id',
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'OK-SET-LEVERAGE',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/account/set-leverage',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'instId': {
+E                               'type': 'pattern',
+E                               'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$',
+E                               'required': True,
+E                           },
+E                           'lever': {
+E                               'type': 'int',
+E                               'min': 1,
+E                               'max': 50,
+E                               'required': True,
+E                           },
+E                           'mgnMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'isolated',
+E                               ],
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'OK-SET-POSITION-MODE',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/account/set-position-mode',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'posMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'net_mode',
+E                               ],
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E                   {
+E                       'id': 'OK-SET-ISOLATED-MODE',
+E                       'kind': 'WRITE',
+E                       'method': 'POST',
+E                       'segments': [
+E                           'OKX_SWAP',
+E                       ],
+E                       'path': '/api/v5/account/set-isolated-mode',
+E                       'families': [
+E                           'CRYPTO_PERPETUAL',
+E                       ],
+E                       'slot': 'MAIN',
+E                       'licensed': True,
+E                       'enabled': True,
+E                       'minter': 'ANY',
+E                       'pool': 'IP',
+E                       'weight': 1,
+E                       'weight_without_symbol': None,
+E                       'body': 'DEFAULT',
+E                       'params': {
+E                           'isoMode': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'automatic',
+E                               ],
+E                               'required': True,
+E                           },
+E                           'type': {
+E                               'type': 'enum',
+E                               'values': [
+E                                   'CONTRACTS',
+E                               ],
+E                               'required': True,
+E                           },
+E                       },
+E                       'headers': {},
+E                       'rules': [],
+E                       'protect_forms': [],
+E                   },
+E               ]
+
+tests/safebox/frozen/test_allowlist_pins_okx.py:46: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]
+FAILED tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 1.38s

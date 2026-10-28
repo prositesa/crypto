@@ -1,0 +1,39 @@
+{
+ "label": "P5-E2-SCALAR-DISPATCH-B-20261028",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-28T15:31:31.182415+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 240720,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.1,
+   "tail": "{\"files\": 1582, \"directories\": 159, \"skipped\": 0}",
+   "files": 1582,
+   "directories": 159,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 10.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 197
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

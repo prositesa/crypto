@@ -1,0 +1,404 @@
+{
+  "collected": [
+    "test_request_builders.py::test_an_unknown_parameter_is_refused",
+    "test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema"
+  ],
+  "calls": [
+    {
+      "id": "test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "outcome": "failed",
+      "assertion_failure": false,
+      "exception_type": "KeyError",
+      "exception": {
+        "fqcn": "builtins.KeyError",
+        "semantics": {
+          "args": [
+            "recvWindow"
+          ]
+        },
+        "frames": [
+          {
+            "function": "from_call",
+            "line": 361,
+            "outside_work": true
+          },
+          {
+            "function": "<lambda>",
+            "line": 250,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 865,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 900,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 53,
+            "outside_work": true
+          },
+          {
+            "function": "get_result",
+            "line": 103,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 38,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 268,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 184,
+            "outside_work": true
+          },
+          {
+            "function": "runtest",
+            "line": 1707,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_pyfunc_call",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "test_an_unknown_parameter_is_refused",
+            "line": 1240,
+            "path": "tests/safebox/test_request_builders.py",
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "function": "_refused",
+            "line": 61,
+            "path": "tests/safebox/test_request_builders.py",
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "function": "build",
+            "line": 92,
+            "path": "src/trader_safebox/venues/__init__.py",
+            "sha256": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d"
+          },
+          {
+            "function": "build",
+            "line": 1011,
+            "path": "src/trader_safebox/venues/common.py",
+            "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+          },
+          {
+            "function": "check",
+            "line": 477,
+            "path": "src/trader_safebox/venues/common.py",
+            "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+          },
+          {
+            "function": "<genexpr>",
+            "line": 478,
+            "path": "src/trader_safebox/venues/common.py",
+            "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+          }
+        ],
+        "terminal_frame": {
+          "function": "<genexpr>",
+          "line": 478,
+          "path": "src/trader_safebox/venues/common.py",
+          "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+        }
+      }
+    },
+    {
+      "id": "test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "outcome": "failed",
+      "assertion_failure": false,
+      "exception_type": "KeyError",
+      "exception": {
+        "fqcn": "builtins.KeyError",
+        "semantics": {
+          "args": [
+            "attachAlgoOrds"
+          ]
+        },
+        "frames": [
+          {
+            "function": "from_call",
+            "line": 361,
+            "outside_work": true
+          },
+          {
+            "function": "<lambda>",
+            "line": 250,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 865,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 900,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 53,
+            "outside_work": true
+          },
+          {
+            "function": "get_result",
+            "line": 103,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 38,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 268,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 184,
+            "outside_work": true
+          },
+          {
+            "function": "runtest",
+            "line": 1707,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_pyfunc_call",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+            "line": 586,
+            "path": "tests/safebox/test_request_builders.py",
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "function": "_refused",
+            "line": 61,
+            "path": "tests/safebox/test_request_builders.py",
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "function": "build",
+            "line": 92,
+            "path": "src/trader_safebox/venues/__init__.py",
+            "sha256": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d"
+          },
+          {
+            "function": "build",
+            "line": 1011,
+            "path": "src/trader_safebox/venues/common.py",
+            "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+          },
+          {
+            "function": "check",
+            "line": 477,
+            "path": "src/trader_safebox/venues/common.py",
+            "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+          },
+          {
+            "function": "<genexpr>",
+            "line": 478,
+            "path": "src/trader_safebox/venues/common.py",
+            "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+          }
+        ],
+        "terminal_frame": {
+          "function": "<genexpr>",
+          "line": 478,
+          "path": "src/trader_safebox/venues/common.py",
+          "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+        }
+      }
+    }
+  ],
+  "node_origins": {
+    "test_request_builders.py::test_an_unknown_parameter_is_refused": {
+      "path": "tests/safebox/test_request_builders.py",
+      "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+    },
+    "test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema": {
+      "path": "tests/safebox/test_request_builders.py",
+      "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+    }
+  },
+  "phases": [
+    {
+      "id": "test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "when": "call",
+      "outcome": "failed"
+    },
+    {
+      "id": "test_request_builders.py::test_an_unknown_parameter_is_refused",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "when": "call",
+      "outcome": "failed"
+    },
+    {
+      "id": "test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pytest_root": "tests/safebox",
+  "pytest_config": {
+    "path": "tests/safebox/pytest.ini",
+    "sha256": "dcdd815ac1cd5f496b59e50f3e0db30cd328ff2e0d9c3b47fc377adc87220655"
+  },
+  "exit_status": 1
+}

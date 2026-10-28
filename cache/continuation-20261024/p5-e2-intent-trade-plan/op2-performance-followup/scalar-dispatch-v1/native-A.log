@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/risk/test_one_encoder.py tests/unit/risk/test_records.py tests/unit/risk/test_verdict_hash_leaf.py tests/unit/risk/test_r10_record_golden.py tests/unit/execution/test_intent_table.py tests/unit/execution/test_native_verdict_inputs.py tests/unit/execution/test_oms_properties.py
+........................................................................ [ 36%]
+........................................................................ [ 73%]
+.....................................................                    [100%]
+197 passed in 9.30s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T15:30:54.048993+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 240764, "steps": {"snapshot": {"exit": 0, "seconds": 17.2, "tail": "{\"files\": 1582, \"directories\": 159, \"skipped\": 0}", "files": 1582, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 11.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 197}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E2-SCALAR-DISPATCH-A-20261028: pytest-A

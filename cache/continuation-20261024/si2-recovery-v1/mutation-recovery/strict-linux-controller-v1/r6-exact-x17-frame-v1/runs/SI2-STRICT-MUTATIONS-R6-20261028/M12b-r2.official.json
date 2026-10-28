@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+   "kind": "failed",
+   "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+   "lines": [
+    "E       Failed: DID NOT RAISE AllowlistRefusedError"
+   ]
+  },
+  {
+   "id": "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+   "kind": "failed",
+   "fingerprint": "a5be287de7f9cb537adfab9a87ca22dd19e2d92c4142977e6c7065df1d0c53a1",
+   "lines": [
+    "E           AssertionError: ('path', '/api/v5/account/position/margin-balance')",
+    "E           assert ('path', '/api/v5/account/position/margin-balance', ('*',)) in {('token', 'deposit', ('*',)), ('token', 'lending', ('*',)), ('prefix', '/api/v5/asset/', ('*',)), ('token', 'cancelall', ('*',)), ('token', 'batch', ('*',)), ('token', 'closeposition', ('*',)), ('param', 'ordType', ('DELETE', 'PATCH', 'POST', 'PUT')), ('token', 'subaccount', ('*',)), ('token', 'tradingbot', ('*',)),"
+   ]
+  }
+ ],
+ "skips": {}
+}

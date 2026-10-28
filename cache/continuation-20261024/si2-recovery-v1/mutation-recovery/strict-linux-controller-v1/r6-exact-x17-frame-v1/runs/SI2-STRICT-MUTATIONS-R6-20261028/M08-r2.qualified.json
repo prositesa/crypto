@@ -1,0 +1,35 @@
+{
+  "name": "M08-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15",
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+    "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+    "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+    "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+    "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+    "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 6
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+      "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "e0d562b576f68728ec19ec7978aeeaab6bea67e334d9eca972f41d321eabcc9f",
+  "observation_sha256": "f28dedd3a3bd4135808e0b702a3c4cabc05cae96afa1cd207705611c46136db2",
+  "log_sha256": "10cd1c7ce24ae25abf5f0e2e573322053435d50d1c0fe31718db2d086c5917d2"
+}

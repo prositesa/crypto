@@ -1,0 +1,24 @@
+{
+  "source_ready_sha256": "c03fce6331b08902b5f1cb30ab7755d52aa09d1f80ddc04a6b7ef06c4c55e05c",
+  "selectors": [
+    "tests/unit/risk/test_one_encoder.py",
+    "tests/unit/risk/test_records.py",
+    "tests/unit/risk/test_verdict_hash_leaf.py",
+    "tests/unit/risk/test_r10_record_golden.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_native_verdict_inputs.py",
+    "tests/unit/execution/test_oms_properties.py"
+  ],
+  "literal_test_functions": {
+    "tests/unit/risk/test_one_encoder.py": 9,
+    "tests/unit/risk/test_records.py": 37,
+    "tests/unit/risk/test_verdict_hash_leaf.py": 1,
+    "tests/unit/risk/test_r10_record_golden.py": 3,
+    "tests/unit/execution/test_intent_table.py": 11,
+    "tests/unit/execution/test_native_verdict_inputs.py": 5,
+    "tests/unit/execution/test_oms_properties.py": 7
+  },
+  "native_expanded_count": null,
+  "same_original_leg_and_pytest_config": true,
+  "reason": "Both changed canonical scalar dispatch functions feed these canonical/riskrecord/approval hashes and E2 corruption/immutable-state/property assertions; P1-4 tests unchanged; meaningful affected rerun, not wholephaseacceptance"
+}

@@ -1,0 +1,30 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 2,
+    "passed": 4
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+      "kind": "failed",
+      "fingerprint": "41207cd92ddc64b8fb080f2b55504c8dc15874fd63810b567123c0da99058bfe",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_VALUE: category')",
+        "E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.NOT_BUILT: 'NOT_BUILT'>",
+        "E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: category').reason",
+        "E        +    where AllowlistRefusedError('PARAM_VALUE: category') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: category') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    }
+  ],
+  "skips": {}
+}

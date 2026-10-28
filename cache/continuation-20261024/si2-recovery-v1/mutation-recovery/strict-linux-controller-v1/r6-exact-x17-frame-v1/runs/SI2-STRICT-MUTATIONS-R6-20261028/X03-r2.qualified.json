@@ -1,0 +1,28 @@
+{
+  "name": "X03-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs0]",
+    "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+    "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2,
+    "passed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+      "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "c090e3755af508b8fbd04535a5c03d3d24d8fe867a274b6f4fd142505681f1fd",
+  "observation_sha256": "21451573f7fb19ac29ae5a6c5b90efcbcbf26284f1e29bdb2407349c6723b50b",
+  "log_sha256": "e1e8bfe23f9944babed1a61e2972dff291b6eb5e1f158809cba0456667164a45"
+}

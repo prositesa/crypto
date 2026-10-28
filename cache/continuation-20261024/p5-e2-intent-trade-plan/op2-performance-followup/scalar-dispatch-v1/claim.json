@@ -1,0 +1,29 @@
+{
+  "owner": "ROOT Codex01a18144/win-naji ONLY5/6",
+  "task": "Existing P5 E2 strict original cold timing RED, exact-native scalar dispatch optimization",
+  "effective_plan_inputs": {
+    ".cache/p5-design/PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd"
+  },
+  "scope": "E2 immutable guards/canonical hashes unchanged; P5 wholephase RiskEngine behaviour prohibition held; existing Phase1-4 tests never edited; no task-lane or memory creation",
+  "owned_functions": {
+    "src/trader_domain/canonical_json.py": [
+      "_plain"
+    ],
+    "src/trader_domain/risk_records.py": [
+      "plain"
+    ]
+  },
+  "original_files": {
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+  },
+  "source_head": "e7552341eb51e8cb995caa88b662390b2da69b51",
+  "existing_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO",
+  "profile_source": "current-source-attribution-v1/op2/native-once/profile-functions.json",
+  "optimization": "exact built-in JSON scalars before generic Enum/ABC dispatch; same Unicode/scalar fallback and nonnative handling; no caching/trusted path/bounds/depth/hash/guard change",
+  "checks": "static2 + existing canonical/riskrecord and E2 affected tests from frozen source; original cold timing only once source qualified and Docker/agents quiet, no profile/seed/argv/gate changes",
+  "next": "publish claim and sync attempt then edit exactly2 function bodies; preserve earlierRED"
+}

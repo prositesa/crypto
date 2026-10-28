@@ -1,0 +1,84 @@
+FF....                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot] _
+
+category = 'spot'
+
+    @pytest.mark.parametrize("category", ["spot", "option", "inverse"])
+    def test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built(
+        category: str,
+    ) -> None:
+        """SI AMENDMENT FV: 'Bybit category spot accepted while SPOT is OFF' must stay RED. SPOT is OFF
+        and not built: no licensed row serves BYBIT_SPOT, so the request never builds."""
+        params = _sample(Venue.BYBIT, "BY-ORDER-CREATE", category=category)
+>       _refused(Reason.NOT_BUILT, Venue.BYBIT, "BYBIT_LINEAR", "BY-ORDER-CREATE", params)
+
+tests/safebox/test_request_builders.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', row_id = 'BY-ORDER-CREATE'
+params = {'category': 'spot', 'symbol': 'BTCUSDT', 'side': 'Buy', 'orderType': 'Limit', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build(venue, segment, row_id, params, **options)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_VALUE: category')
+E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.NOT_BUILT: 'NOT_BUILT'>
+E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: category').reason
+E        +    where AllowlistRefusedError('PARAM_VALUE: category') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: category') tblen=4>.value
+
+tests/safebox/test_request_builders.py:62: AssertionError
+_ test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0] _
+
+venue = <Venue.BYBIT: 'BYBIT'>, segment = 'BYBIT_LINEAR'
+path = '/v5/order/realtime', params = {'category': 'spot'}
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path", "params"),
+        [
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/realtime", {"category": "spot"}),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/position/list", {"category": "option"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/orders-pending", {"instType": "SPOT"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/positions", {"instId": "BTC-USD-SWAP"}),
+            (
+                Venue.KRAKEN,
+                "KRAKEN_PF",
+                "/derivatives/api/v3/openorders",
+                {"symbol": "FF_XBTUSD_261225"},
+            ),
+        ],
+    )
+    def test_a_read_of_a_product_that_is_not_built_is_refused(
+        venue: Venue, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+>       _read_refused(Reason.NOT_BUILT, venue, segment, path, params)
+
+tests/safebox/test_request_builders.py:1039: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = '/v5/order/realtime'
+params = {'category': 'spot'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:69: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]
+FAILED tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]
+2 failed, 4 passed in 1.42s

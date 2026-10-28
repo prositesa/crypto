@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "status": "CLAIMED_ACTUAL_OWNER_REPAIR",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji SAMEPR20",
+  "base": "a7ddb50e2ddd4ce36ff6149044e1f1c5978f3f00",
+  "prior_claim_sha256": "86a578989ef2f87c86b13c7c48695b851c02f1dd254d944c62e7d0be8ff990b2",
+  "owned_existing": [
+    "src/trader/risk/memory_store.py",
+    "src/trader/store/migrate.py",
+    "docs/ARCHITECTURE.md",
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_execution_runtime.py",
+    "src/trader/risk/engine.py",
+    "src/trader/risk/inputs.py",
+    "src/trader/risk/market_source.py",
+    "src/trader/risk/portfolio.py",
+    "src/trader/risk/settlement.py",
+    "src/trader/risk/resume.py"
+  ],
+  "owned_new": [
+    "src/trader/risk/durable_state.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/store/migrations/0003_risk_publication.sql",
+    "src/trader/sys/service/risk_wiring.py",
+    "tests/unit/store/test_risk_publication.py",
+    "tests/unit/execution/test_reservations_handoff.py",
+    "src/trader/risk/durable_repository.py"
+  ],
+  "extension_pins": {
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "src/trader/risk/inputs.py": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+    "src/trader/risk/market_source.py": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+    "src/trader/risk/portfolio.py": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+    "src/trader/risk/settlement.py": "3c199f920277fb6be9e4ed63527040d9150f60c894f0ba1eddec76c750afb41e",
+    "src/trader/risk/resume.py": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31"
+  },
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "root_authorization": "Proceed with genuine durable owner/policy; preserve original Memory guard and RED; inspect all copy sites, no authority bool or slice-review hold.",
+  "actual_first_native": {
+    "source": "a7ddb50e2ddd4ce36ff6149044e1f1c5978f3f00",
+    "result_sha256": "842ff0b43d7528862d3304b1b666f1f46ea81d1b80c47530bd160e3a6cc7a531",
+    "A": "28PASS14FAIL",
+    "B": "2PASS13FAIL",
+    "errors_skips_deselected": 0,
+    "source_ZIP_image_controls_held": true,
+    "cause": "Original _state Memory policy forbids durableRESTORED, including receipt/read/update copies. Optionalpre-swaphook alone cannot establish a genuine durable repository. Also old newer fixture hardcodes version3, now colliding with actual core3 history."
+  },
+  "finite_repair": [
+    "Separate DurableRiskRepository exact native owner, not subclass/flag bypass of Memory. Keep original Memory constructor/methods/state refusal and LiteralFalse; remove v1 optional financial hook from Memory.",
+    "Reuse original native model/receipt/ledger/state/audit/context/cash/fee calculations via explicit state-copy policy parameter at finite stateless _receipt/_states/_prepare helpers, with original Memory copy as default; durable copies enforce native durable state, never change risk math.",
+    "Closed NativeRiskRepository protocol covers existing API; exact owner-kind admission remains only Memory or newDurable (not arbitrary subclass/duck); clock/market/Input collector and other native consumers admit the actual durable owner without Store import.",
+    "Durable owner binds actual FULL Store backend from allowed service; successful Store CAS/publication precedes private native root publication, exact restart/receipt/idempotence/state/lifecycle/expiry. Memory remains nondurable and cannot establish RESTORED.",
+    "Repair only newer migration input to a noncolliding actual maximum+1 while preserving the same refused-newer assertion; all other old passing cases held.",
+    "New negative witness explicitly retains Memory refusal of durableRESTORED; positive13 tests retain real approved/cash/context/lifecycle/restart expectations against genuine owner.",
+    "R0 Store/adapter/process boundary unchanged, actual backend created only in allowedservice; no SourceFake/defaultLIVE, signedread/authority/Engine/Guard/Recon stillOPEN."
+  ],
+  "excluded_root_files": [
+    "src/trader_domain/canonical_json.py",
+    "src/trader_domain/risk_records.py"
+  ],
+  "native": "No replay until newfrozenAST/request; oldarchive/tools/logs unchanged; failed/new/actuallyaffected only"
+}

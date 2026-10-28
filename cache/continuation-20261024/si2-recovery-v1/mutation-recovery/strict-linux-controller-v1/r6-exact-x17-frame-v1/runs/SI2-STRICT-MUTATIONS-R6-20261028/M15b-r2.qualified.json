@@ -1,0 +1,27 @@
+{
+  "name": "M15b-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+    "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+    "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+      "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "a8b309267c7cde93270538567a66718604453ea96d659beae20b7ca7090b87fe",
+  "observation_sha256": "bb13a95e356ba851ae0fd728fb209baf18720c2fc682247f936d56b17eaf9813",
+  "log_sha256": "adc08a9d167761f9a64f5f019b6c19af00ddd5833808522fcd11b652271c259f"
+}

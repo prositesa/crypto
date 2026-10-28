@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_an_unknown_parameter_is_refused",
+   "kind": "failed",
+   "fingerprint": "cc3ea48f2bb012b57a256d3c58b85ba4ed91f8ee7d68eac7716117ad403b047b",
+   "lines": [
+    "E   KeyError: 'recvWindow'"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+   "kind": "failed",
+   "fingerprint": "73b986def9118802c8c5d7f3f317faeb19ea5f420ccbb15803df616e2fe3fe11",
+   "lines": [
+    "E   KeyError: 'attachAlgoOrds'"
+   ]
+  }
+ ],
+ "skips": {}
+}

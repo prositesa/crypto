@@ -1,0 +1,28 @@
+{
+  "name": "X01-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]",
+    "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+    "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 3
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+      "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "391a91731119e8be7080ac72f337f68f850b348330f39d7ac3c0dc51e513fcad",
+  "observation_sha256": "93ebf8c7d98f635914374321de0d3458d256470b8ad158682ed1111cc98af4dc",
+  "log_sha256": "e563d4ff072ef024ba57f7a8449d2c4e654a890984fe52a3379ac272065ec059"
+}

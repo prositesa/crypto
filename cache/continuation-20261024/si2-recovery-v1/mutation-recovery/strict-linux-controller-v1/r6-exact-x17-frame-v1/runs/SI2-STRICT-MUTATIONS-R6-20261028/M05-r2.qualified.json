@@ -1,0 +1,27 @@
+{
+  "name": "M05-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+    "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "fc5d6036d917ea26074b80eef3ef5ea51726b7d717bddb5712c2cddd574174e9",
+  "observation_sha256": "9c00cd05dd78fc54826b318f667042fd49b2cd82f06ff18ee7152133c6d2ae41",
+  "log_sha256": "6bf887eee490606f30c7c77391baaf8126221a2ce2ba021593eeb68f294e59ed"
+}

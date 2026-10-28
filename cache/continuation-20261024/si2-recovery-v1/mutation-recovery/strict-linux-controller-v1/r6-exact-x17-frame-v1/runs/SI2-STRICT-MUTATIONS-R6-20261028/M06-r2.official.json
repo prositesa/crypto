@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+   "kind": "failed",
+   "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+   "lines": [
+    "E       Failed: DID NOT RAISE AllowlistRefusedError"
+   ]
+  },
+  {
+   "id": "frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]",
+   "kind": "failed",
+   "fingerprint": "7ee0fd142b5057e85dcf85399b91057efad1aee59f6e0cda56ec22cf57c2701b",
+   "lines": [
+    "E               Failed: DID NOT RAISE AllowlistRefusedError"
+   ]
+  }
+ ],
+ "skips": {}
+}

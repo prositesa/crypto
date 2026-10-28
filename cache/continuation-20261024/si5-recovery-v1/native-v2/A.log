@@ -1,0 +1,1332 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/safebox/gate tests/safebox/frozen/test_boundary.py tests/safebox/test_wire_codec.py tests/safebox/test_wire_parity.py tests/architecture tests/unit/boundary/test_scope_kr_rule.py --junitxml=/si5-evidence/A.xml
+FFFFFFFFFFFFFFFFFF........................FFFFFFFFFFFFFF................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_actual_kernel_uid_pid_and_admission_reads_zero_bytes ___________
+
+    def test_actual_kernel_uid_pid_and_admission_reads_zero_bytes() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001) as (raw, pid), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'queued native bytes', later = (), finish_write = False
+before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1000] ___________
+
+uid = 1000
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1000, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1004] ___________
+
+uid = 1004
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1004, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1005] ___________
+
+uid = 1005
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1005, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1006] ___________
+
+uid = 1006
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1006, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1131] ___________
+
+uid = 1131
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1131, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1139] ___________
+
+uid = 1139
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1139, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1201] ___________
+
+uid = 1201
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1201, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1206] ___________
+
+uid = 1206
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1206, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1210] ___________
+
+uid = 1210
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1210, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1214] ___________
+
+uid = 1214
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1214, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1221] ___________
+
+uid = 1221
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1221, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1226] ___________
+
+uid = 1226
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1226, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+__________ test_unlisted_kernel_uid_is_closed_before_any_read[65534] ___________
+
+uid = 65534
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+>       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 65534, data = b'{"peer":"core","uid":1001,"v":1}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+____ test_core_quota_refuses_before_read_and_release_allows_next_connection ____
+
+    def test_core_quota_refuses_before_read_and_release_allows_next_connection() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with ExitStack() as stack:
+            leases = []
+            for _ in range(6):
+>               raw, _ = stack.enter_context(native_peer(1001))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:530: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'queued native bytes', later = (), finish_write = False
+before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+_______ test_twelve_actual_connections_and_independent_total_quota_guard _______
+
+    def test_twelve_actual_connections_and_independent_total_quota_guard() -> None:
+        """Raise one test-only peer cap to isolate total12; accepted DATA is unchanged."""
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with ExitStack() as stack:
+            for uid in [1001] * 6 + [1002] * 2 + [1007] * 2 + [1003, 0]:
+>               raw, _ = stack.enter_context(native_peer(uid))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:530: in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'queued native bytes', later = (), finish_write = False
+before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+__________ test_context_error_releases_exactly_one_slot[RuntimeError] __________
+
+failure = <class 'RuntimeError'>
+
+    @pytest.mark.parametrize("failure", [RuntimeError, asyncio.CancelledError])
+    def test_context_error_releases_exactly_one_slot(failure: type[BaseException]) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with (
+>           native_peer(1001) as (raw, _),
+            ^^^^^^^^^^^^^^^^^
+            pytest.raises(failure, match="test cancellation"),
+            pool.accept(raw),
+        ):
+
+tests/safebox/gate/test_admission.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'queued native bytes', later = (), finish_write = False
+before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+_________ test_context_error_releases_exactly_one_slot[CancelledError] _________
+
+failure = <class 'asyncio.exceptions.CancelledError'>
+
+    @pytest.mark.parametrize("failure", [RuntimeError, asyncio.CancelledError])
+    def test_context_error_releases_exactly_one_slot(failure: type[BaseException]) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with (
+>           native_peer(1001) as (raw, _),
+            ^^^^^^^^^^^^^^^^^
+            pytest.raises(failure, match="test cancellation"),
+            pool.accept(raw),
+        ):
+
+tests/safebox/gate/test_admission.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'queued native bytes', later = (), finish_write = False
+before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+________ test_split_prefix_and_two_frames_never_prefetch_the_next_frame ________
+
+    @native
+    def test_split_prefix_and_two_frames_never_prefetch_the_next_frame() -> None:
+        body = golden()
+        data = framed(body)
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with (
+>           native_peer(1001, data[:1], later=[(0.01, data[1:3]), (0.01, data[3:] + data)]) as (raw, _),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            pool.accept(raw) as lease,
+        ):
+
+tests/safebox/gate/test_conn.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\x00'
+later = [(0.01, b'\x00\x01'), (0.01, b'\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","env...ymbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}')]
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+______ test_oversize_prefix_refuses_before_reading_or_allocating_body[0] _______
+
+length = 0
+
+    @native
+    @pytest.mark.parametrize("length", [0, 65537, 2**32 - 1])
+    def test_oversize_prefix_refuses_before_reading_or_allocating_body(length: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        marker = b"body must remain queued"
+        with (
+>           native_peer(1001, length.to_bytes(4, "big") + marker) as (raw, _),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            socket.socket(fileno=os.dup(raw.fileno())) as observer,
+        ):
+
+tests/safebox/gate/test_conn.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\x00\x00\x00\x00body must remain queued', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+____ test_oversize_prefix_refuses_before_reading_or_allocating_body[65537] _____
+
+length = 65537
+
+    @native
+    @pytest.mark.parametrize("length", [0, 65537, 2**32 - 1])
+    def test_oversize_prefix_refuses_before_reading_or_allocating_body(length: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        marker = b"body must remain queued"
+        with (
+>           native_peer(1001, length.to_bytes(4, "big") + marker) as (raw, _),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            socket.socket(fileno=os.dup(raw.fileno())) as observer,
+        ):
+
+tests/safebox/gate/test_conn.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\x00\x01\x00\x01body must remain queued', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+__ test_oversize_prefix_refuses_before_reading_or_allocating_body[4294967295] __
+
+length = 4294967295
+
+    @native
+    @pytest.mark.parametrize("length", [0, 65537, 2**32 - 1])
+    def test_oversize_prefix_refuses_before_reading_or_allocating_body(length: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        marker = b"body must remain queued"
+        with (
+>           native_peer(1001, length.to_bytes(4, "big") + marker) as (raw, _),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            socket.socket(fileno=os.dup(raw.fileno())) as observer,
+        ):
+
+tests/safebox/gate/test_conn.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\xff\xff\xff\xffbody must remain queued', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+_____________ test_eof_at_every_frame_phase_closes_and_releases[] ______________
+
+data = b''
+
+    @native
+    @pytest.mark.parametrize("data", [b"", b"\x00", b"\x00\x00\x00\x10abc"])
+    def test_eof_at_every_frame_phase_closes_and_releases(data: bytes) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001, data, finish_write=True) as (raw, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'', later = (), finish_write = True, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+___________ test_eof_at_every_frame_phase_closes_and_releases[\x00] ____________
+
+data = b'\x00'
+
+    @native
+    @pytest.mark.parametrize("data", [b"", b"\x00", b"\x00\x00\x00\x10abc"])
+    def test_eof_at_every_frame_phase_closes_and_releases(data: bytes) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001, data, finish_write=True) as (raw, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\x00', later = (), finish_write = True, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+____ test_eof_at_every_frame_phase_closes_and_releases[\x00\x00\x00\x10abc] ____
+
+data = b'\x00\x00\x00\x10abc'
+
+    @native
+    @pytest.mark.parametrize("data", [b"", b"\x00", b"\x00\x00\x00\x10abc"])
+    def test_eof_at_every_frame_phase_closes_and_releases(data: bytes) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001, data, finish_write=True) as (raw, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\x00\x00\x00\x10abc', later = (), finish_write = True
+before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+_____ test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body ______
+
+    @native
+    def test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        data = framed(golden())
+>       with native_peer(1001, data[:1], later=[(0.6, data[1:4]), (0.6, data[4:])]) as (raw, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\x00'
+later = [(0.6, b'\x00\x01\x17'), (0.6, b'{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envel...ymbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}')]
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+_______ test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes ________
+
+    @native
+    def test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        data = framed(golden())
+        with (
+>           native_peer(1002, data) as (raw, _),
+            ^^^^^^^^^^^^^^^^^^^^^^^
+            socket.socket(fileno=os.dup(raw.fileno())) as observer,
+        ):
+
+tests/safebox/gate/test_conn.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1002
+data = b'\x00\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"inte..."symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}'
+later = (), finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+_________ test_invalid_body_closes_native_connection_and_releases_slot _________
+
+    @native
+    def test_invalid_body_closes_native_connection_and_releases_slot() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001, framed(b'{"peer":"core"}')) as (raw, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001, data = b'\x00\x00\x00\x0f{"peer":"core"}', later = ()
+finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+__________ test_exact_64kib_body_is_accepted_without_raising_the_cap ___________
+
+    @native
+    def test_exact_64kib_body_is_accepted_without_raising_the_cap() -> None:
+        data = json.loads(golden())
+        data["payload"]["params"]["padding"] = ""
+        empty = json.dumps(data, sort_keys=True, separators=(",", ":")).encode("ascii")
+        data["payload"]["params"]["padding"] = "x" * (65536 - len(empty))
+        body = json.dumps(data, sort_keys=True, separators=(",", ":")).encode("ascii")
+        assert len(body) == 65536
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001, framed(body)) as (raw, _), pool.accept(raw) as lease:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001
+data = b'\x00\x01\x00\x00{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"inte..."symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}'
+later = (), finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+________ test_idle_wait_before_first_byte_does_not_spend_frame_deadline ________
+
+    @native
+    def test_idle_wait_before_first_byte_does_not_spend_frame_deadline() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with (
+>           native_peer(1001, framed(golden()), before_first=1.1) as (raw, _),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            pool.accept(raw) as lease,
+        ):
+
+tests/safebox/gate/test_conn.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001
+data = b'\x00\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"inte..."symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}'
+later = (), finish_write = False, before_first = 1.1
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+____ test_rewinding_or_exactly_expired_clock_refuses_and_releases[values0] _____
+
+values = [100, 101, 99]
+
+    @native
+    @pytest.mark.parametrize("values", [[100, 101, 99], [0, 0, 1000000000]])
+    def test_rewinding_or_exactly_expired_clock_refuses_and_releases(values: list[int]) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001, framed(golden())) as (raw, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001
+data = b'\x00\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"inte..."symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}'
+later = (), finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+____ test_rewinding_or_exactly_expired_clock_refuses_and_releases[values1] _____
+
+values = [0, 0, 1000000000]
+
+    @native
+    @pytest.mark.parametrize("values", [[100, 101, 99], [0, 0, 1000000000]])
+    def test_rewinding_or_exactly_expired_clock_refuses_and_releases(values: list[int]) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+>       with native_peer(1001, framed(golden())) as (raw, _):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_conn.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uid = 1001
+data = b'\x00\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"inte..."symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}'
+later = (), finish_write = False, before_first = 0
+
+    @contextmanager
+    def native_peer(
+        uid: int,
+        data: bytes = b"queued native bytes",
+        *,
+        later: Sequence[tuple[float, bytes]] = (),
+        finish_write: bool = False,
+        before_first: float = 0,
+    ) -> Iterator[tuple[socket.socket, int]]:
+        """A real child changes uid before connect; parent owns only its accepted FD."""
+>       assert os.geteuid() == 0, "native UID witnesses require the governed Linux root test container"
+E       AssertionError: native UID witnesses require the governed Linux root test container
+E       assert 1000 == 0
+E        +  where 1000 = <built-in function geteuid>()
+E        +    where <built-in function geteuid> = os.geteuid
+
+tests/safebox/gate/test_admission.py:81: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1004]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1005]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1006]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1131]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1139]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1201]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1206]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1210]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1214]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1221]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1226]
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[65534]
+FAILED tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection
+FAILED tests/safebox/gate/test_admission.py::test_twelve_actual_connections_and_independent_total_quota_guard
+FAILED tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[RuntimeError]
+FAILED tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]
+FAILED tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame
+FAILED tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[0]
+FAILED tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]
+FAILED tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[4294967295]
+FAILED tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[]
+FAILED tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[\x00]
+FAILED tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[\x00\x00\x00\x10abc]
+FAILED tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body
+FAILED tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes
+FAILED tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot
+FAILED tests/safebox/gate/test_conn.py::test_exact_64kib_body_is_accepted_without_raising_the_cap
+FAILED tests/safebox/gate/test_conn.py::test_idle_wait_before_first_byte_does_not_spend_frame_deadline
+FAILED tests/safebox/gate/test_conn.py::test_rewinding_or_exactly_expired_clock_refuses_and_releases[values0]
+FAILED tests/safebox/gate/test_conn.py::test_rewinding_or_exactly_expired_clock_refuses_and_releases[values1]
+32 failed, 1789 passed in 382.21s (0:06:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T15:21:59.911805+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 147232, "steps": {"snapshot": {"exit": 0, "seconds": 21.8, "tail": "{\"files\": 1522, \"directories\": 157, \"skipped\": 0}", "files": 1522, "directories": 157, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 385.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 32, "passed": 1789}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1004]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1005]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1006]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1131]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1139]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1201]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1206]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1210]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1214]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1221]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1226]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[65534]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_twelve_actual_connections_and_independent_total_quota_guard", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[RuntimeError]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[0]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[4294967295]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[\\x00]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[\\x00\\x00\\x00\\x10abc]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_exact_64kib_body_is_accepted_without_raising_the_cap", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_idle_wait_before_first_byte_does_not_spend_frame_deadline", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_rewinding_or_exactly_expired_clock_refuses_and_releases[values0]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}, {"id": "tests/safebox/gate/test_conn.py::test_rewinding_or_exactly_expired_clock_refuses_and_releases[values1]", "kind": "failed", "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a", "lines": ["E       AssertionError: native UID witnesses require the governed Linux root test container", "E       assert 1000 == 0", "E        +  where 1000 = <built-in function geteuid>()", "E        +    where <built-in function geteuid> = os.geteuid"]}], "skips": {}}}}}

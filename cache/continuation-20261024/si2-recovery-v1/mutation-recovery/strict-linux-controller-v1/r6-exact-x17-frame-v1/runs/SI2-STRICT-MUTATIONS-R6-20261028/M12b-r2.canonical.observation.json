@@ -1,0 +1,439 @@
+{
+  "collected": [
+    "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]"
+  ],
+  "calls": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "exception_type": "Failed",
+      "exception": {
+        "fqcn": "builtins.Failed",
+        "semantics": null,
+        "frames": [
+          {
+            "function": "from_call",
+            "line": 361,
+            "outside_work": true
+          },
+          {
+            "function": "<lambda>",
+            "line": 250,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 865,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 900,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 53,
+            "outside_work": true
+          },
+          {
+            "function": "get_result",
+            "line": 103,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 38,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 268,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 184,
+            "outside_work": true
+          },
+          {
+            "function": "runtest",
+            "line": 1707,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_pyfunc_call",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "test_the_margin_balance_path_is_refused_even_as_a_get",
+            "line": 942,
+            "path": "tests/safebox/test_request_builders.py",
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "function": "_read_refused",
+            "line": 69,
+            "path": "tests/safebox/test_request_builders.py",
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "function": "__exit__",
+            "line": 699,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 162,
+            "outside_work": true
+          }
+        ],
+        "terminal_frame": {
+          "function": "__call__",
+          "line": 162,
+          "outside_work": true
+        }
+      }
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "exception_type": "AssertionError",
+      "exception": {
+        "fqcn": "builtins.AssertionError",
+        "semantics": null,
+        "frames": [
+          {
+            "function": "from_call",
+            "line": 361,
+            "outside_work": true
+          },
+          {
+            "function": "<lambda>",
+            "line": 250,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 865,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 900,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 53,
+            "outside_work": true
+          },
+          {
+            "function": "get_result",
+            "line": 103,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 38,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 268,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 184,
+            "outside_work": true
+          },
+          {
+            "function": "runtest",
+            "line": 1707,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_pyfunc_call",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "test_the_permanent_refused_by_name_entries_are_in_the_data",
+            "line": 264,
+            "path": "tests/safebox/frozen/test_deny_pins.py",
+            "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+          }
+        ],
+        "terminal_frame": {
+          "function": "test_the_permanent_refused_by_name_entries_are_in_the_data",
+          "line": 264,
+          "path": "tests/safebox/frozen/test_deny_pins.py",
+          "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+        }
+      }
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    }
+  ],
+  "node_origins": {
+    "test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get": {
+      "path": "tests/safebox/test_request_builders.py",
+      "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+    },
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]": {
+      "path": "tests/safebox/frozen/test_deny_pins.py",
+      "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+    },
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]": {
+      "path": "tests/safebox/frozen/test_deny_pins.py",
+      "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+    },
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]": {
+      "path": "tests/safebox/frozen/test_deny_pins.py",
+      "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+    },
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]": {
+      "path": "tests/safebox/frozen/test_deny_pins.py",
+      "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "when": "call",
+      "outcome": "failed"
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+      "when": "call",
+      "outcome": "failed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pytest_root": "tests/safebox",
+  "pytest_config": {
+    "path": "tests/safebox/pytest.ini",
+    "sha256": "dcdd815ac1cd5f496b59e50f3e0db30cd328ff2e0d9c3b47fc377adc87220655"
+  },
+  "exit_status": 1,
+  "raw_to_canonical": {
+    "test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get": "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+    "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]"
+  }
+}

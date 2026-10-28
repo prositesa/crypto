@@ -1,0 +1,24 @@
+{
+  "name": "M15-r2",
+  "selectors": [
+    "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "2626ac6f7c48b60026e60d0ff32b165093a8bec3667f71d875b4917a74f9e990",
+  "observation_sha256": "0ffa9290fc6267946c36bb7e6e7ba151c327aefffa6dbb6ef3d41c94ade99eb5",
+  "log_sha256": "6f4636148937ad42c085e2772c6d32f459a714ad9841ea6e3c07fd13925af071"
+}

@@ -1,0 +1,150 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order]",
+   "kind": "failed",
+   "fingerprint": "a55ad5aa0efe51031f32338850352af35bbf102889819e3e38fb1becad9d1edb",
+   "lines": [
+    "E       AssertionError: assert ('POST', b'', <Kind.READ: 'READ'>) == ('GET', b'', <Kind.READ: 'READ'>)",
+    "E",
+    "E         At index 0 diff: 'POST' != 'GET'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     'GET',",
+    "E         ?      ^^",
+    "E         +     'POST',",
+    "E         ?      ^^^",
+    "E               b'',",
+    "E               <Kind.READ: 'READ'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order]",
+   "kind": "failed",
+   "fingerprint": "a55ad5aa0efe51031f32338850352af35bbf102889819e3e38fb1becad9d1edb",
+   "lines": [
+    "E       AssertionError: assert ('POST', b'', <Kind.READ: 'READ'>) == ('GET', b'', <Kind.READ: 'READ'>)",
+    "E",
+    "E         At index 0 diff: 'POST' != 'GET'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     'GET',",
+    "E         ?      ^^",
+    "E         +     'POST',",
+    "E         ?      ^^^",
+    "E               b'',",
+    "E               <Kind.READ: 'READ'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage]",
+   "kind": "failed",
+   "fingerprint": "a55ad5aa0efe51031f32338850352af35bbf102889819e3e38fb1becad9d1edb",
+   "lines": [
+    "E       AssertionError: assert ('POST', b'', <Kind.READ: 'READ'>) == ('GET', b'', <Kind.READ: 'READ'>)",
+    "E",
+    "E         At index 0 diff: 'POST' != 'GET'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     'GET',",
+    "E         ?      ^^",
+    "E         +     'POST',",
+    "E         ?      ^^^",
+    "E               b'',",
+    "E               <Kind.READ: 'READ'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create]",
+   "kind": "failed",
+   "fingerprint": "a55ad5aa0efe51031f32338850352af35bbf102889819e3e38fb1becad9d1edb",
+   "lines": [
+    "E       AssertionError: assert ('POST', b'', <Kind.READ: 'READ'>) == ('GET', b'', <Kind.READ: 'READ'>)",
+    "E",
+    "E         At index 0 diff: 'POST' != 'GET'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     'GET',",
+    "E         ?      ^^",
+    "E         +     'POST',",
+    "E         ?      ^^^",
+    "E               b'',",
+    "E               <Kind.READ: 'READ'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage]",
+   "kind": "failed",
+   "fingerprint": "a55ad5aa0efe51031f32338850352af35bbf102889819e3e38fb1becad9d1edb",
+   "lines": [
+    "E       AssertionError: assert ('POST', b'', <Kind.READ: 'READ'>) == ('GET', b'', <Kind.READ: 'READ'>)",
+    "E",
+    "E         At index 0 diff: 'POST' != 'GET'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     'GET',",
+    "E         ?      ^^",
+    "E         +     'POST',",
+    "E         ?      ^^^",
+    "E               b'',",
+    "E               <Kind.READ: 'READ'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order]",
+   "kind": "failed",
+   "fingerprint": "a55ad5aa0efe51031f32338850352af35bbf102889819e3e38fb1becad9d1edb",
+   "lines": [
+    "E       AssertionError: assert ('POST', b'', <Kind.READ: 'READ'>) == ('GET', b'', <Kind.READ: 'READ'>)",
+    "E",
+    "E         At index 0 diff: 'POST' != 'GET'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     'GET',",
+    "E         ?      ^^",
+    "E         +     'POST',",
+    "E         ?      ^^^",
+    "E               b'',",
+    "E               <Kind.READ: 'READ'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder]",
+   "kind": "failed",
+   "fingerprint": "a55ad5aa0efe51031f32338850352af35bbf102889819e3e38fb1becad9d1edb",
+   "lines": [
+    "E       AssertionError: assert ('POST', b'', <Kind.READ: 'READ'>) == ('GET', b'', <Kind.READ: 'READ'>)",
+    "E",
+    "E         At index 0 diff: 'POST' != 'GET'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     'GET',",
+    "E         ?      ^^",
+    "E         +     'POST',",
+    "E         ?      ^^^",
+    "E               b'',",
+    "E               <Kind.READ: 'READ'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

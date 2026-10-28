@@ -1,0 +1,27 @@
+{
+  "name": "M13-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+    "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "0da1a8d14d9d2f479b3fe000504f0bd5bfb39705dd23126149aa9c98495df1ab",
+  "observation_sha256": "a1129c09441b8128a6b11316d31717f31bc2cbf4a562189e775fedd2b20ca77d",
+  "log_sha256": "b1c70b98e78bb9218a812f23a17b54ad1a93639272dbceb9798de8293636912c"
+}

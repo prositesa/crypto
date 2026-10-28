@@ -1,0 +1,24 @@
+{
+  "name": "X11-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "f9f27d8b29e82861e8aeb43b6bbdb836c6a1ddb6c69fee648064668ed8e390ea",
+  "observation_sha256": "5f097ab13aba3dc774ec96f96dc72e5d1d8f77f2d12df3625f13b75d732a5f7b",
+  "log_sha256": "a71faddf9684072b3bd60a097c90cbe7dd44d0119c66d9ecf6340cca06e7364d"
+}

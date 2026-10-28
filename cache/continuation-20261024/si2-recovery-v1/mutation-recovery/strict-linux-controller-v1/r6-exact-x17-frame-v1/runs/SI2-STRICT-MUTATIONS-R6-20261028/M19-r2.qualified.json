@@ -1,0 +1,27 @@
+{
+  "name": "M19-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+    "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+    "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "066932e891defe3ba19bfd9484d48e2ca8c87cc654b111cea0a5d12b1001cd84",
+  "observation_sha256": "9ab371769d0f5ad67c97e2ac38184bd19401da4bfb4807e0705af67bb4c6a440",
+  "log_sha256": "9ad72785216dff7354402273cc574bab7c7de139b7f4472334be37e13e5c42b3"
+}

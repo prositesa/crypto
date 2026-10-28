@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\si5-recovery-v1\native-v2\run-frozen.py", line 76, in <module>
+    require(not outcome.timed_out and outcome.exit_code==0 and outcome.result is not None,'native failed or incomplete:'+kind)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\si5-recovery-v1\native-v2\run-frozen.py", line 21, in require
+    if not value:raise ValueError(message)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: native failed or incomplete:A

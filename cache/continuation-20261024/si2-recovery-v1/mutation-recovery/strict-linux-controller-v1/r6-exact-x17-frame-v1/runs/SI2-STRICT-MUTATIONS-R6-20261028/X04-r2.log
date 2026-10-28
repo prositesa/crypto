@@ -1,0 +1,60 @@
+FF..........                                                             [100%]
+=================================== FAILURES ===================================
+____ test_a_read_path_in_another_spelling_is_refused[/fapi/v1/../v1/order] _____
+
+path = '/fapi/v1/../v1/order'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/../v1/order",
+            "/fapi/v1/./order",
+            "/fapi/v1//order",
+            "/fapi/v1/order/",
+            "/fapi/v1/%6Frder",
+            "/fapi/v1/order?symbol=X",
+            "/fapi/v1/ordér",
+            "fapi/v1/order",
+            "/FAPI/v1/order",
+            "/fapi/v10/order",
+            "/fapi/v1",
+            "/fapi/v1/" + "a" * 300,
+        ],
+    )
+    def test_a_read_path_in_another_spelling_is_refused(path: str) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:972: Failed
+______ test_a_read_path_in_another_spelling_is_refused[/fapi/v1/./order] _______
+
+path = '/fapi/v1/./order'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/../v1/order",
+            "/fapi/v1/./order",
+            "/fapi/v1//order",
+            "/fapi/v1/order/",
+            "/fapi/v1/%6Frder",
+            "/fapi/v1/order?symbol=X",
+            "/fapi/v1/ordér",
+            "fapi/v1/order",
+            "/FAPI/v1/order",
+            "/fapi/v10/order",
+            "/fapi/v1",
+            "/fapi/v1/" + "a" * 300,
+        ],
+    )
+    def test_a_read_path_in_another_spelling_is_refused(path: str) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:972: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/../v1/order]
+FAILED tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/./order]
+2 failed, 10 passed in 1.43s

@@ -1,0 +1,31 @@
+{
+  "name": "M12b-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+    "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2,
+    "passed": 3
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "4386fdfc0e0ac5ae1eaf4707a9cfb9e23fbed5fe5f17d8d19647c89f84765596",
+  "observation_sha256": "389f69ef0f90b015aef6ed9665953adc244e578b2f453dc13974036ccf264039",
+  "log_sha256": "f8823dcc010767b701e3b704ff0a79e1a1a0cc4e5ddc10ad31a02c435aca0f6e"
+}

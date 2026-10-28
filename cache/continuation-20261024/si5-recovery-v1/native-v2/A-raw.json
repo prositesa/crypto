@@ -1,0 +1,395 @@
+{
+  "name": "trader-linux-slot-5",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\native-v2\\A.log",
+  "result": {
+    "started_utc": "2026-10-28T15:21:59.911805+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 147232,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.8,
+        "tail": "{\"files\": 1522, \"directories\": 157, \"skipped\": 0}",
+        "files": 1522,
+        "directories": 157,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.3,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 385.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 32,
+            "passed": 1789
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1004]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1005]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1006]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1131]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1139]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1201]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1206]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1210]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1214]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1221]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1226]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[65534]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_twelve_actual_connections_and_independent_total_quota_guard",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[RuntimeError]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[0]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[4294967295]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[\\x00]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases[\\x00\\x00\\x00\\x10abc]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_exact_64kib_body_is_accepted_without_raising_the_cap",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_idle_wait_before_first_byte_does_not_spend_frame_deadline",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_rewinding_or_exactly_expired_clock_refuses_and_releases[values0]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            },
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_rewinding_or_exactly_expired_clock_refuses_and_releases[values1]",
+              "kind": "failed",
+              "fingerprint": "09fb05abf7115e710e57655bc38c0165f760f064acbd5b5136535c6c9d7dd42a",
+              "lines": [
+                "E       AssertionError: native UID witnesses require the governed Linux root test container",
+                "E       assert 1000 == 0",
+                "E        +  where 1000 = <built-in function geteuid>()",
+                "E        +    where <built-in function geteuid> = os.geteuid"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

@@ -1,0 +1,27 @@
+{
+  "name": "X15-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+    "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+    "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+      "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "1654fe939f78c899a51811ce51f13ecf418f7d57bcbfa64d32ca4f09bf411d50",
+  "observation_sha256": "c25af5840615b44fbe870f7c8f8cbeabb7b417dc37d1225075b2231974c144fb",
+  "log_sha256": "1481c708f57b356f061834b5e83ad29e6fda1f99202858c9c5c7084b23c6919e"
+}

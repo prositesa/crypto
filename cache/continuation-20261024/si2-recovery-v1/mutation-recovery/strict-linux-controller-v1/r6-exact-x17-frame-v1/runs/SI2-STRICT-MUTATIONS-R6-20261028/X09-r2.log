@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_binance_coin_m_risk_increasing_writes_stay_refused ____________
+
+    def test_binance_coin_m_risk_increasing_writes_stay_refused() -> None:
+        params = _sample(Venue.BINANCE, "BN-CM-ORDER-NEW", reduceOnly=None)
+>       _refused(Reason.PARAM_RULE, Venue.BINANCE, "COIN_M", "BN-CM-ORDER-NEW", params)
+
+tests/safebox/test_request_builders.py:339: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', row_id = 'BN-CM-ORDER-NEW'
+params = {'symbol': 'BTCUSD_PERP', 'side': 'SELL', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused
+1 failed in 1.35s

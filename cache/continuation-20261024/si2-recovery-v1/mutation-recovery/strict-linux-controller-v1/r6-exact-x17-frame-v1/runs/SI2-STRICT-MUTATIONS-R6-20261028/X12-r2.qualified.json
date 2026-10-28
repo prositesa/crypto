@@ -1,0 +1,24 @@
+{
+  "name": "X12-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "9ce53c9e5a2f6c992a265e205a371efd7b2f00320b0f986c4a79a9e156152fa6",
+  "observation_sha256": "6f9f561fe93f2a1899b84ff0d04c314e16a7575ed3c629a874959c99ed43b2dd",
+  "log_sha256": "91751fb3088d1f1c415474124edc8a751b3405ed97e67e73ab3c403c8db2f5de"
+}

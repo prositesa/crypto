@@ -1,0 +1,28 @@
+{
+  "name": "M16-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+    "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+    "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 3
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+      "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "2fc0a4e89bb29e159a69dc97094237320cb1c318bd9137d2737dc978bcc19e57",
+  "observation_sha256": "e8eac1dd52fd7a38f6409b2494ae4cc3cf9783fe983feafa6b7302e530670903",
+  "log_sha256": "c37a7f0113ec3859cee75a73f9139e0dfbc3d825224aa181ee069ddf7e6702d7"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "X09-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "00bf45424722fb3f0b2adcb0cdf2652031c9e5c1e920af09f1f1e5e989e07856",
+  "observation_sha256": "baa0f060427eacb55f27d0402d3938fa8661917656fa30374c67cbf201f79525",
+  "log_sha256": "5c1eb097c832d6cd65166cdb616108dbaac4546ed1e2ae182345cb8534873509"
+}

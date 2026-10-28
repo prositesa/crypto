@@ -1,0 +1,24 @@
+{
+  "name": "X05-r2",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "41605480c0bea0633d629c3e0d723b5da7dee812f7d7df41024c734663caaf0f",
+  "observation_sha256": "a42c05395abe0b5595bbbce3247724f602963a3e6e251983e9e5c14ebfe6cbf2",
+  "log_sha256": "1ca04c284654e77feaa7206833093948ce0c0e76613b44b680a945c90b27dd59"
+}

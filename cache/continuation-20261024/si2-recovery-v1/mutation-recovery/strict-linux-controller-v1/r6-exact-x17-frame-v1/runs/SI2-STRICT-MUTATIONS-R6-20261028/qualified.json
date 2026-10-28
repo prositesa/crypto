@@ -1,0 +1,58 @@
+{
+  "source_head": "e415766b11ff31a06fe3bdf3ea5d2fbc76da4cea",
+  "source_manifest_sha256": "beb682f7f4dfb8a61eacdf5f11e3eb6169abc52a988748873a31635fb0523e85",
+  "bundle": {
+    "controller.py": "d6a7cf6b4ba8efda9c1c6f943b7f8c850bc610057aa2c046cbe5e2d4fbc32b94",
+    "inner.py": "af7be782093eb596deaf7e0b99853c8bcbeed8194b72387277e55bd1f20671cd",
+    "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5",
+    "si2_common.py": "43bf5ce02964bab216d9185575b69be664c0e39b14b23b81e31b9188d699b3cb",
+    "contracts-r6.json": "a80a779ac03bae79b0fedf6b500a15c78c1536dd2ecc2866f27aa65d900fdcc4",
+    "r6_support.py": "7310f70a37cb442d0779b71d6ba8ea505f63aeda5ac39246fc705e344d33a335",
+    "r5_support.py": "2671cbe15f8bafac8bf73fbc327f347f8506b55344595f8b21f2ce0d1fed5247",
+    "r4_support.py": "1bf0543965677408880f6a375274163b07aa6c228ff1426a2f58d218c586993a"
+  },
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "expected_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux",
+    "docker_platform": "linux/amd64"
+  },
+  "source_zip_sha256": "cae35b02e19fdecd04c3fcc8148e10b941614b129df94a65e266cc25b78e73b9",
+  "status": "STRICT_R6_COMBINED_88_GREEN_PENDING_UPDATED_FULL_GATE_AND_ROOT_ACCEPTANCE",
+  "acceptance_exit": 0,
+  "container_exit": 0,
+  "timed_out": false,
+  "official_result": {
+    "started_utc": "2026-10-28T15:20:45.180888+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 61440,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.0,
+        "tail": "{\"files\": 1531, \"directories\": 156, \"skipped\": 0}",
+        "files": 1531,
+        "directories": 156,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.9,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 348.5,
+        "tail": ""
+      }
+    }
+  },
+  "native_status": "STRICT_R6_COMBINED_88_GREEN",
+  "host_source_and_control_before_after_exact": true,
+  "container_log_sha256": "fd4ebe187f9ff532cafa89a439d3b6f0e89801f595c52f092113b75ac774921f"
+}

@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_kraken_mkt_only_from_the_guard_with_reduce_only _____________
+
+    def test_kraken_mkt_only_from_the_guard_with_reduce_only() -> None:
+        market = {
+            "orderType": "mkt",
+            "symbol": "PF_XBTUSD",
+            "side": "sell",
+            "size": "0.01",
+            "reduceOnly": "true",
+            "cliOrdId": cid("cls"),
+        }
+>       _kraken_refused(Reason.PARAM_RULE, "KR-W1", market)
+
+tests/safebox/test_request_builders.py:777: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, row_id = 'KR-W1'
+params = {'orderType': 'mkt', 'symbol': 'PF_XBTUSD', 'side': 'sell', 'size': '0.01', ...}
+minter = <Minter.CORE: 'CORE'>
+
+    def _kraken_refused(
+        reason: Reason, row_id: str, params: Mapping[str, str], minter: Minter = Minter.CORE
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:724: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only
+1 failed in 1.78s

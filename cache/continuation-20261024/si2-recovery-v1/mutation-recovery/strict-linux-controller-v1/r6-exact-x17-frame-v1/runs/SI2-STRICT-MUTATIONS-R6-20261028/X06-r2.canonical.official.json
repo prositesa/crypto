@@ -1,0 +1,74 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 8
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+      "kind": "failed",
+      "fingerprint": "4dc6f4eea9cf2988302b80bda34535babd1f8e88a8af2ccc873891294a439af9",
+      "lines": [
+        "E           Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-/api/v5/trade/orders-pending-params1]",
+      "kind": "failed",
+      "fingerprint": "4dc6f4eea9cf2988302b80bda34535babd1f8e88a8af2ccc873891294a439af9",
+      "lines": [
+        "E           Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-/api/v5/account/positions-params2]",
+      "kind": "failed",
+      "fingerprint": "4dc6f4eea9cf2988302b80bda34535babd1f8e88a8af2ccc873891294a439af9",
+      "lines": [
+        "E           Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    }
+  ],
+  "skips": {}
+}

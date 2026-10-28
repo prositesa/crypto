@@ -1,12 +1,12 @@
 {
   "schema": "p5-e10-finite-four-v1",
-  "source_head": "4d188d4cd33209c13b128e84b2cc51f13eaafea1",
-  "source_manifest_sha256": "3fa8c20babb02a4cf94d6e7b6474d2f667abde0d3758b77629f60cf12c52303d",
-  "source_zip_sha256": "0b535f9ba5cb42f44412bcbb9fc15009f66529e33905d2d6ff8beea58e7fd00b",
+  "source_head": "312d522d9a186015ec5e2a6fb2796e91920fdc77",
+  "source_manifest_sha256": "538cc8e3216b1899d248d4b6aa4098b9b61d8adf41a7ccf6742e8293009a86e1",
+  "source_zip_sha256": "5de9bceba5df953411fac3d924acdecf2cffd4156850b5935055869bd1ad0b72",
   "source_files": 1595,
   "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
-  "effective_plan_sha256": "584377bfc017fa65ed8a945e285cefb2be9e0dc77c36ffbdb1ac47990bd86648",
-  "effective_readme_sha256": "1147b2416a59b875dd9b21c19020016d63ff61efe6112f23ecb65019692a2a96",
+  "effective_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "effective_readme_sha256": "987700f6cd500ad622bc5522c22bfdcc8cf448972efdd8b58200e46e71c22aac",
   "scope": "Only E10 M5-70/74/75/78; H5 one line per mutation, no E2/SI catalog import. One actual mutant process each, initial5-case observer baseline, exact fresh same-witness restored check after each; no whole-phase credit.",
   "mutations": [
     {
@@ -15,8 +15,8 @@
       "method": "_plan",
       "old": "level.price < request.price\n                            if request.side is Side.BUY\n                            else level.price > request.price",
       "new": "level.price <= request.price\n                            if request.side is Side.BUY\n                            else level.price >= request.price",
-      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
-      "mutated_sha256": "286341b402bb29ec2ea6b90542d18be68960243860070c404c3af588a56799da",
+      "before_sha256": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
+      "mutated_sha256": "358088dea00a019aab2769044cb364cc0317df55b968b8dd06b1fb9958a06a9e",
       "selector": "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
       "expected_ids": [
         "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
@@ -29,8 +29,8 @@
           "fqcn": "builtins.AssertionError",
           "terminal_frame": {
             "path": "tests/unit/sim/test_venue_core.py",
-            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
-            "line": 94,
+            "sha256": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e",
+            "line": 97,
             "function": "test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
           }
         }
@@ -42,8 +42,8 @@
       "method": "_execute",
       "old": "or request.tif in {TimeInForce.IOC, TimeInForce.FOK}",
       "new": "or request.tif in {TimeInForce.FOK}",
-      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
-      "mutated_sha256": "19c0cfc0998a7b4ffdb9fc6e79f1359ea33afb1cc465fe26bd263f5c2fbbd4da",
+      "before_sha256": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
+      "mutated_sha256": "83806b80c7eaa6820b25165eaf45ac9865a17360d007dc19675fc52b5114108d",
       "selector": "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
       "expected_ids": [
         "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
@@ -56,8 +56,8 @@
           "fqcn": "builtins.AssertionError",
           "terminal_frame": {
             "path": "tests/unit/sim/test_venue_core.py",
-            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
-            "line": 53,
+            "sha256": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e",
+            "line": 56,
             "function": "test_ioc_remainder_never_survives_later_book"
           }
         }
@@ -69,8 +69,8 @@
       "method": "_initial_refusal",
       "old": "request.tif is TimeInForce.GTX\n                    and request.price is not None",
       "new": "False and request.tif is TimeInForce.GTX\n                    and request.price is not None",
-      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
-      "mutated_sha256": "5ef84db99573b4006fb4ea1d335226ff839306de4aab7835c467e9027861d1e8",
+      "before_sha256": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
+      "mutated_sha256": "b809eb5ce5a43f9369ae808a9b3bfd637ac28f2accfb5cbf9fcff676eba33ed5",
       "selector": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch",
       "expected_ids": [
         "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
@@ -84,8 +84,8 @@
           "fqcn": "builtins.AssertionError",
           "terminal_frame": {
             "path": "tests/unit/sim/test_venue_core.py",
-            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
-            "line": 78,
+            "sha256": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e",
+            "line": 81,
             "function": "test_crossing_gtx_rejected_even_on_touch"
           }
         },
@@ -94,8 +94,8 @@
           "fqcn": "builtins.AssertionError",
           "terminal_frame": {
             "path": "tests/unit/sim/test_venue_core.py",
-            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
-            "line": 78,
+            "sha256": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e",
+            "line": 81,
             "function": "test_crossing_gtx_rejected_even_on_touch"
           }
         }
@@ -107,8 +107,8 @@
       "method": "_reducible",
       "old": "return min(request.quantity, abs(self.quantity))",
       "new": "return request.quantity",
-      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
-      "mutated_sha256": "bbbec98af161c1e5e66caecaa769e4c39b66604c60ac6c5a6fe80863d57173dc",
+      "before_sha256": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
+      "mutated_sha256": "38b1fbaecc2a636198042481db6d67493fc9999f1770ed462c5e408510ad63bf",
       "selector": "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires",
       "expected_ids": [
         "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
@@ -121,8 +121,8 @@
           "fqcn": "builtins.AssertionError",
           "terminal_frame": {
             "path": "tests/unit/sim/test_venue_core.py",
-            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
-            "line": 134,
+            "sha256": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e",
+            "line": 137,
             "function": "test_reduce_only_closes_without_flipping_and_wrong_side_expires"
           }
         }
@@ -131,5 +131,6 @@
   ],
   "original_Pfile8_bytes_held": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
   "no_exceptions_or_errors_as_kills": true,
-  "execution_hold": "ONE Root integrated source/tool CLOSED0 review and exact release required"
+  "execution_hold": "ONE Root integrated source/tool CLOSED0 review and exact release required",
+  "user_funding_expansion_decision_sha256": "a9229d3e10f7db2c090eb01aa7c7cd950b4466ac5c0ba4aaef6ce282d9ea5a4d"
 }

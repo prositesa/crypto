@@ -1,0 +1,189 @@
+line-too-long: Line too long (126 > 100)
+  --> tests\safebox\vault\test_intake.py:56:101
+   |
+54 | …     "purpose": "CONNECT",
+55 | …     "intake_id": "00112233445566778899aabbccddeeff",
+56 | …     "server_public_key_b64url": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+   |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 | …     "envelope_utf8": '{"ciphertext":"cS3vEfT7rdO-Z6ecjh-ilMXCWalbeyPoVw7PUCuCeMYx_iGMcFgDDd27bG8-bC3JG2qjKwJ2STIc_Sk7bDXlDEfivQjiA2P…
+58 | …     "expected_check_hmac_hex": "644eef7124d11052cb9cd92ce8dccac4ab0777bddefaa4e426c41a70189718a5",
+   |
+
+line-too-long: Line too long (448 > 100)
+  --> tests\safebox\vault\test_intake.py:57:101
+   |
+55 | …
+56 | …tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+57 | …27bG8-bC3JG2qjKwJ2STIc_Sk7bDXlDEfivQjiA2PHMyMHABQN…L","purpose":"CONNECT","v":1,"venue":"okx"}',
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+58 | …718a5",
+59 | …
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\safebox\vault\test_intake.py:58:101
+   |
+56 | …     "server_public_key_b64url": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+57 | …     "envelope_utf8": '{"ciphertext":"cS3vEfT7rdO-Z6ecjh-ilMXCWalbeyPoVw7PUCuCeMYx_iGMcFgDDd27bG8-bC3JG2qjKwJ2STIc_Sk7bDXlDEfivQjiA2P…
+58 | …     "expected_check_hmac_hex": "644eef7124d11052cb9cd92ce8dccac4ab0777bddefaa4e426c41a70189718a5",
+   |                                                                                                   ^^
+59 | …     "credentials": {
+60 | …         "api_key_id": "SYNTHETIC_OKX_ID",
+   |
+
+line-too-long: Line too long (115 > 100)
+  --> tests\safebox\vault\test_intake.py:64:101
+   |
+62 |             "passphrase": "SYNTHETIC_PASSPHRASE_PUBLIC",
+63 |         },
+64 |         "envelope_peer": "BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E",
+   |                                                                                                     ^^^^^^^^^^^^^^^
+65 |     },
+66 |     {
+   |
+
+line-too-long: Line too long (126 > 100)
+  --> tests\safebox\vault\test_intake.py:70:101
+   |
+68 | …     "purpose": "RENEW",
+69 | …     "intake_id": "ffeeddccbbaa99887766554433221100",
+70 | …     "server_public_key_b64url": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+   |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+71 | …     "envelope_utf8": '{"ciphertext":"kDpeufObdwJ_Pl6P3s-74lnZNH9N7JkPde6P-EuJ6ub0Pmta4wVKInXrPkja5ZHD7Airv0yw-2wBoWRbN5ayppWJPkVnBAh…
+72 | …     "expected_check_hmac_hex": "61e94e53a7b238134191668489d79776968d261aaa93899c0d060477230644e1",
+   |
+
+line-too-long: Line too long (392 > 100)
+  --> tests\safebox\vault\test_intake.py:71:101
+   |
+69 | …
+70 | …tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+71 | …XrPkja5ZHD7Airv0yw-2wBoWRbN5ayppWJPkVnBAhhfaqHnYn5…L","purpose":"RENEW","v":1,"venue":"bybit"}',
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+72 | …644e1",
+73 | …
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\safebox\vault\test_intake.py:72:101
+   |
+70 | …     "server_public_key_b64url": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+71 | …     "envelope_utf8": '{"ciphertext":"kDpeufObdwJ_Pl6P3s-74lnZNH9N7JkPde6P-EuJ6ub0Pmta4wVKInXrPkja5ZHD7Airv0yw-2wBoWRbN5ayppWJPkVnBAh…
+72 | …     "expected_check_hmac_hex": "61e94e53a7b238134191668489d79776968d261aaa93899c0d060477230644e1",
+   |                                                                                                   ^^
+73 | …     "credentials": {
+74 | …         "api_key_id": "SYNTHETIC_BYBIT_ID",
+   |
+
+line-too-long: Line too long (115 > 100)
+  --> tests\safebox\vault\test_intake.py:77:101
+   |
+75 |             "secret": "SYNTHETIC_BYBIT_SECRET_PUBLIC",
+76 |         },
+77 |         "envelope_peer": "BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E",
+   |                                                                                                     ^^^^^^^^^^^^^^^
+78 |     },
+79 | )
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\safebox\vault\test_intake.py:210:50
+    |
+208 |     kwargs = {change: b"SYNTHETIC_WRONG_CONTEXT"}
+209 |     packet = reference_seal(slot.offer, canonical(VECTORS[0]["credentials"]), **kwargs)
+210 |     with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+211 |         slot.consume(packet, device_binding=DEVICE)
+212 |     assert slot.consumed
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\vault\test_intake.py:261:5
+    |
+259 |     with pytest.raises(IntakeRefusedError):
+260 |         slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=b"X" * 32)
+261 |     assert calls == [] and not slot.consumed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+262 |     signer = slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+263 |     signer.close()
+    |
+help: Break down assertion into multiple parts
+    |
+260 |         slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=b"X" * 32)
+    -     assert calls == [] and not slot.consumed
+261 +     assert calls == []
+262 +     assert not slot.consumed
+263 |     signer = slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\vault\test_intake.py:278:5
+    |
+276 |     with pytest.raises(IntakeRefusedError):
+277 |         slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+278 |     assert calls == [] and slot.consumed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+277 |         slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+    -     assert calls == [] and slot.consumed
+278 +     assert calls == []
+279 +     assert slot.consumed
+280 |
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\safebox\vault\test_intake.py:325:50
+    |
+323 |     packet = json.loads(VECTORS[0]["envelope_utf8"])
+324 |     packet[field] = value
+325 |     with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+326 |         slot.consume(canonical(packet), device_binding=DEVICE)
+327 |     assert slot.consumed
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\vault\test_intake.py:339:5
+    |
+337 |     with pytest.raises(IntakeRefusedError):
+338 |         slot.consume(bad, device_binding=DEVICE)
+339 |     assert calls == [] and slot.consumed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+338 |         slot.consume(bad, device_binding=DEVICE)
+    -     assert calls == [] and slot.consumed
+339 +     assert calls == []
+340 +     assert slot.consumed
+341 |
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\safebox\vault\test_intake.py:365:50
+    |
+363 |             value["ephemeral_public_key"] = binary(b"\x04" + b"\x00" * 64)
+364 |         packet = canonical(value)
+365 |     with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+366 |         slot.consume(packet, device_binding=DEVICE)
+367 |     assert slot.consumed
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\safebox\vault\test_intake.py:392:50
+    |
+390 |     slot = session(monkeypatch)
+391 |     packet = reference_seal(slot.offer, canonical(values))
+392 |     with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+393 |         slot.consume(packet, device_binding=DEVICE)
+394 |     assert slot.consumed
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 15 errors.
+[*] 3 fixable with the `--fix` option.

@@ -1,0 +1,337 @@
+"""Public WebCrypto interoperability and one-use vault custody; no real credentials.
+
+Fixed expectations came from one independent native Node WebCrypto run v26.5.1,
+not this implementation: reference vector SHA627969a6/provenance3fbe5ec3 in
+p6-si4-sealed-intake-v1/public-webcrypto-reference-v1. Private scalars1/2 and
+all credential strings are public synthetic test fixtures only.
+"""
+
+import base64
+import copy
+import json
+import logging
+import pickle
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from typing import TYPE_CHECKING, cast
+
+import pytest
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+from trader_safebox.vault import intake
+from trader_safebox.vault.intake import IntakeOffer, IntakeRefusedError, SealedIntake
+from trader_safebox.vault.keys import HmacSigningKey
+from trader_safebox.vault.scrub import Masker
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+DEVICE = b"SYNTHETIC_DEVICE_BINDING_32_BYTES!"
+MESSAGE = b"SYNTHETIC_READ_CHECK"
+VECTORS = ({'venue': 'okx', 'purpose': 'CONNECT', 'intake_id': '00112233445566778899aabbccddeeff', 'server_public_key_b64url': 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', 'envelope_utf8': '{"ciphertext":"cS3vEfT7rdO-Z6ecjh-ilMXCWalbeyPoVw7PUCuCeMYx_iGMcFgDDd27bG8-bC3JG2qjKwJ2STIc_Sk7bDXlDEfivQjiA2PHMyMHABQNUerlnUl6znkLr9N16Qa-qAmTmWt2aGBltxu-m9xSZTebeD85PoxX6l2PtVjyeagRipNWYDdjjec","ephemeral_public_key":"BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E","intake_id":"00112233445566778899aabbccddeeff","iv":"AAECAwQFBgcICQoL","purpose":"CONNECT","v":1,"venue":"okx"}', 'expected_check_hmac_hex': '644eef7124d11052cb9cd92ce8dccac4ab0777bddefaa4e426c41a70189718a5', 'credentials': {'api_key_id': 'SYNTHETIC_OKX_ID', 'secret': 'SYNTHETIC_INTAKE_SECRET_PUBLIC', 'passphrase': 'SYNTHETIC_PASSPHRASE_PUBLIC'}, 'envelope_peer': 'BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E'}, {'venue': 'bybit', 'purpose': 'RENEW', 'intake_id': 'ffeeddccbbaa99887766554433221100', 'server_public_key_b64url': 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', 'envelope_utf8': '{"ciphertext":"kDpeufObdwJ_Pl6P3s-74lnZNH9N7JkPde6P-EuJ6ub0Pmta4wVKInXrPkja5ZHD7Airv0yw-2wBoWRbN5ayppWJPkVnBAhhfaqHnYn5QAeXt-hcNJeIZcpzzNU","ephemeral_public_key":"BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E","intake_id":"ffeeddccbbaa99887766554433221100","iv":"AAECAwQFBgcICQoL","purpose":"RENEW","v":1,"venue":"bybit"}', 'expected_check_hmac_hex': '61e94e53a7b238134191668489d79776968d261aaa93899c0d060477230644e1', 'credentials': {'api_key_id': 'SYNTHETIC_BYBIT_ID', 'secret': 'SYNTHETIC_BYBIT_SECRET_PUBLIC'}, 'envelope_peer': 'BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E'})
+
+
+class ManualClock:
+    def __init__(self) -> None:
+        self.value: object = 0
+
+    def now_utc_ns(self) -> int:
+        return 0
+
+    def monotonic_ns(self) -> int:
+        return cast("int", self.value)
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
+
+
+def binary(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def public_private() -> ec.EllipticCurvePrivateKey:
+    return ec.derive_private_key(1, ec.SECP256R1())
+
+
+def session(
+    monkeypatch: pytest.MonkeyPatch, index: int = 0, *, clock: ManualClock | None = None,
+    masker: Masker | None = None,
+) -> SealedIntake:
+    vector = VECTORS[index]
+    monkeypatch.setattr(intake, "_new_private", public_private)
+    monkeypatch.setattr(intake, "_new_id", lambda: vector["intake_id"])
+    return SealedIntake(
+        vector["venue"], vector["purpose"], device_binding=DEVICE, ttl_s=600,
+        clock=clock if clock is not None else ManualClock(),
+        masker=masker if masker is not None else Masker(),
+    )
+
+
+def reference_seal(
+    offer: IntakeOffer, payload: bytes, *, aad: bytes | None = None,
+    salt: bytes | None = None, info: bytes | None = None,
+) -> bytes:
+    """Independent SDK sealer for adversarial plaintext; known answers are WebCrypto literals."""
+    raw = base64.urlsafe_b64decode(offer.public_key + "=" * (-len(offer.public_key) % 4))
+    public = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw)
+    client = ec.derive_private_key(2, ec.SECP256R1())
+    shared = client.exchange(ec.ECDH(), public)
+    derived = HKDF(
+        algorithm=hashes.SHA256(), length=32,
+        salt=salt if salt is not None else offer.intake_id.encode("ascii"),
+        info=info if info is not None else f"trader-venue-key-v1|{offer.venue}|{offer.purpose}".encode(),
+    ).derive(shared)
+    iv = bytes(range(12))
+    fixed_aad = canonical(
+        {"v": 1, "intake_id": offer.intake_id, "venue": offer.venue, "purpose": offer.purpose}
+    )
+    ciphertext = AESGCM(derived).encrypt(iv, payload, fixed_aad if aad is None else aad)
+    return canonical(
+        {
+            "v": 1, "intake_id": offer.intake_id, "venue": offer.venue, "purpose": offer.purpose,
+            "ephemeral_public_key": VECTORS[0]["envelope_peer"],
+            "iv": binary(iv), "ciphertext": binary(ciphertext),
+        }
+    )
+
+
+@pytest.mark.parametrize("index", [0, 1], ids=["okx-connect", "bybit-renew"])
+def test_native_webcrypto_known_answers_produce_only_existing_opaque_signer(
+    monkeypatch: pytest.MonkeyPatch, index: int
+) -> None:
+    slot = session(monkeypatch, index)
+    vector = VECTORS[index]
+    assert slot.offer.public_key == vector["server_public_key_b64url"]
+    assert slot.offer.aad() == canonical(
+        {"v": 1, "intake_id": vector["intake_id"], "venue": vector["venue"], "purpose": vector["purpose"]}
+    )
+    assert json.loads(slot.offer.encode())["ttl_s"] == 600
+    signer = slot.consume(vector["envelope_utf8"].encode("ascii"), device_binding=DEVICE)
+    try:
+        assert type(signer) is HmacSigningKey
+        assert signer.api_key_id == vector["credentials"]["api_key_id"]
+        assert signer.sign(MESSAGE).hex() == vector["expected_check_hmac_hex"]
+        if index == 0:
+            assert signer.passphrase() == vector["credentials"]["passphrase"]
+        assert slot.consumed
+    finally:
+        signer.close()
+        slot.close()
+
+
+def test_reference_adversarial_sealer_matches_independent_webcrypto_literal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    slot = session(monkeypatch)
+    assert reference_seal(slot.offer, canonical(VECTORS[0]["credentials"])) == VECTORS[0][
+        "envelope_utf8"
+    ].encode("ascii")
+    slot.close()
+
+
+@pytest.mark.parametrize("change", ["aad", "salt", "info"])
+def test_actual_authenticated_binding_refuses_other_kdf_or_aad(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    slot = session(monkeypatch)
+    kwargs = {change: b"SYNTHETIC_WRONG_CONTEXT"}
+    packet = reference_seal(slot.offer, canonical(VECTORS[0]["credentials"]), **kwargs)
+    with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+        slot.consume(packet, device_binding=DEVICE)
+    assert slot.consumed
+    with pytest.raises(IntakeRefusedError):
+        slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+
+
+def test_session_is_consumed_before_crypto_and_cannot_be_replayed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    slot = session(monkeypatch)
+    original = intake._open
+    consumed: list[bool] = []
+    def observed(
+        private: ec.EllipticCurvePrivateKey, envelope: intake._Envelope,
+        offer: IntakeOffer, masker: Masker,
+    ) -> HmacSigningKey | None:
+        consumed.append(slot.consumed)
+        return original(private, envelope, offer, masker)
+    monkeypatch.setattr(intake, "_open", observed)
+    packet = VECTORS[0]["envelope_utf8"].encode()
+    signer = slot.consume(packet, device_binding=DEVICE)
+    signer.close()
+    with pytest.raises(IntakeRefusedError):
+        slot.consume(packet, device_binding=DEVICE)
+    assert consumed == [True]
+
+
+def test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    slot = session(monkeypatch)
+    original = intake._open
+    calls: list[int] = []
+    def observed(
+        private: ec.EllipticCurvePrivateKey, envelope: intake._Envelope,
+        offer: IntakeOffer, masker: Masker,
+    ) -> HmacSigningKey | None:
+        calls.append(1)
+        return original(private, envelope, offer, masker)
+    monkeypatch.setattr(intake, "_open", observed)
+    with pytest.raises(IntakeRefusedError):
+        slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=b"X" * 32)
+    assert calls == [] and not slot.consumed
+    signer = slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+    signer.close()
+    assert calls == [1]
+
+
+@pytest.mark.parametrize("value", [600_000_000_000, 600_000_000_001, -1, True, None])
+def test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto(
+    monkeypatch: pytest.MonkeyPatch, value: object
+) -> None:
+    clock = ManualClock()
+    slot = session(monkeypatch, clock=clock)
+    clock.value = value
+    calls: list[int] = []
+    monkeypatch.setattr(intake, "_open", lambda *_args: calls.append(1))
+    with pytest.raises(IntakeRefusedError):
+        slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+    assert calls == [] and slot.consumed
+
+
+def test_two_concurrent_submits_have_exactly_one_native_decryption_winner(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    slot = session(monkeypatch)
+    barrier = Barrier(2)
+    packet = VECTORS[0]["envelope_utf8"].encode()
+    def submit() -> HmacSigningKey | None:
+        barrier.wait(timeout=5)
+        try:
+            return slot.consume(packet, device_binding=DEVICE)
+        except IntakeRefusedError:
+            return None
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        results = list(workers.map(lambda _index: submit(), range(2)))
+    winners = [key for key in results if key is not None]
+    assert len(winners) == 1
+    assert winners[0].sign(MESSAGE).hex() == VECTORS[0]["expected_check_hmac_hex"]
+    winners[0].close()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("v", True), ("v", 2), ("venue", "bybit"), ("purpose", "RENEW"),
+        ("intake_id", "f" * 32), ("iv", "AA"), ("ephemeral_public_key", "AA"),
+        ("ciphertext", "AA"), ("device", "SYNTHETIC"), ("ciphertext", "padded="),
+        ("ephemeral_public_key", "BA" + "A" * 85),
+    ],
+)
+def test_exact_envelope_fields_and_canonical_binary_are_required_once(
+    monkeypatch: pytest.MonkeyPatch, field: str, value: object
+) -> None:
+    slot = session(monkeypatch)
+    packet = json.loads(VECTORS[0]["envelope_utf8"])
+    packet[field] = value
+    with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+        slot.consume(canonical(packet), device_binding=DEVICE)
+    assert slot.consumed
+
+
+@pytest.mark.parametrize("bad", [b"", b"x" * 8193, b"\xff", b"{}", b" "])
+def test_bad_serialized_envelope_never_reaches_crypto(
+    monkeypatch: pytest.MonkeyPatch, bad: bytes
+) -> None:
+    slot = session(monkeypatch)
+    calls: list[int] = []
+    monkeypatch.setattr(intake, "_open", lambda *_args: calls.append(1))
+    with pytest.raises(IntakeRefusedError):
+        slot.consume(bad, device_binding=DEVICE)
+    assert calls == [] and slot.consumed
+
+
+@pytest.mark.parametrize("fault", ["whitespace", "duplicate", "float", "bad-tag", "point-not-on-curve"])
+def test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    slot = session(monkeypatch)
+    packet = VECTORS[0]["envelope_utf8"].encode()
+    if fault == "whitespace":
+        packet = b" " + packet
+    elif fault == "duplicate":
+        packet = packet.replace(b'"v":1', b'"v":1,"v":1')
+    elif fault == "float":
+        packet = packet.replace(b'"v":1', b'"v":1.0')
+    else:
+        value = json.loads(packet)
+        if fault == "bad-tag":
+            raw = bytearray(base64.urlsafe_b64decode(value["ciphertext"] + "=="))
+            raw[-1] ^= 1
+            value["ciphertext"] = binary(raw)
+        else:
+            value["ephemeral_public_key"] = binary(b"\x04" + b"\x00" * 64)
+        packet = canonical(value)
+    with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+        slot.consume(packet, device_binding=DEVICE)
+    assert slot.consumed
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {}, {"api_key_id": "SYNTHETIC_ID", "secret": "SYNTHETIC"},
+        {"api_key_id": "SYNTHETIC_ID", "secret": "", "passphrase": "SYNTHETIC"},
+        {"api_key_id": "SYNTHETIC_ID", "secret": "SYNTHETIC", "passphrase": "bad\npassphrase"},
+        {"api_key_id": "bad\nidentifier", "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
+        {"api_key_id": True, "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
+        {"api_key_id": "SYNTHETIC_ID", "secret": "SYNTHETIC", "passphrase": "SYNTHETIC", "ready": True},
+    ],
+)
+def test_authenticated_but_invalid_credentials_are_not_exported_or_saved(
+    monkeypatch: pytest.MonkeyPatch, values: object
+) -> None:
+    slot = session(monkeypatch)
+    packet = reference_seal(slot.offer, canonical(values))
+    with pytest.raises(IntakeRefusedError, match="^sealed intake refused$"):
+        slot.consume(packet, device_binding=DEVICE)
+    assert slot.consumed
+
+
+def test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    masker = Masker()
+    slot = session(monkeypatch, masker=masker)
+    signer = slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+    try:
+        with caplog.at_level(logging.WARNING):
+            logging.getLogger(__name__).warning("slot=%r signer=%s", slot, signer)
+        for value in VECTORS[0]["credentials"].values():
+            assert value not in slot.offer.encode().decode()
+            assert value not in " ".join(row.getMessage() for row in caplog.records)
+            assert value not in masker.mask(value)
+        for owner in [slot, signer]:
+            assert repr(owner) == str(owner) == format(owner) == "***"
+            for operation in [copy.copy, copy.deepcopy, pickle.dumps]:
+                with pytest.raises(TypeError):
+                    operation(owner)
+    finally:
+        signer.close()
+        slot.close()
+    with pytest.raises(Exception, match="wiped"):
+        signer.sign(MESSAGE)
+
+
+def test_cancel_and_context_exit_destroy_the_unused_one_shot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with session(monkeypatch) as slot:
+        assert not slot.consumed
+    assert slot.consumed
+    with pytest.raises(IntakeRefusedError):
+        slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)

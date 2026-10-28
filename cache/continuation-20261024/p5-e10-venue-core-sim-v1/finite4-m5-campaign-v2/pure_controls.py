@@ -39,7 +39,7 @@ try:directories(C/'catalogue.json',())
 except ValueError:negatives.append('non_directory_root')
 else:raise ValueError('root type refusal missing')
 
-manifest=load(Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-VENUE-SIM-FUNCTIONAL-R3-VALID-SOURCE-20261028')/'manifest.json')['files']
+manifest=load(Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-FUNDING-BANKRUPTCY-SOURCE-20261028')/'manifest.json')['files']
 r,o,ids=model();o.update(pytest_root='.',pytest_config={'path':'pyproject.toml','sha256':manifest['pyproject.toml']},node_origins={n:{'path':n.split('::')[0],'sha256':manifest[n.split('::')[0]]} for n in ids})
 nr,no=normalize_recorders(r,o,manifest);require(not strict_qualify(nr,no,0,ids),'exact native origin normalization');positives.append('native_root_config_source_normalization')
 for key in ('config','origin'):

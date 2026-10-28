@@ -1,0 +1,29 @@
+{
+  "status": "CLAIMED_BEFORE_ORDINARY_DEPENDENCY_MERGE",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "branch": "codex/p6-si5-admission",
+  "source_b972_immutable": "b972fca19079a9659a4ee1136a1716cce9f55dd3",
+  "branch_before": "566e4c9385e3e8bcc1b1e6724fe9b72421c361ef",
+  "incoming_main": "44450aaf06d12fa34095d206b54116a45bb73405",
+  "required_verified_dependencies": [
+    "49565bb6a4250eddd612b822ba6437d9543dea95",
+    "111bdd56953713cbf6d59825529879b747d5dc08"
+  ],
+  "owned_blobs_exact": {
+    "src/trader_safebox/gate/__init__.py": "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb",
+    "src/trader_safebox/gate/peers.py": "e941e0369c5b98f1d78c35da0dd565c48778341107fec517fd8dda710d8b1938",
+    "src/trader_safebox/gate/admission.py": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+    "src/trader_safebox/gate/conn.py": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+    "tests/safebox/gate/__init__.py": "2fc5672b8e1b01de65ef5af264218905d4240b44e6dd7ea11b5093798031284b",
+    "tests/safebox/gate/test_peers.py": "68c78bc2d8b9bf5d3cf6a0ff160917cd94d140f86747cd3375431d00920bec65",
+    "tests/safebox/gate/test_admission.py": "ff236992375146becafa7eff97fb660660b979b5a9bfe2793e44d7b9bb4196b2",
+    "tests/safebox/gate/test_conn.py": "7f2b5e499a6b2c8db355b42be4ad7d9f0a918f1ab49949aa1e421b8f53f783f8",
+    "scripts/linux_uid_peer_fixture.py": "72967da8012aa9f4b9e1211fa869f2ce459a723e32d83d07963e9f1b6d3d4ca4",
+    "tests/fixtures/sbox_gate_write_v1.json": "93195ab22617563288d03fa168fe68a674ede5391f3a3e324a27c5671b1770c1"
+  },
+  "resolutions": "HANDOFF latestmain plus actual currentSI5 result/Now,row,summary; MANIFEST maincomplete rows plus exact8SI5FILErows; PIN/INVARIANT/LOCKED exact; scope exactunion; shared gate/scaffold preserve incoming main AST plus precise UID fixture registration/owned test ASTs, no algorithm changes",
+  "no_product_helper_golden_test_edit": true,
+  "checks": "only concretelyaffected manifest/importgraph/SBoxscope before currentfinalsource gate; no oldcohort/35/37 native replay",
+  "mutation_candidate20": "retain exactoriginalfaultedits/oracleAST/commonframework; rebind only current source/baseline/identity metadata afterfreeze; nativeHOLD ROOT release",
+  "fullgate": "HOLD ROOT coordinated short Pfile8 quietwindow with E10/PR20"
+}

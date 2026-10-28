@@ -1,0 +1,135 @@
+{
+  "schema": "exact-original-M21-positive-CALL-overlay-v1",
+  "status": "RETAINED_B_ROOT_ACCEPTED_A_PREDICATE_PENDING_INTEGRATED_REVIEW_RELEASE",
+  "source_head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "source_files": 1546,
+  "source_zip_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "catalog_sha256": "2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006",
+  "candidate_id": "M21_BATCH_DOUBLE_PUBLICATION",
+  "candidate_exact": {
+    "id": "M21_BATCH_DOUBLE_PUBLICATION",
+    "source_path": "src/trader_safebox/vault/filevault.py",
+    "function": "_perform_owner",
+    "source_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "function_AST_sha256": "c8f6855089f342e8a044a504a56e54d36af8bc9f691cb6e7afd7614df1338215",
+    "exact_before": "    _publish(ctx, data, generation)",
+    "exact_after": "    _publish(ctx, data, generation)\n    if operation.kind == \"batch\":\n        _publish(ctx, data, generation)",
+    "mutant_source_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+    "selector": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+    "test_source_sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6",
+    "obligation": "Atomic producer invokes actual publication exactly once",
+    "required_call_failure_predicate": "AssertionError",
+    "AST_selector_and_mutant_syntax_validated": true,
+    "native_status": "NOTRUN_CANDIDATE_NOT_KILLED"
+  },
+  "test_id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+  "public_type": "trader_safebox.vault.errors.VaultPermissionError",
+  "public_message": "PERMISSIONS",
+  "phase": "call",
+  "outcome": "failed",
+  "context_is_none": true,
+  "project_traceback_exact": [
+    {
+      "path": "tests/safebox/vault/test_atomic_batch.py",
+      "function": "test_batch_calls_the_actual_publication_once_with_a_complete_index",
+      "line": 67,
+      "file_sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6",
+      "matches_expected_trial_source": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "function": "FileVault.batch",
+      "line": 2040,
+      "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+      "matches_expected_trial_source": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "function": "_finish_batch",
+      "line": 1423,
+      "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+      "matches_expected_trial_source": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "function": "_raise_batch",
+      "line": 1418,
+      "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+      "matches_expected_trial_source": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "function": "_raise_owner",
+      "line": 849,
+      "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+      "matches_expected_trial_source": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "function": "_refuse_read",
+      "line": 322,
+      "file_sha256": "62d82306236a8b93f5f4921fffe697dcf3edd0869213da2da036b8158d8be8fe",
+      "matches_expected_trial_source": true
+    }
+  ],
+  "publication_attempt_counts_exact": {
+    "owner1": 1,
+    "owner2": 1,
+    "batch_owner3": 2
+  },
+  "batch_return_facts_exact": [
+    {
+      "shape_matches_expected": true,
+      "primary": "REPLACE_RETURNED",
+      "previous": "REPLACE_RETURNED",
+      "barrier": "PRIMARY_FSYNC_RETURNED",
+      "reason": "OK",
+      "cleanup_failed": false
+    },
+    {
+      "shape_matches_expected": true,
+      "primary": "NOT_ATTEMPTED",
+      "previous": "UNCHANGED",
+      "barrier": "NONE",
+      "reason": "PERMISSIONS",
+      "cleanup_failed": false
+    }
+  ],
+  "required_other_phases": {
+    "setup": "passed",
+    "teardown": "passed"
+  },
+  "official_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "skips": {},
+    "failure_kind": "failed"
+  },
+  "ROOT_adjudication": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\ROOT-M21-exact-positive-call-adjudication.json",
+    "sha256": "de009b215bbd24b17c597ba53035f4ef449bbcbf4418aa97ef50eb7c585c42f1",
+    "status": "ACCEPT_EXACT_M21_POSITIVE_CALL_CONTRACT_BREACH_B_ONLY"
+  },
+  "retained_B": {
+    "path": "retained-M21-B.json",
+    "sha256": "7800ba987815f4505de1d133b462144772c0c54d0b1671ad7dfc434a08395a03",
+    "same_witness_pristine_pass": 1,
+    "same_witness_restored_pass": 1,
+    "mutant_trials": 1,
+    "probe_replay": false
+  },
+  "other21": "Original exact catalog assertions/Failed:DIDNOTRAISE predicates ONLY; no exception fallback",
+  "A": "Require exact same mutant/test/source/6frames/type/message/phases/attempt+return facts; pending Rootintegratedreview/release",
+  "logical_original_obligations": 44,
+  "retained_B_obligations": 1,
+  "remaining_new_mutant_obligations": 43,
+  "new_union_baseline_restore_controls": 4,
+  "expected_new_pytest_processes": 47,
+  "B_union_selector_excludes_retained_M21": true,
+  "generic_exception_acceptance": false,
+  "two_actual_commits_claim": false,
+  "product_source_payload_or_original_probe_edited": false
+}

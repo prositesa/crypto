@@ -181,6 +181,7 @@ def source_contract(archive):
  require(manifest["head"]==SOURCE_HEAD and len(manifest["files"])==1546,"source head/count differs")
  require(sha((archive/"source.zip").read_bytes())==manifest["archive_sha256"]==ZIP_SHA,"sourceZIP differs")
  exact_source_target(source,"scripts/linux_gate.py",manifest["files"]["scripts/linux_gate.py"])
+ exact_source_target(source,"src/trader_domain/clock.py",manifest["files"]["src/trader_domain/clock.py"])
  gate=gate_module(source)
  require(inventory(source,gate.PRUNED_DIRECTORIES)==manifest["files"],"all source bytes/inventory differs")
  require(not gate.ALLOWED_NONWINDOWS_SKIPS and gate.PASSED_FLOOR==15800,"official strict judge differs")
@@ -315,6 +316,7 @@ def fast_trial_identity(source,archive_source,work,archive,manifest,expected,con
  for mirror in (source,archive_source):
   require(stat.S_ISDIR(mirror.lstat().st_mode)and not mirror.is_symlink(),"SOURCE root directory type differs")
   exact_source_target(mirror,"scripts/linux_gate.py",manifest["files"]["scripts/linux_gate.py"])
+  exact_source_target(mirror,"src/trader_domain/clock.py",manifest["files"]["src/trader_domain/clock.py"])
  require(inventory(work,pruned)==expected,"full actual executed WORK bytes/types differ")
  require(source_directories(work,pruned)==directories,"full actual executed WORK directory inventory differs")
 def canonical_causal(facts,observation,report,code,phase,expected_ids):

@@ -3,7 +3,7 @@ import sys
 sys.dont_write_bytecode=True
 import hashlib as _bootstrap_hashlib,stat as _bootstrap_stat
 _bootstrap_common=Path(__file__).resolve().parent/"si4_common.py"
-if not _bootstrap_stat.S_ISREG(_bootstrap_common.lstat().st_mode)or _bootstrap_common.is_symlink()or _bootstrap_hashlib.sha256(_bootstrap_common.read_bytes()).hexdigest()!="48c8a8eaa7e080f6d19ba94f10dd2c931e483889e287431c9dc150016ee664dd":raise ValueError("host helper pin/type differs before import")
+if not _bootstrap_stat.S_ISREG(_bootstrap_common.lstat().st_mode)or _bootstrap_common.is_symlink()or _bootstrap_hashlib.sha256(_bootstrap_common.read_bytes()).hexdigest()!="5e283dd6b690daf30150aef780bd9d6eee61711427c98dbc4d2b3d37bb1df18c":raise ValueError("host helper pin/type differs before import")
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 import argparse,ast,hashlib,json,re,subprocess,traceback

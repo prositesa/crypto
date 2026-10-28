@@ -58,9 +58,10 @@ from trader.risk.memory_store import (
     _tuple,
 )
 from trader.risk.prepared import EntryCommitted, PreparedEntry
-from trader.risk.reservations import Dispatch
+from trader.risk.reservations import Dispatch, Fill, Terminal
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _PendingVirtual
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_publication import PreparedFill
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import GENESIS_HASH
@@ -216,6 +217,73 @@ def _entry_fee_operations(
 ) -> tuple[_FeeAssociate, _FeeCurrent]:
     """Hold the original operations at module load, before any provider callback."""
     return associate, fees_current
+
+
+type _OutcomePublisher = Callable[[object, bytes, tuple[bytes, ...], PreparedFill], object]
+_OUTCOME_BINDING_SEAL: Final = object()
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class NativeOutcomeStore:
+    """Fixed actual OMS outcome operation, bound to the SAME original financial writer."""
+
+    _publish: _OutcomePublisher
+    _verify: Callable[[], None]
+    _writer: object
+    _source: object
+    _operations: tuple[object, object]
+    _seal: object
+
+    def __init__(
+        self, publish: _OutcomePublisher, verify: Callable[[], None], writer: object, *, seal: object
+    ) -> None:
+        if seal is not _OUTCOME_BINDING_SEAL:
+            raise InvalidCommit("native OMS outcome binding issuer refused")
+        if (
+            type(publish) is not MethodType or type(verify) is not MethodType
+            or publish.__self__ is not verify.__self__
+        ):
+            raise InvalidCommit("native OMS outcome original methods required")
+        object.__setattr__(self, "_publish", publish)
+        object.__setattr__(self, "_verify", verify)
+        object.__setattr__(self, "_writer", writer)
+        object.__setattr__(self, "_source", publish.__self__)
+        object.__setattr__(self, "_operations", (publish.__func__, verify.__func__))
+        object.__setattr__(self, "_seal", seal)
+        self.check(writer)
+
+    def check(self, writer: object) -> None:
+        if (
+            type(self) is not NativeOutcomeStore
+            or getattr(self, "_seal", None) is not _OUTCOME_BINDING_SEAL
+            or self._writer is not writer
+            or getattr(self._source, "_owner", None) is not writer
+            or getattr(getattr(self._source, "_journal", None), "owner", None) is not writer
+        ):
+            raise InvalidCommit("native OMS outcome original writer changed")
+        for operation, original in zip(
+            (self._publish, self._verify), self._operations, strict=True
+        ):
+            if not native_method_matches(operation, self._source, original):
+                raise InvalidCommit("native OMS outcome original operations changed")
+        self._verify()
+
+    def publish(self, before: bytes, candidates: tuple[bytes, ...], prepared: PreparedFill) -> None:
+        self.check(self._writer)
+        prepared.check(self._writer)
+        try:
+            self._publish(self._writer, before, candidates, prepared)
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+            raise AuditWriteError("native FULL OMS outcome Store did not commit") from exc
+        self.check(self._writer)
+
+
+def _issue_native_outcome_store(
+    publish: _OutcomePublisher, verify: Callable[[], None], writer: object
+) -> NativeOutcomeStore:
+    return NativeOutcomeStore(publish, verify, writer, seal=_OUTCOME_BINDING_SEAL)
 
 
 class DurableRiskRepository:
@@ -576,6 +644,48 @@ class DurableRiskRepository:
 
         associate, fees_current = _entry_fee_operations(self, unit)
         return publish(self, associate, fees_current, unit)
+
+    def commit_fill(
+        self, prepared: PreparedFill, outcome: NativeOutcomeStore
+    ) -> Stale | None:
+        """Publish only actual Store-prepared fill facts, with the complete native financial root."""
+        if type(prepared) is not PreparedFill or type(outcome) is not NativeOutcomeStore:
+            raise InvalidCommit("exact native OMS preparation and outcome binding required")
+        writer = self._store._writer
+        outcome.check(writer)
+        prepared.check(writer)
+        data = prepared.data
+        base = self._capture_root()
+        book = data.ledger_before.book
+        if base.books[book].ledger != _ledger(data.ledger_before):
+            return Stale(self._current(base, book))
+        final = base
+        candidates: list[bytes] = []
+        for event in data.events:
+            if event.kind is ReservationEventKind.FILL:
+                lifecycle = _lifecycle(Fill(data.reservation_id, event))
+            elif event.kind is ReservationEventKind.TERMINAL:
+                lifecycle = _lifecycle(Terminal(data.reservation_id, event))
+            else:
+                raise InvalidCommit("native OMS cannot publish another lifecycle kind")
+            step = _transition(final.books[book].ledger, lifecycle)
+            if step.duplicate or step.faults or not step.changed:
+                raise InvalidCommit("native OMS lifecycle was not one fresh unfaulted step")
+            final, _ = _lifecycle_unit(final, self._current(final, book), step)
+            candidates.append(encode_root(final))
+        if final.books[book].ledger != _ledger(data.ledger_after):
+            raise InvalidCommit("native OMS prepared ledger differs from original lifecycle math")
+        before = encode_root(base)
+        with self._publication:
+            if self._root is not base:
+                return Stale(self._current(self._root, book))
+            if self._store._writer is not writer:
+                raise InvalidCommit("native OMS financial writer changed during preparation")
+            if self._store.load_snapshot() != before:
+                raise AuditWriteError("native OMS actual financial Store is not current")
+            outcome.publish(before, tuple(candidates), prepared)
+            self._root = final
+        return None
 
     def apply_lifecycle(
         self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent

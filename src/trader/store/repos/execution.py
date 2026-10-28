@@ -15,9 +15,12 @@ from typing import TYPE_CHECKING
 from trader.store.audit_db import AuditContext, now
 from trader.store.audit_db import AuditLog as Audit
 from trader.store.journal_db import DbJournal, key_text
+from trader.store.migrate import require_full
 from trader.store.repos.base import (
     Repository,
     RepositoryConflictError,
+    effect_hash,
+    insert_pending,
     load_row,
     outbox_pending,
     replace_pending,
@@ -405,3 +408,282 @@ class IntentRepository:
                 )
 
         return self.owner.call(write)
+
+    def receive_pending(self, writer: WriterConnection, intent: TradeIntent) -> TradeIntentRow:
+        """Receive exact native content in the caller's FULL transaction, including recovery."""
+        require_full(writer)
+        row = intent_row(intent, now(self.owner.clock))
+        prior = load_row(writer, TradeIntentRow, (row.intent_id,), self.owner.clock)
+        if prior is not None:
+            if (prior.content_hash, prior.intent_json) != (row.content_hash, row.intent_json):
+                raise RepositoryConflictError("INTENT_CONTENT_REFUSED")
+            return prior
+        context = AuditContext(row.origin, "intent.receive", row.book)
+        payload = {
+            "table": "trade_intent",
+            "key": (row.intent_id,),
+            "after": plain_object(row),
+            "effect_hash": effect_hash(row),
+        }
+        audit = Audit(writer, self.owner.clock).append_pending("ROW_INSERT", payload, context)
+        insert_pending(writer, row, audit.sequence)
+        outbox_pending(
+            writer, self.owner.clock, context, "TRADE_INTENT_CREATED", payload, audit.sequence
+        )
+        return row
+
+    def verdict_pending(
+        self, writer: WriterConnection, proposed: RiskCheckRecord
+    ) -> TradeIntentRow:
+        """The original verdict operation inside the native publisher's FULL transaction."""
+        require_full(writer)
+        checked = checked_record(proposed)
+        if type(checked) is not RiskCheckRecord:
+            raise ValueError("native risk check required")
+        verdict = RiskVerdict.from_record(checked.verdict)
+        intent = parse_intent_json(canonical_json(checked.intent))
+        if (intent.intent_id, intent.book, intent.venue) != (
+            verdict.intent_id,
+            verdict.book,
+            verdict.venue,
+        ):
+            raise ValueError("intent/verdict binding refused")
+
+        old = load_row(writer, TradeIntentRow, (checked.intent_id,), self.owner.clock)
+        if old is None or old.content_hash != content_hash(plain_object(intent)):
+            raise RepositoryConflictError("INTENT_NOT_RECEIVED")
+        state = (
+            "APPROVED"
+            if verdict.decision in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+            else "REJECTED"
+        )
+        if old.state == state:
+            rows = writer.query(
+                "SELECT record_hash FROM risk_check WHERE check_id=?",
+                (checked.record_hash,),
+            )
+            if rows:
+                return old
+        if old.state != "RECEIVED":
+            raise RepositoryConflictError("INTENT_ALREADY_DECIDED")
+        append_pending(writer, self.owner, checked)
+        row = TradeIntentRow.model_validate(
+            {
+                **vars(old),
+                "state": state,
+                "revision": old.revision + 1,
+                "ts_utc_ns": now(self.owner.clock),
+            },
+            strict=True,
+        )
+        replace_pending(
+            writer,
+            row,
+            old,
+            self.owner.clock,
+            AuditContext("SYSTEM", "intent.verdict", row.book),
+            "INTENT_DECIDED",
+        )
+        context = AuditContext("SYSTEM", "intent.verdict", row.book)
+        payload = {"intent": checked.intent, "verdict": checked.verdict}
+        published = Audit(writer, self.owner.clock).append_pending(
+            "VERDICT_RECORDED", payload, context
+        )
+        outbox_pending(
+            writer,
+            self.owner.clock,
+            context,
+            "TRADE_REJECTED" if verdict.decision is VerdictDecision.REJECTED else "TRADE_APPROVED",
+            payload,
+            published.sequence,
+        )
+        return row
+
+    def tx1_pending(  # noqa: C901, PLR0912, PLR0915 - original fixed TX1 checks
+        self,
+        writer: WriterConnection,
+        *,
+        intent: TradeIntent,
+        approval: ApprovedOrderIntent,
+        verdict: RiskVerdict,
+        dispatch: DispatchRecord,
+        ledger: ReservationLedger,
+        event: ReservationEvent,
+    ) -> Tx1Receipt:
+        require_full(writer)
+        intent = intent_copy(intent)
+        approval = model_copy(ApprovedOrderIntent, approval)
+        approval.verify()
+        verdict = model_copy(RiskVerdict, verdict)
+        record = DispatchRecord.from_body(dispatch.body())
+        copied = ledger_copy(ledger)
+        copied_event = ledger_copy(event)
+        if type(copied) is not ReservationLedger or type(copied_event) is not ReservationEvent:
+            raise ValueError("native ledger/event required")
+        if (intent.intent_id, intent.book, intent.venue, intent.symbol) != (
+            approval.intent_id,
+            approval.book,
+            approval.venue,
+            approval.symbol,
+        ):
+            raise ValueError("approval intent binding refused")
+        if (
+            verdict.intent_id,
+            verdict.book,
+            verdict.venue,
+            verdict.verdict_hash,
+            verdict.reservation_id,
+            verdict.inputs_hash,
+            verdict.limit_set_hash,
+        ) != (
+            approval.intent_id,
+            approval.book,
+            approval.venue,
+            approval.verdict_hash,
+            approval.reservation_id,
+            approval.inputs_hash,
+            approval.limit_set_hash,
+        ):
+            raise ValueError("approval verdict binding refused")
+        if (
+            verdict.decision not in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+            or verdict.dry_run
+            or approval.reservation_id is None
+        ):
+            raise ValueError("real approved reservation required")
+        if (
+            record.key.intent_id,
+            record.scope.book,
+            record.instrument,
+            record.family,
+            record.side,
+            record.quantity,
+            record.client_id,
+        ) != (
+            intent.intent_id,
+            approval.book,
+            approval.key,
+            approval.family,
+            approval.side,
+            approval.quantity,
+            copied_event.binding.client_order_id,
+        ):
+            raise ValueError("dispatch approval binding refused")
+        if copied.book is not approval.book or copied_event.binding.key != approval.key:
+            raise ValueError("reservation dispatch scope refused")
+
+        if (approval.quantity, approval.margin_asset, approval.valid_until_utc_ns) != (
+            verdict.approved_quantity,
+            verdict.margin_asset,
+            verdict.valid_until_utc_ns,
+        ):
+            raise ValueError("approval sizing/expiry verdict binding refused")
+        if (
+            copied_event.binding.book is not approval.book
+            or copied_event.evidence_sha256 != record.request_hash
+        ):
+            raise ValueError("reservation event/request binding refused")
+        reservation_id = approval.reservation_id
+        if reservation_id is None:
+            raise ValueError("reservation identity required")
+
+        old = load_row(writer, TradeIntentRow, (intent.intent_id,), self.owner.clock)
+        if old is None or old.content_hash != content_hash(plain_object(intent)):
+            raise RepositoryConflictError("INTENT_CONTENT_REFUSED")
+        present = load_row(writer, DispatchRow, (key_text(record.key),), self.owner.clock)
+        if present is not None:
+            if present.record_json != canonical_json(record.body()):
+                raise RepositoryConflictError("DISPATCH_CONTENT_REFUSED")
+            committed = _duplicate_ledger(
+                writer, copied, reservation_id, copied_event, self.owner.clock
+            )
+            return Tx1Receipt(present.dk, intent.intent_id, committed, duplicate=True)
+        if old.state != "APPROVED":
+            raise RepositoryConflictError("INTENT_NOT_APPROVED")
+        checks = writer.query(
+            "SELECT check_id FROM risk_check WHERE verdict_id=?", (verdict.verdict_hash,)
+        )
+        if (
+            len(checks) != 1
+            or load_row(writer, RiskCheckRow, (checks[0][0],), self.owner.clock) is None
+        ):
+            raise RepositoryConflictError("DURABLE_RISK_CHECK_REQUIRED")
+        current = last_snapshot(writer, copied.book)
+        if current is None or current.get("ledger") != plain_object(ledger_data(copied)):
+            raise RepositoryConflictError("RESERVATION_SNAPSHOT_CAS_LOST")
+        timestamp = now(self.owner.clock)
+        if timestamp >= approval.valid_until_utc_ns:
+            raise RepositoryConflictError("APPROVAL_EXPIRED")
+        expired = expire(copied, timestamp).ledger
+        item = next(
+            (
+                item
+                for item in expired.items
+                if item.spec.original.reservation_id == approval.reservation_id
+            ),
+            None,
+        )
+        if (
+            item is None
+            or item.phase is not ReservationPhase.RESERVED
+            or item.spec.original.intent_id != intent.intent_id
+        ):
+            raise RepositoryConflictError("RESERVATION_NOT_RESERVED")
+        original = item.spec.original
+        if (
+            original.book,
+            original.key,
+            original.quantity,
+            original.margin_asset,
+            original.entry_price,
+            original.stop_price,
+            original.valid_until_utc_ns,
+            original.trade_ref,
+        ) != (
+            approval.book,
+            approval.key,
+            approval.quantity,
+            approval.margin_asset,
+            approval.entry_price,
+            approval.stop.trigger_price,
+            approval.valid_until_utc_ns,
+            copied_event.binding.trade_ref,
+        ):
+            raise RepositoryConflictError("RESERVATION_APPROVAL_BINDING_REFUSED")
+        transition = mark_dispatched(expired, reservation_id, copied_event)
+        if transition.faults or not transition.changed:
+            raise RepositoryConflictError("RESERVATION_DISPATCH_REFUSED")
+        context = AuditContext(intent.origin.value, "intent.tx1", intent.book)
+        row = TradeIntentRow.model_validate(
+            {
+                **vars(old),
+                "state": "DISPATCHED",
+                "revision": old.revision + 1,
+                "ts_utc_ns": timestamp,
+            },
+            strict=True,
+        )
+        replace_pending(writer, row, old, self.owner.clock, context, "TX1_INTENT_CAS")
+        keep_pending(writer, self.owner, transition.ledger, copied.revision)
+        if record.scope.book.value != "LIVE":
+            raise RepositoryConflictError("TX1_REAL_ORDER_REQUIRES_LIVE_BOOK")
+        initial = self.journal.initial_order(record)
+        order = type(initial).model_validate(
+            {
+                **vars(initial),
+                "margin_asset": approval.margin_asset,
+                "limit_set_hash": approval.limit_set_hash,
+                "verdict_id": approval.verdict_hash,
+                "reservation_id": approval.reservation_id,
+                "strategy_version_id": intent.strategy_version_id,
+                "decision_id": intent.decision_id,
+                "price": approval.entry_price,
+                "order_type": approval.order_kind.value,
+                "tif": None if approval.time_in_force is None else approval.time_in_force.value,
+            },
+            strict=True,
+        )
+        self.journal.reserve_pending(writer, record, initial_order=order)
+        return Tx1Receipt(
+            key_text(record.key), intent.intent_id, transition.ledger, duplicate=False
+        )

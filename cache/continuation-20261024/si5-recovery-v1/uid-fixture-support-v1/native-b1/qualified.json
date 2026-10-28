@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "QUALIFIED_FIRST_B1844_WITH_NEW77_PENDING_ARM_INTEGRATED_REVIEW",
   "source_head": "9b73a3a880c409986b260b3b0dab029d75bcc68c",
   "source_files": 1523,
   "source_zip_sha256": "84dad4f9ce283c121f5904f85513e3c27c55efccf2801c5375fd24a91522f5f3",
@@ -22,8 +22,28 @@
     "tests/unit/scaffold/test_linux_gate.py::test_a_container_is_removed_initialised_never_pulled_offline_uid_1000_and_bounded",
     "tests/unit/scaffold/test_linux_gate.py::test_the_tools_container_uses_the_shared_cache_volume"
   ],
-  "native": [],
+  "native": [
+    {
+      "kind": "B",
+      "exit": 0,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "steps": [
+        "snapshot",
+        "install",
+        "pytest-B"
+      ],
+      "log_sha256": "67e4160acfd9289d98dfb2ab010797b99951ed62dcab3704d7decdc2b54fde3a",
+      "raw_sha256": "e01dd8d5df5a4f91c02639af2a9c8cd62bbda2f4f247ef3b2d8c28780d6c5f2c",
+      "passed": 1844,
+      "new_passed": 77,
+      "affected_passed": 1767,
+      "junit_sha256": "ebefd7ed8c2b323eae6b1a612aa10e30a2154276e0c671b45e5776e77cc2e982",
+      "full_source_ZIP_adapter_image_before_after_exact": true
+    }
+  ],
   "retained_required_tools_and_A57_sha256": "021a2a9e8cae777122f15bdb2f8f221ae03072f25e03323810890a7a58def744",
   "full_SI5_P6_acceptance": false,
-  "acceptance_exit": 1
+  "acceptance_exit": 0,
+  "all_source_ZIP_adapter_image_final_exact": true
 }

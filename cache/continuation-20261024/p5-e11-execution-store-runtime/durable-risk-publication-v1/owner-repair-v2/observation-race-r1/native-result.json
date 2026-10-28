@@ -6,6 +6,172 @@
   "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "image_tag": "trader-linux-test:c4c2f8cdce5c",
   "image_key": "c4c2f8cdce5c",
-  "status": "RUNNING",
-  "legs": {}
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T16:23:20.875221+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 153964,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 11.3,
+            "tail": "{\"files\": 1592, \"directories\": 159, \"skipped\": 0}",
+            "files": 1592,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.6,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 233.4,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 4,
+                "passed": 34
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]",
+                  "kind": "failed",
+                  "fingerprint": "a1671847991aad54fcd96239ea50f7af1e72feacccc4da1ef13db3ebaf250190",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: financial cash hold index changed"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]",
+                  "kind": "failed",
+                  "fingerprint": "fa15b44e299ae6d8726dee3e6fb63b5277cc36ffeb10748068c292c65ff66f26",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: financial context index changed"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]",
+                  "kind": "failed",
+                  "fingerprint": "2cf423cec317f0285a752201c22d1070ad97d93678c4a2dff17dbf747444599b",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: financial request identity changed"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]",
+                  "kind": "failed",
+                  "fingerprint": "8f5ac92cec9851b34a40f09fd1e40d6b4fb3588b5f368be5407fd2760a41cfef",
+                  "lines": [
+                    "E           AssertionError: Regex pattern did not match.",
+                    "E             Expected regex: 'financial|extra|Extra'",
+                    "E             Actual message: '1 validation error for NativeFinancialState\\nforeign\\n  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=True, input_type=bool]\\n    For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument'"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "e13a6848cdddc63a963a3f9b49fa6588f466da7f0dd1900c32019e6ca756d7b7"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T16:23:20.642059+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 135208,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 11.4,
+            "tail": "{\"files\": 1592, \"directories\": 159, \"skipped\": 0}",
+            "files": 1592,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.6,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 172.9,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 5,
+                "passed": 17
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]",
+                  "kind": "failed",
+                  "fingerprint": "a1671847991aad54fcd96239ea50f7af1e72feacccc4da1ef13db3ebaf250190",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: financial cash hold index changed"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]",
+                  "kind": "failed",
+                  "fingerprint": "fa15b44e299ae6d8726dee3e6fb63b5277cc36ffeb10748068c292c65ff66f26",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: financial context index changed"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]",
+                  "kind": "failed",
+                  "fingerprint": "2cf423cec317f0285a752201c22d1070ad97d93678c4a2dff17dbf747444599b",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: financial request identity changed"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]",
+                  "kind": "failed",
+                  "fingerprint": "8f5ac92cec9851b34a40f09fd1e40d6b4fb3588b5f368be5407fd2760a41cfef",
+                  "lines": [
+                    "E           AssertionError: Regex pattern did not match.",
+                    "E             Expected regex: 'financial|extra|Extra'",
+                    "E             Actual message: '1 validation error for NativeFinancialState\\nforeign\\n  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=True, input_type=bool]\\n    For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument'"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_durable_observation_is_coherent_with_a_real_concurrent_publication",
+                  "kind": "failed",
+                  "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+                  "lines": [
+                    "E                   TimeoutError"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "14e2f71e9dd0c44caa179fbe47fc56bceec1e670b7bd4b111329db06d6dc25eb"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
 }

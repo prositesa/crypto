@@ -1,0 +1,189 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted tests/unit/execution/test_reservations_handoff.py::test_memory_owner_still_refuses_restored_durable_state tests/unit/execution/test_reservations_handoff.py::test_durable_owner_refuses_non_native_store_binding tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_cannot_be_constructed_with_a_foreign_seal tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_detects_reflectively_replaced_operations tests/unit/execution/test_reservations_handoff.py::test_new_store_cannot_bootstrap_a_callers_ready_state tests/architecture/test_exec_static.py::test_native_financial_store_construction_has_exact_owned_origins tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation[newer] tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls tests/unit/execution/test_reservations_handoff.py::test_durable_observation_is_coherent_with_a_real_concurrent_publication
+........FFFF..........................                                   [100%]
+=================================== FAILURES ===================================
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_0')
+fault = 'cash'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            value = json.loads(approve(current))
+            if fault == "cash":
+                value["books"][0]["cash_holds"] = []
+            elif fault == "context":
+                value["contexts"] = []
+            elif fault == "request":
+                value["receipts"][0][1]["request_content"] += "changed"
+            else:
+                value["foreign"] = True
+            with pytest.raises(ValueError, match=r"financial|extra|Extra"):
+>               decode_state(canonical_bytes(value))
+
+tests/unit/execution/test_reservations_handoff.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/durable_state.py:272: in decode_state
+    _validate(state)
+src/trader/risk/durable_state.py:259: in _validate
+    _check_cash(book, receipts)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+book = FinancialBook(book=<RiskBook.LIVE: 'LIVE'>, revision=2, states=(RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScop...'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=None, conflicts=()),)), cash_holds=())
+receipts = {(<RiskBook.LIVE: 'LIVE'>, 'ti_21CNG6TWEPVSY8HKW443R09SSR'): DecisionReceipt(request=EvaluationRequest(intent=TradeInt...prior_holds=(), available_native=Decimal('10000'), held_native=Fraction(0, 1), total_native=Fraction(4140069, 50000)))}
+
+    def _check_cash(book: FinancialBook, receipts: Mapping[RequestKey, DecisionReceipt]) -> None:
+        expected_holds = tuple(
+            _CashHold(receipt.records[-1].record_hash, receipt.cash.requirement, receipt.after, key)
+            for key, receipt in receipts.items()
+            if receipt.cash is not None
+        )
+        if book.cash_holds != expected_holds:
+>           raise InvalidCommit("financial cash hold index changed")
+E           trader.risk.memory_store.InvalidCommit: financial cash hold index changed
+
+src/trader/risk/durable_state.py:178: InvalidCommit
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_1')
+fault = 'context'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            value = json.loads(approve(current))
+            if fault == "cash":
+                value["books"][0]["cash_holds"] = []
+            elif fault == "context":
+                value["contexts"] = []
+            elif fault == "request":
+                value["receipts"][0][1]["request_content"] += "changed"
+            else:
+                value["foreign"] = True
+            with pytest.raises(ValueError, match=r"financial|extra|Extra"):
+>               decode_state(canonical_bytes(value))
+
+tests/unit/execution/test_reservations_handoff.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/durable_state.py:272: in decode_state
+    _validate(state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = NativeFinancialState(version=1, head='ef28328250391a1323e1dca5fc718485645a31b325f30ccdb2a9bb366a915f78', books=(Financ...it":"6","used":"1"}],"valid_until_utc_ns":1791619206000000000,"venue":"USD_M","worst_case_loss_r":"0.882359533334"}}'))
+
+    def _validate(state: NativeFinancialState) -> None:
+        if (
+            type(state) is not NativeFinancialState
+            or type(state.version) is not int
+            or state.version != 1
+        ):
+            raise InvalidCommit("financial schema refused")
+        book = _checked_book(state)
+        records = audit_records(state)
+        by_hash = {record.record_hash: record for record in records}
+        if len(by_hash) != len(records):
+            raise InvalidCommit("financial audit record repeated")
+        anchors: dict[str, AnchoredDecision] = {}
+        receipts: dict[RequestKey, DecisionReceipt] = {}
+        for key, raw in state.receipts:
+            if key in receipts:
+                raise InvalidCommit("financial request repeated")
+            receipt = _checked_receipt(key, raw, book, by_hash)
+            anchor = _receipt_anchor(receipt)
+            if anchor is not None:
+                anchors[receipt.records[-1].record_hash] = anchor
+            receipts[key] = receipt
+        if len(dict(state.contexts)) != len(state.contexts) or dict(state.contexts) != anchors:
+>           raise InvalidCommit("financial context index changed")
+E           trader.risk.memory_store.InvalidCommit: financial context index changed
+
+src/trader/risk/durable_state.py:258: InvalidCommit
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_2')
+fault = 'request'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            value = json.loads(approve(current))
+            if fault == "cash":
+                value["books"][0]["cash_holds"] = []
+            elif fault == "context":
+                value["contexts"] = []
+            elif fault == "request":
+                value["receipts"][0][1]["request_content"] += "changed"
+            else:
+                value["foreign"] = True
+            with pytest.raises(ValueError, match=r"financial|extra|Extra"):
+>               decode_state(canonical_bytes(value))
+
+tests/unit/execution/test_reservations_handoff.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/durable_state.py:272: in decode_state
+    _validate(state)
+src/trader/risk/durable_state.py:252: in _validate
+    receipt = _checked_receipt(key, raw, book, by_hash)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = (<RiskBook.LIVE: 'LIVE'>, 'ti_21CNG6TWEPVSY8HKW443R09SSR')
+raw = DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL... prior_holds=(), available_native=Decimal('10000'), held_native=Fraction(0, 1), total_native=Fraction(4140069, 50000)))
+book = FinancialBook(book=<RiskBook.LIVE: 'LIVE'>, revision=2, states=(RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScop...323e1dca5fc718485645a31b325f30ccdb2a9bb366a915f78'), key=(<RiskBook.LIVE: 'LIVE'>, 'ti_21CNG6TWEPVSY8HKW443R09SSR')),))
+by_hash = {'adbdc736c7349de1178d94f2fe34aae667b623f39d9e21e9c35f627b718a58d9': RiskStateRecord(record_kind=<RecordKind.RISK_STAT...f88b9f96264', facts_seq=1, decision_context_sha256='b4433f8fb3bbf2711f3ddcacd2824c02e7e7633d834c4da65e97b619bac7a86a')}
+
+    def _checked_receipt(
+        key: RequestKey,
+        raw: DecisionReceipt,
+        book: FinancialBook,
+        by_hash: Mapping[str, AuditItem],
+    ) -> DecisionReceipt:
+        receipt = _receipt(raw, state_copy=durable_state)
+        _, actual_key, content = _request(receipt.request)
+        if key != actual_key or content != raw.request_content:
+>           raise InvalidCommit("financial request identity changed")
+E           trader.risk.memory_store.InvalidCommit: financial request identity changed
+
+src/trader/risk/durable_state.py:152: InvalidCommit
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_3')
+fault = 'extra'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            value = json.loads(approve(current))
+            if fault == "cash":
+                value["books"][0]["cash_holds"] = []
+            elif fault == "context":
+                value["contexts"] = []
+            elif fault == "request":
+                value["receipts"][0][1]["request_content"] += "changed"
+            else:
+                value["foreign"] = True
+>           with pytest.raises(ValueError, match=r"financial|extra|Extra"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'financial|extra|Extra'
+E             Actual message: '1 validation error for NativeFinancialState\nforeign\n  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument'
+
+tests/unit/execution/test_reservations_handoff.py:379: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]
+4 failed, 34 passed in 230.74s (0:03:50)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T16:23:20.875221+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 153964, "steps": {"snapshot": {"exit": 0, "seconds": 11.3, "tail": "{\"files\": 1592, \"directories\": 159, \"skipped\": 0}", "files": 1592, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 233.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 34}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]", "kind": "failed", "fingerprint": "a1671847991aad54fcd96239ea50f7af1e72feacccc4da1ef13db3ebaf250190", "lines": ["E           trader.risk.memory_store.InvalidCommit: financial cash hold index changed"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]", "kind": "failed", "fingerprint": "fa15b44e299ae6d8726dee3e6fb63b5277cc36ffeb10748068c292c65ff66f26", "lines": ["E           trader.risk.memory_store.InvalidCommit: financial context index changed"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]", "kind": "failed", "fingerprint": "2cf423cec317f0285a752201c22d1070ad97d93678c4a2dff17dbf747444599b", "lines": ["E           trader.risk.memory_store.InvalidCommit: financial request identity changed"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]", "kind": "failed", "fingerprint": "8f5ac92cec9851b34a40f09fd1e40d6b4fb3588b5f368be5407fd2760a41cfef", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'financial|extra|Extra'", "E             Actual message: '1 validation error for NativeFinancialState\\nforeign\\n  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=True, input_type=bool]\\n    For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument'"]}], "skips": {}}}}}

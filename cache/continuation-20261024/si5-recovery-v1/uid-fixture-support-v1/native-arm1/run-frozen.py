@@ -59,7 +59,7 @@ require(sha(prior_path.read_bytes())=='021a2a9e8cae777122f15bdb2f8f221ae03072f25
 prior=json.loads(prior_path.read_text(encoding='utf-8'))
 require(prior['acceptance_exit']==0 and prior['all_source_ZIP_adapter_image_final_exact']is True and prior['source_head']==HEAD and prior['source_zip_sha256']==ZIP,'actual required tools/A57 prerequisite differs')
 require([(x['kind'],x.get('passed'))for x in prior['native']]==[('tools',None),('A',57)],'tools/A57 incomplete')
-B_SHA='PENDING_ACTUAL_B_BINDING'
+B_SHA='97828aba8bb5f3e5ec6f88c36b3e8ea3dd8a61872a128a2069b2687cb9a4f57f'
 bpath=HERE.parent/'native-b1/qualified.json'
 require(sha(bpath.read_bytes())==B_SHA,'actual firstB receipt not yet bound')
 bproof=json.loads(bpath.read_text(encoding='utf-8'))

@@ -1,0 +1,122 @@
+{
+  "source": "54f4fa35d5dafa5e9f3494a11d73a3201a0dfe25",
+  "manifest_pins": 1595,
+  "manifest_sha256": "43b35eddbb76582665805664275285d85ea35a2a43edfcf18ff8a963f9df755d",
+  "zip_sha256": "9ef34a06b984f14f582535f7f6177b085a22d2db4e75174200f7b2bd5dfcf6d3",
+  "whole_file": "tests/unit/execution/test_oms_properties.py",
+  "expected_pytest_cases": 8,
+  "test_functions": [
+    "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+    "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+    "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+    "test_op1_normal_order_terminal_monotone_and_absence_rules",
+    "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+    "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+    "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency",
+    "test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-NEGATIVE-CASH-REDUCE-SOURCE-20261028\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-E10-FINAL-PFILE8-3S-20261028",
+    "--",
+    "--hypothesis-profile=dev",
+    "--durations=0",
+    "tests/unit/execution/test_oms_properties.py"
+  ],
+  "leg": "B",
+  "profile": "dev",
+  "native_dev_examples": 100,
+  "database": "unchanged native dev database/profile",
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "P_file_sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
+  "lock_sha256": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "Dockerfile_sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+  "official_image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "key": "c4c2f8cdce5c",
+    "amd64_base_digest": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+    "image_derivation_AST_sha256": "8c4c609406d660ca0da386293ebb00641c6a55abdf65e5ce62f7ec6b0b6b77e3"
+  },
+  "primary_quote": "Acceptance: P5-E2 GREEN; P-file 1 under 3 s at dev.",
+  "primary_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "criterion": "literal pytest whole-file summary seconds strictly <3, all native cases pass",
+  "call_durations_role": "diagnostic only, never acceptance metric",
+  "autoretry": false,
+  "warmup_runs": 0,
+  "extra_settings_or_seeds": null,
+  "execution_release": "ROOT runs once on final archive after required thorough trials",
+  "old_OP4_thorough_replay": false,
+  "whole_E2_or_phase_acceptance": false,
+  "process_exit": 0,
+  "exception": null,
+  "raw_sha256": "9424b23694bcef6fcbbb670b7d8e09fabbd4e1d2f13187ee1c1bf7a2d5f2b4ca",
+  "before_sha256": "a27d702e91e7c74cd2fc3db4db849c0fb6f80c7e7d8499931dd52dc59b882934",
+  "after_sha256": "a27d702e91e7c74cd2fc3db4db849c0fb6f80c7e7d8499931dd52dc59b882934",
+  "actual_native_result": {
+    "started_utc": "2026-10-28T19:54:15.332825+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 91464,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.2,
+        "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}",
+        "files": 1595,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 8
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "actual_pytest_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 8
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "gate_summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-NEGATIVE-CASH-REDUCE-SOURCE-20261028\\source\\.cache\\linux-gate\\P5-E2-E10-FINAL-PFILE8-3S-20261028\\run-0001\\summary.json",
+  "gate_summary_sha256": "1a7b10aef6e1d4fe0c81b191da3fc37660a6b90578783870ccecadf453932f9a",
+  "literal_pytest_summary": {
+    "literal": "8 passed in 1.95s",
+    "passed": 8,
+    "seconds_decimal": "1.95",
+    "strictly_under_3_seconds": true
+  },
+  "report_GREEN": true,
+  "source_and_ZIP_unchanged": true,
+  "official_image_identity_stable": true,
+  "strict_whole_file_timing_met": true,
+  "bounded_dev_timing_accepted": true
+}

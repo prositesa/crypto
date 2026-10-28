@@ -1,0 +1,59 @@
+{
+  "status": "QUALIFIED_FINAL_ORACLE_A9_B9_ARM9_PENDING_INTEGRATED_REVIEW",
+  "source_head": "092e7ec2f4b8c5d72ddd0cc28d9db8aa17b09384",
+  "source_zip_sha256": "ec372feb3b1ed87df1e5543d9a835262c7540bb85962e199aec2ed72bd560891",
+  "source_manifest_sha256": "6f97111df8f4e326fc59cfe898092de4028f976fdcd0f35c662d00fcc267e502",
+  "source_files": 1549,
+  "adapter_sha256": "15727241317209560e3161f47d23a93ff3676dcbb890f427cacad356aa8200a6",
+  "selection": [
+    "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+    "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers",
+    "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract",
+    "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "native": [
+    {
+      "kind": "A",
+      "passed": 9,
+      "new_cases": 8,
+      "affected_cases": 1,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "raw_sha256": "c4237d83e14691f49a0880bf31365e47f6a89eee10765240c28bf6500e41c8ba",
+      "log_sha256": "b7e748546d9ca9e457df1873e23e9ff0c656d149b59c2c8cb05671fa723b6229",
+      "junit_sha256": "80b6137c88525358869b8e990bdb5195af3dec9c10828f0c0046066e2c308612",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    },
+    {
+      "kind": "B",
+      "passed": 9,
+      "new_cases": 8,
+      "affected_cases": 1,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "raw_sha256": "e9bff7f8eb575d9baee6215b7947b2e9eb004c12f459445e97d4e0f5e07ab4dd",
+      "log_sha256": "d071accba16964eafefd42af038cc89a1d36187f039ea95e935408be8ddc319b",
+      "junit_sha256": "1262cc72669e4acb44adceb258e6c9d3145138619c2d15534ecfea71bc0da350",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    },
+    {
+      "kind": "ARM",
+      "passed": 9,
+      "new_cases": 8,
+      "affected_cases": 1,
+      "python": "3.14.8",
+      "machine": "aarch64",
+      "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+      "raw_sha256": "00a8e5bd8aab7f7c535138e614eaa6bd06eb4ea23870cd085575617b14c6d9e3",
+      "log_sha256": "c8b01c1d4ccddac8d4d676cad59f2754db4fd4a46df3595250df027487bae04c",
+      "junit_sha256": "ff4c662c22d30b4a7176d8d0949ddd352c542534ef9e8f77996a232f94a0bf5b",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    }
+  ],
+  "full_phase_acceptance": false,
+  "acceptance_exit": 0,
+  "all_source_ZIP_adapter_final_exact": true
+}

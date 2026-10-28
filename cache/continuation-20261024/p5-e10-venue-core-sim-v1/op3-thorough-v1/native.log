@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/execution/test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/execution/test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees:
+
+  - during generate phase (1.96 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 1440 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+1 passed in 2.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T19:49:53.073173+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 90860, "steps": {"snapshot": {"exit": 0, "seconds": 23.3, "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}", "files": 1595, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 4.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E10-OP3-THOROUGH-20261028: pytest-B

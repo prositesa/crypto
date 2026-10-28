@@ -1,0 +1,106 @@
+{
+  "status": "QUALIFIED_FIRST_OP3_THOROUGH_PROFILE_B_PASS1_ZERO_OTHER",
+  "source_head": "54f4fa35d5dafa5e9f3494a11d73a3201a0dfe25",
+  "source_zip_sha256": "9ef34a06b984f14f582535f7f6177b085a22d2db4e75174200f7b2bd5dfcf6d3",
+  "source_files": 1595,
+  "prepared_sha256": "2e549d7f22c498970104145c35c3e275fc5b6da4bce50b60da2e505fda6b5855",
+  "finite4_ROOT_acceptance_sha256": "ddbc9257889f2e3f26663fe444524c6436e233f79c32b2f0db19b8063c400b1e",
+  "argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-NEGATIVE-CASH-REDUCE-SOURCE-20261028\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E10-OP3-THOROUGH-20261028",
+    "--",
+    "--hypothesis-profile=thorough",
+    "--hypothesis-show-statistics",
+    "tests/unit/execution/test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees"
+  ],
+  "configured_max_examples": 10000,
+  "whole_phase_acceptance": false,
+  "process_exit": 0,
+  "actual_original_native_result": {
+    "started_utc": "2026-10-28T19:49:53.073173+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 90860,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.3,
+        "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}",
+        "files": 1595,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 4.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "actual_original_summary": {
+    "label": "P5-E10-OP3-THOROUGH-20261028",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-28T19:49:53.073173+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 90860,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.3,
+        "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}",
+        "files": 1595,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 4.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "summary_sha256": "2fa5619a494ea9c9fac8e22eaa8ce77b66576e65db1dfa3657b5d0329a93fb0d",
+  "source_ZIP_allmembers_files_controls_image_before_after_exact": true,
+  "native_log_sha256": "eeb3adad5ddd5a55ae23e243b49b87e91099d44ac3f58b88a804d51d8a4d41ae",
+  "acceptance_exit": 0
+}

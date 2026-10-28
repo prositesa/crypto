@@ -1,0 +1,365 @@
+{
+  "source_head": "c7df969ca60e5bd29a7710ff3493ad95fd9d5dd2",
+  "source_manifest_sha256": "82863102aeae32bec3415b22aeadb89243f489e6e9a1184fb6dc300cad947b95",
+  "source_zip_sha256": "0e2980b3e507fa600ed8d4e7173c481f58bba6259fffd3f21ac89d9343a6b5cc",
+  "files": 1685,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T19:52:05.839249+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 155788,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 13.8,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 1.8,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 106.0,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 6,
+                "passed": 13
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+                  "kind": "failed",
+                  "fingerprint": "11208520260cea2915091911bdf36d4b9ce679b17a758c2526495b5c91c65a5c",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=False, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+                  "kind": "failed",
+                  "fingerprint": "7a1df7a0c643522903541c8a21061b67bec8a596913604e66fe1363854e8d0b3",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'fractions.Fraction'>"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+                  "kind": "failed",
+                  "fingerprint": "11208520260cea2915091911bdf36d4b9ce679b17a758c2526495b5c91c65a5c",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=False, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+                  "kind": "failed",
+                  "fingerprint": "7a1df7a0c643522903541c8a21061b67bec8a596913604e66fe1363854e8d0b3",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'fractions.Fraction'>"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+                  "kind": "failed",
+                  "fingerprint": "11208520260cea2915091911bdf36d4b9ce679b17a758c2526495b5c91c65a5c",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=False, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+                  "kind": "failed",
+                  "fingerprint": "34e9a5bff8ebfc8e2a5e93fe067c8936b7874a3d2ec01fa2868b1656317bb945",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='EXCH.INDETERMINATE', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=True, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=200, input_type=int]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "3c8b4c2c4575b0736bd8b115ee45834a32a64a54b2b1b7040e62836dc27cc509"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T19:52:06.157646+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 132712,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 14.1,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 1.8,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 56.9,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 6,
+                "passed": 1
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+                  "kind": "failed",
+                  "fingerprint": "11208520260cea2915091911bdf36d4b9ce679b17a758c2526495b5c91c65a5c",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=False, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+                  "kind": "failed",
+                  "fingerprint": "7a1df7a0c643522903541c8a21061b67bec8a596913604e66fe1363854e8d0b3",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'fractions.Fraction'>"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+                  "kind": "failed",
+                  "fingerprint": "11208520260cea2915091911bdf36d4b9ce679b17a758c2526495b5c91c65a5c",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=False, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+                  "kind": "failed",
+                  "fingerprint": "7a1df7a0c643522903541c8a21061b67bec8a596913604e66fe1363854e8d0b3",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'fractions.Fraction'>"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+                  "kind": "failed",
+                  "fingerprint": "11208520260cea2915091911bdf36d4b9ce679b17a758c2526495b5c91c65a5c",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=False, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+                  "kind": "failed",
+                  "fingerprint": "34e9a5bff8ebfc8e2a5e93fe067c8936b7874a3d2ec01fa2868b1656317bb945",
+                  "lines": [
+                    "E       pydantic_core._pydantic_core.ValidationError: 7 validation errors for OrderOutcomeData",
+                    "E       evidence.result.outcome.segment",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='USD_M', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.reason_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value='EXCH.INDETERMINATE', input_type=str]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.needs_clock_resync",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=True, input_type=bool]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.guard_code",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.refusal_kind",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.retry_after_ms",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=200, input_type=int]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument",
+                    "E       evidence.result.outcome.not_ready",
+                    "E         Unexpected keyword argument [type=unexpected_keyword_argument, input_value=None, input_type=NoneType]",
+                    "E           For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "ac5c88fdb6408f9e0d71198351eee63b5c83dcf1278b337d110b0ab5df64c1cf"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

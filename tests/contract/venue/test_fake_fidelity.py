@@ -725,3 +725,84 @@ def test_injected_state_faults_refuse_before_execution(case: FidelityCase) -> No
         assert not venue.permissions
     elif case.value == "CLOCK_SKEW":
         assert venue.server_offset_ms == 10000
+
+
+@pytest.mark.parametrize("stp_mode", ["EXPIRE_TAKER", "EXPIRE_MAKER", "EXPIRE_BOTH"])
+def test_valid_amend_resets_stp_before_native_event_query_and_self_trade(stp_mode: str) -> None:
+    """P5 725/BX-CXL-04: a committed amendment resets STP to NONE."""
+    venue, _ = world()
+    maker = placed(venue, order_request(client_id="amend-maker", side="SELL", price="60100"))
+    taker = placed(venue, order_request(client_id="amend-taker", selfTradePreventionMode=stp_mode))
+    assert venue.orders[taker].stp == stp_mode
+    assert event_order(venue.events["fapi"][-1])["V"] == stp_mode
+    reply = venue.handle(
+        request(
+            "PUT",
+            "order",
+            {
+                "symbol": "BTCUSDT",
+                "orderId": str(taker),
+                "side": "BUY",
+                "quantity": "0.02",
+                "price": "59800",
+                "modifyId": "42",
+            },
+        )
+    )
+    assert reply.status == 200
+    assert venue.orders[taker].stp == "NONE"
+    amendment = event_order(venue.events["fapi"][-1])
+    assert amendment["x"] == "AMENDMENT"
+    assert amendment["V"] == "NONE"
+    query = object_body(
+        venue.handle(request("GET", "order", {"symbol": "BTCUSDT", "orderId": str(taker)}))
+    )
+    assert query["status"] == "NEW"
+    assert query["origQty"] == "0.02000000"
+    assert query["modifyId"] == 42
+    before_events = copy.deepcopy(venue.events["fapi"])
+    venue.self_trade(taker, maker)
+    assert venue.orders[taker].status == "NEW"
+    assert venue.orders[maker].status == "NEW"
+    assert venue.events["fapi"] == before_events
+    assert not venue.positions
+    assert not venue.fills
+    after = object_body(
+        venue.handle(request("GET", "order", {"symbol": "BTCUSDT", "orderId": str(taker)}))
+    )
+    assert after == query
+
+
+@pytest.mark.parametrize("stp_mode", ["EXPIRE_TAKER", "EXPIRE_MAKER", "EXPIRE_BOTH"])
+def test_rejected_amend_preserves_native_stp_order_query_and_events(stp_mode: str) -> None:
+    """All validation must finish before clearing the prior STP mode."""
+    venue, _ = world()
+    identity = placed(venue, order_request(selfTradePreventionMode=stp_mode))
+    before = copy.deepcopy(venue.orders[identity])
+    before_events = copy.deepcopy(venue.events["fapi"])
+    before_query = object_body(
+        venue.handle(request("GET", "order", {"symbol": "BTCUSDT", "orderId": str(identity)}))
+    )
+    refused(
+        venue,
+        request(
+            "PUT",
+            "order",
+            {
+                "symbol": "BTCUSDT",
+                "orderId": str(identity),
+                "side": "BUY",
+                "quantity": "0.02",
+                "price": "59800",
+                "modifyId": "bad",
+            },
+        ),
+        -1100,
+    )
+    assert venue.orders[identity].stp == stp_mode
+    assert venue.orders[identity] == before
+    assert venue.events["fapi"] == before_events
+    after = object_body(
+        venue.handle(request("GET", "order", {"symbol": "BTCUSDT", "orderId": str(identity)}))
+    )
+    assert after == before_query

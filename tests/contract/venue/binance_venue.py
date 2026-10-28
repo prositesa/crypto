@@ -691,6 +691,7 @@ class FakeBinance:
         order.quantity, order.price = quantity, price
         order.queue_revision += 1
         order.modify_id = modify
+        order.stp = "NONE"
         mark = self.mark[order.segment, order.symbol]
         if quantity <= order.executed or (
             order.tif == "GTX"

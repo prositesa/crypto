@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "task": "P5 E11 IntentIntake bounded admission",
+  "owner": "KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af / win-naji",
+  "branch": "codex/p5-e2-order-state",
+  "pr": 20,
+  "base_head": "0c413cd68a36ccaef720bf871a268b27738745f3",
+  "claimed_date": "2026-10-28",
+  "plan": {
+    "path": ".cache/p5-design/PLAN.md",
+    "sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "section": "E11 lines 1470-1508",
+    "amendments": [
+      "P5 AMENDMENT 4: per-venue InstrumentKey identity",
+      "P5 AMENDMENT 5: keyless core; no signing or trade-face authority in intake"
+    ],
+    "effective_owner": "existing P5 E11 task on PR20; ROOT retains integrated review and merge queue"
+  },
+  "owned_source_paths": [
+    "src/trader/execution/intake.py",
+    "tests/unit/execution/test_intake.py"
+  ],
+  "coordination_paths": [
+    "docs/HANDOFF.md"
+  ],
+  "contract": {
+    "injection": "RiskGate; evaluate first and recheck only against the latest prior GateAnswer",
+    "receipt": "immutable IntakeResult carrying the original TradeIntent, GateAnswer or a local RiskCode refusal, and a replay marker",
+    "deduplication": "computed TradeIntent.intent_id; exact duplicates return the current result without another evaluation; changed payloads with the same id refuse RISK.DUPLICATE_INTENT; concurrent duplicates share one evaluation",
+    "ownership": "explicit OccupiedInstruments mapping keyed by InstrumentKey and valued by IntentOrigin; never infer origin from WorkingEntry, HeldPosition or ReservationView",
+    "conflicts": "AI on MANUAL occupancy refuses RISK.SYMBOL_LOCKED_MANUAL; MANUAL on AI occupancy and repeated new entries refuse RISK.POSITION_CONFLICT; equal symbols on distinct venues remain independent",
+    "approval_integrity": "call verify() on every entry/protection approval returned by evaluate or recheck",
+    "recheck": "latest stored GateAnswer only; changed ownership is checked again; stale or foreign receipts are refused before calling risk"
+  },
+  "excluded": [
+    "database or repository writes and restart recovery",
+    "dispatch, OMS, order send, signing, network, venue adapters and LIVE authority",
+    "new SYSTEM member on TradeIntent.IntentOrigin or a system_intent implementation",
+    "risk arithmetic, reservation mutation, new settings, new reason codes or gate waivers",
+    "RateGovernor changes and replay of its qualified tests",
+    "deployment and phase acceptance"
+  ],
+  "verification": [
+    "Ruff lint/format and mypy for the two owned files",
+    "literal selector AST and reserved pytest request-name preflight",
+    "frozen-source focused Linux A/B for new intake tests and concretely affected architecture/import checks",
+    "no full-gate or bounded-component acceptance upgrade"
+  ],
+  "sync_observation": "status at session start returned the existing sync lock held; no lock break, watcher stop or deletion",
+  "status": "CLAIMED_BEFORE_SOURCE"
+}

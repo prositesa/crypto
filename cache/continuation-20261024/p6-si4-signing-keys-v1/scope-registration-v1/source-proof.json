@@ -1,0 +1,41 @@
+{
+  "status": "EXACT_METADATA_ONLY_WITH_HELD_OLD_BEHAVIOR",
+  "base_native_source": "52b35793e27453b1989bbd11e99e363a436e2d75",
+  "proofs": {
+    "tests/architecture/rules/scope_sb.py": {
+      "before_sha256": "bbcdb39d97f248ed794de06b658253b7905563bcdcec2ca689713758075275a5",
+      "after_sha256": "ae94101e079c29102c4b6b05689bddd571e02e88f2730dbea6794ccd3d5d7f1b",
+      "changed_existing_definitions": [],
+      "unchanged_existing_definitions": 0,
+      "module_inverse_AST_exact": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before_sha256": "bbcd35a767a86b10aa149364ea2d908006d44f13db3804a34be7ddf12fb2e34d",
+      "after_sha256": "38cf05b86ad50835e2cc606654a3f117ef9e26b415a954804e6c1e63765f99b5",
+      "changed_existing_definitions": [
+        "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+        "test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ],
+      "unchanged_existing_definitions": 71,
+      "module_inverse_AST_exact": true
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py": {
+      "before_sha256": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c",
+      "after_sha256": "40732026fc656ca674d9feb2499ec83dc0c551171edde88189d3ab07131e0e3f",
+      "changed_existing_definitions": [
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ],
+      "unchanged_existing_definitions": 26,
+      "module_inverse_AST_exact": true
+    }
+  },
+  "nonowned_files_held": 1542,
+  "source7_ROOT3_SI2_manifest_locks_scanner_unchanged": true,
+  "A104_input_qualification": "Allproduction/new79tests/fixtures/contracts remainexact; scope/grantinputs changedONLYnew9SI4rows; affectedmetadataoracles rerun explicitly; do not callold104 fresh",
+  "grant_count": 9,
+  "actual_sites": 12,
+  "KR_original_rows": "unchanged identity2; allotherunitKRdefinitionASTheld",
+  "first_static": "quote/styleRED saved; directruffwrite accessdenied saved; stdinformat ASTexact thencheck+format3GREEN",
+  "phase_acceptance": "OPEN"
+}

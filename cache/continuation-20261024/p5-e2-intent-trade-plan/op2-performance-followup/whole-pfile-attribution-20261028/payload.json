@@ -1,0 +1,56 @@
+{
+  "schema": "whole-pfile-attribution-payload-v1",
+  "canonical_root": "C:\\Users\\NSDAA\\CRYPTO",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-VERDICT-HASH-SOURCE-20261027",
+  "source_head": "3c7fb04ccae5dd52af65c49499d0d6b6bac0a7d6",
+  "source_files": 1570,
+  "manifest_sha256": "007d4fe1a966a24a07e74e2e90f437c016393c79ae11a642966daf974403fbe1",
+  "ZIP_sha256": "f2b0b782848ce184fa8db730aef8a33f048629d7383079ec6f77cd171faf6785",
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "Pfile": "tests/unit/execution/test_oms_properties.py",
+  "Pfile_sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+  "module": "tests.unit.execution.test_oms_properties",
+  "property_names": [
+    "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+    "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+    "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+    "test_op1_normal_order_terminal_monotone_and_absence_rules",
+    "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+    "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+    "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency"
+  ],
+  "selectors": [
+    "tests/unit/execution/test_oms_properties.py::test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+    "tests/unit/execution/test_oms_properties.py::test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+    "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+    "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules",
+    "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+    "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency"
+  ],
+  "timed_source_pins": {
+    "src/trader_domain/risk_book.py": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "src/trader_domain/risk_scope.py": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991"
+  },
+  "effective_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_key": "c4c2f8cdce5c",
+  "expected_profile": {
+    "database_type": "DirectoryBasedExampleDatabase",
+    "deadline_is_none": true,
+    "derandomize": false,
+    "max_examples": 100,
+    "name": "dev"
+  },
+  "expected_versions": {
+    "hypothesis": "6.168.5",
+    "pydantic": "2.13.5",
+    "pydantic-core": "2.46.5",
+    "pytest": "9.1.1"
+  },
+  "acceptance": false
+}

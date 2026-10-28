@@ -1857,10 +1857,12 @@ def _verdict_fields(value: RiskVerdict | LimitUse | GateReport) -> dict[str, obj
     return dict(raw)
 
 
-def _verdict_leaf(value: object) -> object:
-    def native(item: object) -> bool:
-        return item is None or type(item) in {bool, int, str, Decimal} or isinstance(item, Enum)
+def _native_verdict_leaf(item: object) -> bool:
+    return item is None or type(item) in {bool, int, str, Decimal} or isinstance(item, Enum)
 
+
+def _verdict_leaf(value: object) -> object:
+    native = _native_verdict_leaf
     if native(value):
         return value
     if type(value) is tuple and all(native(item) for item in value):
@@ -1870,8 +1872,8 @@ def _verdict_leaf(value: object) -> object:
 
 def _verdict_payload(value: RiskVerdict | LimitUse | GateReport) -> dict[str, object]:
     """Snapshot declared native data without serializing a possibly corrupt model."""
-    payload: dict[str, object] = {}
-    for name, item in _verdict_fields(value).items():
+    payload = _verdict_fields(value)
+    for name, item in payload.items():
         if type(value) is RiskVerdict and name == "utilization":
             if type(item) is not tuple:
                 raise ValueError("E2_INVALID_VERDICT")

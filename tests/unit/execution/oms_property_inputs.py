@@ -11,12 +11,16 @@ from decimal import Decimal
 from functools import lru_cache
 from types import MappingProxyType
 
+from tests.unit.execution import oms_algo_inputs as algo
+from tests.unit.execution import oms_normal_inputs as normal
+from trader_domain import exec_machine as m
 from trader_domain import exec_machine as machine
 from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
+from trader_domain.outcomes import classify_read_outcome
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import (
     IntentAction,
@@ -40,7 +44,7 @@ from trader_domain.risk_verdict import (
     StopPlan,
     VerdictDecision,
 )
-from trader_domain.venue_models import OrderRequest, RespType, StpMode, Tif, VenueScope
+from trader_domain.venue_models import OrderRequest, RespType, StpMode, Tif, VenueResult, VenueScope
 from trader_domain.venues import venue_of
 
 CREATED_UTC_NS = 1_791_619_200 * NS_PER_S
@@ -346,4 +350,99 @@ def tx(own: machine.IntentRecord, *, elapsed_ns: int = 1) -> machine.IntentDispa
         5_000_000_000,
         RiskVerdict.model_validate_json(verdict_json, strict=True),
         OrderRequest.model_validate_json(request_json, strict=True),
+    )
+
+
+D = Decimal
+NOW = 10_000
+DEADLINE = 20_000
+
+
+def trade(state: m.TradeState = m.TradeState.OPENING) -> m.TradeRecord:
+    own = normal.order()
+    return m.TradeRecord(
+        trade_id="trd_" + "0" * 26,
+        scope=own.scope,
+        key=own.key,
+        family=own.family,
+        state=state,
+        entry_client_id=own.client_id,
+        entry_client_ids=(own.client_id,),
+        entry_side=Side.BUY,
+        reference_price=D(100),
+        stop=StopPlan(
+            order_type="STOP_MARKET",
+            trigger_price=D(90),
+            working_type=WorkingType.MARK_PRICE,
+            close_position=True,
+            quantity=None,
+        ),
+        filled_quantity=D(2),
+        fill_ids=(),
+        first_fill_mono_ns=NOW,
+        protection_deadline_mono_ns=DEADLINE,
+        protection_verified_mono_ns=None,
+        last_reconcile_mono_ns=None,
+        closing_client_id=None,
+        closing_order_id=None,
+        entry_to_stop_window_ns=None,
+        slippage_bps=None,
+        verification_latency_ns=None,
+    )
+
+
+def proof(
+    own: m.TradeRecord, *, protected: bool = True, flat: bool = False, now: int = NOW + 1
+) -> m.ProtectionEvidence:
+    position = normal.position(
+        own.scope,
+        key=own.key,
+        family=own.family,
+        signed_quantity=D(0) if flat else D(2),
+        mark_price=D(100),
+        liquidation_price=D(80),
+    )
+    native = algo.observation(algo.record(), observed=now)
+    assert native.result is not None
+    assert native.result.snapshot is not None
+    stop = native.result.snapshot
+    rows = (stop,) if protected and not flat else ()
+    accepted = classify_read_outcome(http_status=200)
+    return m.ProtectionEvidence(
+        m.ReadObservation(
+            own.scope,
+            own.key,
+            own.family,
+            own.entry_client_id,
+            now,
+            VenueResult(accepted, position),
+        ),
+        m.ReadObservation(
+            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, ())
+        ),
+        m.ReadObservation(
+            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, rows)
+        ),
+        position.signed_quantity,
+        now - 1,
+        now,
+    )
+
+
+def close_request(own: m.TradeRecord) -> OrderRequest:
+    return OrderRequest(
+        scope=own.scope,
+        key=own.key,
+        dispatch_key=DispatchKey("ti_" + "0" * 26, DispatchPurpose.EMERGENCY, 0, 0),
+        envelope=None,
+        client_id="clsL00" + "2" * 26,
+        side=Side.SELL,
+        stp=StpMode.EXPIRE_MAKER,
+        resp_type=RespType.ACK,
+        order_type=OrderKind.MARKET,
+        quantity=D(2),
+        price=None,
+        tif=None,
+        good_till_date_ms=None,
+        reduce_only=True,
     )

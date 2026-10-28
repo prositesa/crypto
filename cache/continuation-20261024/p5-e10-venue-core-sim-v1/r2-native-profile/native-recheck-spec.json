@@ -1,0 +1,55 @@
+{
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/sim/test_venue_profile.py",
+      "tests/unit/sim/test_venue_core.py::test_adl_injection_refuses_off_step_native_quantity_without_accounting_change",
+      "tests/unit/sim/test_venue_core.py::test_conditional_refuses_profile_without_verified_parameters",
+      "tests/unit/sim/test_sim_exchange.py::test_replayed_future_book_refusal_does_not_advance_time_or_native_state",
+      "tests/unit/boundary/test_scope_sim_rule.py::test_budget_legacy_aliases_and_ten_post_construction_module_identities",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes"
+    ],
+    "B": [
+      "tests/unit/sim/test_venue_profile.py",
+      "tests/unit/sim/test_venue_core.py",
+      "tests/unit/sim/test_sim_exchange.py",
+      "tests/unit/sim/test_sim_faults.py",
+      "tests/contract/venue/test_sim_exchange.py",
+      "tests/unit/boundary/test_scope_sim_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes"
+    ]
+  },
+  "literal_test_functions": {
+    "tests/architecture/test_tripwires.py::test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes": 1,
+    "tests/unit/sim/test_sim_faults.py": 6,
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src": 1,
+    "tests/contract/venue/test_sim_exchange.py": 1,
+    "tests/unit/sim/test_venue_core.py": 20,
+    "tests/unit/sim/test_venue_core.py::test_conditional_refuses_profile_without_verified_parameters": 1,
+    "tests/unit/boundary/test_scope_sim_rule.py": 3,
+    "tests/unit/sim/test_venue_profile.py": 3,
+    "tests/unit/sim/test_venue_core.py::test_adl_injection_refuses_off_step_native_quantity_without_accounting_change": 1,
+    "tests/unit/sim/test_sim_exchange.py": 9,
+    "tests/unit/sim/test_sim_exchange.py::test_replayed_future_book_refusal_does_not_advance_time_or_native_state": 1,
+    "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner": 1,
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src": 1,
+    "tests/unit/boundary/test_scope_sim_rule.py::test_budget_legacy_aliases_and_ten_post_construction_module_identities": 1,
+    "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations": 1
+  },
+  "scope": "A changed/failed/new controls only; B first execution for E10+affected metadata, Pfile8 B held for Root cold",
+  "retained_original_A": {
+    "source": "25309ccaf9185ea0f2b1e90707300de8ffd566f5",
+    "actual_passed": 727,
+    "actual_failed": 3,
+    "whole_status": "RED unchanged",
+    "no_raw_aliases": true
+  },
+  "whole_E10_acceptance": false
+}

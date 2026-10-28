@@ -1,0 +1,17 @@
+{
+  "status": "ONE_NATIVE_RAW_TRIGGER_WITNESS_TWO_CASES_STATIC_READY",
+  "source_head_before": "3c13416ac47844a9c7c383844ce8e7e5a63587d4",
+  "claim_sha256": "7a4c66bbeedbffc8334cdd2182b0a280cc999731d5a8e7a49f73876422aab962",
+  "file_sha256": "388422f1002134af58b14db772c6c38b64e39d3917f42224189051daeb866045",
+  "allold3tests_assertions_and_AST_exact": true,
+  "only_namespace_addition": "AuditContext originalAuditbindingheld",
+  "new_function": "test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer",
+  "new_cases": 2,
+  "native_connection": "actualsqlite3.connect(actualowner.settings.path,autocommitTrue,FKON), noStoreWriterAuthorizer",
+  "causal_guard": "exactIntegrityError UPDATEappendonlyrow/DELETEPhase5cannotdelete; actualrows/head unchanged",
+  "mutant_cleanup": "explicitBEGIN thenROLLBACKininnerfinally beforeDIDNOTRAISEcanpropagate; outerfinallyclose; no permanentfixturetamperor teardownmask",
+  "static_sha256": "4d48eb48977a5d4fab598e7f9a2bf542d603daab8e51ce5030253a58bff8a409",
+  "reserved_request": [],
+  "ARM": "existingtest_e4_journal alreadyin56; noextraARMlistedit",
+  "native": 0
+}

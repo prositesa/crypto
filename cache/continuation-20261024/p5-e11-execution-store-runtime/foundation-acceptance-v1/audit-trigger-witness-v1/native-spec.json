@@ -1,0 +1,36 @@
+{
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "source_manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "source_zip_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "source_count": 1685,
+  "gate_sha256": "8df93a1200fc0de2b4060d3a986dd6b3a0ff5e4a589a32a1f339558c81fcc731",
+  "selectors_A": [
+    "tests/unit/recon/test_compare.py::test_rc12_discarded_order_does_not_shadow_eligible_same_financial_fact",
+    "tests/unit/recon/test_compare.py::test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact",
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer",
+    "tests/unit/recon/test_compare.py::test_rc12_e_inclusion_does_not_rewrite_e2_native_transaction_priority",
+    "tests/unit/recon/test_compare.py::test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice",
+    "tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+    "tests/unit/recon/test_compare.py::test_rc12_partial_and_lifecycle_events_are_preserved_without_full_projection"
+  ],
+  "selectors_B": [
+    "tests/unit/recon/test_compare.py::test_rc12_discarded_order_does_not_shadow_eligible_same_financial_fact",
+    "tests/unit/recon/test_compare.py::test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact",
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer",
+    "tests/unit/recon/test_compare.py::test_rc12_e_inclusion_does_not_rewrite_e2_native_transaction_priority",
+    "tests/unit/recon/test_compare.py::test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice",
+    "tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+    "tests/unit/recon/test_compare.py::test_rc12_partial_and_lifecycle_events_are_preserved_without_full_projection"
+  ],
+  "expected_counts": {
+    "A": 15,
+    "B": 15
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "RootnecessarynewrawAudit2+RootRC12new4+genuinelyaffected9 (priority/dedupe/conflict/lifecycle6), static/frozenAST/requestpreflight; nooldRC12/F7cohort/full/ARM.",
+  "source_proof_sha256": "7df195aedf22234a9deef144a991a2a9e1475d168191751fcf8cffb03b0e171f",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

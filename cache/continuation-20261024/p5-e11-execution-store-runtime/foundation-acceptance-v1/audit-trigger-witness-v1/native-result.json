@@ -1,0 +1,94 @@
+{
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "source_manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "source_zip_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "files": 1685,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "BOUNDED_LINUX_RC12_AUDIT_TRIGGER_GREEN",
+  "legs": {
+    "A": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T21:38:31.858691+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 99540,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 9.1,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.4,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 0,
+            "seconds": 3.7,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 15
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "7e8843603846f202c1070d9ec5fbb67ee9effcea8c60897dd8797871a1d3c54a"
+    },
+    "B": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T21:38:31.858920+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 99560,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 9.1,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.4,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 3.7,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 15
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "d678725d12fae381c1c46f2c41438eda3f390f1d23a25a0d57966beca727d39f"
+    }
+  },
+  "issues": [],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

@@ -1,0 +1,19 @@
+{
+  "status": "SOURCE_STATIC_READY_FIRST_NEW6_PLUS_AFFECTED9_CASES",
+  "selectors_A_B": [
+    "tests/unit/recon/test_compare.py::test_rc12_discarded_order_does_not_shadow_eligible_same_financial_fact",
+    "tests/unit/recon/test_compare.py::test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact",
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer",
+    "tests/unit/recon/test_compare.py::test_rc12_e_inclusion_does_not_rewrite_e2_native_transaction_priority",
+    "tests/unit/recon/test_compare.py::test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice",
+    "tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+    "tests/unit/recon/test_compare.py::test_rc12_partial_and_lifecycle_events_are_preserved_without_full_projection"
+  ],
+  "expected_cases_A_B": 15,
+  "counts": "RootNEWorder2+algo2; NEWrawtrigger2; actuallychangedhelperpriority1+successfulfinancialdedupe1+conflict1+existinglifecycle6",
+  "dynamic_count_proof": "test_user_events.EVENTS literal8 minus2 ORD/ALGO=>6; no testsimport/collectionprobe",
+  "Root_RC12_sourceproof": "db5b109a4e52ad9ff3e28cd67a1c2792294433b5a2d5e3bca3b8b3300b129144",
+  "Root_RC12_peer": "1c5aCLOSED0 receipt retained",
+  "trigger_sourceproof_sha256": "7df195aedf22234a9deef144a991a2a9e1475d168191751fcf8cffb03b0e171f",
+  "native": 0
+}

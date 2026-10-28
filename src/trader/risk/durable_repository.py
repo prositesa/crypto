@@ -207,6 +207,17 @@ def _issue_native_financial_store(
     return NativeFinancialStore(load, publish, verify, publish_entry, seal=_STORE_BINDING_SEAL)
 
 
+@_hold_fee_operations
+def _entry_fee_operations(
+    _repository: DurableRiskRepository,
+    associate: _FeeAssociate,
+    fees_current: _FeeCurrent,
+    _unit: PreparedDecision,
+) -> tuple[_FeeAssociate, _FeeCurrent]:
+    """Hold the original operations at module load, before any provider callback."""
+    return associate, fees_current
+
+
 class DurableRiskRepository:
     """Native LIVE calculation state published only after actual FULL Store commit."""
 
@@ -563,7 +574,8 @@ class DurableRiskRepository:
                 repository._root = final
             return returned
 
-        return _hold_fee_operations(publish)(self, unit)
+        associate, fees_current = _entry_fee_operations(self, unit)
+        return publish(self, associate, fees_current, unit)
 
     def apply_lifecycle(
         self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent

@@ -1179,7 +1179,7 @@ The numbered labels above remain UNKNOWN; no recovered definition, historical ab
 The current-source catalogue must bind each complete, distinct producer fault to exact frozen source/test/AST, an independent designated native oracle and runtime/profile/image/gate/locks/inventory. CF01 uses a native CANCELED/EXPIRED order with z0 followed by matching NEW,z0 so a faulty ACKED,z0 remains constructor-valid; ValueError is zero kill credit. Preserve the documented ABSENT late-adoption exception. Require GREEN baseline, exact complete mutation, designated call AssertionError or exact pytest.fail.Exception/DID NOT RAISE, byteexact restore and fresh GREEN same-profile recheck. Syntax/import/collection/setup/type/timeout/unexpected runtime/INFRA failures and no-ops receive zero credit; preserve failures/survivors. Exact catalogue independent review and ROOT native release are still required; this clarification alone runs no campaign and closes no gate. All product rules, table edges, family goldens, native validation, JournalSink/hash tests, OP1/OP2 current-source trial counts, P-file timing, P5-E2 authoritative gate and other H5 obligations are unchanged. No policy, risk limit, default, source oracle, scope grant or runtime setting may be weakened.
 
 
-Acceptance: P5-E2 GREEN; P-file 1 under 1.5 s at dev.
+Acceptance: P5-E2 GREEN; P-file 1 under 3 s at dev.
 
 Must not: import anything outside trader_domain and the stdlib.
 
@@ -2420,3 +2420,10 @@ LIVE consent, durable dispatch and the original admission obligations remain.
 Source/client/golden tests are bounded engineering evidence only. Actual SI5
 producer, PA/P0 deployment context, response-cap interoperability and full
 E7/SI5/SI6/phase acceptance remain OPEN until their genuine independent checks.
+
+
+### E2 dev test-duration budget — explicit user decision (2026-10-28)
+
+User approved «اعتمد ٣ ثوانٍ» after being told this measures the whole development test file, not an order deadline or trading risk. Replace only E2 P-file1 literal whole-pytest dev summary duration strictly below1.5seconds with strictly below3seconds. Keep all current8 tests, dev100 examples, source assertions, seeds/profile/deadlines, financial limits, exchange timeouts and trading protections unchanged. Preserve the original1.5 RED and qualify the existing actual8PASS in2.06seconds against the new criterion without another native run; this alone does not close E2 or Phase5. P-file2's existing at-or-under3seconds and all other acceptance requirements are unchanged.
+
+User also requires reporting a similar acceptance-duration or design-choice blocker needing his decision BEFORE further exploratory native/diagnostic cycles. Reuse unchanged GREEN evidence; new checks require changed/failed/concretely affected scope. Necessary authorized functional repairs and their meaningful focused checks continue.

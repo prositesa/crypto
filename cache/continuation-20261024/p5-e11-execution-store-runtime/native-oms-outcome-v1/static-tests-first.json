@@ -1,0 +1,25 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "tests/unit/execution/test_native_oms_outcome.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "returncode": 1,
+    "stdout": "implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n   --> tests\\architecture\\test_exec_static.py:746:13\n    |\n744 |           ),\n745 |           (\n746 | /             \"from trader_domain.exec_publication import _issue_prepared_fill as mint\\n\"\n747 | |             \"class OMS:\\n def prepare_fill(self):\\n  return mint()\",\n    | |___________________________________________________________________^\n748 |               \"src/trader/execution/oms.py\",\n749 |               True,\n    |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nimplicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n   --> tests\\architecture\\test_exec_static.py:757:13\n    |\n755 |           ),\n756 |           (\n757 | /             \"from trader.risk.durable_repository import _issue_native_outcome_store as mint\\n\"\n758 | |             \"class NativeOmsPublication:\\n def __init__(self):\\n  mint()\",\n    | |_________________________________________________________________________^\n759 |               \"src/trader/sys/service/oms_publication.py\",\n760 |               True,\n    |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nimplicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n   --> tests\\architecture\\test_exec_static.py:769:13\n    |\n767 |           ),\n768 |           (\n769 | /             \"from trader_domain.exec_publication import _issue_prepared_fill as mint\\n\"\n770 | |             \"class OMS:\\n def fill(self):\\n  return mint()\",\n    | |___________________________________________________________^\n771 |               \"src/trader/execution/oms.py\",\n772 |               False,\n    |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nimplicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n   --> tests\\architecture\\test_exec_static.py:780:13\n    |\n778 |           ),\n779 |           (\n780 | /             \"from trader.risk.durable_repository import _issue_native_outcome_store as mint\\n\"\n781 | |             \"class NativeOmsPublication:\\n def __init__(self):\\n  mint()\",\n    | |_________________________________________________________________________^\n782 |               \"src/trader/sys/service/oms_publication.py.backup.py\",\n783 |               False,\n    |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nunused-import: [*] `decimal.Decimal` imported but unused\n  --> tests\\unit\\execution\\test_native_oms_outcome.py:11:21\n   |\n 9 | from contextlib import contextmanager\n10 | from dataclasses import dataclass, replace\n11 | from decimal import Decimal\n   |                     ^^^^^^^\n12 | from pathlib import Path\n   |\nhelp: Remove unused import: `decimal.Decimal`\n   |\n10 | from dataclasses import dataclass, replace\n   - from decimal import Decimal\n11 | from pathlib import Path\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\execution\\test_native_oms_outcome.py:134:9\n    |\n132 |             ),\n133 |         )\n134 |         assert after.receipts and after.books[0].cash_holds\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n135 |         assert after.receipts == before.receipts\n136 |         assert after.contexts == before.contexts\n    |\nhelp: Break down assertion into multiple parts\n    |\n133 |         )\n    -         assert after.receipts and after.books[0].cash_holds\n134 +         assert after.receipts\n135 +         assert after.books[0].cash_holds\n136 |         assert after.receipts == before.receipts\n    |\n\nFound 6 errors.\n[*] 2 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e11-execution-store-runtime/native-oms-outcome-v1/mypy-cache",
+      "tests/unit/execution/test_native_oms_outcome.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

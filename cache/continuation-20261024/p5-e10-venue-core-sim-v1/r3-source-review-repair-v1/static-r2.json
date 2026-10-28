@@ -1,0 +1,52 @@
+{
+  "attempt": "r2",
+  "files": {
+    "src/trader_domain/venue_core.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b"
+    },
+    "src/trader/adapters/sim/exchange.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "2381a1d602d2f35e684913ae1c7439a659f85bce36fd385f8f9ee035d53b8a55"
+    },
+    "tests/unit/sim/test_venue_core.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "2c2b66be86a47b256092325bc2211bc34963d3ead1e71f24978a9b213f0fce37"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "7773be79f4430df3ce404794d123600c28ffa1fc1402aca5ad713832c347b33f"
+    },
+    "src/trader_domain/venue_profile.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f"
+    },
+    "tests/unit/sim/test_venue_profile.py": {
+      "fix_exit": 0,
+      "fix_stderr": "Found 5 errors (5 fixed, 0 remaining).\n",
+      "format_exit": 0,
+      "sha256": "09d0ac4ff8f23269a878cc4874449b59f37e8a4704b0d5eb8e7e2ce99c5d2765"
+    }
+  },
+  "native": 0,
+  "ruff": {
+    "exit": 0,
+    "diagnostics": [],
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 6 source files\n",
+    "stderr": ""
+  }
+}

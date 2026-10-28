@@ -1,12 +1,14 @@
 {
-  "status": "EXACT_ROOT_REVIEW_SOURCE_REPAIR_SCOPE_GREEN_NATIVE_PENDING",
+  "status": "EXACT_SIX_PATH_REPAIR_STATIC_GREEN_NATIVE_PENDING",
   "base_source": "a874c0885c7f8c88a34dde9f7b49591d31f18527",
-  "claim_sha256": "8153ec033c57f1285fbe2c8486f5b69a69ab6815da20e52cbfa7fa54903aa7c8",
+  "claim_sha256": "c5e91a158391152928f009ecf8e51faf91cfc07f8ece8bf1217c28149cabfd6e",
   "owned_sha256": {
     "src/trader_domain/venue_core.py": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
     "src/trader/adapters/sim/exchange.py": "2381a1d602d2f35e684913ae1c7439a659f85bce36fd385f8f9ee035d53b8a55",
     "tests/unit/sim/test_venue_core.py": "2c2b66be86a47b256092325bc2211bc34963d3ead1e71f24978a9b213f0fce37",
-    "tests/unit/sim/test_sim_exchange.py": "7773be79f4430df3ce404794d123600c28ffa1fc1402aca5ad713832c347b33f"
+    "tests/unit/sim/test_sim_exchange.py": "7773be79f4430df3ce404794d123600c28ffa1fc1402aca5ad713832c347b33f",
+    "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "tests/unit/sim/test_venue_profile.py": "09d0ac4ff8f23269a878cc4874449b59f37e8a4704b0d5eb8e7e2ce99c5d2765"
   },
   "only_changed_Core_methods": [
     "_check_liquidation",
@@ -15,19 +17,27 @@
     "_triggers",
     "delever"
   ],
-  "exact_original_new_increase_leverage_and_initial_margin_checks_held": true,
-  "tier_and_negative_wallet_checks_held": true,
-  "all_other_Core_and_Sim_AST_held_except_single_total_call": true,
-  "all_old_test_function_AST_held_except_exact_liquidation_requirement_correction": true,
+  "original_new_increase_leverage_initial_margin_tier_wallet_predicates_held": true,
+  "all_other_Core_Sim_AST_held": true,
+  "profile_numeric_rules_and_full_class_AST_held_existing_native_Text_alias_only": true,
+  "old_test_function_AST_held_except_two_liquidation_requirement_assertions": true,
+  "new_tests": [
+    "test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance",
+    "test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context",
+    "test_multiinstrument_unrealized_cancellation_is_ambient_precision_independent",
+    "test_native_nul_assets_are_refused_before_matching"
+  ],
   "liquidation_assertion_indices_changed_only": [
     3,
     5
   ],
-  "liquidation_requirement": "P5plan9cc \u00a78 line979 computed isolated liquidationprice;978 separately walked stops. Old mark90/fee1.125 model assertion historical requirement-unqualified. New exactFraction1000/11price and25/22fee.",
-  "no_precision_waiver": "MATH400/SUM400 unchanged; exact copy_abs for ambient magnitude paths; existing _total aggregate.",
-  "Pfile8_bytes_and_all_profiles_threshold_configuration_held": true,
+  "liquidation_requirement": "P5 section8 line979 computed isolated boundary; old sampled-mark assertion historical requirement-unqualified. Native400-digit approximation bounded by exact Fraction1000/11 price and25/22 fee.",
+  "Pfile8_bytes_held": true,
   "Pfile8_sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
-  "old_4_M5_witness_AST_held": true,
-  "no_extra_source_scope": true,
+  "no_precision_or_financial_limit_changes": true,
+  "current_canonical_plan_sha256": "584377bfc017fa65ed8a945e285cefb2be9e0dc77c36ffbdb1ac47990bd86648",
+  "current_canonical_readme_sha256": "1147b2416a59b875dd9b21c19020016d63ff61efe6112f23ecb65019692a2a96",
+  "effective_user_duration_receipt": "ef43da33643ba7a325755fa4440d337edf7ec6e3d3769f22242f84f6e65524e6",
+  "doc_input_delta": "Effective3second user decision applied external canonical plan/readme; no product imports these documents; frozen branch documents remain distinct old-source inputs until ordinary foundation/main integration; no native Pfile or oldcohort replay.",
   "whole_E10_or_phase_acceptance": false
 }

@@ -349,49 +349,56 @@ class DbJournal:
 
         self._io(apply)
 
-    def note(self, key: DispatchKey, evidence: JournalEvidence) -> None:
+    def note_pending(
+        self, writer: WriterConnection, key: DispatchKey, evidence: JournalEvidence
+    ) -> bool:
+        """Insert evidence in the caller's transaction; return whether it was already present."""
         text = key_text(key)
         encoded = note_payload(key, evidence)
+        old = load_row(writer, DispatchRow, (text,), self.clock)
+        if old is None:
+            raise JournalConflictError("DB_UNRESERVED_KEY")
+        event_hash = content_hash({"dk": text, "evidence": loads_strict(encoded)})
+        if writer.query("SELECT event_id FROM order_event WHERE event_id=?", (event_hash,)):
+            return True
+        source = getattr(evidence, "source", None)
+        label = source.value if type(source) is EvidenceSource else None
+        if type(evidence) is LocalEvidence:
+            label = EvidenceSource.LOCAL.value
+        elif type(evidence) is TimerEvidence:
+            label = EvidenceSource.TIMER.value
+        row = OrderEventRow(
+            event_id=event_hash,
+            dispatch_key=text,
+            client_id=old.client_id,
+            book=old.book,
+            venue_id=old.venue_id,
+            venue=old.venue,
+            symbol=old.symbol,
+            source=label,
+            event_kind=type(evidence).__name__,
+            exchange_T=None,
+            evidence_json=encoded.decode("ascii"),
+            evidence_hash=content_hash(loads_strict(encoded)),
+            ts_utc_ns=now(self.clock),
+        )
+        context = AuditContext(old.origin, "execution.db_journal", old.book)
+        payload = {
+            "table": "order_event",
+            "effect_hash": effect_hash(row),
+            "after": plain_object(row),
+        }
+        head = Audit(writer, self.clock).append_pending("DISPATCH_EVIDENCE", payload, context)
+        insert_pending(writer, row, head.sequence)
+        return False
+
+    def note(self, key: DispatchKey, evidence: JournalEvidence) -> None:
+        key_text(key)
+        note_payload(key, evidence)
 
         def apply(writer: WriterConnection) -> None:
             with writer.transaction():
-                old = load_row(writer, DispatchRow, (text,), self.clock)
-                if old is None:
-                    raise JournalConflictError("DB_UNRESERVED_KEY")
-                event_hash = content_hash({"dk": text, "evidence": loads_strict(encoded)})
-                if writer.query("SELECT event_id FROM order_event WHERE event_id=?", (event_hash,)):
-                    return
-                source = getattr(evidence, "source", None)
-                label = source.value if type(source) is EvidenceSource else None
-                if type(evidence) is LocalEvidence:
-                    label = EvidenceSource.LOCAL.value
-                elif type(evidence) is TimerEvidence:
-                    label = EvidenceSource.TIMER.value
-                row = OrderEventRow(
-                    event_id=event_hash,
-                    dispatch_key=text,
-                    client_id=old.client_id,
-                    book=old.book,
-                    venue_id=old.venue_id,
-                    venue=old.venue,
-                    symbol=old.symbol,
-                    source=label,
-                    event_kind=type(evidence).__name__,
-                    exchange_T=None,
-                    evidence_json=encoded.decode("ascii"),
-                    evidence_hash=content_hash(loads_strict(encoded)),
-                    ts_utc_ns=now(self.clock),
-                )
-                context = AuditContext(old.origin, "execution.db_journal", old.book)
-                payload = {
-                    "table": "order_event",
-                    "effect_hash": effect_hash(row),
-                    "after": plain_object(row),
-                }
-                head = Audit(writer, self.clock).append_pending(
-                    "DISPATCH_EVIDENCE", payload, context
-                )
-                insert_pending(writer, row, head.sequence)
+                self.note_pending(writer, key, evidence)
 
         self._io(apply)
 

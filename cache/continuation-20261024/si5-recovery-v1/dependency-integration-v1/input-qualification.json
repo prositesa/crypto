@@ -1,0 +1,134 @@
+{
+  "status": "CURRENT_DEPENDENCY_INPUT_QUALIFIED_RETAINED_COMPONENT_PLUS_ACTUAL21_PRECHECKS_PENDING_ROOT_BATCH_FULLGATE",
+  "source_head": "078eba0c9aeeeaf6d0ed285810b09025a296625a",
+  "source_files": 1557,
+  "source_zip_sha256": "7a6e38646d97f5ac7ec357702ac03c17afb1eb400b38dc8bdcc62befb17fdf96",
+  "source_manifest_sha256": "eb2f31f95366a98b0f1daba988ea4a304fff0c8afc72d420477bc7fa9db175b3",
+  "old_component_source": "b972fca19079a9659a4ee1136a1716cce9f55dd3",
+  "all10owned_blobs_exact": true,
+  "all31test_function_AST_exact": true,
+  "runtime_and_oracle_project_import_closure_exact": true,
+  "project_import_closure_sha256": {
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "scripts/linux_uid_peer_fixture.py": "72967da8012aa9f4b9e1211fa869f2ce459a723e32d83d07963e9f1b6d3d4ca4",
+    "tests/safebox/gate/test_peers.py": "68c78bc2d8b9bf5d3cf6a0ff160917cd94d140f86747cd3375431d00920bec65",
+    "src/trader_safebox/gate/__init__.py": "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/gate/peers.py": "e941e0369c5b98f1d78c35da0dd565c48778341107fec517fd8dda710d8b1938",
+    "tests/safebox/gate/test_conn.py": "7f2b5e499a6b2c8db355b42be4ad7d9f0a918f1ab49949aa1e421b8f53f783f8",
+    "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "src/trader_safebox/vault/clock.py": "118a167244a89537d1168e827c5fa8660c98aaa3c085076cfe65ded71ef5a6b3",
+    "tests/safebox/gate/test_admission.py": "ff236992375146becafa7eff97fb660660b979b5a9bfe2793e44d7b9bb4196b2",
+    "scripts/__init__.py": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+    "src/trader_safebox/gate/admission.py": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+    "tests/safebox/gate/__init__.py": "2fc5672b8e1b01de65ef5af264218905d4240b44e6dd7ea11b5093798031284b",
+    "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+    "src/trader_safebox/gate/conn.py": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955"
+  },
+  "project_import_edges": {
+    "trader_domain.guard_wire": [
+      "trader_domain",
+      "trader_domain.canonical_json",
+      "trader_domain.contract_family",
+      "trader_domain.venues"
+    ],
+    "trader_domain.venues": [
+      "trader_domain",
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain": [],
+    "trader_domain.contract_family": [
+      "trader_domain",
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.exchange_models": [
+      "trader_domain",
+      "trader_domain.clock"
+    ],
+    "trader_domain.clock": [],
+    "trader_domain.canonical_json": [
+      "trader_domain",
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models"
+    ],
+    "scripts.linux_uid_peer_fixture": [],
+    "tests.safebox.gate.test_peers": [
+      "trader_safebox",
+      "trader_safebox.gate",
+      "trader_safebox.gate.peers"
+    ],
+    "trader_safebox.gate": [],
+    "trader_safebox": [],
+    "trader_safebox.gate.peers": [],
+    "tests.safebox.gate.test_conn": [
+      "tests",
+      "tests.safebox",
+      "tests.safebox.gate",
+      "tests.safebox.gate.test_admission",
+      "trader_domain",
+      "trader_domain.guard_wire",
+      "trader_safebox",
+      "trader_safebox.gate",
+      "trader_safebox.gate.admission",
+      "trader_safebox.gate.conn",
+      "trader_safebox.vault",
+      "trader_safebox.vault.clock",
+      "trader_safebox.wire"
+    ],
+    "tests.safebox": [],
+    "tests": [],
+    "trader_safebox.vault.clock": [],
+    "tests.safebox.gate.test_admission": [
+      "scripts",
+      "scripts.linux_uid_peer_fixture",
+      "trader_safebox",
+      "trader_safebox.gate",
+      "trader_safebox.gate.admission"
+    ],
+    "scripts": [],
+    "trader_safebox.gate.admission": [
+      "trader_safebox",
+      "trader_safebox.gate",
+      "trader_safebox.gate.peers"
+    ],
+    "tests.safebox.gate": [],
+    "trader_safebox.vault": [],
+    "trader_safebox.wire": [
+      "trader_safebox",
+      "trader_safebox.codes"
+    ],
+    "trader_safebox.codes": [],
+    "trader_safebox.gate.conn": [
+      "trader_safebox",
+      "trader_safebox.gate",
+      "trader_safebox.gate.admission",
+      "trader_safebox.vault",
+      "trader_safebox.vault.clock",
+      "trader_safebox.wire"
+    ]
+  },
+  "all20mutation_candidates_exact": true,
+  "incoming_main_nonunion_blobs_held": 1542,
+  "source_union_proof_sha256": "68e4f065fbfe359a94a6443a95b1c326d5211df3e332eb77f2d4c5fff76beaa8",
+  "actual_dependency_precheck_sha256": "9656b50a7d1a9bd77023be6d5a000027d2a05799bfdf58aff558f8d3424df488",
+  "actual_precheck_counts": {
+    "A": 21,
+    "B": 21,
+    "ARM": 21
+  },
+  "retained_component_scope": "A1851/B1851/ARM92 distinct input-qualified from old proofs; not fresh counts and not added to21 because scopes overlap",
+  "changed_inputs": "main SI2+SI4 source/data and package-data registration; exact mainMANIFEST131+8FILE=139 and scope socketGrant union; ARM46 literal+unchanged UIDbootstrap; actual21 import/manifest/scope/ARM controls qualify those inputs",
+  "no_unchanged_GREEN_replay": true,
+  "current_full_tools_and_authoritative_gate": "PENDING_ROOT_quietwindowcoordination",
+  "whole_SI5_P6_runtime_acceptance": false
+}

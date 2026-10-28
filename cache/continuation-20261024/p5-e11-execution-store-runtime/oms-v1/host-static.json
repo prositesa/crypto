@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "scope": "static host checks only; no Windows functional verdict",
+  "source": {
+    "src/trader/execution/oms.py": "0bca37deb363be12a27283bdd8053d41435d5978fe1e82a8d0ba1971b9d47448",
+    "src/trader/store/journal_db.py": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a",
+    "tests/unit/execution/test_oms.py": "fe7a36943a3f5a74df0b72511cfc77355797f0c3e2c73316945a0d303816af99"
+  },
+  "results": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS: 3 files already formatted",
+    "mypy": "PASS: no issues found in 3 source files"
+  },
+  "earlier_findings": "six initial Ruff findings, one format finding, four test-side mypy errors; fixed without changing the tested atomicity assertions",
+  "windows_collection": "first-host-diagnostic.json preserves ModuleNotFoundError: fcntl from the real Linux WriterLock; no fallback, fake store or Windows backend used",
+  "next": "actual six temporary-Store cases and seven affected architecture cases in frozen Linux A/B"
+}

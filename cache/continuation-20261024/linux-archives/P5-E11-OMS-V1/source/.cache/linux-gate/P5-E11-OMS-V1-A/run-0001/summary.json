@@ -1,0 +1,52 @@
+{
+ "label": "P5-E11-OMS-V1-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/execution/test_oms.py::test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back"
+ ],
+ "started_utc": "2026-10-28T09:22:12.978018+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 124708,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.5,
+   "tail": "{\"files\": 1577, \"directories\": 158, \"skipped\": 0}",
+   "files": 1577,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 23.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 12
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_oms.py::test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back",
+      "kind": "failed",
+      "fingerprint": "ac3edbbc9534fa9bb4da4d0ebb5fdc46fcf24da257ad195a93233ecfd66f49fd",
+      "lines": [
+       "E           Failed: DID NOT RAISE OmsConflictError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

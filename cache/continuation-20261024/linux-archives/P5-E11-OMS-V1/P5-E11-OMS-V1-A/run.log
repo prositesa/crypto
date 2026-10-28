@@ -1,0 +1,36 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_oms.py tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+.F...........                                                            [100%]
+=================================== FAILURES ===================================
+_______ test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_duplicate_is_idempotent_a0')
+
+    def test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back(tmp_path: Path) -> None:
+        with rig(tmp_path) as current:
+            evidence = native(current.order)
+            first = current.oms.acknowledge(current.dispatch.key, current.order, evidence)
+            assert not first.duplicate
+            before_revision = stored_order(current).revision
+            before_audit = audit_head(current)
+            before_outbox = outbox(current)
+            duplicate = current.oms.acknowledge(current.dispatch.key, current.order, evidence)
+            assert duplicate.duplicate
+            assert duplicate.order == first.order
+            assert stored_order(current).revision == before_revision
+            assert audit_head(current) == before_audit
+            assert outbox(current) == before_outbox
+>           with pytest.raises(OmsConflictError, match="STALE"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE OmsConflictError
+
+tests/unit/execution/test_oms.py:116: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_oms.py::test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back
+1 failed, 12 passed in 21.86s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T09:22:12.978018+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124708, "steps": {"snapshot": {"exit": 0, "seconds": 16.5, "tail": "{\"files\": 1577, \"directories\": 158, \"skipped\": 0}", "files": 1577, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 23.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 12}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_oms.py::test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back", "kind": "failed", "fingerprint": "ac3edbbc9534fa9bb4da4d0ebb5fdc46fcf24da257ad195a93233ecfd66f49fd", "lines": ["E           Failed: DID NOT RAISE OmsConflictError"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_oms.py::test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back
+RED P5-E11-OMS-V1-A: pytest-A: 2 finding(s)

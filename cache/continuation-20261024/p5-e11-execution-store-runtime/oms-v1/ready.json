@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "head": "b07ea13eb174f0842a2bbdf09e65120284e73ded",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E11-OMS-V1",
+  "archive_sha256": "8ee9eb4d59bb11a688fccf2d424446a6a8cb5e348e96059fda7fe311f46223b1",
+  "files": 1577,
+  "pins": {
+    "src/trader/execution/oms.py": "0bca37deb363be12a27283bdd8053d41435d5978fe1e82a8d0ba1971b9d47448",
+    "src/trader/store/journal_db.py": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a",
+    "tests/unit/execution/test_oms.py": "fe7a36943a3f5a74df0b72511cfc77355797f0c3e2c73316945a0d303816af99"
+  },
+  "selectors": [
+    "tests/unit/execution/test_oms.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "expected_cases": 13,
+  "native_runs": 0,
+  "worktree_clean_at_freeze": true,
+  "static": {"ruff": "PASS", "format": "3 files", "mypy": "3 files"},
+  "host_platform_evidence": "first-host-diagnostic.json: fcntl collection INFRA on Windows, no functional verdict",
+  "scope": "bounded ACKED evidence writer with real Store atomicity; no full OMS, fills, reservations, recovery or phase acceptance"
+}

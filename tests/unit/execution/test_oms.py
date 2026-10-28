@@ -117,7 +117,7 @@ def test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back(tmp_path: P
             current.oms.acknowledge(
                 current.dispatch.key,
                 current.order,
-                native(current.order, observed=12_000_000_000),
+                native(current.order, observed=13_000_000_000),
             )
         assert stored_order(current).revision == before_revision
         assert audit_head(current) == before_audit

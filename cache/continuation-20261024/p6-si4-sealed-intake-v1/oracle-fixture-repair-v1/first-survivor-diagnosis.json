@@ -1,0 +1,19 @@
+{
+  "status": "CONFIRMED_FROM_ACTUAL_FIRST_SURVIVOR_AND_PURE_SOURCE_NO_PROBE",
+  "original_finite_result_sha256": "ec6a91f2428bcc2837097c445a8fcc9e77f8465220e3e4eca3c13a685219bcd4",
+  "survivor_raw_sha256": "84d55561dce25485f741e4584cfc6802c71fa494cc24bebc560ae8b212fca03b",
+  "survivor_observation_sha256": "938403907631a6aba2d6046f6e0c6998d88363db5e9c4e7b96a27fab44080326",
+  "actual_case": "test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+  "actual_native_exit": 0,
+  "actual_report": {
+    "passed": 1
+  },
+  "setup_call_teardown": "allpassed",
+  "no_kill_credit": true,
+  "source_restores_final_exact": true,
+  "qualified_A17_history_held": true,
+  "cause": "SYNTHETIC_ID has12chars; existing keys.py API regex line40 requires16..128. Four otherwise-valid credential fixtures used this short id, so unrelated local APIid refusal masks unknownfield and badpassphrase intendedfaults. Hmac header constructor only printable1..256, so earlier local-apiid redundant exclusion was incorrect.",
+  "production_change_needed": false,
+  "full_original_stop_companion_sha256": "d63dbbfbe17f6d98a3de3a5c40ba95463737d560f519852a71c7fce4a803cd75",
+  "no_native_retry_or_probe": true
+}

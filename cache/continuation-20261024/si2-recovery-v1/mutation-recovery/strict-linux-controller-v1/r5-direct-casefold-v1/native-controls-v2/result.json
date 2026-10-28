@@ -1,0 +1,132 @@
+{
+  "status": "DIRECT_X13_ASSERTION_AND_METADATA_GREEN",
+  "head": "e415766b11ff31a06fe3bdf3ea5d2fbc76da4cea",
+  "manifest_sha256": "beb682f7f4dfb8a61eacdf5f11e3eb6169abc52a988748873a31635fb0523e85",
+  "source_zip_sha256": "cae35b02e19fdecd04c3fcc8148e10b941614b129df94a65e266cc25b78e73b9",
+  "controls": {
+    "run_direct_controls.py": "bb385af7e91c0726f1e46054fd2f7a8dfacd0867d08ee556f6aaf45c75b11837",
+    "si2_common.py": "43bf5ce02964bab216d9185575b69be664c0e39b14b23b81e31b9188d699b3cb",
+    "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5"
+  },
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "platform": "linux",
+  "trials": [
+    {
+      "name": "pristine",
+      "leg": "B",
+      "selectors": [
+        "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+      ],
+      "expected_node_ids": [
+        "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+      ],
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "problems": [],
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observation_sha256": "93321ebfe81e5c1f957e037c273b00ad35c65c336087025de6f05069c0cb8f1e",
+      "log_sha256": "0d70d5e3025d41820ee8d7865e5ffaa062debd9f4fd30ca4b26f7820dfb180f9"
+    },
+    {
+      "name": "X13-r1",
+      "leg": "B",
+      "selectors": [
+        "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+      ],
+      "expected_node_ids": [
+        "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+      ],
+      "pytest_exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "problems": [],
+      "official_sha256": "e1676be761823531347b3616f63f97192bf790a499bc7c63f9a556db27c6477c",
+      "observation_sha256": "0a3eccfa222c76eed54ccadaeed9422b949d5bc23452d25d725735bb62baacd6",
+      "log_sha256": "87847cbfd28a7036423754831a3ba945a946c27db9cfbfded7fb8d046bb70f5c"
+    },
+    {
+      "name": "restored",
+      "leg": "B",
+      "selectors": [
+        "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+      ],
+      "expected_node_ids": [
+        "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+      ],
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "problems": [],
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observation_sha256": "93321ebfe81e5c1f957e037c273b00ad35c65c336087025de6f05069c0cb8f1e",
+      "log_sha256": "0d70d5e3025d41820ee8d7865e5ffaa062debd9f4fd30ca4b26f7820dfb180f9"
+    },
+    {
+      "name": "metadata-A",
+      "leg": "A",
+      "selectors": [
+        "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+        "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+        "tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row",
+        "tests/safebox/frozen/test_boundary.py::test_every_file_of_the_frozen_directory_is_frozen",
+        "tests/safebox/frozen/test_boundary.py::test_every_pin_is_bound_to_a_manifest_data_file",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers"
+      ],
+      "expected_node_ids": [
+        "tests/safebox/frozen/test_boundary.py::test_every_file_of_the_frozen_directory_is_frozen",
+        "tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row",
+        "tests/safebox/frozen/test_boundary.py::test_every_pin_is_bound_to_a_manifest_data_file",
+        "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+        "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers[RD-Q-19]",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers[RD-Q-29]",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers[RD-Q-33]"
+      ],
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 8
+      },
+      "problems": [],
+      "official_sha256": "7bbde243e8f1022bfcbf92abe7345f7be72057a6beadc025f47063e2b6c5c379",
+      "observation_sha256": "6d9be15d814d705ef2d0505186045054342c1838cd74143ebad4226d6de1cd99",
+      "log_sha256": "320d80c80b02ddbac5c3c3d13c2af469b65e49d9107b17b979dc286ace0bc7d1"
+    },
+    {
+      "name": "metadata-B",
+      "leg": "B",
+      "selectors": [
+        "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+        "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+        "tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row",
+        "tests/safebox/frozen/test_boundary.py::test_every_file_of_the_frozen_directory_is_frozen",
+        "tests/safebox/frozen/test_boundary.py::test_every_pin_is_bound_to_a_manifest_data_file",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers"
+      ],
+      "expected_node_ids": [
+        "tests/safebox/frozen/test_boundary.py::test_every_file_of_the_frozen_directory_is_frozen",
+        "tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row",
+        "tests/safebox/frozen/test_boundary.py::test_every_pin_is_bound_to_a_manifest_data_file",
+        "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+        "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers[RD-Q-19]",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers[RD-Q-29]",
+        "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers[RD-Q-33]"
+      ],
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 8
+      },
+      "problems": [],
+      "official_sha256": "7bbde243e8f1022bfcbf92abe7345f7be72057a6beadc025f47063e2b6c5c379",
+      "observation_sha256": "6d9be15d814d705ef2d0505186045054342c1838cd74143ebad4226d6de1cd99",
+      "log_sha256": "005ee6d92b495e932ef879d9702d959d87f2fe531f2a267636b80f2a4afc6773"
+    }
+  ],
+  "X13_restored_all_source_exact": true,
+  "full_source_work_zip_controls_before_after_exact": true
+}

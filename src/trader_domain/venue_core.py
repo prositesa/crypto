@@ -23,7 +23,7 @@ from trader_domain.exchange_models import (
 from trader_domain.exec_ids import Ownership
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import OrderKind, RiskBook, WorkingType
-from trader_domain.venue_models import AlgoRequest, AlgoType, OrderRequest
+from trader_domain.venue_models import AlgoRequest, AlgoType, CapabilityStatus, OrderRequest
 from trader_domain.venue_profile import VenueProfile
 
 _ZERO: Final = Decimal(0)
@@ -594,6 +594,17 @@ class VenueCore:
             raise ValueError("conditional scope and instrument must match")
         if request.working_type is not WorkingType.MARK_PRICE:
             raise ValueError("the specified synthetic trigger is MARK_PRICE")
+        caps = self.profile.capabilities
+        if not caps.algo_params_verified or (
+            request.close_position and caps.close_position_stop is not CapabilityStatus.VERIFIED
+        ):
+            raise ValueError(
+                "conditional parameters and close-position capability must be verified"
+            )
+        if request.tif is TimeInForce.GTD and not caps.gtd:
+            raise ValueError("conditional GTD is not supported by the supplied profile")
+        if request.tif is TimeInForce.GTX and caps.post_only_tif is not TimeInForce.GTX:
+            raise ValueError("conditional post-only is not supported by the supplied profile")
         if any(row.request.client_id == request.client_id for row in self.algos.values()):
             raise ValueError("duplicate conditional id never re-executes")
         row = CoreAlgo(
@@ -795,6 +806,9 @@ class VenueCore:
             or (self.inverse and quantity != quantity.to_integral_value())
         ):
             raise ValueError("ADL can only reduce an existing native position")
+        with localcontext(_MATH):
+            if quantity % self.profile.quantity_step:
+                raise ValueError("ADL quantity must follow the explicit native step")
         row = self._close_row(quantity, "adl-SIM")
         with localcontext(_MATH):
             signed = -quantity if self.quantity > 0 else quantity

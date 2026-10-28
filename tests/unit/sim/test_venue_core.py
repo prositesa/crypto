@@ -325,3 +325,13 @@ def test_funding_can_cause_labelled_synthetic_liquidation() -> None:
     assert income.amount == -11
     assert engine.quantity == 0
     assert engine.fills[-1].liquidation
+
+
+def test_adl_injection_refuses_off_step_native_quantity_without_accounting_change() -> None:
+    engine, _ = core(profile(fee="0"))
+    engine.observe(frame())
+    engine.accept(order(engine.profile))
+    before = engine.quantity, engine.wallet, engine.collateral, tuple(engine.fills)
+    with pytest.raises(ValueError, match="step"):
+        engine.delever(D("0.0005"), D(99), D(0))
+    assert (engine.quantity, engine.wallet, engine.collateral, tuple(engine.fills)) == before

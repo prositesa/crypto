@@ -320,3 +320,15 @@ def test_price_script_matches_latency_order_against_supplied_current_book() -> N
         assert result.snapshot.average_price == 103
 
     asyncio.run(scenario())
+
+
+def test_replayed_future_book_refusal_does_not_advance_time_or_native_state() -> None:
+    exchange, p = simulation()
+    before = exchange.clock.now_utc_ns(), exchange.clock.monotonic_ns(), exchange.cores[p.key].frame
+    with pytest.raises(ValueError, match="sequence"):
+        exchange.observe(p.key, frame(sequence=1, now=NOW + 10))
+    assert (
+        exchange.clock.now_utc_ns(),
+        exchange.clock.monotonic_ns(),
+        exchange.cores[p.key].frame,
+    ) == before

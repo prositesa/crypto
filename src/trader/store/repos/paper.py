@@ -14,6 +14,7 @@ from trader.store.migrate import require_full
 from trader.store.repos.base import (
     RepositoryConflictError,
     RepositoryError,
+    codec_payload,
     effect_hash,
     effect_key,
     insert_pending,
@@ -27,6 +28,7 @@ from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_machine import EvidenceSource
+from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
 from trader_domain.paper_ports import (
     PaperFillFacts,
     PaperOrderFacts,
@@ -44,6 +46,7 @@ if TYPE_CHECKING:
 
 _KIND = "PAPER_TRANSITION_V1"
 _BATCH = 256
+_MONEY_CODEC = PaperMoneyCodec.DERIVED_V1
 
 
 def _scope(scope: VenueScope) -> str:
@@ -156,6 +159,9 @@ class PaperRepository:
                 if event.kind != _KIND:
                     continue
                 payload = event.payload
+                marker = payload.get(PAPER_MONEY_CODEC_FIELD)
+                if marker is not None and marker != _MONEY_CODEC.value:
+                    raise AuditIntegrityError("PAPER_MONEY_CODEC_VERSION_REFUSED")
                 if payload.get("scope") != own_scope:
                     continue
                 raw = canonical_json(payload.get("transition")).encode("ascii")
@@ -219,7 +225,13 @@ class PaperRepository:
         orders: list[tuple[PaperOrderRow, PaperOrderRow | None]] = []
         for facts in proposed.orders:
             candidate = _order(facts, 1)
-            prior = load_row(writer, PaperOrderRow, (candidate.client_id,), self.owner.clock)
+            prior = load_row(
+                writer,
+                PaperOrderRow,
+                (candidate.client_id,),
+                self.owner.clock,
+                money_codec=_MONEY_CODEC,
+            )
             if prior is not None:
                 self._lineage(prior, candidate)
                 candidate = _order(facts, prior.revision)
@@ -236,7 +248,9 @@ class PaperRepository:
                 candidate_fill.symbol,
                 candidate_fill.trade_id,
             )
-            prior_fill = load_row(writer, PaperFillRow, key, self.owner.clock)
+            prior_fill = load_row(
+                writer, PaperFillRow, key, self.owner.clock, money_codec=_MONEY_CODEC
+            )
             if prior_fill is not None:
                 if prior_fill != candidate_fill:
                     raise RepositoryConflictError("PAPER_FILL_CONTENT_CHANGED")
@@ -252,9 +266,9 @@ class PaperRepository:
         audit_sequence: int,
     ) -> None:
         if prior is None:
-            insert_pending(writer, record, audit_sequence)
+            insert_pending(writer, record, audit_sequence, money_codec=_MONEY_CODEC)
             return
-        values = sql_values(record)
+        values = sql_values(record, money_codec=_MONEY_CODEC)
         changed = {name: value for name, value in values.items() if name != "client_id"}
         changed["audit_seq"] = audit_sequence
         updated = writer.execute(
@@ -289,21 +303,32 @@ class PaperRepository:
         if previous is not None and proposed.utc_ns < previous.transition.utc_ns:
             raise RepositoryConflictError("PAPER_TIME_REGRESSION")
         orders, fills = self._changes(writer, proposed)
-        effects = {effect_key(row): effect_hash(row) for row, _ in orders}
-        effects.update({effect_key(row): effect_hash(row) for row in fills})
+        effects = {
+            effect_key(row, money_codec=_MONEY_CODEC): effect_hash(row, money_codec=_MONEY_CODEC)
+            for row, _ in orders
+        }
+        effects.update(
+            {
+                effect_key(row, money_codec=_MONEY_CODEC): effect_hash(
+                    row, money_codec=_MONEY_CODEC
+                )
+                for row in fills
+            }
+        )
         payload = {
             "scope": _scope(proposed.scope),
             "revision": revision,
             "transition": plain_object(loads_strict(encode_transition(proposed))),
             "effects": effects,
         }
+        payload = codec_payload(payload, _MONEY_CODEC)
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_TRANSITION", payload, self.context
         )
         for record, prior in orders:
             self._apply_order(writer, record, prior, audit.sequence)
         for fill in fills:
-            insert_pending(writer, fill, audit.sequence)
+            insert_pending(writer, fill, audit.sequence, money_codec=_MONEY_CODEC)
         event_id = outbox_pending(
             writer, self.owner.clock, self.context, _KIND, payload, audit.sequence
         )

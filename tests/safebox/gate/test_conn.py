@@ -206,3 +206,55 @@ def test_rewinding_or_exactly_expired_clock_refuses_and_releases(values: list[in
             read_write(lease, clock=RewindingClock(values))
         assert lease.closed
     assert pool.connection_count == 0
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("verb", "key.activate"),
+        ("verb", "gate.read"),
+        ("v", True),
+        ("v", 2),
+        ("peer", "core"),
+        ("uid", 1001),
+        ("key", "unlisted"),
+    ],
+    ids=[
+        "human-verb",
+        "read-verb",
+        "bool-version",
+        "unknown-version",
+        "outer-peer",
+        "outer-uid",
+        "outer-key",
+    ],
+)
+def test_valid_golden_payload_cannot_authorize_other_outer_metadata(
+    field: str, value: object
+) -> None:
+    original = golden()
+    baseline = json.loads(original)
+    changed = json.loads(original)
+    payload = json.dumps(baseline["payload"], sort_keys=True, separators=(",", ":")).encode("ascii")
+    independent = guard_wire.decode(guard_wire.WriteRequest, payload)
+    assert guard_wire.encode(independent) == payload
+    assert independent.request_id == "SYNTHETIC_E7_REQUEST"
+    assert decode_write(original).request_id == independent.request_id
+    changed[field] = value
+    differences = {
+        key
+        for key in changed
+        if key not in baseline
+        or type(changed[key]) is not type(baseline[key])
+        or changed[key] != baseline[key]
+    }
+    assert differences == {field}
+    assert set(baseline) <= set(changed)
+    changed_payload = json.dumps(changed["payload"], sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    assert changed_payload == payload
+    altered = json.dumps(changed, sort_keys=True, separators=(",", ":")).encode("ascii")
+    assert altered != original
+    with pytest.raises(FrameError, match=r"invalid gate\.write frame"):
+        decode_write(altered)

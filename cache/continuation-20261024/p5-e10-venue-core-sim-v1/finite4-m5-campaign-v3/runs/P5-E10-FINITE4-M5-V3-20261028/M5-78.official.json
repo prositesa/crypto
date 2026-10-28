@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires",
+   "kind": "failed",
+   "fingerprint": "6c147a3d8ba66419cba01fa4a6daa122f4d58633ad99d993861a502f220774bb",
+   "lines": [
+    "E       AssertionError: assert Decimal('5') == 2",
+    "E        +  where Decimal('5') = CoreOrder(order_id='SIM-USD_M:BTCUSDT-3', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000003', purpose=<DispatchPur"
+   ]
+  }
+ ],
+ "skips": {}
+}

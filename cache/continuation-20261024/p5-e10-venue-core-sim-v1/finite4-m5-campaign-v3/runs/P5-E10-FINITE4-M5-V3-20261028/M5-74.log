@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_ioc_remainder_never_survives_later_book _________________
+
+    def test_ioc_remainder_never_survives_later_book() -> None:
+        engine, clock = core()
+        engine.observe(frame(asks=(("101", "1"),)))
+        result = engine.accept(order(engine.profile, quantity="3", price="101", tif=TimeInForce.IOC))
+        assert result.executed_quantity == 1
+>       assert result.status is OrderStatus.EXPIRED
+E       AssertionError: assert <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderStatus.EXPIRED: 'EXPIRED'>
+E        +  where <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.BUY: 'BUY'>, stp=<StpMode.NONE: 'NONE'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('3'), price=Decimal('101'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False), status=<OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>, fills=(CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('101'), maker=False, commission=Decimal('0.0505'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),), ready_ns=1800000000000000000, updated_ns=1800000000000000000, resting=True, expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.EXPIRED: 'EXPIRED'> = OrderStatus.EXPIRED
+
+tests/unit/sim/test_venue_core.py:56: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book
+1 failed in 0.65s

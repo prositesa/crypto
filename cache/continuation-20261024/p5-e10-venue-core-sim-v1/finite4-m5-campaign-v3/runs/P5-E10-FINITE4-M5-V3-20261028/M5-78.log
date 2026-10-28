@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_reduce_only_closes_without_flipping_and_wrong_side_expires ________
+
+    def test_reduce_only_closes_without_flipping_and_wrong_side_expires() -> None:
+        engine, _ = core()
+        engine.observe(frame())
+        engine.accept(order(engine.profile, quantity="2"))
+        wrong = engine.accept(order(engine.profile, serial=2, reduce_only=True))
+        assert not wrong.fills
+        assert engine.quantity == 2
+        closing = engine.accept(
+            order(engine.profile, serial=3, quantity="5", side=Side.SELL, reduce_only=True)
+        )
+>       assert closing.executed_quantity == 2
+E       AssertionError: assert Decimal('5') == 2
+E        +  where Decimal('5') = CoreOrder(order_id='SIM-USD_M:BTCUSDT-3', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000003', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS00BDTERPJ2M93M02YW8PWF18C63S', side=<Side.SELL: 'SELL'>, stp=<StpMode.NONE: 'NONE'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('5'), price=None, tif=None, good_till_date_ms=None, reduce_only=True), status=<OrderStatus.FILLED: 'FILLED'>, fills=(CoreFill(order_id='SIM-USD_M:BTCUSDT-3', quantity=Decimal('5'), price=Decimal('99'), maker=False, commission=Decimal('0.2475'), realized_pnl=Decimal('-4.0000'), utc_ns=1800000000000000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),), ready_ns=1800000000000000000, updated_ns=1800000000000000000, resting=True, expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').executed_quantity
+
+tests/unit/sim/test_venue_core.py:137: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires
+1 failed in 0.69s

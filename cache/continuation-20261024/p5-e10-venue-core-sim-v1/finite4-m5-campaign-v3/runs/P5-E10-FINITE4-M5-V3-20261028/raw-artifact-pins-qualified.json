@@ -1,0 +1,195 @@
+{
+  "status": "GREEN_EXACT_FOUR_NATIVE_MUTANTS_RAW27_REQUALIFIED",
+  "source_head": "54f4fa35d5dafa5e9f3494a11d73a3201a0dfe25",
+  "source_zip_sha256": "9ef34a06b984f14f582535f7f6177b085a22d2db4e75174200f7b2bd5dfcf6d3",
+  "manifest_sha256": "43b35eddbb76582665805664275285d85ea35a2a43edfcf18ff8a963f9df755d",
+  "host_qualified_sha256": "6ee5b152640ef5d0fcf9872ae235c21d18296363f63127af538aefe5b30ade91",
+  "native_result_sha256": "5b780d7cd602b9d4161664a4de4209a3e9a46c17f59c2c3a11798d5c851282b4",
+  "container_log_sha256": "1bcca3afc2acd7c3e57c05bc5e7542eb90bbfb4314ff306963973fc867fd0ec2",
+  "review_sha256": "acd4a05040f7f63babacb4b38fe66620322164ea7c0703bca3223f39daad9fb1",
+  "release_sha256": "13fd90adf08deb22f434223ae4478bf077f01b38f5650ca26a05280467617ebd",
+  "actual_processes": 9,
+  "actual_mutation_processes": 4,
+  "actual_named_assertion_failures": [
+    {
+      "mutant": "M5-70",
+      "node": "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+      "class": "builtins.AssertionError",
+      "terminal_frame": {
+        "function": "test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+        "line": 97,
+        "path": "tests/unit/sim/test_venue_core.py",
+        "sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb"
+      }
+    },
+    {
+      "mutant": "M5-74",
+      "node": "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+      "class": "builtins.AssertionError",
+      "terminal_frame": {
+        "function": "test_ioc_remainder_never_survives_later_book",
+        "line": 56,
+        "path": "tests/unit/sim/test_venue_core.py",
+        "sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb"
+      }
+    },
+    {
+      "mutant": "M5-75",
+      "node": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+      "class": "builtins.AssertionError",
+      "terminal_frame": {
+        "function": "test_crossing_gtx_rejected_even_on_touch",
+        "line": 81,
+        "path": "tests/unit/sim/test_venue_core.py",
+        "sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb"
+      }
+    },
+    {
+      "mutant": "M5-75",
+      "node": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]",
+      "class": "builtins.AssertionError",
+      "terminal_frame": {
+        "function": "test_crossing_gtx_rejected_even_on_touch",
+        "line": 81,
+        "path": "tests/unit/sim/test_venue_core.py",
+        "sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb"
+      }
+    },
+    {
+      "mutant": "M5-78",
+      "node": "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires",
+      "class": "builtins.AssertionError",
+      "terminal_frame": {
+        "function": "test_reduce_only_closes_without_flipping_and_wrong_side_expires",
+        "line": 137,
+        "path": "tests/unit/sim/test_venue_core.py",
+        "sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb"
+      }
+    }
+  ],
+  "pristine_and_restored_passed_calls": 10,
+  "trials": [
+    {
+      "name": "baseline",
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 5
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\baseline.official.json": "a783c2ed41e91686ec7ce3b06fcdc4e22aa2132fd39625578fbcd26fdd11d5c2",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\baseline.observation.json": "156221f028080cb4767787b16d83d7300acb97959860e80440905f3ab3bb6537",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\baseline.log": "1997c803566c9ea96ab164bee3c2f662c3c0ed368416a49a4483ec63a25ee54e"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-70",
+      "pytest_exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-70.official.json": "649c752c0c781e3b42d207a444d39415e6280cc1bb89c6e29b7e4edc4e0d7604",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-70.observation.json": "b198f1d3b1d8581a595d03626a71699244eb43421e9cc7b597ab5b103b2739e6",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-70.log": "6ef0a1f3fbd75fa8fc3f68958fbde8f7755dbb13968798f8df42df1799de7f9c"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-70-restored",
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-70-restored.official.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-70-restored.observation.json": "2435c14ffdfd871ebc6c3c05aa8441d686531ad354a55ab3718aaf737dcb01ff",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-70-restored.log": "1ab9905d8b0f34f6d791ff7da4efa2de0f7f3e282a078758cc0496cc0230c0f0"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-74",
+      "pytest_exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-74.official.json": "aee5e91ba86564d6eabffbb1ed62b0447eadf55bdf38cb820afba916a3be2417",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-74.observation.json": "c2fd90cf02c588c06547d9a286b47637f20557476d4c827dfb67df3a80cc625c",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-74.log": "cd6f22b1f6d2581808420278b319411d1b735c9ae4ec68419ad119b1cc4c0570"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-74-restored",
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-74-restored.official.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-74-restored.observation.json": "08736d713044e9ed9d2ba67e2d036c4ba63ba6c562adf8467c526a5c75e98f16",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-74-restored.log": "212504876166ec78d6893ba7cb632e14878599d119e4df02390a6a5464c97ea0"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-75",
+      "pytest_exit": 1,
+      "outcomes": {
+        "failed": 2
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-75.official.json": "d7f009ce73da18d0b2f56c1af9bc5e409acfbd1d768e8dd42a0819540e831616",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-75.observation.json": "bc216bc2839422d6efed9f7bbd6c12d918339bd969afa2e4ba5bff479aea6bb1",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-75.log": "68b57dde9df623fddc4b26d833d15303b5b846a12706142c675d5e4337325111"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-75-restored",
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 2
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-75-restored.official.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-75-restored.observation.json": "f4de8134413784e1f797341e4720a47897e105982ae3debf4969a50f96823b2d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-75-restored.log": "a65a2e135668904da5355e90568a4d7e06f5ac7b4e108ec7fe1b6ab82d6a1587"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-78",
+      "pytest_exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-78.official.json": "4943f0c44eab6c3cfc4f35c152caa487b0b0c9000db97989e8e82eb021460db6",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-78.observation.json": "fe67d8b4f58ed785cab4514b4b48058bc831a65d5d593c1eedfe10129512668c",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-78.log": "5e752f09810ebdcf6aed7c4eadc4547bb6d1cd8b97349877dba65b2d7e18690f"
+      },
+      "exact_named_source_phase_qualification": true
+    },
+    {
+      "name": "M5-78-restored",
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "artifacts": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-78-restored.official.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-78-restored.observation.json": "a9a9c9908018d82d204385afcf0601bc1271f4c47c70bad391cd65a36ec56a50",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\finite4-m5-campaign-v3\\runs\\P5-E10-FINITE4-M5-V3-20261028\\M5-78-restored.log": "41c3b06b1f0237013bf2a2d9555cfc394501d11435eed1ea4fe0a018aef42c2e"
+      },
+      "exact_named_source_phase_qualification": true
+    }
+  ],
+  "no_error_skip_deselection_foreign_or_exception_credit": true,
+  "all_native_host_source_WORK_archive_control_before_after_exact": true,
+  "retained_prior14_separate_not_fresh": true,
+  "no_native_replay_during_qualification": true,
+  "whole_E10_or_phase_acceptance": false
+}

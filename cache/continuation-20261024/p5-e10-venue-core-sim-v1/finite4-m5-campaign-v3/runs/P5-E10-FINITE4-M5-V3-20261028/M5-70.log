@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget ____
+
+    def test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        first = engine.accept(order(engine.profile, quantity="2", price="100", tif=TimeInForce.GTC))
+        second = engine.accept(
+            order(engine.profile, serial=2, quantity="2", price="100", tif=TimeInForce.GTC)
+        )
+        clock.advance_ns(1)
+        engine.observe(
+            frame(sequence=2, now=clock.now_utc_ns(), bids=(("98", "5"),), asks=(("100", "5"),))
+        )
+>       assert not engine.orders[first.order_id].fills
+E       AssertionError: assert not (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal('0.0400'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000001, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),)
+E        +  where (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal('0.0400'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000001, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),) = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.BUY: 'BUY'>, stp=<StpMode.NONE: 'NONE'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('2'), price=Decimal('100'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False), status=<OrderStatus.FILLED: 'FILLED'>, fills=(CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal('0.0400'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000001, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),), ready_ns=1800000000000000000, updated_ns=1800000000000000001, resting=True, expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').fills
+
+tests/unit/sim/test_venue_core.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget
+1 failed in 0.63s

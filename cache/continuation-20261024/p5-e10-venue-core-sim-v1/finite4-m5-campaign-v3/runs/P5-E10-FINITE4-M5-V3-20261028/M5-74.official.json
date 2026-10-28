@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+   "kind": "failed",
+   "fingerprint": "0f3c5fa8ac27e1336405b776492ca2ce44a74011d84d6b3c6f3435851d086308",
+   "lines": [
+    "E       AssertionError: assert <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderStatus.EXPIRED: 'EXPIRED'>",
+    "E        +  where <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000",
+    "E        +  and   <OrderStatus.EXPIRED: 'EXPIRED'> = OrderStatus.EXPIRED"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+E10 M5-70 exact assertion kill and restored GREEN
+E10 M5-74 exact assertion kill and restored GREEN
+E10 M5-75 exact assertion kill and restored GREEN
+E10 M5-78 exact assertion kill and restored GREEN
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T19:44:46.825929+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82096, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}", "files": 1595, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "run": {"exit": 0, "seconds": 86.4, "tail": ""}}}

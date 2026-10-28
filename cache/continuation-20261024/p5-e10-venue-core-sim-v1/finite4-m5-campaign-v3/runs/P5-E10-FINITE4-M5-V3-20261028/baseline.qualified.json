@@ -1,0 +1,24 @@
+{
+  "name": "baseline",
+  "selectors": [
+    "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+    "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+    "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch",
+    "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+  ],
+  "expected_ids": [
+    "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+    "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+    "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+    "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]",
+    "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+  ],
+  "pytest_exit": 0,
+  "outcomes": {
+    "passed": 5
+  },
+  "problems": [],
+  "official_sha256": "a783c2ed41e91686ec7ce3b06fcdc4e22aa2132fd39625578fbcd26fdd11d5c2",
+  "observation_sha256": "156221f028080cb4767787b16d83d7300acb97959860e80440905f3ab3bb6537",
+  "log_sha256": "1997c803566c9ea96ab164bee3c2f662c3c0ed368416a49a4483ec63a25ee54e"
+}

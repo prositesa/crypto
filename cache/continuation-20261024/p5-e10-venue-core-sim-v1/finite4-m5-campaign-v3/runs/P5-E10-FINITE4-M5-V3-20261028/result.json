@@ -1,0 +1,205 @@
+{
+  "status": "FINITE_FOUR_STRICT_GREEN",
+  "source_head": "54f4fa35d5dafa5e9f3494a11d73a3201a0dfe25",
+  "source_zip_sha256": "9ef34a06b984f14f582535f7f6177b085a22d2db4e75174200f7b2bd5dfcf6d3",
+  "source_manifest_sha256": "43b35eddbb76582665805664275285d85ea35a2a43edfcf18ff8a963f9df755d",
+  "bundle": {
+    "catalogue.json": "d72e1030dd50315774a2de245342e7ab05f8e895bd7e6a2fbee34b9101835116",
+    "common.py": "8fe6866c1bac22b9060a73cd4c8c046f8ea2b14a9a4504333d7eb2fed21349f6",
+    "controller.py": "aa4d0eb149edef171a48d7dbaa016dfef6325cb6f371f4ad59ce059004c05095",
+    "inner.py": "fcfc70dbf1d765fe176b70c1bdfe56e7b347d367851026b696dce719614a8634",
+    "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5"
+  },
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "platform": "linux",
+  "mutations": [
+    {
+      "id": "M5-70",
+      "killed": true,
+      "restored_exact": true,
+      "trial": {
+        "name": "M5-70",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "official_sha256": "649c752c0c781e3b42d207a444d39415e6280cc1bb89c6e29b7e4edc4e0d7604",
+        "observation_sha256": "b198f1d3b1d8581a595d03626a71699244eb43421e9cc7b597ab5b103b2739e6",
+        "log_sha256": "6ef0a1f3fbd75fa8fc3f68958fbde8f7755dbb13968798f8df42df1799de7f9c"
+      },
+      "restored": {
+        "name": "M5-70-restored",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "2435c14ffdfd871ebc6c3c05aa8441d686531ad354a55ab3718aaf737dcb01ff",
+        "log_sha256": "1ab9905d8b0f34f6d791ff7da4efa2de0f7f3e282a078758cc0496cc0230c0f0"
+      }
+    },
+    {
+      "id": "M5-74",
+      "killed": true,
+      "restored_exact": true,
+      "trial": {
+        "name": "M5-74",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "official_sha256": "aee5e91ba86564d6eabffbb1ed62b0447eadf55bdf38cb820afba916a3be2417",
+        "observation_sha256": "c2fd90cf02c588c06547d9a286b47637f20557476d4c827dfb67df3a80cc625c",
+        "log_sha256": "cd6f22b1f6d2581808420278b319411d1b735c9ae4ec68419ad119b1cc4c0570"
+      },
+      "restored": {
+        "name": "M5-74-restored",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "08736d713044e9ed9d2ba67e2d036c4ba63ba6c562adf8467c526a5c75e98f16",
+        "log_sha256": "212504876166ec78d6893ba7cb632e14878599d119e4df02390a6a5464c97ea0"
+      }
+    },
+    {
+      "id": "M5-75",
+      "killed": true,
+      "restored_exact": true,
+      "trial": {
+        "name": "M5-75",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+          "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 2
+        },
+        "problems": [],
+        "official_sha256": "d7f009ce73da18d0b2f56c1af9bc5e409acfbd1d768e8dd42a0819540e831616",
+        "observation_sha256": "bc216bc2839422d6efed9f7bbd6c12d918339bd969afa2e4ba5bff479aea6bb1",
+        "log_sha256": "68b57dde9df623fddc4b26d833d15303b5b846a12706142c675d5e4337325111"
+      },
+      "restored": {
+        "name": "M5-75-restored",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+          "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 2
+        },
+        "problems": [],
+        "official_sha256": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+        "observation_sha256": "f4de8134413784e1f797341e4720a47897e105982ae3debf4969a50f96823b2d",
+        "log_sha256": "a65a2e135668904da5355e90568a4d7e06f5ac7b4e108ec7fe1b6ab82d6a1587"
+      }
+    },
+    {
+      "id": "M5-78",
+      "killed": true,
+      "restored_exact": true,
+      "trial": {
+        "name": "M5-78",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "official_sha256": "4943f0c44eab6c3cfc4f35c152caa487b0b0c9000db97989e8e82eb021460db6",
+        "observation_sha256": "fe67d8b4f58ed785cab4514b4b48058bc831a65d5d593c1eedfe10129512668c",
+        "log_sha256": "5e752f09810ebdcf6aed7c4eadc4547bb6d1cd8b97349877dba65b2d7e18690f"
+      },
+      "restored": {
+        "name": "M5-78-restored",
+        "selectors": [
+          "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+        ],
+        "expected_ids": [
+          "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "a9a9c9908018d82d204385afcf0601bc1271f4c47c70bad391cd65a36ec56a50",
+        "log_sha256": "41c3b06b1f0237013bf2a2d9555cfc394501d11435eed1ea4fe0a018aef42c2e"
+      }
+    }
+  ],
+  "native_processes": 9,
+  "actual_mutation_processes": 4,
+  "identity_policy": "Full SOURCE endpoints+per-target type/hash guard; full executed WORK+dirs/inverse and ZIPmembers/all5controls every boundary; no transient unused-mirror drift claim",
+  "whole_phase_acceptance": false,
+  "baseline": {
+    "name": "baseline",
+    "selectors": [
+      "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+      "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+      "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch",
+      "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+    ],
+    "expected_ids": [
+      "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+      "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+      "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+      "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]",
+      "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+    ],
+    "pytest_exit": 0,
+    "outcomes": {
+      "passed": 5
+    },
+    "problems": [],
+    "official_sha256": "a783c2ed41e91686ec7ce3b06fcdc4e22aa2132fd39625578fbcd26fdd11d5c2",
+    "observation_sha256": "156221f028080cb4767787b16d83d7300acb97959860e80440905f3ab3bb6537",
+    "log_sha256": "1997c803566c9ea96ab164bee3c2f662c3c0ed368416a49a4483ec63a25ee54e"
+  },
+  "final_source_work_archive_controls_exact": true
+}

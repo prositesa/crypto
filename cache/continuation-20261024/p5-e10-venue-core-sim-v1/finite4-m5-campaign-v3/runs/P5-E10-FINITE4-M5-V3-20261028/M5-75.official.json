@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+   "kind": "failed",
+   "fingerprint": "9a041d5ea44cf0a9ba99c0050dd8eea5e57730a24cb8d46325aa9d1d1eaf0a30",
+   "lines": [
+    "E       AssertionError: assert <OrderStatus.FILLED: 'FILLED'> is <OrderStatus.REJECTED: 'REJECTED'>",
+    "E        +  where <OrderStatus.FILLED: 'FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', pu",
+    "E        +  and   <OrderStatus.REJECTED: 'REJECTED'> = OrderStatus.REJECTED"
+   ]
+  },
+  {
+   "id": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]",
+   "kind": "failed",
+   "fingerprint": "425a796bcd8f8dca7d3d0c66ad143d12fc7a07f1c73d90275eb0219e29029fbb",
+   "lines": [
+    "E       AssertionError: assert <OrderStatus.FILLED: 'FILLED'> is <OrderStatus.REJECTED: 'REJECTED'>",
+    "E        +  where <OrderStatus.FILLED: 'FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', pu",
+    "E        +  and   <OrderStatus.REJECTED: 'REJECTED'> = OrderStatus.REJECTED"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,36 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______________ test_crossing_gtx_rejected_even_on_touch[BUY-101] _______________
+
+side = <Side.BUY: 'BUY'>, price = '101'
+
+    @pytest.mark.parametrize(("side", "price"), [(Side.BUY, "101"), (Side.SELL, "99")])
+    def test_crossing_gtx_rejected_even_on_touch(side: Side, price: str) -> None:
+        engine, _ = core()
+        engine.observe(frame())
+        result = engine.accept(order(engine.profile, side=side, price=price, tif=TimeInForce.GTX))
+>       assert result.status is OrderStatus.REJECTED
+E       AssertionError: assert <OrderStatus.FILLED: 'FILLED'> is <OrderStatus.REJECTED: 'REJECTED'>
+E        +  where <OrderStatus.FILLED: 'FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.BUY: 'BUY'>, stp=<StpMode.NONE: 'NONE'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('1'), price=Decimal('101'), tif=<TimeInForce.GTX: 'GTX'>, good_till_date_ms=None, reduce_only=False), status=<OrderStatus.FILLED: 'FILLED'>, fills=(CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('101'), maker=False, commission=Decimal('0.0505'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),), ready_ns=1800000000000000000, updated_ns=1800000000000000000, resting=True, expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.REJECTED: 'REJECTED'> = OrderStatus.REJECTED
+
+tests/unit/sim/test_venue_core.py:81: AssertionError
+______________ test_crossing_gtx_rejected_even_on_touch[SELL-99] _______________
+
+side = <Side.SELL: 'SELL'>, price = '99'
+
+    @pytest.mark.parametrize(("side", "price"), [(Side.BUY, "101"), (Side.SELL, "99")])
+    def test_crossing_gtx_rejected_even_on_touch(side: Side, price: str) -> None:
+        engine, _ = core()
+        engine.observe(frame())
+        result = engine.accept(order(engine.profile, side=side, price=price, tif=TimeInForce.GTX))
+>       assert result.status is OrderStatus.REJECTED
+E       AssertionError: assert <OrderStatus.FILLED: 'FILLED'> is <OrderStatus.REJECTED: 'REJECTED'>
+E        +  where <OrderStatus.FILLED: 'FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.SELL: 'SELL'>, stp=<StpMode.NONE: 'NONE'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('1'), price=Decimal('99'), tif=<TimeInForce.GTX: 'GTX'>, good_till_date_ms=None, reduce_only=False), status=<OrderStatus.FILLED: 'FILLED'>, fills=(CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('99'), maker=False, commission=Decimal('0.0495'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),), ready_ns=1800000000000000000, updated_ns=1800000000000000000, resting=True, expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.REJECTED: 'REJECTED'> = OrderStatus.REJECTED
+
+tests/unit/sim/test_venue_core.py:81: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]
+FAILED tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]
+2 failed in 0.65s

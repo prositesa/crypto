@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+   "kind": "failed",
+   "fingerprint": "c3a2a7e5b123640761790f2a3fd6534c085209be32fa1cf7ce039ebc57a48b0c",
+   "lines": [
+    "E       AssertionError: assert not (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal('0.0400'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000001, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),)",
+    "E        +  where (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal('0.0400'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000000000001, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),) = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderReq"
+   ]
+  }
+ ],
+ "skips": {}
+}

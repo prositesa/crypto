@@ -1,0 +1,123 @@
+{
+  "status": "BOUNDED_BUS_AB_GREEN",
+  "source": "4cfc4da771e5a05b238740b2ad47e05e3efb06a7",
+  "source_files": 1582,
+  "zip_sha256": "e27187d0d895b5db2b2a2220a88d6ad3fd588675efd1584ced2b01da85c97198",
+  "manifest_sha256": "4683d8ce1684a478bf36653158382ba5173242a4da4b84dc23993c5690f538a5",
+  "selection_AST_validated": true,
+  "old_passed_cohorts_replayed": false,
+  "legs": {
+    "A": {
+      "exit": 0,
+      "label": "P5-E11-BUS-FIRST-A-20261028",
+      "log_sha256": "0511c19cb34a3df29231005f4aedf55a74707e93910d9ec63c4bc661ab6f3063",
+      "selection": [
+        "tests/unit/bus/test_outbox.py",
+        "tests/architecture/test_import_contracts.py"
+      ]
+    },
+    "B": {
+      "exit": 0,
+      "label": "P5-E11-BUS-FIRST-B-20261028",
+      "log_sha256": "ff9839c6f28f8b34d0997177f1263429b493b66502510e7540c887b39aae5a9e",
+      "selection": [
+        "tests/unit/bus/test_outbox.py"
+      ]
+    }
+  },
+  "actual": {
+    "A": {
+      "passed": 227,
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-BUS-DURABLE-SOURCE-20261028\\source\\.cache\\linux-gate\\P5-E11-BUS-FIRST-A-20261028\\run-0001\\summary.json",
+      "summary_sha256": "117da72b5c91b28c13fbb283e009777a298056943040632605c186fdd5466ca4",
+      "raw_log_sha256": "0511c19cb34a3df29231005f4aedf55a74707e93910d9ec63c4bc661ab6f3063",
+      "official": {
+        "label": "P5-E11-BUS-FIRST-A-20261028",
+        "head": "unknown",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-10-28T13:55:06.755876+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 112812,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 23.4,
+            "tail": "{\"files\": 1582, \"directories\": 159, \"skipped\": 0}",
+            "files": 1582,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.8,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 0,
+            "seconds": 81.2,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 227
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "passed": 5,
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-BUS-DURABLE-SOURCE-20261028\\source\\.cache\\linux-gate\\P5-E11-BUS-FIRST-B-20261028\\run-0001\\summary.json",
+      "summary_sha256": "e1a903fafeb31e83d813c498f2c46ee2fb902954747b7af41d1a3530c690edce",
+      "raw_log_sha256": "ff9839c6f28f8b34d0997177f1263429b493b66502510e7540c887b39aae5a9e",
+      "official": {
+        "label": "P5-E11-BUS-FIRST-B-20261028",
+        "head": "unknown",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-10-28T13:56:57.509597+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 104436,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 24.2,
+            "tail": "{\"files\": 1582, \"directories\": 159, \"skipped\": 0}",
+            "files": 1582,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.6,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 3.8,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 5
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "source_and_ZIP_before_after_held": true,
+  "full_E11_phase5_accepted": false,
+  "native_scope": "NEW5 actual Store crash/reopen/durable consumer cases eachleg; affected222 architecture A; integrated review and production Guard/Recon remain open"
+}

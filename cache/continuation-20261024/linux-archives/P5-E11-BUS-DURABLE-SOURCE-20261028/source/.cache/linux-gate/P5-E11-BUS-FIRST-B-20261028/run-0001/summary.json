@@ -1,0 +1,39 @@
+{
+ "label": "P5-E11-BUS-FIRST-B-20261028",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-28T13:56:57.509597+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104436,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.2,
+   "tail": "{\"files\": 1582, \"directories\": 159, \"skipped\": 0}",
+   "files": 1582,
+   "directories": 159,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

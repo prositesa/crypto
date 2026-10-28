@@ -1,0 +1,387 @@
+{
+  "phases": [
+    {
+      "id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+      "phase": "setup",
+      "outcome": "passed",
+      "raw_id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index"
+    },
+    {
+      "id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+      "phase": "call",
+      "outcome": "passed",
+      "raw_id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index"
+    },
+    {
+      "id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index",
+      "phase": "teardown",
+      "outcome": "passed",
+      "raw_id": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index"
+    }
+  ],
+  "events": [
+    {
+      "event": "call",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_perform_owner",
+        "line": 1723,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_publish",
+        "line": 1152,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_replace_complete_at",
+        "line": 604,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_write_preflight",
+        "line": 423,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_write_preflight",
+        "line": 436,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      },
+      "public_boolean": true
+    },
+    {
+      "event": "return",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_replace_complete_at",
+        "line": 644,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      },
+      "public_outcome": {
+        "shape_matches_expected": true,
+        "primary": "REPLACE_RETURNED",
+        "previous": "REPLACE_RETURNED",
+        "barrier": "PRIMARY_FSYNC_RETURNED",
+        "reason": "OK",
+        "cleanup_failed": false
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_apply_outcome",
+        "line": 1115,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_apply_outcome",
+        "line": 1122,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_publish",
+        "line": 1161,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 1,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_perform_owner",
+        "line": 1759,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_perform_owner",
+        "line": 1723,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_publish",
+        "line": 1152,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_replace_complete_at",
+        "line": 604,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_write_preflight",
+        "line": 423,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_write_preflight",
+        "line": 437,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      },
+      "public_boolean": true
+    },
+    {
+      "event": "return",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_replace_complete_at",
+        "line": 644,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      },
+      "public_outcome": {
+        "shape_matches_expected": true,
+        "primary": "REPLACE_RETURNED",
+        "previous": "REPLACE_RETURNED",
+        "barrier": "PRIMARY_FSYNC_RETURNED",
+        "reason": "OK",
+        "cleanup_failed": false
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_apply_outcome",
+        "line": 1115,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_apply_outcome",
+        "line": 1122,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_publish",
+        "line": 1161,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 2,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_perform_owner",
+        "line": 1759,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_perform_owner",
+        "line": 1723,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_publish",
+        "line": 1152,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_replace_complete_at",
+        "line": 604,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_write_preflight",
+        "line": 423,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_write_preflight",
+        "line": 437,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      },
+      "public_boolean": true
+    },
+    {
+      "event": "return",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_replace_complete_at",
+        "line": 644,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      },
+      "public_outcome": {
+        "shape_matches_expected": true,
+        "primary": "REPLACE_RETURNED",
+        "previous": "REPLACE_RETURNED",
+        "barrier": "PRIMARY_FSYNC_RETURNED",
+        "reason": "OK",
+        "cleanup_failed": false
+      }
+    },
+    {
+      "event": "call",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_apply_outcome",
+        "line": 1115,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_apply_outcome",
+        "line": 1122,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_publish",
+        "line": 1161,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    },
+    {
+      "event": "return",
+      "owner_call": 3,
+      "source": {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "function": "_perform_owner",
+        "line": 1759,
+        "file_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "matches_expected_trial_source": true
+      }
+    }
+  ],
+  "observer_errors": [],
+  "phase": "restored",
+  "exit_status": 0,
+  "raw_to_canonical": {
+    "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index": "tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index"
+  }
+}

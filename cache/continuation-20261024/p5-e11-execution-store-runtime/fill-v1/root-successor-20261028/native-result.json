@@ -1,0 +1,159 @@
+{
+  "source_head": "93ee08eed8f12ce223a5745e64396681ddb24e65",
+  "source_manifest_sha256": "19c38c12f7c1190214dac4e58ada32d1b936585d55a98fc92739e746b755a0a5",
+  "source_zip_sha256": "f3227a049f340374c56b57bc7220573302036a425f74f1a6c68ae98e7ec6cfee",
+  "files": 1578,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T13:58:13.564684+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 132156,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 16.2,
+            "tail": "{\"files\": 1578, \"directories\": 158, \"skipped\": 0}",
+            "files": 1578,
+            "directories": 158,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.8,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 41.3,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 2,
+                "passed": 18
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects",
+                  "kind": "failed",
+                  "fingerprint": "d9ae90d52f125337fb0b4f4c95e922f8dcda327629d38c56255e9c4d3a4df1e2",
+                  "lines": [
+                    "E               AssertionError: assert AuditHead(database_name='core.db', sequence=12, row_hash='0b9b5f16831724a1a8fe3405bf606193501576de64461e8b40305cd43ee82d5e') == AuditHead(database_name='core.db', sequence=11, row_hash='16e2c73cc3f220a31a8e7422b3aa9357a06e2a40619b83075f17c965e0d85c0d')",
+                    "E",
+                    "E                 Matching attributes:",
+                    "E                 ['database_name']",
+                    "E                 Differing attributes:",
+                    "E                 ['sequence', 'row_hash']",
+                    "E",
+                    "E                 Drill down into differing attribute sequence:",
+                    "E                   sequence: 12 != 11",
+                    "E",
+                    "E                 Drill down into differing attribute row_hash:",
+                    "E                   row_hash: '0b9b5f16831724a1a8fe3405bf606193501576de64461e8b40305cd43ee82d5e' != '16e2c73cc3f220a31a8e7422b3aa9357a06e2a40619b83075f17c965e0d85c0d'",
+                    "E                   - 16e2c73cc3f220a31a8e7422b3aa9357a06e2a40619b83075f17c965e0d85c0d",
+                    "E                   + 0b9b5f16831724a1a8fe3405bf606193501576de64461e8b40305cd43ee82d5e"
+                  ]
+                },
+                {
+                  "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+                  "kind": "failed",
+                  "fingerprint": "25bacfcdd1a88f386951505773e2ca097a79d3324dc1ca9e05a8f4b8a3b09497",
+                  "lines": [
+                    "E       AssertionError: assert ['src/trader/execution/oms.py:N [SCOPE-LATER] class OMS'] == []",
+                    "E",
+                    "E         Left contains one more item: 'src/trader/execution/oms.py:N [SCOPE-LATER] class OMS'",
+                    "E",
+                    "E         Full diff:",
+                    "E         - []",
+                    "E         + [",
+                    "E         +     'src/trader/execution/oms.py:N [SCOPE-LATER] class OMS',",
+                    "E         + ]"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "9cf6d34a1e473a767063cf1d1075c871c3776beac5d5a7c8067cb0236b308828"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T13:58:13.897113+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 105640,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 16.1,
+            "tail": "{\"files\": 1578, \"directories\": 158, \"skipped\": 0}",
+            "files": 1578,
+            "directories": 158,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.9,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 7.5,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 15
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects",
+                  "kind": "failed",
+                  "fingerprint": "d9ae90d52f125337fb0b4f4c95e922f8dcda327629d38c56255e9c4d3a4df1e2",
+                  "lines": [
+                    "E               AssertionError: assert AuditHead(database_name='core.db', sequence=12, row_hash='0b9b5f16831724a1a8fe3405bf606193501576de64461e8b40305cd43ee82d5e') == AuditHead(database_name='core.db', sequence=11, row_hash='16e2c73cc3f220a31a8e7422b3aa9357a06e2a40619b83075f17c965e0d85c0d')",
+                    "E",
+                    "E                 Matching attributes:",
+                    "E                 ['database_name']",
+                    "E                 Differing attributes:",
+                    "E                 ['sequence', 'row_hash']",
+                    "E",
+                    "E                 Drill down into differing attribute sequence:",
+                    "E                   sequence: 12 != 11",
+                    "E",
+                    "E                 Drill down into differing attribute row_hash:",
+                    "E                   row_hash: '0b9b5f16831724a1a8fe3405bf606193501576de64461e8b40305cd43ee82d5e' != '16e2c73cc3f220a31a8e7422b3aa9357a06e2a40619b83075f17c965e0d85c0d'",
+                    "E                   - 16e2c73cc3f220a31a8e7422b3aa9357a06e2a40619b83075f17c965e0d85c0d",
+                    "E                   + 0b9b5f16831724a1a8fe3405bf606193501576de64461e8b40305cd43ee82d5e"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "3a34490ee1deb8000a073ff54007a143991a0573edb32c17e7692c2c2f0e24e9"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

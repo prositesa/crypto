@@ -20,8 +20,10 @@ from si2_common import (BUNDLE, PAYLOAD_SHA, TARGETS, gate_module, inventory, lo
                         mutated_files, payload_at, qualify, require, selector_ast,
                         sha, verify_pins, write_json, contracts_at, causal_contract_checks, node_matches)
 
+from r4_support import (R4_BUNDLE as BUNDLE, OLD_BUNDLE, POLICY_SHA, OLD_RUN, contracts_checked, validate_seal, create_recovery_seal, initial_source_pins)
+
 HERE = Path(__file__).resolve().parent
-INPUT = HERE.parent
+INPUT = HERE
 CANONICAL = Path("C:/Users/NSDAA/CRYPTO")
 CACHE = CANONICAL / ".cache/continuation-20261024"
 PLAN_SHA = "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
@@ -106,6 +108,7 @@ def preflight(archive):
         require(not Path(name).is_absolute() and ".." not in Path(name).parts and "\\" not in name, "unsafe manifest path")
         require(bool(re.fullmatch("[0-9a-f]{64}", digest)), "invalid source pin")
     verify_pins(source, pins)
+    initial_source_pins(source, pins)
     archive_zip = archive / "source.zip"
     require(sha(archive_zip.read_bytes()) == manifest["archive_sha256"], "frozen source ZIP hash differs")
     with zipfile.ZipFile(archive_zip) as package:
@@ -118,7 +121,7 @@ def preflight(archive):
     require(inventory(source, gate.PRUNED_DIRECTORIES) == pins, "source inventory differs from manifest")
     require(sha((CANONICAL / ".cache/si-design/PLAN.md").read_bytes()) == PLAN_SHA, "effective SI plan changed; requalify scope")
     payload, original_selectors = payload_at(INPUT / "payload.json")
-    contracts, payload, selectors = contracts_at(HERE, source, payload)
+    contracts, payload, selectors = contracts_checked(HERE, source, payload, archive)
     require(sha((HERE / "root-r3-contract-disposition-v1.json").read_bytes()) == contracts["root_disposition_sha256"], "ROOT R3 disposition drift")
     retained_path = contained(Path(contracts["retained_baseline"]["path"]), CACHE, "retained baseline")
     require(sha(retained_path.read_bytes()) == contracts["retained_baseline"]["sha256"], "retained baseline input drift")
@@ -136,7 +139,18 @@ def preflight(archive):
         edits.append({"id": item["id"], "selectors": item["tests"],
                       "mutated_target_sha256": {name: sha(data) for name, data in changed.items()}})
     verify_pins(source, pins)
-    return {"schema": "si2-strict-linux-controller-preflight-v1", "status": "STATIC_ONLY_NATIVE_NOT_EXECUTED",
+    resume = None
+    if (HERE / "resume-seal.json").is_file():
+        sealed = load(HERE / "resume-seal.json")
+        resumed = validate_seal(HERE.parent / "runs" / OLD_RUN, sealed, manifest, contracts)
+        resume = {"retained_mutation_trials":len(resumed["completed"]), "missing_mutation_trials":len(resumed["missing"]),
+                  "new_native_trials":len(resumed["missing"])+3, "fresh_baseline_nodes":179,
+                  "resume_seal_sha256":sha((HERE / "resume-seal.json").read_bytes()),
+                  "original_host_qualified":"ABSENT", "old_whole_attempt":"RED_OR_UNQUALIFIED",
+                  "wrapper_footer":sealed["companion"]["original_wrapper_footer"]}
+    require(sha((HERE / "recovery-policy.json").read_bytes()) == POLICY_SHA, "Root recovery policy changed")
+    return {"identity_policy_sha256":POLICY_SHA, "old_r3_bundle":OLD_BUNDLE, "resumption":resume,
+            "resume_seal_sha256":resume["resume_seal_sha256"] if resume else None, "schema": "si2-strict-linux-controller-preflight-v1", "status": "STATIC_ONLY_NATIVE_NOT_EXECUTED",
             "source_head": manifest["head"], "source_manifest_sha256": sha(manifest_path.read_bytes()),
             "source_pins": len(pins), "source_zip_sha256": manifest["archive_sha256"], "payload_sha256": PAYLOAD_SHA, "bundle": bundle_pins(),
             "effective_si_plan_sha256": PLAN_SHA, "source_gate_sha256": pins["scripts/linux_gate.py"],
@@ -167,9 +181,15 @@ def execute(archive, release_path, label):
     release_path = contained(release_path, CACHE, "execution release")
     release = load(release_path)
     require(release["status"] == "RELEASED_AFTER_INDEPENDENT_REVIEW", "ROOT execution release missing")
-    for key in ("source_head", "source_manifest_sha256", "source_zip_sha256", "payload_sha256", "bundle", "contracts_sha256", "root_disposition_sha256"):
+    for key in ("source_head", "source_manifest_sha256", "source_zip_sha256", "payload_sha256", "bundle", "contracts_sha256", "root_disposition_sha256", "identity_policy_sha256", "resume_seal_sha256", "old_r3_bundle"):
         require(release[key] == prepared[key], "release does not bind " + key)
+    require(prepared["resumption"] is not None and prepared["resumption"]["retained_mutation_trials"] == 29
+            and prepared["resumption"]["missing_mutation_trials"] == 59, "sealed exact29 prior required")
+    require(release.get("remaining_mutation_trials") == 59 and release.get("required_mutation_obligations") == 88,
+            "Root missing-only scope differs")
     review = bound_receipt(release, "independent_review")
+    require(review.get("identity_policy_sha256") == POLICY_SHA
+            and review.get("resume_seal_sha256") == prepared["resume_seal_sha256"], "integrated review does not bind actual recovery seal/policy")
     require(review["status"] == "CLOSED" and review["findings_count"] == 0 and review["bundle"] == prepared["bundle"], "controller review is not closed on exact bundle")
     require(review.get("contracts_sha256") == prepared["contracts_sha256"] and review.get("source_head") == prepared["source_head"], "review does not bind R3 contracts/source")
     semantic = "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
@@ -195,11 +215,12 @@ def execute(archive, release_path, label):
     write_json(out / "preflight.json", prepared)
     write_json(out / "execution-release.json", release)
     spec = gate.ContainerSpec(image=image_before,
-        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "-B", "-X", "pycache_prefix=/scratch/si2-inner-r3", "/si2-control/inner.py", expected_runtime["python"], expected_runtime["machine"], prepared["source_zip_sha256"], semantic)),
+        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "-B", "-X", "pycache_prefix=/scratch/si2-inner-r4", "/si2-control/inner.py", expected_runtime["python"], expected_runtime["machine"], prepared["source_zip_sha256"], semantic, json.dumps(prepared["bundle"], sort_keys=True, separators=(",", ":")), prepared["resume_seal_sha256"])),
         platform=expected_runtime["docker_platform"],
         mounts=(gate.source_mount(source), gate.Mount(target=gate.SCRATCH),
                 gate.Mount(target="/si2-control", source=str(HERE), kind="bind", readonly=True),
                 gate.Mount(target="/si2-input", source=str(INPUT), kind="bind", readonly=True),
+                gate.Mount(target="/si2-prior", source=str(HERE.parent / "runs" / OLD_RUN), kind="bind", readonly=True),
                 gate.Mount(target="/si2-archive", source=str(archive.resolve()), kind="bind", readonly=True),
                 gate.Mount(target="/si2-evidence", source=str(out), kind="bind")),
         labels=((gate.LABEL_KEY, "1"), (gate.LABEL_KEY + ".label", label), (gate.LABEL_KEY + ".step", "SI2-strict44x2")))
@@ -220,8 +241,12 @@ def execute(archive, release_path, label):
         require(native.get("python") == expected_runtime["python"] and native.get("machine") == expected_runtime["machine"] and native.get("platform") == "linux", "native campaign runtime differs from qualified full gate")
         require(native.get("source_zip_sha256") == prepared["source_zip_sha256"] and native.get("source_zip_before_after_exact") is True, "native ZIP identity not qualified")
         require(native.get("contracts_sha256") == prepared["contracts_sha256"] and native.get("semantic_adjudication", {}).get("X17") == semantic, "native R3 contract/semantic release differs")
-        require(native.get("status") == "STRICT_LINUX_44X2_GREEN" and native.get("final_source_and_scratch_identity_exact") is True, "strict campaign is not green")
-        result["status"] = "STRICT_LINUX_44X2_GREEN_PENDING_ROOT_ACCEPTANCE"
+        require(native.get("status") == "STRICT_R4_COMBINED_88_GREEN" and native.get("final_source_and_scratch_identity_exact") is True, "strict campaign is not green")
+        require(native.get("resume_seal_sha256") == prepared["resume_seal_sha256"]
+                and native.get("qualified_mutation_obligations") == 88 and native.get("retained_mutation_trials") == 29
+                and native.get("actual_mutation_trials") == 59 and native.get("native_trials_executed") == 62,
+                "exact retained29/new59 plus3freshcontrols required")
+        result["status"] = "STRICT_R4_COMBINED_88_GREEN_PENDING_ROOT_ACCEPTANCE"
         result["acceptance_exit"] = 0
     except BaseException as exc:
         result["status"] = "RED_OR_UNQUALIFIED"
@@ -247,11 +272,27 @@ def main():
     check = sub.add_parser("preflight")
     check.add_argument("archive", type=Path)
     check.add_argument("--report", type=Path, required=True)
+    seal = sub.add_parser("seal")
+    seal.add_argument("archive", type=Path)
     run = sub.add_parser("execute")
     run.add_argument("archive", type=Path)
     run.add_argument("--release", type=Path, required=True)
     run.add_argument("--label", required=True)
     args = parser.parse_args()
+    if args.mode == "seal":
+        preflight(args.archive)
+        require(not (HERE / "resume-seal.json").exists(), "sealed prior is append-only")
+        source = args.archive.resolve() / "source"
+        gate = gate_module(source)
+        sealed = create_recovery_seal(HERE, args.archive.resolve(), HERE.parent / "runs" / OLD_RUN, gate)
+        write_json(HERE / "recovery-companion.json", sealed["companion"])
+        write_json(HERE / "resume-seal.json", sealed)
+        print(json.dumps({"status":"USER_PAUSE_COMPONENT_RECOVERY29_ONLY_SEALED_NOT_WHOLE_GREEN",
+                          "seal_sha256":sha((HERE / "resume-seal.json").read_bytes()),
+                          "companion_sha256":sha((HERE / "recovery-companion.json").read_bytes()),
+                          "original_host_qualified":"ABSENT", "wrapper_footer":sealed["companion"]["original_wrapper_footer"],
+                          "retained":29, "missing":59, "native_replays":0}))
+        return 0
     if args.mode == "preflight":
         report = contained(args.report, HERE, "preflight report")
         require(not report.exists(), "never overwrite an earlier preflight")

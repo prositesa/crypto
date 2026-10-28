@@ -1,0 +1,28 @@
+{
+  "status": "NATIVE_AB_GREEN_IDENTITY_HELD_PENDING_REPORT_COUNTS_REVIEW",
+  "source": "4cfc4da771e5a05b238740b2ad47e05e3efb06a7",
+  "source_files": 1582,
+  "zip_sha256": "e27187d0d895b5db2b2a2220a88d6ad3fd588675efd1584ced2b01da85c97198",
+  "manifest_sha256": "4683d8ce1684a478bf36653158382ba5173242a4da4b84dc23993c5690f538a5",
+  "selection_AST_validated": true,
+  "old_passed_cohorts_replayed": false,
+  "legs": {
+    "A": {
+      "exit": 0,
+      "label": "P5-E11-BUS-FIRST-A-20261028",
+      "log_sha256": "0511c19cb34a3df29231005f4aedf55a74707e93910d9ec63c4bc661ab6f3063",
+      "selection": [
+        "tests/unit/bus/test_outbox.py",
+        "tests/architecture/test_import_contracts.py"
+      ]
+    },
+    "B": {
+      "exit": 0,
+      "label": "P5-E11-BUS-FIRST-B-20261028",
+      "log_sha256": "ff9839c6f28f8b34d0997177f1263429b493b66502510e7540c887b39aae5a9e",
+      "selection": [
+        "tests/unit/bus/test_outbox.py"
+      ]
+    }
+  }
+}

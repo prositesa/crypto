@@ -1,0 +1,171 @@
+{
+  "status": "RECOVERED_HOST_COMPONENT_IDENTITY_ONLY_NOT_OLD_WHOLE_GREEN",
+  "original_host_qualified": "ABSENT",
+  "original_wrapper_footer": "MISSING",
+  "actual_wrapper_records": [],
+  "wrapper_exit": "NOT_INVENTED",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux"
+  },
+  "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "actual_paused_root_chain": {
+    "recovery-policy.json": {
+      "sha256": "353281fe21300e2aee0dcc5916066607017321325ee1eb12c6e0839cc7d5010f",
+      "document": {
+        "authority": "ROOT",
+        "status": "CLAIMED_USER_PAUSE_RECOVERY_AND_MISSING_ONLY_R4",
+        "original_host_qualified": "ABSENT",
+        "official_wrapper_footer": "MISSING",
+        "found_wrapper_results": [],
+        "explicit_root_policy": "Original host was killed by user stop; missing original host qualified and optional missing wrapper footer are preserved as facts. A new recovery companion may qualify REUSE29ONLY from exact actual completed official/observation/log artifacts, bound source/runtime/image/tool/payload/contracts, completed killed+restored flags, actual paused-pristine1530 proof2ba988, native final SOURCE/WORK identity and ROOT one-signal receipts. It never upgrades whole interrupted R3 or fabricates wrapper exit/host cleanup.",
+        "reused_count": 29,
+        "only_completed_restored": true,
+        "X03_missing_restored_flag": "NOT_REUSED; rerun missing obligation only",
+        "required_mutation_obligations": 88,
+        "rounds": 2,
+        "new_R4_baselines": "Fresh exact179 positive baseline and restored179 control after each round required by ROOT policy.",
+        "identity_policy": "FullSOURCEflat+dirs endpoints; initial gate+clock pins before use; safe actualcaptured SOURCEtargets before mutation; everyboundary fullactualWORK1530/type/dir/inverse +manifest/ZIPfullmembers/allcontrols; explicitly drops transientunusedSOURCE mirror drift detection only.",
+        "no_live_R3_source_or_original_evidence_edits": true,
+        "no_signal_or_native_authorization_from_this_file": true
+      }
+    },
+    "actual-paused-pristine-proof.json": {
+      "sha256": "2ba988cb5ad9faadc4cb6f22fc59ec38f685c905d102465b9c974d30c8bec06f",
+      "document": {
+        "schema": "si2-user-paused-pristine-nochild-proof-v1",
+        "status": "ACTUAL_PAUSED_PRISTINE_NO_CHILD_READONLY_VERIFIED",
+        "observed_utc": "2026-10-28T13:45:23.749235+00:00",
+        "container_id": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+        "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "container_started_at": "2026-10-28T12:26:00.385823242Z",
+        "container_paused": true,
+        "container_state": {
+          "Status": "paused",
+          "Running": true,
+          "Paused": true,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 54948,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-10-28T12:26:00.385823242Z",
+          "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "work_identity": {
+          "READONLY_DOCKER_CP_STREAM_NO_FILES_WRITTEN": true,
+          "container_id": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+          "paused_before_after": true,
+          "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+          "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+          "expected_files": 1530,
+          "actual_files": 1530,
+          "pristine": true,
+          "file_differences": [],
+          "unknown_files": [],
+          "nonregular": [],
+          "actual_directories": 156,
+          "expected_directories": 156,
+          "directories_equal": true,
+          "extra_dirs": [],
+          "missing_dirs": []
+        },
+        "full_readonly_docker_cp_stream_output_sha256": "ee5cefe549cea435c1cc39751c35decaac85463a6ad1253328a9d0fb0b228092",
+        "actual_filemap_equals_frozen_manifest": true,
+        "filemap_sha256": "37e56e1cd997a3f104e711e70cb3c9c46559a4b970dcbf2602f6f9ccb24f6d8d",
+        "manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+        "processes": [
+          {
+            "pid": 54948,
+            "ppid": 54925,
+            "stat": "Ss",
+            "cmdline": "/sbin/docker-init -- /opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+          },
+          {
+            "pid": 54962,
+            "ppid": 54948,
+            "stat": "S",
+            "cmdline": "/opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+          },
+          {
+            "pid": 54974,
+            "ppid": 54962,
+            "stat": "S",
+            "cmdline": "/opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+          }
+        ],
+        "inner_pid": 54974,
+        "inner_ppid": 54962,
+        "inner_cmdline_argv": [
+          "/opt/venv/bin/python",
+          "-I",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/si2-inner-r3",
+          "/si2-control/inner.py",
+          "3.14.8",
+          "x86_64",
+          "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+          "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+        ],
+        "inner_cmdline": "/opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH",
+        "no_pytest_child": true,
+        "full_top_text": "PID                 PPID                STAT                COMMAND\n54948               54925               Ss                  /sbin/docker-init -- /opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH\n54962               54948               S                   /opt/venv/bin/python -I /src/scripts/linux_gate.py inner run -- /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH\n54974               54962               S                   /opt/venv/bin/python -I -B -X pycache_prefix=/scratch/si2-inner-r3 /si2-control/inner.py 3.14.8 x86_64 418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1 APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH\n",
+        "source_bundles_or_container_mutated": false,
+        "signals_or_unpause_sent": false,
+        "authorization": "Evidence only. ROOT alone may verify /proc exactcmdline+PPid and still-paused/no-child preconditions, queue ONE SIGINT to this inner in host PID namespace, then unpause exact fullCID. Never send SIGINT to PID1/wrapper."
+      }
+    },
+    "root-one-interrupt-release.json": {
+      "sha256": "e1d5bb64e91e2041b243f436a0e1726900530a9d0e7e903bf2638c23b17dd5db",
+      "document": {
+        "authority": "ROOT",
+        "status": "ONE_INTERRUPT_RELEASED_AFTER_ACTUAL_PAUSED_PRISTINE_PROOF",
+        "container": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "pid": 54974,
+        "parent": 54962,
+        "proof_sha256": "2ba988cb5ad9faadc4cb6f22fc59ec38f685c905d102465b9c974d30c8bec06f",
+        "top": [
+          [
+            54948,
+            54925
+          ],
+          [
+            54962,
+            54948
+          ],
+          [
+            54974,
+            54962
+          ]
+        ],
+        "action": "queue one SIGINT to exact inner then unpause same container; preserve actual cleanup/result; no host-final fabrication"
+      }
+    },
+    "root-one-interrupt-issued.json": {
+      "sha256": "167b59fe4bedcba27f84d0d7e61b117158ddc22c209b7d1901ae7ce03e372680",
+      "document": {
+        "status": "ONE_SIGINT_QUEUED_AND_UNPAUSED",
+        "container": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+        "helper_stdout": "ONE_SIGINT_QUEUED_TO_EXACT_INNER_54974",
+        "unpause_stdout": "7e4814d26fc0b0b20617906c1c1562e0b72b0e99dc0e56404978fb3345530354",
+        "utc": "2026-10-28T13:46:19.035766+00:00",
+        "original_host_qualified": "ABSENT; never fabricated"
+      }
+    }
+  },
+  "native_final_SOURCE_WORK_ZIP_true": true,
+  "fresh_host_SOURCE_endpoint_exact": true,
+  "whole_old_attempt": "RED_OR_UNQUALIFIED retained",
+  "qualified_reuse_count": 29,
+  "native_replays": 0
+}

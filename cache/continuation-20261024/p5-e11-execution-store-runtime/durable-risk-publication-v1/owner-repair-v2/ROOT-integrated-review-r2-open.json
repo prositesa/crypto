@@ -1,0 +1,32 @@
+{
+  "reviewer": "ROOT Codex01a18144/win-naji",
+  "source_head": "991d953929cdbbe2a1b6bfb7cdc88cad1cc8184f",
+  "status": "OPEN_CONCRETE_FINDING_NOT_NATIVE_HOLD",
+  "reviewed": [
+    "durable_repository.py complete",
+    "durable_state.py complete",
+    "risk_publication.py complete",
+    "0003_risk_publication.sql complete",
+    "risk_wiring.py complete"
+  ],
+  "findings": [
+    {
+      "priority": "P2",
+      "file": "src/trader/risk/durable_repository.py",
+      "function": "DurableRiskRepository.is_durable",
+      "problem": "Store snapshot read and native root snapshot are not one publication-consistent observation",
+      "causal_interleaving": [
+        "observer Store.load_snapshot returnsold financialroot",
+        "real native commit atomically publishes new SQLroot then swaps native root under_publication",
+        "observer financial_snapshot then acquires_publication and returnsnew financialroot",
+        "old!=new -> false AuditWriteError despite coherent actualdurability"
+      ],
+      "effect": "Spurious risk collection/admission failure during legitimate concurrent financial publication",
+      "required_fix": "Observe SQL snapshot and same encoded self._root under one publication criticalsection, preserve existing writer lockorder, do not reenter financial_snapshot inside nonreentrantLock",
+      "required_evidence": "Meaningful nativeactualStore concurrent observer/publication regression plus only changed/new affected scope",
+      "policy_limits_math": "unchanged"
+    }
+  ],
+  "native_runs_by_reviewer": 0,
+  "whole_component_or_PR_acceptance": false
+}

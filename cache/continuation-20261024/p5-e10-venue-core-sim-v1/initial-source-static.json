@@ -1,0 +1,28 @@
+{
+  "ast_parse": true,
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "ruff",
+    "check",
+    "src/trader_domain/venue_profile.py",
+    "src/trader_domain/venue_core.py",
+    "src/trader/adapters/sim/settings.py",
+    "src/trader/adapters/sim/scripts.py",
+    "src/trader/adapters/sim/exchange.py"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-e2-cold-fixtures\\\\CRYPTO\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmp4zdqJN\"\n",
+  "source": {
+    "src/trader_domain/venue_profile.py": "0d61579ca4ceef7a256c9357e73e2e4f106a3e54b5a3d6034370e1b5d225b213",
+    "src/trader_domain/venue_core.py": "f3f16d824bc7202361e9e8f049c2161bf8792b13d4638106fbf47277b218cbf6",
+    "src/trader/adapters/sim/settings.py": "b3fcf6528d9f3b43ff61263b4d7e7a2946a5cb8873a68598ce30defbfac27cbb",
+    "src/trader/adapters/sim/scripts.py": "342b7b0f39f6f8c115cfc8b762c3902c16b1a788d1ddc4ebb55d355942419ac8",
+    "src/trader/adapters/sim/exchange.py": "179a2224be53ba64513e41b3644071829b14200b5c40ef348a25671feeba0efc"
+  }
+}

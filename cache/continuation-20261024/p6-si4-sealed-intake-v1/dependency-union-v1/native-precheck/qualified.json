@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "QUALIFIED_UNION_A29_B29_ARM8_PENDING_INTEGRATED_REVIEW",
   "source_head": "7f15eaf9a83449ba63944a02a0e7fe76f0357349",
   "source_zip_sha256": "306da4ab92e052210196b639716a090685fef08a2dbe4e4bf771e4cc6c71d5d8",
   "source_manifest_sha256": "d227c4e2059bffff1f63dff3424c6f2222f121704fe3a6e8b841a013cd436bf6",
@@ -57,8 +57,22 @@
       "log_sha256": "0866868255695a6d80a7a89116985bad355c7c2f5f9d0d276459e97c2e9027cb",
       "junit_sha256": "6b87ef95995c95f2ad46dcec6a883107e4cbb16b314cefa0b38b400f25fa1ab0",
       "all_source_ZIP_adapter_image_before_after_exact": true
+    },
+    {
+      "kind": "ARM",
+      "passed": 8,
+      "new_crypto_cases_replayed": 0,
+      "affected_dependency_cases": 8,
+      "python": "3.14.8",
+      "machine": "aarch64",
+      "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+      "raw_sha256": "63e0f1fb9ba98910e92c2176e8fc1784bd89444ee6e06b0a6d9f8514ab1cc508",
+      "log_sha256": "2f636bfd695119c862640ccb428c13425230f2a3b2837599724450ce2d8c07c7",
+      "junit_sha256": "9b4510e33efc1d1e26398c432131f25d17fe01f671d2600ba7c39a74ad7f096e",
+      "all_source_ZIP_adapter_image_before_after_exact": true
     }
   ],
   "full_phase_acceptance": false,
-  "acceptance_exit": 1
+  "acceptance_exit": 0,
+  "all_source_ZIP_adapter_final_exact": true
 }

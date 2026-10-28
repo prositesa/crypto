@@ -1,0 +1,82 @@
+{
+  "status": "PUBLISHED_CLAIM_BEFORE_ARM_REGISTRATION_EDIT",
+  "owner": "/root/phase_closure_audit win-naji SAME PR20",
+  "base_head": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+  "goal": "Append exactly existing10 required delivered-foundation ARM witnesses to accepted46 prefix; independent literalguard56; no Gate judge/bootstrap/arguments/image/profile or other code changes",
+  "paths": {
+    "scripts/linux_gate.py": [
+      "ARM64_SPOT_TESTS literal tuple ONLY"
+    ],
+    "tests/unit/scaffold/test_linux_gate.py": [
+      "test_arm64_spot_list_pins_atomic_batch_keys_and_signers literal tuple/count ONLY"
+    ]
+  },
+  "before": {
+    "scripts/linux_gate.py": "ef0b50756c4bac9a4cf452396ad60142cd6c15c0f69eae5d944df8f96e555169",
+    "tests/unit/scaffold/test_linux_gate.py": "362013a93379f5f6359a92e3cf2cc5cee813766b17bde0e35ce448d0cd46ba51"
+  },
+  "existing_prefix": [
+    "tests/unit/scaffold/test_lock.py",
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/stream/test_ws_transport_live.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_determinism.py",
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py",
+    "tests/unit/vault/test_linux_vault_vectors.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "tests/unit/transport/test_signing_rsa.py",
+    "tests/unit/vault/test_process_guard.py",
+    "tests/safebox/vault/test_atomic_file_replace.py",
+    "tests/safebox/vault/test_authenticated_payload.py",
+    "tests/safebox/vault/test_composition.py",
+    "tests/safebox/vault/test_entry_payload.py",
+    "tests/safebox/vault/test_file_header.py",
+    "tests/safebox/vault/test_file_vault_read.py",
+    "tests/safebox/vault/test_held_index_auth.py",
+    "tests/safebox/vault/test_index_codec.py",
+    "tests/safebox/vault/test_key_intake.py",
+    "tests/safebox/vault/test_masker_floor.py",
+    "tests/safebox/vault/test_names.py",
+    "tests/safebox/vault/test_portable_contract.py",
+    "tests/safebox/vault/test_scrub.py",
+    "tests/safebox/vault/test_secret.py",
+    "tests/safebox/vault/test_secret_scan.py",
+    "tests/safebox/vault/test_shared_kat.py",
+    "tests/safebox/vault/test_subkeys.py",
+    "tests/safebox/vault/test_vault_contract.py",
+    "tests/safebox/vault/test_vault_key.py",
+    "tests/safebox/vault/test_writer_runtime.py",
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_custody.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_wsauth.py",
+    "tests/safebox/vault/test_atomic_batch.py"
+  ],
+  "additions": [
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_risk_publication.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/adapters/binance/test_trade_face.py"
+  ],
+  "expected_count": 56,
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "effective_amendment": "P5 AMENDMENT5 E7/SI5 ownership +engineeringABI2377: Core remains keyless/GET-only; directCorewrite/sign ARM text superseded toSB SI5; A3 does notauthorizewrites. No claimed wholeSI5senderacceptance. Root approved exact10 registration before edit. PR39 laterprefix47 wouldordinaryappend10after47->57; nofileconcurrentphysicaledit.",
+  "native": "frozen6bf9A7/B7finishedGREEN before sourceedit; newARM10 once+affectedregistration guards only, no originalARM46 replay; fullgate queuedRoot"
+}

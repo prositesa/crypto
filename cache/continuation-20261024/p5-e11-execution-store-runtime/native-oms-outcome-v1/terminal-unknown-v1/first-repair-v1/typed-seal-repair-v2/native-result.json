@@ -6,6 +6,89 @@
   "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "image_tag": "trader-linux-test:c4c2f8cdce5c",
   "image_key": "c4c2f8cdce5c",
-  "status": "RUNNING",
-  "legs": {}
+  "status": "BOUNDED_LINUX_OMS_TYPED_SEAL_GREEN",
+  "legs": {
+    "A": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T20:05:58.245011+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 134188,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 14.1,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.2,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 0,
+            "seconds": 134.7,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 7
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "7628dffac57f887c492789600f350b9e2739520b962078f421e82ab1ce9e0fea"
+    },
+    "B": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T20:05:58.587125+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 133824,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 13.9,
+            "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+            "files": 1685,
+            "directories": 166,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.2,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 134.8,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 7
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "04bb47851d478c1c2b25b2e5503c2be3db2d8ea181ab9004269b544c29258dfa"
+    }
+  },
+  "issues": [],
+  "all_source_ZIP_manifest_image_before_after_exact": true
 }

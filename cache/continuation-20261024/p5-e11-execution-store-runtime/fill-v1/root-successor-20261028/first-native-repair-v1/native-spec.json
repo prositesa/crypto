@@ -1,0 +1,25 @@
+{
+  "source_head": "27854cb1886af4327325c6ee5a23d4bb5062a1ca",
+  "source_manifest_sha256": "ff019f6c71bfd703c8d898b04e68a387b6b223e7aa870c8ed4b0c7ebcb70aa8c",
+  "source_zip_sha256": "e1e4d33c7a224499984ba5687d2ed82b1c7488f53bb07d2ab191d848f8ed6fd6",
+  "source_count": 1578,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "selectors_A": [
+    "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects"
+  ],
+  "expected_counts": {
+    "A": 3,
+    "B": 1
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "ROOT authorized failed reopen A/B and exact scope repair A; one direct stale-grant check has newly changed input. No passed functional cohort replay.",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

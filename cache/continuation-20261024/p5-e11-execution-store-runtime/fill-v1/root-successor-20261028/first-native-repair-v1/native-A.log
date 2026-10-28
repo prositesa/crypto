@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+...                                                                      [100%]
+3 passed in 33.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T14:05:14.458243+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125596, "steps": {"snapshot": {"exit": 0, "seconds": 10.6, "tail": "{\"files\": 1578, \"directories\": 158, \"skipped\": 0}", "files": 1578, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 36.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}}}}}

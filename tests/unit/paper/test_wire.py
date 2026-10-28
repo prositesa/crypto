@@ -3,7 +3,7 @@
 import asyncio
 from decimal import Decimal
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -21,6 +21,7 @@ from trader.store.repos.base import (
     sql_values,
 )
 from trader.store.repos.models import PaperOrderRow
+from trader.store.repos.events import read_events
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
 from trader_domain.market_quality import RestRttWindow
 from trader_domain.paper_money import (
@@ -32,6 +33,9 @@ from trader_domain.paper_money import (
 from trader_domain.paper_ports import decode_transition, encode_transition
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_ports import DispatchToken
+
+if TYPE_CHECKING:
+    from tests.unit.paper import Rig
 
 
 def test_hash_fault_source_is_seed_counter_deterministic_without_entropy() -> None:
@@ -95,6 +99,7 @@ def test_complete_codec_roundtrip_and_unbound_mirror_refusal(tmp_path: Path) -> 
         pytest.param(Decimal("1." + "1" * 399), 401, id="coefficient400"),
         pytest.param(Decimal("1e-31"), 33, id="derived-exponent-not-exchange30"),
         pytest.param(Decimal("1e-1022"), 1024, id="fractional-sql1024"),
+        pytest.param(Decimal("1e400"), 401, id="positive-exponent-normalization"),
         pytest.param(Decimal("1e1023"), 1024, id="integer-sql1024"),
     ],
 )
@@ -133,6 +138,57 @@ def test_derived_paper_decode_cannot_change_noncanonical_wire_money(text: str) -
         paper_decimal_from_text(text)
 
 
+def _assert_positive_exponent_and_null_codec(
+    r: "Rig", context: AuditContext, row: PaperOrderRow
+) -> None:
+    codec = PaperMoneyCodec.DERIVED_V1
+    generic = Repository(r.owner, context, money_codec=codec)
+    boundary = row.model_copy(
+        update={
+            "client_id": "codec-positive-exponent",
+            "order_id": "codec-positive-exponent-order",
+            "avg_price": Decimal("1e400"),
+        }
+    )
+    assert generic.insert(boundary, event_kind="PAPER_CODEC_CONTROL") == boundary
+    decoded = generic.get(PaperOrderRow, boundary.client_id)
+    assert decoded == boundary
+    assert decoded is not None and decoded.avg_price is not None
+    assert len(decoded.avg_price.as_tuple().digits) == 1
+    events = r.owner.call(lambda writer: read_events(writer, after=0, limit=256))
+    controls = [event for event in events if event.kind == "PAPER_CODEC_CONTROL"]
+    assert len(controls) == 1
+    assert controls[0].payload[PAPER_MONEY_CODEC_FIELD] == codec.value
+    with pytest.raises(CanonicalJsonError, match="exchange bounds"):
+        r.owner.call(
+            lambda writer: load_row(
+                writer, PaperOrderRow, (boundary.client_id,), r.clock, verify_effect=False
+            )
+        )
+    null_row = row.model_copy(update={"client_id": "codec-null", "order_id": "codec-null-order"})
+
+    def apply(writer: WriterConnection) -> None:
+        with writer.transaction():
+            payload = {
+                PAPER_MONEY_CODEC_FIELD: None,
+                "effects": {
+                    effect_key(null_row, money_codec=codec): effect_hash(null_row, money_codec=codec)
+                },
+            }
+            audit = AuditLog(writer, r.clock).append_pending("PAPER_CODEC_NULL", payload, context)
+            insert_pending(writer, null_row, audit.sequence, money_codec=codec)
+
+    r.owner.call(apply)
+    with pytest.raises(RepositoryError, match="VERSION_REFUSED"):
+        generic.get(PaperOrderRow, null_row.client_id)
+    # Unverified legacy interpretation is not version/integrity acceptance.
+    assert r.owner.call(
+        lambda writer: load_row(
+            writer, PaperOrderRow, (row.client_id,), r.clock, verify_effect=False
+        )
+    ) == row
+
+
 def test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit(
     tmp_path: Path,
 ) -> None:
@@ -152,6 +208,7 @@ def test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit
             assert sql_values(row, money_codec=codec) == sql_values(row)
             assert effect_key(row, money_codec=codec) == effect_key(row)
             assert effect_hash(row, money_codec=codec) == effect_hash(row)
+            _assert_positive_exponent_and_null_codec(r, context, row)
             legacy_row = row.model_copy(
                 update={"client_id": "codec-legacy", "order_id": "codec-legacy-order"}
             )

@@ -1,0 +1,19 @@
+{
+  "name": "B-NEW_SI4_INTAKE_CLOCK_ROLLBACK",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto"
+  ],
+  "expected_ids": [
+    "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "exit": 1,
+  "raw_sha256": "144a856533f525ba599e752589d3280bc9b33ac2b4a139442658df9e815ee333",
+  "log_sha256": "dd4accac82d56aab436df9ab9bad2035b411b7b0bb119703e1b62094753a42be",
+  "observation_sha256": "ec019bb557e0da77735abdb37ef2b7a693f81f67aabd57db2ee57852c925890f",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

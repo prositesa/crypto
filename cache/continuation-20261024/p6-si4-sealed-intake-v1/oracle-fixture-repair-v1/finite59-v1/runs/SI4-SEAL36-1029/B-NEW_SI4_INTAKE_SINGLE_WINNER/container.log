@@ -1,0 +1,36 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=ad61a968fbfcf39b2bad5d3ef7d48435e512a34898055d6f6dbec50ff184c2eb tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_two_concurrent_submits_have_exactly_one_native_decryption_winner _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x790fed4d4c30>
+
+    def test_two_concurrent_submits_have_exactly_one_native_decryption_winner(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        slot = session(monkeypatch)
+        barrier = Barrier(2)
+        packet = VECTORS[0]["envelope_utf8"].encode()
+    
+        def submit() -> HmacSigningKey | None:
+            barrier.wait(timeout=5)
+            try:
+                return slot.consume(packet, device_binding=DEVICE)
+            except IntakeRefusedError:
+                return None
+    
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            results = list(workers.map(lambda _index: submit(), range(2)))
+        winners = [key for key in results if key is not None]
+>       assert len(winners) == 1
+E       assert 2 == 1
+E        +  where 2 = len([***, ***])
+
+tests/safebox/vault/test_intake.py:335: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner
+1 failed in 1.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:51:53.168247+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80316, "steps": {"snapshot": {"exit": 0, "seconds": 18.1, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner", "kind": "failed", "fingerprint": "6eb6e4bfeeb1f55a5fa9e55593d298f9e5aa054c4ea66a792ae66cc134ff9424", "lines": ["E       assert 2 == 1", "E        +  where 2 = len([***, ***])"]}], "skips": {}}}}}

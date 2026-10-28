@@ -1,0 +1,727 @@
+{
+  "collected": [
+    "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+    "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+    "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+    "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values7]",
+    "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+    "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+    "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+    "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+    "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+    "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+    "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+    "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+    "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+    "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+    "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+    "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+    "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+    "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+    "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt"
+  ],
+  "node_origins": {
+    "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values7]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    },
+    "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt": {
+      "path": "tests/safebox/vault/test_intake.py",
+      "sha256": "41a87eccef3d96856530b0fc418816b4f3a296768ed8113bc7aec8eb171e9c83"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values7]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values7]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values7]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    }
+  ],
+  "actual_worker_uid_gid_groups": {
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "gid": [
+      1000,
+      1000,
+      1000
+    ],
+    "groups": []
+  },
+  "WORK_before_collection_exact": true,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "WORK_expected_before_and_after_tests": true,
+  "source_ZIP_controls_release_exact": true,
+  "WORK_final_pristine_restored": true,
+  "exit_status": 0
+}

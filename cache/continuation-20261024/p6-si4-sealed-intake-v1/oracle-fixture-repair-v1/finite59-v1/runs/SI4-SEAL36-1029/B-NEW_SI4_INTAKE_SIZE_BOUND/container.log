@@ -1,0 +1,57 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=ae69f316d0888910e5ce8499a584ffb305d9dea8042c0e970fc8dd70035f8f48 tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x739fed6c0c30>
+index = 0, secret_size = 5860, wire_size = 8193
+
+    @pytest.mark.parametrize(
+        ("index", "secret_size", "wire_size"),
+        [(0, 5859, 8192), (0, 5860, 8193), (1, 5900, 8192), (1, 5901, 8193)],
+        ids=["okx-limit", "okx-over-limit", "bybit-limit", "bybit-over-limit"],
+    )
+    def test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto(
+        monkeypatch: pytest.MonkeyPatch, index: int, secret_size: int, wire_size: int
+    ) -> None:
+        slot = session(monkeypatch, index)
+        values = {**VECTORS[index]["credentials"], "secret": "S" * secret_size}
+        packet = reference_seal(slot.offer, canonical(values))
+        assert len(packet) == wire_size
+        original = intake._open
+        calls: list[int] = []
+        opened: list[HmacSigningKey] = []
+    
+        def observed(
+            private: ec.EllipticCurvePrivateKey,
+            envelope: intake._Envelope,
+            offer: IntakeOffer,
+            masker: Masker,
+        ) -> HmacSigningKey | None:
+            calls.append(1)
+            result = original(private, envelope, offer, masker)
+            if result is not None:
+                opened.append(result)
+            return result
+    
+        monkeypatch.setattr(intake, "_open", observed)
+        try:
+            if wire_size == 8192:
+                result = slot.consume(packet, device_binding=DEVICE)
+                assert type(result) is HmacSigningKey
+                assert result.api_key_id == VECTORS[index]["credentials"]["api_key_id"]
+                assert result._secret.byte_length == secret_size
+                assert calls == [1]
+            else:
+>               with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE IntakeRefusedError
+
+tests/safebox/vault/test_intake.py:618: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]
+1 failed in 1.36s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:53:44.452881+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80352, "steps": {"snapshot": {"exit": 0, "seconds": 26.8, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]", "kind": "failed", "fingerprint": "f52ee72babacfbf266393e6640f74783f272759e327de8f7821e62047c5ac439", "lines": ["E               Failed: DID NOT RAISE IntakeRefusedError"]}], "skips": {}}}}}

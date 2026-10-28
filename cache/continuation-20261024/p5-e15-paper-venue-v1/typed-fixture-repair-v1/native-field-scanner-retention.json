@@ -1,0 +1,69 @@
+{
+  "status": "PURE_SCANNER_INPUT_AND_ASSERTION_RETENTION_GREEN_NATIVE_HOLD",
+  "rows": {
+    "src/trader/adapters/paper/venue.py": {
+      "old_sha256": "ca5626800e445aa8f9c52e922e6b131cbc0d7b31d2b0bdbaa1ef29f0cfca44e0",
+      "new_sha256": "a3f2455412d730a34446d27ca88c0d89f4660d046422596b2719200e612b1fce",
+      "exact_scope_findings": [
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-STREAM",
+          "identifier ListenKeyExpired"
+        ],
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-STREAM",
+          "identifier ListenKeyExpired"
+        ],
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-STREAM",
+          "literal 'listenKeyExpired'"
+        ],
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-TRADE",
+          "defines amend_order"
+        ],
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-TRADE",
+          "defines cancel_order"
+        ],
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-TRADE",
+          "defines set_leverage"
+        ],
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-TRADE",
+          "defines set_margin_type"
+        ],
+        [
+          "src/trader/adapters/paper/venue.py",
+          "SCOPE-TRADE",
+          "defines submit_order"
+        ]
+      ],
+      "execution_control_findings": [],
+      "same_consumed_scanner_results": true
+    },
+    "src/trader_domain/paper_ports.py": {
+      "old_sha256": "255bbc24c5b612d655c56d9bbabe5a649aa491729668fd73ad7798002f65fcbc",
+      "new_sha256": "fb8bc6575d7bea3cd8c9d172ceaa0567534e3b80ac641f606bfe84ae4a36edcd",
+      "exact_scope_findings": [],
+      "execution_control_findings": [],
+      "same_consumed_scanner_results": true
+    }
+  },
+  "all_old_test_assertions_AST_exact_retained": 47,
+  "new_assertions_added": 8,
+  "retained_A18_inputs": {
+    "7architecture": "Exact source file set/packages/grants/assertions/denylist context held; two changedproduct modules yield exact same path/rule/detail scope findings and zero execution-control findings. Allother consumed src byteexact.",
+    "9boundary": "All scanner/rule/metadata/snippet inputs byteexact.",
+    "2wire": "Function-local fixture binding not referenced by either wire case; original changedproduct modules are not consumer inputs."
+  },
+  "no_native_test_import_or_execution": true,
+  "native_first17_failed_and_B35_unrun_still_required": true
+}

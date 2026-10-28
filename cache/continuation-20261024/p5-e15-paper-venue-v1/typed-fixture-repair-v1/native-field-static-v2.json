@@ -1,0 +1,31 @@
+{
+  "status": "GREEN",
+  "paths": [
+    "src/trader/adapters/paper/venue.py",
+    "src/trader_domain/paper_ports.py",
+    "tests/unit/paper/test_durable_before_reply.py"
+  ],
+  "pins": {
+    "src/trader/adapters/paper/venue.py": "a3f2455412d730a34446d27ca88c0d89f4660d046422596b2719200e612b1fce",
+    "src/trader_domain/paper_ports.py": "fb8bc6575d7bea3cd8c9d172ceaa0567534e3b80ac641f606bfe84ae4a36edcd",
+    "tests/unit/paper/test_durable_before_reply.py": "596be57f7b82df1597cd76d170805f6745adf3b26b95c0701daec03807cf76a9"
+  },
+  "results": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  },
+  "native_runs": 0
+}

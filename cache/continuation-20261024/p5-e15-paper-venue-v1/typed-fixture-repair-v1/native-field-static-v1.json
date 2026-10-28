@@ -1,0 +1,21 @@
+{
+  "status": "RED",
+  "paths": [
+    "src/trader/adapters/paper/venue.py",
+    "src/trader_domain/paper_ports.py",
+    "tests/unit/paper/test_durable_before_reply.py"
+  ],
+  "pins": {
+    "src/trader/adapters/paper/venue.py": "a3f2455412d730a34446d27ca88c0d89f4660d046422596b2719200e612b1fce",
+    "src/trader_domain/paper_ports.py": "fb8bc6575d7bea3cd8c9d172ceaa0567534e3b80ac641f606bfe84ae4a36edcd",
+    "tests/unit/paper/test_durable_before_reply.py": "f42c8937c666bb25e93f5ab84de30023ab8fee751bda453fd00c723b8c2d14e5"
+  },
+  "results": {
+    "ruff": {
+      "exit": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\paper\\test_durable_before_reply.py:3:1\n   |\n 1 |   \"\"\"Real FULL SQL commit, rollback and commit-then-lost reply; no memory durability double.\"\"\"\n 2 |\n 3 | / import asyncio\n 4 | | import sqlite3\n 5 | | from decimal import Decimal\n 6 | | from pathlib import Path\n 7 | |\n 8 | | import pytest\n 9 | |\n10 | | from tests.unit.paper import DEADLINE, order, rig\n11 | | from trader_domain.exchange_models import Side\n12 | | from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id\n13 | | from trader_domain.outcomes import OutcomeClass\n14 | | from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent\n15 | | from trader_domain.venues import InstrumentKey\n16 | | from trader_domain.venue_models import (\n17 | |     AlgoRequest,\n18 | |     AlgoStatus,\n19 | |     AlgoType,\n20 | |     RespType,\n21 | |     StpMode,\n22 | |     WorkingType,\n23 | | )\n24 | | from trader_domain.venue_ports import DispatchToken\n   | |___________________________________________________^\nhelp: Organize imports\n   |\n14 | from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent\n   - from trader_domain.venues import InstrumentKey\n15 | from trader_domain.venue_models import (\n--------------------------------------------------------------------------------\n23 | from trader_domain.venue_ports import DispatchToken\n24 + from trader_domain.venues import InstrumentKey\n25 |\n   |\n\nline-too-long: Line too long (101 > 100)\n  --> tests\\unit\\paper\\test_durable_before_reply.py:50:101\n   |\n48 |             orders = [event for event in observed if isinstance(event, OrderEvent)]\n49 |             assert orders\n50 |             assert all(type(event.key) is InstrumentKey and event.key == req.key for event in orders)\n   |                                                                                                     ^\n51 |             cursor = r.repo.cursor(r.settings.scope)\n52 |             assert cursor is not None\n   |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    }
+  },
+  "native_runs": 0
+}

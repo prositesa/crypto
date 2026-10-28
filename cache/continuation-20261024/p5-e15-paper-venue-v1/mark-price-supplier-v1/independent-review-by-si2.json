@@ -1,0 +1,41 @@
+{
+  "status": "CLOSED_ZERO_OPEN_FINDINGS_BOUNDED_SOURCE_ONLY_NATIVE_PENDING",
+  "reviewer": "si2_acceptance_audit independently reviews ROOT authored sixpaths",
+  "exact_source_proof_sha256": "4e05e61fb176f7fd154e6b52591995db1b1153606ef6d853e631726786d26aa9",
+  "claim_sha256": "9ff8b827ac880a1b7d61d4bef953983d5ae432eb835b54f507288ef3e39c0bf0",
+  "source_pins": {
+    "src/trader/adapters/binance/market_client.py": "f873dc0475bcf80970d631212eb262ab9ffc850e66d885e8872cb9d8d25603e7",
+    "src/trader/adapters/binance/market_endpoints.py": "b555c94f2454f88ee081f8c5a166678a36348fc49976c0d96c99e1b808216cd0",
+    "src/trader/adapters/binance/parse_mark_price_klines.py": "97e307ff76e84e2bd2038bd756d3c509d55667f4a8f4455c7a7eea54c5c89df0",
+    "src/trader_domain/mark_price_klines.py": "ee3868b6831b8ee7308187ceefdec92056127f73730c39abd41fc9b911e24270",
+    "tests/unit/binance_market/test_mark_price_klines.py": "5a810ea1ccada9866eaa87c885242f662475f929becd09cc887f27c2ffeb97a3",
+    "tests/unit/domain/test_mark_price_klines.py": "230f100bd0a8fc404f4a23bdaa873462112e3d935ad2222bba6b12d80bc02ef4"
+  },
+  "whole_new_source_and_tests_read": true,
+  "old_client_all_methods_AST_held": 23,
+  "old50test_AST_prefix_held": true,
+  "literal_reserved_param_names_checked": true,
+  "findings_history": [
+    {
+      "id": "MARK-PRICE-TEXT-64",
+      "status": "CLOSED_SOURCE",
+      "cause": "Canonical40digit coefficient at adjusted-30 needs71plainchars; now derived71 from existing40/30 constants, realGET regression exactvalue."
+    },
+    {
+      "id": "MARK-PRICE-ENDTIME-BINDING",
+      "status": "CLOSED_SOURCE",
+      "cause": "Closed/forming raw bars beyond requested end now refused beforecut and independentPageguard; open==end straddlingclose remainsvalid; two realGET boundary cases."
+    }
+  ],
+  "reviewed_contracts": [
+    "Price-only native immutable bars/page; no volumes/trades/contractbar inheritance or fakegapcompletion",
+    "Exact eight original timeframe UTC alignment, positiveGL40/30 nativeprices/int64times/OHLC/order/cardinality",
+    "Originalpre-request ownedclock and uncertainty inclusiveclosure, no hostfallback; malformedwholepage originalUNREADABLE diagnostics",
+    "Exact unsignedfapi/dapi DATA endpoint identity/registered table and originalWeightBudget1/2/5/10/limit1500/throttle/error maps; no APIkey/write/networkfixtureauthority",
+    "53newliteralcases/API32domain21 with old50assertions held; no test/native execution by reviewer"
+  ],
+  "static_author_receipt_sha256": "7bfd335ca2f8ade4b90efe4137b052343bd8fce60586d9ed747590405e1cdca4",
+  "native_runs_by_reviewer": 0,
+  "actual_supplier_native_runs": 0,
+  "limits": "Bounded independent source review only; first53/affectedcontrols, integration/fullauthoritativegates/fullgap and PAPERfinancialroot/wholeE15 remainOPEN."
+}

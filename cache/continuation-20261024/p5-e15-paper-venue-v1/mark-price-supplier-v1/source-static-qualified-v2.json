@@ -1,0 +1,29 @@
+{
+  "status": "SOURCE_STATIC_QUALIFIED_AFTER_TWO_INDEPENDENT_SOURCE_FINDINGS_NATIVE0",
+  "base_source_commit": "baaf844f1d77667aed33a6551005b111e3f1bfd8",
+  "source_pins": {
+    "src/trader/adapters/binance/market_client.py": "f873dc0475bcf80970d631212eb262ab9ffc850e66d885e8872cb9d8d25603e7",
+    "src/trader/adapters/binance/market_endpoints.py": "b555c94f2454f88ee081f8c5a166678a36348fc49976c0d96c99e1b808216cd0",
+    "src/trader/adapters/binance/parse_mark_price_klines.py": "97e307ff76e84e2bd2038bd756d3c509d55667f4a8f4455c7a7eea54c5c89df0",
+    "src/trader_domain/mark_price_klines.py": "ee3868b6831b8ee7308187ceefdec92056127f73730c39abd41fc9b911e24270",
+    "tests/unit/binance_market/test_mark_price_klines.py": "5a810ea1ccada9866eaa87c885242f662475f929becd09cc887f27c2ffeb97a3",
+    "tests/unit/domain/test_mark_price_klines.py": "230f100bd0a8fc404f4a23bdaa873462112e3d935ad2222bba6b12d80bc02ef4"
+  },
+  "earlier_receipt_sha256": "c3ba728ba46803def6e5d14ca205a4959cda03bf911a85c49c77508cc8c3922b",
+  "corrected_scope": [
+    "Newparser uses existing40/30-derived canonical plain positive maximum71 instead arbitrary64; one actual GET global-boundary case",
+    "Newmethod refuses raw bar.openTime>endTime includingforming suffix, native Page independentlyholdsbound; closeTime may straddle endTime;2actualGETcasesforming/closed +positiveopen-boundary control"
+  ],
+  "all_old50_test_module_AST_preserved": true,
+  "old_client_entire_AST_inverse_held": true,
+  "old_endpoints_and_domain_test_bytes_retained": true,
+  "new_literal_cases": {
+    "tests/unit/binance_market/test_mark_price_klines.py": 32,
+    "tests/unit/domain/test_mark_price_klines.py": 21
+  },
+  "new_total_cases": 53,
+  "static_v8_4changed_sha256": "7bfd335ca2f8ade4b90efe4137b052343bd8fce60586d9ed747590405e1cdca4",
+  "other2static_receipts_retained_unchanged": true,
+  "native": 0,
+  "remaining": "One integrated peerreview delta closure, commit4ownedpaths+HANDOFF undercurrentbranchGitowner, immutableGitfreeze, firstnew53+affectedendpointtable/architecture native"
+}

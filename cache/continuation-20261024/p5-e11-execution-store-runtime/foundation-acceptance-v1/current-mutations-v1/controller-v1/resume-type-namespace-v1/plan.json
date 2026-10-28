@@ -1,0 +1,29 @@
+{
+  "source_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-FOUNDATION-RC12-AUDIT-TRIGGER-SOURCE-20261029",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "files": 1685,
+  "manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "ZIP_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "gate_sha256": "8df93a1200fc0de2b4060d3a986dd6b3a0ff5e4a589a32a1f339558c81fcc731",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "platform": "linux/amd64",
+  "native_user": "1000:1000",
+  "leg": "B",
+  "mutants": 14,
+  "processes": 29,
+  "rounds": 1,
+  "native_release_required": true,
+  "source_live_pins": {
+    "scripts/linux_gate.py": "8df93a1200fc0de2b4060d3a986dd6b3a0ff5e4a589a32a1f339558c81fcc731",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+  },
+  "identity_policy": "All SOURCE flat/type/directory and ZIP members before/after campaign; ZIP+manifest+controls+live SOURCE pins and current target before each edit; all WORK file/type/directory expected identity before/after each trial and restore. Does not claim identical detection of transient unused SOURCE mirror changes.",
+  "scope": "Domain/Store/EJ/metadata/phase-leaf only; no CRED/socket/peer/root/authority or whole-phase/full-gate acceptance.",
+  "fresh_processes": 27,
+  "retained_processes": 2,
+  "prior_run_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\controller-v1\\runs\\P5-FOUNDATION-MUTATIONS14-B-20261029",
+  "prior_control_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\controller-v1"
+}

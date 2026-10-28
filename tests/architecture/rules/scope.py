@@ -991,6 +991,46 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "Immutable denylist element only; the mandatory AST guard rejects reads, "
         "storage and calls.",
     ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls amend_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls cancel_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls set_leverage",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls set_margin_type",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls submit_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
 )
 
 

@@ -1,0 +1,115 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay tests/architecture/test_exec_static.py::test_native_order_outcome_data_and_binding_have_exact_issuer_origins tests/architecture/test_exec_static.py::test_real_native_order_outcome_issuers_have_only_four_exact_owned_calls tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+.......F........................                                         [100%]
+=================================== FAILURES ===================================
+_ test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_committed_order_outcome_a1')
+mode = 'unknown'
+
+    @pytest.mark.parametrize("mode", ["terminal", "unknown"])
+    def test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay(
+        tmp_path: Path,
+        mode: str,
+    ) -> None:
+        with native_sent_rig(tmp_path) as current:
+            evidence = (
+                classified_evidence(current, OutcomeClass.INDETERMINATE)
+                if mode == "unknown"
+                else native(current.fill.order, OrderStatus.CANCELED, Decimal(0), exchange_ms=1200)
+            )
+            first = current.publisher.outcome(current.fill.dispatch.key, current.fill.order, evidence)
+            before = current.risk.durable.repository.financial_snapshot()
+            previous = stored_order(current.fill), outbox(current.fill), audit_head(current.fill)
+            count = financial_count(current)
+>           again = current.publisher.outcome(current.fill.dispatch.key, first.order, evidence)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:617: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/oms_publication.py:74: in outcome
+    prepared = self._oms.prepare_order_outcome(key, order, evidence)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/oms.py:578: in prepare_order_outcome
+    data = original_writer.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+writer = <trader.store.connection.WriterConnection object at 0x756c2cfb2350>
+
+    def read(writer: WriterConnection) -> OrderOutcomeData:
+        previous = self._current(writer, key, order)
+        ledger, item, reservation_id = _reservation(writer, key, order, previous)
+        existing = load_row(writer, OrderEventRow, (cause,), original_writer.clock)
+        if existing is not None:
+            if (
+                existing.dispatch_key != key_text(key)
+                or existing.evidence_json != encoded.decode("ascii")
+                or not _matches(previous, updated, key)
+            ):
+                raise OmsConflictError("OMS_ORDER_OUTCOME_CAUSE_CHANGED")
+            retained = _durable_order_outcome_effects(writer, key, cause, previous, kind)
+            return OrderOutcomeData(
+                key,
+                order,
+                updated,
+                evidence,
+                retained,
+                ledger,
+                ledger,
+                reservation_id,
+                effect_hash(previous),
+                cause,
+                kind,
+                OutcomeDisposition.RETAINED,
+                None,
+            )
+        if not _matches(previous, order, key):
+            raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
+        if item.conflicts or Fraction(updated.cumulative_quantity) != item.known_filled_units:
+            raise OmsConflictError("OMS_ORDER_OUTCOME_REQUIRES_UNIQUE_NATIVE_FILLS")
+        binding = OrderBinding(
+            order.scope.book, order.key, item.spec.original.trade_ref, order.client_id
+        )
+        event = ReservationEvent(
+            ReservationEventKind.UNKNOWN
+            if kind is OrderOutcomeKind.UNKNOWN
+            else ReservationEventKind.TERMINAL,
+            cause,
+            binding,
+            None if kind is OrderOutcomeKind.UNKNOWN else Fraction(updated.cumulative_quantity),
+            content_hash(loads_strict(encoded)),
+        )
+        step = (
+            mark_unknown(ledger, reservation_id, event)
+            if kind is OrderOutcomeKind.UNKNOWN
+            else confirm_terminal(ledger, reservation_id, event)
+        )
+        if step.duplicate or step.faults or not step.changed:
+>           raise OmsConflictError("OMS_ORDER_OUTCOME_LIFECYCLE_REFUSED")
+E           trader.execution.oms.OmsConflictError: OMS_ORDER_OUTCOME_LIFECYCLE_REFUSED
+
+src/trader/execution/oms.py:561: OmsConflictError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]
+1 failed, 31 passed in 333.40s (0:05:33)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T19:03:29.816854+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 157364, "steps": {"snapshot": {"exit": 0, "seconds": 14.1, "tail": "{\"files\": 1599, \"directories\": 159, \"skipped\": 0}", "files": 1599, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 335.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]", "kind": "failed", "fingerprint": "d36de0739d4696d73aa254d495a9032a60411dd5069545a8f326123fd89c2faa", "lines": ["E           trader.execution.oms.OmsConflictError: OMS_ORDER_OUTCOME_LIFECYCLE_REFUSED"]}], "skips": {}}}}}

@@ -6,6 +6,112 @@
   "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "image_tag": "trader-linux-test:c4c2f8cdce5c",
   "image_key": "c4c2f8cdce5c",
-  "status": "RUNNING",
-  "legs": {}
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T19:03:29.816854+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 157364,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 14.1,
+            "tail": "{\"files\": 1599, \"directories\": 159, \"skipped\": 0}",
+            "files": 1599,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.6,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 335.8,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 31
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+                  "kind": "failed",
+                  "fingerprint": "d36de0739d4696d73aa254d495a9032a60411dd5069545a8f326123fd89c2faa",
+                  "lines": [
+                    "E           trader.execution.oms.OmsConflictError: OMS_ORDER_OUTCOME_LIFECYCLE_REFUSED"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "6746d3cd6112d558ed0e4762351b4c3edc323ae916506e98f07e01c19ddc48b8"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T19:03:29.133155+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 137440,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 14.0,
+            "tail": "{\"files\": 1599, \"directories\": 159, \"skipped\": 0}",
+            "files": 1599,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.7,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 284.7,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 13
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+                  "kind": "failed",
+                  "fingerprint": "d36de0739d4696d73aa254d495a9032a60411dd5069545a8f326123fd89c2faa",
+                  "lines": [
+                    "E           trader.execution.oms.OmsConflictError: OMS_ORDER_OUTCOME_LIFECYCLE_REFUSED"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "d2d94d369be24dbd0d938dcaa5ac1976f0473e4bbf841476237a3824b94cdbd0"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
 }

@@ -1,0 +1,24 @@
+{
+  "name": "B-M05_KRAKEN_PATH_FORM",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 4
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "0c5ecbf8e7f693a3a0eb7c3329336119363fba15ac02637f25071ce17615f094",
+  "observation_sha256": "b3e6f2e0362b6f66ba4017927d61ad078400e7f25b9306d44005ca103aef27e4",
+  "log_sha256": "d36a2cf364698bff4d3320b3d5e904d1f2afb3b889955723e5d86432254aee18"
+}

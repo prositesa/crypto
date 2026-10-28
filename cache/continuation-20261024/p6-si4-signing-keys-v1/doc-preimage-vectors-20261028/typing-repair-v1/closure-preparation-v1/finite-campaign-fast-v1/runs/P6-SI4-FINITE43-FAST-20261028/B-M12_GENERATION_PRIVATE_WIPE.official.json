@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material",
+   "kind": "failed",
+   "fingerprint": "41f4e7a7472f32c101d8b514e2bebfb4e19b564173754d097ae9a8f47ee4c004",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_generation_race_uses_actual_batch_cas_and_wipes_owned_material.<locals>.<genexpr> at 0x?>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

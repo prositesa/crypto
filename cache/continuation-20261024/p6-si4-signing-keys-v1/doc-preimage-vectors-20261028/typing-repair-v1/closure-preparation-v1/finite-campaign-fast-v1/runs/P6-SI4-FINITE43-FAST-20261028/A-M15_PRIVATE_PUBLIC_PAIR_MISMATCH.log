@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_native_private_public_mismatch_is_refused ________________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_native_private_public_mis0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x78ace881c2f0>, vault=<FileVault>)
+
+    def test_native_private_public_mismatch_is_refused(world: World) -> None:
+        manager = KeyManager(world.vault, world.clock)
+        manager.generate("venue")
+        manager.generate("venue", staged=True)
+        key = manager.signer("venue")
+        assert key.sign(b"positive")
+        key.close()
+        world.store("key_venue_private", world.fetch("key_venue_private_next"))
+>       with pytest.raises(KeyMismatchError, match="key operation refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE KeyMismatchError
+
+tests/safebox/vault/test_keys.py:183: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_keys.py::test_native_private_public_mismatch_is_refused
+1 failed in 0.46s

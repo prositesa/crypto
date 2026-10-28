@@ -1,0 +1,38 @@
+{
+  "collected": [
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]",
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]"
+  ],
+  "calls": [
+    {
+      "id": "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "predicate": "AssertionError",
+      "exception_type": "AssertionError"
+    },
+    {
+      "id": "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "predicate": "AssertionError",
+      "exception_type": "AssertionError"
+    }
+  ],
+  "node_origins": {
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]": {
+      "path": "tests/safebox/sign/test_okx.py",
+      "sha256": "b0667ea888e56262941940e85e47ef04553a260ad48ef3cc10289f37dca1559d"
+    },
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]": {
+      "path": "tests/safebox/sign/test_okx.py",
+      "sha256": "b0667ea888e56262941940e85e47ef04553a260ad48ef3cc10289f37dca1559d"
+    }
+  },
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "exit_status": 1
+}

@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_okx_ws_uses_seconds_not_rest_iso_format _________________
+
+    def test_okx_ws_uses_seconds_not_rest_iso_format() -> None:
+        key = hmac_key(phrase=b"public-phrase")
+        want = base64.b64encode(
+            hmac.new(
+                b"SI4-public-synthetic-key", b"1700000000GET/users/self/verify", hashlib.sha256
+            ).digest()
+        ).decode()
+>       assert wsauth.okx(key, timestamp_s=1700000000) == (API_ID, "public-phrase", "1700000000", want)
+E       AssertionError: assert ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', 'public-phrase', '1700000000000', 'UpiGq6QexGGEq1sqM5vyvqPvoOk+MDZMzhOuwNJq6cM=') == ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', 'public-phrase', '1700000000', 'dY4JkPn3d93c1PjOlzIINw91/VK912qXiJC0F2ijBp8=')
+E         
+E         At index 2 diff: '1700000000000' != '1700000000'
+E         
+E         Full diff:
+E           (
+E               'Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x',
+E               'public-phrase',
+E         -     '1700000000',
+E         +     '1700000000000',
+E         ?                +++
+E         -     'dY4JkPn3d93c1PjOlzIINw91/VK912qXiJC0F2ijBp8=',
+E         +     'UpiGq6QexGGEq1sqM5vyvqPvoOk+MDZMzhOuwNJq6cM=',
+E           )
+
+tests/safebox/sign/test_wsauth.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format
+1 failed in 0.29s

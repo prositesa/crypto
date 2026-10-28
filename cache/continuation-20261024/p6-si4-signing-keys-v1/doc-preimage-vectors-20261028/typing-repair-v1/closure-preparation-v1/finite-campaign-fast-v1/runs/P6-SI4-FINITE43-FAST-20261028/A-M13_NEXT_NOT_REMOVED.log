@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_next_activation_is_one_real_generation_and_removes_both_next_entries ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_next_activation_is_one_re0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x799897c842f0>, vault=<FileVault>)
+
+    def test_next_activation_is_one_real_generation_and_removes_both_next_entries(world: World) -> None:
+        manager = KeyManager(world.vault, world.clock)
+        old = manager.generate("venue")
+        new = manager.generate("venue", staged=True)
+        manager.set_api_key_id("venue", API_ID, staged=True)
+        before = world.vault.generation()
+        result = manager.activate_next("venue", expected_generation=before)
+        assert result.generation == before + 1
+        assert result.fingerprint_sha256 == new.fingerprint_sha256 != old.fingerprint_sha256
+>       assert world.vault.names() == ("key_venue_meta", "key_venue_private")
+E       AssertionError: assert ('key_venue_meta', 'key_venue_meta_next', 'key_venue_private', 'key_venue_private_next') == ('key_venue_meta', 'key_venue_private')
+E         
+E         At index 1 diff: 'key_venue_meta_next' != 'key_venue_private'
+E         Left contains 2 more items, first extra item: 'key_venue_private'
+E         
+E         Full diff:
+E           (
+E               'key_venue_meta',
+E         +     'key_venue_meta_next',
+E               'key_venue_private',
+E         +     'key_venue_private_next',
+E           )
+
+tests/safebox/vault/test_keys.py:117: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries
+1 failed in 0.47s

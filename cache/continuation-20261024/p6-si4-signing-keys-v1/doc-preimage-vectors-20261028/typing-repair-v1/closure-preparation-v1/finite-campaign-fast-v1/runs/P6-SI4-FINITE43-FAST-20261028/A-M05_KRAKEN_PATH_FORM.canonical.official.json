@@ -1,0 +1,22 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 4
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]",
+      "kind": "failed",
+      "fingerprint": "eda5f00afb81003bd6763f8d98f24eb79614339cc27002274cfae07ce35f714b",
+      "lines": [
+        "E       AssertionError: assert '/derivatives/api/v3/orderbook' == '/api/v3/orderbook'",
+        "E",
+        "E         - /api/v3/orderbook",
+        "E         + /derivatives/api/v3/orderbook"
+      ]
+    }
+  ],
+  "skips": {}
+}

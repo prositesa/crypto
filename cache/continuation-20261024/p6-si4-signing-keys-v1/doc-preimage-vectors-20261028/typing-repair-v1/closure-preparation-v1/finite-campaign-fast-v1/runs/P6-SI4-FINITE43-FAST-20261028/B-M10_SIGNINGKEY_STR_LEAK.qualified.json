@@ -1,0 +1,19 @@
+{
+  "name": "B-M10_SIGNINGKEY_STR_LEAK",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "5dff6d21ef9d3db566fb5db5def6cc7965b02f049276b1a29bf37d040e3bb243",
+  "observation_sha256": "9292e2d7ca00f3a2008f72ebf7d0baf71e51ec98000ce4db82c0fa64fa4b4429",
+  "log_sha256": "672e732b8164b1093e7cef5a1910f88e3ec9cb6d47ebf96e60ae6f261710f057"
+}

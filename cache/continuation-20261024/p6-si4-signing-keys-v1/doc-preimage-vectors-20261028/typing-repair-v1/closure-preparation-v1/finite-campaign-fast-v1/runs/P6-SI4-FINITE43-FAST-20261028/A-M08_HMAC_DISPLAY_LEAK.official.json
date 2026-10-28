@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material",
+   "kind": "failed",
+   "fingerprint": "3a411287c69cc653748f99539412dc36b0b75fd3e5bc2be460a7e0ff0ed53b6b",
+   "lines": [
+    "E       AssertionError: assert '5349345f43414e4152595f53594e5448455449435f444f5f4e4f545f52454e444552' == '***'",
+    "E",
+    "E         - ***",
+    "E         + 5349345f43414e4152595f53594e5448455449435f444f5f4e4f545f52454e444552"
+   ]
+  }
+ ],
+ "skips": {}
+}

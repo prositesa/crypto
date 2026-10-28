@@ -1,0 +1,40 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z] _____
+
+milliseconds = 0, expected = '1970-01-01T00:00:00.000Z'
+
+    @pytest.mark.parametrize(
+        ("milliseconds", "expected"),
+        [(0, "1970-01-01T00:00:00.000Z"), (1607405621003, "2020-12-08T05:33:41.003Z")],
+    )
+    def test_timestamp_exact_millisecond_iso8601(milliseconds: int, expected: str) -> None:
+>       assert okx.timestamp(milliseconds) == expected
+E       AssertionError: assert '1970-01-01T00:00:00.000' == '1970-01-01T00:00:00.000Z'
+E         
+E         - 1970-01-01T00:00:00.000Z
+E         ?                        -
+E         + 1970-01-01T00:00:00.000
+
+tests/safebox/sign/test_okx.py:18: AssertionError
+_ test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z] _
+
+milliseconds = 1607405621003, expected = '2020-12-08T05:33:41.003Z'
+
+    @pytest.mark.parametrize(
+        ("milliseconds", "expected"),
+        [(0, "1970-01-01T00:00:00.000Z"), (1607405621003, "2020-12-08T05:33:41.003Z")],
+    )
+    def test_timestamp_exact_millisecond_iso8601(milliseconds: int, expected: str) -> None:
+>       assert okx.timestamp(milliseconds) == expected
+E       AssertionError: assert '2020-12-08T05:33:41.003' == '2020-12-08T05:33:41.003Z'
+E         
+E         - 2020-12-08T05:33:41.003Z
+E         ?                        -
+E         + 2020-12-08T05:33:41.003
+
+tests/safebox/sign/test_okx.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]
+FAILED tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]
+2 failed in 0.14s

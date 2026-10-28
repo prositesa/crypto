@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation",
+   "kind": "failed",
+   "fingerprint": "13c847235dab928efb82f90dd72e4ce3d7158c625346cb7eb17c2674389f0d82",
+   "lines": [
+    "E       AssertionError: assert b'old-public' == b'next-public'",
+    "E",
+    "E         At index 0 diff: b'o' != b'n'",
+    "E",
+    "E         Full diff:",
+    "E         - (b'next-public')",
+    "E         ?    ^^^^",
+    "E         + (b'old-public')",
+    "E         ?    ^^^"
+   ]
+  }
+ ],
+ "skips": {}
+}

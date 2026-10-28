@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_partial_existing_pair_never_overwrites_or_compensates __________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_partial_existing_pair_nev0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7c79346102f0>, vault=<FileVault>)
+
+    def test_partial_existing_pair_never_overwrites_or_compensates(world: World) -> None:
+        world.store("key_venue_private", b"old-public-synthetic")
+        manager = KeyManager(world.vault, world.clock)
+        before = (world.directory / "vault.tv1").read_bytes()
+>       with pytest.raises(KeyExistsError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE KeyExistsError
+
+tests/safebox/vault/test_keys.py:170: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_keys.py::test_partial_existing_pair_never_overwrites_or_compensates
+1 failed in 0.40s

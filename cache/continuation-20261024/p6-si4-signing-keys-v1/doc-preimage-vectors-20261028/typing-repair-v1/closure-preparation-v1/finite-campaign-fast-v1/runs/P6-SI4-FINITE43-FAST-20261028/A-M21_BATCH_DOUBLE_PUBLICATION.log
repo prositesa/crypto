@@ -1,0 +1,52 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_batch_calls_the_actual_publication_once_with_a_complete_index ______
+
+world = World(directory=PosixPath('/scratch/basetemp/test_batch_calls_the_actual_pu0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x748ace87d7f0>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x748acefa5810>
+
+    def test_batch_calls_the_actual_publication_once_with_a_complete_index(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        world.store("alpha", b"old")
+        world.store("bravo", b"old")
+        observations: list[tuple[bytes, bytes]] = []
+        native = owner._publish
+    
+        def observe(ctx: owner._OwnerContext, data: bytes, generation: int) -> None:
+            observations.append((world.fetch("alpha"), world.fetch("bravo")))
+            native(ctx, data, generation)
+            observations.append((world.fetch("alpha"), world.fetch("bravo")))
+    
+        monkeypatch.setattr(owner, "_publish", observe)
+        with Secret(b"new-a") as alpha, Secret(b"new-b") as bravo:
+>           world.vault.batch(
+                world.vault.generation(), stores=(("alpha", alpha), ("bravo", bravo)), deletes=()
+            )
+
+tests/safebox/vault/test_atomic_batch.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/vault/filevault.py:2040: in batch
+    result = _finish_batch(result)
+             ^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/vault/filevault.py:1423: in _finish_batch
+    _raise_batch(result.reason)
+src/trader_safebox/vault/filevault.py:1418: in _raise_batch
+    _raise_owner(reason)
+src/trader_safebox/vault/filevault.py:849: in _raise_owner
+    _refuse_read(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'PERMISSIONS'
+
+    def _refuse_read(reason: str) -> NoReturn:
+        if reason == "ABSENT":
+            raise VaultFileAbsentError
+        if reason == "PERMISSIONS":
+>           raise VaultPermissionError
+E           trader_safebox.vault.errors.VaultPermissionError: PERMISSIONS
+
+src/trader_safebox/vault/filevault.py:322: VaultPermissionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_atomic_batch.py::test_batch_calls_the_actual_publication_once_with_a_complete_index
+1 failed in 0.47s

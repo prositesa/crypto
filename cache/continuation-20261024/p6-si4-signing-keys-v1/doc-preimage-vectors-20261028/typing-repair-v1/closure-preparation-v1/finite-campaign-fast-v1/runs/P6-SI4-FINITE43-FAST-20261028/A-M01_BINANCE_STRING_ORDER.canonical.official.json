@@ -1,0 +1,21 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last",
+      "kind": "failed",
+      "fingerprint": "0ef8d57eedcc730a4c9bf3e9dfe106b2f4d241e85621eda76aae2c4276111f2e",
+      "lines": [
+        "E       AssertionError: assert '68fdc47994036a67f4f4c5738dbd99e8928145e7d48982957613a67b1fcf6569' == '370bf1939feaca1d23fe36d734e6a1fc5a9f3a4fc7a095d4ca2a130212c6b890'",
+        "E",
+        "E         - 370bf1939feaca1d23fe36d734e6a1fc5a9f3a4fc7a095d4ca2a130212c6b890",
+        "E         + 68fdc47994036a67f4f4c5738dbd99e8928145e7d48982957613a67b1fcf6569"
+      ]
+    }
+  ],
+  "skips": {}
+}

@@ -1,0 +1,19 @@
+{
+  "name": "A-M08_HMAC_DISPLAY_LEAK",
+  "leg": "A",
+  "selectors": [
+    "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "7a207baa7416ab627b980b97aac493035339fcbec97ad7e84e431a3ff9a72022",
+  "observation_sha256": "3a790d09896f98d706228933c31f9ba23a53f44d2e9ed67628e62d2ab35a99c1",
+  "log_sha256": "8fffccc6aec6434a17b545b21c74d18cb262727e76f23a704d31df0f7ef25534"
+}

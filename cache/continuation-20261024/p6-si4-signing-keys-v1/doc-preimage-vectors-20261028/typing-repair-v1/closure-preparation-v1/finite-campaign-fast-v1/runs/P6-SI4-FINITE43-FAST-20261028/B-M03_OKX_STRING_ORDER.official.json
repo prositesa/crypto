@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body",
+   "kind": "failed",
+   "fingerprint": "2b9217ad3d7df55e523d16aca88b723fcfa5b410b07b3bc4d1b187ce70c09194",
+   "lines": [
+    "E       AssertionError: assert '7NrKQA0rr4Y1d1/uHAoft3utqoLEKQ0532LF/dQTFIE=' == 'X6Jrz2ZT6MxfzuS2fTccjDHOlaNx+L9qvFUwV0xTXDY='",
+    "E",
+    "E         - X6Jrz2ZT6MxfzuS2fTccjDHOlaNx+L9qvFUwV0xTXDY=",
+    "E         + 7NrKQA0rr4Y1d1/uHAoft3utqoLEKQ0532LF/dQTFIE="
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,65 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 5
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]",
+      "kind": "failed",
+      "fingerprint": "0d3e6e049fc486bafb34033e59f53cfcfd650dc358e8ae8f7600b0612018f096",
+      "lines": [
+        "E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'nbnSDn1625Lkw4sMVZyK5i/8xHSboS4jM+4nTRN0bfGYWQVkhvw0kR29e3rDtFLzZBAzy2chS7AbSapcf5XGeQ=='",
+        "E",
+        "E         - nbnSDn1625Lkw4sMVZyK5i/8xHSboS4jM+4nTRN0bfGYWQVkhvw0kR29e3rDtFLzZBAzy2chS7AbSapcf5XGeQ==",
+        "E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw=="
+      ]
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]",
+      "kind": "failed",
+      "fingerprint": "439ec1aa731d429b666d3326764937ef9e2570485fc8da3a1ab5b44293493f04",
+      "lines": [
+        "E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'RWDxH7FsmjOR+zx5E00r+Jv+C7v1HP9gFS+wr4urxhZLSKvLey3hQZbJNnUR2SWuMu/M2YutWQ+fubpji8t7gg=='",
+        "E",
+        "E         - RWDxH7FsmjOR+zx5E00r+Jv+C7v1HP9gFS+wr4urxhZLSKvLey3hQZbJNnUR2SWuMu/M2YutWQ+fubpji8t7gg==",
+        "E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw=="
+      ]
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]",
+      "kind": "failed",
+      "fingerprint": "fd3bde2e638eb7e8b064923a369046d5290b7c8ca51cec9478152c2ed387e509",
+      "lines": [
+        "E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'bD81Zr8tGuolfuamoamL0IfMedQEhqQ95V6Kx7HSYVpvFNdfFxkHlwEB212QVlFeij7P+QxUaQa94ettIExWlQ=='",
+        "E",
+        "E         - bD81Zr8tGuolfuamoamL0IfMedQEhqQ95V6Kx7HSYVpvFNdfFxkHlwEB212QVlFeij7P+QxUaQa94ettIExWlQ==",
+        "E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw=="
+      ]
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]",
+      "kind": "failed",
+      "fingerprint": "6e87cb1fd17d52cfe4c0c8c030f84afffb3a171b7ab6c23db0f639a13de2d66b",
+      "lines": [
+        "E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'osnn66PvpHrl4MfjVQy5gh3jYGdJiiqfzP/9cWuZ+5pWvMHCoiD7Jd8sN1VSPFLR00d/h5Sqk3qbgdkX24Sk/Q=='",
+        "E",
+        "E         - osnn66PvpHrl4MfjVQy5gh3jYGdJiiqfzP/9cWuZ+5pWvMHCoiD7Jd8sN1VSPFLR00d/h5Sqk3qbgdkX24Sk/Q==",
+        "E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw=="
+      ]
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]",
+      "kind": "failed",
+      "fingerprint": "aa786ca3b9aad275ea9309f3c532659e91dfae8b1c9a2171da385ead5f1daad6",
+      "lines": [
+        "E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'uqcnzz7RcmivVKVnWiqawNvc1Yze2mvYPymTBHz2x2voY27yNXU+rXMAz9LuBqEM684sFE/pzYcR1xx98eKtsQ=='",
+        "E",
+        "E         - uqcnzz7RcmivVKVnWiqawNvc1Yze2mvYPymTBHz2x2voY27yNXU+rXMAz9LuBqEM684sFE/pzYcR1xx98eKtsQ==",
+        "E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw=="
+      ]
+    }
+  ],
+  "skips": {}
+}

@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture __
+
+world = World(directory=PosixPath('/scratch/basetemp/test_native_signing_key_never_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7b0240c6c1a0>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b023f9bc050>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7b023fa25010>
+
+    def test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture(
+        world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        manager = known(world, monkeypatch)
+        manager.generate("binance")
+        key = manager.signer("binance")
+        assert type(key) is owner.SigningKey
+        try:
+>           assert repr(key) == str(key) == format(key, "anything") == "***"
+E           AssertionError: assert '***' == '302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60'
+E             
+E             - 302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60
+E             + ***
+
+tests/safebox/vault/test_keys.py:278: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture
+1 failed in 0.40s

@@ -1,0 +1,21 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture",
+      "kind": "failed",
+      "fingerprint": "77fb4c2efad84bc54178b6443aa978026b71681984efff8de14be1aab2c7a655",
+      "lines": [
+        "E           AssertionError: assert '302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60' == '***'",
+        "E",
+        "E             - ***",
+        "E             + 302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
+      ]
+    }
+  ],
+  "skips": {}
+}

@@ -1,0 +1,20 @@
+{
+  "name": "B-M06_OKX_TIMESTAMP",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]",
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "ace8dae053fb1f3efc8ddc1862cd496d2cb85a4a3f506253d2f1632616900032",
+  "observation_sha256": "b8380bfc4122c59c89cc47fe316292d1aa4ecd0ef82f890fae3361a3fdef73ac",
+  "log_sha256": "d21d945a65f8e15bfd9ebb6edeaedc0063cb3f85524912003fc412ef661060cf"
+}

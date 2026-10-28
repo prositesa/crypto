@@ -1,0 +1,18 @@
+{
+  "source": {
+    "src/trader/sys/service/production_ports.py": "75365126d4db0f7b8dc3b503534a2b572c73186b6e94add2db25cc6445ac761b",
+    "tests/unit/execution/test_dispatch.py": "c94dfb807de3091a8f5a69b34d1f189bba852a920084559ea31f5c86bc7bdfd7"
+  },
+  "selectors": [
+    "tests/unit/execution/test_dispatch.py::test_actual_sent_context_is_bound_to_canonical_wire_without_any_write",
+    "tests/unit/execution/test_dispatch.py::test_missing_and_created_dispatch_never_become_sendable_context",
+    "tests/unit/execution/test_dispatch.py::test_old_boot_and_expired_horizon_refuse_committed_sent_data",
+    "tests/unit/execution/test_dispatch.py::test_non_native_or_expired_caller_deadline_refuses_before_store_work",
+    "tests/unit/execution/test_dispatch.py::test_gate_hash_must_match_actual_stored_wire_not_only_its_own_column",
+    "tests/unit/execution/test_dispatch.py::test_unbacked_materialized_row_change_is_rejected_by_actual_audit",
+    "tests/unit/execution/test_dispatch.py::test_even_audited_row_cannot_rebind_original_dispatch_record",
+    "tests/unit/execution/test_dispatch.py::test_committed_data_survives_reopen_but_a_new_boot_cannot_reuse_old_tx2",
+    "tests/unit/execution/test_dispatch.py::test_closed_actual_writer_never_yields_cached_context"
+  ],
+  "reserved_request": []
+}

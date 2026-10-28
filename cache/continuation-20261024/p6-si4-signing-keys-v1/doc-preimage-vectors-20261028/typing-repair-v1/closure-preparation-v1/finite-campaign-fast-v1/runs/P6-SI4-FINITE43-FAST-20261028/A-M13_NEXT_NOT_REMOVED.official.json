@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+   "kind": "failed",
+   "fingerprint": "4cfe045b3e1029608cc0883a184a9b6621f78560e3298c5af833f8dbeb1334e6",
+   "lines": [
+    "E       AssertionError: assert ('key_venue_meta', 'key_venue_meta_next', 'key_venue_private', 'key_venue_private_next') == ('key_venue_meta', 'key_venue_private')",
+    "E",
+    "E         At index 1 diff: 'key_venue_meta_next' != 'key_venue_private'",
+    "E         Left contains 2 more items, first extra item: 'key_venue_private'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               'key_venue_meta',",
+    "E         +     'key_venue_meta_next',",
+    "E               'key_venue_private',",
+    "E         +     'key_venue_private_next',",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_doc_sign_string_keeps_query_then_exact_body _______________
+
+    def test_doc_sign_string_keeps_query_then_exact_body() -> None:
+        key = hmac_key(b"public-okx-doc-test-secret", phrase=b"public-passphrase")
+        original = request(path="/api/v5/account/balance", query="ccy=BTC")
+        result = okx.sign(original, key, timestamp_ms=1607405621003)
+        payload = b"2020-12-08T05:33:41.003ZGET/api/v5/account/balance?ccy=BTC"
+>       assert (
+            dict(result.headers)["OK-ACCESS-SIGN"]
+            == base64.b64encode(
+                hmac.new(b"public-okx-doc-test-secret", payload, hashlib.sha256).digest()
+            ).decode()
+        )
+E       AssertionError: assert '7NrKQA0rr4Y1d1/uHAoft3utqoLEKQ0532LF/dQTFIE=' == 'X6Jrz2ZT6MxfzuS2fTccjDHOlaNx+L9qvFUwV0xTXDY='
+E         
+E         - X6Jrz2ZT6MxfzuS2fTccjDHOlaNx+L9qvFUwV0xTXDY=
+E         + 7NrKQA0rr4Y1d1/uHAoft3utqoLEKQ0532LF/dQTFIE=
+
+tests/safebox/sign/test_okx.py:26: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body
+1 failed in 0.13s

@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_generation_race_uses_actual_batch_cas_and_wipes_owned_material ______
+
+world = World(directory=PosixPath('/scratch/basetemp/test_generation_race_uses_actu0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x71bc709281a0>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71bc6f6d0050>
+
+    def test_generation_race_uses_actual_batch_cas_and_wipes_owned_material(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        manager = known(world, monkeypatch)
+        native = world.vault.batch
+        observed: list[Secret] = []
+    
+        def race(
+            self: FileVault,
+            expected_generation: int,
+            *,
+            stores: tuple[tuple[str, Secret], ...],
+            deletes: tuple[str, ...],
+        ) -> CommitReceipt:
+            assert self is world.vault
+            observed.extend(value for _, value in stores)
+            world.store("concurrent", b"public-race")
+            return native(expected_generation, stores=stores, deletes=deletes)
+    
+        monkeypatch.setattr(FileVault, "batch", race)
+        with pytest.raises(VaultGenerationChangedError):
+            manager.generate("venue")
+        assert observed
+>       assert all(value.is_wiped for value in observed)
+E       assert False
+E        +  where False = all(<generator object test_generation_race_uses_actual_batch_cas_and_wipes_owned_material.<locals>.<genexpr> at 0x71bc71eea330>)
+
+tests/safebox/vault/test_keys.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material
+1 failed in 0.38s

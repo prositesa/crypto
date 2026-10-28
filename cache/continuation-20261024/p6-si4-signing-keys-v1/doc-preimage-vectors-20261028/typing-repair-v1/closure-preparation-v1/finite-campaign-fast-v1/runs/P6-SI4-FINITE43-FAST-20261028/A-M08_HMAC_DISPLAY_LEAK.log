@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_hmac_holder_never_renders_copies_or_pickles_material ___________
+
+    def test_hmac_holder_never_renders_copies_or_pickles_material() -> None:
+        key = hmac_key(b"SI4_CANARY_SYNTHETIC_DO_NOT_RENDER", phrase=b"SI4_PASS_CANARY")
+>       assert repr(key) == str(key) == format(key, "anything") == "***"
+E       AssertionError: assert '5349345f43414e4152595f53594e5448455449435f444f5f4e4f545f52454e444552' == '***'
+E         
+E         - ***
+E         + 5349345f43414e4152595f53594e5448455449435f444f5f4e4f545f52454e444552
+
+tests/safebox/sign/test_custody.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material
+1 failed in 0.27s

@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format",
+   "kind": "failed",
+   "fingerprint": "98e96ee296b950e27fa36ab65fa9fc3677f4d55abc239420c124b765464ec41b",
+   "lines": [
+    "E       AssertionError: assert ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', 'public-phrase', '1700000000000', 'UpiGq6QexGGEq1sqM5vyvqPvoOk+MDZMzhOuwNJq6cM=') == ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', 'public-phrase', '1700000000', 'dY4JkPn3d93c1PjOlzIINw91/VK912qXiJC0F2ijBp8=')",
+    "E",
+    "E         At index 2 diff: '1700000000000' != '1700000000'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               'Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x',",
+    "E               'public-phrase',",
+    "E         -     '1700000000',",
+    "E         +     '1700000000000',",
+    "E         ?                +++",
+    "E         -     'dY4JkPn3d93c1PjOlzIINw91/VK912qXiJC0F2ijBp8=',",
+    "E         +     'UpiGq6QexGGEq1sqM5vyvqPvoOk+MDZMzhOuwNJq6cM=',",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

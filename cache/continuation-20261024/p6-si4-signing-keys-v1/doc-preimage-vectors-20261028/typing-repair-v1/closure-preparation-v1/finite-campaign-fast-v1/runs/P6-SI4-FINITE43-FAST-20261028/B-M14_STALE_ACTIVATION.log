@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_stale_activation_leaves_active_and_next_bytes_unchanged _________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_stale_activation_leaves_a0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x77ea57f541a0>, vault=<FileVault>)
+
+    def test_stale_activation_leaves_active_and_next_bytes_unchanged(world: World) -> None:
+        manager = KeyManager(world.vault, world.clock)
+        manager.generate("venue")
+        manager.generate("venue", staged=True)
+        before = (world.directory / "vault.tv1").read_bytes()
+>       with pytest.raises(VaultGenerationChangedError, match="GENERATION_CHANGED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultGenerationChangedError
+
+tests/safebox/vault/test_keys.py:133: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_keys.py::test_stale_activation_leaves_active_and_next_bytes_unchanged
+1 failed in 0.44s

@@ -1,0 +1,27 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch",
+      "kind": "failed",
+      "fingerprint": "ac37d59cedf4565af186adbd5c1b27e6405e8813bc2268e4c5a02ad43f518b39",
+      "lines": [
+        "E       AssertionError: assert ['committed', 'committed'] == ['committed', 'conflict']",
+        "E",
+        "E         At index 1 diff: 'committed' != 'conflict'",
+        "E",
+        "E         Full diff:",
+        "E           [",
+        "E               'committed',",
+        "E         -     'conflict',",
+        "E         +     'committed',",
+        "E           ]"
+      ]
+    }
+  ],
+  "skips": {}
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "status": "STATIC_READY_NATIVE_NOT_RUN",
+  "base": "4f4db61e276832affcdbe30fa5172b8f721c4f90",
+  "claim_sha256": "b71cdeee5a8364037064ec4f42d1e0b903fc31c1aadf5958da2ebbe3835a2382",
+  "source": {
+    "src/trader/sys/service/production_ports.py": "cd0f7725cbbfcc67acc634545966d111177a3b0dc99438fb490e791ccc1ed684",
+    "tests/unit/execution/test_dispatch.py": "39d6c98e63ade0a53313f6991c06c0fd2e004bdc942ddb35a7a0ec8c93250536"
+  },
+  "all_claim_inputs_held": true,
+  "changed_only_owned_and_handoff": true,
+  "selectors": [
+    "tests/unit/execution/test_dispatch.py::test_actual_sent_context_is_bound_to_canonical_wire_without_any_write",
+    "tests/unit/execution/test_dispatch.py::test_missing_and_created_dispatch_never_become_sendable_context",
+    "tests/unit/execution/test_dispatch.py::test_old_boot_and_expired_horizon_refuse_committed_sent_data",
+    "tests/unit/execution/test_dispatch.py::test_non_native_or_expired_caller_deadline_refuses_before_store_work",
+    "tests/unit/execution/test_dispatch.py::test_gate_hash_must_match_actual_stored_wire_not_only_its_own_column",
+    "tests/unit/execution/test_dispatch.py::test_unbacked_materialized_row_change_is_rejected_by_actual_audit",
+    "tests/unit/execution/test_dispatch.py::test_even_audited_row_cannot_rebind_original_dispatch_record",
+    "tests/unit/execution/test_dispatch.py::test_committed_data_survives_reopen_but_a_new_boot_cannot_reuse_old_tx2",
+    "tests/unit/execution/test_dispatch.py::test_closed_actual_writer_never_yields_cached_context",
+    "tests/unit/execution/test_dispatch.py::test_deadline_expiring_in_actual_writer_queue_refuses_without_context"
+  ],
+  "literal_functions": 10,
+  "expected_actual_cases": 13,
+  "reserved_request": [],
+  "static": {
+    "ruff": 0,
+    "format": 0,
+    "mypy": 0
+  },
+  "scope": "Existing DispatchContextSource read-only actual audited SENT/WriteRequest; no runtime authority or verified exchange result",
+  "dependencies_open": [
+    "actual Domain dispatcher/ExecEngine, risk receipt durable ledger bridge and K1-K4",
+    "actual Registry/Rate/Profile/SoftwareLiveLock service composition",
+    "SI5 real peer gate.read/gate.write, SI6 guard and live authority",
+    "actual Guard PROTECT_FILL consumer and Recon VERIFY_ORDER consumer; no fake handler"
+  ],
+  "sync": "LOCK_BUSY retained; no override",
+  "first_proof_count_erratum": "First static proof had9literal funcs/12actual cases but expected13 from planned queued-deadline case; no native used it. Preserved source-proof-first.json. Added actual queued deadline witness before firstfreeze/run; now10func/13actual.",
+  "static_queued_deadline": {
+    "formatwrite": 0,
+    "ruff": 0,
+    "mypy": 0
+  }
+}

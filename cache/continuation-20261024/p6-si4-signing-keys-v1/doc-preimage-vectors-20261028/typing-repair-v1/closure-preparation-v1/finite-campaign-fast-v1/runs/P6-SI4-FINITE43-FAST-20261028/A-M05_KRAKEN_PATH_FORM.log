@@ -1,0 +1,28 @@
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook] _
+
+path = '/derivatives/api/v3/orderbook', mode = <PathMode.FULL: 'FULL'>
+expected = '/api/v3/orderbook'
+
+    @pytest.mark.parametrize(
+        ("path", "mode", "expected"),
+        [
+            ("/derivatives/api/v3/orderbook", kraken.PathMode.FULL, "/api/v3/orderbook"),
+            ("/api/history/v3/account-log", kraken.PathMode.FULL, "/api/history/v3/account-log"),
+            ("/api/history/v3/account-log", kraken.PathMode.SHORT, "/account-log"),
+            ("/api/auth/v1/api-keys/v3/check", kraken.PathMode.FULL, "/api/auth/v1/api-keys/v3/check"),
+            ("/api/auth/v1/api-keys/v3/check", kraken.PathMode.SHORT, "/api-keys/v3/check"),
+        ],
+    )
+    def test_all_path_forms_literal(path: str, mode: kraken.PathMode, expected: str) -> None:
+>       assert kraken.endpoint_path(path, mode) == expected
+E       AssertionError: assert '/derivatives/api/v3/orderbook' == '/api/v3/orderbook'
+E         
+E         - /api/v3/orderbook
+E         + /derivatives/api/v3/orderbook
+
+tests/safebox/sign/test_kraken.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]
+1 failed, 4 passed in 0.15s

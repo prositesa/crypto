@@ -1,0 +1,380 @@
+{
+  "collected": [
+    "tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last",
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-get]",
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]",
+    "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]",
+    "tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body",
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]",
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]",
+    "tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer",
+    "tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format",
+    "tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation",
+    "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch",
+    "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material",
+    "tests/safebox/vault/test_keys.py::test_native_private_public_mismatch_is_refused",
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture",
+    "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+    "tests/safebox/vault/test_keys.py::test_partial_existing_pair_never_overwrites_or_compensates",
+    "tests/safebox/vault/test_keys.py::test_stale_activation_leaves_active_and_next_bytes_unchanged",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers"
+  ],
+  "calls": [
+    {
+      "id": "tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-get]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_keys.py::test_native_private_public_mismatch_is_refused",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_keys.py::test_partial_existing_pair_never_overwrites_or_compensates",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/vault/test_keys.py::test_stale_activation_leaves_active_and_next_bytes_unchanged",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    }
+  ],
+  "node_origins": {
+    "tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last": {
+      "path": "tests/safebox/sign/test_binance.py",
+      "sha256": "ac5bf2f6a6ff27e6a289f2b7a351cac1326646975cfe265287a438c08d7847e8"
+    },
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-get]": {
+      "path": "tests/safebox/sign/test_custody.py",
+      "sha256": "251f0175182c625cbcf1457d49cd86c39db7416856900f8c6ad0f7ae859d1313"
+    },
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]": {
+      "path": "tests/safebox/sign/test_custody.py",
+      "sha256": "251f0175182c625cbcf1457d49cd86c39db7416856900f8c6ad0f7ae859d1313"
+    },
+    "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material": {
+      "path": "tests/safebox/sign/test_custody.py",
+      "sha256": "251f0175182c625cbcf1457d49cd86c39db7416856900f8c6ad0f7ae859d1313"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body": {
+      "path": "tests/safebox/sign/test_okx.py",
+      "sha256": "b0667ea888e56262941940e85e47ef04553a260ad48ef3cc10289f37dca1559d"
+    },
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]": {
+      "path": "tests/safebox/sign/test_okx.py",
+      "sha256": "b0667ea888e56262941940e85e47ef04553a260ad48ef3cc10289f37dca1559d"
+    },
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]": {
+      "path": "tests/safebox/sign/test_okx.py",
+      "sha256": "b0667ea888e56262941940e85e47ef04553a260ad48ef3cc10289f37dca1559d"
+    },
+    "tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer": {
+      "path": "tests/safebox/sign/test_wsauth.py",
+      "sha256": "ee2ce4d359ac8855f2124df500c5a9a6cc35488810913a126e7ce0c990bdbd4d"
+    },
+    "tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format": {
+      "path": "tests/safebox/sign/test_wsauth.py",
+      "sha256": "ee2ce4d359ac8855f2124df500c5a9a6cc35488810913a126e7ce0c990bdbd4d"
+    },
+    "tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation": {
+      "path": "tests/safebox/vault/test_atomic_batch.py",
+      "sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6"
+    },
+    "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch": {
+      "path": "tests/safebox/vault/test_atomic_batch.py",
+      "sha256": "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6"
+    },
+    "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material": {
+      "path": "tests/safebox/vault/test_keys.py",
+      "sha256": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2"
+    },
+    "tests/safebox/vault/test_keys.py::test_native_private_public_mismatch_is_refused": {
+      "path": "tests/safebox/vault/test_keys.py",
+      "sha256": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2"
+    },
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture": {
+      "path": "tests/safebox/vault/test_keys.py",
+      "sha256": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2"
+    },
+    "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries": {
+      "path": "tests/safebox/vault/test_keys.py",
+      "sha256": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2"
+    },
+    "tests/safebox/vault/test_keys.py::test_partial_existing_pair_never_overwrites_or_compensates": {
+      "path": "tests/safebox/vault/test_keys.py",
+      "sha256": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2"
+    },
+    "tests/safebox/vault/test_keys.py::test_stale_activation_leaves_active_and_next_bytes_unchanged": {
+      "path": "tests/safebox/vault/test_keys.py",
+      "sha256": "9853dea127c6a7ba9f6f0f059690c66aff384b3dd437d18dbb26714dfa7a43d2"
+    },
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers": {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "sha256": "06495f9e632f0355975073650951ab4f6d64a4723f442a738750ece7c00e768a"
+    }
+  },
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "exit_status": 0,
+  "raw_to_canonical": {
+    "tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last": "tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last",
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-get]": "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-get]",
+    "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]": "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]",
+    "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material": "tests/safebox/sign/test_custody.py::test_hmac_holder_never_renders_copies_or_pickles_material",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]": "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]",
+    "tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body": "tests/safebox/sign/test_okx.py::test_doc_sign_string_keeps_query_then_exact_body",
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]": "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[0-1970-01-01T00:00:00.000Z]",
+    "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]": "tests/safebox/sign/test_okx.py::test_timestamp_exact_millisecond_iso8601[1607405621003-2020-12-08T05:33:41.003Z]",
+    "tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer": "tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer",
+    "tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format": "tests/safebox/sign/test_wsauth.py::test_okx_ws_uses_seconds_not_rest_iso_format",
+    "tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation": "tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation",
+    "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch": "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch",
+    "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material": "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material",
+    "tests/safebox/vault/test_keys.py::test_native_private_public_mismatch_is_refused": "tests/safebox/vault/test_keys.py::test_native_private_public_mismatch_is_refused",
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture": "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture",
+    "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries": "tests/safebox/vault/test_keys.py::test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+    "tests/safebox/vault/test_keys.py::test_partial_existing_pair_never_overwrites_or_compensates": "tests/safebox/vault/test_keys.py::test_partial_existing_pair_never_overwrites_or_compensates",
+    "tests/safebox/vault/test_keys.py::test_stale_activation_leaves_active_and_next_bytes_unchanged": "tests/safebox/vault/test_keys.py::test_stale_activation_leaves_active_and_next_bytes_unchanged",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers": "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers"
+  }
+}

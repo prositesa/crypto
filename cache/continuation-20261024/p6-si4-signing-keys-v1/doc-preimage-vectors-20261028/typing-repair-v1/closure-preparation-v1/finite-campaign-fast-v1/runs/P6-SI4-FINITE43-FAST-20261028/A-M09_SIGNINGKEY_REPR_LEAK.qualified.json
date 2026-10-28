@@ -1,0 +1,19 @@
+{
+  "name": "A-M09_SIGNINGKEY_REPR_LEAK",
+  "leg": "A",
+  "selectors": [
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/vault/test_keys.py::test_native_signing_key_never_renders_logs_copies_or_pickles_public_fixture"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "f9d884001c6f0471919d868ada4271302c98277531587e553b4688e73258de22",
+  "observation_sha256": "9292e2d7ca00f3a2008f72ebf7d0baf71e51ec98000ce4db82c0fa64fa4b4429",
+  "log_sha256": "0b48f6bf076cc0a2a2f8299533fe68f8b49d5412864d98c5898ad9ef00634446"
+}

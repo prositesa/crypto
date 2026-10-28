@@ -1,0 +1,43 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_batch_swaps_private_and_public_labels_in_one_generation _________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_batch_swaps_private_and_p0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x73d0a4c2d6a0>, vault=<FileVault>)
+
+    def test_batch_swaps_private_and_public_labels_in_one_generation(world: World) -> None:
+        for name, value in (
+            ("active_private", b"old-private"),
+            ("active_public", b"old-public"),
+            ("next_private", b"next-private"),
+            ("next_public", b"next-public"),
+        ):
+            world.store(name, value)
+        generation = world.vault.generation()
+        previous = (world.directory / "vault.tv1").read_bytes()
+        with Secret(b"next-private") as private, Secret(b"next-public") as public:
+            result = world.vault.batch(
+                generation,
+                stores=(("active_private", private), ("active_public", public)),
+                deletes=("next_private", "next_public"),
+            )
+            assert not private.is_wiped
+            assert not public.is_wiped
+            assert private.reveal() == b"next-private"
+        assert result == owner.CommitReceipt(generation + 1, committed=True)
+        assert world.vault.names() == ("active_private", "active_public")
+        assert world.fetch("active_private") == b"next-private"
+>       assert world.fetch("active_public") == b"next-public"
+E       AssertionError: assert b'old-public' == b'next-public'
+E         
+E         At index 0 diff: b'o' != b'n'
+E         
+E         Full diff:
+E         - (b'next-public')
+E         ?    ^^^^
+E         + (b'old-public')
+E         ?    ^^^
+
+tests/safebox/vault/test_atomic_batch.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_atomic_batch.py::test_batch_swaps_private_and_public_labels_in_one_generation
+1 failed in 0.42s

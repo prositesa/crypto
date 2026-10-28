@@ -1,0 +1,74 @@
+{
+  "collected": [
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]"
+  ],
+  "calls": [
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "predicate": "AssertionError",
+      "exception_type": "AssertionError"
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    },
+    {
+      "id": "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "predicate": null,
+      "exception_type": null
+    }
+  ],
+  "node_origins": {
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/derivatives/api/v3/orderbook-FULL-/api/v3/orderbook]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-FULL-/api/history/v3/account-log]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/history/v3/account-log-SHORT-/account-log]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-FULL-/api/auth/v1/api-keys/v3/check]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    },
+    "tests/safebox/sign/test_kraken.py::test_all_path_forms_literal[/api/auth/v1/api-keys/v3/check-SHORT-/api-keys/v3/check]": {
+      "path": "tests/safebox/sign/test_kraken.py",
+      "sha256": "9ab29aeea59c27d2cff79fe3642b61c3dd1c0918d02a140c317b033922db33f2"
+    }
+  },
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "exit_status": 1
+}

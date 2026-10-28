@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_mixed_form_and_query_signs_exact_concatenation_and_signature_last ____
+
+    def test_mixed_form_and_query_signs_exact_concatenation_and_signature_last() -> None:
+        key = hmac_key()
+        original = request(method="POST", query="symbol=BTCUSDT", body=b"side=BUY")
+        result = binance.sign(original, key, timestamp_ms=10, recv_window_ms=5000)
+        body, signature = result.body.rsplit(b"&signature=", 1)
+        assert body == b"side=BUY&recvWindow=5000&timestamp=10"
+>       assert (
+            signature.decode()
+            == hmac.new(
+                b"SI4-public-synthetic-key", result.query.encode() + body, hashlib.sha256
+            ).hexdigest()
+        )
+E       AssertionError: assert '68fdc47994036a67f4f4c5738dbd99e8928145e7d48982957613a67b1fcf6569' == '370bf1939feaca1d23fe36d734e6a1fc5a9f3a4fc7a095d4ca2a130212c6b890'
+E         
+E         - 370bf1939feaca1d23fe36d734e6a1fc5a9f3a4fc7a095d4ca2a130212c6b890
+E         + 68fdc47994036a67f4f4c5738dbd99e8928145e7d48982957613a67b1fcf6569
+
+tests/safebox/sign/test_binance.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_binance.py::test_mixed_form_and_query_signs_exact_concatenation_and_signature_last
+1 failed in 0.31s

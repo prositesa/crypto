@@ -1,0 +1,19 @@
+{
+  "name": "B-M12_GENERATION_PRIVATE_WIPE",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/vault/test_keys.py::test_generation_race_uses_actual_batch_cas_and_wipes_owned_material"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "b5be8409e4d658628c29d57b3b2afd2d82b0e6f1ad3b71e6d70a0621177f4807",
+  "observation_sha256": "178b168d86ae66a4b4f921109bc6650a72b681e4e7aedf4556f6fc1bbe7eacd8",
+  "log_sha256": "8a2cda5bcba02c072e16581b9c1ed444ebb153e0474065697522b678eee475a2"
+}

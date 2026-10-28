@@ -1,0 +1,28 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]",
+      "kind": "failed",
+      "fingerprint": "0f27ed238a9d67deaee45f1aeff56499e14390e075bd6802068a3aee321a4e11",
+      "lines": [
+        "E               AssertionError: assert ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', '1700000000123', 'daqy5XLwMgWceHwKf05gwZerfLllWnpVjmDOxg69SAEzW6joWJJZfbTwqxGC5a56Ycl01XxS6QqInjrtcF8Wh1fi403pQ5xnBxKtF2XYxKb7tZXOZgbnbgK8mDQ7GsfM8rp1Lr4dpgqhLM+dNp7Y82D07zUBNNdXycwsXayIbQCESCpM81t1Hfj5CdTH9d1jGTxx6myxSIDLV+LRawX/4yiMRD/JPctFuGrHJO46ZmMbAHisytka5PCsR0zEqdfo2xqd+3uP5fEG8sB2Nb",
+        "E",
+        "E                 At index 2 diff: 'daqy5XLwMgWceHwKf05gwZerfLllWnpVjmDOxg69SAEzW6joWJJZfbTwqxGC5a56Ycl01XxS6QqInjrtcF8Wh1fi403pQ5xnBxKtF2XYxKb7tZXOZgbnbgK8mDQ7GsfM8rp1Lr4dpgqhLM+dNp7Y82D07zUBNNdXycwsXayIbQCESCpM81t1Hfj5CdTH9d1jGTxx6myxSIDLV+LRawX/4yiMRD/JPctFuGrHJO46ZmMbAHisytka5PCsR0zEqdfo2xqd+3uP5fEG8sB2Nb9CQWg/wS/S+rH0MFeJZPHJ+t8vHH5z2Jwo6bagJ5+WSIFZPNKbDBKHFqole40tKbPfCQ==' != 'ikkHjsCZ9glHpt",
+        "E",
+        "E                 Full diff:",
+        "E                   (",
+        "E                       'Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x',",
+        "E                       '1700000000123',",
+        "E                 -     'ikkHjsCZ9glHptSpX+6S1XI3hLY2EjEAXtIPNVFUU4it6FZ8UcPcBfUUMu4DRqkdKLgWpGf1rffmTwJLK/eUSkV4kJR+UQlGZ6BYZ9Cn5Fw5SoEhC65wfZBs7IPaJddiGA3tX8HpzRqed/TcD7vhknLhCi6h3c5/1GotYSchFDpL0NpcsyBrs+Cfk/iI1vVbcDN30XAtnrvMr0eSL+JHClA3ouWUAxK5aAEyM/8B0jKjwyqxoc1/c5m1o3tSvA6s7dJNtuzVBWP1jYl3KcvRm/fTxw98IOrG9x3peiovazfcokMxOPxWznQa8KX9+an9VTNLHmx5+h52gN7ABhgWBA==',",
+        "E                 +     'daqy5XLwMgWceHwKf05gwZerfLllWnpVjmDOxg69SAEzW6joWJJZfbTwqxGC5a56Ycl01XxS6QqInjrtcF8Wh1fi403pQ5xnBxKtF2XYxKb7tZXOZgbnbgK8mDQ7GsfM8rp1Lr4dpgqhLM+dNp7Y82D07zUBNNdXycwsXayIbQCESCpM81t1Hfj5CdTH9d1jGTxx6myxSIDLV+LRawX/4yiMRD/JPctFuGrHJO46ZmMbAHisytka5PCsR0zEqdfo2xqd+3uP5fEG8sB2Nb9CQWg/wS/S+rH0MFeJZPHJ+t8vHH5z2Jwo6bagJ5+WSIFZPNKbDBKHFqole40tKbPfCQ==',",
+        "E                   )"
+      ]
+    }
+  ],
+  "skips": {}
+}

@@ -1,0 +1,304 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook] _
+
+path = '/derivatives/api/v3/orderbook', constant = 'KRAKEN_AUTH_PATH_FORM'
+mode = <PathMode.FULL: 'FULL'>, expected = '/api/v3/orderbook'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75e8e44dcd60>
+
+    @pytest.mark.parametrize(
+        ("path", "constant", "mode", "expected"),
+        [
+            (
+                "/derivatives/api/v3/orderbook",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/v3/orderbook",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/history/v3/account-log",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/account-log",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/auth/v1/api-keys/v3/check",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/api-keys/v3/check",
+            ),
+        ],
+    )
+    def test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant(
+        path: str, constant: str, mode: kraken.PathMode, expected: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(kraken, constant, mode)
+        key = hmac_key()
+        original = request(path=path, query="greeting=hello%20world")
+        result = kraken.sign(original, key, nonce=1415957147987)
+        digest = hashlib.sha256(("greeting=hello%20world1415957147987" + expected).encode()).digest()
+        want = base64.b64encode(
+            hmac.new(b"SI4-public-synthetic-key", digest, hashlib.sha512).digest()
+        ).decode()
+>       assert dict(result.headers)["Authent"] == want
+E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'nbnSDn1625Lkw4sMVZyK5i/8xHSboS4jM+4nTRN0bfGYWQVkhvw0kR29e3rDtFLzZBAzy2chS7AbSapcf5XGeQ=='
+E         
+E         - nbnSDn1625Lkw4sMVZyK5i/8xHSboS4jM+4nTRN0bfGYWQVkhvw0kR29e3rDtFLzZBAzy2chS7AbSapcf5XGeQ==
+E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==
+
+tests/safebox/sign/test_kraken.py:73: AssertionError
+_ test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log] _
+
+path = '/api/history/v3/account-log', constant = 'KRAKEN_HISTORY_PATH_FORM'
+mode = <PathMode.FULL: 'FULL'>, expected = '/api/history/v3/account-log'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75e8e4713a80>
+
+    @pytest.mark.parametrize(
+        ("path", "constant", "mode", "expected"),
+        [
+            (
+                "/derivatives/api/v3/orderbook",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/v3/orderbook",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/history/v3/account-log",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/account-log",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/auth/v1/api-keys/v3/check",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/api-keys/v3/check",
+            ),
+        ],
+    )
+    def test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant(
+        path: str, constant: str, mode: kraken.PathMode, expected: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(kraken, constant, mode)
+        key = hmac_key()
+        original = request(path=path, query="greeting=hello%20world")
+        result = kraken.sign(original, key, nonce=1415957147987)
+        digest = hashlib.sha256(("greeting=hello%20world1415957147987" + expected).encode()).digest()
+        want = base64.b64encode(
+            hmac.new(b"SI4-public-synthetic-key", digest, hashlib.sha512).digest()
+        ).decode()
+>       assert dict(result.headers)["Authent"] == want
+E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'RWDxH7FsmjOR+zx5E00r+Jv+C7v1HP9gFS+wr4urxhZLSKvLey3hQZbJNnUR2SWuMu/M2YutWQ+fubpji8t7gg=='
+E         
+E         - RWDxH7FsmjOR+zx5E00r+Jv+C7v1HP9gFS+wr4urxhZLSKvLey3hQZbJNnUR2SWuMu/M2YutWQ+fubpji8t7gg==
+E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==
+
+tests/safebox/sign/test_kraken.py:73: AssertionError
+_ test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log] _
+
+path = '/api/history/v3/account-log', constant = 'KRAKEN_HISTORY_PATH_FORM'
+mode = <PathMode.SHORT: 'SHORT'>, expected = '/account-log'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75e8e44228d0>
+
+    @pytest.mark.parametrize(
+        ("path", "constant", "mode", "expected"),
+        [
+            (
+                "/derivatives/api/v3/orderbook",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/v3/orderbook",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/history/v3/account-log",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/account-log",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/auth/v1/api-keys/v3/check",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/api-keys/v3/check",
+            ),
+        ],
+    )
+    def test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant(
+        path: str, constant: str, mode: kraken.PathMode, expected: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(kraken, constant, mode)
+        key = hmac_key()
+        original = request(path=path, query="greeting=hello%20world")
+        result = kraken.sign(original, key, nonce=1415957147987)
+        digest = hashlib.sha256(("greeting=hello%20world1415957147987" + expected).encode()).digest()
+        want = base64.b64encode(
+            hmac.new(b"SI4-public-synthetic-key", digest, hashlib.sha512).digest()
+        ).decode()
+>       assert dict(result.headers)["Authent"] == want
+E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'bD81Zr8tGuolfuamoamL0IfMedQEhqQ95V6Kx7HSYVpvFNdfFxkHlwEB212QVlFeij7P+QxUaQa94ettIExWlQ=='
+E         
+E         - bD81Zr8tGuolfuamoamL0IfMedQEhqQ95V6Kx7HSYVpvFNdfFxkHlwEB212QVlFeij7P+QxUaQa94ettIExWlQ==
+E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==
+
+tests/safebox/sign/test_kraken.py:73: AssertionError
+_ test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check] _
+
+path = '/api/auth/v1/api-keys/v3/check', constant = 'KRAKEN_AUTH_PATH_FORM'
+mode = <PathMode.FULL: 'FULL'>, expected = '/api/auth/v1/api-keys/v3/check'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75e8e44c46b0>
+
+    @pytest.mark.parametrize(
+        ("path", "constant", "mode", "expected"),
+        [
+            (
+                "/derivatives/api/v3/orderbook",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/v3/orderbook",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/history/v3/account-log",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/account-log",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/auth/v1/api-keys/v3/check",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/api-keys/v3/check",
+            ),
+        ],
+    )
+    def test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant(
+        path: str, constant: str, mode: kraken.PathMode, expected: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(kraken, constant, mode)
+        key = hmac_key()
+        original = request(path=path, query="greeting=hello%20world")
+        result = kraken.sign(original, key, nonce=1415957147987)
+        digest = hashlib.sha256(("greeting=hello%20world1415957147987" + expected).encode()).digest()
+        want = base64.b64encode(
+            hmac.new(b"SI4-public-synthetic-key", digest, hashlib.sha512).digest()
+        ).decode()
+>       assert dict(result.headers)["Authent"] == want
+E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'osnn66PvpHrl4MfjVQy5gh3jYGdJiiqfzP/9cWuZ+5pWvMHCoiD7Jd8sN1VSPFLR00d/h5Sqk3qbgdkX24Sk/Q=='
+E         
+E         - osnn66PvpHrl4MfjVQy5gh3jYGdJiiqfzP/9cWuZ+5pWvMHCoiD7Jd8sN1VSPFLR00d/h5Sqk3qbgdkX24Sk/Q==
+E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==
+
+tests/safebox/sign/test_kraken.py:73: AssertionError
+_ test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check] _
+
+path = '/api/auth/v1/api-keys/v3/check', constant = 'KRAKEN_AUTH_PATH_FORM'
+mode = <PathMode.SHORT: 'SHORT'>, expected = '/api-keys/v3/check'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75e8e44c4c00>
+
+    @pytest.mark.parametrize(
+        ("path", "constant", "mode", "expected"),
+        [
+            (
+                "/derivatives/api/v3/orderbook",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/v3/orderbook",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/history/v3/account-log",
+            ),
+            (
+                "/api/history/v3/account-log",
+                "KRAKEN_HISTORY_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/account-log",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.FULL,
+                "/api/auth/v1/api-keys/v3/check",
+            ),
+            (
+                "/api/auth/v1/api-keys/v3/check",
+                "KRAKEN_AUTH_PATH_FORM",
+                kraken.PathMode.SHORT,
+                "/api-keys/v3/check",
+            ),
+        ],
+    )
+    def test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant(
+        path: str, constant: str, mode: kraken.PathMode, expected: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(kraken, constant, mode)
+        key = hmac_key()
+        original = request(path=path, query="greeting=hello%20world")
+        result = kraken.sign(original, key, nonce=1415957147987)
+        digest = hashlib.sha256(("greeting=hello%20world1415957147987" + expected).encode()).digest()
+        want = base64.b64encode(
+            hmac.new(b"SI4-public-synthetic-key", digest, hashlib.sha512).digest()
+        ).decode()
+>       assert dict(result.headers)["Authent"] == want
+E       AssertionError: assert 'V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==' == 'uqcnzz7RcmivVKVnWiqawNvc1Yze2mvYPymTBHz2x2voY27yNXU+rXMAz9LuBqEM684sFE/pzYcR1xx98eKtsQ=='
+E         
+E         - uqcnzz7RcmivVKVnWiqawNvc1Yze2mvYPymTBHz2x2voY27yNXU+rXMAz9LuBqEM684sFE/pzYcR1xx98eKtsQ==
+E         + V313N0xqxbfyhtJSkB6R1AKC8T5r0I/u886bm2k4CGhjMWCw6Tpcw9mEK/XpJdlLePI4dpfmPWUaeFZh3rB6Yw==
+
+tests/safebox/sign/test_kraken.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]
+FAILED tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]
+FAILED tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]
+FAILED tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]
+FAILED tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]
+5 failed in 0.15s

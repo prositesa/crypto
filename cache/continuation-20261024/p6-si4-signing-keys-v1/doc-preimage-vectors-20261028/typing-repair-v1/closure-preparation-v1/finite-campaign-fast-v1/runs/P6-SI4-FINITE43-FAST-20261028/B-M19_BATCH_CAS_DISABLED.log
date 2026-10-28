@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_two_actual_writer_locks_admit_only_one_cas_batch _____________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_two_actual_writer_locks_a0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x724b2067d6a0>, vault=<FileVault>)
+
+    def test_two_actual_writer_locks_admit_only_one_cas_batch(world: World) -> None:
+        expected = world.vault.generation()
+        ready = threading.Barrier(2)
+        outcomes: list[tuple[str, bytes]] = []
+    
+        def writer(value: bytes) -> None:
+            vault = world.reopen(real_clock=True)
+            with Secret(value) as secret:
+                ready.wait(timeout=5)
+                try:
+                    vault.batch(expected, stores=(("alpha", secret), ("bravo", secret)), deletes=())
+                except VaultGenerationChangedError:
+                    outcomes.append(("conflict", value))
+                else:
+                    outcomes.append(("committed", value))
+    
+        threads = [
+            threading.Thread(target=writer, args=(value,), daemon=True) for value in (b"one", b"two")
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=6)
+        assert all(not thread.is_alive() for thread in threads)
+>       assert sorted(kind for kind, _ in outcomes) == ["committed", "conflict"]
+E       AssertionError: assert ['committed', 'committed'] == ['committed', 'conflict']
+E         
+E         At index 1 diff: 'committed' != 'conflict'
+E         
+E         Full diff:
+E           [
+E               'committed',
+E         -     'conflict',
+E         +     'committed',
+E           ]
+
+tests/safebox/vault/test_atomic_batch.py:259: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch
+1 failed in 0.38s

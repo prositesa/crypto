@@ -1,0 +1,23 @@
+{
+  "name": "A-M04_KRAKEN_PATH_OMITTED",
+  "leg": "A",
+  "selectors": [
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-FULL-/api/auth/v1/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/auth/v1/api-keys/v3/check-KRAKEN_AUTH_PATH_FORM-SHORT-/api-keys/v3/check]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-FULL-/api/history/v3/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/api/history/v3/account-log-KRAKEN_HISTORY_PATH_FORM-SHORT-/account-log]",
+    "tests/safebox/sign/test_kraken.py::test_authent_binds_exact_encoded_bytes_and_safe_box_service_constant[/derivatives/api/v3/orderbook-KRAKEN_AUTH_PATH_FORM-FULL-/api/v3/orderbook]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 5
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "955fa2e2d13e4d2904ed07064ecf546974f0993c9ff54d2a991a0004242d8adf",
+  "observation_sha256": "0cd30524e19c4704f64f9ed6fe8aa6ee59d4768bb6fed760ad9fd5527a68dc2f",
+  "log_sha256": "1e673de5ff5f65104fbc93a8e2521c588110359288a7ffe3633ef124091f2b60"
+}

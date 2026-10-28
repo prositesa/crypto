@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_kraken_official_challenge_known_answer __________________
+
+    def test_kraken_official_challenge_known_answer() -> None:
+        # Public DOC fixture, not an account credential: Kraken Sign challenge page.
+        raw = base64.b64decode(
+            "7zxMEF5p/Z8l2p2U7Ghv6x14Af+Fx+92tPgUdVQ748FOIrEoT9bgT+bTRfXc5pz8na+hL/QdrCVG7bh9KpT0eMTm"
+        )
+        key = hmac_key(raw)
+        result = wsauth.kraken(key, challenge="c100b894-1729-464d-ace1-52dbce11db42")
+>       assert result == (
+            API_ID,
+            "4JEpF3ix66GA2B+ooK128Ift4XQVtc137N9yeg4Kqsn9PI0Kpzbysl9M1IeCEdjg0zl00wkVqcsnG4bmnlMb3A==",
+        )
+E       AssertionError: assert ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', 'Zd/d+LwVQd8Swvd+gh155u73pfpYMjLsdjZCuEoGZmkIKNP4JvHU5gzDOYl1Z499uOjYjrcajvZLfrfbCEf5Dg==') == ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', '4JEpF3ix66GA2B+ooK128Ift4XQVtc137N9yeg4Kqsn9PI0Kpzbysl9M1IeCEdjg0zl00wkVqcsnG4bmnlMb3A==')
+E         
+E         At index 1 diff: 'Zd/d+LwVQd8Swvd+gh155u73pfpYMjLsdjZCuEoGZmkIKNP4JvHU5gzDOYl1Z499uOjYjrcajvZLfrfbCEf5Dg==' != '4JEpF3ix66GA2B+ooK128Ift4XQVtc137N9yeg4Kqsn9PI0Kpzbysl9M1IeCEdjg0zl00wkVqcsnG4bmnlMb3A=='
+E         
+E         Full diff:
+E           (
+E               'Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x',
+E         -     '4JEpF3ix66GA2B+ooK128Ift4XQVtc137N9yeg4Kqsn9PI0Kpzbysl9M1IeCEdjg0zl00wkVqcsnG4bmnlMb3A==',
+E         +     'Zd/d+LwVQd8Swvd+gh155u73pfpYMjLsdjZCuEoGZmkIKNP4JvHU5gzDOYl1Z499uOjYjrcajvZLfrfbCEf5Dg==',
+E           )
+
+tests/safebox/sign/test_wsauth.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer
+1 failed in 0.32s

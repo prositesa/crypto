@@ -1,0 +1,27 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/sign/test_wsauth.py::test_kraken_official_challenge_known_answer",
+      "kind": "failed",
+      "fingerprint": "b992c273989bef52fda8437a6ddbddc6df033741c0a194cf856e8a4f689877cf",
+      "lines": [
+        "E       AssertionError: assert ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', 'Zd/d+LwVQd8Swvd+gh155u73pfpYMjLsdjZCuEoGZmkIKNP4JvHU5gzDOYl1Z499uOjYjrcajvZLfrfbCEf5Dg==') == ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', '4JEpF3ix66GA2B+ooK128Ift4XQVtc137N9yeg4Kqsn9PI0Kpzbysl9M1IeCEdjg0zl00wkVqcsnG4bmnlMb3A==')",
+        "E",
+        "E         At index 1 diff: 'Zd/d+LwVQd8Swvd+gh155u73pfpYMjLsdjZCuEoGZmkIKNP4JvHU5gzDOYl1Z499uOjYjrcajvZLfrfbCEf5Dg==' != '4JEpF3ix66GA2B+ooK128Ift4XQVtc137N9yeg4Kqsn9PI0Kpzbysl9M1IeCEdjg0zl00wkVqcsnG4bmnlMb3A=='",
+        "E",
+        "E         Full diff:",
+        "E           (",
+        "E               'Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x',",
+        "E         -     '4JEpF3ix66GA2B+ooK128Ift4XQVtc137N9yeg4Kqsn9PI0Kpzbysl9M1IeCEdjg0zl00wkVqcsnG4bmnlMb3A==',",
+        "E         +     'Zd/d+LwVQd8Swvd+gh155u73pfpYMjLsdjZCuEoGZmkIKNP4JvHU5gzDOYl1Z499uOjYjrcajvZLfrfbCEf5Dg==',",
+        "E           )"
+      ]
+    }
+  ],
+  "skips": {}
+}

@@ -1,0 +1,40 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth] _____
+
+world = World(directory=PosixPath('/scratch/basetemp/test_doc_preimage_conformance_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7cebdb6ed010>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cebdb6f43e0>
+vector = _DocPreimageVector(name='bybit-rsa-websocket-auth', algorithm=<KeyAlgorithm.RSA_2048: 'rsa-2048'>, label='bybit', meth...xoc1%2Fc5m1o3tSvA6s7dJNtuzVBWP1jYl3KcvRm%2FfTxw98IOrG9x3peiovazfcokMxOPxWznQa8KX9%2Ban9VTNLHmx5%2Bh52gN7ABhgWBA%3D%3D')
+
+    @pytest.mark.parametrize("vector", _DOC_PREIMAGE_VECTORS, ids=lambda vector: vector.name)
+    def test_doc_preimage_conformance_known_answers(
+        world: World, monkeypatch: pytest.MonkeyPatch, vector: _DocPreimageVector
+    ) -> None:
+        """Literal independent OpenSSL answers over DOC fields; no exchange or self oracle."""
+        expected = base64.b64decode(vector.expected_b64, validate=True)
+        assert len(expected) == (64 if vector.algorithm is KeyAlgorithm.ED25519 else 256)
+        key = _doc_preimage_key(world, monkeypatch, vector)
+        try:
+            if vector.method == "WS":
+                assert vector.payload == b"GET/realtime1700000000123"
+>               assert wsauth.bybit(key, expires_ms=vector.timestamp_ms) == (
+                    API_ID,
+                    str(vector.timestamp_ms),
+                    vector.expected_b64,
+                )
+E               AssertionError: assert ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', '1700000000123', 'daqy5XLwMgWceHwKf05gwZerfLllWnpVjmDOxg69SAEzW6joWJJZfbTwqxGC5a56Ycl01XxS6QqInjrtcF8Wh1fi403pQ5xnBxKtF2XYxKb7tZXOZgbnbgK8mDQ7GsfM8rp1Lr4dpgqhLM+dNp7Y82D07zUBNNdXycwsXayIbQCESCpM81t1Hfj5CdTH9d1jGTxx6myxSIDLV+LRawX/4yiMRD/JPctFuGrHJO46ZmMbAHisytka5PCsR0zEqdfo2xqd+3uP5fEG8sB2Nb9CQWg/wS/S+rH0MFeJZPHJ+t8vHH5z2Jwo6bagJ5+WSIFZPNKbDBKHFqole40tKbPfCQ==') == ('Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x', '1700000000123', 'ikkHjsCZ9glHptSpX+6S1XI3hLY2EjEAXtIPNVFUU4it6FZ8UcPcBfUUMu4DRqkdKLgWpGf1rffmTwJLK/eUSkV4kJR+UQlGZ6BYZ9Cn5Fw5SoEhC65wfZBs7IPaJddiGA3tX8HpzRqed/TcD7vhknLhCi6h3c5/1GotYSchFDpL0NpcsyBrs+Cfk/iI1vVbcDN30XAtnrvMr0eSL+JHClA3ouWUAxK5aAEyM/8B0jKjwyqxoc1/c5m1o3tSvA6s7dJNtuzVBWP1jYl3KcvRm/fTxw98IOrG9x3peiovazfcokMxOPxWznQa8KX9+an9VTNLHmx5+h52gN7ABhgWBA==')
+E                 
+E                 At index 2 diff: 'daqy5XLwMgWceHwKf05gwZerfLllWnpVjmDOxg69SAEzW6joWJJZfbTwqxGC5a56Ycl01XxS6QqInjrtcF8Wh1fi403pQ5xnBxKtF2XYxKb7tZXOZgbnbgK8mDQ7GsfM8rp1Lr4dpgqhLM+dNp7Y82D07zUBNNdXycwsXayIbQCESCpM81t1Hfj5CdTH9d1jGTxx6myxSIDLV+LRawX/4yiMRD/JPctFuGrHJO46ZmMbAHisytka5PCsR0zEqdfo2xqd+3uP5fEG8sB2Nb9CQWg/wS/S+rH0MFeJZPHJ+t8vHH5z2Jwo6bagJ5+WSIFZPNKbDBKHFqole40tKbPfCQ==' != 'ikkHjsCZ9glHptSpX+6S1XI3hLY2EjEAXtIPNVFUU4it6FZ8UcPcBfUUMu4DRqkdKLgWpGf1rffmTwJLK/eUSkV4kJR+UQlGZ6BYZ9Cn5Fw5SoEhC65wfZBs7IPaJddiGA3tX8HpzRqed/TcD7vhknLhCi6h3c5/1GotYSchFDpL0NpcsyBrs+Cfk/iI1vVbcDN30XAtnrvMr0eSL+JHClA3ouWUAxK5aAEyM/8B0jKjwyqxoc1/c5m1o3tSvA6s7dJNtuzVBWP1jYl3KcvRm/fTxw98IOrG9x3peiovazfcokMxOPxWznQa8KX9+an9VTNLHmx5+h52gN7ABhgWBA=='
+E                 
+E                 Full diff:
+E                   (
+E                       'Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x',
+E                       '1700000000123',
+E                 -     'ikkHjsCZ9glHptSpX+6S1XI3hLY2EjEAXtIPNVFUU4it6FZ8UcPcBfUUMu4DRqkdKLgWpGf1rffmTwJLK/eUSkV4kJR+UQlGZ6BYZ9Cn5Fw5SoEhC65wfZBs7IPaJddiGA3tX8HpzRqed/TcD7vhknLhCi6h3c5/1GotYSchFDpL0NpcsyBrs+Cfk/iI1vVbcDN30XAtnrvMr0eSL+JHClA3ouWUAxK5aAEyM/8B0jKjwyqxoc1/c5m1o3tSvA6s7dJNtuzVBWP1jYl3KcvRm/fTxw98IOrG9x3peiovazfcokMxOPxWznQa8KX9+an9VTNLHmx5+h52gN7ABhgWBA==',
+E                 +     'daqy5XLwMgWceHwKf05gwZerfLllWnpVjmDOxg69SAEzW6joWJJZfbTwqxGC5a56Ycl01XxS6QqInjrtcF8Wh1fi403pQ5xnBxKtF2XYxKb7tZXOZgbnbgK8mDQ7GsfM8rp1Lr4dpgqhLM+dNp7Y82D07zUBNNdXycwsXayIbQCESCpM81t1Hfj5CdTH9d1jGTxx6myxSIDLV+LRawX/4yiMRD/JPctFuGrHJO46ZmMbAHisytka5PCsR0zEqdfo2xqd+3uP5fEG8sB2Nb9CQWg/wS/S+rH0MFeJZPHJ+t8vHH5z2Jwo6bagJ5+WSIFZPNKbDBKHFqole40tKbPfCQ==',
+E                   )
+
+tests/safebox/sign/test_custody.py:326: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/sign/test_custody.py::test_doc_preimage_conformance_known_answers[bybit-rsa-websocket-auth]
+1 failed in 0.61s

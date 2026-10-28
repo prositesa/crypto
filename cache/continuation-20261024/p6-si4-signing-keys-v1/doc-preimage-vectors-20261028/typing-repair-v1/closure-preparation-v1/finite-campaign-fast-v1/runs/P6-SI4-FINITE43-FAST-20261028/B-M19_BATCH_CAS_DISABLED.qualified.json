@@ -1,0 +1,19 @@
+{
+  "name": "B-M19_BATCH_CAS_DISABLED",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/vault/test_atomic_batch.py::test_two_actual_writer_locks_admit_only_one_cas_batch"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "qualification": "originalstrictassertion",
+  "official_sha256": "574570817570bccd5f7dd8c43f97903f855af81804e23cbed943eaefc584eed6",
+  "observation_sha256": "1f84ab0bc2ee3c867307178bd8e66bee09c85f68fca10784cec891a2d6595d30",
+  "log_sha256": "58b00b20368a85d4bb880ec03f3a3f5520c5addede16a84c53f649a4e81f7831"
+}

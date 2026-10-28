@@ -179,7 +179,7 @@ def test_funding_sign_and_exact_once_native_asset() -> None:
         engine.funding("fund-1", D("0.001"), utc_ns=NOW)
 
 
-def test_synthetic_liquidation_uses_mark_bracket_and_explicit_fee() -> None:
+def test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee() -> None:
     engine, clock = core(profile(fee="0"), collateral="11")
     engine.observe(frame())
     engine.accept(order(engine.profile))
@@ -372,3 +372,52 @@ def test_conditional_refuses_profile_without_verified_parameters() -> None:
     assert not engine.algos
     assert not engine.orders
     assert engine.quantity == 0
+
+
+
+def test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance() -> None:
+    engine, _ = core(profile(fee="0"), collateral="11")
+    engine.observe(frame())
+    engine.accept(order(engine.profile))
+    income = engine.funding("funding-partial-reduction", D("0.07"), utc_ns=NOW)
+    assert income.amount == -7 and engine.collateral == 4 and engine.quantity == 1
+    # Exact independent facts: equity4+(100-101)=3 > maintenance100*0.01=1.
+    closing = engine.accept(order(engine.profile, serial=2, quantity="0.5", side=Side.SELL, reduce_only=True))
+    assert closing.status is OrderStatus.FILLED and closing.executed_quantity == D("0.5")
+    assert engine.quantity == D("0.5") and engine.collateral == 3
+    assert closing.fills[0].realized_pnl == -1
+    before = engine.quantity, engine.collateral, engine.wallet, len(engine.fills)
+    adding = engine.accept(order(engine.profile, serial=3, quantity="0.1"))
+    flipping = engine.accept(order(engine.profile, serial=4, quantity="1", side=Side.SELL))
+    assert adding.rejection_code == -2019 and flipping.rejection_code == -2019
+    assert (engine.quantity, engine.collateral, engine.wallet, len(engine.fills)) == before
+
+
+@pytest.mark.parametrize("operation", ["close_position", "adl"])
+def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context(operation: str) -> None:
+    whole = D("1." + "0" * 38 + "1")
+    p = profile(fee="0").model_copy(update={"quantity_step": D("1e-39"), "minimum_quantity": D("1e-39")})
+    engine, clock = core(p)
+    engine.observe(frame())
+    engine.accept(order(p, quantity=str(whole)))
+    assert engine.quantity == whole
+    with localcontext() as context:
+        context.prec = 6
+        if operation == "adl":
+            result = engine.delever(whole, D(99), D(0))
+        else:
+            base = order(p, serial=2, side=Side.SELL)
+            stop = AlgoRequest(scope=base.scope, key=p.key, dispatch_key=base.dispatch_key,
+                envelope=None, client_id=base.client_id, side=Side.SELL, stp=StpMode.NONE,
+                resp_type=RespType.RESULT, algo_type=AlgoType.STOP_MARKET, quantity=None,
+                trigger_price=D(98), limit_price=None, tif=None, good_till_date_ms=None,
+                working_type=WorkingType.MARK_PRICE, reduce_only=False, close_position=True,
+                price_protect=False, callback_rate=None, activation_price=None)
+            placed = engine.conditional(stop)
+            clock.advance_ns(1)
+            engine.observe(frame(sequence=2, now=clock.now_utc_ns(), mark="95", bids=(("94", "10"),), asks=(("96", "10"),), contract="95"))
+            child = engine.algos[placed.algo_id].child_order_id
+            assert child is not None
+            result = engine.orders[child]
+        assert result.request.quantity == whole and result.executed_quantity == whole
+        assert engine.quantity == 0

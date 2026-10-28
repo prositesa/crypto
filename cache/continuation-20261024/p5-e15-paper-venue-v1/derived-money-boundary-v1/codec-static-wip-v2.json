@@ -1,0 +1,22 @@
+{
+  "status": "RED_SOURCE_WIP_NATIVE0",
+  "paths": [
+    "src/trader_domain/paper_money.py",
+    "src/trader/store/repos/base.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader_domain/paper_ports.py"
+  ],
+  "pins": {
+    "src/trader_domain/paper_money.py": "e8d296a35736436ef2a7adcfdb78804645f149936950fa5aa29d9b1f8d338cac",
+    "src/trader/store/repos/base.py": "9284300fa568e09060c1b4d135b789a872060a692d8963b7b50ba17d2f91c615",
+    "src/trader/store/repos/paper.py": "759bc244c83a4a1d2cdb4b6b76f56e6de49463e9fe6e02ec99a0fc40954c3b16",
+    "src/trader_domain/paper_ports.py": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220"
+  },
+  "results": {
+    "ruff": {
+      "exit": 1,
+      "stdout": "typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block\n --> src\\trader\\store\\repos\\base.py:6:29\n  |\n5 | import hashlib\n6 | from collections.abc import Mapping\n  |                             ^^^^^^^\n7 | from decimal import Decimal\n8 | from enum import Enum\n  |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    }
+  }
+}

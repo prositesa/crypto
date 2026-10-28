@@ -407,7 +407,11 @@ def native_facts(
             context = contexts[row.request.dispatch_key]
             if row.ownership is Ownership.EXCHANGE_LIQUIDATION:
                 context = PaperIntentContext(
-                    **{**context.model_dump(mode="python"), "origin": "SYSTEM"}
+                    **{
+                        **context.model_dump(mode="python"),
+                        "dispatch_key": context.dispatch_key,
+                        "origin": "SYSTEM",
+                    }
                 )
             child = children.get(row.order_id)
             orders.append(

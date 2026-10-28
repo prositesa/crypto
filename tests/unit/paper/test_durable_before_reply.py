@@ -11,6 +11,7 @@ from tests.unit.paper import DEADLINE, order, rig
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
@@ -20,6 +21,7 @@ from trader_domain.venue_models import (
     WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken
+from trader_domain.venues import InstrumentKey
 
 
 def test_reply_and_event_observation_follow_actual_full_commit(tmp_path: Path) -> None:
@@ -43,6 +45,11 @@ def test_reply_and_event_observation_follow_actual_full_commit(tmp_path: Path) -
             observed = [event async for event in r.venue.events()]
             assert observed
             assert all(event.stamp.scope == r.settings.scope for event in observed)
+            orders = [event for event in observed if isinstance(event, OrderEvent)]
+            assert orders
+            assert all(
+                type(event.key) is InstrumentKey and event.key == req.key for event in orders
+            )
             cursor = r.repo.cursor(r.settings.scope)
             assert cursor is not None
             assert cursor[0] == committed.sequence
@@ -159,6 +166,15 @@ def test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails(
             assert after is not None
             assert after.transition.state.engines[0].quantity == 0
             assert len(after.transition.state.engines[0].fills) == 2
+            delivered = [event async for event in r.venue.events()]
+            accounts = [event for event in delivered if isinstance(event, AccountEvent)]
+            assert accounts
+            for event in accounts:
+                assert event.positions
+                assert all(
+                    type(position.key) is InstrumentKey and position.key == req.key
+                    for position in event.positions
+                )
 
     asyncio.run(scenario())
 
@@ -237,5 +253,10 @@ def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
                     (stop.client_id,),
                 )
             ) == [("ALGO", triggered.child_order_id, triggered.algo_id, "TRIGGERED")]
+            delivered = [event async for event in r.venue.events()]
+            algos = [event for event in delivered if isinstance(event, AlgoEvent)]
+            assert algos
+            assert all(type(event.key) is InstrumentKey and event.key == p.key for event in algos)
+            assert any(event.child_order_id == triggered.child_order_id for event in algos)
 
     asyncio.run(scenario())

@@ -1,0 +1,47 @@
+{
+  "ruff": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader/execution/oms.py",
+      "src/trader/store/repos/reservations.py",
+      "tests/unit/execution/test_oms_fills.py"
+    ],
+    "exit": 1,
+    "stdout": "pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n   --> tests\\unit\\execution\\test_oms_fills.py:449:26\n    |\n449 | @pytest.mark.parametrize(\"field,wrong\", [(\"book\", False), (\"revision\", True), (\"revision\", \"3\")])\n    |                          ^^^^^^^^^^^^^\n450 | def test_ledger_reader_refuses_non_native_identity_or_revision(\n451 |     tmp_path: Path, field: str, wrong: object\n    |\nhelp: Use a `tuple` for the first argument\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\execution\\test_oms_fills.py:457:46\n    |\n455 |         assert isinstance(snapshot, dict)\n456 |         damaged = {**snapshot, field: wrong}\n457 |         with pytest.raises(ValueError, match=\"reservation snapshot .* refused\"):\n    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n458 |             ledger_from_data(damaged)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  "format": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/execution/oms.py",
+      "src/trader/store/repos/reservations.py",
+      "tests/unit/execution/test_oms_fills.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\fill-v1\\root-successor-20261028\\mypy-cache",
+      "src/trader/execution/oms.py",
+      "src/trader/store/repos/reservations.py",
+      "tests/unit/execution/test_oms_fills.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+}

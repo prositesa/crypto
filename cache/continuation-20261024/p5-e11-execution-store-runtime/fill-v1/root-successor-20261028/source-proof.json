@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "status": "SOURCE_STATIC_READY_NATIVE_NOT_RUN",
+  "source_pins": {
+    "src/trader/execution/oms.py": "a236450a3b2d9ea6df2578b9b050e6e8578342fbae201a606dd40833aa71dc98",
+    "src/trader/store/repos/reservations.py": "5052e6601c6b6ea48bb81d62c3ba9b140ec4dc4b622b2d724ea37b8daa3610d4",
+    "tests/unit/execution/test_oms_fills.py": "5fb8be77804615e90d587edc090daa9df38d4b9ebc04f8cf365f6d58cb7b3122"
+  },
+  "preimage_claim_sha256": "294024b35f732203f7a56e05e8d3d735c4bd6f4bedcfc388a49cee436bb3f3d7",
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "old57asserts_exact": true,
+  "Kimi_fill_transaction_split_retained": [
+    "_FillRequest",
+    "_fill_commit",
+    "_duplicate_fill",
+    "_commit_new_fill",
+    "_reservation_outcome"
+  ],
+  "acknowledge_AST_held": true,
+  "unchanged_reservation_functions": [
+    "ledger_copy",
+    "ledger_data",
+    "exact_decimal",
+    "_row",
+    "last_snapshot",
+    "keep_pending",
+    "__init__",
+    "keep",
+    "observation"
+  ],
+  "literal_fill_test_functions": 14,
+  "literal_fill_cases": 16,
+  "selectors_A": [
+    "tests/unit/execution/test_oms_fills.py::test_partial_fill_commits_order_fill_ledger_audit_and_outbox",
+    "tests/unit/execution/test_oms_fills.py::test_full_fill_retains_filled_exposure_pending_reconciliation",
+    "tests/unit/execution/test_oms_fills.py::test_identical_fill_does_not_duplicate_any_effect",
+    "tests/unit/execution/test_oms_fills.py::test_existing_native_trade_id_conflict_rolls_back",
+    "tests/unit/execution/test_oms_fills.py::test_mismatched_last_quantity_refuses_before_io",
+    "tests/unit/execution/test_oms_fills.py::test_aggregate_rest_evidence_is_not_synthesized_into_a_fill",
+    "tests/unit/execution/test_oms_fills.py::test_reservation_failure_rolls_back_every_fill_write",
+    "tests/unit/execution/test_oms_fills.py::test_fill_outbox_preserves_original_ordered_protection_and_verification",
+    "tests/unit/execution/test_oms_fills.py::test_duplicate_using_current_order_returns_durable_effects_without_writes",
+    "tests/unit/execution/test_oms_fills.py::test_same_native_trade_with_later_receive_stamp_is_idempotent",
+    "tests/unit/execution/test_oms_fills.py::test_same_native_trade_with_changed_commission_asset_is_refused",
+    "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects",
+    "tests/unit/execution/test_oms_fills.py::test_outbox_failure_rolls_back_fill_order_reservation_and_evidence",
+    "tests/unit/execution/test_oms_fills.py::test_ledger_reader_refuses_non_native_identity_or_revision",
+    "tests/unit/store/test_e4_risk.py::test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_oms_fills.py::test_partial_fill_commits_order_fill_ledger_audit_and_outbox",
+    "tests/unit/execution/test_oms_fills.py::test_full_fill_retains_filled_exposure_pending_reconciliation",
+    "tests/unit/execution/test_oms_fills.py::test_identical_fill_does_not_duplicate_any_effect",
+    "tests/unit/execution/test_oms_fills.py::test_existing_native_trade_id_conflict_rolls_back",
+    "tests/unit/execution/test_oms_fills.py::test_mismatched_last_quantity_refuses_before_io",
+    "tests/unit/execution/test_oms_fills.py::test_aggregate_rest_evidence_is_not_synthesized_into_a_fill",
+    "tests/unit/execution/test_oms_fills.py::test_reservation_failure_rolls_back_every_fill_write",
+    "tests/unit/execution/test_oms_fills.py::test_fill_outbox_preserves_original_ordered_protection_and_verification",
+    "tests/unit/execution/test_oms_fills.py::test_duplicate_using_current_order_returns_durable_effects_without_writes",
+    "tests/unit/execution/test_oms_fills.py::test_same_native_trade_with_later_receive_stamp_is_idempotent",
+    "tests/unit/execution/test_oms_fills.py::test_same_native_trade_with_changed_commission_asset_is_refused",
+    "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects",
+    "tests/unit/execution/test_oms_fills.py::test_outbox_failure_rolls_back_fill_order_reservation_and_evidence",
+    "tests/unit/execution/test_oms_fills.py::test_ledger_reader_refuses_non_native_identity_or_revision"
+  ],
+  "reserved_request": [],
+  "static_evidence": {
+    "initial": "static-first.json (lint/format/type RED retained)",
+    "repair": "static-second.json (mypy3GREEN,lint2RED retained)",
+    "current": "static-third.json (lint3/format3/changedtestmypy1GREEN; production2 mypyGREEN retained from unchangedsecond)"
+  },
+  "actual_functional_or_Linux_runs": 0,
+  "consumer_status": "Actual Guard/Recon effect consumers remain OPEN; ROOT owns disjoint Bus4 on cold-fixture branch",
+  "source_scope": "OWN3 only, no shared test helper, native pure machine, journal, schema, grant, app/service, risk/guard or Bus edit",
+  "F2_candidate_deviation": "OrderEvent is native Pydantic BaseModel, not dataclass. Local event_copy validates original vars+same native values with strict=True; source/model unchanged. Candidate dataclasses.replace event form was never qualified and not blindly applied."
+}

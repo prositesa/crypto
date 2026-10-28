@@ -1,0 +1,13 @@
+{
+  "owner": "ROOT Codex01a18144/win-naji",
+  "status": "CLAIMED_BEFORE_SOURCE",
+  "scope": "ROOT Codex01a18144/win-naji; same P5 foundation successor on codex/p5-e2-cold-fixtures, target SAMEPR20. P5PLAN9cc702a0/E11 lines1470-1508 and AMENDMENT5 remain effective; SI fef05, rulesebf5124, currentreadmec9238812 workflow-onlyappend. CLAIM NEW src/trader/bus/__init__.py, src/trader/bus/outbox.py, tests/unit/bus/__init__.py, tests/unit/bus/test_outbox.py only. Actual Store Outbox cursor/read/CAS API held; synchronous bounded delivery, ack only after successful consumer, stable event_id, stop at first failure, restart redelivery, no replay as native exchange input (AR-E-04). No callbacks asserted as Guard/Recon readiness. Agent phase_closure_audit owns disjoint OMS/reservation/fill; Root owns Bus; no other files/source grants before exact claim. NEXT implement actual Bus+real temporary Store interruption/restart/idempotence checks; consumers/runtime/fullE11P5 OPEN. EXACT extension: tests/architecture/rules/scope.py ONE SCOPE-LATER Grant for class Bus at src/trader/bus/outbox.py under P5 E11/AR-E-04, all preexisting grants held. Existing branch stays temporary integration copy; canonical/cache/shared memory only.",
+  "new_paths": [
+    "src/trader/bus/__init__.py",
+    "src/trader/bus/outbox.py",
+    "tests/unit/bus/__init__.py",
+    "tests/unit/bus/test_outbox.py"
+  ],
+  "exact_grant_path": "tests/architecture/rules/scope.py",
+  "grant_preimage_sha256": "c65133b34a25ce88a88c81c7b4ef8adfb383d3b123ae84772ebb24433497864c"
+}

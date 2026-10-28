@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "status": "AST_ONLY_PREFLIGHT_NO_NATIVE",
+  "source_pins": {
+    "src/trader/execution/oms.py": "a14107b2eb1c6c8171f7443e41e82f04444dd94cffd056290bb929d43d035009",
+    "src/trader/store/repos/reservations.py": "f75e9ca7e67b42015932a56633e40091356324d1582296105fe235d921473db1",
+    "tests/unit/execution/test_oms_fills.py": "5068db8dc5331d3cb01b9a48220bb902b701ca9729860c313f329eca5f250344"
+  },
+  "selectors": [
+    "tests/unit/execution/test_oms_fills.py::test_partial_fill_commits_order_fill_ledger_audit_and_outbox",
+    "tests/unit/execution/test_oms_fills.py::test_full_fill_retains_filled_exposure_pending_reconciliation",
+    "tests/unit/execution/test_oms_fills.py::test_identical_fill_does_not_duplicate_any_effect",
+    "tests/unit/execution/test_oms_fills.py::test_existing_native_trade_id_conflict_rolls_back",
+    "tests/unit/execution/test_oms_fills.py::test_mismatched_last_quantity_refuses_before_io",
+    "tests/unit/execution/test_oms_fills.py::test_aggregate_rest_evidence_is_not_synthesized_into_a_fill",
+    "tests/unit/execution/test_oms_fills.py::test_reservation_failure_rolls_back_every_fill_write",
+    "tests/unit/execution/test_oms_fills.py::test_fill_outbox_preserves_original_ordered_protection_and_verification",
+    "tests/unit/execution/test_oms_fills.py::test_duplicate_using_current_order_returns_durable_effects_without_writes",
+    "tests/unit/execution/test_oms_fills.py::test_same_native_trade_with_later_receive_stamp_is_idempotent",
+    "tests/unit/execution/test_oms_fills.py::test_same_native_trade_with_changed_commission_asset_is_refused",
+    "tests/unit/execution/test_oms_fills.py::test_reopened_store_recovers_original_durable_fill_effects",
+    "tests/unit/execution/test_oms_fills.py::test_outbox_failure_rolls_back_fill_order_reservation_and_evidence"
+  ],
+  "test_cases_literal": 13,
+  "original57assertions_held": true,
+  "all_old_assertions_exact_AST_multiset_held": true,
+  "acknowledge_AST_held": true,
+  "reserved_request": [],
+  "native_runs": 0,
+  "consumer_status": "Actual Guard/Recon consumers remain OPEN; Bus separately ROOT-owned",
+  "note": "Current owned-file source hashes before static formatting; immutable whole-source archive qualification follows source/static-ready commit before Linux."
+}

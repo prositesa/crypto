@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_IMPLEMENTED_NATIVE_NOT_RUN",
+  "selectors": [
+    "tests/unit/bus/test_outbox.py::test_bounded_delivery_commits_each_cursor_and_next_instance_continues",
+    "tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events",
+    "tests/unit/bus/test_outbox.py::test_successful_prefix_survives_failure_on_second_event",
+    "tests/unit/bus/test_outbox.py::test_crash_after_consumer_commit_replays_same_id_once_after_reopen",
+    "tests/unit/bus/test_outbox.py::test_recursive_delivery_refuses_without_deadlock_or_cursor_loss"
+  ],
+  "literal_parametrize_reserved_request": false,
+  "source_sha256": {
+    "src/trader/bus/outbox.py": "4173e435fbfc4f7442e7d2bc256e17f74a1dd46fd72b2b8612d6e67b3c6bd674",
+    "tests/unit/bus/__init__.py": "e923a90dd609f5aac548f9cb23d00941d69e9a9b59d64958f986ffdb05fd1709",
+    "tests/unit/bus/test_outbox.py": "4380b7ba3c90c13f23904a65205d653a2c3226c82bb65ae0bc27246d190108a2"
+  },
+  "scope_inverse_byte_exact": true,
+  "scope_new_sha256": "fb4b57ed41375c8ccfbafa7d574a373c351a2443c66ae979530fb60ee07975c1",
+  "existing_bus_init": "HELD_BYTE_EXACT; already present, not replaced",
+  "scope": "Store-backed durable delivery only; actual Guard/Recon consumers remain open",
+  "format_repair_AST_held": true,
+  "static": {
+    "ruff": "GREEN",
+    "format": "GREEN after layout-only directwrite (ruff replace denied; log preserved)",
+    "mypy": "GREEN1 sameAST"
+  }
+}

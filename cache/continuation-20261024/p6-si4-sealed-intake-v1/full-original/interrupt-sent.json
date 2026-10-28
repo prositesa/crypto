@@ -1,0 +1,23 @@
+{
+  "reason": "ROOT explicit stop after first finite-survivor fixture diagnosis, before any source repair.",
+  "host_session": 26004,
+  "target_only_exact_owned_full_A_B": true,
+  "records": [
+    {
+      "container": "82438c732764",
+      "step": "pytest-A",
+      "pid": 15,
+      "exit": 0,
+      "stdout": "{\"pid\": 15, \"leg\": \"A\", \"signal\": \"SIGINT\", \"exact_original_pytest_argv_and_uid_reverified\": true}\n",
+      "stderr": ""
+    },
+    {
+      "container": "251fd517b2eb",
+      "step": "pytest-B",
+      "pid": 16,
+      "exit": 0,
+      "stdout": "{\"pid\": 16, \"leg\": \"B\", \"signal\": \"SIGINT\", \"exact_original_pytest_argv_and_uid_reverified\": true}\n",
+      "stderr": ""
+    }
+  ]
+}

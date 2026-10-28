@@ -1,0 +1,36 @@
+{
+  "source_head": "ffb77a6d243046815a8851ce2aaacff518e49abf",
+  "source_manifest_sha256": "844e81fbcd487eec6bcae50b0aea72b32ae82e6b6f4b6b5207cde223712b4b4c",
+  "source_zip_sha256": "ff58956676891af0211a106ee446561073b09810c6d12973157f00b580d149af",
+  "source_count": 1685,
+  "gate_sha256": "8df93a1200fc0de2b4060d3a986dd6b3a0ff5e4a589a32a1f339558c81fcc731",
+  "selectors_A": [
+    "tests/unit/transport/test_sbox_client.py::test_noncanonical_outer_reply_is_local_refusal_without_payload_echo",
+    "tests/unit/transport/test_sbox_client.py::test_shared_golden_uses_existing_public_wire_without_new_payload_fields",
+    "tests/unit/transport/test_sbox_client.py::test_reply_outer_is_closed_and_inner_id_is_bound",
+    "tests/unit/transport/test_sbox_client.py::test_malformed_or_duplicate_wire_data_never_echoes_payload",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[valid]",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[wrong_id]",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[duplicate]"
+  ],
+  "selectors_B": [
+    "tests/unit/transport/test_sbox_client.py::test_noncanonical_outer_reply_is_local_refusal_without_payload_echo",
+    "tests/unit/transport/test_sbox_client.py::test_shared_golden_uses_existing_public_wire_without_new_payload_fields",
+    "tests/unit/transport/test_sbox_client.py::test_reply_outer_is_closed_and_inner_id_is_bound",
+    "tests/unit/transport/test_sbox_client.py::test_malformed_or_duplicate_wire_data_never_echoes_payload",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[valid]",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[wrong_id]",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[duplicate]"
+  ],
+  "expected_counts": {
+    "A": 19,
+    "B": 19
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Rootauthorized actual E7canonicalrepair and meaningfulnew/affected native; no perslicereviewwait, no fullgate/ARM. ExistingARMinfra saved; independentgate leg arguments unchanged.",
+  "source_proof_sha256": "24985c1d9d08b72a28deebc867ef45fe7f6fcf442c878e8bbd71d8af5a518b58",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

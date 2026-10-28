@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "RED_OR_UNQUALIFIED",
   "source_head": "7f15eaf9a83449ba63944a02a0e7fe76f0357349",
   "source_files": 1559,
   "source_zip_sha256": "306da4ab92e052210196b639716a090685fef08a2dbe4e4bf771e4cc6c71d5d8",
@@ -23,5 +23,79 @@
   "only_gate_configuration_delta": "LOG_ROOT relocated to canonical evidence; original gate_main/specs/argv/limits/settings/judge untouched",
   "original_git_head_behavior": "unknown for archive without .git; preserve stock summary field truthfully; explicit source binding is this1559file archive+ZIP+manifest",
   "full_phase_acceptance": false,
-  "acceptance_exit": 1
+  "acceptance_exit": 1,
+  "original_gate_exit": 1,
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\full-original\\stock\\P6-SI4-SEALED-INTAKE-FULL-20261028\\run-0001\\summary.json",
+  "summary_sha256": "0f47001904a0d1c0c67321b83ac4a1b0fccc95d20fe5b19a17a5656734f17a03",
+  "actual_original_summary": {
+    "label": "P6-SI4-SEALED-INTAKE-FULL-20261028",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": []
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-28T20:32:37.726116+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 182312,
+        "durations": {
+          "snapshot": 13.7,
+          "install": 2.7,
+          "ruff-check": 0.3,
+          "ruff-format": 0.1,
+          "mypy": 2.4,
+          "lint-imports": 1.9,
+          "lock-verify": 0.4
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-10-28T20:32:38.034411+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1106164,
+        "durations": {
+          "snapshot": 19.3,
+          "install": 2.5,
+          "pytest-A": 1366.2
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-10-28T20:32:37.591314+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 4200428,
+        "durations": {
+          "snapshot": 13.7,
+          "install": 2.0,
+          "pytest-B": 1455.3
+        }
+      }
+    },
+    "counts": {
+      "pytest-A": {
+        "passed": 18496
+      }
+    },
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 2",
+      "step pytest-B failed with exit -9: no report was written",
+      "step pytest-B wrote no pytest report (exit -9): its tests were not judged"
+    ],
+    "notes": []
+  },
+  "failure_type": "ValueError",
+  "failure": "original whole gate not strict GREEN",
+  "all_source_ZIP_controls_release_image_before_after_exact": true
 }

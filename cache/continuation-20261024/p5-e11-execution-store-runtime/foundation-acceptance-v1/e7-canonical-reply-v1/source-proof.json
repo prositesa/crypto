@@ -1,0 +1,30 @@
+{
+  "status": "EXACT_CANONICAL_REPAIR_STATIC_AND_PURE_GREEN",
+  "claim_sha256": "3832b76596802b619deb64973e32616797320220bb4aa3d7563c58f72456749b",
+  "source_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054",
+  "old_source_sha256": "f94d1a3418cf056b6689541b7fb42193aefe469f818a331ec7c671bec21b7495",
+  "test_sha256": "ce680b21fc496b7edb3a2895d1d5371c9882987b2f4a423a3f03985aa99e9d89",
+  "guard": "Only AND canonical_bytes(outer)==raw beforeexistinginnerdecode",
+  "all_other_source_AST_imports_ABI_exact": true,
+  "all_old_test_bytes_prefix_AST_asserts_decorators_exact": true,
+  "new_tests": {
+    "functions": 1,
+    "literal_cases": 3,
+    "reserved_request": []
+  },
+  "positive": "existingexactsharedgolden; no ABI/samplepayload mutation",
+  "static_sha256": "17e561c624d2d09b7dafb9fff1d9d6e3e6d71c1f834a71a13b9c4fc846336457",
+  "pure_causal_proof_sha256": "22ef08cff7903a255bb92cf65d01a8f0ea171e6137bbb4332f1c705da4eabbd0",
+  "native_selectors_A_B": [
+    "tests/unit/transport/test_sbox_client.py::test_noncanonical_outer_reply_is_local_refusal_without_payload_echo",
+    "tests/unit/transport/test_sbox_client.py::test_shared_golden_uses_existing_public_wire_without_new_payload_fields",
+    "tests/unit/transport/test_sbox_client.py::test_reply_outer_is_closed_and_inner_id_is_bound",
+    "tests/unit/transport/test_sbox_client.py::test_malformed_or_duplicate_wire_data_never_echoes_payload",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[valid]",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[wrong_id]",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[duplicate]"
+  ],
+  "expected_cases_A_B": 19,
+  "affected_reason": "directdecoder golden/closed/invalid +3new validsemanticallyequivalent noncanonicalvectors; actualframing onlyvalid/wrong_id/duplicate decoderpaths; timeouts/io-beforedecode notrerun",
+  "native": 0
+}

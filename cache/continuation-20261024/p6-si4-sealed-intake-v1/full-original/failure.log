@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\full-original\run-stock.py", line 18, in <module>
+    c.require(exit_status==0 and summary["verdict"]=="GREEN"and not summary["findings"]and summary["policy"]=={"mode":"strict","allowed_nonwindows_skips":[]}and summary["image"]==image,"original whole gate not strict GREEN")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\finite-campaign-v1\common.py", line 6, in require
+    if not ok:raise ValueError(message)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: original whole gate not strict GREEN

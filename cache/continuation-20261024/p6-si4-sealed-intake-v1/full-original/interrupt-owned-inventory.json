@@ -1,0 +1,70 @@
+{
+  "status": "EXACT_OWNED_PIDS_AND_SOURCE_VERIFIED_BEFORE_SIGNAL",
+  "reason": "ROOT explicit orderly stop for test-only oracle repair; no other container or process target.",
+  "host_session": 26004,
+  "source_head": "7f15eaf9a83449ba63944a02a0e7fe76f0357349",
+  "records": [
+    {
+      "container": "82438c732764",
+      "name": "trader-linux-slot-3",
+      "step": "pytest-A",
+      "label": "P6-SI4-SEALED-INTAKE-FULL-20261028",
+      "source_files": {
+        "scripts/linux_gate.py": "014a7b4a0d6242f2734d38a3b52494b944384072650fb1c959698e74e855bb51",
+        "docs/HANDOFF.md": "6be8de454c4e95d554ae71c877d69dd6e03167fc5952aa04abcfbdb8dd2aba10",
+        "src/trader_safebox/vault/intake.py": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4"
+      },
+      "pytest_processes": [
+        {
+          "pid": 15,
+          "argv": [
+            "/opt/venv/bin/python",
+            "-m",
+            "pytest",
+            "-p",
+            "scripts.linux_gate",
+            "--linux-gate-report",
+            "/scratch/report-pytest-A.json",
+            "--basetemp=/scratch/basetemp",
+            "--continue-on-collection-errors",
+            "-o",
+            "verbosity_assertions=2",
+            "-q"
+          ],
+          "uid": "Uid:\t1000\t1000\t1000\t1000"
+        }
+      ]
+    },
+    {
+      "container": "251fd517b2eb",
+      "name": "trader-linux-slot-1",
+      "step": "pytest-B",
+      "label": "P6-SI4-SEALED-INTAKE-FULL-20261028",
+      "source_files": {
+        "scripts/linux_gate.py": "014a7b4a0d6242f2734d38a3b52494b944384072650fb1c959698e74e855bb51",
+        "docs/HANDOFF.md": "6be8de454c4e95d554ae71c877d69dd6e03167fc5952aa04abcfbdb8dd2aba10",
+        "src/trader_safebox/vault/intake.py": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4"
+      },
+      "pytest_processes": [
+        {
+          "pid": 16,
+          "argv": [
+            "/opt/venv/bin/python",
+            "-m",
+            "pytest",
+            "-p",
+            "scripts.linux_gate",
+            "--linux-gate-report",
+            "/scratch/report-pytest-B.json",
+            "--basetemp=/scratch/basetemp",
+            "--continue-on-collection-errors",
+            "-o",
+            "verbosity_assertions=2",
+            "-q"
+          ],
+          "uid": "Uid:\t1000\t1000\t1000\t1000"
+        }
+      ]
+    }
+  ]
+}

@@ -2,3 +2,7 @@ gate P6-SI4-SEALED-INTAKE-FULL-20261028: image trader-linux-test:c4c2f8cdce5c, l
 started tools
 started pytest-A
 started pytest-B
+  - step pytest-A failed with exit 2
+  - step pytest-B failed with exit -9: no report was written
+  - step pytest-B wrote no pytest report (exit -9): its tests were not judged
+RED P6-SI4-SEALED-INTAKE-FULL-20261028: 3 strict finding(s); pytest-A {'passed': 18496}; C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\full-original\stock\P6-SI4-SEALED-INTAKE-FULL-20261028\run-0001

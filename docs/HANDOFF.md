@@ -28,6 +28,9 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-28; exact owners on work board)
 
+E10 R3 claim amendment BEFORE native-Text edits: Root adds existing owned VenueProfile and its profile test to the functional repair, for exact VenueModels.Text NUL/nonempty/strict alignment; numeric and financial rules unchanged. Claim SHAc5e91a158391152928f009ecf8e51faf91cfc07f8ece8bf1217c28149cabfd6e. User expressly approved whole P-file1 dev duration3seconds (decisionef43da33); actual8PASS/2.06 on immutablea874 meets new criterion with no rerun, original1.5RED retained. Canonical plan/readme bytes stay pinned until Root SI5 finite5395 terminal; Root owns publication. No further performance hunt. NEXT only actual functional financial/Text regressions and exact4 catalogue.
+
+
 Historical pre-edit dependency claim (superseded by current E10 Now/row): E10 dependency repair claim BEFORE edits: Root assigns existing qualified OMS row from4f4db61e only, with exact independent pins/copy-home/count controls, and newly owns src/trader_domain/rate_budget.py for finite post-construction compatibility metadata assignments. Rate-budget base Git blob20e0a3dafe9acca3680df2830d1409def3d1b48b equals current PR20 HEAD and that owner file is unmodified. Keep all10 legacy module metadata values/order, every class/function AST/calculation/public ABI; no rule waiver or broad unfinishedPR20 merge. Claim r2-native-profile/dependency-claim.json SHA4ff5a75e695bd78e1041e9a9f6489078dca35a40b629f036f9578818ea2d4c1e. Expected33 baseline+11 E10=44 total/42 restricted/five later classes. Original A RED727/3 and all raw/control bytes remain preserved; no old227 replay. NEXT implement exact dependency repair and meaningful compatibility control, then failed/changed scope only.
 
 

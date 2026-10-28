@@ -1,0 +1,50 @@
+{
+  "name": "13-E8-EXPLICIT-PHASE-LICENCE",
+  "selectors": [
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+  ],
+  "expected_node_ids": [
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "pid": 78,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-13-E8-EXPLICIT-PHASE-LICENCE",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/13-E8-EXPLICIT-PHASE-LICENCE.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/13-E8-EXPLICIT-PHASE-LICENCE.observation.json",
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-13-E8-EXPLICIT-PHASE-LICENCE"
+  },
+  "official_sha256": "e472db7951157ba9682168341a419cfa49c22a557fa03d2402ae9c9a54f8ef6b",
+  "observation_sha256": "6029c146f752a77ea77d1faf9ecf6bc65bd942a0efdf311a3ffbceb6e9db7186",
+  "log_sha256": "11d8ab93e8412e0d32399dc2c88e685f0923ea2fc9b552728e393e4bc556ab44",
+  "identity_before_after": true
+}

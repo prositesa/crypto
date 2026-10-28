@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable _
+
+tmp_path = PosixPath('/scratch/basetemp/test_merge_twice_is_idempotent0')
+owner = <trader.store.writer_thread.WriterThread object at 0x7f789cdef380>
+
+    def test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable(
+        tmp_path: Path, owner: WriterThread
+    ) -> None:
+        data = source(tmp_path)
+        replay = EmergencyReplay(owner, db_timeout_ms=500)
+        first = replay.merge("boot-one.ejl", data)
+        before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+        outbox_before = owner.call(
+            lambda writer: writer.query("SELECT event_id,payload_json FROM event_outbox ORDER BY seq")
+        )
+        second = replay.merge("boot-one.ejl", data)
+        assert first.verified
+        assert first.audit_rows_added == 3
+        assert first.dispatches_imported == 1
+>       assert second.audit_rows_added == second.dispatches_imported == 0
+E       AssertionError: assert 3 == 0
+E        +  where 3 = ReplayResult(audit_rows_added=3, dispatches_imported=0, readable_keys=frozenset({DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.EXCESS_CLOSE: 'EXCESS_CLOSE'>, attempt=0, slice=0)}), readable_client_ids=frozenset({'xscL001036Y7MN19J888F7CP4E5WQRKS'}), verified=True, torn_tail=False, unresolved_keys=frozenset()).audit_rows_added
+E        +  and   0 = ReplayResult(audit_rows_added=3, dispatches_imported=0, readable_keys=frozenset({DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.EXCESS_CLOSE: 'EXCESS_CLOSE'>, attempt=0, slice=0)}), readable_client_ids=frozenset({'xscL001036Y7MN19J888F7CP4E5WQRKS'}), verified=True, torn_tail=False, unresolved_keys=frozenset()).dispatches_imported
+
+tests/unit/execution/test_ej_replay.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable
+1 failed in 1.91s

@@ -1,0 +1,64 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_entries_and_every_ai_action_never_fall_back[record0] ___________
+
+record = DispatchRecord(key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...quest_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', tx2_boot_id='boot-a', sign_ts_ms=None)
+
+    @pytest.mark.parametrize(
+        "record",
+        [ordinary_record(), safety_record(origin=GateOrigin.AI), safety_record(safety_exit=False)],
+    )
+    def test_entries_and_every_ai_action_never_fall_back(record: DispatchRecord) -> None:
+        database = FaultSink("DB")
+        database.fail = "reserve"
+        emergency = FaultSink("EMERGENCY")
+        volatile = VolatileJournal()
+        selected = chain(database, emergency, volatile)
+>       with pytest.raises(SinkFailureError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SinkFailureError
+
+tests/unit/execution/test_ejournal.py:314: Failed
+__________ test_entries_and_every_ai_action_never_fall_back[record1] ___________
+
+record = DispatchRecord(key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.EXCESS_CLOSE: 'EXCE...quest_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', tx2_boot_id='boot-a', sign_ts_ms=None)
+
+    @pytest.mark.parametrize(
+        "record",
+        [ordinary_record(), safety_record(origin=GateOrigin.AI), safety_record(safety_exit=False)],
+    )
+    def test_entries_and_every_ai_action_never_fall_back(record: DispatchRecord) -> None:
+        database = FaultSink("DB")
+        database.fail = "reserve"
+        emergency = FaultSink("EMERGENCY")
+        volatile = VolatileJournal()
+        selected = chain(database, emergency, volatile)
+>       with pytest.raises(SinkFailureError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SinkFailureError
+
+tests/unit/execution/test_ejournal.py:314: Failed
+__________ test_entries_and_every_ai_action_never_fall_back[record2] ___________
+
+record = DispatchRecord(key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.EXCESS_CLOSE: 'EXCE...quest_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', tx2_boot_id='boot-a', sign_ts_ms=None)
+
+    @pytest.mark.parametrize(
+        "record",
+        [ordinary_record(), safety_record(origin=GateOrigin.AI), safety_record(safety_exit=False)],
+    )
+    def test_entries_and_every_ai_action_never_fall_back(record: DispatchRecord) -> None:
+        database = FaultSink("DB")
+        database.fail = "reserve"
+        emergency = FaultSink("EMERGENCY")
+        volatile = VolatileJournal()
+        selected = chain(database, emergency, volatile)
+>       with pytest.raises(SinkFailureError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SinkFailureError
+
+tests/unit/execution/test_ejournal.py:314: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]
+FAILED tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]
+FAILED tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]
+3 failed in 1.50s

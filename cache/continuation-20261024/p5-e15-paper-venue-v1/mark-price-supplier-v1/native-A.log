@@ -1,0 +1,61 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/binance_market/test_mark_price_klines.py tests/unit/domain/test_mark_price_klines.py tests/unit/binance_market/test_market_endpoints.py tests/unit/binance_market/test_market_client.py::test_the_client_satisfies_the_market_rest_port_with_the_same_parameter_names tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+.............................F.F........................................ [ 50%]
+......................................................................   [100%]
+=================================== FAILURES ===================================
+_ test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent _
+
+    def test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent() -> None:
+        text = "0." + "0" * 29 + "1" * 40
+        assert len(text) == 71
+        number = Decimal(text)
+        assert len(number.as_tuple().digits) == 40
+        assert number.adjusted() == -30
+        body = row()
+        body[1:5] = [text] * 4
+        rig = scripted_market(now_ms=60000)
+        rig.scripted.on("/fapi/v1/markPriceKlines", response([body]))
+        value = asyncio.run(
+            rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, None)
+        )
+>       assert value.bars[0].open == number
+               ^^^^^^^^^^^^^
+E       IndexError: tuple index out of range
+
+tests/unit/binance_market/test_mark_price_klines.py:178: IndexError
+______ test_public_mark_history_cannot_escape_requested_end_time[120000] _______
+
+now_ms = 120000
+
+    @pytest.mark.parametrize("now_ms", [60000, 120000])
+    def test_public_mark_history_cannot_escape_requested_end_time(now_ms: int) -> None:
+        # Both a forming suffix and a fully closed row are outside endTime59999.
+        rig = scripted_market(now_ms=now_ms)
+        rig.scripted.on("/fapi/v1/markPriceKlines", response([row(60000)]))
+        with pytest.raises(MarketRestError) as caught:
+            asyncio.run(
+                rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, 59999)
+            )
+        assert caught.value.fault is MarketRestFault.UNREADABLE
+        assert rig.client.diagnostics().unreadable_answers == 1
+        # endTime binds the open, not the close: a straddling closed bar remains valid.
+        value = asyncio.run(
+            rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, 60000)
+        )
+>       assert len(value.bars) == (1 if now_ms == 120000 else 0)
+E       AssertionError: assert 0 == 1
+E        +  where 0 = len(())
+E        +    where () = MarkPriceKlinePage(venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', interval='1m', bars=(), forming_dropped=True, requested_limit=499, end_ms=60000, fetched_utc_ns=1791619231000000000, exchange_now_ms=120000, uncertainty_ms=147).bars
+
+tests/unit/binance_market/test_mark_price_klines.py:199: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent
+FAILED tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[120000]
+2 failed, 140 passed in 52.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T22:53:40.753814+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 135108, "steps": {"snapshot": {"exit": 0, "seconds": 20.8, "tail": "{\"files\": 1615, \"directories\": 161, \"skipped\": 0}", "files": 1615, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 55.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 140}, "deselected": 0, "failures": [{"id": "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent", "kind": "failed", "fingerprint": "15bc7e20215bdf3cd2f06bfbb291a2a155e523027330b8e6fe5daa2d22892db2", "lines": ["E       IndexError: tuple index out of range"]}, {"id": "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[120000]", "kind": "failed", "fingerprint": "f9fd7b43228e9840d61310349bb792a3a6acfcb64bfeed4e333721d645b3e6a0", "lines": ["E       AssertionError: assert 0 == 1", "E        +  where 0 = len(())", "E        +    where () = MarkPriceKlinePage(venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', interval='1m', bars=(), forming_dropped=True, requested_limit=499, end_ms=60000, fetched_utc_ns=1791619231000000000, exchange_now_ms=120000, uncertainty_ms=147).bars"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent
+  - failed: tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[120000]
+RED P5-E15-MARK-HISTORY-FIRST-A-20261029: pytest-A: 3 finding(s)

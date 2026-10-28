@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE] __
+
+owner = <trader.store.writer_thread.WriterThread object at 0x72a82ec9d6a0>
+operation = 'UPDATE'
+
+    @pytest.mark.parametrize("operation", ["UPDATE", "DELETE"])
+    def test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer(
+        owner: WriterThread, operation: str
+    ) -> None:
+        """Original E4 audit-trigger fault: SQLite itself protects the real chain."""
+        owner.call(
+            lambda writer: Audit(writer, owner.clock).append(
+                "SYNTHETIC_TRIGGER_WITNESS", {}, AuditContext("SYSTEM", "test.native_trigger")
+            )
+        )
+        before = owner.call(lambda writer: writer.query("SELECT * FROM audit_log ORDER BY seq"))
+        before_head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+        if operation == "UPDATE":
+            statement = "UPDATE audit_log SET action='forged'"
+            expected = r"^append-only row$"
+        else:
+            statement = "DELETE FROM audit_log"
+            expected = r"^Phase5 rows cannot be deleted$"
+        # This actual independent SQLite connection has no Store WriterAuthorizer.
+        # Foreign keys remain enabled; the native audit row has no dependent effect.
+        raw = sqlite3.connect(owner.settings.path, timeout=1, autocommit=True)
+        try:
+            raw.execute("PRAGMA foreign_keys=ON")
+            assert raw.execute("SELECT * FROM audit_log ORDER BY seq").fetchall() == before
+            raw.execute("BEGIN")
+            try:
+>               with pytest.raises(sqlite3.IntegrityError, match=expected):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE IntegrityError
+
+tests/unit/store/test_e4_journal.py:131: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]
+1 failed in 1.26s

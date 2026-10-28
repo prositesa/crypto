@@ -1,0 +1,31 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_received_approval_is_native_and_dispatched_once_after_tx1 ________
+
+    def test_received_approval_is_native_and_dispatched_once_after_tx1() -> None:
+        own = approved()
+        assert own.approval is not None
+        before = own.approval.model_dump()
+        sent, effects = m.intent_step(own, tx(own))
+        assert sent.state is m.IntentState.DISPATCHED
+        assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
+        assert sent.approval is not None
+        assert sent.approval.model_dump() == before
+        assert len(sent.dispatch_keys) == 1
+        duplicate, effects = m.intent_step(sent, tx(own))
+        assert duplicate == sent
+>       assert effects == (RiskCode.DUPLICATE_INTENT,)
+E       AssertionError: assert (<IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'>,) == (<RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>,)
+E         
+E         At index 0 diff: <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'> != <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>,
+E         +     <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'>,
+E           )
+
+tests/unit/execution/test_intent_table.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1
+1 failed, 1 passed in 2.10s

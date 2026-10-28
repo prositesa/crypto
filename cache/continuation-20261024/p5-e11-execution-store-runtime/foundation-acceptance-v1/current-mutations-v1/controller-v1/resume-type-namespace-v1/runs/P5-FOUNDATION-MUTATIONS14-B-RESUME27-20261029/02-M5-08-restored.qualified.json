@@ -1,0 +1,50 @@
+{
+  "name": "02-M5-08-restored",
+  "selectors": [
+    "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+  ],
+  "expected_node_ids": [
+    "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+  ],
+  "pytest_exit": 0,
+  "outcomes": {
+    "passed": 1
+  },
+  "problems": [],
+  "pid": 21,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-02-M5-08-restored",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/02-M5-08-restored.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/02-M5-08-restored.observation.json",
+    "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-02-M5-08-restored"
+  },
+  "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+  "observation_sha256": "ebc88f7609cdb6cfb1196fa7a34e63f3c88e863e4de0097737e3c84d7f1ce824",
+  "log_sha256": "1a66abe03b6728e6f464afeaafc29f0b4ee7a563d2b6a2dc77c82c9c357a9fe3",
+  "identity_before_after": true
+}

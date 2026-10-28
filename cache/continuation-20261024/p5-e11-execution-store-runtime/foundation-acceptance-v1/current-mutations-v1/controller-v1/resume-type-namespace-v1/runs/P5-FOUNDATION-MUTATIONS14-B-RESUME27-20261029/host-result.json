@@ -1,0 +1,59 @@
+{
+  "status": "STRICT_LINUX_P5_14_B_GREEN",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "controls": {
+    "controller.py": "69009b2ae47d6a4bf92f154edb656daf471092fdac93942afdbc65dfd3809834",
+    "inner.py": "9678132d238cdf24832728532e1d1c1ec97c740b2eecfdda9383777a7df9042f",
+    "m5_common.py": "886ddf215daead5eb95f3fb7d960c4e545cd6f993e99e4f416bb59c8710a1321",
+    "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
+    "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
+    "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
+    "plan.json": "bc216c81c1aaf3573da83e00c47c855110fcdfb51b6956af29a077dad0250da9",
+    "proofs.json": "8d7921471eca84e97a0f806a0403ab1b131761355e5a39c61a28585ce6438f3a",
+    "selfcheck.py": "ef56f50c1e1af6e900ae5ec833c5689dc9cae9c9da36c30e1975b1ea841e784e",
+    "retention.json": "21538ec9d74f4b1ea83c0e01d30893b23e7034435f2566d8761f03d141a220e0"
+  },
+  "release_sha256": "8ddf7eb5205fba4159a523a3857cc854ff2a8f78a26af00fe141fc54e4681f41",
+  "review_sha256": "b651e7260155befeaa7bff17bf7137bb608b53bea75457f57f4d07891a55a32d",
+  "prepared_sha256": "60e74e8945f058a24ba070330ad1054608c677fc94770885e57769e246699c64",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "leg": "B",
+  "mutants": 14,
+  "processes": 29,
+  "fresh_processes": 27,
+  "retained_processes": 2,
+  "retention_sha256": "21538ec9d74f4b1ea83c0e01d30893b23e7034435f2566d8761f03d141a220e0",
+  "exit": 0,
+  "timed_out": false,
+  "summary": {
+    "started_utc": "2026-10-28T22:52:12.637465+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 107148,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.2,
+        "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}",
+        "files": 1685,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 213.1,
+        "tail": ""
+      }
+    }
+  },
+  "outer_log_sha256": "78c817d81562a7144686ac4ca70ee7bc1a60a2c8b3720a0964649295fa29c420",
+  "inner_result_sha256": "2caf227eb1945740d596fdbf205007ae68edd12481d49d50a4d63afbe0186b28",
+  "host_final_SOURCE_ZIP_image_controls_review_release_exact": true
+}

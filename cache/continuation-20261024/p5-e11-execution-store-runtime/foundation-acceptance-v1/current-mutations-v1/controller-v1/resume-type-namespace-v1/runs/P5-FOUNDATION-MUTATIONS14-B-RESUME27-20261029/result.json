@@ -1,0 +1,2044 @@
+{
+  "status": "STRICT_LINUX_P5_14_B_GREEN",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "ZIP_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "controls": {
+    "controller.py": "69009b2ae47d6a4bf92f154edb656daf471092fdac93942afdbc65dfd3809834",
+    "inner.py": "9678132d238cdf24832728532e1d1c1ec97c740b2eecfdda9383777a7df9042f",
+    "m5_common.py": "886ddf215daead5eb95f3fb7d960c4e545cd6f993e99e4f416bb59c8710a1321",
+    "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
+    "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
+    "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
+    "plan.json": "bc216c81c1aaf3573da83e00c47c855110fcdfb51b6956af29a077dad0250da9",
+    "proofs.json": "8d7921471eca84e97a0f806a0403ab1b131761355e5a39c61a28585ce6438f3a",
+    "selfcheck.py": "ef56f50c1e1af6e900ae5ec833c5689dc9cae9c9da36c30e1975b1ea841e784e",
+    "retention.json": "21538ec9d74f4b1ea83c0e01d30893b23e7034435f2566d8761f03d141a220e0"
+  },
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "platform": "linux",
+  "uid": 1000,
+  "euid": 1000,
+  "leg": "B",
+  "native_trials_executed": 27,
+  "mutations": [
+    {
+      "id": "M5-07",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/store/migrations/0001_core.sql": "8104fe4d7ee98aeab301fcdaa416ff57a3efcd137c3140880a70c1fc85bd66ff"
+      },
+      "trial": {
+        "name": "01-M5-07",
+        "selectors": [
+          "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 37,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-01-M5-07",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/01-M5-07.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/01-M5-07.observation.json",
+          "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-01-M5-07"
+        },
+        "official_sha256": "d793ffb5922542c02a56f9210096f6bf453f084005b82cbb9ad4b49151d287f5",
+        "observation_sha256": "b3b8b70f88bffbe4f0a3b0ae3393759c6588167be96429653fd4e831b5c540cf",
+        "log_sha256": "6050ad157ef889250ef87155eccf1fd64c535a1f984ed364529e87e88485b3b6",
+        "identity_before_after": true,
+        "retained_requalified": true,
+        "old_problems_preserved": [
+          "generic nonassertion cannot kill"
+        ]
+      },
+      "retained_original_mutant": true,
+      "restored_baseline": {
+        "name": "01-M5-07-restored",
+        "selectors": [
+          "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 15,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-01-M5-07-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/01-M5-07-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/01-M5-07-restored.observation.json",
+          "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-01-M5-07-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "eabeb0530dfcd03caa90c1926406dfd914ae419878f9d187fbf77c6555565490",
+        "log_sha256": "808dfae1ed8f9fdc74e04e9f4daf48a799b85ea62a74ce685b5f7c7368c58182",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "M5-08",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/store/repos/base.py": "50133a9cdce1da1e2a5e5db0e50fc5ab1f8ed55c691ced796be1a9bf8efd7ba1"
+      },
+      "trial": {
+        "name": "02-M5-08",
+        "selectors": [
+          "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 18,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-02-M5-08",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/02-M5-08.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/02-M5-08.observation.json",
+          "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-02-M5-08"
+        },
+        "official_sha256": "6be2c467d88e6941335594d4586b1449dd21ab3831b86ae24916916c72b118a4",
+        "observation_sha256": "7a9e132b71e42ed831648cdddc5acfef8b2a322193290016fd066e9bb242454c",
+        "log_sha256": "de3580659eb70003c9c35896583bc4d523c1a21b376962c96f21139ac3077976",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "02-M5-08-restored",
+        "selectors": [
+          "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 21,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-02-M5-08-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/02-M5-08-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/02-M5-08-restored.observation.json",
+          "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-02-M5-08-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "ebc88f7609cdb6cfb1196fa7a34e63f3c88e863e4de0097737e3c84d7f1ce824",
+        "log_sha256": "1a66abe03b6728e6f464afeaafc29f0b4ee7a563d2b6a2dc77c82c9c357a9fe3",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "M5-85",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/store/repos/base.py": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b"
+      },
+      "trial": {
+        "name": "03-M5-85",
+        "selectors": [
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 24,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-03-M5-85",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/03-M5-85.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/03-M5-85.observation.json",
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-03-M5-85"
+        },
+        "official_sha256": "83c24c1c68413c01f9964dd470a16fe53f2402361ecbba3aefff28eb57b5b9de",
+        "observation_sha256": "cafdbc521b5048db6ef6e79d26e3c6a0f391cb098313f04369ee02e3dc8835f7",
+        "log_sha256": "8ece9edb08aca0702053c61494de81479a80b46c040146b4db07eca1c287190b",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "03-M5-85-restored",
+        "selectors": [
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 27,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-03-M5-85-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/03-M5-85-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/03-M5-85-restored.observation.json",
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-03-M5-85-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "bc8cbe4aec8084cf89bdeb1532718d49f2821387897c18c1a7c5f9370e9d250e",
+        "log_sha256": "d62f482d9de36872beca4d01c122773df2e49e635874671e02ccaa240a3ca03a",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "E4-EXPLICIT-AUDIT-TRIGGER-REMOVED",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/store/migrations/0001_core.sql": "847b77f2630baa97bed9619443135fcb8bb99110cb0056b6f4c343ed7be6187a"
+      },
+      "trial": {
+        "name": "04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED",
+        "selectors": [
+          "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 30,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED.observation.json",
+          "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED"
+        },
+        "official_sha256": "3900d7dbfd2bc1632a09f90b7acaf343f5486823a57a7753b796f885ce835f81",
+        "observation_sha256": "76906bee786e3807060f5159ce94358e9b11106e8f16d3b340de7591553045a4",
+        "log_sha256": "9c3f747b9db3cb2edc348804323bf7a3a83b7264f67b16839bf1bc87cab64160",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored",
+        "selectors": [
+          "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 33,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored.observation.json",
+          "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "1981da55973ac85033c87f3e52bff2d9411f5e9e21d2c66db4257bc1a93e3d78",
+        "log_sha256": "d75f24109b330b5925db942b8956d9758c13d5f5102920d8a97687fb7df45420",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "E4-EXPLICIT-CORE-NORMAL",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/store/migrate.py": "7dd47bbba4843a50f3421a016604754f058b436eca12b09220e67941bcccd694"
+      },
+      "trial": {
+        "name": "05-E4-EXPLICIT-CORE-NORMAL",
+        "selectors": [
+          "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 36,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-05-E4-EXPLICIT-CORE-NORMAL",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/05-E4-EXPLICIT-CORE-NORMAL.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/05-E4-EXPLICIT-CORE-NORMAL.observation.json",
+          "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-05-E4-EXPLICIT-CORE-NORMAL"
+        },
+        "official_sha256": "76683d171e43536cb8447544666b7e181a6b0132a9d31ce4705c099ea0b2cfe2",
+        "observation_sha256": "6d3027a5dba0ba1acc026ff09b1202aef75d5b67ce71e6f57e95281317c536f4",
+        "log_sha256": "52245e6fce28f5f24a790bbaabad7ea91c1ab302b6cbb30060d865d9addab7fc",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "05-E4-EXPLICIT-CORE-NORMAL-restored",
+        "selectors": [
+          "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+        ],
+        "expected_node_ids": [
+          "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 38,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-05-E4-EXPLICIT-CORE-NORMAL-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/05-E4-EXPLICIT-CORE-NORMAL-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/05-E4-EXPLICIT-CORE-NORMAL-restored.observation.json",
+          "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-05-E4-EXPLICIT-CORE-NORMAL-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "c3f660edd876f6a906563005229042f9ba68a695abe7b11573e86ca4269888bb",
+        "log_sha256": "036bb9390fb408c39eb19a61d865bc4044aa29eeea8139e62a988a5a83930a4d",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "E5-EXPLICIT-FSYNC-SKIP",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/execution/ejournal.py": "635d5ec79a95a627e7e08689d5c22a8c169c245a71d5052dbcb9a5d52140716e"
+      },
+      "trial": {
+        "name": "06-E5-EXPLICIT-FSYNC-SKIP",
+        "selectors": [
+          "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 40,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-06-E5-EXPLICIT-FSYNC-SKIP",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/06-E5-EXPLICIT-FSYNC-SKIP.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/06-E5-EXPLICIT-FSYNC-SKIP.observation.json",
+          "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-06-E5-EXPLICIT-FSYNC-SKIP"
+        },
+        "official_sha256": "2095b418014ea4a32bad1d6d7357532a3a02d0ea278e977f8cf43b537b3346a9",
+        "observation_sha256": "b1b5c3687ad41efe9356d7a0fc872d6635709c9250d6d0625243da078e0472ec",
+        "log_sha256": "f143a69f80d1c7cc5ca62a47545e23ac3c7b15b9e4d1d3b692d15c10c17fd983",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "06-E5-EXPLICIT-FSYNC-SKIP-restored",
+        "selectors": [
+          "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 42,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-06-E5-EXPLICIT-FSYNC-SKIP-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/06-E5-EXPLICIT-FSYNC-SKIP-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/06-E5-EXPLICIT-FSYNC-SKIP-restored.observation.json",
+          "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-06-E5-EXPLICIT-FSYNC-SKIP-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "c9a60ee3afd21cc2f2d7275da8e60df2a2a2f56cc9ce4164b8f755f1883ade56",
+        "log_sha256": "0cd644fd40330429ec4c9aedb5c39f6dfd25770b8a253697bc892efb822968d7",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "E5-EXPLICIT-REPLAY-TWICE",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/admin/audit/replay.py": "e1fa76e6951177e412a172957eaea14f1e2c380e3e66cdf89cb417ca4f771e73"
+      },
+      "trial": {
+        "name": "07-E5-EXPLICIT-REPLAY-TWICE",
+        "selectors": [
+          "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 44,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-07-E5-EXPLICIT-REPLAY-TWICE",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/07-E5-EXPLICIT-REPLAY-TWICE.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/07-E5-EXPLICIT-REPLAY-TWICE.observation.json",
+          "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-07-E5-EXPLICIT-REPLAY-TWICE"
+        },
+        "official_sha256": "6ced3c2256c581e0ac54eb622810e29d61909d6adcb792000f1dee59ca033326",
+        "observation_sha256": "8a1170da30fbc797f49423a9266bd882eacee6cc634ebb54f882b69aa8f41ee5",
+        "log_sha256": "461492c79a4f1fa8d626e96f21d34fa4e60c13bc69d4a50e155f3a30bd6a8767",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "07-E5-EXPLICIT-REPLAY-TWICE-restored",
+        "selectors": [
+          "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 47,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-07-E5-EXPLICIT-REPLAY-TWICE-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/07-E5-EXPLICIT-REPLAY-TWICE-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/07-E5-EXPLICIT-REPLAY-TWICE-restored.observation.json",
+          "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-07-E5-EXPLICIT-REPLAY-TWICE-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "2314d69d86b2f62d0e8ddc34331028628412a2c4c1367432dd83cdb25a565f2a",
+        "log_sha256": "99d161a645be50b349f708e7258256d26012e07682341df9edd3b5d8fc1da2cf",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "E5-EXPLICIT-ENTRY-FALLBACK",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/execution/ejournal.py": "2d60c3d29f5a4fecd69d309caa190fdb861b01b55498b4e59007fe06ba135b83"
+      },
+      "trial": {
+        "name": "08-E5-EXPLICIT-ENTRY-FALLBACK",
+        "selectors": [
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 3
+        },
+        "problems": [],
+        "pid": 50,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-08-E5-EXPLICIT-ENTRY-FALLBACK",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/08-E5-EXPLICIT-ENTRY-FALLBACK.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/08-E5-EXPLICIT-ENTRY-FALLBACK.observation.json",
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-08-E5-EXPLICIT-ENTRY-FALLBACK"
+        },
+        "official_sha256": "f84933aa602e38d13403135805f2a2d4dfd279fa60151d816c6ed0ac336cb6ff",
+        "observation_sha256": "e4b7314a4dacb24a3d1dcb9490279972e25b974e5b1056309ddba57fab57b094",
+        "log_sha256": "752f0bb086c56a6905c9458d6efee910fce18f2240e76a1236e9b7c9dc6a19f3",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "08-E5-EXPLICIT-ENTRY-FALLBACK-restored",
+        "selectors": [
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 3
+        },
+        "problems": [],
+        "pid": 54,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-08-E5-EXPLICIT-ENTRY-FALLBACK-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/08-E5-EXPLICIT-ENTRY-FALLBACK-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/08-E5-EXPLICIT-ENTRY-FALLBACK-restored.observation.json",
+          "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-08-E5-EXPLICIT-ENTRY-FALLBACK-restored"
+        },
+        "official_sha256": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+        "observation_sha256": "64fe55d225e30044f9d2a95134ba3aff947871054afdd83071c37fa3b1d19555",
+        "log_sha256": "323093b1d87135d3917cc3d45e9d410ae649c19f1b2cb18d7a212666c1ec2046",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader_domain/exec_machine.py": "aed99170b15733b23309229ed7b34139d42a6ea35442b755bf0a4cc12f9a8f56"
+      },
+      "trial": {
+        "name": "09-NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+        "selectors": [
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 58,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-09-NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/09-NEW-E2-CF-06-APPROVED-BODY-REWRITE.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/09-NEW-E2-CF-06-APPROVED-BODY-REWRITE.observation.json",
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-09-NEW-E2-CF-06-APPROVED-BODY-REWRITE"
+        },
+        "official_sha256": "76aadca50d06be665326c14be77745e7a923eb5f23cfca2038cddae580eb2ccd",
+        "observation_sha256": "8d46c3ca6246ed7c8e40618114540399b6470954caa2744f247d43a386b08dce",
+        "log_sha256": "15552aee6f0e8e38d576267ffc8ec60ca405190b70545cb9d56c0207b7f3f783",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "09-NEW-E2-CF-06-APPROVED-BODY-REWRITE-restored",
+        "selectors": [
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 2
+        },
+        "problems": [],
+        "pid": 61,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-09-NEW-E2-CF-06-APPROVED-BODY-REWRITE-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/09-NEW-E2-CF-06-APPROVED-BODY-REWRITE-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/09-NEW-E2-CF-06-APPROVED-BODY-REWRITE-restored.observation.json",
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-09-NEW-E2-CF-06-APPROVED-BODY-REWRITE-restored"
+        },
+        "official_sha256": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+        "observation_sha256": "61a30426c8d7d378517a6e74719a36e8349fa12948d04f66c446fd403e8c5506",
+        "log_sha256": "eb2c56f13514f03d432cc0ee76d9da7d022031f3da3f4550bc77cb6aa77475ec",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader_domain/exec_machine.py": "116bb949ea1dd06d33e5dbea695f96043a2f9fb662f5360d905b451739efbbda"
+      },
+      "trial": {
+        "name": "10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+        "selectors": [
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 64,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION.observation.json",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION"
+        },
+        "official_sha256": "a4cb30c22e52894cc30b5c652500e7510522b40e720045378da9e02628437ae6",
+        "observation_sha256": "5871ff48c76c45186e4138ec4086d62da831029d47b073f78e2e2a1489ccdcd8",
+        "log_sha256": "0678c33557dc33a7aa3c43811e7485500ec13b20bc60780ea2a615fd14c6b1c6",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION-restored",
+        "selectors": [
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        ],
+        "expected_node_ids": [
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 2
+        },
+        "problems": [],
+        "pid": 67,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION-restored.observation.json",
+          "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION-restored"
+        },
+        "official_sha256": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+        "observation_sha256": "60aa64019c8ec758413871c1abba6d5a28c4ce0787c78fd69f7429e2e46a085c",
+        "log_sha256": "8bf287852cf0992ded0eb469650d8a70b9e5df86fee27d0a19223167ff5193c3",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "M5-83",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/adapters/binance/trade_endpoints.py": "63aa27d2f05c45694a81aefc34e5389fd4bd5fc5a74e3c29fe9196e5575a50d6"
+      },
+      "trial": {
+        "name": "11-M5-83",
+        "selectors": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+        ],
+        "expected_node_ids": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 70,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-11-M5-83",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/11-M5-83.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/11-M5-83.observation.json",
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-11-M5-83"
+        },
+        "official_sha256": "18c0e7b008a6b722a6824153433cc381d33676656509ad265fc57fb7fe2fd0ff",
+        "observation_sha256": "80d8b0c2e0e8d68daafb1c7eb047dfdab333ca011eadd487a9897677fc8e29ee",
+        "log_sha256": "31de55b947cba02e2ffc2d2b3288dc01c91a822f619d4356befcee371a759cf7",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "11-M5-83-restored",
+        "selectors": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+        ],
+        "expected_node_ids": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 72,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-11-M5-83-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/11-M5-83-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/11-M5-83-restored.observation.json",
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-11-M5-83-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "3bc4dbc122607a64748981b8b41370ac9063e1b577e2b2d2890ecaa6adbf59f5",
+        "log_sha256": "1d4a11fc90a7086c182cc06bc43bebeb59a36928082944ef103c86041aa4cf49",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "E8-EXPLICIT-CM-ALGO-VERIFIED",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/adapters/binance/trade_endpoints.py": "b11cdefce1e4f2a7d9c2cbd22b3d742e1418ee49da69ccac5ab0fa774107d979"
+      },
+      "trial": {
+        "name": "12-E8-EXPLICIT-CM-ALGO-VERIFIED",
+        "selectors": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+        ],
+        "expected_node_ids": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 74,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-12-E8-EXPLICIT-CM-ALGO-VERIFIED",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/12-E8-EXPLICIT-CM-ALGO-VERIFIED.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/12-E8-EXPLICIT-CM-ALGO-VERIFIED.observation.json",
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-12-E8-EXPLICIT-CM-ALGO-VERIFIED"
+        },
+        "official_sha256": "76db049a3689f8126ff450f0d2ce724ac2a245a4a45d66f9f4c9de566b99dbce",
+        "observation_sha256": "c846b96116fea334e0b11629a5dd63f1a6381ca1270bb75b968bfa3fac0d6e21",
+        "log_sha256": "d63550e30e18607f194df80228e2a8b117c93fc0041c328d73c61f0da6cd3fd5",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "12-E8-EXPLICIT-CM-ALGO-VERIFIED-restored",
+        "selectors": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+        ],
+        "expected_node_ids": [
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 76,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-12-E8-EXPLICIT-CM-ALGO-VERIFIED-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/12-E8-EXPLICIT-CM-ALGO-VERIFIED-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/12-E8-EXPLICIT-CM-ALGO-VERIFIED-restored.observation.json",
+          "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-12-E8-EXPLICIT-CM-ALGO-VERIFIED-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "afc5ecad6e33fc30dd5dc0a0535c2868e7375da75e754439958d67a6f7314eeb",
+        "log_sha256": "818471def591c9f64bfe0125b52112f949d00ec9633edcbbf0414328a7f152ef",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "E8-EXPLICIT-PHASE-LICENCE",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/adapters/base/license.py": "aaf0dd75d9d673aa123babcb4b233a5fd54b6807000a095d33581ee840ce89d8"
+      },
+      "trial": {
+        "name": "13-E8-EXPLICIT-PHASE-LICENCE",
+        "selectors": [
+          "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+        ],
+        "expected_node_ids": [
+          "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 78,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-13-E8-EXPLICIT-PHASE-LICENCE",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/13-E8-EXPLICIT-PHASE-LICENCE.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/13-E8-EXPLICIT-PHASE-LICENCE.observation.json",
+          "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-13-E8-EXPLICIT-PHASE-LICENCE"
+        },
+        "official_sha256": "e472db7951157ba9682168341a419cfa49c22a557fa03d2402ae9c9a54f8ef6b",
+        "observation_sha256": "6029c146f752a77ea77d1faf9ecf6bc65bd942a0efdf311a3ffbceb6e9db7186",
+        "log_sha256": "11d8ab93e8412e0d32399dc2c88e685f0923ea2fc9b552728e393e4bc556ab44",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "13-E8-EXPLICIT-PHASE-LICENCE-restored",
+        "selectors": [
+          "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+        ],
+        "expected_node_ids": [
+          "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 80,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-13-E8-EXPLICIT-PHASE-LICENCE-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/13-E8-EXPLICIT-PHASE-LICENCE-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/13-E8-EXPLICIT-PHASE-LICENCE-restored.observation.json",
+          "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-13-E8-EXPLICIT-PHASE-LICENCE-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "073f9e4521c9273382f3c1ccadbcdfeab683a443d55fba12ba0e313a4a4641e3",
+        "log_sha256": "b7b3aa92344a38bedb2ba74f765049f69319b8af87f14816cc3a4df38eeb870a",
+        "identity_before_after": true
+      }
+    },
+    {
+      "id": "M5-27",
+      "killed": true,
+      "restored": true,
+      "mutated_files": {
+        "src/trader/adapters/binance/parse_trade.py": "fbdf12a8b07c3f2c80294053cec2409cec04e5f6d163c7971ae838af907899c8"
+      },
+      "trial": {
+        "name": "14-M5-27",
+        "selectors": [
+          "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+        ],
+        "expected_node_ids": [
+          "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+        ],
+        "pytest_exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "problems": [],
+        "pid": 82,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-14-M5-27",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/14-M5-27.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/14-M5-27.observation.json",
+          "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-14-M5-27"
+        },
+        "official_sha256": "9f00a64212d0c96ecd02285f67a0b4a981df3ec9b1a2b71c6f3d07f93803b851",
+        "observation_sha256": "5316e8ae52f31d27284100970dd5e65c6c8c4e730fe8715a4f3592c09d86faa0",
+        "log_sha256": "b2d8df6c4923616ceb9ce5fc6466fadc3b6f650c65cb77a5aa984c356c89b03d",
+        "identity_before_after": true
+      },
+      "restored_baseline": {
+        "name": "14-M5-27-restored",
+        "selectors": [
+          "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+        ],
+        "expected_node_ids": [
+          "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "problems": [],
+        "pid": 84,
+        "command": [
+          "/opt/venv/bin/python",
+          "-B",
+          "-X",
+          "pycache_prefix=/scratch/p5-fresh-14-M5-27-restored",
+          "-m",
+          "pytest",
+          "-p",
+          "scripts.linux_gate",
+          "--linux-gate-report",
+          "/p5-evidence/14-M5-27-restored.official.json",
+          "--basetemp=/scratch/basetemp",
+          "--continue-on-collection-errors",
+          "-o",
+          "verbosity_assertions=2",
+          "-q",
+          "-p",
+          "strict_plugin",
+          "--p5-observation=/p5-evidence/14-M5-27-restored.observation.json",
+          "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+        ],
+        "environment": {
+          "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "HOME": "/home/tester",
+          "PYTHONUTF8": "1",
+          "LANG": "C.UTF-8",
+          "TZ": "UTC",
+          "PYTHONPATH": "/p5-control",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-14-M5-27-restored"
+        },
+        "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "observation_sha256": "4033856004d46316647ec90a13039b02e4ee72b00ff8e1cf83425d599311e85c",
+        "log_sha256": "6edbdf6855c1e52b6d4717078920b961e1ebf9a67b233ef94fd73219a3da75b8",
+        "identity_before_after": true
+      }
+    }
+  ],
+  "offline_install_metadata_extras": {},
+  "WORK_initial_directories": [
+    ".claude",
+    "config",
+    "config/settings",
+    "deploy",
+    "deploy/router",
+    "deps",
+    "deps/locks",
+    "docs",
+    "docs/evidence",
+    "docs/evidence/phase-2",
+    "docs/evidence/phase-3",
+    "docs/evidence/phase-4",
+    "docs/evidence/step-1b",
+    "docs/evidence/step-1b/vp08-d2",
+    "docs/research",
+    "docs/spec",
+    "scripts",
+    "src",
+    "src/trader",
+    "src/trader/adapters",
+    "src/trader/adapters/base",
+    "src/trader/adapters/base/transport",
+    "src/trader/adapters/binance",
+    "src/trader/adapters/bybit",
+    "src/trader/adapters/kraken",
+    "src/trader/adapters/okx",
+    "src/trader/adapters/paper",
+    "src/trader/adapters/sim",
+    "src/trader/admin",
+    "src/trader/admin/audit",
+    "src/trader/admin/ctl",
+    "src/trader/admin/ctl/marketcheck",
+    "src/trader/admin/ctl/preflight",
+    "src/trader/admin/vault",
+    "src/trader/agent",
+    "src/trader/agent/brain",
+    "src/trader/bus",
+    "src/trader/config",
+    "src/trader/execution",
+    "src/trader/intel",
+    "src/trader/learn",
+    "src/trader/marketdata",
+    "src/trader/plans",
+    "src/trader/recon",
+    "src/trader/risk",
+    "src/trader/store",
+    "src/trader/store/migrations",
+    "src/trader/store/repos",
+    "src/trader/sys",
+    "src/trader/sys/marketcheck",
+    "src/trader/sys/preflight",
+    "src/trader/sys/service",
+    "src/trader/tools",
+    "src/trader_ctl",
+    "src/trader_dash",
+    "src/trader_domain",
+    "src/trader_harness",
+    "src/trader_harness/providers",
+    "src/trader_harness/providers/chatgpt",
+    "src/trader_harness/providers/claude",
+    "src/trader_harness/providers/gemini",
+    "src/trader_harness/providers/grok",
+    "src/trader_harness/providers/local",
+    "src/trader_harness/supervisor",
+    "src/trader_lab",
+    "src/trader_safebox",
+    "src/trader_safebox/attestd",
+    "src/trader_safebox/attestd/data",
+    "src/trader_safebox/data",
+    "src/trader_safebox/data/allowlist",
+    "src/trader_safebox/gate",
+    "src/trader_safebox/guard",
+    "src/trader_safebox/si",
+    "src/trader_safebox/si/data",
+    "src/trader_safebox/sign",
+    "src/trader_safebox/vault",
+    "src/trader_safebox/venues",
+    "src/trader_shim",
+    "tests",
+    "tests/architecture",
+    "tests/architecture/rules",
+    "tests/contract",
+    "tests/contract/stream",
+    "tests/contract/transport",
+    "tests/contract/venue",
+    "tests/fixtures",
+    "tests/fixtures/brain",
+    "tests/fixtures/brain/agy_cli",
+    "tests/fixtures/brain/claude_cli",
+    "tests/fixtures/brain/codex_cli",
+    "tests/fixtures/brain/grok_cli",
+    "tests/fixtures/okx",
+    "tests/fixtures/risk",
+    "tests/fixtures/vault",
+    "tests/integration",
+    "tests/integration/brain",
+    "tests/integration/brain/data",
+    "tests/integration/marketdata",
+    "tests/integration/marketdata/data",
+    "tests/integration/risk",
+    "tests/integration/risk/data",
+    "tests/integration/service",
+    "tests/invariants",
+    "tests/invariants/fakes",
+    "tests/probes",
+    "tests/safebox",
+    "tests/safebox/attestd",
+    "tests/safebox/frozen",
+    "tests/safebox/gate",
+    "tests/safebox/sign",
+    "tests/safebox/vault",
+    "tests/security",
+    "tests/sim",
+    "tests/soak",
+    "tests/unit",
+    "tests/unit/adapters",
+    "tests/unit/adapters/binance",
+    "tests/unit/adapters/binance/data",
+    "tests/unit/adapters/bybit",
+    "tests/unit/adapters/bybit/data",
+    "tests/unit/adapters/kraken",
+    "tests/unit/adapters/kraken/data",
+    "tests/unit/adapters/okx",
+    "tests/unit/binance_market",
+    "tests/unit/binance_market/data",
+    "tests/unit/binance_market/rest_data",
+    "tests/unit/binance_read",
+    "tests/unit/binance_read/data",
+    "tests/unit/boundary",
+    "tests/unit/boundary/data",
+    "tests/unit/brain",
+    "tests/unit/brain/data",
+    "tests/unit/bus",
+    "tests/unit/clock",
+    "tests/unit/config",
+    "tests/unit/ctl",
+    "tests/unit/deploy",
+    "tests/unit/domain",
+    "tests/unit/domain/data",
+    "tests/unit/domain/data/ws_book",
+    "tests/unit/domain/data/ws_book/kraken",
+    "tests/unit/exchange_core",
+    "tests/unit/execution",
+    "tests/unit/marketcheck",
+    "tests/unit/marketdata",
+    "tests/unit/position",
+    "tests/unit/recon",
+    "tests/unit/risk",
+    "tests/unit/risk/data",
+    "tests/unit/scaffold",
+    "tests/unit/scanner",
+    "tests/unit/scanner/data",
+    "tests/unit/scanner/oracles",
+    "tests/unit/service",
+    "tests/unit/store",
+    "tests/unit/stream",
+    "tests/unit/transport",
+    "tests/unit/trigger",
+    "tests/unit/trigger/data",
+    "tests/unit/trigger/oracles",
+    "tests/unit/trigger/support",
+    "tests/unit/vault",
+    "tests/unit/venues",
+    "tests/unit/venues/data",
+    "tools"
+  ],
+  "baseline": {
+    "name": "baseline",
+    "selectors": [
+      "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+      "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back",
+      "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+      "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+    ],
+    "expected_node_ids": [
+      "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+      "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+      "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+      "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+      "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+      "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+      "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+    ],
+    "pytest_exit": 0,
+    "outcomes": {
+      "passed": 16
+    },
+    "problems": [],
+    "pid": 15,
+    "command": [
+      "/opt/venv/bin/python",
+      "-B",
+      "-X",
+      "pycache_prefix=/scratch/p5-fresh-baseline",
+      "-m",
+      "pytest",
+      "-p",
+      "scripts.linux_gate",
+      "--linux-gate-report",
+      "/p5-evidence/baseline.official.json",
+      "--basetemp=/scratch/basetemp",
+      "--continue-on-collection-errors",
+      "-o",
+      "verbosity_assertions=2",
+      "-q",
+      "-p",
+      "strict_plugin",
+      "--p5-observation=/p5-evidence/baseline.observation.json",
+      "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+      "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back",
+      "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+      "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+    ],
+    "environment": {
+      "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "HOME": "/home/tester",
+      "PYTHONUTF8": "1",
+      "LANG": "C.UTF-8",
+      "TZ": "UTC",
+      "PYTHONPATH": "/p5-control",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-baseline"
+    },
+    "official_sha256": "44da9ebd93122f06c204736ad1490eed5b13b57ac21bf98e7c8dad9b44358f7c",
+    "observation_sha256": "bc63a2308691ae0885323041a1de72afc5014ae0c6a91d6b3331c408b0993e8b",
+    "log_sha256": "9879c9c7098d8d61430637ccf22186e83eec3cd034694bdd8ea3e3f413c21096",
+    "identity_before_after": true,
+    "retained_requalified": true,
+    "old_problems_preserved": []
+  },
+  "retained_processes": 2,
+  "retention_sha256": "21538ec9d74f4b1ea83c0e01d30893b23e7034435f2566d8761f03d141a220e0",
+  "retained_requalification": {
+    "baseline": {
+      "name": "baseline",
+      "selectors": [
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+        "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+        "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+        "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+        "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+        "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+        "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back",
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+        "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+        "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+      ],
+      "expected_node_ids": [
+        "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+        "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]",
+        "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+        "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+        "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+        "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+        "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+      ],
+      "pytest_exit": 0,
+      "outcomes": {
+        "passed": 16
+      },
+      "problems": [],
+      "pid": 15,
+      "command": [
+        "/opt/venv/bin/python",
+        "-B",
+        "-X",
+        "pycache_prefix=/scratch/p5-fresh-baseline",
+        "-m",
+        "pytest",
+        "-p",
+        "scripts.linux_gate",
+        "--linux-gate-report",
+        "/p5-evidence/baseline.official.json",
+        "--basetemp=/scratch/basetemp",
+        "--continue-on-collection-errors",
+        "-o",
+        "verbosity_assertions=2",
+        "-q",
+        "-p",
+        "strict_plugin",
+        "--p5-observation=/p5-evidence/baseline.observation.json",
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+        "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+        "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+        "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]",
+        "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+        "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+        "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back",
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+        "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+        "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+      ],
+      "environment": {
+        "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME": "/home/tester",
+        "PYTHONUTF8": "1",
+        "LANG": "C.UTF-8",
+        "TZ": "UTC",
+        "PYTHONPATH": "/p5-control",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-baseline"
+      },
+      "official_sha256": "44da9ebd93122f06c204736ad1490eed5b13b57ac21bf98e7c8dad9b44358f7c",
+      "observation_sha256": "bc63a2308691ae0885323041a1de72afc5014ae0c6a91d6b3331c408b0993e8b",
+      "log_sha256": "9879c9c7098d8d61430637ccf22186e83eec3cd034694bdd8ea3e3f413c21096",
+      "identity_before_after": true,
+      "retained_requalified": true,
+      "old_problems_preserved": []
+    },
+    "M5-07": {
+      "name": "01-M5-07",
+      "selectors": [
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+      ],
+      "expected_node_ids": [
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+      ],
+      "pytest_exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "problems": [],
+      "pid": 37,
+      "command": [
+        "/opt/venv/bin/python",
+        "-B",
+        "-X",
+        "pycache_prefix=/scratch/p5-fresh-01-M5-07",
+        "-m",
+        "pytest",
+        "-p",
+        "scripts.linux_gate",
+        "--linux-gate-report",
+        "/p5-evidence/01-M5-07.official.json",
+        "--basetemp=/scratch/basetemp",
+        "--continue-on-collection-errors",
+        "-o",
+        "verbosity_assertions=2",
+        "-q",
+        "-p",
+        "strict_plugin",
+        "--p5-observation=/p5-evidence/01-M5-07.observation.json",
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+      ],
+      "environment": {
+        "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME": "/home/tester",
+        "PYTHONUTF8": "1",
+        "LANG": "C.UTF-8",
+        "TZ": "UTC",
+        "PYTHONPATH": "/p5-control",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-01-M5-07"
+      },
+      "official_sha256": "d793ffb5922542c02a56f9210096f6bf453f084005b82cbb9ad4b49151d287f5",
+      "observation_sha256": "b3b8b70f88bffbe4f0a3b0ae3393759c6588167be96429653fd4e831b5c540cf",
+      "log_sha256": "6050ad157ef889250ef87155eccf1fd64c535a1f984ed364529e87e88485b3b6",
+      "identity_before_after": true,
+      "retained_requalified": true,
+      "old_problems_preserved": [
+        "generic nonassertion cannot kill"
+      ]
+    },
+    "original_processes": 2,
+    "qualified_case_counts": {
+      "baseline_passed": 16,
+      "mutant_failed": 1
+    },
+    "retained_original_status": "RED_OR_UNQUALIFIED",
+    "raw_artifacts": {
+      "01-M5-07.canonical.observation.json": "722a072bb290127afc74e4182c7e0a3e3521f4897ab5a7964f4a67d9b657a37d",
+      "01-M5-07.canonical.official.json": "304b214863ab85d66a5d2f09bd7fd2ab8c56e791272c6c0724c66a6ef97c1fbb",
+      "01-M5-07.log": "6050ad157ef889250ef87155eccf1fd64c535a1f984ed364529e87e88485b3b6",
+      "01-M5-07.observation.json": "b3b8b70f88bffbe4f0a3b0ae3393759c6588167be96429653fd4e831b5c540cf",
+      "01-M5-07.official.json": "d793ffb5922542c02a56f9210096f6bf453f084005b82cbb9ad4b49151d287f5",
+      "01-M5-07.qualified.json": "6b9da5ee40428ea3b65deb99b392617dabe50473be5d61e5c7690953a268793e",
+      "baseline.canonical.observation.json": "730265c5aee04f983eb2bb8e4c5e95e53f7db937e7ef0524461ae35488988d8f",
+      "baseline.canonical.official.json": "4b9353ed7695c817cb80852925db221351f273fe7bfbb4d2caa8a537e34ddb02",
+      "baseline.log": "9879c9c7098d8d61430637ccf22186e83eec3cd034694bdd8ea3e3f413c21096",
+      "baseline.observation.json": "bc63a2308691ae0885323041a1de72afc5014ae0c6a91d6b3331c408b0993e8b",
+      "baseline.official.json": "44da9ebd93122f06c204736ad1490eed5b13b57ac21bf98e7c8dad9b44358f7c",
+      "baseline.qualified.json": "e53230e9834f8421730b5d8c462433ba5bec95a9af7649200f61bfb816d161c9",
+      "controller-failure.log": "68125828376083d61bff779515518e1952f025fa849a8c534b1854e6fd0d0c0c",
+      "host-failure.log": "ce9dd5fa9f97b191bd6e46d987d3f50bafe69d23e703dc5ac0fda5862c15ae4d",
+      "host-result.json": "5536acfbdeb0d9bc2209e6398f2e2ffe1925eb28cb61c126db58dba155de34dc",
+      "outer.log": "87a88cdb3e7e22c4bf26683dc5c00fe09408df8b180d3848f9aa000004cda8b2",
+      "partial-audit.json": "3cfc3a2b581768b0a5fd50463ff1fdfa183f0b5457cfb1290482e3bd730ef54b",
+      "result.json": "659ced7e89a2085230e5e193e387f31419bea4bbe50f900edc880ac748bc2bff"
+    },
+    "old_controls": {
+      "controller.py": "341a5bee84257354159d9aef6935fcea5b080c45651f1d0e21f2a56d1e5323eb",
+      "inner.py": "29b85927ec43fe3e0135aa1dfb84903d36f518faf3f9d756b03638f2682b8ef0",
+      "m5_common.py": "b667d1e995fd20e3b41efd5a6f69c2405f97cbb4354c6ce86937a8d508d32d6f",
+      "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
+      "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
+      "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
+      "plan.json": "3afcd03daab774edf7eae1cc5a02767fb4e3a6f39925985d87893cc206a596be",
+      "proofs.json": "147739c4fb566d8c2ac11a86453b3073724022b018f5a6765e3bb499e2e21c18",
+      "selfcheck.py": "5d2f5d1b7dfc3ab76b4a4b6ade16f1abc4a2996b48befe3aa14b38630183ee39"
+    },
+    "fresh_processes_missing": 27
+  },
+  "qualified_total_processes": 29,
+  "final_SOURCE_WORK_ZIP_controls_identity_exact": true,
+  "child_pids": [
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33,
+    36,
+    38,
+    40,
+    42,
+    44,
+    47,
+    50,
+    54,
+    58,
+    61,
+    64,
+    67,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84
+  ]
+}

@@ -1,0 +1,17 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+P5-STRICT-MUTATION M5-08 qualified and fresh-restored
+P5-STRICT-MUTATION M5-85 qualified and fresh-restored
+P5-STRICT-MUTATION E4-EXPLICIT-AUDIT-TRIGGER-REMOVED qualified and fresh-restored
+P5-STRICT-MUTATION E4-EXPLICIT-CORE-NORMAL qualified and fresh-restored
+P5-STRICT-MUTATION E5-EXPLICIT-FSYNC-SKIP qualified and fresh-restored
+P5-STRICT-MUTATION E5-EXPLICIT-REPLAY-TWICE qualified and fresh-restored
+P5-STRICT-MUTATION E5-EXPLICIT-ENTRY-FALLBACK qualified and fresh-restored
+P5-STRICT-MUTATION NEW-E2-CF-06-APPROVED-BODY-REWRITE qualified and fresh-restored
+P5-STRICT-MUTATION NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION qualified and fresh-restored
+P5-STRICT-MUTATION M5-83 qualified and fresh-restored
+P5-STRICT-MUTATION E8-EXPLICIT-CM-ALGO-VERIFIED qualified and fresh-restored
+P5-STRICT-MUTATION E8-EXPLICIT-PHASE-LICENCE qualified and fresh-restored
+P5-STRICT-MUTATION M5-27 qualified and fresh-restored
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T22:52:12.637465+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 107148, "steps": {"snapshot": {"exit": 0, "seconds": 20.2, "tail": "{\"files\": 1685, \"directories\": 166, \"skipped\": 0}", "files": 1685, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "run": {"exit": 0, "seconds": 213.1, "tail": ""}}}

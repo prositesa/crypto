@@ -1,0 +1,50 @@
+{
+  "name": "06-E5-EXPLICIT-FSYNC-SKIP-restored",
+  "selectors": [
+    "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+  ],
+  "expected_node_ids": [
+    "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+  ],
+  "pytest_exit": 0,
+  "outcomes": {
+    "passed": 1
+  },
+  "problems": [],
+  "pid": 42,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-06-E5-EXPLICIT-FSYNC-SKIP-restored",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/06-E5-EXPLICIT-FSYNC-SKIP-restored.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/06-E5-EXPLICIT-FSYNC-SKIP-restored.observation.json",
+    "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-06-E5-EXPLICIT-FSYNC-SKIP-restored"
+  },
+  "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+  "observation_sha256": "c9a60ee3afd21cc2f2d7275da8e60df2a2a2f56cc9ce4164b8f755f1883ade56",
+  "log_sha256": "0cd644fd40330429ec4c9aedb5c39f6dfd25770b8a253697bc892efb822968d7",
+  "identity_before_after": true
+}

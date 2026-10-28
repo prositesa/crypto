@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_normal_is_refused_for_core_migrations __________________
+
+data_dir = PosixPath('/scratch/basetemp/test_normal_is_refused_for_cor0/data')
+clock = <trader_domain.clock.ManualClock object at 0x7a2d18cad6a0>
+
+    def test_normal_is_refused_for_core_migrations(data_dir: Path, clock: ManualClock) -> None:
+        with Store(clock) as store:
+            writer = store.open_writer(
+                DatabaseSettings(path=data_dir / "core.db", synchronous=SynchronousMode.NORMAL)
+            )
+>           with pytest.raises(MigrationError, match="FULL_WRITER"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE MigrationError
+
+tests/unit/store/test_e4_migrate.py:146: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations
+1 failed in 2.06s

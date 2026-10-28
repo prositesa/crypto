@@ -1,0 +1,63 @@
+{
+ "label": "P5-E15-MARK-HISTORY-FIRST-A-20261029",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent",
+  "failed: tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[120000]"
+ ],
+ "started_utc": "2026-10-28T22:53:40.753814+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 135108,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.8,
+   "tail": "{\"files\": 1615, \"directories\": 161, \"skipped\": 0}",
+   "files": 1615,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 55.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 140
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent",
+      "kind": "failed",
+      "fingerprint": "15bc7e20215bdf3cd2f06bfbb291a2a155e523027330b8e6fe5daa2d22892db2",
+      "lines": [
+       "E       IndexError: tuple index out of range"
+      ]
+     },
+     {
+      "id": "tests/unit/binance_market/test_mark_price_klines.py::test_public_mark_history_cannot_escape_requested_end_time[120000]",
+      "kind": "failed",
+      "fingerprint": "f9fd7b43228e9840d61310349bb792a3a6acfcb64bfeed4e333721d645b3e6a0",
+      "lines": [
+       "E       AssertionError: assert 0 == 1",
+       "E        +  where 0 = len(())",
+       "E        +    where () = MarkPriceKlinePage(venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', interval='1m', bars=(), forming_dropped=True, requested_limit=499, end_ms=60000, fetched_utc_ns=1791619231000000000, exchange_now_ms=120000, uncertainty_ms=147).bars"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

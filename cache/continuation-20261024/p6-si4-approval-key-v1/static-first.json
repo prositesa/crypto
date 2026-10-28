@@ -1,0 +1,24 @@
+{
+  "source_status": "WIP_UNFROZEN",
+  "previous_formatter_exit": 2,
+  "AST": [
+    {
+      "path": "src/trader_safebox/approve/__init__.py",
+      "AST": "OK"
+    },
+    {
+      "path": "src/trader_safebox/approve/keys.py",
+      "AST": "OK"
+    },
+    {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "AST": "OK"
+    }
+  ],
+  "ruff_format_check": {
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si4-approval-key\\CRYPTO\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p6-si4-approval-key\\\\CRYPTO\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmp13DyYd\"\n"
+  },
+  "native_runs": 0
+}

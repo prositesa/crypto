@@ -1,0 +1,27 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "kind": "failed",
+      "fingerprint": "a587426f5b73834f61e42d2e10753275d18d3104f4db293d63511ff344a46367",
+      "lines": [
+        "E       AssertionError: assert (<IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'>,) == (<RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>,)",
+        "E",
+        "E         At index 0 diff: <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'> != <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>",
+        "E",
+        "E         Full diff:",
+        "E           (",
+        "E         -     <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>,",
+        "E         +     <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'>,",
+        "E           )"
+      ]
+    }
+  ],
+  "skips": {}
+}

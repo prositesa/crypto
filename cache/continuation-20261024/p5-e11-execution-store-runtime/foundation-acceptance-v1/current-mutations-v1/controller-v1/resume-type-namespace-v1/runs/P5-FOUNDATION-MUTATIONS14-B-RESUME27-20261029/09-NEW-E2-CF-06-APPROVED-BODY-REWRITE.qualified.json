@@ -1,0 +1,54 @@
+{
+  "name": "09-NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+  "selectors": [
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+  ],
+  "expected_node_ids": [
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "problems": [],
+  "pid": 58,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-09-NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/09-NEW-E2-CF-06-APPROVED-BODY-REWRITE.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/09-NEW-E2-CF-06-APPROVED-BODY-REWRITE.observation.json",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-09-NEW-E2-CF-06-APPROVED-BODY-REWRITE"
+  },
+  "official_sha256": "76aadca50d06be665326c14be77745e7a923eb5f23cfca2038cddae580eb2ccd",
+  "observation_sha256": "8d46c3ca6246ed7c8e40618114540399b6470954caa2744f247d43a386b08dce",
+  "log_sha256": "15552aee6f0e8e38d576267ffc8ec60ca405190b70545cb9d56c0207b7f3f783",
+  "identity_before_after": true
+}

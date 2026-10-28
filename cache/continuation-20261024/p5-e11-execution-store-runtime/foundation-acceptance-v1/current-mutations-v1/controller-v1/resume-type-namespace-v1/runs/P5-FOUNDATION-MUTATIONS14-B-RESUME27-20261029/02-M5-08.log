@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_cas_loser_cannot_overwrite_or_leave_audit ________________
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7b0292b7d6a0>
+
+    def test_cas_loser_cannot_overwrite_or_leave_audit(owner: WriterThread) -> None:
+        repo = repository(owner)
+        repo.insert(job(), event_kind="GUARD_JOB_CREATED")
+        repo.replace(
+            job(revision=2, state="RUNNING"), expected_revision=1, event_kind="GUARD_JOB_UPDATED"
+        )
+        before = owner.call(lambda writer: Audit(writer, owner.clock).head())
+>       with pytest.raises(RepositoryConflictError, match="CAS_LOST"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RepositoryConflictError
+
+tests/unit/store/test_e4_repositories.py:97: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit
+1 failed in 1.67s

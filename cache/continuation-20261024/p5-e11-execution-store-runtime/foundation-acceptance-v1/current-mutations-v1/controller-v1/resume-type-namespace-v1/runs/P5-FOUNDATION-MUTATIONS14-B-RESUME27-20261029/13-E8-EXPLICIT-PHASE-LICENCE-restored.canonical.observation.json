@@ -1,0 +1,49 @@
+{
+  "collected": [
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+  ],
+  "calls": [
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    }
+  ],
+  "node_origins": {
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass": {
+      "path": "tests/unit/transport/test_software_live_lock.py",
+      "sha256": "11faf5ca3e388184203a3c90389da1f2468513bf9f9f1d8094438aa6160aa706"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pid": 80,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "exit_status": 0,
+  "raw_to_canonical": {
+    "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass": "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+  }
+}

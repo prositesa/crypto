@@ -1,0 +1,181 @@
+{
+  "collected": [
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+  ],
+  "calls": [
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "exception_type": "AssertionError",
+      "exception": {
+        "fqcn": "builtins.AssertionError",
+        "semantics": null,
+        "frames": [
+          {
+            "function": "from_call",
+            "line": 361,
+            "outside_work": true
+          },
+          {
+            "function": "<lambda>",
+            "line": 250,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 865,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 900,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 53,
+            "outside_work": true
+          },
+          {
+            "function": "get_result",
+            "line": 103,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 38,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 268,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 184,
+            "outside_work": true
+          },
+          {
+            "function": "runtest",
+            "line": 1707,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_pyfunc_call",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+            "line": 33,
+            "path": "tests/unit/adapters/binance/test_trade_endpoints.py",
+            "sha256": "dd6b26b4a22062458a9191d78fa92e81ee842b289be93f5a67e5e1ba2f9c4958"
+          }
+        ],
+        "terminal_frame": {
+          "function": "test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+          "line": 33,
+          "path": "tests/unit/adapters/binance/test_trade_endpoints.py",
+          "sha256": "dd6b26b4a22062458a9191d78fa92e81ee842b289be93f5a67e5e1ba2f9c4958"
+        }
+      }
+    }
+  ],
+  "node_origins": {
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route": {
+      "path": "tests/unit/adapters/binance/test_trade_endpoints.py",
+      "sha256": "dd6b26b4a22062458a9191d78fa92e81ee842b289be93f5a67e5e1ba2f9c4958"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "when": "call",
+      "outcome": "failed"
+    },
+    {
+      "id": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pid": 70,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "exit_status": 1,
+  "raw_to_canonical": {
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route": "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+  }
+}

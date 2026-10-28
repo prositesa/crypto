@@ -1,0 +1,19 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+      "kind": "failed",
+      "fingerprint": "fbbc1102ae4d03dd59a8c19ab9a5a9607258a71a51a3b41278a98f110033a2b9",
+      "lines": [
+        "E       AssertionError: assert not True",
+        "E        +  where True = hasattr(namespace(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, average_price='999999', executed_quantity='10', snapshot={'orderId': 123, 'status': 'NEW', 'avgPrice': '999999', 'executedQty': '10'}), 'average_price')"
+      ]
+    }
+  ],
+  "skips": {}
+}

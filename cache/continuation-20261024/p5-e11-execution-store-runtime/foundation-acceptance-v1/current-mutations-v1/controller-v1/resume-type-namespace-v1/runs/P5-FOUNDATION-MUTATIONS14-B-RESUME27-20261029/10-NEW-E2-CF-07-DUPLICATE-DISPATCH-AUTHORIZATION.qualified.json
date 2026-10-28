@@ -1,0 +1,54 @@
+{
+  "name": "10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+  "selectors": [
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+  ],
+  "expected_node_ids": [
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "problems": [],
+  "pid": 64,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION.observation.json",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION"
+  },
+  "official_sha256": "a4cb30c22e52894cc30b5c652500e7510522b40e720045378da9e02628437ae6",
+  "observation_sha256": "5871ff48c76c45186e4138ec4086d62da831029d47b073f78e2e2a1489ccdcd8",
+  "log_sha256": "0678c33557dc33a7aa3c43811e7485500ec13b20bc60780ea2a615fd14c6b1c6",
+  "identity_before_after": true
+}

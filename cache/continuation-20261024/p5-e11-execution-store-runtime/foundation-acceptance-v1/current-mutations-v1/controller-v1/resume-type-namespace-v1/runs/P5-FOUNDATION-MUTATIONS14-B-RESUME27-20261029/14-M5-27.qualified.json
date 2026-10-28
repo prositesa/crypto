@@ -1,0 +1,50 @@
+{
+  "name": "14-M5-27",
+  "selectors": [
+    "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+  ],
+  "expected_node_ids": [
+    "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "pid": 82,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-14-M5-27",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/14-M5-27.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/14-M5-27.observation.json",
+    "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-14-M5-27"
+  },
+  "official_sha256": "9f00a64212d0c96ecd02285f67a0b4a981df3ec9b1a2b71c6f3d07f93803b851",
+  "observation_sha256": "5316e8ae52f31d27284100970dd5e65c6c8c4e730fe8715a4f3592c09d86faa0",
+  "log_sha256": "b2d8df6c4923616ceb9ce5fc6466fadc3b6f650c65cb77a5aa984c356c89b03d",
+  "identity_before_after": true
+}

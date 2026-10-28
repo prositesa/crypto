@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_place_average_and_executed_quantity_are_not_a_fill_snapshot _______
+
+    def test_place_average_and_executed_quantity_are_not_a_fill_snapshot() -> None:
+        # Synthetic wire DATA only; not a real SENT receipt or authentication proof.
+        sent = SentAnswer(
+            status=200,
+            rate_headers={},
+            body='{"orderId":123,"status":"NEW","avgPrice":"999999","executedQty":"10"}',
+            sign_ts=1,
+        )
+        data = replace(refusal(), outcome=GateOutcomeKind.SENT, refusal=None, sent=sent)
+        result = classify_gate_reply(ContractVenue.USD_M, data, request_id="SYNTHETIC_E8")
+        assert result.outcome_class is OutcomeClass.ACCEPTED
+>       assert not hasattr(result, "average_price")
+E       AssertionError: assert not True
+E        +  where True = hasattr(namespace(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, average_price='999999', executed_quantity='10', snapshot={'orderId': 123, 'status': 'NEW', 'avgPrice': '999999', 'executedQty': '10'}), 'average_price')
+
+tests/unit/adapters/binance/test_parse_trade.py:63: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot
+1 failed in 0.87s

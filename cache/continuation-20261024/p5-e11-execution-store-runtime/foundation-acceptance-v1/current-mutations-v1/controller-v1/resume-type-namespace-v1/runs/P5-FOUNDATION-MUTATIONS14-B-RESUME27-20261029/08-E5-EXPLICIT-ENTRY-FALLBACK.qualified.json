@@ -1,0 +1,52 @@
+{
+  "name": "08-E5-EXPLICIT-ENTRY-FALLBACK",
+  "selectors": [
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+  ],
+  "expected_node_ids": [
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 3
+  },
+  "problems": [],
+  "pid": 50,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-08-E5-EXPLICIT-ENTRY-FALLBACK",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/08-E5-EXPLICIT-ENTRY-FALLBACK.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/08-E5-EXPLICIT-ENTRY-FALLBACK.observation.json",
+    "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-08-E5-EXPLICIT-ENTRY-FALLBACK"
+  },
+  "official_sha256": "f84933aa602e38d13403135805f2a2d4dfd279fa60151d816c6ed0ac336cb6ff",
+  "observation_sha256": "e4b7314a4dacb24a3d1dcb9490279972e25b974e5b1056309ddba57fab57b094",
+  "log_sha256": "752f0bb086c56a6905c9458d6efee910fce18f2240e76a1236e9b7c9dc6a19f3",
+  "identity_before_after": true
+}

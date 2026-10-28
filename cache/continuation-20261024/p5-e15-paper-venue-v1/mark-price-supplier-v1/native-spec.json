@@ -1,0 +1,42 @@
+{
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/binance_market/test_mark_price_klines.py",
+      "tests/unit/domain/test_mark_price_klines.py",
+      "tests/unit/binance_market/test_market_endpoints.py",
+      "tests/unit/binance_market/test_market_client.py::test_the_client_satisfies_the_market_rest_port_with_the_same_parameter_names",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 142
+  },
+  "labels": {
+    "A": "P5-E15-MARK-HISTORY-FIRST-A-20261029"
+  },
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_case_counts": {
+    "tests/unit/binance_market/test_mark_price_klines.py": 32,
+    "tests/unit/domain/test_mark_price_klines.py": 21,
+    "tests/unit/binance_market/test_market_endpoints.py": 81,
+    "tests/unit/binance_market/test_market_client.py::test_the_client_satisfies_the_market_rest_port_with_the_same_parameter_names": 1,
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src": 1,
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach": 1,
+    "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted": 1,
+    "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations": 1,
+    "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner": 1,
+    "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code": 1,
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls": 1
+  },
+  "new_cases": 53,
+  "affected_cases": 89,
+  "fail_fast": true,
+  "B": "First integrated E15 B/full gate remains OPEN on final source; this invocation is only one new A subset."
+}

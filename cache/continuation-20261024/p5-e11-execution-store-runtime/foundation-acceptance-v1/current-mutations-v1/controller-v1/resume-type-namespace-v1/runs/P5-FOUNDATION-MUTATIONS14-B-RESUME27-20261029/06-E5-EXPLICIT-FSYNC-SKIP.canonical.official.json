@@ -1,0 +1,28 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "kind": "failed",
+      "fingerprint": "de99e7e4d7a4a486274193f47a00f57a296bd2f9b307c03eca65988d710db0f2",
+      "lines": [
+        "E           AssertionError: assert ['send-witness-only'] == ['fsync', 'fsync', 'send-witness-only']",
+        "E",
+        "E             At index 0 diff: 'send-witness-only' != 'fsync'",
+        "E             Right contains 2 more items, first extra item: 'fsync'",
+        "E",
+        "E             Full diff:",
+        "E               [",
+        "E             -     'fsync',",
+        "E             -     'fsync',",
+        "E                   'send-witness-only',",
+        "E               ]"
+      ]
+    }
+  ],
+  "skips": {}
+}

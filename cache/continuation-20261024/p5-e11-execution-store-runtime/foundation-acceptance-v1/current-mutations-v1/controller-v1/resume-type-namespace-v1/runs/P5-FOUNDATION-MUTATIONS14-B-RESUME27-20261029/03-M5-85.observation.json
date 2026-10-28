@@ -1,0 +1,238 @@
+{
+  "collected": [
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+  ],
+  "calls": [
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "outcome": "failed",
+      "assertion_failure": false,
+      "exception_type": "IntegrityError",
+      "exception": {
+        "fqcn": "sqlite3.IntegrityError",
+        "semantics": {
+          "args": [
+            "audit was late"
+          ]
+        },
+        "frames": [
+          {
+            "function": "from_call",
+            "line": 361,
+            "outside_work": true
+          },
+          {
+            "function": "<lambda>",
+            "line": 250,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 865,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 900,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 53,
+            "outside_work": true
+          },
+          {
+            "function": "get_result",
+            "line": 103,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 38,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 268,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 184,
+            "outside_work": true
+          },
+          {
+            "function": "runtest",
+            "line": 1707,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_pyfunc_call",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "test_audit_is_inserted_before_materialized_effect",
+            "line": 69,
+            "path": "tests/unit/store/test_e4_repositories.py",
+            "sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775"
+          },
+          {
+            "function": "insert",
+            "line": 323,
+            "path": "src/trader/store/repos/base.py",
+            "sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b"
+          },
+          {
+            "function": "call",
+            "line": 88,
+            "path": "src/trader/store/writer_thread.py",
+            "sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56"
+          },
+          {
+            "function": "result",
+            "line": 454,
+            "outside_work": true
+          },
+          {
+            "function": "__get_result",
+            "line": 396,
+            "outside_work": true
+          },
+          {
+            "function": "run",
+            "line": 86,
+            "outside_work": true
+          },
+          {
+            "function": "run",
+            "line": 73,
+            "outside_work": true
+          },
+          {
+            "function": "_work",
+            "line": 70,
+            "path": "src/trader/store/writer_thread.py",
+            "sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56"
+          },
+          {
+            "function": "apply",
+            "line": 313,
+            "path": "src/trader/store/repos/base.py",
+            "sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b"
+          },
+          {
+            "function": "insert_pending",
+            "line": 195,
+            "path": "src/trader/store/repos/base.py",
+            "sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b"
+          },
+          {
+            "function": "execute",
+            "line": 371,
+            "path": "src/trader/store/connection.py",
+            "sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f"
+          }
+        ],
+        "terminal_frame": {
+          "function": "execute",
+          "line": 371,
+          "path": "src/trader/store/connection.py",
+          "sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f"
+        }
+      }
+    }
+  ],
+  "node_origins": {
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect": {
+      "path": "tests/unit/store/test_e4_repositories.py",
+      "sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "when": "call",
+      "outcome": "failed"
+    },
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pid": 24,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "exit_status": 1
+}

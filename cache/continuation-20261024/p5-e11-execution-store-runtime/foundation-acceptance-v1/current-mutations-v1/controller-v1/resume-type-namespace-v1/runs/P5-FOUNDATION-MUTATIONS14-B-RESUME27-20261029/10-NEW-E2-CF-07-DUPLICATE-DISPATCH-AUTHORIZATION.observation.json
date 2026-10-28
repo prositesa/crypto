@@ -1,0 +1,205 @@
+{
+  "collected": [
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+  ],
+  "calls": [
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "exception_type": "AssertionError",
+      "exception": {
+        "fqcn": "builtins.AssertionError",
+        "semantics": null,
+        "frames": [
+          {
+            "function": "from_call",
+            "line": 361,
+            "outside_work": true
+          },
+          {
+            "function": "<lambda>",
+            "line": 250,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 865,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 900,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 53,
+            "outside_work": true
+          },
+          {
+            "function": "get_result",
+            "line": 103,
+            "outside_work": true
+          },
+          {
+            "function": "run_old_style_hookwrapper",
+            "line": 38,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 139,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 268,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_runtest_call",
+            "line": 184,
+            "outside_work": true
+          },
+          {
+            "function": "runtest",
+            "line": 1707,
+            "outside_work": true
+          },
+          {
+            "function": "__call__",
+            "line": 512,
+            "outside_work": true
+          },
+          {
+            "function": "_hookexec",
+            "line": 120,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "_multicall",
+            "line": 121,
+            "outside_work": true
+          },
+          {
+            "function": "pytest_pyfunc_call",
+            "line": 167,
+            "outside_work": true
+          },
+          {
+            "function": "test_received_approval_is_native_and_dispatched_once_after_tx1",
+            "line": 77,
+            "path": "tests/unit/execution/test_intent_table.py",
+            "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+          }
+        ],
+        "terminal_frame": {
+          "function": "test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "line": 77,
+          "path": "tests/unit/execution/test_intent_table.py",
+          "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+        }
+      }
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    }
+  ],
+  "node_origins": {
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "when": "call",
+      "outcome": "failed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "when": "teardown",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pid": 64,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "exit_status": 1
+}

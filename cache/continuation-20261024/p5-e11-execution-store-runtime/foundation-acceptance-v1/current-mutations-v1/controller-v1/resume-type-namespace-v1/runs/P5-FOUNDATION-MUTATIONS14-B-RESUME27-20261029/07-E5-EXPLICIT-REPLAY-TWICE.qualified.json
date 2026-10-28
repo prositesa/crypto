@@ -1,0 +1,50 @@
+{
+  "name": "07-E5-EXPLICIT-REPLAY-TWICE",
+  "selectors": [
+    "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+  ],
+  "expected_node_ids": [
+    "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "pid": 44,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-07-E5-EXPLICIT-REPLAY-TWICE",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/07-E5-EXPLICIT-REPLAY-TWICE.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/07-E5-EXPLICIT-REPLAY-TWICE.observation.json",
+    "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-07-E5-EXPLICIT-REPLAY-TWICE"
+  },
+  "official_sha256": "6ced3c2256c581e0ac54eb622810e29d61909d6adcb792000f1dee59ca033326",
+  "observation_sha256": "8a1170da30fbc797f49423a9266bd882eacee6cc634ebb54f882b69aa8f41ee5",
+  "log_sha256": "461492c79a4f1fa8d626e96f21d34fa4e60c13bc69d4a50e155f3a30bd6a8767",
+  "identity_before_after": true
+}

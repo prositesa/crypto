@@ -1,0 +1,50 @@
+{
+  "name": "05-E4-EXPLICIT-CORE-NORMAL",
+  "selectors": [
+    "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+  ],
+  "expected_node_ids": [
+    "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "problems": [],
+  "pid": 36,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-05-E4-EXPLICIT-CORE-NORMAL",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/05-E4-EXPLICIT-CORE-NORMAL.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/05-E4-EXPLICIT-CORE-NORMAL.observation.json",
+    "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-05-E4-EXPLICIT-CORE-NORMAL"
+  },
+  "official_sha256": "76683d171e43536cb8447544666b7e181a6b0132a9d31ce4705c099ea0b2cfe2",
+  "observation_sha256": "6d3027a5dba0ba1acc026ff09b1202aef75d5b67ce71e6f57e95281317c536f4",
+  "log_sha256": "52245e6fce28f5f24a790bbaabad7ea91c1ab302b6cbb30060d865d9addab7fc",
+  "identity_before_after": true
+}

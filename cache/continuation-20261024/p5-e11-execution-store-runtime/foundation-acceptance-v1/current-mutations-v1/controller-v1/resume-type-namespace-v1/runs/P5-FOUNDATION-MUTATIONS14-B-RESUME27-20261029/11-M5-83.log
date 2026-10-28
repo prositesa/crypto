@@ -1,0 +1,125 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_exact_core_fourteen_builder_rows_and_no_stream_session_route _______
+
+    def test_exact_core_fourteen_builder_rows_and_no_stream_session_route() -> None:
+        expected = {
+            (f"BN-{prefix}-{suffix}", segment, method, f"/{api}/v1/{path}")
+            for prefix, segment, api in [
+                ("UM", ContractVenue.USD_M, "fapi"),
+                ("CM", ContractVenue.COIN_M, "dapi"),
+            ]
+            for suffix, method, path in [
+                ("ORDER-NEW", "POST", "order"),
+                ("ORDER-CANCEL", "DELETE", "order"),
+                ("ORDER-AMEND", "PUT", "order"),
+                ("ALGO-NEW", "POST", "algoOrder"),
+                ("ALGO-CANCEL", "DELETE", "algoOrder"),
+                ("LEVERAGE", "POST", "leverage"),
+                ("MARGIN-TYPE", "POST", "marginType"),
+            ]
+        }
+>       assert {(r.endpoint_id, r.segment, r.method, r.path) for r in WRITE_TABLE} == expected
+E       AssertionError: assert {('BN-UM-ALGO-CANCEL', <ContractVenue.USD_M: 'USD_M'>, 'DELETE', '/fapi/v1/algoOrder'), ('BN-UM-BATCH-ORDERS', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/batchOrders'), ('BN-CM-ALGO-CANCEL', <ContractVenue.COIN_M: 'COIN_M'>, 'DELETE', '/dapi/v1/algoOrder'), ('BN-CM-MARGIN-TYPE', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/marginType'), ('BN-CM-ORDER-CANCEL', <ContractVenue.COIN_M: 'COIN_M'>, 'DELETE', '/dapi/v1/order'), ('BN-UM-ORDER-AMEND', <ContractVenue.USD_M: 'USD_M'>, 'PUT', '/fapi/v1/order'), ('BN-UM-ORDER-NEW', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/order'), ('BN-CM-LEVERAGE', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/leverage'), ('BN-CM-ALGO-NEW', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/algoOrder'), ('BN-UM-LEVERAGE', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/leverage'), ('BN-UM-ORDER-CANCEL', <ContractVenue.USD_M: 'USD_M'>, 'DELETE', '/fapi/v1/order'), ('BN-CM-ORDER-NEW', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/order'), ('BN-UM-ALGO-NEW', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/algoOrder'), ('BN-CM-ORDER-AMEND', <ContractVenue.COIN_M: 'COIN_M'>, 'PUT', '/dapi/v1/order'), ('BN-UM-MARGIN-TYPE', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/marginType')} == {('BN-UM-ALGO-CANCEL', <ContractVenue.USD_M: 'USD_M'>, 'DELETE', '/fapi/v1/algoOrder'), ('BN-CM-ALGO-CANCEL', <ContractVenue.COIN_M: 'COIN_M'>, 'DELETE', '/dapi/v1/algoOrder'), ('BN-CM-MARGIN-TYPE', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/marginType'), ('BN-CM-ORDER-CANCEL', <ContractVenue.COIN_M: 'COIN_M'>, 'DELETE', '/dapi/v1/order'), ('BN-UM-ORDER-AMEND', <ContractVenue.USD_M: 'USD_M'>, 'PUT', '/fapi/v1/order'), ('BN-UM-ORDER-NEW', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/order'), ('BN-CM-LEVERAGE', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/leverage'), ('BN-CM-ALGO-NEW', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/algoOrder'), ('BN-UM-LEVERAGE', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/leverage'), ('BN-UM-ORDER-CANCEL', <ContractVenue.USD_M: 'USD_M'>, 'DELETE', '/fapi/v1/order'), ('BN-CM-ORDER-NEW', <ContractVenue.COIN_M: 'COIN_M'>, 'POST', '/dapi/v1/order'), ('BN-UM-ALGO-NEW', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/algoOrder'), ('BN-CM-ORDER-AMEND', <ContractVenue.COIN_M: 'COIN_M'>, 'PUT', '/dapi/v1/order'), ('BN-UM-MARGIN-TYPE', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/marginType')}
+E         
+E         Extra items in the left set:
+E         ('BN-UM-BATCH-ORDERS', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/batchOrders')
+E         
+E         Full diff:
+E           {
+E               (
+E                   'BN-CM-ALGO-CANCEL',
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E                   'DELETE',
+E                   '/dapi/v1/algoOrder',
+E               ),
+E               (
+E                   'BN-CM-ALGO-NEW',
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E                   'POST',
+E                   '/dapi/v1/algoOrder',
+E               ),
+E               (
+E                   'BN-CM-LEVERAGE',
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E                   'POST',
+E                   '/dapi/v1/leverage',
+E               ),
+E               (
+E                   'BN-CM-MARGIN-TYPE',
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E                   'POST',
+E                   '/dapi/v1/marginType',
+E               ),
+E               (
+E                   'BN-CM-ORDER-AMEND',
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E                   'PUT',
+E                   '/dapi/v1/order',
+E               ),
+E               (
+E                   'BN-CM-ORDER-CANCEL',
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E                   'DELETE',
+E                   '/dapi/v1/order',
+E               ),
+E               (
+E                   'BN-CM-ORDER-NEW',
+E                   <ContractVenue.COIN_M: 'COIN_M'>,
+E                   'POST',
+E                   '/dapi/v1/order',
+E               ),
+E               (
+E                   'BN-UM-ALGO-CANCEL',
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   'DELETE',
+E                   '/fapi/v1/algoOrder',
+E               ),
+E               (
+E                   'BN-UM-ALGO-NEW',
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   'POST',
+E                   '/fapi/v1/algoOrder',
+E               ),
+E               (
+E         +         'BN-UM-BATCH-ORDERS',
+E         +         <ContractVenue.USD_M: 'USD_M'>,
+E         +         'POST',
+E         +         '/fapi/v1/batchOrders',
+E         +     ),
+E         +     (
+E                   'BN-UM-LEVERAGE',
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   'POST',
+E                   '/fapi/v1/leverage',
+E               ),
+E               (
+E                   'BN-UM-MARGIN-TYPE',
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   'POST',
+E                   '/fapi/v1/marginType',
+E               ),
+E               (
+E                   'BN-UM-ORDER-AMEND',
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   'PUT',
+E                   '/fapi/v1/order',
+E               ),
+E               (
+E                   'BN-UM-ORDER-CANCEL',
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   'DELETE',
+E                   '/fapi/v1/order',
+E               ),
+E               (
+E                   'BN-UM-ORDER-NEW',
+E                   <ContractVenue.USD_M: 'USD_M'>,
+E                   'POST',
+E                   '/fapi/v1/order',
+E               ),
+E           }
+
+tests/unit/adapters/binance/test_trade_endpoints.py:33: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route
+1 failed in 0.92s

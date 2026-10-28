@@ -1,0 +1,18 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "kind": "failed",
+      "fingerprint": "56f3bc9c6cbc94a1e5e35f2bfda0d1199c040bded09daa8d8f8b21d5e7e50843",
+      "lines": [
+        "E           sqlite3.IntegrityError: audit was late"
+      ]
+    }
+  ],
+  "skips": {}
+}

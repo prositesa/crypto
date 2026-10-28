@@ -1,0 +1,50 @@
+{
+  "name": "04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored",
+  "selectors": [
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+  ],
+  "expected_node_ids": [
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+  ],
+  "pytest_exit": 0,
+  "outcomes": {
+    "passed": 1
+  },
+  "problems": [],
+  "pid": 33,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored.observation.json",
+    "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored"
+  },
+  "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+  "observation_sha256": "1981da55973ac85033c87f3e52bff2d9411f5e9e21d2c66db4257bc1a93e3d78",
+  "log_sha256": "d75f24109b330b5925db942b8956d9758c13d5f5102920d8a97687fb7df45420",
+  "identity_before_after": true
+}

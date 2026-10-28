@@ -1,0 +1,44 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_reserve_and_mark_sent_are0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7db9955b6780>
+
+    def test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        directory = private_directory(tmp_path)
+        journal = physical(directory)
+        events: list[str] = []
+        native = os.fsync
+        inode = (directory / "boot-one.ejl").stat().st_ino
+    
+        def fsync(fd: int) -> None:
+            native(fd)
+            if os.fstat(fd).st_ino == inode:
+                events.append("fsync")
+    
+        monkeypatch.setattr(os, "fsync", fsync)
+        try:
+            record = safety_record()
+            journal.reserve(record)
+            journal.mark_sent(record.key)
+            events.append("send-witness-only")
+>           assert events == ["fsync", "fsync", "send-witness-only"]
+E           AssertionError: assert ['send-witness-only'] == ['fsync', 'fsync', 'send-witness-only']
+E             
+E             At index 0 diff: 'send-witness-only' != 'fsync'
+E             Right contains 2 more items, first extra item: 'fsync'
+E             
+E             Full diff:
+E               [
+E             -     'fsync',
+E             -     'fsync',
+E                   'send-witness-only',
+E               ]
+
+tests/unit/execution/test_ejournal.py:157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness
+1 failed in 1.44s

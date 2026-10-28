@@ -1,0 +1,50 @@
+{
+  "name": "03-M5-85-restored",
+  "selectors": [
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+  ],
+  "expected_node_ids": [
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+  ],
+  "pytest_exit": 0,
+  "outcomes": {
+    "passed": 1
+  },
+  "problems": [],
+  "pid": 27,
+  "command": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "pycache_prefix=/scratch/p5-fresh-03-M5-85-restored",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/p5-evidence/03-M5-85-restored.official.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "strict_plugin",
+    "--p5-observation=/p5-evidence/03-M5-85-restored.observation.json",
+    "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+  ],
+  "environment": {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/home/tester",
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONPATH": "/p5-control",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/scratch/p5-fresh-03-M5-85-restored"
+  },
+  "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+  "observation_sha256": "bc8cbe4aec8084cf89bdeb1532718d49f2821387897c18c1a7c5f9370e9d250e",
+  "log_sha256": "d62f482d9de36872beca4d01c122773df2e49e635874671e02ccaa240a3ca03a",
+  "identity_before_after": true
+}

@@ -1,0 +1,16 @@
+{
+  "status": "CLAIM_BEFORE_SOURCE_EDIT",
+  "owner": "/root/phase_closure_audit win-naji SAME PR20",
+  "base_head": "52e344dc49f1127b676453f100883b07bf8b0689",
+  "paths": {
+    "tests/unit/store/test_e4_journal.py": "appendexactONE native realStore M5-07 witness +necessary sqlite3/WriterConnection imports; original2functions/imports unchanged"
+  },
+  "before_sha256": "9e4dbf30dbf260a21453d8e9ab324c09277c9d5a3e6f957fccbcc2622ce9bf2e",
+  "requirement": "originalplan E4line1262 M5-07 UNIQUE dispatch key dropped; actualDDL dispatch.dk TEXT PRIMARY KEY line189",
+  "fault_scope": "replaceexact dk TEXT PRIMARY KEY with dk TEXT NOT NULL; preserveclientID uniqueness/checks",
+  "causal_gap": "allnativeJournal/API keypre-reads can fence duplicate evenabsent SQLkey; existingmigrationtestdoesnotinspectPK/index",
+  "approved_by_root": "Addsingle realSQL duplicate withindependentnativePRAGMApk; isolateclient_id viaNULL so nootherconstraint hides fault; no product/oldtestchanges",
+  "witness": "nativeDbJournal.reserve then direct SQL clone row in actualWriterConnection transaction, client_idNULL, exact IntegrityError UNIQUE dispatch.dk, unchangedactualrows/audit/outbox then actualPRAGMA PK=1",
+  "ARM52prepared": "6455a564 historicalNOTRUN; firstARM10 willusefinalsourcewiththisnewtest; noARMreplay",
+  "native": 0
+}

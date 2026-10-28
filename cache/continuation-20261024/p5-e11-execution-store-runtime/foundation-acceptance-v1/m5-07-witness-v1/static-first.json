@@ -1,0 +1,12 @@
+[
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests\\unit\\store\\test_e4_journal.py"
+    ],
+    "exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\store\\test_e4_journal.py:74:5\n   |\n72 |     columns = owner.call(lambda writer: writer.query(\"PRAGMA table_info('dispatch')\"))\n73 |     names = tuple('\"' + str(row[1]).replace('\"', '\"\"') + '\"' for row in columns)\n74 |     assert '\"dk\"' in names and '\"client_id\"' in names\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n75 |     # NULL is admissible in the independent client_id UNIQUE column. Copy every\n76 |     # other actual SQL value so that only dispatch.dk can reject this duplicate.\n   |\nhelp: Break down assertion into multiple parts\n   |\n73 |     names = tuple('\"' + str(row[1]).replace('\"', '\"\"') + '\"' for row in columns)\n   -     assert '\"dk\"' in names and '\"client_id\"' in names\n74 +     assert '\"dk\"' in names\n75 +     assert '\"client_id\"' in names\n76 |     # NULL is admissible in the independent client_id UNIQUE column. Copy every\n   |\n\nhardcoded-sql-expression: Possible SQL injection vector through string-based query construction\n  --> tests\\unit\\store\\test_e4_journal.py:79:9\n   |\n77 |       selected = tuple(\"NULL\" if name == '\"client_id\"' else name for name in names)\n78 |       duplicate_sql = (\n79 | /         \"INSERT INTO dispatch (\" + \", \".join(names) + \") SELECT \"\n80 | |         + \", \".join(selected) + \" FROM dispatch WHERE dk=?\"\n   | |___________________________________________________________^\n81 |       )\n82 |       before = owner.call(lambda writer: writer.query(\"SELECT * FROM dispatch\"))\n   |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

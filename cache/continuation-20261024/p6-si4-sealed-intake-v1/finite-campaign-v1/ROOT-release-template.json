@@ -1,0 +1,53 @@
+{
+  "authority": "ROOT",
+  "status": "DRAFT_NOT_RELEASED",
+  "source_head": "7f15eaf9a83449ba63944a02a0e7fe76f0357349",
+  "source_files": 1559,
+  "source_zip_sha256": "306da4ab92e052210196b639716a090685fef08a2dbe4e4bf771e4cc6c71d5d8",
+  "source_manifest_sha256": "d227c4e2059bffff1f63dff3424c6f2222f121704fe3a6e8b841a013cd436bf6",
+  "catalog_sha256": "b6e7c7ccc29180345059afd63e275ded5e4c93cc54aee748c9aaf33c4495c95c",
+  "bundle": {
+    "controller.py": "57e36df7000a85a6ed99001c5ba5d13c00249bea75465844ffd7021bac13e146",
+    "common.py": "586d72e319477cb38d9caccfacc976d38168f46f86d3e87632bc89ecc3e64c77",
+    "observer.py": "36b6196978dcc997e2903864dc218e44f2011b326261c4fec64c2dbbe1abeb0b",
+    "catalog.json": "b6e7c7ccc29180345059afd63e275ded5e4c93cc54aee748c9aaf33c4495c95c",
+    "policy.json": "780aee4814b3048bf44b826ebbc295a78912d6dea7c721a172bf077c84a3d36b",
+    "baseline.json": "f7c4e6ddd47572eb8775f02243cc77cb0b259393c1bd2b517e934ea388d1e24e"
+  },
+  "bundle_sha256": "33d14a1bee53b2c7ad0143231b5e01a061a521d3df5c75d5c61ab1b8a66e2cc5",
+  "baseline": {
+    "baseline_sha256": "f7c4e6ddd47572eb8775f02243cc77cb0b259393c1bd2b517e934ea388d1e24e",
+    "entry_count": 48,
+    "focused_component_distinct_each": 96,
+    "current_union_source_head": "7f15eaf9a83449ba63944a02a0e7fe76f0357349",
+    "current_union_counts": {
+      "A": 29,
+      "B": 29,
+      "ARM": 8
+    },
+    "full_gate_pending_root_queue": true
+  },
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "987700f6cd500ad622bc5522c22bfdcc8cf448972efdd8b58200e46e71c22aac",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "candidate_count": 35,
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "expected_mutant_trials": 70,
+  "expected_union_controls": 4,
+  "expected_pytest_trials": 74,
+  "semantic_exception_allowlist": [],
+  "collection_fixture_error_credit": false,
+  "independent_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\finite-campaign-v1\\ROOT-integrated-review.json",
+    "sha256": "ROOT_TO_FILL_AFTER_EXACT_CLOSED0"
+  },
+  "required_released_status": "RELEASED_SI4_SEALED_INTAKE_FINITE_MUTATIONS",
+  "full_gate_still_held_for_root_PR20_PR39_queue": true
+}

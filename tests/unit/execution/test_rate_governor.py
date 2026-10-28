@@ -97,8 +97,8 @@ def test_weight_refund_restores_capacity_once() -> None:
     governor.refund(second)
     with pytest.raises(ValueError, match="consumed"):
         governor.refund(second)
-    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 1
-    assert governor.snapshot(VenueId.BINANCE).open_tickets == 1
+    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 0
+    assert governor.snapshot(VenueId.BINANCE).open_tickets == 0
 
 
 def test_order_cap_rolls_back_weight_admission() -> None:

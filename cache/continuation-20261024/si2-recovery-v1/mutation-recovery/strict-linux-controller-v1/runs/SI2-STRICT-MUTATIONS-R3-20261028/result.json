@@ -165,6 +165,81 @@
             "log_sha256": "d1eaacc6b0eeab1944b685ee832b1ec3a19643abda22d3113e32e90e584d7582"
           },
           "restored_all_source_exact": true
+        },
+        {
+          "id": "M05",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/binance.json": "7cc31d09c21452077d979141c6c9f4e0569fa6f41704747140d7542e8ffd7bf2"
+          },
+          "trial": {
+            "name": "M05-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+              "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+                "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "fc5d6036d917ea26074b80eef3ef5ea51726b7d717bddb5712c2cddd574174e9",
+            "observation_sha256": "9c00cd05dd78fc54826b318f667042fd49b2cd82f06ff18ee7152133c6d2ae41",
+            "log_sha256": "b4fe69a155f5dc4e76a95f21624436563381faf72e8e0a7c073d76801f1ca5ce"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "M06",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/data/allowlist/bybit.json": "46f8eb9c1345d0ab8df438f3adfbdf1edebc8d774e13f4a38a6f4818a0845861"
+          },
+          "trial": {
+            "name": "M06-r1",
+            "selectors": [
+              "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_OPTION-BYBIT_LINEAR-BY-ORDER-CREATE-params1]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-OK-ORDER-params4]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params2]",
+              "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params3]",
+              "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 4
+            },
+            "problems": [],
+            "causal_classification": {
+              "primary_assertion_ids": [
+                "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+                "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]"
+              ],
+              "ancillary_not_credited_ids": [],
+              "semantic_contract_breach_ids": []
+            },
+            "official_sha256": "19c527b0908ebce9d3f61d61de5cb96d3690e4d2c01a9f7af19f5c0d319533c4",
+            "observation_sha256": "cb08efb89ce4564780d62717c92afd7a7bf46e150328dc0fbb3f6c99a5ab453c",
+            "log_sha256": "b736773a8fb8ee6e0aac2dc2a76245b7c7e50ad3f6be23350697c8ae137850ed"
+          },
+          "restored_all_source_exact": true
         }
       ]
     }
@@ -179,7 +254,7 @@
   "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
   "source_pins": 1530,
   "network": "none",
-  "native_trials_executed": 5,
+  "native_trials_executed": 7,
   "contracts_sha256": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
   "semantic_adjudication": {
     "X17": "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"

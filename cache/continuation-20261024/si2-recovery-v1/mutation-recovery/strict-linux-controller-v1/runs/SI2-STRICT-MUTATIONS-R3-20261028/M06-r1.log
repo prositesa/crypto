@@ -1,0 +1,57 @@
+FF....                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot] _
+
+category = 'spot'
+
+    @pytest.mark.parametrize("category", ["spot", "option", "inverse"])
+    def test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built(
+        category: str,
+    ) -> None:
+        """SI AMENDMENT FV: 'Bybit category spot accepted while SPOT is OFF' must stay RED. SPOT is OFF
+        and not built: no licensed row serves BYBIT_SPOT, so the request never builds."""
+        params = _sample(Venue.BYBIT, "BY-ORDER-CREATE", category=category)
+>       _refused(Reason.NOT_BUILT, Venue.BYBIT, "BYBIT_LINEAR", "BY-ORDER-CREATE", params)
+
+tests/safebox/test_request_builders.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', row_id = 'BY-ORDER-CREATE'
+params = {'category': 'spot', 'symbol': 'BTCUSDT', 'side': 'Buy', 'orderType': 'Limit', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+_ test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0] _
+
+venue = <Venue.BYBIT: 'BYBIT'>, product = 'BYBIT_SPOT', segment = 'BYBIT_LINEAR'
+row_id = 'BY-ORDER-CREATE'
+params = {'category': 'spot', 'symbol': 'BTCUSDT', 'side': 'Buy', 'orderType': 'Limit', ...}
+
+    @pytest.mark.parametrize(("venue", "product", "segment", "row_id", "params"), SPOT_WRITES)
+    def test_a_write_of_a_product_without_a_licensed_row_never_builds(
+        venue: Venue, product: str, segment: str, row_id: str, params: dict[str, str]
+    ) -> None:
+        if product not in _licensed(_document(venue)):  # a licence release he approved lifts it
+            for declared in (segment, product):
+>               with pytest.raises(venues.AllowlistRefusedError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/frozen/test_deny_pins.py:405: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]
+FAILED tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]
+2 failed, 4 passed in 0.95s

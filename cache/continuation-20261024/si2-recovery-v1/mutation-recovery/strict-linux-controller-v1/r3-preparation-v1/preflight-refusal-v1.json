@@ -1,0 +1,7 @@
+{
+  "status": "STATIC_PREFLIGHT_REFUSED_NATIVE0",
+  "error": "R3 pure control unexpected verdict: M01 wrong ancillary semantics",
+  "cause": "Negative control indexed first baseline node, which was primary frozen rather than ancillary builder. Primary has no reason/detail contract, so wrong-semantics control was not changing intended event.",
+  "old_common_sha256": "5651e07de85169d39432b64217a8744c43a9e8cec9d5616730f66b6fe662d966",
+  "fix": "Locate exact ancillary node ID in synthetic control; no qualification-rule weakening."
+}

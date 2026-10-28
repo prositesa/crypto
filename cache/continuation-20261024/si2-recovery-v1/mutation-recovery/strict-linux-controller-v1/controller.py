@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from si2_common import (BUNDLE, PAYLOAD_SHA, TARGETS, gate_module, inventory, load,
                         mutated_files, payload_at, qualify, require, selector_ast,
-                        sha, verify_pins, write_json, contracts_at, causal_contract_checks)
+                        sha, verify_pins, write_json, contracts_at, causal_contract_checks, node_matches)
 
 HERE = Path(__file__).resolve().parent
 INPUT = HERE.parent
@@ -120,6 +120,10 @@ def preflight(archive):
     payload, original_selectors = payload_at(INPUT / "payload.json")
     contracts, payload, selectors = contracts_at(HERE, source, payload)
     require(sha((HERE / "root-r3-contract-disposition-v1.json").read_bytes()) == contracts["root_disposition_sha256"], "ROOT R3 disposition drift")
+    retained_path = contained(Path(contracts["retained_baseline"]["path"]), CACHE, "retained baseline")
+    require(sha(retained_path.read_bytes()) == contracts["retained_baseline"]["sha256"], "retained baseline input drift")
+    retained = load(retained_path)["collected"]
+    require(len(retained) == 228 and [n for n in retained if any(node_matches(n, q) for q in selectors)] == contracts["effective_expected_ids"], "retained source-bound effective baseline IDs differ")
     require(all(pins.get(name) == digest for name, digest in TARGETS.items()), "original six target pins changed; requalify payload")
     for name in BUNDLE:
         if name.endswith(".py"):

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "status": "PREPARED_FOR_ROOT_REVIEW_NATIVE_NOT_RELEASED",
+  "source_head": "3b13f7be9db898dde5c4efc4bc596c92f260a693",
+  "source_manifest_sha256": "125b88c626f7dd2ec8b5da82c4420ecde9c0604f32e2aa1c86397b24b0fcbdf9",
+  "source_zip_sha256": "ad1186975a742c9262cff53fbe087cfa63c5e86bfdf31a61a04a245189964cca",
+  "source_files": 1579,
+  "source_review_sha256": "11e0c9fa5cbf7901934c6b27c3e1094f4405499446efba76a83e932041c81989",
+  "bundle": {
+    "common.py": "12f4c14b0e3d79d0ff33d78dc740690b0cea617d2318ba1e77cf0408d17cacab",
+    "observer.py": "de24d366909c0104109a0b2568d1063600a217e45389052a45e9e3041445b6a6",
+    "inner.py": "c9e68898871400e470cb8c1b92bf6992b708958c462f8e7c5a23c516d3f4d48f",
+    "run_qualification.py": "5e377f194c365720b9b113b02a83c21a34161c8a06fce03e6ebf178d414a32d0",
+    "selectors.json": "a1cf42cbf9dfe42e4e0435a3d5189cc291893e3b6842c7bc20998aec5e8d668b"
+  },
+  "bundle_sha256_sorted_compact_json": "68022824f6cde7e0c6f9cd7e5df447a83354a7b71014d669469a5bc89011ac05",
+  "selector_policy": {
+    "A": 13,
+    "B": 12,
+    "B_excludes_OP2_only": true,
+    "whole7_fixture18consumer_replay": false,
+    "timing_credit": 0
+  },
+  "selectors": {
+    "A": [
+      "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases",
+      "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases",
+      "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval",
+      "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope",
+      "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority",
+      "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request",
+      "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+    ],
+    "B": [
+      "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+      "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases",
+      "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases",
+      "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval",
+      "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope",
+      "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority",
+      "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request"
+    ]
+  },
+  "selector_AST_pins": {
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "AST_sha256": "5121883c575916c0785bf52d39906c7e31d16aadcd4cf537f36d49caf43f91b9",
+      "line": 87
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "AST_sha256": "f67ff45bd3a836c440e03955dce530d0029954a71f850bf5911e3438d1851877",
+      "line": 101
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "AST_sha256": "f4a575a6c01ff18c1b550b16c9d8b63371c834c4df96477d5846e7bd9a76bf01",
+      "line": 132
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "AST_sha256": "286da6e972b7e58ca27e33be3f3c0c45fea9a4cc9acbf8917811d72cb90f9f13",
+      "line": 140
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases": {
+      "file_sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+      "AST_sha256": "e7ffaae0f8485417c2b1e413677749b45cc414e2c145b88a67f05e48fa2904c3",
+      "line": 164
+    },
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+      "line": 65
+    },
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+      "line": 80
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "AST_sha256": "37e7cec2c0863e4b98f86db5e094c1bcfb5507a7cdd7e9ffe554861ee31e9dea",
+      "line": 91
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval": {
+      "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "AST_sha256": "27987221056a23be550cc7a23313c7d1d292df430ebf580f0a29ca78ff7f82f4",
+      "line": 396
+    },
+    "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope": {
+      "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "AST_sha256": "fc39baa497f8bac6d604b700121f0c60b265ead2728f422e4446bba897da11ff",
+      "line": 107
+    },
+    "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority": {
+      "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "AST_sha256": "50266fe8ff8e007949d34c58316b0d8ae1a2170f59e2086057fcae50d5c03205",
+      "line": 152
+    },
+    "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request": {
+      "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "AST_sha256": "44ccd61bb4142061a91ca726dda7eda1a835de182f1072d6eacd4394cda6452b",
+      "line": 159
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch": {
+      "file_sha256": "c95e5cbbeb7897d886d702d1e1778b333a9cad0e600c34211e7450540be1af15",
+      "AST_sha256": "a7590f5bf5c997a1a1659784a2c1952cec58f25ca52403cf6cddb78857624289",
+      "line": 344
+    }
+  },
+  "literal_reserved_request": [],
+  "pure_controls": {
+    "positive": 2,
+    "negative": 11,
+    "negative_cases": [
+      "nonzero-exit",
+      "skips",
+      "deselection",
+      "official-error",
+      "official-failure",
+      "count-mismatch",
+      "missing-call",
+      "failed-call",
+      "duplicate-collection",
+      "foreign-canonical-node",
+      "unexercised-selector"
+    ],
+    "raw_recorders_unchanged": true,
+    "native_runs": 0
+  },
+  "normalizer_lineage": "Exact independently reviewed R2 path/config/file-SHA bijection; copied from preserved immutable SI3 pattern, no runtime cross-import.",
+  "source_ZIP_manifest_full1579_before_after_held": true,
+  "release_contract": {
+    "status": "RELEASED_AFTER_INDEPENDENT_REVIEW",
+    "required_fields": [
+      "source_head",
+      "source_manifest_sha256",
+      "source_zip_sha256",
+      "bundle",
+      "independent_runner_review"
+    ],
+    "independent_runner_review_fields": [
+      "path",
+      "sha256"
+    ],
+    "review_requires": "CLOSED/findings_count0/exact bundle/source_head; canonical cache only"
+  },
+  "native_commands_after_ROOT_release": [
+    "C:/Python314/python.exe -I -B native/run_qualification.py A <ROOT-release.json>",
+    "C:/Python314/python.exe -I -B native/run_qualification.py B <ROOT-release.json>"
+  ],
+  "limits": "Only affected correctness. Actual parametrized case count/IDs remain native pytest-qualified;13/12 are literal selectors. Final whole7 cold B remains separate ROOT-owned measurement. No speed/fullgate/phase acceptance."
+}

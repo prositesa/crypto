@@ -1,0 +1,46 @@
+{
+  "schema": "si2-prior-M01-exact-raw-adjudication-proposal-v1",
+  "status": "PROPOSED_ROOT_ADJUDICATION_ONLY_NO_AUTOMATIC_CREDIT",
+  "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "contracts_sha256": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
+  "artifact_sha256": {
+    "M01-r1.canonical.observation.json": "1866e396bd115cd2725f47fdb73266e45f04550a24ede71fdc246e4b13df5fe2",
+    "M01-r1.canonical.official.json": "0a3b44a75d048b5d711fe3c37883b45ce740382b02c91af24b51432a011ee2ab",
+    "M01-r1.qualified.json": "65c1f0834b4ea4c07174d9915bfdbe45cab91f63284d2bbc0f83722021b80a29",
+    "M01-r1.log": "e1aac932264e085656619269f10f5d79656af9d6fab6165992f8d696799725bb",
+    "result.json": "012750a0b3010a211c4a9aad5afd7dd7432f457b3e7ffdc44eb8b2369e1226cc",
+    "qualified.json": "d84fd87f2866b24a6002244fcd978a6f29046c7ff1d09eb072863af06f6d1235",
+    "preflight.json": "4b21e685d9a8473e8f1e618da81c969b0cbc6a190e683768055b1290fd299f2c"
+  },
+  "observed_native_actual": {
+    "round": 1,
+    "mutant": "M01",
+    "selected": 5,
+    "passed": 3,
+    "failed": 2,
+    "primary_frozen_BINANCE_AssertionError": true,
+    "exact_ancillary_NOT_A_READ_and_source_frames_read_from_log": true,
+    "no_error_skip_deselection": true,
+    "source_and_scratch_restored_exact": true,
+    "runtime": {
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "platform": "linux",
+      "docker_platform": "linux/amd64"
+    },
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "mutated_target_sha256": {
+      "src/trader_safebox/data/allowlist/binance.json": "8794e748ac5b26b8f1fba8e8a159a6c6b4d57f662c56a528df23a5e1a4c31db3"
+    }
+  },
+  "qualification_limit": "Old R2 observer does not contain R3 fqcn/semantic/frame/complete-phase telemetry. The held exact raw log independently names the class/reason/test+terminal frames. No fields were synthesized into an observation and original R2 RED/refusal remains byteexact.",
+  "root_decision_required": [
+    "Adjudicate the exact source-bound prior raw M01-r1 as bounded legacy kill proof under the reviewed causal rule, with a separately reviewed explicit reuse adapter/receipt if accepted.",
+    "Or release a fresh M01-r1 only for changed observer/contract coverage. Current R3 controller does not import or auto-credit this proposal."
+  ],
+  "execution_reuse_implemented": false,
+  "native_trials_executed_now": 0
+}

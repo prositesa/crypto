@@ -1,0 +1,224 @@
+{
+  "schema": "si2-r3-prepared-for-review-v1",
+  "status": "PREPARED_NEW_INDEPENDENT_REVIEW_AND_ROOT_EXECUTION_RELEASE_REQUIRED",
+  "bundle": {
+    "controller.py": "63bd810364acdd0878a40ab052ad62d6fee2b9fbc0acdc7428a317c8eb29cb67",
+    "inner.py": "4388d8afc05d1f56c4b97162d369a1222d98c7cd55d369b3d3ecfe3be1f7b2ea",
+    "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5",
+    "si2_common.py": "43bf5ce02964bab216d9185575b69be664c0e39b14b23b81e31b9188d699b3cb",
+    "contracts-r3.json": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99"
+  },
+  "bundle_sha256_sorted_compact_json": "7702747e1ca336af5b9fa1b427c27cd5e679e5c2e85cec6ddf2c18afe3450ac7",
+  "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "source_pins": 1530,
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "contracts_sha256": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
+  "root_disposition_sha256": "748dbdb8f40d844b5799ad63196b71949a79c43e383ff40ce68bd347ad3fe4f6",
+  "preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r3-preparation-v1\\preflight-final.json",
+    "sha256": "a3ec9500d62f041073ce47f4da0562339ac848fef9838eb8bed348dd5ef6b1d3"
+  },
+  "authority": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r3-preparation-v1\\retained-authority-binding.json",
+    "sha256": "50cdcc91e8f27592714607d4af18607b4330c3fb8b01f7d3c2111383f396da96"
+  },
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "expected_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux",
+    "docker_platform": "linux/amd64"
+  },
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "selectors": {
+    "original": 57,
+    "effective": 55,
+    "expected_nodes_from_held_baseline": 179,
+    "retained_actual_baseline_nodes": 228,
+    "overlays": {
+      "M15": [
+        "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+      ],
+      "M21": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+      ]
+    },
+    "original_edit_payload_unchanged": true
+  },
+  "M01": {
+    "mandatory_primary": {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "exception_fqcn": "builtins.AssertionError",
+      "terminal_frame": {
+        "path": "tests/safebox/frozen/test_deny_pins.py",
+        "function": "test_the_permanent_refused_by_name_entries_are_in_the_data",
+        "line": 264,
+        "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+      }
+    },
+    "ancillary_not_credited": [
+      {
+        "id": "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get",
+        "exception_fqcn": "trader_safebox.venues.common.AllowlistRefusedError",
+        "semantics": {
+          "reason": "NOT_A_READ",
+          "detail": "/sapi/v1/account/apiRestrictions"
+        },
+        "terminal_frame": {
+          "path": "src/trader_safebox/venues/common.py",
+          "function": "_pick_host",
+          "line": 977,
+          "sha256": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd"
+        },
+        "required_frames": [
+          {
+            "path": "tests/safebox/test_request_builders.py",
+            "function": "test_the_spot_host_read_is_the_one_get",
+            "line": 1007,
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          }
+        ],
+        "credited": false
+      }
+    ],
+    "prior_round1_proposal": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r3-preparation-v1\\prior-M01-r1-adjudication-proposal.json",
+      "sha256": "bf30f8b950c138cbbb359e4212da270db302eb12a6668854b485178a5dcfe10f",
+      "not_consumed_by_execution": true
+    }
+  },
+  "X17": {
+    "status": "PROPOSED_NO_NATIVE_CREDIT_ROOT_SEMANTIC_ADJUDICATION_UNDECIDED",
+    "exact_both_witnesses": [
+      {
+        "id": "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+        "exception_fqcn": "builtins.KeyError",
+        "semantics": {
+          "args": [
+            "recvWindow"
+          ]
+        },
+        "terminal_frame": {
+          "path": "src/trader_safebox/venues/common.py",
+          "function": "<genexpr>",
+          "line": 477,
+          "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+        },
+        "required_frames": [
+          {
+            "path": "tests/safebox/test_request_builders.py",
+            "function": "test_an_unknown_parameter_is_refused",
+            "line": 1240,
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "path": "tests/safebox/test_request_builders.py",
+            "function": "_refused",
+            "line": 61,
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          }
+        ],
+        "intended_obligation": "Explicit AllowlistRefusedError/Reason.PARAM_UNKNOWN for the unknown parameter; leaked internal KeyError violates that typed-refusal contract."
+      },
+      {
+        "id": "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+        "exception_fqcn": "builtins.KeyError",
+        "semantics": {
+          "args": [
+            "attachAlgoOrds"
+          ]
+        },
+        "terminal_frame": {
+          "path": "src/trader_safebox/venues/common.py",
+          "function": "<genexpr>",
+          "line": 477,
+          "sha256": "43aab1f8c3d9a5682d773c9db0473ff84caab32b74e05358bc27475f66c745c1"
+        },
+        "required_frames": [
+          {
+            "path": "tests/safebox/test_request_builders.py",
+            "function": "test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+            "line": 586,
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          {
+            "path": "tests/safebox/test_request_builders.py",
+            "function": "_refused",
+            "line": 61,
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          }
+        ],
+        "intended_obligation": "Explicit AllowlistRefusedError/Reason.PARAM_UNKNOWN for the unknown parameter; leaked internal KeyError violates that typed-refusal contract."
+      }
+    ],
+    "release_and_independent_review_must_both_include": {
+      "semantic_adjudication": {
+        "X17": "APPROVED_EXACT_TYPED_REFUSAL_CONTRACT_BREACH"
+      }
+    },
+    "no_arbitrary_KeyError_or_exception_allowance": true
+  },
+  "strict_remaining": {
+    "other40_plus_M15_M21": "Named AssertionError or pytest DID NOT RAISE only",
+    "zero_errors_skips_xfails_foreign_nodes_deselections": true
+  },
+  "controls": {
+    "causal_positive": 45,
+    "causal_negative": 80,
+    "old_contract": {
+      "positive": 2,
+      "negative": 13,
+      "native_pytest_executed": false
+    },
+    "runtime": {
+      "positive": 1,
+      "negative": 4,
+      "native_runs": 0
+    },
+    "telemetry": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r3-preparation-v1\\telemetry-controls.json",
+      "sha256": "b274c0d049167cc701c6afa5a21a3080688da18f39ef7f1743b57362dfe14c1a",
+      "cases": 7
+    },
+    "all_controls_synthetic_not_native_evidence": true
+  },
+  "source_traversal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r3-preparation-v1\\source-traversal-coalescence.json",
+    "sha256": "ea481b14700fda12b6a85959df905f5c36dbf75b8919c31d5cb4af513c03f515",
+    "complete_SOURCE_all1530_map_hash_type_before_after_eachtrial": true,
+    "WORK_inverse_ZIP_image_checks_retained": true
+  },
+  "preserved": {
+    "R1_R2_bundle_receipts_raw_untouched": true,
+    "before_r3_pins_sha256": "77dcf67ac8b22422bc63f3b5d5c658e6cc44c0024160bfa0afa629220b1532fa",
+    "draft_AST_refusal": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r3-preparation-v1\\contract-draft-refusal-v1.json",
+    "pure_control_preflight_refusal": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r3-preparation-v1\\preflight-refusal-v1.json",
+    "current_source_tests_original_payload_gate_Git_Handoff_memory_unchanged": true
+  },
+  "execution": {
+    "status": "HOLD",
+    "native_trials": 0,
+    "rounds": 2,
+    "mutants_per_round": 44,
+    "new_initial_baseline": "Only exact179 to qualify changed observer/effective selection; same179 restored baseline after eachround",
+    "prior_M01_reuse": "ROOT separate adjudication; no synthetic R3 telemetry or automatic reuse implemented",
+    "required": [
+      "Independent exactbundle/source/contracts review",
+      "Explicit X17 semantic decision bound in both review and newrelease",
+      "Root source-bound release and governed Docker slot"
+    ]
+  },
+  "invocation": {
+    "preflight": "C:/Python314/python.exe -I -B -X utf8 controller.py preflight C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-SI2-SI3-UNION-SOURCE-20261028 --report NEW_REPORT",
+    "execute_after_release": "C:/Python314/python.exe -I -B -X utf8 controller.py execute C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-SI2-SI3-UNION-SOURCE-20261028 --release NEW_SOURCE_CONTRACT_BOUND_ROOT_RELEASE --label NEW_LABEL"
+  },
+  "native_trials_executed_by_preparation": 0
+}

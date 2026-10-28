@@ -408,6 +408,7 @@ def test_reopened_store_recovers_original_durable_fill_effects(tmp_path: Path) -
                 oms=OMS(reopened.journal),
                 order=first.order,
             )
+            before_audit = audit_head(latest)
             second = latest.oms.fill(latest.dispatch.key, latest.order, evidence)
             assert second.duplicate
             assert second.effects == first.effects

@@ -1,0 +1,42 @@
+{
+  "source_head": "7bf65414b2cb11b203d6454776c006740eacd3d6",
+  "source_manifest_sha256": "cdd0cd2bf1772addfa61bc18ee8d591510bd0acc9e842279b366a62275292291",
+  "source_zip_sha256": "889694a867551cdaa0ddda5e2961914f7319e04e8e08879d5a6ca8de3daea819",
+  "source_count": 1598,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "selectors_A": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps",
+    "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+    "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+    "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+    "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps",
+    "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+    "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+    "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+    "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically"
+  ],
+  "expected_counts": {
+    "A": 15,
+    "B": 15
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Failed14 blockedbynewACKfixture plusNEW1partial-final only; originalA20/B3 held no replay. ProductandotherOWN6 byteexact.",
+  "source_proof_sha256": "08c0a6530dc00f02a6d24c35fcf1415b9ab85d411b34967481b09509df176878",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

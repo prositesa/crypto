@@ -1,0 +1,88 @@
+{
+  "leg": "A",
+  "process_exit": 1,
+  "native": {
+    "started_utc": "2026-10-28T18:20:35.926190+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 149464,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.5,
+        "tail": "{\"files\": 1597, \"directories\": 159, \"skipped\": 0}",
+        "files": 1597,
+        "directories": 159,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 63.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 31
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+              "kind": "failed",
+              "fingerprint": "93e6f1e3800722f0f7bc27eaddf542e393d0d4d8f1e0f1b043d1731acde1ebc7",
+              "lines": [
+                "E       AssertionError: assert ['src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE'] == []",
+                "E",
+                "E         Left contains one more item: 'src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE'",
+                "E",
+                "E         Full diff:",
+                "E         - []",
+                "E         + [",
+                "E         +     'src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE',",
+                "E         + ]"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 31
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "kind": "failed",
+        "fingerprint": "93e6f1e3800722f0f7bc27eaddf542e393d0d4d8f1e0f1b043d1731acde1ebc7",
+        "lines": [
+          "E       AssertionError: assert ['src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE'] == []",
+          "E",
+          "E         Left contains one more item: 'src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE'",
+          "E",
+          "E         Full diff:",
+          "E         - []",
+          "E         + [",
+          "E         +     'src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE',",
+          "E         + ]"
+        ]
+      }
+    ],
+    "skips": {}
+  },
+  "before_after_exact": true,
+  "raw_sha256": "9f46204a996fa75d3ccc5e71bc5f0474ba1f475f187648fe0e01a72c7edfff07",
+  "expected": 32,
+  "qualified": false
+}

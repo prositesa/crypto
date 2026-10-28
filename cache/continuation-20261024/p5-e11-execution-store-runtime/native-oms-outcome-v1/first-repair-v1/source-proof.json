@@ -1,0 +1,60 @@
+{
+  "status": "FIXTURE_ONLY_REPAIR_STATIC_READY",
+  "base_source": "e54266eeea9fed9e7bbcd7c15354887f4474f5d6",
+  "original_result_sha256": "e30e8ca495902562cac38e683925a065306bd5831dda6bd41f55941046dd3b15",
+  "original_source_proof_sha256": "b468275fe0d8bddb4c7c38f30821741af819390153f244dd2a91e1b686bc8252",
+  "static_sha256": "9807e9235e6c14e73f4aa53c949df47064e23a61eeb003299bef4346bd12929c",
+  "product_and_other_test6_pins_held": {
+    "src/trader/execution/oms.py": "c05ae2944b8e7df54fdec155b1886bcc47bd114408eb88763087dfc01b562a99",
+    "src/trader/risk/durable_repository.py": "ca87750fa375202332152668eebb4ad860875853f6f210f5363ecf04a36c8da2",
+    "src/trader/store/repos/risk_publication.py": "dc6ebb9e7a355e84b56ee67849117e076c3064bc6d08773860f70e731c7545bb",
+    "tests/architecture/test_exec_static.py": "309097be583dad1546f89868195ee90ef588a4f09e351be2f3bd7a6490b18b36",
+    "src/trader_domain/exec_publication.py": "ae3d197edba373e8344dadc09cbd26265f809eac527e2574c1a712edc320f5ce",
+    "src/trader/sys/service/oms_publication.py": "e1b0c59fb2f0a7483b0279703bffd9c24e8f8af3f97a4da5d506ef638273bb01"
+  },
+  "new_fixture_exact_inverse": "QUERY T1000 -> prior STREAM, no other AST delta; all old test bodies held",
+  "new_partial_then_full_case": true,
+  "owned_pins": {
+    "src/trader/execution/oms.py": "c05ae2944b8e7df54fdec155b1886bcc47bd114408eb88763087dfc01b562a99",
+    "src/trader/risk/durable_repository.py": "ca87750fa375202332152668eebb4ad860875853f6f210f5363ecf04a36c8da2",
+    "src/trader/store/repos/risk_publication.py": "dc6ebb9e7a355e84b56ee67849117e076c3064bc6d08773860f70e731c7545bb",
+    "tests/architecture/test_exec_static.py": "309097be583dad1546f89868195ee90ef588a4f09e351be2f3bd7a6490b18b36",
+    "src/trader_domain/exec_publication.py": "ae3d197edba373e8344dadc09cbd26265f809eac527e2574c1a712edc320f5ce",
+    "src/trader/sys/service/oms_publication.py": "e1b0c59fb2f0a7483b0279703bffd9c24e8f8af3f97a4da5d506ef638273bb01",
+    "tests/unit/execution/test_native_oms_outcome.py": "8b2aa98c9672fa4fefe7ff8710d6537032ca819c2ea48bdc458466a562011ce9"
+  },
+  "selectors_A": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps",
+    "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+    "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+    "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+    "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps",
+    "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+    "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+    "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+    "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically"
+  ],
+  "expected_counts": {
+    "A": 15,
+    "B": 15
+  },
+  "retained_actual": {
+    "A": 20,
+    "B": 3
+  },
+  "literal_AST_request_preflight": "PASS",
+  "native_before_preflight": 0
+}

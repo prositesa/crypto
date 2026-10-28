@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -v tests/unit/execution/test_dispatch_runtime.py tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/architecture/test_tripwires.py::test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_real_native_prepared_entry_has_only_the_three_owned_origin_calls tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collected 32 items
+
+tests/unit/execution/test_dispatch_runtime.py .....................      [ 65%]
+tests/architecture/test_import_contracts.py ..                           [ 71%]
+tests/architecture/test_tripwires.py .....                               [ 87%]
+tests/architecture/test_exec_static.py ..                                [ 93%]
+tests/architecture/test_tripwires.py F.                                  [100%]
+
+=================================== FAILURES ===================================
+_________ test_no_import_time_side_effect_and_no_mutable_global_in_src _________
+
+    def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
+>       assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/risk/prepared.py:33 [HYG-2] mutable global _LIVE'] == []
+E         
+E         Left contains one more item: 'src/trader/risk/prepared.py:33 [HYG-2] mutable global _LIVE'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/risk/prepared.py:33 [HYG-2] mutable global _LIVE',
+E         + ]
+
+tests/architecture/test_tripwires.py:1047: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+=================== 1 failed, 31 passed in 61.56s (0:01:01) ====================
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:20:35.926190+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 149464, "steps": {"snapshot": {"exit": 0, "seconds": 20.5, "tail": "{\"files\": 1597, \"directories\": 159, \"skipped\": 0}", "files": 1597, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 63.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "93e6f1e3800722f0f7bc27eaddf542e393d0d4d8f1e0f1b043d1731acde1ebc7", "lines": ["E       AssertionError: assert ['src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE'] == []", "E", "E         Left contains one more item: 'src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/risk/prepared.py:N [HYG-2] mutable global _LIVE',", "E         + ]"]}], "skips": {}}}}}

@@ -1,0 +1,25 @@
+{
+  "status": "PRESERVED_FIRST_NATIVE_RED_FIXTURE_ONLY_REPAIR",
+  "source_head": "e54266eeea9fed9e7bbcd7c15354887f4474f5d6",
+  "result_sha256": "e30e8ca495902562cac38e683925a065306bd5831dda6bd41f55941046dd3b15",
+  "outcomes": {
+    "A": {
+      "failed": 14,
+      "passed": 20
+    },
+    "B": {
+      "failed": 14,
+      "passed": 3
+    }
+  },
+  "retention": {
+    "A": 20,
+    "B": 3
+  },
+  "failure_cause": "Original OMS.acknowledge refuses STREAM NEW with VERIFY_ORDER effect. New fixture used wrong native API input; product guard unchanged. Use declared synthetic QUERY T1000; following exactSTREAMfill T1100 remains newer, not sameT strongerQuery conflict.",
+  "repair": "Only new fixture source/time; no product/testoriginal guard changes. Add one actual partial->full uniqueFill integration case.",
+  "sync": "LOCK_BUSY preserved; no break",
+  "original_test_sha256": "fe5c5dea9149cdc3a25a225a194633b63aa9bcebde49d28c85b541d977900ca2",
+  "log_sha256_A": "d1c96b802e46a86f3b031358e27b7e56638417e208a0123c9a1b2c33b0c14f6e",
+  "log_sha256_B": "ffe2cd60fdeefe3da13d8fb6e6f676cce1e18b89ee760208ba842c9846ced982"
+}

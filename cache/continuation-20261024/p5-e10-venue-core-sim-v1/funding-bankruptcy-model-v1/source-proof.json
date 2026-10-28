@@ -1,0 +1,41 @@
+{
+  "status": "EXACT_USER_FUNDING_MODEL_DELTA_STATIC_GREEN_NATIVE_PENDING",
+  "base_source": "4d188d4cd33209c13b128e84b2cc51f13eaafea1",
+  "claim_sha256": "111efdc456cefeb3abb81ab0a58c6c424c448e6e5760a339d3c1e9ba1f8d2ae2",
+  "changed_Core_methods": [
+    "_check_liquidation",
+    "_fill",
+    "_liquidate",
+    "funding"
+  ],
+  "new_funding_transaction_boundary": true,
+  "all_other_Core_AST_held": true,
+  "all_financial_math_input_limits_and_normal_positive_boundary_formula_AST_held": true,
+  "CoreFill_prior_field_positional_ABI_held_two_explicit_metadata_fields_appended": true,
+  "Sim_only_funding_native_event_transaction_changed": true,
+  "all_old_test_function_decorator_payload_assertion_AST_held": true,
+  "new_test_helpers_and_cases": [
+    "_bankruptcy_core",
+    "_funding_core_state",
+    "test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores",
+    "test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry",
+    "_bankruptcy_exchange",
+    "_sim_funding_state",
+    "test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation",
+    "test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry"
+  ],
+  "Pfile8_bytes_held": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
+  "note_Pfile_execution_dependency": "CoreFill/_fill add metadata construction only; no performance claim on new source, no old timing replay",
+  "user_decision_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\funding-bankruptcy-expansion-v1\\user-decision.json",
+  "user_decision_sha256": "a9229d3e10f7db2c090eb01aa7c7cd950b4466ac5c0ba4aaef6ce282d9ea5a4d",
+  "effective_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "effective_readme_sha256": "987700f6cd500ad622bc5522c22bfdcc8cf448972efdd8b58200e46e71c22aac",
+  "doc_input_qualification": "Root exactprefix amendment identifies only funding bankruptcy exception; native scope reads frozen source config, does not read external cache plan or canonical document. Branch old doc bytes remain distinct until ordinary dependency/main integration. No old whole-gate upgrade.",
+  "owned_sha256": {
+    "src/trader_domain/venue_core.py": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
+    "src/trader/adapters/sim/exchange.py": "f68b89bf95d19dff153b2a78405d16aedf4e33cca8e1536555ac94bdfe13a534",
+    "tests/unit/sim/test_venue_core.py": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e",
+    "tests/unit/sim/test_sim_exchange.py": "031a3627b8406fba3228025019986aacf7c48facdeea446d5d968c9f2014101b"
+  },
+  "whole_E10_or_phase_acceptance": false
+}

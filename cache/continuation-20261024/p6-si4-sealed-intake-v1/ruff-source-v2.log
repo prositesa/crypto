@@ -1,0 +1,26 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_safebox\vault\intake.py:36:5
+   |
+35 |   if TYPE_CHECKING:
+36 | /     from types import TracebackType
+37 | |
+38 | |     from trader_safebox.vault.clock import Clock
+39 | |
+40 | |     from cryptography.hazmat.primitives.asymmetric import ec
+   | |____________________________________________________________^
+41 |
+42 |   _MAX_BYTES = 8192
+   |
+help: Organize imports
+   |
+37 |
+38 +     from cryptography.hazmat.primitives.asymmetric import ec
+39 +
+40 |     from trader_safebox.vault.clock import Clock
+   -
+   -     from cryptography.hazmat.primitives.asymmetric import ec
+41 |
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

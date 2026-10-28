@@ -1,0 +1,60 @@
+{
+  "attempt": "r1",
+  "files": {
+    "src/trader_domain/venue_core.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430"
+    },
+    "src/trader/adapters/sim/exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "try-consider-else: Consider moving this statement to an `else` block\n   --> src\\trader\\adapters\\sim\\exchange.py:177:17\n    |\n175 |                 self._account(core, \"FUNDING_FEE\", income.amount, utc_ns)\n176 |                 self._capture(core)\n177 |                 return result\n    |                 ^^^^^^^^^^^^^\n178 |             except BaseException:\n179 |                 self._events.clear()\n    |\n\nFound 1 error.\n",
+      "format_exit": 0,
+      "sha256": "17cbc9c9ca83faee527a480012a17ebc196afb09fc5e33ec3cd06941901cfc45"
+    },
+    "tests/unit/sim/test_venue_core.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (102 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:449:101\n    |\n447 |         tuple(engine._budget.items()), engine._last_time, engine.frame,\n448 |         tuple(exchange._events), tuple(exchange._seen_orders.items()),\n449 |         tuple(exchange._seen_algos.items()), tuple(exchange._seen_fills.items()), tuple(exchange.log),\n    |                                                                                                     ^^\n450 |     )\n    |\n\nline-too-long: Line too long (118 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:476:101\n    |\n474 |         assert liquidations[1].realized_pnl == -1\n475 |         assert liquidations[1].commission == D(\"1.25\")\n476 |         funding = [event for event in events if isinstance(event, AccountEvent) and event.reason_raw == \"FUNDING_FEE\"]\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^\n477 |         assert len(funding) == 1\n478 |         assert funding[0].balances is not None\n    |\n\nFound 2 errors.\n",
+      "format_exit": 0,
+      "sha256": "031a3627b8406fba3228025019986aacf7c48facdeea446d5d968c9f2014101b"
+    }
+  },
+  "native": 0,
+  "ruff": {
+    "exit": 1,
+    "diagnostics": [
+      {
+        "cell": null,
+        "code": "TRY300",
+        "end_location": {
+          "column": 30,
+          "row": 181
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\src\\trader\\adapters\\sim\\exchange.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 181
+        },
+        "message": "Consider moving this statement to an `else` block",
+        "name": "try-consider-else",
+        "noqa_row": 181,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+      }
+    ],
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 4 source files\n",
+    "stderr": ""
+  }
+}

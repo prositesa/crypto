@@ -1,0 +1,135 @@
+{
+  "schema": "p5-e10-finite-four-v1",
+  "source_head": "4d188d4cd33209c13b128e84b2cc51f13eaafea1",
+  "source_manifest_sha256": "3fa8c20babb02a4cf94d6e7b6474d2f667abde0d3758b77629f60cf12c52303d",
+  "source_zip_sha256": "0b535f9ba5cb42f44412bcbb9fc15009f66529e33905d2d6ff8beea58e7fd00b",
+  "source_files": 1595,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "effective_plan_sha256": "584377bfc017fa65ed8a945e285cefb2be9e0dc77c36ffbdb1ac47990bd86648",
+  "effective_readme_sha256": "1147b2416a59b875dd9b21c19020016d63ff61efe6112f23ecb65019692a2a96",
+  "scope": "Only E10 M5-70/74/75/78; H5 one line per mutation, no E2/SI catalog import. One actual mutant process each, initial5-case observer baseline, exact fresh same-witness restored check after each; no whole-phase credit.",
+  "mutations": [
+    {
+      "id": "M5-70",
+      "target": "src/trader_domain/venue_core.py",
+      "method": "_plan",
+      "old": "level.price < request.price\n                            if request.side is Side.BUY\n                            else level.price > request.price",
+      "new": "level.price <= request.price\n                            if request.side is Side.BUY\n                            else level.price >= request.price",
+      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
+      "mutated_sha256": "286341b402bb29ec2ea6b90542d18be68960243860070c404c3af588a56799da",
+      "selector": "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+      "expected_ids": [
+        "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+      ],
+      "test_function_AST_sha256": "3d6bfb6234d8f0bd23d2e520bda27fe8fcf12534ec603cce5123a9e3708b8d70",
+      "assertion_AST_sha256": "e4f0598ddde20dc307ae4abc045585a29d5ec732df9db6633e0eda78b70ba9c7",
+      "witnesses": [
+        {
+          "id": "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget",
+          "fqcn": "builtins.AssertionError",
+          "terminal_frame": {
+            "path": "tests/unit/sim/test_venue_core.py",
+            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
+            "line": 94,
+            "function": "test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M5-74",
+      "target": "src/trader_domain/venue_core.py",
+      "method": "_execute",
+      "old": "or request.tif in {TimeInForce.IOC, TimeInForce.FOK}",
+      "new": "or request.tif in {TimeInForce.FOK}",
+      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
+      "mutated_sha256": "19c0cfc0998a7b4ffdb9fc6e79f1359ea33afb1cc465fe26bd263f5c2fbbd4da",
+      "selector": "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+      "expected_ids": [
+        "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+      ],
+      "test_function_AST_sha256": "17d12befa86cc543acc15800d14c57b35514e5abadd57ff23623158d3d298dd8",
+      "assertion_AST_sha256": "b77070ccd319666fb309cf9de94543ea633e21eb40b73989df12faea43bb3574",
+      "witnesses": [
+        {
+          "id": "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book",
+          "fqcn": "builtins.AssertionError",
+          "terminal_frame": {
+            "path": "tests/unit/sim/test_venue_core.py",
+            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
+            "line": 53,
+            "function": "test_ioc_remainder_never_survives_later_book"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M5-75",
+      "target": "src/trader_domain/venue_core.py",
+      "method": "_initial_refusal",
+      "old": "request.tif is TimeInForce.GTX\n                    and request.price is not None",
+      "new": "False and request.tif is TimeInForce.GTX\n                    and request.price is not None",
+      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
+      "mutated_sha256": "5ef84db99573b4006fb4ea1d335226ff839306de4aab7835c467e9027861d1e8",
+      "selector": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch",
+      "expected_ids": [
+        "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+        "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]"
+      ],
+      "test_function_AST_sha256": "282ce462fda4f3e3a6bf111306b47d1c4a3477f2776a15d44b312996e059a39a",
+      "assertion_AST_sha256": "cf0701f23d7f939b2e5c78171884f5543b3c926f089a0efa7082e206ba52ce26",
+      "witnesses": [
+        {
+          "id": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+          "fqcn": "builtins.AssertionError",
+          "terminal_frame": {
+            "path": "tests/unit/sim/test_venue_core.py",
+            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
+            "line": 78,
+            "function": "test_crossing_gtx_rejected_even_on_touch"
+          }
+        },
+        {
+          "id": "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]",
+          "fqcn": "builtins.AssertionError",
+          "terminal_frame": {
+            "path": "tests/unit/sim/test_venue_core.py",
+            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
+            "line": 78,
+            "function": "test_crossing_gtx_rejected_even_on_touch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M5-78",
+      "target": "src/trader_domain/venue_core.py",
+      "method": "_reducible",
+      "old": "return min(request.quantity, abs(self.quantity))",
+      "new": "return request.quantity",
+      "before_sha256": "2952a676159b49a5070350f74a55587cb6a3e3943f703a74bccf1c040d742f8b",
+      "mutated_sha256": "bbbec98af161c1e5e66caecaa769e4c39b66604c60ac6c5a6fe80863d57173dc",
+      "selector": "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires",
+      "expected_ids": [
+        "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+      ],
+      "test_function_AST_sha256": "fa00de2041e94e73e5a80d38a188453cb8ef54005c23166134a4a2be6c69638c",
+      "assertion_AST_sha256": "0f753e0eea9ac6656460ba2fd410b7bac71955c2672eef4357bba4ebc81e6ca2",
+      "witnesses": [
+        {
+          "id": "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires",
+          "fqcn": "builtins.AssertionError",
+          "terminal_frame": {
+            "path": "tests/unit/sim/test_venue_core.py",
+            "sha256": "0e248aab56129318db7f4c4da81bfddcf53761e4ca8b201f0213a128f8262e81",
+            "line": 134,
+            "function": "test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+          }
+        }
+      ]
+    }
+  ],
+  "original_Pfile8_bytes_held": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
+  "no_exceptions_or_errors_as_kills": true,
+  "execution_hold": "ONE Root integrated source/tool CLOSED0 review and exact release required"
+}

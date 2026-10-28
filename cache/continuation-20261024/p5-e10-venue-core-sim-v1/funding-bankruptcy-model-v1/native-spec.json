@@ -1,0 +1,70 @@
+{
+  "selectors": [
+    "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores",
+    "tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry",
+    "tests/unit/sim/test_sim_exchange.py::test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation",
+    "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry",
+    "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee",
+    "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation",
+    "tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset",
+    "tests/unit/sim/test_venue_core.py::test_signed_funding_pays_and_receives_in_both_directions",
+    "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance",
+    "tests/unit/sim/test_sim_exchange.py::test_explicit_setting_and_funding_native_event"
+  ],
+  "literal_test_functions": {
+    "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry": 1,
+    "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset": 1,
+    "tests/unit/sim/test_venue_core.py::test_signed_funding_pays_and_receives_in_both_directions": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_explicit_setting_and_funding_native_event": 1
+  },
+  "actual_expected_by_AST": {
+    "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry": 2,
+    "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation": 1,
+    "tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset": 1,
+    "tests/unit/sim/test_venue_core.py::test_signed_funding_pays_and_receives_in_both_directions": 4,
+    "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_explicit_setting_and_funding_native_event": 1
+  },
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores",
+      "tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry",
+      "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee",
+      "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation",
+      "tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset",
+      "tests/unit/sim/test_venue_core.py::test_signed_funding_pays_and_receives_in_both_directions",
+      "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance",
+      "tests/unit/sim/test_sim_exchange.py::test_explicit_setting_and_funding_native_event"
+    ],
+    "B": [
+      "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores",
+      "tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry",
+      "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee",
+      "tests/unit/sim/test_venue_core.py::test_funding_can_cause_labelled_synthetic_liquidation",
+      "tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset",
+      "tests/unit/sim/test_venue_core.py::test_signed_funding_pays_and_receives_in_both_directions",
+      "tests/unit/sim/test_venue_core.py::test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance",
+      "tests/unit/sim/test_sim_exchange.py::test_explicit_setting_and_funding_native_event"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 14,
+    "B": 14
+  },
+  "all_literal_selectors_and_reserved_parametrize_names_validated": true,
+  "scope": "only5 new user-approved model cases +9 actual affected funding/liquidation/native-event cases; no oldA727/B89/Pfile/performance replay"
+}

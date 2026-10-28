@@ -58,7 +58,7 @@ import tempfile
 import threading
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import IO, Any, Final, Protocol
 
@@ -1218,17 +1218,33 @@ def tools_spec(tag: str, label: str, only: Sequence[str] = ()) -> ContainerSpec:
     )
 
 
+def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
+    """Test-only native UID broker; original inner argv/env runs irrevocably as1000."""
+    command = (
+        VENV_PYTHON,
+        "-I",
+        f"{SOURCE_MOUNT}/scripts/linux_uid_peer_fixture.py",
+        f"--lifetime={timeout_s + 30}",
+        "--",
+        *spec.command,
+    )
+    return replace(spec, command=command, user="0:0")
+
+
 def leg_spec(tag: str, label: str, leg: str, extra: Sequence[str] = ()) -> ContainerSpec:
     """One leg: an anonymous ext4 volume for the basetemp and the leg's Hypothesis volume."""
-    return ContainerSpec(
-        image=tag,
-        command=inner_command("pytest", f"--leg={leg}", rest=extra),
-        mounts=(
-            source_mount(ROOT),
-            Mount(target=SCRATCH),
-            Mount(target=HYPOTHESIS_DIRECTORY, source=f"{HYPOTHESIS_VOLUME_PREFIX}{leg}"),
+    return uid_fixture_spec(
+        ContainerSpec(
+            image=tag,
+            command=inner_command("pytest", f"--leg={leg}", rest=extra),
+            mounts=(
+                source_mount(ROOT),
+                Mount(target=SCRATCH),
+                Mount(target=HYPOTHESIS_DIRECTORY, source=f"{HYPOTHESIS_VOLUME_PREFIX}{leg}"),
+            ),
+            labels=_labels(label, f"pytest-{leg}"),
         ),
-        labels=_labels(label, f"pytest-{leg}"),
+        PYTEST_TIMEOUT_S,
     )
 
 
@@ -1390,7 +1406,7 @@ def arm64_main(label: str) -> int:
         mounts=(source_mount(ROOT), Mount(target=SCRATCH)),
         labels=_labels(label, "arm64"),
     )
-    return _single("arm64", spec, label, ARM64_TIMEOUT_S)
+    return _single("arm64", uid_fixture_spec(spec, ARM64_TIMEOUT_S), label, ARM64_TIMEOUT_S)
 
 
 def resolve_spec(arch: str, cutoff: str) -> ContainerSpec:

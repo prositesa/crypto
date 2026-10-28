@@ -1250,3 +1250,16 @@ User: «كلام واضح وضوح الشمس كمل مرحله ٥ و٦ وقفل
 The earlier stop was executed: Kimi's goal was paused, its app closed, SI2's container paused and its host controller stopped, preserving work and evidence. ROOT and the existing team now resume ONLY to finish Phases5 and6 completely. Later branches remain preserved and inactive. ROOT succeeds stopped Kimi on existing PR20 and preserves its uncommitted bytes before repair; Kimi stays closed.
 
 This changes workflow, ownership and priority only. Product scope, limits, test profiles, finite catalogues, authoritative acceptance, integrated independent review, verified merges and qualified release/deployment remain unchanged. Reuse valid results and record the pause and incomplete qualification honestly. Continue without routine permission questions. No LIVE/paid calls, credential access or gate waiver is authorized.
+
+
+## 2026-10-28 — P5 development property-file duration: three seconds
+
+User approved «اعتمد ٣ ثوانٍ» after the explicit question whether to use3seconds instead of1.5 for the development test file, keeping all tests and trading protections.
+
+Change ONLY P5 E2 P-file1 literal whole-pytest dev summary duration to strictly below3seconds. Keep all8 current tests, dev100 examples, assertions, seeds/profile/deadlines, financial limits, exchange order timeouts and trading guards unchanged. The retained actual Linux8PASS in2.06seconds satisfies this user criterion; do not rerun unchanged tests merely to compare the new number. Preserve the original1.5 RED as historical evidence. Whole E2/Phase5 still need their remaining actual scope and acceptance. P-file2's existing at-or-under3seconds is unchanged.
+
+## 2026-10-28 — Report decision blockers before additional test cycles
+
+User: «لكا تواجه مشكله مره ثانيه زي كذا كلمني بدل ماتعيد وتزيد بالفحوص عالفاضي».
+
+When a similar acceptance-duration or design-choice blocker needs the user's decision, report the actual problem and options BEFORE more exploratory native/diagnostic cycles. Do not replay unchanged GREEN tests. New runs need a source change, failure or concrete affected concern. Continue necessary already-authorized functional repairs and their meaningful focused checks; do not ask routine permission for every repair.

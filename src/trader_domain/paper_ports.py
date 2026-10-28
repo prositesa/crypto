@@ -1,5 +1,7 @@
 """P5 E15 typed persistence/input facts. No clock reads, SQL or trading authority."""
 
+from collections.abc import Mapping
+from dataclasses import fields, is_dataclass
 from decimal import Decimal
 from typing import Literal, Protocol, Self
 
@@ -9,6 +11,7 @@ from trader_domain.canonical_json import loads_strict
 from trader_domain.contract_family import QuantityUnit
 from trader_domain.exchange_models import Side, WorkingType
 from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.paper_money import paper_decimal_text
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json, plain_object
 from trader_domain.user_events import UserEvent
@@ -248,6 +251,25 @@ class PaperStore(Protocol):
     ) -> None: ...
 
 
+def _derived_money_values(value: object) -> None:
+    """Validate every native financial value before JSON can stringify its type."""
+    if isinstance(value, Decimal):
+        paper_decimal_text(value)
+    elif isinstance(value, BaseModel):
+        for name in type(value).model_fields:
+            _derived_money_values(getattr(value, name))
+    elif is_dataclass(value) and not isinstance(value, type):
+        for field in fields(value):
+            _derived_money_values(getattr(value, field.name))
+    elif isinstance(value, Mapping):
+        for key, item in value.items():
+            _derived_money_values(key)
+            _derived_money_values(item)
+    elif isinstance(value, (tuple, list, set, frozenset)):
+        for item in value:
+            _derived_money_values(item)
+
+
 def _canonical_model(value: BaseModel) -> bytes:
     kind = type(value)
     if (
@@ -259,6 +281,7 @@ def _canonical_model(value: BaseModel) -> bytes:
     # Python native validation precedes JSON; serialization cannot repair a bad
     # bool/number/foreign instance into accepted SQL input.
     fresh = kind.model_validate(dict(vars(value)), strict=True)
+    _derived_money_values(fresh)
     raw = fresh.model_dump_json(warnings="error").encode("utf-8")
     return canonical_json(plain_object(loads_strict(raw))).encode("ascii")
 

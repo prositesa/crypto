@@ -3,13 +3,34 @@
 import asyncio
 from decimal import Decimal
 from pathlib import Path
+from typing import cast
 
 import pytest
 
 from tests.unit.paper import DEADLINE, order, rig
 from trader.adapters.paper.wire import HashFaultSource, PaperWire
+from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.connection import WriterConnection
+from trader.store.repos.base import (
+    Repository,
+    RepositoryError,
+    effect_hash,
+    effect_key,
+    insert_pending,
+    load_row,
+    sql_values,
+)
+from trader.store.repos.models import PaperOrderRow
+from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
 from trader_domain.market_quality import RestRttWindow
+from trader_domain.paper_money import (
+    PAPER_MONEY_CODEC_FIELD,
+    PaperMoneyCodec,
+    paper_decimal_from_text,
+    paper_decimal_text,
+)
 from trader_domain.paper_ports import decode_transition, encode_transition
+from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_ports import DispatchToken
 
 
@@ -64,5 +85,120 @@ def test_complete_codec_roundtrip_and_unbound_mirror_refusal(tmp_path: Path) -> 
             with pytest.raises(ValueError, match="original model fields"):
                 encode_transition(forged)
             assert r.repo.latest(r.settings.scope) == saved
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("amount", "size"),
+    [
+        pytest.param(Decimal("1." + "1" * 399), 401, id="coefficient400"),
+        pytest.param(Decimal("1e-31"), 33, id="derived-exponent-not-exchange30"),
+        pytest.param(Decimal("1e-1022"), 1024, id="fractional-sql1024"),
+        pytest.param(Decimal("1e1023"), 1024, id="integer-sql1024"),
+    ],
+)
+def test_exact_derived_paper_text_preserves_value_at_actual_bounds(
+    amount: Decimal, size: int
+) -> None:
+    text = paper_decimal_text(amount)
+    assert len(text) == size
+    assert paper_decimal_from_text(text) == amount
+    assert paper_decimal_text(paper_decimal_from_text(text)) == text
+    with pytest.raises(CanonicalJsonError, match="exchange bounds"):
+        # The approved internal PAPER codec does not widen the real exchange codec.
+        canonical_bytes(amount)
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [
+        pytest.param(True, id="boolean"),
+        pytest.param(1.0, id="float"),
+        pytest.param(Decimal("NaN"), id="nan"),
+        pytest.param(Decimal("Infinity"), id="infinite"),
+        pytest.param(Decimal("1." + "1" * 400), id="coefficient401"),
+        pytest.param(Decimal("1e10000000"), id="unbounded-integer-allocation"),
+        pytest.param(Decimal("1e-10000000"), id="unbounded-fraction-allocation"),
+    ],
+)
+def test_derived_paper_text_refuses_foreign_nonfinite_or_unstorable_values(amount: object) -> None:
+    with pytest.raises(ValueError, match="derived PAPER"):
+        paper_decimal_text(cast("Decimal", amount))
+
+
+@pytest.mark.parametrize("text", ["1e0", "1.0", "-0"])
+def test_derived_paper_decode_cannot_change_noncanonical_wire_money(text: str) -> None:
+    with pytest.raises(ValueError, match="derived PAPER"):
+        paper_decimal_from_text(text)
+
+
+def test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            req = order(r.settings.profiles[0])
+            await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            r.inputs.publish()
+            await r.venue.refresh()
+            codec = PaperMoneyCodec.DERIVED_V1
+            context = AuditContext("SYSTEM", "paper.generic.codec.control", RiskBook.PAPER)
+            explicit = Repository(r.owner, context, money_codec=codec)
+            row = explicit.get(PaperOrderRow, req.client_id)
+            assert row is not None
+            assert row.avg_price == 101
+            # Existing <=40 canonical row/effect preimages stay byte-identical.
+            assert sql_values(row, money_codec=codec) == sql_values(row)
+            assert effect_key(row, money_codec=codec) == effect_key(row)
+            assert effect_hash(row, money_codec=codec) == effect_hash(row)
+            legacy_row = row.model_copy(
+                update={"client_id": "codec-legacy", "order_id": "codec-legacy-order"}
+            )
+            legacy = Repository(r.owner, context)
+            assert legacy.insert(legacy_row, event_kind=None) == legacy_row
+            assert legacy.get(PaperOrderRow, legacy_row.client_id) == legacy_row
+            assert explicit.get(PaperOrderRow, legacy_row.client_id) == legacy_row
+            unsupported = row.model_copy(
+                update={"client_id": "codec-unknown", "order_id": "codec-unknown-order"}
+            )
+
+            def apply(writer: WriterConnection) -> None:
+                with writer.transaction():
+                    payload = {
+                        PAPER_MONEY_CODEC_FIELD: "PAPER_DERIVED_DECIMAL_V99",
+                        "effects": {
+                            effect_key(unsupported, money_codec=codec): effect_hash(
+                                unsupported, money_codec=codec
+                            )
+                        },
+                    }
+                    audit = AuditLog(writer, r.clock).append_pending(
+                        "PAPER_CODEC_NEGATIVE", payload, context
+                    )
+                    insert_pending(writer, unsupported, audit.sequence, money_codec=codec)
+
+            r.owner.call(apply)
+            with pytest.raises(RepositoryError, match="VERSION_REFUSED"):
+                explicit.get(PaperOrderRow, unsupported.client_id)
+            with pytest.raises(RepositoryError, match="CONTEXT_REQUIRED"):
+                Repository(r.owner, context).get(PaperOrderRow, req.client_id)
+            with pytest.raises(RepositoryError, match="HOME_REFUSED"):
+                Repository(
+                    r.owner,
+                    AuditContext("SYSTEM", "codec.foreign", RiskBook.LIVE),
+                    money_codec=codec,
+                )
+            with pytest.raises(RepositoryError, match="BOOK_REFUSED"):
+                sql_values(row.model_copy(update={"book": RiskBook.SIMULATION}), money_codec=codec)
+            r.owner.call(lambda writer: AuditLog(writer, r.clock).verify())
+            assert (
+                r.owner.call(
+                    lambda writer: load_row(
+                        writer, PaperOrderRow, (legacy_row.client_id,), r.clock, money_codec=codec
+                    )
+                )
+                == legacy_row
+            )
 
     asyncio.run(scenario())

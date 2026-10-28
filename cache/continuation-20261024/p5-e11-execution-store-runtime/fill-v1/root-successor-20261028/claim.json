@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "status": "CLAIMED_BEFORE_SUCCESSOR_SOURCE_EDITS",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji",
+  "branch": "codex/p5-e2-order-state",
+  "base_head": "8c270d9d915cd977da535b68a5ceccba68dc2934",
+  "parent_claim_commit": "8aa5ad08a",
+  "parent_claim_sha256": "3170f77df75b535b21609e024a8b5bef038be8aa9d716dd50ac380266ade7d56",
+  "preimage_pins": {
+    "src/trader/execution/oms.py": "73c8d9164f621b10c4386e31c1cf014b7636f419807eb802f016d0fd7691ffff",
+    "src/trader/store/repos/reservations.py": "396a9c4d3709cd732919734430970f95f746f1289b781fe5c60e197beb39e216",
+    "tests/unit/execution/test_oms_fills.py": "3625ebd8e97791570068a71da2f77d460280ce0f2f137d0531c99c97da58c862"
+  },
+  "handoff_preimage_sha256": "e7c2c9faf78cd7ef8eab3a39d362533cb5bd729f4210d5cd820fb99f49d2618c",
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "effective_amendments": [
+    "P5 AMEND4 exact venue/segment identity",
+    "P5 AMEND5 Core keyless write boundary",
+    "Q-SI3-1/A3 custody only no cross-import or Core exchange write",
+    "user2026-10-28 resume ONLY phases5/6; Kimi app/backend stay closed"
+  ],
+  "owned_source": [
+    "src/trader/execution/oms.py",
+    "src/trader/store/repos/reservations.py",
+    "tests/unit/execution/test_oms_fills.py"
+  ],
+  "coordination": [
+    "docs/HANDOFF.md on same existing branch"
+  ],
+  "scope": "Preserve Kimi transaction refactor and57 existing assertions; F1/F2/F4/F5 plus F3 atomic ordered PROTECT_FILL/VERIFY_ORDER producer and native duplicate semantics in OWN3. Actual consumers remain OPEN until separately owned real planned implementation. No fake effect handler or dropped VERIFY_ORDER.",
+  "retained_no_replay": [
+    "ACKED13",
+    "intake21each",
+    "store47",
+    "rate17"
+  ],
+  "native_runs": 0,
+  "created_utc": "2026-10-28T13:41:10.881786+00:00"
+}

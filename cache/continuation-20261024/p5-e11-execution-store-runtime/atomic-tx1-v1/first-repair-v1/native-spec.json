@@ -1,0 +1,41 @@
+{
+  "source_head": "7dd3d09f19addbf79cdb6b08b3fee73d70eab329",
+  "source_manifest_sha256": "f1deccb3be9ea440b8f569781b012c8caa547d74c7f7d788475e0d1f566d6e31",
+  "source_zip_sha256": "e7979bc02e7b906e739ac5dc5a936ce6b4eaea7c4d9d7595fb964d1c4c5615cc",
+  "source_count": 1595,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "selectors_A": [
+    "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+    "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1",
+    "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+    "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused",
+    "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+    "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+    "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+    "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+    "tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+    "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1",
+    "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+    "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused",
+    "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+    "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+    "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+    "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+    "tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback"
+  ],
+  "expected_counts": {
+    "A": 14,
+    "B": 14
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Onlyfailed13+new1 causal early-fee-capture case A14/B14. Retain actual17A/2B by sourceproof397532e9 exactoldtest/code/importedges/protectedorigins/config/grants; no passed17/2 replay. RootcontinueOWN8newnativeproducer; no slicehold/no quietwindow announced.",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

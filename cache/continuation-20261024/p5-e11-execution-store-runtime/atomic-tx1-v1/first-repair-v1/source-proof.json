@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "status": "FINITE_FIRST_REPAIR_STATIC_READY_NATIVE0",
+  "base": "0d4def97a1754f44c35546178fa5b55315da3858",
+  "claim_sha256": "cb410b89262b40ea63cccca4d870dd31c69a20bd373b709091d2ed4f7774ed93",
+  "original_sourceproof_sha256": "e01496c2b36a52e27610b166742bc0e239324734050c64cbe9db5bbda2ae232a",
+  "first_native_result_sha256": "aa18a69f02ff985669c400523cff3a66919cb62a3df3ed4a23c8d72ea5117a55",
+  "owned_source": {
+    "src/trader/risk/engine.py": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+    "src/trader/risk/durable_repository.py": "10634633a88a294e0f73c1c662a87ab09ec84aa19f13bcda9f9060abb61508a0",
+    "src/trader/store/repos/risk_publication.py": "2ba91421b18c6fe7fd9d1b95661b32285df30da4df8b157c9ce25c3be5cf64ae",
+    "src/trader/store/repos/execution.py": "6545e498c5a86f4623e73c1c079471afab55ebfc7ad2e9799f249249d08ec105",
+    "tests/architecture/test_exec_static.py": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4",
+    "src/trader/risk/prepared.py": "10774890b4b57feb0698f4e63bb0c02f7c642ae56056acdcb67df7154c9076e2",
+    "src/trader/sys/service/entry_publication.py": "78c609b24670ddbd3e782a07634c19f487ae4f59cd5d3a12f955f7d32fd94eb3",
+    "tests/unit/execution/test_native_tx1.py": "401eb358f142008fd936eecf4d7dbb10dd5d47c6b7b7817a801f71108d5b2bd8"
+  },
+  "changed_only": [
+    "src/trader/risk/prepared.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/sys/service/entry_publication.py",
+    "tests/unit/execution/test_native_tx1.py"
+  ],
+  "nativeStore_binding_and_issuer_AST_exact": true,
+  "all_Durable_methods_except_newcommit_entry_AST_exact": [
+    "_current",
+    "_find",
+    "__init__",
+    "_capture_root",
+    "financial_snapshot",
+    "is_durable",
+    "_persist",
+    "clock_source",
+    "market_source",
+    "virtual_account",
+    "paper_configuration",
+    "paper_guard",
+    "admission",
+    "read",
+    "lookup",
+    "load_context",
+    "commit",
+    "_entry_successor",
+    "_commit_known_entry",
+    "_entry_record",
+    "apply_lifecycle",
+    "commit_state_events",
+    "expire_due"
+  ],
+  "newcommit_entry_prefix_AST_exact_only_runtimecapture_tail_replaced": true,
+  "old_PreparedEntry_ctor_check_answer_and_lifetime_AST_exact": true,
+  "native_reservation_copy": "original Memory._spec copying actualunit.reservation_spec or matching nativeknownreceipt ledger_after spec; service binding uses originalbook/key/trade_ref (None forNEW_TRADE), no inventedtradeID/callerledger",
+  "native_fee_capture": "original _hold_fee_operations applied once atmoduleload; commit_entry retrieves originalheldassociate/current pair and calls same existingnativepublisher body. Actual Source callback late-replaces Memory._fee_association to raise; one newnegative proves unmodifiedoriginal governs publication. Memory source/policies/math unchanged.",
+  "all_changed_product_import_module_edges_and_protected_constructor_calls_exact": true,
+  "retained_scope_raw_inputs": {
+    "tests/architecture/test_exec_static.py": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4",
+    "tests/architecture/test_import_contracts.py": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+    "tests/architecture/test_tripwires.py": "23edecfa7fea42149ef9a5fb9fce01da310269a750ef52eb480957599d030716",
+    "tests/unit/execution/test_reservations_handoff.py": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1",
+    "pyproject.toml": "264452087e24c4ed6921f318ea775d0de668328491239fca255f9f4571b0052a",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "docs/ARCHITECTURE.md": "45c7d77a7ef2bb7d7be651561f334f9bba633b68abc76ff7e7d7c1ebfe16d64a",
+    "tests/architecture/rules/scope.py": "80bd3d010592dc60d77e414b1f500a6c58e74d8dacba67803cba8663407cff49"
+  },
+  "retained_actual_scope": {
+    "A": 17,
+    "B": 2
+  },
+  "fresh_failed_new_scope": {
+    "A": 14,
+    "B": 14
+  },
+  "combined_distinct_scope": {
+    "A": 31,
+    "B": 16
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback",
+      "cases": 1
+    }
+  ],
+  "static_sha256": "e0f747dffe305776028d71d9146dd2f19bc2cd114aeda95a735c3c084e724f09",
+  "limitations": "FirstTX1 scope remainsUNQUALIFIED untilterminalrepair. No fullphase claim, missingactualEngine/suppliers/SI5/authority/OMSfinancialoutcome/GuardRecon/gatesARMmutationsdeployment."
+}

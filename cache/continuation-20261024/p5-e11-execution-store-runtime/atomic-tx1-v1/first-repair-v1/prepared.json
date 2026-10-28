@@ -1,0 +1,32 @@
+{
+  "status": "FROZEN_AST_REQUEST_PREFLIGHT_GREEN_NATIVE0",
+  "source": "7dd3d09f19addbf79cdb6b08b3fee73d70eab329",
+  "files": 1595,
+  "ZIP": "e7979bc02e7b906e739ac5dc5a936ce6b4eaea7c4d9d7595fb964d1c4c5615cc",
+  "manifest_sha256": "f1deccb3be9ea440b8f569781b012c8caa547d74c7f7d788475e0d1f566d6e31",
+  "controls": {
+    "run_native.py": "2a46caafeb499e820f39566965965d3fbf8ef78b8be76ec562cc0cc73f84ce2f",
+    "native-spec.json": "2a19cff7875fe2649fdb318bf8e7de2cbce8144015c288a67364aa33f18b0cfb",
+    "source-proof.json": "397532e98ae85ed473cc7bc3901167866d42ac723098cf1fa6d5c4e6c0484949",
+    "claim.json": "cb410b89262b40ea63cccca4d870dd31c69a20bd373b709091d2ed4f7774ed93"
+  },
+  "control_manifest_sha256": "1d53b12ffd3922a78f8bddd62a6b7402a32e5e0595debaa5b6f4e8973b769397",
+  "cases": {
+    "A": 14,
+    "B": 14
+  },
+  "selected": [
+    "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+    "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1",
+    "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+    "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused",
+    "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+    "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+    "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+    "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+    "tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback"
+  ],
+  "parent_runner_sha256": "a526cc476b93f68096df11709e3f357e899bfbc0084df6f6508e5d6569a6d03d",
+  "limited_runner_delta": "source/task labels only, unchangedofficialgate/runtime/identity/outcomes"
+}

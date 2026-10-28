@@ -1,0 +1,61 @@
+{
+  "ruff": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format=json",
+      "src/trader/risk/memory_store.py",
+      "src/trader/store/migrate.py",
+      "tests/unit/store/test_e4_migrate.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "src/trader/risk/engine.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/risk/market_source.py",
+      "src/trader/risk/portfolio.py",
+      "src/trader/risk/settlement.py",
+      "src/trader/risk/resume.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "tests/unit/store/test_risk_publication.py",
+      "tests/unit/execution/test_reservations_handoff.py",
+      "src/trader/risk/durable_repository.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"SLF001\",\n    \"end_location\": {\n      \"column\": 60,\n      \"row\": 330\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader\\\\risk\\\\durable_repository.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 31,\n      \"row\": 330\n    },\n    \"message\": \"Private member accessed: `_prepare`\",\n    \"name\": \"private-member-access\",\n    \"noqa_row\": 330,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/private-member-access\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"RUF100\",\n    \"end_location\": {\n      \"column\": 26,\n      \"row\": 332\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader\\\\risk\\\\durable_repository.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 75,\n            \"row\": 332\n          },\n          \"location\": {\n            \"column\": 10,\n            \"row\": 332\n          }\n        }\n      ],\n      \"message\": \"Remove unused `noqa` directive\"\n    },\n    \"location\": {\n      \"column\": 12,\n      \"row\": 332\n    },\n    \"message\": \"Unused `noqa` directive (unused: `SLF001`)\",\n    \"name\": \"unused-noqa\",\n    \"noqa_row\": 332,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-noqa\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"C901\",\n    \"end_location\": {\n      \"column\": 28,\n      \"row\": 405\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\architecture\\\\test_exec_static.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 405\n    },\n    \"message\": \"`_financial_construction` is too complex (13 > 12)\",\n    \"name\": \"complex-structure\",\n    \"noqa_row\": 405,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/complex-structure\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"ISC004\",\n    \"end_location\": {\n      \"column\": 92,\n      \"row\": 458\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\architecture\\\\test_exec_static.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"(\",\n          \"end_location\": {\n            \"column\": 13,\n            \"row\": 457\n          },\n          \"location\": {\n            \"column\": 13,\n            \"row\": 457\n          }\n        },\n        {\n          \"content\": \")\",\n          \"end_location\": {\n            \"column\": 92,\n            \"row\": 458\n          },\n          \"location\": {\n            \"column\": 92,\n            \"row\": 458\n          }\n        }\n      ],\n      \"message\": \"Did you forget a comma?\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 457\n    },\n    \"message\": \"Unparenthesized implicit string concatenation in collection\",\n    \"name\": \"implicit-string-concatenation-in-collection-literal\",\n    \"noqa_row\": 457,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/implicit-string-concatenation-in-collection-literal\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"ISC004\",\n    \"end_location\": {\n      \"column\": 82,\n      \"row\": 464\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\architecture\\\\test_exec_static.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"(\",\n          \"end_location\": {\n            \"column\": 13,\n            \"row\": 463\n          },\n          \"location\": {\n            \"column\": 13,\n            \"row\": 463\n          }\n        },\n        {\n          \"content\": \")\",\n          \"end_location\": {\n            \"column\": 82,\n            \"row\": 464\n          },\n          \"location\": {\n            \"column\": 82,\n            \"row\": 464\n          }\n        }\n      ],\n      \"message\": \"Did you forget a comma?\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 463\n    },\n    \"message\": \"Unparenthesized implicit string concatenation in collection\",\n    \"name\": \"implicit-string-concatenation-in-collection-literal\",\n    \"noqa_row\": 463,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/implicit-string-concatenation-in-collection-literal\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 103,\n      \"row\": 469\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\architecture\\\\test_exec_static.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 469\n    },\n    \"message\": \"Line too long (102 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 469,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"ISC004\",\n    \"end_location\": {\n      \"column\": 85,\n      \"row\": 480\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\architecture\\\\test_exec_static.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"(\",\n          \"end_location\": {\n            \"column\": 13,\n            \"row\": 479\n          },\n          \"location\": {\n            \"column\": 13,\n            \"row\": 479\n          }\n        },\n        {\n          \"content\": \")\",\n          \"end_location\": {\n            \"column\": 85,\n            \"row\": 480\n          },\n          \"location\": {\n            \"column\": 85,\n            \"row\": 480\n          }\n        }\n      ],\n      \"message\": \"Did you forget a comma?\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 479\n    },\n    \"message\": \"Unparenthesized implicit string concatenation in collection\",\n    \"name\": \"implicit-string-concatenation-in-collection-literal\",\n    \"noqa_row\": 479,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/implicit-string-concatenation-in-collection-literal\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"ISC004\",\n    \"end_location\": {\n      \"column\": 78,\n      \"row\": 486\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\architecture\\\\test_exec_static.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"(\",\n          \"end_location\": {\n            \"column\": 13,\n            \"row\": 485\n          },\n          \"location\": {\n            \"column\": 13,\n            \"row\": 485\n          }\n        },\n        {\n          \"content\": \")\",\n          \"end_location\": {\n            \"column\": 78,\n            \"row\": 486\n          },\n          \"location\": {\n            \"column\": 78,\n            \"row\": 486\n          }\n        }\n      ],\n      \"message\": \"Did you forget a comma?\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 485\n    },\n    \"message\": \"Unparenthesized implicit string concatenation in collection\",\n    \"name\": \"implicit-string-concatenation-in-collection-literal\",\n    \"noqa_row\": 485,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/implicit-string-concatenation-in-collection-literal\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 105,\n      \"row\": 491\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\architecture\\\\test_exec_static.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 491\n    },\n    \"message\": \"Line too long (104 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 491,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]",
+    "stderr": ""
+  },
+  "mypy": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\durable-risk-publication-v1\\owner-repair-v2\\mypy-cache",
+      "src/trader/risk/memory_store.py",
+      "src/trader/store/migrate.py",
+      "tests/unit/store/test_e4_migrate.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "src/trader/risk/engine.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/risk/market_source.py",
+      "src/trader/risk/portfolio.py",
+      "src/trader/risk/settlement.py",
+      "src/trader/risk/resume.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "tests/unit/store/test_risk_publication.py",
+      "tests/unit/execution/test_reservations_handoff.py",
+      "src/trader/risk/durable_repository.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\risk\\paper_config.py:1383: error: Cannot determine type of \"_virtual_accounts\"  [has-type]\nsrc\\trader\\risk\\virtual_account.py:222: error: Cannot determine type of \"_clock_controller\"  [has-type]\nFound 2 errors in 2 files (checked 17 source files)\n",
+    "stderr": ""
+  }
+}

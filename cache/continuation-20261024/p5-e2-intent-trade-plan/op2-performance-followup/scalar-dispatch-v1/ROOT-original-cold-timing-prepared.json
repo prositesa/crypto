@@ -1,0 +1,47 @@
+{
+  "authority": "ROOT",
+  "status": "PREPARED_PENDING_QUIET_NO_NATIVE_EXECUTION",
+  "source": {
+    "source_head": "8ce96985ea502ccb756d47c1bc92f269f0d82f59",
+    "source_files": 1582,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-SCALAR-DISPATCH-SOURCE-20261028",
+    "ZIP": "dde6301260f89619678afd6967df98b89e19b7826fc5d9b2004558c622d8cae9",
+    "manifest_sha256": "3605183292b61cd432d0065f5a15679e4530b003d42bfff9e5cf996adcccea05",
+    "source_proof_sha256": "af1f4522a99173e6d23067bfc42a202174aca349c3b811b9300462e0ebee5658",
+    "static_sha256": "3424061f7fc08babaae319e325202dee309f3ad2cb32096975f5d2718f6375d0",
+    "native": 0
+  },
+  "helper_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\dev-timing-preparation\\run_whole_pfile_dev_timing_v1.py",
+  "unchanged_original_helper_sha256": "988ad692789ae13b70e04d53f50a00a5fd9cf9b38e7000f1b719b445131e50c5",
+  "integrated_review_sha256": "092b64890a64eda9c119ece6a5ca55ce7a404471faa1b209d4e58c5a7c5d88cc",
+  "affected_native197each_sha256": "12a94d236c7fcbe1990e4ea3649313b0fe09a57fcbe4342c85c702b1d1606380",
+  "required_OP2_thorough10000_sha256": "f15a3095aa4961eeb197daeb5993e0cf2125c13ced76fc19563851d8403b7e30",
+  "original_timing_controls_byte_exact_to_prior_cold_run": {
+    "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "pyproject.toml": "264452087e24c4ed6921f318ea775d0de668328491239fca255f9f4571b0052a",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/unit/execution/test_oms_properties.py": "c95e5cbbeb7897d886d702d1e1778b333a9cad0e600c34211e7450540be1af15"
+  },
+  "original_rule": "whole7 literalpytest seconds strictly below1.5; unchanged dev100 no seed/profile/CPU/warmup/retry override",
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\dev-timing-preparation\\run_whole_pfile_dev_timing_v1.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-SCALAR-DISPATCH-SOURCE-20261028",
+    "P5-E2-PFILE7-SCALAR-DISPATCH-20261028"
+  ],
+  "pre_execution_conditions": [
+    "All governed native containers absent and no agent native launcher racing; Root announces finite quiet window",
+    "Source1582/inverse/ZIP/allmembers/controls/image rechecked before and after",
+    "One reservation only; no repeat unchangedsource on failed timing"
+  ],
+  "old_RED_result": "44ddf53839e132cfac4b00cbc2b7554237dedd1f48b2c3d7ba11b688651cf5df",
+  "whole_E2_acceptance": false
+}

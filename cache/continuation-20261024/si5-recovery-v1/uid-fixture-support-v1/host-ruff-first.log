@@ -1,0 +1,23 @@
+scripts\linux_uid_peer_fixture.py:24:8: unused-import: [*] `sys` imported but unused
+scripts\linux_uid_peer_fixture.py:25:29: typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+scripts\linux_uid_peer_fixture.py:25:38: typing-only-standard-library-import: Move standard library import `collections.abc.Sequence` into a type-checking block
+scripts\linux_uid_peer_fixture.py:69:7: error-suffix-on-exception-name: Exception name `_StopBroker` should be named with an Error suffix
+scripts\linux_uid_peer_fixture.py:83:14: boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+scripts\linux_uid_peer_fixture.py:119:54: magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+scripts\linux_uid_peer_fixture.py:122:56: magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+scripts\linux_uid_peer_fixture.py:126:59: magic-value-comparison: Magic value used in comparison, consider replacing `4000` with a constant variable
+scripts\linux_uid_peer_fixture.py:175:57: magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+scripts\linux_uid_peer_fixture.py:210:5: boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+scripts\linux_uid_peer_fixture.py:250:17: magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+scripts\linux_uid_peer_fixture.py:307:37: magic-value-comparison: Magic value used in comparison, consider replacing `1000` with a constant variable
+scripts\linux_uid_peer_fixture.py:307:53: magic-value-comparison: Magic value used in comparison, consider replacing `1000` with a constant variable
+scripts\linux_uid_peer_fixture.py:323:36: magic-value-comparison: Magic value used in comparison, consider replacing `30` with a constant variable
+scripts\linux_uid_peer_fixture.py:336:9: os-chmod: [*] `os.chmod()` should be replaced by `Path.chmod()`
+scripts\linux_uid_peer_fixture.py:336:32: bad-file-permissions: `os.chmod` setting a permissive mask `0o660` on file or directory
+scripts\linux_uid_peer_fixture.py:383:26: magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+scripts\linux_uid_peer_fixture.py:389:36: magic-value-comparison: Magic value used in comparison, consider replacing `30` with a constant variable
+scripts\linux_uid_peer_fixture.py:413:5: start-process-with-no-shell: Starting a process without a shell
+tests\safebox\gate\test_admission.py:178:5: pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+Found 20 errors.
+[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).
+

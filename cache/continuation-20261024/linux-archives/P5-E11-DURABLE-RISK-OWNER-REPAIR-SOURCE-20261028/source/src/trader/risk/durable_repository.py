@@ -1,0 +1,488 @@
+"""E4/E11 separate native durable financial owner over the actual FULL Store binding.
+
+MemoryRiskRepository keeps its original policy and remains nondurable. This
+owner reuses the same native preparation, H1, cash, context and audit algorithms;
+only native durable-state copying and the actual pre-publication commit differ.
+"""
+
+from __future__ import annotations
+
+from asyncio import Lock as AdmissionLock
+from dataclasses import dataclass
+from threading import Lock
+from types import MappingProxyType, MethodType
+from typing import TYPE_CHECKING, Final
+
+from trader.risk.clock_source import OwnedClockConfig, _copy_clock_config, _new_clock_snapshot
+from trader.risk.durable_state import durable_state, encode_root, restore_root
+from trader.risk.market_source import OwnedMarketController
+from trader.risk.memory_store import (
+    _EXPIRY_ATTEMPTS,
+    _HASH,
+    AdmissionStamp,
+    AnchoredDecision,
+    BookSnapshot,
+    CashBudgetRejected,
+    Committed,
+    DecisionReceipt,
+    DecisionRequest,
+    InvalidCommit,
+    LifecycleApplied,
+    MemoryRiskRepository,
+    OwnedClockController,
+    PreparedDecision,
+    PreparedStateEvents,
+    RequestConflict,
+    Stale,
+    StateEventsCommitted,
+    _Book,
+    _cash_views,
+    _FeeAssociate,
+    _FeeCurrent,
+    _hold_fee_operations,
+    _ledger,
+    _lifecycle,
+    _lifecycle_unit,
+    _model,
+    _OwnedClock,
+    _raised,
+    _receipt,
+    _request,
+    _Root,
+    _stamp,
+    _state_audit,
+    _state_items,
+    _states,
+    _transition,
+    _trip_events,
+    _tuple,
+)
+from trader.risk.virtual_account import VirtualGenesisUnavailable, _PendingVirtual
+from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_ports import AuditWriteError, GateAnswer
+from trader_domain.risk_records import GENESIS_HASH
+from trader_domain.risk_reservations import ReservationLedger, expire
+from trader_domain.risk_state import StateStatus
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+    from contextlib import AbstractAsyncContextManager
+
+    from trader.risk.paper_config import PaperConfigurationOwner
+    from trader.risk.paper_guard import PaperGuardOwner
+    from trader.risk.reservations import LifecycleEvent
+    from trader.risk.virtual_account import VirtualAccount
+    from trader_domain.risk_state import RiskState
+
+_STORE_BINDING_SEAL: Final = object()
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class NativeFinancialStore:
+    """Closed native binding, issued only by the actual Store repository."""
+
+    _load: Callable[[], bytes | None]
+    _publish: Callable[[bytes | None, bytes], object]
+    _verify: Callable[[], None]
+    _seal: object
+    _source: object
+    _operations: tuple[object, object, object]
+
+    def __init__(
+        self,
+        load: Callable[[], bytes | None],
+        publish: Callable[[bytes | None, bytes], object],
+        verify: Callable[[], None],
+        *,
+        seal: object,
+    ) -> None:
+        if seal is not _STORE_BINDING_SEAL:
+            raise InvalidCommit("native financial Store binding refused")
+        if (
+            not isinstance(load, MethodType)
+            or not isinstance(publish, MethodType)
+            or not isinstance(verify, MethodType)
+        ):
+            raise InvalidCommit("native financial Store original methods required")
+        object.__setattr__(self, "_load", load)
+        object.__setattr__(self, "_publish", publish)
+        object.__setattr__(self, "_verify", verify)
+        object.__setattr__(self, "_seal", seal)
+        object.__setattr__(self, "_source", load.__self__)
+        object.__setattr__(self, "_operations", (load.__func__, publish.__func__, verify.__func__))
+
+    def _check(self) -> None:
+        if type(self) is not NativeFinancialStore or self._seal is not _STORE_BINDING_SEAL:
+            raise InvalidCommit("native financial Store binding changed")
+        for operation, original in zip(
+            (self._load, self._publish, self._verify), self._operations, strict=True
+        ):
+            if not native_method_matches(operation, self._source, original):
+                raise InvalidCommit("native financial Store original operations changed")
+        self._verify()
+
+    def load_snapshot(self) -> bytes | None:
+        self._check()
+        value = self._load()
+        if value is not None and type(value) is not bytes:
+            raise InvalidCommit("native financial Store returned foreign data")
+        return value
+
+    def publish(self, before: bytes | None, after: bytes) -> None:
+        self._check()
+        self._publish(before, after)
+        self._check()
+
+
+def native_method_matches(value: object, owner: object, original: object) -> bool:
+    if type(value) is not MethodType:
+        return False
+    return value.__self__ is owner and value.__func__ is original
+
+
+def _issue_native_financial_store(
+    load: Callable[[], bytes | None],
+    publish: Callable[[bytes | None, bytes], object],
+    verify: Callable[[], None],
+) -> NativeFinancialStore:
+    # Static confinement permits this call only in RiskPublicationRepository.native_binding.
+    if (
+        not isinstance(load, MethodType)
+        or not isinstance(publish, MethodType)
+        or not isinstance(verify, MethodType)
+    ):
+        raise InvalidCommit("native financial Store methods required")
+    if load.__self__ is not publish.__self__ or load.__self__ is not verify.__self__:
+        raise InvalidCommit("native financial Store methods name different owners")
+    verify()
+    return NativeFinancialStore(load, publish, verify, seal=_STORE_BINDING_SEAL)
+
+
+class DurableRiskRepository:
+    """Native LIVE calculation state published only after actual FULL Store commit."""
+
+    @staticmethod
+    def _current(root: _Root, book: RiskBook) -> AdmissionStamp:
+        return MemoryRiskRepository._current(root, book)  # noqa: SLF001 - same native metadata operation
+
+    @staticmethod
+    def _find(root: _Root, key: tuple[RiskBook, str], content: bytes) -> DecisionReceipt | None:
+        return MemoryRiskRepository._find(root, key, content)  # noqa: SLF001 - same native request identity
+
+    def __init__(
+        self,
+        store: object,
+        *,
+        states: tuple[RiskState, ...],
+        ledgers: tuple[ReservationLedger, ...],
+        clock_config: OwnedClockConfig,
+    ) -> None:
+        if type(store) is not NativeFinancialStore:
+            raise InvalidCommit("actual native FULL financial Store binding required")
+        _tuple(states)
+        _tuple(ledgers)
+        if len(ledgers) != 1 or ledgers[0].book is not RiskBook.LIVE:
+            raise InvalidCommit("durable native owner requires exactly its LIVE ledger")
+        copied = tuple(durable_state(value) for value in states)
+        if not copied or any(value.book is not RiskBook.LIVE for value in copied):
+            raise InvalidCommit("durable native owner requires its explicit LIVE states")
+        if len({value.scope for value in copied}) != len(copied):
+            raise InvalidCommit("durable native state slots repeated")
+        configured = _copy_clock_config(clock_config)
+        initial = _Root(
+            GENESIS_HASH,
+            MappingProxyType({RiskBook.LIVE: _Book(0, copied, _ledger(ledgers[0]), (), None)}),
+            MappingProxyType({}),
+            MappingProxyType({}),
+            (),
+            _OwnedClock(
+                configured.source,
+                _new_clock_snapshot(policy=configured.policy, samples=(), invalidated=False),
+            ),
+            None,
+        )
+        self._store = store
+        current = store.load_snapshot()
+        if current is None and any(value.status is not StateStatus.UNRESTORED for value in copied):
+            raise InvalidCommit("new durable Store requires an UNRESTORED native baseline")
+        self._root = initial if current is None else restore_root(initial, current)
+        self._publication = Lock()
+        self._admissions = {RiskBook.LIVE: AdmissionLock()}
+        self._paper_configurations: Mapping[RiskBook, PaperConfigurationOwner] = MappingProxyType(
+            {}
+        )
+        self._clock_controller = OwnedClockController(self, configured)
+        self._market_controller = OwnedMarketController(self)
+        actual = self.financial_snapshot()
+        if current is None:
+            store.publish(None, actual)
+        elif actual != current:
+            raise AuditWriteError("native financial restoration changed")
+
+    def _capture_root(self) -> _Root:
+        with self._publication:
+            return self._root
+
+    def financial_snapshot(self) -> bytes:
+        return encode_root(self._capture_root())
+
+    def is_durable(self) -> bool:
+        actual = self._store.load_snapshot()
+        if actual is None or actual != self.financial_snapshot():
+            raise AuditWriteError("actual FULL financial Store is not current")
+        return True
+
+    def _persist(self, before: _Root, after: _Root) -> None:
+        try:
+            self._store.publish(encode_root(before), encode_root(after))
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+            raise AuditWriteError("native financial Store did not commit") from exc
+
+    def clock_source(self) -> OwnedClockController:
+        return self._clock_controller
+
+    def market_source(self) -> OwnedMarketController:
+        return self._market_controller
+
+    def virtual_account(self, book: RiskBook) -> VirtualAccount | None:
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact native book required")
+        return None
+
+    def paper_configuration(self, book: RiskBook) -> PaperConfigurationOwner | None:
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact native book required")
+        return None
+
+    def paper_guard(self, book: RiskBook) -> PaperGuardOwner | None:
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact native book required")
+        return None
+
+    def admission(self, book: RiskBook) -> AbstractAsyncContextManager[None]:
+        if type(book) is not RiskBook or book not in self._admissions:
+            raise InvalidCommit("native durable book is not configured")
+        return self._admissions[book]
+
+    def read(self, book: RiskBook) -> BookSnapshot | None:
+        """Return a detached coherent view without changing status or consuming IDs."""
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        root = self._capture_root()
+        current = root.books.get(book)
+        if current is None:
+            return None
+        return BookSnapshot(
+            AdmissionStamp(book, current.revision, root.head),
+            tuple(durable_state(state) for state in current.states),
+            _ledger(current.ledger),
+            _cash_views(current),
+        )
+
+    def lookup(self, request: DecisionRequest) -> DecisionReceipt | None:
+        """Return the original exact-request result, never a refreshed approval.
+
+        A RecheckRequest answers the recheck committed for that prior record, if any.
+        """
+        _, key, content = _request(request)
+        root = self._capture_root()
+        receipt = self._find(root, key, content)
+        return None if receipt is None else _receipt(receipt, state_copy=durable_state)
+
+    def load_context(self, record_hash: str) -> AnchoredDecision | None:
+        """Read references retained independently in the committed association index."""
+        try:
+            key = _HASH.validate_python(record_hash, strict=True)
+        except ValueError as exc:
+            raise InvalidCommit("invalid record reference") from exc
+        root = self._capture_root()
+        value = root.contexts.get(key)
+        return (
+            None
+            if value is None
+            else AnchoredDecision(
+                value.context_hash, value.release_sha256, value.context_bytes, value.record_bytes
+            )
+        )
+
+    @_hold_fee_operations
+    def commit(
+        self, associate: _FeeAssociate, fees_current: _FeeCurrent, unit: PreparedDecision
+    ) -> Committed | Stale | CashBudgetRejected:
+        """Validate outside the tiny lock, then publish one complete private root."""
+        if type(unit) is not PreparedDecision:
+            raise InvalidCommit("exact prepared decision required")
+        request, key, content = _request(unit.request)
+        base = self._capture_root()
+        previous = self._find(base, key, content)
+        if previous is not None:
+            return Committed(_receipt(previous, state_copy=durable_state), duplicate=True)
+        expected = _stamp(unit.expected)
+        if expected.book is not key[0]:
+            raise InvalidCommit("stamp belongs to another book")
+        current = self._current(base, key[0])
+        if expected != current:
+            return Stale(current)
+        if (
+            isinstance(base.books[key[0]].virtual, _PendingVirtual)
+            and _model(GateAnswer, unit.answer).verdict.effect is IntentEffect.RISK_INCREASING
+        ):
+            raise VirtualGenesisUnavailable("the virtual account has not been initialized")
+        candidate, returned = MemoryRiskRepository._prepare(  # noqa: SLF001 - original native preparation
+            base, unit, request, key, content, expected, state_copy=durable_state
+        )
+        fee_association = associate(self, base, candidate, key)
+        with self._publication:
+            latest = self._root
+            previous = latest.receipts.get(key)
+            if (
+                latest is base
+                and previous is None
+                and latest.books[key[0]].revision == expected.revision
+                and latest.head == expected.audit_head
+                and (
+                    fee_association is None
+                    or fees_current(
+                        fee_association[0],
+                        base,
+                        fee_association[1],
+                        fee_association[2],
+                        fee_association[3],
+                        fee_association[4],
+                        fee_association[5],
+                    )
+                )
+            ):
+                if candidate is not None:
+                    self._persist(base, candidate)
+                    self._root = candidate
+                decided = True
+            else:
+                decided = False
+        if decided:
+            return returned
+        # A competing identical request may have committed during preparation.
+        # Capture that index under the lock; compare/copy only after releasing it.
+        if previous is not None:
+            if previous.request_content != content:
+                raise RequestConflict("concurrent intent key has different original content")
+            return Committed(_receipt(previous, state_copy=durable_state), duplicate=True)
+        return Stale(self._current(latest, key[0]))
+
+    def apply_lifecycle(
+        self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent
+    ) -> LifecycleApplied | Stale:
+        """Apply one supplied lifecycle fact to the stored ledger by CAS, like commit.
+
+        The book revision moves by one; the audit head stays. An exact retry is
+        answered before the stale check, publishes nothing and repeats the faults
+        its fact raised. Dispatch sends nothing and reads no clock, so its Phase 5
+        caller expires or rechecks first under the same stamp. A refused or
+        malformed event raises InvalidCommit.
+        """
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        stamp = _stamp(expected)
+        if stamp.book is not book:
+            raise InvalidCommit("stamp belongs to another book")
+        copied = _lifecycle(event)
+        base = self._capture_root()
+        before = self._current(base, book)
+        stored = base.books[book].ledger
+        transition = _transition(stored, copied)
+        if transition.duplicate:
+            return LifecycleApplied(
+                before,
+                before,
+                _ledger(stored),
+                duplicate=True,
+                faults=_raised(stored, copied),
+            )
+        if stamp != before:
+            return Stale(before)
+        candidate, applied = _lifecycle_unit(base, before, transition)
+        with self._publication:
+            latest = self._root
+            published = latest is base
+            if published:
+                self._persist(base, candidate)
+                self._root = candidate
+        return applied if published else Stale(self._current(latest, book))
+
+    def commit_state_events(self, unit: PreparedStateEvents) -> StateEventsCommitted | Stale:
+        """Publish one audited state transition of a book by CAS, like commit (task P4-15).
+
+        Validated off-lock: the records chain from the expected head, events first; each update
+        has its one exact state record; every trip that leaves or joins a state slot of the book
+        has its own event (an AuditWriteError otherwise). The audit tap gets the records inside
+        the publication section, before the swap, only while its own head is the store's: a
+        refusal raises AuditTapRefused and publishes nothing, so a partly written earlier unit
+        never forks the chain. A moved book revision, audit head or root answers Stale and
+        publishes nothing; a replayed unit is therefore always Stale.
+        """
+        if type(unit) is not PreparedStateEvents:
+            raise InvalidCommit("exact prepared state events required")
+        expected = _stamp(unit.expected)
+        base = self._capture_root()
+        current = self._current(base, expected.book)
+        if expected != current:
+            return Stale(current)
+        book = base.books[expected.book]
+        records = _state_audit(unit.records, expected)
+        states = _states(book, unit.state_updates, records, state_copy=durable_state)
+        _trip_events(book.states, states, records)
+        after = AdmissionStamp(expected.book, expected.revision + 1, records[-1].record_hash)
+        # Distinct copies for the caller and the tap, made before the lock.
+        returned = StateEventsCommitted(
+            expected, after, _state_items(records), tuple(durable_state(state) for state in states)
+        )
+        books = dict(base.books)
+        books[expected.book] = _Book(
+            after.revision, states, book.ledger, book.cash_holds, book.virtual
+        )
+        candidate = _Root(
+            after.audit_head,
+            MappingProxyType(books),
+            base.receipts,
+            base.contexts,
+            (*base.records, *(record.to_json().encode("ascii") for record in records)),
+            base.clock,
+            base.market,
+        )
+        with self._publication:
+            latest = self._root
+            published = latest is base
+            if published:
+                self._persist(base, candidate)
+                self._root = candidate
+        return returned if published else Stale(self._current(latest, expected.book))
+
+    def expire_due(self, book: RiskBook, now_utc_ns: int) -> LifecycleApplied | None:
+        """Tombstone each never-dispatched approval at or past its TTL; None: none due.
+
+        now_utc_ns is the owned exchange-corrected time of the caller; no clock is
+        read here. DISPATCHED and UNKNOWN reservations never expire. A lost race
+        is recomputed on the latest root, at most _EXPIRY_ATTEMPTS times.
+        """
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        for _attempt in range(_EXPIRY_ATTEMPTS):
+            base = self._capture_root()
+            before = self._current(base, book)
+            try:
+                transition = expire(base.books[book].ledger, now_utc_ns)
+            except ValueError as exc:
+                raise InvalidCommit(f"expiry refused: {exc}") from exc
+            if not transition.changed:
+                return None
+            candidate, applied = _lifecycle_unit(base, before, transition)
+            with self._publication:
+                swapped = self._root is base
+                if swapped:
+                    self._persist(base, candidate)
+                    self._root = candidate
+            if swapped:
+                return applied
+        raise InvalidCommit("expiry lost every bounded publication race; nothing published")

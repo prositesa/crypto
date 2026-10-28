@@ -1,0 +1,12 @@
+{
+  "authority": "ROOT routine path correction approved; no extra approval hold",
+  "parent_claim_sha256": "6f01b75cb2706a33865b521edf32c4c9c7afb5f6af5efc82b53e55ce4edafa7b",
+  "old_path": "tests/safebox/venues/test_deny_entry_casefold.py",
+  "new_path": "tests/safebox/test_deny_entry_casefold.py",
+  "same_exact_test_sha256": "99171eea4c0188e468f0935afaac7232c7fdcd758e0cdff11f7732dc4fe31944",
+  "reason": "Existing requested venues subdirectory was absent; Ruff INP001 correctly refuses implicit namespace. Move same one test into existing tests/safebox package; exactly one FILE row still, no extra package or lint waiver.",
+  "original_INP001_log_sha256": "3090ec9116a07c4a1299b8b1851015544a230727030183c45cfb0b7974491204",
+  "original_format_exit": 0,
+  "original_mypy_exit": 0,
+  "before_move": true
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "CLAIMED_SOURCE",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji",
+  "branch": "codex/p5-e2-order-state",
+  "pr": 20,
+  "base": "4f4db61e276832affcdbe30fa5172b8f721c4f90",
+  "owned": [
+    "src/trader/sys/service/production_ports.py",
+    "tests/unit/execution/test_dispatch.py"
+  ],
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "effective": [
+    "E8 actual durable DispatchContextSource; E11 actual tx2 before dispatch",
+    "AR-P-05-DISPATCH: dispatch.py imports Domain only; no Store/OMS dependency",
+    "AR-P-05-TRADEFACE: only trader.sys.service composes private Binance trade-face",
+    "AMENDMENT4 per-venue identity; AMENDMENT5 keyless Core gate RPC",
+    "Q-SI3-1/A3 custody does not grant exchange writes"
+  ],
+  "goal": "Supply existing DispatchContextSource from actual DbJournal committed SENT row and its audited canonical WriteRequest; read-only, exact native scope/key/request/hash binding, explicit deadline. No authority/token/send/mark_sent/verified exchange outcome minted.",
+  "inputs": {
+    "src/trader/adapters/binance/trade_face.py": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c",
+    "src/trader/store/journal_db.py": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a",
+    "src/trader/store/repos/base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "future_dependencies": [
+    "actual Domain dispatcher/ExecEngine, risk receipt durable ledger bridge and K1-K4",
+    "actual Registry/Rate/Profile/SoftwareLiveLock service composition",
+    "SI5 real peer gate.read/gate.write, SI6 guard and live authority",
+    "actual Guard PROTECT_FILL consumer and Recon VERIFY_ORDER consumer; no fake handler"
+  ],
+  "native": "HOLD until committed frozen source AST/request preflight; meaningful new real-Store cases + affected architecture only",
+  "retained": "fill196436a3, Bus2daf96ab, E2 functionalbbf4ef97 retained; E2 cold2.24s strict1.5 RED; no repeated GREEN/full phase credit"
+}

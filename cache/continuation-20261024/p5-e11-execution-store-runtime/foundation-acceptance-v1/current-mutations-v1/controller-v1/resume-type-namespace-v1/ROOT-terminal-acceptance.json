@@ -1,0 +1,431 @@
+{
+  "status": "ROOT_ACCEPTED_BOUNDED_FINITE14_NATIVE_B_GREEN",
+  "reviewer": "ROOT01a18144/win-naji",
+  "utc": "2026-10-28T23:52:54.250491+00:00",
+  "author_qualification_sha256": "f5bcf127fd41bc86f6be6fe63937e513e1e73ccd569e677874c3a406547422e0",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "files": 1685,
+  "manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "ZIP_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "controls": {
+    "controller.py": "69009b2ae47d6a4bf92f154edb656daf471092fdac93942afdbc65dfd3809834",
+    "inner.py": "9678132d238cdf24832728532e1d1c1ec97c740b2eecfdda9383777a7df9042f",
+    "m5_common.py": "886ddf215daead5eb95f3fb7d960c4e545cd6f993e99e4f416bb59c8710a1321",
+    "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
+    "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
+    "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
+    "plan.json": "bc216c81c1aaf3573da83e00c47c855110fcdfb51b6956af29a077dad0250da9",
+    "proofs.json": "8d7921471eca84e97a0f806a0403ab1b131761355e5a39c61a28585ce6438f3a",
+    "selfcheck.py": "ef56f50c1e1af6e900ae5ec833c5689dc9cae9c9da36c30e1975b1ea841e784e",
+    "retention.json": "21538ec9d74f4b1ea83c0e01d30893b23e7034435f2566d8761f03d141a220e0"
+  },
+  "root_release_sha256": "8ddf7eb5205fba4159a523a3857cc854ff2a8f78a26af00fe141fc54e4681f41",
+  "peer_review_sha256": "b651e7260155befeaa7bff17bf7137bb608b53bea75457f57f4d07891a55a32d",
+  "retained_processes": 2,
+  "fresh_processes": 27,
+  "actual_total": 29,
+  "original_baseline_passed": 16,
+  "fresh_restored_positive_cases": 18,
+  "fresh_mutant_failed_CALLs": 15,
+  "mutants_killed_and_fresh_restored": 14,
+  "fresh_artifact_hashes_checked": 165,
+  "retained_artifact_hashes_checked": 18,
+  "source_inventory_ZIP_member_recheck": true,
+  "source_scan_pruning": "Exact original pinned gate PRUNED_DIRECTORIES parsed with AST, including TOOL_CACHE_DIRECTORIES; no gate/test import.",
+  "root_host_audit_refusal_preserved": {
+    "session": 74821,
+    "exit": 1,
+    "cause": "Initial Root offline scan incorrectly omitted the original gate pruning. Only extra was scripts/__pycache__/linux_gate.cpython-314.pyc; all1685tracked bytes match, none missing. Native source/controller and allraw unchanged; no native rerun."
+  },
+  "WORK_identity_basis": "Held reviewed controller before/after native attestations; Root does not claim a post-container WORK filesystem read.",
+  "raw_audit": "Each actual official report, full observer and nonempty raw log hashed, exact canonical mapping/source/config/origin, complete setup/CALL/teardown, exact exits/counts and no skips/errors/deselection. Held reviewed predicates re-evaluated plus independent named assertion/DID NOT RAISE checks. Exact extended absolute Windows reads throughout.",
+  "M5_85": "Sole semantic exception pre-approved Root2afe; exact nativeSQLite IntegrityError args[audit was late] and all original source frames/terminal connection.execute. Other13 namedtest AssertionError or DID NOT RAISE only.",
+  "audited_trials": [
+    {
+      "name": "baseline",
+      "retained": true,
+      "pid": 15,
+      "outcomes": {
+        "passed": 16
+      },
+      "raw_sha256": "9879c9c7098d8d61430637ccf22186e83eec3cd034694bdd8ea3e3f413c21096",
+      "official_sha256": "44da9ebd93122f06c204736ad1490eed5b13b57ac21bf98e7c8dad9b44358f7c",
+      "observer_sha256": "bc63a2308691ae0885323041a1de72afc5014ae0c6a91d6b3331c408b0993e8b",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "01-M5-07",
+      "retained": true,
+      "pid": 37,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "6050ad157ef889250ef87155eccf1fd64c535a1f984ed364529e87e88485b3b6",
+      "official_sha256": "d793ffb5922542c02a56f9210096f6bf453f084005b82cbb9ad4b49151d287f5",
+      "observer_sha256": "b3b8b70f88bffbe4f0a3b0ae3393759c6588167be96429653fd4e831b5c540cf",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "01-M5-07-restored",
+      "retained": false,
+      "pid": 15,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "808dfae1ed8f9fdc74e04e9f4daf48a799b85ea62a74ce685b5f7c7368c58182",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "eabeb0530dfcd03caa90c1926406dfd914ae419878f9d187fbf77c6555565490",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "02-M5-08",
+      "retained": false,
+      "pid": 18,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "de3580659eb70003c9c35896583bc4d523c1a21b376962c96f21139ac3077976",
+      "official_sha256": "6be2c467d88e6941335594d4586b1449dd21ab3831b86ae24916916c72b118a4",
+      "observer_sha256": "7a9e132b71e42ed831648cdddc5acfef8b2a322193290016fd066e9bb242454c",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "02-M5-08-restored",
+      "retained": false,
+      "pid": 21,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "1a66abe03b6728e6f464afeaafc29f0b4ee7a563d2b6a2dc77c82c9c357a9fe3",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "ebc88f7609cdb6cfb1196fa7a34e63f3c88e863e4de0097737e3c84d7f1ce824",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "03-M5-85",
+      "retained": false,
+      "pid": 24,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "8ece9edb08aca0702053c61494de81479a80b46c040146b4db07eca1c287190b",
+      "official_sha256": "83c24c1c68413c01f9964dd470a16fe53f2402361ecbba3aefff28eb57b5b9de",
+      "observer_sha256": "cafdbc521b5048db6ef6e79d26e3c6a0f391cb098313f04369ee02e3dc8835f7",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "EXACT_M5_85_SEMANTIC_CALL"
+    },
+    {
+      "name": "03-M5-85-restored",
+      "retained": false,
+      "pid": 27,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "d62f482d9de36872beca4d01c122773df2e49e635874671e02ccaa240a3ca03a",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "bc8cbe4aec8084cf89bdeb1532718d49f2821387897c18c1a7c5f9370e9d250e",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED",
+      "retained": false,
+      "pid": 30,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "9c3f747b9db3cb2edc348804323bf7a3a83b7264f67b16839bf1bc87cab64160",
+      "official_sha256": "3900d7dbfd2bc1632a09f90b7acaf343f5486823a57a7753b796f885ce835f81",
+      "observer_sha256": "76906bee786e3807060f5159ce94358e9b11106e8f16d3b340de7591553045a4",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "04-E4-EXPLICIT-AUDIT-TRIGGER-REMOVED-restored",
+      "retained": false,
+      "pid": 33,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "d75f24109b330b5925db942b8956d9758c13d5f5102920d8a97687fb7df45420",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "1981da55973ac85033c87f3e52bff2d9411f5e9e21d2c66db4257bc1a93e3d78",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "05-E4-EXPLICIT-CORE-NORMAL",
+      "retained": false,
+      "pid": 36,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "52245e6fce28f5f24a790bbaabad7ea91c1ab302b6cbb30060d865d9addab7fc",
+      "official_sha256": "76683d171e43536cb8447544666b7e181a6b0132a9d31ce4705c099ea0b2cfe2",
+      "observer_sha256": "6d3027a5dba0ba1acc026ff09b1202aef75d5b67ce71e6f57e95281317c536f4",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "05-E4-EXPLICIT-CORE-NORMAL-restored",
+      "retained": false,
+      "pid": 38,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "036bb9390fb408c39eb19a61d865bc4044aa29eeea8139e62a988a5a83930a4d",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "c3f660edd876f6a906563005229042f9ba68a695abe7b11573e86ca4269888bb",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "06-E5-EXPLICIT-FSYNC-SKIP",
+      "retained": false,
+      "pid": 40,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "f143a69f80d1c7cc5ca62a47545e23ac3c7b15b9e4d1d3b692d15c10c17fd983",
+      "official_sha256": "2095b418014ea4a32bad1d6d7357532a3a02d0ea278e977f8cf43b537b3346a9",
+      "observer_sha256": "b1b5c3687ad41efe9356d7a0fc872d6635709c9250d6d0625243da078e0472ec",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "06-E5-EXPLICIT-FSYNC-SKIP-restored",
+      "retained": false,
+      "pid": 42,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "0cd644fd40330429ec4c9aedb5c39f6dfd25770b8a253697bc892efb822968d7",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "c9a60ee3afd21cc2f2d7275da8e60df2a2a2f56cc9ce4164b8f755f1883ade56",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "07-E5-EXPLICIT-REPLAY-TWICE",
+      "retained": false,
+      "pid": 44,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "461492c79a4f1fa8d626e96f21d34fa4e60c13bc69d4a50e155f3a30bd6a8767",
+      "official_sha256": "6ced3c2256c581e0ac54eb622810e29d61909d6adcb792000f1dee59ca033326",
+      "observer_sha256": "8a1170da30fbc797f49423a9266bd882eacee6cc634ebb54f882b69aa8f41ee5",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "07-E5-EXPLICIT-REPLAY-TWICE-restored",
+      "retained": false,
+      "pid": 47,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "99d161a645be50b349f708e7258256d26012e07682341df9edd3b5d8fc1da2cf",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "2314d69d86b2f62d0e8ddc34331028628412a2c4c1367432dd83cdb25a565f2a",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "08-E5-EXPLICIT-ENTRY-FALLBACK",
+      "retained": false,
+      "pid": 50,
+      "outcomes": {
+        "failed": 3
+      },
+      "raw_sha256": "752f0bb086c56a6905c9458d6efee910fce18f2240e76a1236e9b7c9dc6a19f3",
+      "official_sha256": "f84933aa602e38d13403135805f2a2d4dfd279fa60151d816c6ed0ac336cb6ff",
+      "observer_sha256": "e4b7314a4dacb24a3d1dcb9490279972e25b974e5b1056309ddba57fab57b094",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "08-E5-EXPLICIT-ENTRY-FALLBACK-restored",
+      "retained": false,
+      "pid": 54,
+      "outcomes": {
+        "passed": 3
+      },
+      "raw_sha256": "323093b1d87135d3917cc3d45e9d410ae649c19f1b2cb18d7a212666c1ec2046",
+      "official_sha256": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+      "observer_sha256": "64fe55d225e30044f9d2a95134ba3aff947871054afdd83071c37fa3b1d19555",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "09-NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "retained": false,
+      "pid": 58,
+      "outcomes": {
+        "failed": 1,
+        "passed": 1
+      },
+      "raw_sha256": "15552aee6f0e8e38d576267ffc8ec60ca405190b70545cb9d56c0207b7f3f783",
+      "official_sha256": "76aadca50d06be665326c14be77745e7a923eb5f23cfca2038cddae580eb2ccd",
+      "observer_sha256": "8d46c3ca6246ed7c8e40618114540399b6470954caa2744f247d43a386b08dce",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "09-NEW-E2-CF-06-APPROVED-BODY-REWRITE-restored",
+      "retained": false,
+      "pid": 61,
+      "outcomes": {
+        "passed": 2
+      },
+      "raw_sha256": "eb2c56f13514f03d432cc0ee76d9da7d022031f3da3f4550bc77cb6aa77475ec",
+      "official_sha256": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+      "observer_sha256": "61a30426c8d7d378517a6e74719a36e8349fa12948d04f66c446fd403e8c5506",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "retained": false,
+      "pid": 64,
+      "outcomes": {
+        "failed": 1,
+        "passed": 1
+      },
+      "raw_sha256": "0678c33557dc33a7aa3c43811e7485500ec13b20bc60780ea2a615fd14c6b1c6",
+      "official_sha256": "a4cb30c22e52894cc30b5c652500e7510522b40e720045378da9e02628437ae6",
+      "observer_sha256": "5871ff48c76c45186e4138ec4086d62da831029d47b073f78e2e2a1489ccdcd8",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "10-NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION-restored",
+      "retained": false,
+      "pid": 67,
+      "outcomes": {
+        "passed": 2
+      },
+      "raw_sha256": "8bf287852cf0992ded0eb469650d8a70b9e5df86fee27d0a19223167ff5193c3",
+      "official_sha256": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+      "observer_sha256": "60aa64019c8ec758413871c1abba6d5a28c4ce0787c78fd69f7429e2e46a085c",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "11-M5-83",
+      "retained": false,
+      "pid": 70,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "31de55b947cba02e2ffc2d2b3288dc01c91a822f619d4356befcee371a759cf7",
+      "official_sha256": "18c0e7b008a6b722a6824153433cc381d33676656509ad265fc57fb7fe2fd0ff",
+      "observer_sha256": "80d8b0c2e0e8d68daafb1c7eb047dfdab333ca011eadd487a9897677fc8e29ee",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "11-M5-83-restored",
+      "retained": false,
+      "pid": 72,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "1d4a11fc90a7086c182cc06bc43bebeb59a36928082944ef103c86041aa4cf49",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "3bc4dbc122607a64748981b8b41370ac9063e1b577e2b2d2890ecaa6adbf59f5",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "12-E8-EXPLICIT-CM-ALGO-VERIFIED",
+      "retained": false,
+      "pid": 74,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "d63550e30e18607f194df80228e2a8b117c93fc0041c328d73c61f0da6cd3fd5",
+      "official_sha256": "76db049a3689f8126ff450f0d2ce724ac2a245a4a45d66f9f4c9de566b99dbce",
+      "observer_sha256": "c846b96116fea334e0b11629a5dd63f1a6381ca1270bb75b968bfa3fac0d6e21",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "12-E8-EXPLICIT-CM-ALGO-VERIFIED-restored",
+      "retained": false,
+      "pid": 76,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "818471def591c9f64bfe0125b52112f949d00ec9633edcbbf0414328a7f152ef",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "afc5ecad6e33fc30dd5dc0a0535c2868e7375da75e754439958d67a6f7314eeb",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "13-E8-EXPLICIT-PHASE-LICENCE",
+      "retained": false,
+      "pid": 78,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "11d8ab93e8412e0d32399dc2c88e685f0923ea2fc9b552728e393e4bc556ab44",
+      "official_sha256": "e472db7951157ba9682168341a419cfa49c22a557fa03d2402ae9c9a54f8ef6b",
+      "observer_sha256": "6029c146f752a77ea77d1faf9ecf6bc65bd942a0efdf311a3ffbceb6e9db7186",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "13-E8-EXPLICIT-PHASE-LICENCE-restored",
+      "retained": false,
+      "pid": 80,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "b7b3aa92344a38bedb2ba74f765049f69319b8af87f14816cc3a4df38eeb870a",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "073f9e4521c9273382f3c1ccadbcdfeab683a443d55fba12ba0e313a4a4641e3",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    },
+    {
+      "name": "14-M5-27",
+      "retained": false,
+      "pid": 82,
+      "outcomes": {
+        "failed": 1
+      },
+      "raw_sha256": "b2d8df6c4923616ceb9ce5fc6466fadc3b6f650c65cb77a5aa984c356c89b03d",
+      "official_sha256": "9f00a64212d0c96ecd02285f67a0b4a981df3ec9b1a2b71c6f3d07f93803b851",
+      "observer_sha256": "5316e8ae52f31d27284100970dd5e65c6c8c4e730fe8715a4f3592c09d86faa0",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": "NAMED_TEST_ASSERTION_ONLY"
+    },
+    {
+      "name": "14-M5-27-restored",
+      "retained": false,
+      "pid": 84,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "6edbdf6855c1e52b6d4717078920b961e1ebf9a67b233ef94fd73219a3da75b8",
+      "official_sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+      "observer_sha256": "4033856004d46316647ec90a13039b02e4ee72b00ff8e1cf83425d599311e85c",
+      "all_three_phases_exact_origins": true,
+      "causal_policy": null
+    }
+  ],
+  "original_whole_attempt": "Preserved original RED_OR_UNQUALIFIED unchanged;2real retained processes namespace-only requalified, not replayed.",
+  "limits": [
+    "Bounded14 faults, no unknownM5aliases/F7replay",
+    "ARM56 original timeout137 remains INCOMPLETE; userrejected L1fixture and it was never applied",
+    "No wholeE11/P5/P6/fullgate/merge/deployment acceptance"
+  ]
+}

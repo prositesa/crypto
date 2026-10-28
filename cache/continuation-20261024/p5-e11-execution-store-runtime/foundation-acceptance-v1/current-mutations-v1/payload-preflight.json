@@ -1,0 +1,349 @@
+{
+  "status": "TEN_SOURCE_PAYLOADS_PREPARED_NATIVE0_ONE_NEW_WITNESS_AND_M5_85_POLICY_PENDING",
+  "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+  "rows": [
+    {
+      "id": "M5-07",
+      "rule": "RemoveonlynativeDKuniqueness; keepNOTNULL/clientunique/allchecks",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/store/migrations/0001_core.sql",
+      "scope": null,
+      "base_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\M5-07.sql",
+      "payload_sha256": "8104fe4d7ee98aeab301fcdaa416ff57a3efcd137c3140880a70c1fc85bd66ff",
+      "edits": [
+        {
+          "old": "    dk TEXT PRIMARY KEY,\n",
+          "new": "    dk TEXT NOT NULL,\n"
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "status": "STATIC_SOURCE_QUALIFIED_NATIVE0",
+      "native": 0,
+      "credit": 0,
+      "test_sha256": "b73d74253db8a1e18f2486e79d36affbbd72dc57e1f0316f2526760dc56e09b8",
+      "witness_AST_sha256": "d329832a56009f71198466b31e03b6de207b2c6cd11ef92649e6c3cdf8756755",
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d.bin",
+      "base_backup_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\M5-07.diff",
+      "patch_sha256": "c870f72f40c8ce5a4f2ac8766d2eb871da403545e8091d6bf9c58cf652134eb2"
+    },
+    {
+      "id": "M5-08",
+      "rule": "SQLrevisionCAS->blindupdate, retainnativevalidation/audit/rowcount",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/store/repos/base.py",
+      "scope": "Repository.replace",
+      "base_sha256": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\M5-08.py",
+      "payload_sha256": "50133a9cdce1da1e2a5e5db0e50fc5ab1f8ed55c691ced796be1a9bf8efd7ba1",
+      "edits": [
+        {
+          "old": "                    + \" AND revision=?\"\n",
+          "new": ""
+        },
+        {
+          "old": "writer.execute(sql, (*changed.values(), *key, expected_revision))",
+          "new": "writer.execute(sql, (*changed.values(), *key))"
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "status": "STATIC_SOURCE_QUALIFIED_NATIVE0",
+      "native": 0,
+      "credit": 0,
+      "test_sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775",
+      "witness_AST_sha256": "2424ee9cad485946a7c45cbf981653656bc878653d220f8100e665d55c72b73e",
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0.bin",
+      "base_backup_sha256": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\M5-08.diff",
+      "patch_sha256": "dc7b2d88580b15ac18756771d76305c743567b82d300b068ddacafa99965ec97"
+    },
+    {
+      "id": "M5-85",
+      "rule": "ActualeffectINSERTbeforeaudit, predictednextsequencefromrealnativehead onlynecessaryforreorder",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/store/repos/base.py",
+      "scope": "Repository.insert",
+      "base_sha256": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\M5-85.py",
+      "payload_sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b",
+      "edits": [
+        {
+          "old": "                audit = Audit(writer, self.clock).append_pending(\n                    \"ROW_INSERT\", payload, self.context\n                )\n                insert_pending(writer, record, audit.sequence)\n",
+          "new": "                next_sequence = Audit(writer, self.clock).head().sequence + 1\n                insert_pending(writer, record, next_sequence)\n                audit = Audit(writer, self.clock).append_pending(\n                    \"ROW_INSERT\", payload, self.context\n                )\n"
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "policy": "ROOT_SEMANTIC_ADJUDICATION_REQUIRED_UNDECIDED",
+      "status": "STATIC_SOURCE_QUALIFIED_NATIVE0",
+      "native": 0,
+      "credit": 0,
+      "test_sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775",
+      "witness_AST_sha256": "f838c8efbdb8beff1e0fd272b4416b1ac5a83c0acf72a1ded368c55b13f3ea40",
+      "semantic_proposal": {
+        "phase": "call",
+        "exception_module": "sqlite3",
+        "exception_qualname": "IntegrityError",
+        "args": [
+          "audit was late"
+        ],
+        "first_badresult": "actualSQLite require_prior_audit BEFOREINSERT trigger seesnoROW_INSERTauditseq forNEW.audit_seq",
+        "required_native_source_frames": [
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+          "src/trader/store/repos/base.py::Repository.insert.apply",
+          "src/trader/store/repos/base.py::insert_pending",
+          "src/trader/store/connection.py::WriterConnection.execute"
+        ],
+        "connection_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+        "trigger_in_test_AST_pinned": true,
+        "payload_has_no_explicit_raise_fakeexception_or_testnamebranch": true,
+        "othererrors_credit": false,
+        "Root_approval": "UNDECIDED; explicitRootreview/releasewithpins beforeanytrial"
+      },
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0.bin",
+      "base_backup_sha256": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\M5-85.diff",
+      "patch_sha256": "dc846dbb70071b927e718480747f0debc0f4aa85da140de9ec13858a76b5d54f"
+    },
+    {
+      "id": "E4-EXPLICIT-AUDIT-TRIGGER-REMOVED",
+      "rule": "OriginalE4auditupdate trigger removed; allotherDDLincldelete trigger held",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/store/migrations/0001_core.sql",
+      "scope": null,
+      "base_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E4-EXPLICIT-AUDIT-TRIGGER-REMOVED.sql",
+      "payload_sha256": "847b77f2630baa97bed9619443135fcb8bb99110cb0056b6f4c343ed7be6187a",
+      "edits": [
+        {
+          "old": "CREATE TRIGGER \"audit_log_no_update\" BEFORE UPDATE ON \"audit_log\" BEGIN\n    SELECT RAISE(ABORT,'append-only row');\nEND;\n",
+          "new": ""
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": null,
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "status": "PAYLOAD_STATIC_ONLY_NEW_UNMASKED_WITNESS_REQUIRED",
+      "native": 0,
+      "credit": 0,
+      "witness_gap": "oldtestauthorizermasksinitialwrite andDROPmissingtriggerOperationalErrorisnotcredit; Rootnotified/newdirectnativeSQLtriggerwitnesspending claim",
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d.bin",
+      "base_backup_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E4-EXPLICIT-AUDIT-TRIGGER-REMOVED.diff",
+      "patch_sha256": "7151ff23bc40445b986de19969237fb0d52bf4550ce147ba2bcf8e7d28393327"
+    },
+    {
+      "id": "E4-EXPLICIT-CORE-NORMAL",
+      "rule": "BothnativeFULLsettingsandPRAGMAguardsremovedasonepolicyfault; keepactualwriterlock/fileidentity",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/store/migrate.py",
+      "scope": "require_full",
+      "base_sha256": "e05dbbeda4d8484bf933a26406bf2d29ca8d4c016fb1bd002855c49375fed088",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E4-EXPLICIT-CORE-NORMAL.py",
+      "payload_sha256": "7dd47bbba4843a50f3421a016604754f058b436eca12b09220e67941bcccd694",
+      "edits": [
+        {
+          "old": "    if writer.settings.synchronous is not SynchronousMode.FULL:\n        raise MigrationError(\"FULL_WRITER_REQUIRED\")\n    if writer.query(\"PRAGMA synchronous\") != [(FULL_CODE,)] or writer.pragma_problems():\n        raise MigrationError(\"FULL_WRITER_PRAGMAS_REFUSED\")\n",
+          "new": ""
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "status": "STATIC_SOURCE_QUALIFIED_NATIVE0",
+      "native": 0,
+      "credit": 0,
+      "test_sha256": "de2b60dc205f962c395e249ed4361a01d32717c53753b8a8eb060eae2849c706",
+      "witness_AST_sha256": "b543038b8bc3e6d2d9623bf3264b53aef00a4bd00a9331ba762d3bda3eff4bc7",
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\e05dbbeda4d8484bf933a26406bf2d29ca8d4c016fb1bd002855c49375fed088.bin",
+      "base_backup_sha256": "e05dbbeda4d8484bf933a26406bf2d29ca8d4c016fb1bd002855c49375fed088",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E4-EXPLICIT-CORE-NORMAL.diff",
+      "patch_sha256": "d1ffa4e4d6837dee5fd9ad1131804bfb736fc251e9b2c53fb28042dabc303f79"
+    },
+    {
+      "id": "E5-EXPLICIT-FSYNC-SKIP",
+      "rule": "Skiponlyactualappendfsync; constructor/preallocation/otherfsyncs held",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/execution/ejournal.py",
+      "scope": "EmergencyJournal._append",
+      "base_sha256": "c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E5-EXPLICIT-FSYNC-SKIP.py",
+      "payload_sha256": "635d5ec79a95a627e7e08689d5c22a8c169c245a71d5052dbcb9a5d52140716e",
+      "edits": [
+        {
+          "old": "            os.fsync(self._file)\n",
+          "new": "            pass  # synthetic required fsync omission\n"
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "status": "STATIC_SOURCE_QUALIFIED_NATIVE0",
+      "native": 0,
+      "credit": 0,
+      "test_sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c",
+      "witness_AST_sha256": "fb038b95c11c215de46b2732730a5d4ac312b18036b2c3f886e18ee12e8b5803",
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed.bin",
+      "base_backup_sha256": "c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E5-EXPLICIT-FSYNC-SKIP.diff",
+      "patch_sha256": "5f958aee072a847374c05c776a68705b41f04a95caf8a17d2e0ce08bd73dd395"
+    },
+    {
+      "id": "E5-EXPLICIT-REPLAY-TWICE",
+      "rule": "Dropactualpersisted-row idempotencyguard; secondmerge appendsactualsameEJrows/audits again, no inventedfakeeffect",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/admin/audit/replay.py",
+      "scope": "EmergencyReplay._audit_rows",
+      "base_sha256": "018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E5-EXPLICIT-REPLAY-TWICE.py",
+      "payload_sha256": "e1fa76e6951177e412a172957eaea14f1e2c380e3e66cdf89cb417ca4f771e73",
+      "edits": [
+        {
+          "old": "            if (row.ej_file, row.ej_seq) in known:\n                continue\n",
+          "new": ""
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "status": "STATIC_SOURCE_QUALIFIED_NATIVE0",
+      "native": 0,
+      "credit": 0,
+      "test_sha256": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de",
+      "witness_AST_sha256": "60f347e6d8f3eb6803545ebf9c69fb4bce3a92d039eaedaad211cc420065aee3",
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c.bin",
+      "base_backup_sha256": "018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E5-EXPLICIT-REPLAY-TWICE.diff",
+      "patch_sha256": "3eafb5522d2b205e6199cc2cfe852a286684554647f09a9d7e941df0c1a2b724"
+    },
+    {
+      "id": "E5-EXPLICIT-ENTRY-FALLBACK",
+      "rule": "OnlyChainfallback safetyguard bypass; fixtureFaultSink reachesDIDNOTRAISE. PhysicalEJindependentguardheld/noendtoendunsafecommitcredit",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "path": "src/trader/execution/ejournal.py",
+      "scope": "JournalChain._reserve",
+      "base_sha256": "c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E5-EXPLICIT-ENTRY-FALLBACK.py",
+      "payload_sha256": "2d60c3d29f5a4fecd69d309caa190fdb861b01b55498b4e59007fe06ba135b83",
+      "edits": [
+        {
+          "old": "            if index and not safety_record(record):\n",
+          "new": "            if False:  # synthetic entry fallback policy bypass\n"
+        }
+      ],
+      "only_owned_scope_changed": true,
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory",
+      "byte_exact_inverse": true,
+      "selector": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "status": "STATIC_SOURCE_QUALIFIED_NATIVE0",
+      "native": 0,
+      "credit": 0,
+      "test_sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c",
+      "witness_AST_sha256": "5d281e9187a4d2188d87e0eaff156201308bd4bbe55cd608717b504d05c68952",
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed.bin",
+      "base_backup_sha256": "c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\E5-EXPLICIT-ENTRY-FALLBACK.diff",
+      "patch_sha256": "977477118640b2ceaba80c190125822a5f4f64aec5083f204d2a1e85630d0b69"
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "path": "src/trader_domain/exec_machine.py",
+      "source_scope": "_intent_decision",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "base_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "current_scope_AST_sha256": "3120f8027942dec9a665732ee8bdcf061629b11473539780668d42b4da9896da",
+      "candidate_sha256": "aed99170b15733b23309229ed7b34139d42a6ea35442b755bf0a4cc12f9a8f56",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if record.state not in {IntentState.RECEIVED, IntentState.APPROVED}:\n",
+        "old": "    if record.state is not IntentState.RECEIVED:\n",
+        "scope": "_intent_decision"
+      },
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "only_named_scope_changed": true,
+      "byte_exact_inverse": true,
+      "status": "CURRENT_PAYLOAD_STATIC_QUALIFIED_NOT_EXECUTED",
+      "native": 0,
+      "accepted_current_kill_credit": 0,
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\NEW-E2-CF-06-APPROVED-BODY-REWRITE.py",
+      "payload_sha256": "aed99170b15733b23309229ed7b34139d42a6ea35442b755bf0a4cc12f9a8f56",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "credit": 0,
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0.bin",
+      "base_backup_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\NEW-E2-CF-06-APPROVED-BODY-REWRITE.diff",
+      "patch_sha256": "1624d3fff157f72194baacfa52cfe89e1de0ec5a47e8fcd8f57cbae809cf3320",
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory"
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "path": "src/trader_domain/exec_machine.py",
+      "source_scope": "_intent_dispatch",
+      "source_head": "cb06fabdd1ec3308f16760e7569d95eaf65d65d5",
+      "base_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "current_scope_AST_sha256": "abaa3e9ce85273f7c3b5e251c2960c9f0ec06488c90fa47f15f14c51e99bb25a",
+      "candidate_sha256": "116bb949ea1dd06d33e5dbea695f96043a2f9fb662f5360d905b451739efbbda",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        if record.state is IntentState.DISPATCHED and record.request == evidence.request:\n            return record, (IntentEffectKind.DISPATCH_RECORDED,)\n        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "old": "        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "scope": "_intent_dispatch"
+      },
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "only_named_scope_changed": true,
+      "byte_exact_inverse": true,
+      "status": "CURRENT_PAYLOAD_STATIC_QUALIFIED_NOT_EXECUTED",
+      "native": 0,
+      "accepted_current_kill_credit": 0,
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION.py",
+      "payload_sha256": "116bb949ea1dd06d33e5dbea695f96043a2f9fb662f5360d905b451739efbbda",
+      "policy": "NAMED_ASSERTION_OR_DIDNOTRAISE_ONLY",
+      "credit": 0,
+      "base_backup_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\preimages\\8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0.bin",
+      "base_backup_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "patch_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\payloads\\NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION.diff",
+      "patch_sha256": "1442494563ec6b2b6fc4a856cb0332ab2be198c0ac8e448d04796cddea32b7ea",
+      "inverse_method": "SequenceMatcherlinehunkreversewithoriginalsegments; native restore willwrite preservedrawbackup +verifyfullsourceinventory"
+    }
+  ],
+  "Root_E8four_separate": "ROOT-e8-payloads-v1 preflight17d38514 review4c5a77a3",
+  "F7": "retainedinlineactualmeta source notrerunbythiscampaign",
+  "unknownOriginalM5IDs": "preservedUNKNOWN/noNEWaliases, wholephase debt",
+  "trialpolicy": "positivebaseline/currentsourceimage/strictfreshpytest/exactselectedIDs/noerrors/skips/deselection/infra/byteexactrestore/freshrestoredbaseline. Only M5-85 exactsemanticexceptionproposedUNDECIDED.",
+  "native": 0,
+  "credit": 0
+}

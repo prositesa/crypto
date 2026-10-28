@@ -1,0 +1,12 @@
+--- src/trader/store/migrations/0001_core.sql
++++ src/trader/store/migrations/0001_core.sql
+@@ -44,9 +44,6 @@
+     SELECT RAISE(ABORT,'Phase5 rows cannot be deleted');
+ END;
+ 
+-CREATE TRIGGER "audit_log_no_update" BEFORE UPDATE ON "audit_log" BEGIN
+-    SELECT RAISE(ABORT,'append-only row');
+-END;
+ 
+ CREATE TABLE "event_outbox" (
+     seq INTEGER PRIMARY KEY CHECK(seq>=1),

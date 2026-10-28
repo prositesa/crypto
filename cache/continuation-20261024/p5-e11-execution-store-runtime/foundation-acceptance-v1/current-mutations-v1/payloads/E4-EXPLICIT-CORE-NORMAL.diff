@@ -1,0 +1,13 @@
+--- src/trader/store/migrate.py
++++ src/trader/store/migrate.py
+@@ -160,10 +160,6 @@
+ 
+ 
+ def require_full(writer: WriterConnection) -> None:
+-    if writer.settings.synchronous is not SynchronousMode.FULL:
+-        raise MigrationError("FULL_WRITER_REQUIRED")
+-    if writer.query("PRAGMA synchronous") != [(FULL_CODE,)] or writer.pragma_problems():
+-        raise MigrationError("FULL_WRITER_PRAGMAS_REFUSED")
+     if not writer.lock_still_held() or writer.file_problems():
+         raise MigrationError("WRITER_IDENTITY_REFUSED")
+ 

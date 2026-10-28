@@ -1,0 +1,13 @@
+--- src/trader/store/repos/base.py
++++ src/trader/store/repos/base.py
+@@ -366,9 +366,8 @@
+                     + ",".join('"' + name + '"=?' for name in changed)
+                     + " WHERE "
+                     + " AND ".join('"' + name + '"=?' for name in primary)
+-                    + " AND revision=?"
+                 )
+-                result = writer.execute(sql, (*changed.values(), *key, expected_revision))
++                result = writer.execute(sql, (*changed.values(), *key))
+                 if result.rowcount != 1:
+                     raise RepositoryConflictError("CAS_LOST")
+                 if event_kind is not None:

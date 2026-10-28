@@ -1,0 +1,11 @@
+--- src/trader_domain/exec_machine.py
++++ src/trader_domain/exec_machine.py
+@@ -2208,6 +2208,8 @@
+     record: IntentRecord, evidence: IntentDispatchEvidence
+ ) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
+     if record.state is not IntentState.APPROVED:
++        if record.state is IntentState.DISPATCHED and record.request == evidence.request:
++            return record, (IntentEffectKind.DISPATCH_RECORDED,)
+         if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:
+             return record, (RiskCode.DUPLICATE_INTENT,)
+         raise ValueError("E2_ILLEGAL_INTENT_TRANSITION")

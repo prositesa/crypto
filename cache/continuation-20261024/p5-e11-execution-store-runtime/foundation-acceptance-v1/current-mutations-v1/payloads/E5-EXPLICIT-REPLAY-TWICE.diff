@@ -1,0 +1,11 @@
+--- src/trader/admin/audit/replay.py
++++ src/trader/admin/audit/replay.py
+@@ -113,8 +113,6 @@
+         known = {(row.ej_file, row.ej_seq) for row in prior}
+         added = 0
+         for row in merged:
+-            if (row.ej_file, row.ej_seq) in known:
+-                continue
+             payload = {
+                 "ej_file": row.ej_file,
+                 "ej_seq": row.ej_seq,

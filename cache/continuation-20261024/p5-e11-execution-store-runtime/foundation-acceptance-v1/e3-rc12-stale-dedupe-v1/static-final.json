@@ -1,0 +1,24 @@
+{
+  "native_credit": 0,
+  "original_ruff_refusal": "static-first.json preserved",
+  "runs": [
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "exit": 1,
+      "stdout": "tests\\unit\\recon\\test_compare.py:1381: error: Argument \"event\" to \"replace\" of \"AlgoEvidence\" has incompatible type \"OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent | TradeLiteHint | ListenKeyExpired | StreamState\"; expected \"AlgoEvent | None\"  [arg-type]\nFound 1 error in 1 file (checked 2 source files)\n",
+      "stderr": ""
+    }
+  ]
+}

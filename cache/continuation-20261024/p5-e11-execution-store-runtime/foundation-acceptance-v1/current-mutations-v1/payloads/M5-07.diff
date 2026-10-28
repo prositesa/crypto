@@ -1,0 +1,11 @@
+--- src/trader/store/migrations/0001_core.sql
++++ src/trader/store/migrations/0001_core.sql
+@@ -186,7 +186,7 @@
+ END;
+ 
+ CREATE TABLE "dispatch" (
+-    dk TEXT PRIMARY KEY,
++    dk TEXT NOT NULL,
+     client_id TEXT UNIQUE,
+     intent_id TEXT NOT NULL,
+     purpose TEXT NOT NULL,

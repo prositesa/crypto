@@ -1,0 +1,6 @@
+{
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\e3-rc12-stale-dedupe-v1\\prove_before_after.py\", line 17, in <module>\n    try:before(case)\n        ~~~~~~^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py\", line 1373, in test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact\n    event = ue.AlgoEvent.model_validate({**original, \"stamp\": stamp}, strict=True)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 732, in model_validate\n    return cls.__pydantic_validator__.validate_python(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        obj,\n        ^^^^\n    ...<5 lines>...\n        by_name=by_name,\n        ^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 1 validation error for AlgoEvent\nkey\n  Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type\n",
+  "native_credit": 0
+}

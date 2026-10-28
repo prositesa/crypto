@@ -1,0 +1,32 @@
+{
+  "native_credit": 0,
+  "prior_pure_failure_sha256": "040e1071592747f633545cb7ae3f161585aa328ccb9524baea874b68245bdda6",
+  "repair": "preserve nativeInstrumentKey usingoriginalfixturegetattr mapping; no payload/assertionchange",
+  "order2_pure_not_replayed": "priorsequentialhelperreachedAlgoafterOrder2completed; no new/nativecreditinferred",
+  "runs": [
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    },
+    {
+      "name": "pure-uncollected-algo",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"PURE_ALGO_TWO_CAUSAL_BEFORE_AFTER_GREEN\",\n  \"rows\": [\n    {\n      \"function\": \"test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact\",\n      \"case\": \"superseded\",\n      \"original_assertion_failure\": true,\n      \"repaired_all_assertions_pass\": true\n    },\n    {\n      \"function\": \"test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact\",\n      \"case\": \"stale\",\n      \"original_assertion_failure\": true,\n      \"repaired_all_assertions_pass\": true\n    }\n  ],\n  \"native_linux_credit\": 0,\n  \"qualification\": \"Actual unchangednativeclasses/fixtures; onlyoriginaltwofunctiondefinitions restored in separateglobals forbefore; no nativegate/IO/financialauthority\"\n}\n",
+      "stderr": ""
+    }
+  ]
+}

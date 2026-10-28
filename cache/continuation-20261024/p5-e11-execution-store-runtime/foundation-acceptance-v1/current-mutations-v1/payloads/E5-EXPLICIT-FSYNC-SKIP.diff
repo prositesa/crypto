@@ -1,0 +1,11 @@
+--- src/trader/execution/ejournal.py
++++ src/trader/execution/ejournal.py
+@@ -396,7 +396,7 @@
+         try:
+             self._directory.file_check(self.file_name, self._file)
+             self._write_all(encoded)
+-            os.fsync(self._file)
++            pass  # synthetic required fsync omission
+             self._directory.file_check(self.file_name, self._file)
+         except OSError:
+             self._broken = True

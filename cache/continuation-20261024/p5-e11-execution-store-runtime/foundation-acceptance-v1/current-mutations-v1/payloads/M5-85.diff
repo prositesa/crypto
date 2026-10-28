@@ -1,0 +1,15 @@
+--- src/trader/store/repos/base.py
++++ src/trader/store/repos/base.py
+@@ -309,10 +309,11 @@
+                     "after": plain_object(record),
+                     "effect_hash": effect_hash(record),
+                 }
++                next_sequence = Audit(writer, self.clock).head().sequence + 1
++                insert_pending(writer, record, next_sequence)
+                 audit = Audit(writer, self.clock).append_pending(
+                     "ROW_INSERT", payload, self.context
+                 )
+-                insert_pending(writer, record, audit.sequence)
+                 if event_kind is not None:
+                     outbox_pending(
+                         writer, self.clock, self.context, event_kind, payload, audit.sequence

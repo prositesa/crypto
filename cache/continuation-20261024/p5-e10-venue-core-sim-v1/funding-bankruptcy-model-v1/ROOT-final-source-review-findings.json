@@ -1,0 +1,27 @@
+{
+  "status": "ROOT_FINAL_SOURCE_REVIEW_TWO_CONCRETE_FINDINGS_OPEN_OWNER_REPAIRING",
+  "reviewer": "ROOT01a18144 / win-naji",
+  "source_head": "312d522d9a186015ec5e2a6fb2796e91920fdc77",
+  "source_zip_sha256": "5de9bceba5df953411fac3d924acdecf2cffd4156850b5935055869bd1ad0b72",
+  "venue_core_sha256": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
+  "native_probes": 0,
+  "findings": [
+    {
+      "id": "E10-RO-NEGATIVE-CASH",
+      "severity": "functional",
+      "source": "VenueCore._execute unconditional wallet<0 veto",
+      "reachable_case": "genesis10/leverage10/zeroFee long1@100; mark200 bid199ask201; funding.1 debits20 =>cash-10 equity90 MM2; RO.1@199 yieldscash-.1 equity89.9 MM1.8, but unconditionalcashveto rejects",
+      "existing_authority": "P5plan reduce_only_valid only; reductions continue; approved funding model preserves debt",
+      "fix": "wallet<0 admission veto conditional on effect increase with existing IM/leverage; allentry/flip/nativeprice/ROcap checks retained"
+    },
+    {
+      "id": "E10-EXC-1",
+      "severity": "architecture",
+      "source": "VenueCore.funding_transaction exceptBaseException; correspondingSimfunding needs same inspection",
+      "proof": "EXECUTION_L0 containsvenue_core; _exception_findings unconditionally emitsEXC-1 forBaseException evenwithraise",
+      "fix": "completion flag +try/finally rollback on unsuccessful operation includingcancellation; no scanner/grantwaiver",
+      "affected_selector": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    }
+  ],
+  "review_disposition": "INTEGRATED_SOURCE_REVIEW_OPEN; finalfinite/source releaseheld untilrepair/newaffectedproof. ExistingA14/B14 remain originalbounded facts, not wholearchitectureacceptance."
+}

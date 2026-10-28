@@ -1,0 +1,325 @@
+{
+  "status": "INDEPENDENT_OPENSSL_REFERENCE_VERIFIED",
+  "python": "3.14.8",
+  "platform": "Linux",
+  "machine": "x86_64",
+  "openssl_path": "/usr/bin/openssl",
+  "openssl_binary_sha256": "acc10176d038aeb7b2a77d9ec972ac2985857a7191f7aecb7c54ef0e2c7e9549",
+  "openssl_version": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)\nbuilt on: Tue Sep 29 20:10:28 2026 UTC\nplatform: debian-amd64\noptions:  bn(64,64)\ncompiler: gcc -fPIC -pthread -m64 -Wa,--noexecstack -Wall -fzero-call-used-regs=used-gpr -Wa,--noexecstack -g -O2 -Werror=implicit-function-declaration -ffile-prefix-map=/build/reproducible-path/openssl-3.5.7=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -DOPENSSL_USE_NODELETE -DL_ENDIAN -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DZLIB -DZSTD -DNDEBUG -Wdate-time -D_FORTIFY_SOURCE=2\nOPENSSLDIR: \"/usr/lib/ssl\"\nENGINESDIR: \"/usr/lib/x86_64-linux-gnu/engines-3\"\nMODULESDIR: \"/usr/lib/x86_64-linux-gnu/ossl-modules\"\nSeeding source: os-specific\nCPUINFO: OPENSSL_ia32cap=0xfffa32235f8bffff:0x184007a4219c27ab:0x00000810bc104410:0x0000000000000000:0x0000000000000000\n",
+  "python_ssl_version": "OpenSSL 3.5.7 9 Jun 2026",
+  "public_fixtures": {
+    "ED25519": {
+      "private_public_test_der_sha256": "06ceb2d515aec734d9d42561d1f7f467f53926837e85229814fcf218056240ae",
+      "public_spki_der_sha256": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "public_spki_der_b64": "MCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+      "origin": "RFC8032 test1 public seed"
+    },
+    "RSA_2048": {
+      "private_public_test_der_sha256": "4b66093dff5923150526f2a1e0a044edd817dc439a22797835f0f046813088a7",
+      "public_spki_der_sha256": "cf2aa445744770ded4e971541242b828643ae36589b46f2a26a3275e0d3ce650",
+      "public_spki_der_b64": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz631jK9sqsSYCXCMgOUwxaWQZQfRN0TG2xHD2Yo5jw4nImY7kYg9UOqEM4tTBRk2edtx8El3vVxt0TUGiwo8YvlZC7LwqMc4Lq5Fl6EK9FRychA8Z8kWgs08r7x0ILdCygln6mpWDc9LnnaMZ2J3Xtwx/7RRV19P605Cciui6TsijgKhNBuzobkFpC75VDvJqsLRjana7ToM75Ezea4W+VXlgeCRlg3AGBW/QkCPcA+/ySVNV0BiDiRGNy/z4xi3IwxIkTree/0Ut4ujlU4gIA3IAONObTS4Et9uoX2xHISObSnjsaqxWFX7zivPuKPq61AZzIawYNLSb9X3kCngJwIDAQAB",
+      "origin": "Official Binance public demo key blob c22093af4ea9f387206714b654bc70f031a36a0f",
+      "public_modulus_bits": 2048,
+      "public_exponent": 65537
+    }
+  },
+  "vectors": [
+    {
+      "id": "binance-ed25519-rest",
+      "algorithm": "ED25519",
+      "payload": "symbol=BTCUSDT&side=SELL&type=LIMIT&timeInForce=GTC&quantity=1&price=0.2&recvWindow=5000&timestamp=1668481559918",
+      "payload_sha256": "269b18df8e822238bb56c1dea3e1f67b53ec966eeb9d7786feb3d357b6be1273",
+      "payload_bytes": 112,
+      "raw_signature_hex": "59dd555ff6b2dede4b411cc0a46979bf3a9bd59c86e4653912273fcf43f067ae85390254803c563fea5f671f994c83738a1f29799cf6198ba12125d053f04909",
+      "raw_signature_bytes": 64,
+      "signature_base64": "Wd1VX/ay3t5LQRzApGl5vzqb1ZyG5GU5Eic/z0PwZ66FOQJUgDxWP+pfZx+ZTINzih8peZz2GYuhISXQU/BJCQ==",
+      "signature_percent_encoded": "Wd1VX%2Fay3t5LQRzApGl5vzqb1ZyG5GU5Eic%2Fz0PwZ66FOQJUgDxWP%2BpfZx%2BZTINzih8peZz2GYuhISXQU%2FBJCQ%3D%3D",
+      "signature_sha256": "22c53e7553daed493211021d417e3c67a39c549ffe664b34617d6e752e6d9870",
+      "openssl_public_verify": true,
+      "independent_rfc8017_public_math_verify": null
+    },
+    {
+      "id": "binance-rsa2048-rest",
+      "algorithm": "RSA_2048",
+      "payload": "symbol=BTCUSDT&side=SELL&type=LIMIT&timeInForce=GTC&quantity=1&price=0.2&recvWindow=5000&timestamp=1668481559918",
+      "payload_sha256": "269b18df8e822238bb56c1dea3e1f67b53ec966eeb9d7786feb3d357b6be1273",
+      "payload_bytes": 112,
+      "raw_signature_hex": "badd18312c59c0242fc94719d5ce3880e0bdea2d1919d3f3b699a4a01bb0f711479a0b777a8e1b1ecae5b9b5eae01481fe5d87c038fad95f56ccf6fda91f7c75e8899f7c9eb0226724c033f15cdf131ca4375c1e0992d4c7217434a17fc5deeea69d3aebb5c16169c6da824dafbeaee0cc904c2bfdfe0668a5f553a7066bf30c05b0e95f0caf24613114edc6f43de16b7facf0d9609474acb1f902d274faf56f0be877f1bfaec9e98c33ed2b80a9f9f971664ea5893c37dc86b30214b32f47fe0fd3d5ee9d40fec351d855cea2f63c50b311106c297cd4f6b73d23d074e37a8237bdd7616dabfbdc3822f52f43ebb0149804921abba6e80d4676f31758d42a52",
+      "raw_signature_bytes": 256,
+      "signature_base64": "ut0YMSxZwCQvyUcZ1c44gOC96i0ZGdPztpmkoBuw9xFHmgt3eo4bHsrlubXq4BSB/l2HwDj62V9WzPb9qR98deiJn3yesCJnJMAz8VzfExykN1weCZLUxyF0NKF/xd7upp0667XBYWnG2oJNr76u4MyQTCv9/gZopfVTpwZr8wwFsOlfDK8kYTEU7cb0PeFrf6zw2WCUdKyx+QLSdPr1bwvod/G/rsnpjDPtK4Cp+flxZk6liTw33IazAhSzL0f+D9PV7p1A/sNR2FXOovY8ULMREGwpfNT2tz0j0HTjeoI3vddhbav73Dgi9S9D67AUmASSGrum6A1GdvMXWNQqUg==",
+      "signature_percent_encoded": "ut0YMSxZwCQvyUcZ1c44gOC96i0ZGdPztpmkoBuw9xFHmgt3eo4bHsrlubXq4BSB%2Fl2HwDj62V9WzPb9qR98deiJn3yesCJnJMAz8VzfExykN1weCZLUxyF0NKF%2Fxd7upp0667XBYWnG2oJNr76u4MyQTCv9%2FgZopfVTpwZr8wwFsOlfDK8kYTEU7cb0PeFrf6zw2WCUdKyx%2BQLSdPr1bwvod%2FG%2FrsnpjDPtK4Cp%2BflxZk6liTw33IazAhSzL0f%2BD9PV7p1A%2FsNR2FXOovY8ULMREGwpfNT2tz0j0HTjeoI3vddhbav73Dgi9S9D67AUmASSGrum6A1GdvMXWNQqUg%3D%3D",
+      "signature_sha256": "114cdcdc000882475ae4d33c951c418c1eb08381e399eb479a51c29dea9c5255",
+      "openssl_public_verify": true,
+      "independent_rfc8017_public_math_verify": true
+    },
+    {
+      "id": "bybit-rsa-get",
+      "algorithm": "RSA_2048",
+      "payload": "1658384314791Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x5000category=option&symbol=BTC-29JUL22-25000-C",
+      "payload_sha256": "99b22952baa72bead442d248fef1bb0facfa781f4f1a7ddab3665f0845167bb1",
+      "payload_bytes": 123,
+      "raw_signature_hex": "764df91aee3501d60578e9ec389e323627bc10299680f9c889f02bd898a4d589338d27b121f16cf61dbfcc3a281982497bb750ffdc21776c0877a612b909b9a4209b81c31bf4351d0ca6c9cab814c96c3b50adb67cb1d6c06fe47a7c1a107a98c63675b0db4aef3c10b496da09a9f6e68ad8a2a8014d85cdce1b5558a0fc5d8ad659733435cd5051e0dcbdd7d335425b631947cb6d4fcb2804b63fb2d9f343da44a1d43ee1210eb6f5a8707205afc9ff835681adaee2387b402a40ae7452537db11d51e4d01fea8b1e1e40a53c52dddb4211fec6aa2ee1152d8bc56d8865ecbb3c755cb79542b523a438510aa69b2f892eb976916c21a32596746ee1834feec3",
+      "raw_signature_bytes": 256,
+      "signature_base64": "dk35Gu41AdYFeOnsOJ4yNie8ECmWgPnIifAr2Jik1YkzjSexIfFs9h2/zDooGYJJe7dQ/9whd2wId6YSuQm5pCCbgcMb9DUdDKbJyrgUyWw7UK22fLHWwG/kenwaEHqYxjZ1sNtK7zwQtJbaCan25orYoqgBTYXNzhtVWKD8XYrWWXM0Nc1QUeDcvdfTNUJbYxlHy21PyygEtj+y2fND2kSh1D7hIQ629ahwcgWvyf+DVoGtruI4e0AqQK50UlN9sR1R5NAf6oseHkClPFLd20IR/saqLuEVLYvFbYhl7Ls8dVy3lUK1I6Q4UQqmmy+JLrl2kWwhoyWWdG7hg0/uww==",
+      "signature_percent_encoded": "dk35Gu41AdYFeOnsOJ4yNie8ECmWgPnIifAr2Jik1YkzjSexIfFs9h2%2FzDooGYJJe7dQ%2F9whd2wId6YSuQm5pCCbgcMb9DUdDKbJyrgUyWw7UK22fLHWwG%2FkenwaEHqYxjZ1sNtK7zwQtJbaCan25orYoqgBTYXNzhtVWKD8XYrWWXM0Nc1QUeDcvdfTNUJbYxlHy21PyygEtj%2By2fND2kSh1D7hIQ629ahwcgWvyf%2BDVoGtruI4e0AqQK50UlN9sR1R5NAf6oseHkClPFLd20IR%2FsaqLuEVLYvFbYhl7Ls8dVy3lUK1I6Q4UQqmmy%2BJLrl2kWwhoyWWdG7hg0%2Fuww%3D%3D",
+      "signature_sha256": "37c1874590502b2c50dd6e69aeb41bf107fff24c41a0d73b2dc480cb2efb74e5",
+      "openssl_public_verify": true,
+      "independent_rfc8017_public_math_verify": true
+    },
+    {
+      "id": "bybit-rsa-post",
+      "algorithm": "RSA_2048",
+      "payload": "1658385579423Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1Ab1x5000{\"category\": \"option\"}",
+      "payload_sha256": "1d3b4e256f6e73d59c4340e78a15e489eb9743bf3cf02876c03bdbd05e8c8d73",
+      "payload_bytes": 103,
+      "raw_signature_hex": "83ffecf02775aef44953f3033b2b7d20ea2a39203c004c6facb8ea046bad11bd7a340b1393d2dff1b59b82fe0ef780e1d0e476224267527d0500b2b631a49c524e322a97a3081d544e863b4ce6ad1190b3d71dcc2cd4e677e0627b8cbdada5e8262f22d1d34868b7c519a0b83e35a4090c198c67e8eb9dba4254082ddbb40cdd573a9235422dd756061eb5f7b36d531b000962b8f8b8cacd702b39e77fa248286e54a36f33c5f687d8f8bd7033bdb79a399df9f8175d96ee5a51c90aafaa158918c8dc884db7342fb9bc69762762e2a8abd43b29c20929c33dccf58ed8b726f8050f6b59ff10acb4bcff9a5c51a3b741df320239d26ffac4f2336020093ac1aa",
+      "raw_signature_bytes": 256,
+      "signature_base64": "g//s8Cd1rvRJU/MDOyt9IOoqOSA8AExvrLjqBGutEb16NAsTk9Lf8bWbgv4O94Dh0OR2IkJnUn0FALK2MaScUk4yKpejCB1UToY7TOatEZCz1x3MLNTmd+Bie4y9raXoJi8i0dNIaLfFGaC4PjWkCQwZjGfo6526QlQILdu0DN1XOpI1Qi3XVgYetfezbVMbAAliuPi4ys1wKznnf6JIKG5Uo28zxfaH2Pi9cDO9t5o5nfn4F12W7lpRyQqvqhWJGMjciE23NC+5vGl2J2LiqKvUOynCCSnDPcz1jti3JvgFD2tZ/xCstLz/mlxRo7dB3zICOdJv+sTyM2AgCTrBqg==",
+      "signature_percent_encoded": "g%2F%2Fs8Cd1rvRJU%2FMDOyt9IOoqOSA8AExvrLjqBGutEb16NAsTk9Lf8bWbgv4O94Dh0OR2IkJnUn0FALK2MaScUk4yKpejCB1UToY7TOatEZCz1x3MLNTmd%2BBie4y9raXoJi8i0dNIaLfFGaC4PjWkCQwZjGfo6526QlQILdu0DN1XOpI1Qi3XVgYetfezbVMbAAliuPi4ys1wKznnf6JIKG5Uo28zxfaH2Pi9cDO9t5o5nfn4F12W7lpRyQqvqhWJGMjciE23NC%2B5vGl2J2LiqKvUOynCCSnDPcz1jti3JvgFD2tZ%2FxCstLz%2FmlxRo7dB3zICOdJv%2BsTyM2AgCTrBqg%3D%3D",
+      "signature_sha256": "4982807aed2ce284fd7305ac92c42948dc87e356e9ecc38376cfd55eb7021f9b",
+      "openssl_public_verify": true,
+      "independent_rfc8017_public_math_verify": true
+    },
+    {
+      "id": "bybit-rsa-websocket-auth",
+      "algorithm": "RSA_2048",
+      "payload": "GET/realtime1700000000123",
+      "payload_sha256": "c7848ed87e4c4d6c13c799118c130942540dce3ee6552ade3ad96f49a72aafd7",
+      "payload_bytes": 25,
+      "raw_signature_hex": "8a49078ec099f60947a6d4a95fee92d5723784b6361231005ed20f3551545388ade8567c51c3dc05f51432ee0346a91d28b816a467f5adf7e64f024b2bf7944a457890947e51094667a05867d0a7e45c394a81210bae707d906cec83da25d762180ded5fc1e9cd1a9e77f4dc0fbbe19272e10a2ea1ddce7fd46a2d612721143a4bd0da5cb3206bb3e09f93f888d6f55b703377d1702d9ebbccaf47922fe2470a5037a2e5940312b968013233ff01d232a3c32ab1a1cd7f7399b5a37b52bc0eacedd24db6ecd50563f58d897729cbd19bf7d3c70f7c20eac6f71de97a2a2f6b37dca2433138fc56ce741af0a5fdf9a9fd55334b1e6c79fa1e7680dec006181604",
+      "raw_signature_bytes": 256,
+      "signature_base64": "ikkHjsCZ9glHptSpX+6S1XI3hLY2EjEAXtIPNVFUU4it6FZ8UcPcBfUUMu4DRqkdKLgWpGf1rffmTwJLK/eUSkV4kJR+UQlGZ6BYZ9Cn5Fw5SoEhC65wfZBs7IPaJddiGA3tX8HpzRqed/TcD7vhknLhCi6h3c5/1GotYSchFDpL0NpcsyBrs+Cfk/iI1vVbcDN30XAtnrvMr0eSL+JHClA3ouWUAxK5aAEyM/8B0jKjwyqxoc1/c5m1o3tSvA6s7dJNtuzVBWP1jYl3KcvRm/fTxw98IOrG9x3peiovazfcokMxOPxWznQa8KX9+an9VTNLHmx5+h52gN7ABhgWBA==",
+      "signature_percent_encoded": "ikkHjsCZ9glHptSpX%2B6S1XI3hLY2EjEAXtIPNVFUU4it6FZ8UcPcBfUUMu4DRqkdKLgWpGf1rffmTwJLK%2FeUSkV4kJR%2BUQlGZ6BYZ9Cn5Fw5SoEhC65wfZBs7IPaJddiGA3tX8HpzRqed%2FTcD7vhknLhCi6h3c5%2F1GotYSchFDpL0NpcsyBrs%2BCfk%2FiI1vVbcDN30XAtnrvMr0eSL%2BJHClA3ouWUAxK5aAEyM%2F8B0jKjwyqxoc1%2Fc5m1o3tSvA6s7dJNtuzVBWP1jYl3KcvRm%2FfTxw98IOrG9x3peiovazfcokMxOPxWznQa8KX9%2Ban9VTNLHmx5%2Bh52gN7ABhgWBA%3D%3D",
+      "signature_sha256": "bbc4ee734f112cc4d978dfb7fdff47dff2c3c6180487188b8f296b15186ff3d9",
+      "openssl_public_verify": true,
+      "independent_rfc8017_public_math_verify": true
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "version",
+        "-a"
+      ],
+      "exit": 0,
+      "stdout": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)\nbuilt on: Tue Sep 29 20:10:28 2026 UTC\nplatform: debian-amd64\noptions:  bn(64,64)\ncompiler: gcc -fPIC -pthread -m64 -Wa,--noexecstack -Wall -fzero-call-used-regs=used-gpr -Wa,--noexecstack -g -O2 -Werror=implicit-function-declaration -ffile-prefix-map=/build/reproducible-path/openssl-3.5.7=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -DOPENSSL_USE_NODELETE -DL_ENDIAN -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DZLIB -DZSTD -DNDEBUG -Wdate-time -D_FORTIFY_SOURCE=2\nOPENSSLDIR: \"/usr/lib/ssl\"\nENGINESDIR: \"/usr/lib/x86_64-linux-gnu/engines-3\"\nMODULESDIR: \"/usr/lib/x86_64-linux-gnu/ossl-modules\"\nSeeding source: os-specific\nCPUINFO: OPENSSL_ia32cap=0xfffa32235f8bffff:0x184007a4219c27ab:0x00000810bc104410:0x0000000000000000:0x0000000000000000\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "pkey",
+        "-inform",
+        "DER",
+        "-in",
+        "/tmp/public-si4-kat-aj445cm5/ED25519-PUBLIC-DEMO.der",
+        "-pubout",
+        "-outform",
+        "DER",
+        "-out",
+        "/tmp/public-si4-kat-aj445cm5/ED25519-public.der"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "pkey",
+        "-inform",
+        "DER",
+        "-in",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-PUBLIC-DEMO.der",
+        "-pubout",
+        "-outform",
+        "DER",
+        "-out",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-public.der"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "pkeyutl",
+        "-sign",
+        "-rawin",
+        "-inkey",
+        "/tmp/public-si4-kat-aj445cm5/ED25519-PUBLIC-DEMO.der",
+        "-keyform",
+        "DER",
+        "-in",
+        "/tmp/public-si4-kat-aj445cm5/binance-ed25519-rest.payload",
+        "-out",
+        "/tmp/public-si4-kat-aj445cm5/binance-ed25519-rest.signature"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "pkeyutl",
+        "-verify",
+        "-rawin",
+        "-pubin",
+        "-inkey",
+        "/tmp/public-si4-kat-aj445cm5/ED25519-public.der",
+        "-keyform",
+        "DER",
+        "-in",
+        "/tmp/public-si4-kat-aj445cm5/binance-ed25519-rest.payload",
+        "-sigfile",
+        "/tmp/public-si4-kat-aj445cm5/binance-ed25519-rest.signature"
+      ],
+      "exit": 0,
+      "stdout": "Signature Verified Successfully\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-sign",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-PUBLIC-DEMO.der",
+        "-out",
+        "/tmp/public-si4-kat-aj445cm5/binance-rsa2048-rest.signature",
+        "/tmp/public-si4-kat-aj445cm5/binance-rsa2048-rest.payload"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-verify",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-public.der",
+        "-signature",
+        "/tmp/public-si4-kat-aj445cm5/binance-rsa2048-rest.signature",
+        "/tmp/public-si4-kat-aj445cm5/binance-rsa2048-rest.payload"
+      ],
+      "exit": 0,
+      "stdout": "Verified OK\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-sign",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-PUBLIC-DEMO.der",
+        "-out",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-get.signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-get.payload"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-verify",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-public.der",
+        "-signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-get.signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-get.payload"
+      ],
+      "exit": 0,
+      "stdout": "Verified OK\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-sign",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-PUBLIC-DEMO.der",
+        "-out",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-post.signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-post.payload"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-verify",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-public.der",
+        "-signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-post.signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-post.payload"
+      ],
+      "exit": 0,
+      "stdout": "Verified OK\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-sign",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-PUBLIC-DEMO.der",
+        "-out",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-websocket-auth.signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-websocket-auth.payload"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/openssl",
+        "dgst",
+        "-sha256",
+        "-keyform",
+        "DER",
+        "-verify",
+        "/tmp/public-si4-kat-aj445cm5/RSA_2048-public.der",
+        "-signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-websocket-auth.signature",
+        "/tmp/public-si4-kat-aj445cm5/bybit-rsa-websocket-auth.payload"
+      ],
+      "exit": 0,
+      "stdout": "Verified OK\n",
+      "stderr": ""
+    }
+  ],
+  "production_or_vendor_code_imported": false,
+  "network": "none; no mounts; readonly container and ephemeral public tmpfs only",
+  "qualification": "DOC-field/preimage conformance with explicit public API_ID substitution, independently computed literals; NOT vendor-published signature answers",
+  "real_credentials_or_API_calls": 0
+}

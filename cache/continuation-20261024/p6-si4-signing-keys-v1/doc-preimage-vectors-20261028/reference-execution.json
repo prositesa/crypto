@@ -1,0 +1,30 @@
+{
+  "status": "REFERENCE_EXECUTED",
+  "root_idle_release": "explicit ROOT NEW_TASK after successful P5 profile; no timing credit",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--read-only",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=16777216",
+    "-i",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "-X",
+    "utf8",
+    "-"
+  ],
+  "exit": 0,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "input_sha256": "813f04ecffe65e968c604d9e637361cfcc6683497107046b9c4ef3ee05221a91",
+  "script_sha256": "9602bcde20fcdcb5f964041a1cba8ff048badf967486e508d0b3d54230213677",
+  "stdout_sha256": "838581329319819632a0957e2656673c01162eafe55bf4b5ae684df9f3991dfa",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "qualified": true
+}

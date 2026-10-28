@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "scope": "two new files; Windows diagnostics only, not Linux acceptance",
+  "files": {
+    "src/trader/execution/intake.py": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+    "tests/unit/execution/test_intake.py": "986a8ebe2dd7a1f070b6fb0b9d776070f624c43b0c405fb7ecf3585a59cc6498"
+  },
+  "pytest": {
+    "exit": 0,
+    "passed": 13,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "wall_seconds_reported": 0.47,
+    "environment": "project .venv; PYTHONPATH=src; PYTHONUTF8=1; exact current test file"
+  },
+  "static": {
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS: 2 files already formatted",
+    "mypy": "PASS: no issues found in 2 source files"
+  },
+  "earlier_failures": "first-host-diagnostic.json preserves 12PASS+1fixtureFAIL and nine Ruff findings; later format-only and one import-export mypy failure were repaired without changing safety assertions",
+  "contract_checks": [
+    "twenty concurrent identical intents produce one risk evaluation",
+    "exact replay returns current answer; changed same-id payload refuses DUPLICATE_INTENT",
+    "AI/MANUAL ownership and repeated entry refusals occur before risk",
+    "same symbol on BYBIT_LINEAR and USD_M remains independent",
+    "evaluate then latest-answer recheck uses the injected RiskGate",
+    "changed ownership invalidates a stale approval",
+    "foreign or stale prior answers cannot be rechecked",
+    "modified approvals fail verify() on evaluate and recheck",
+    "native InstrumentKey/IntentOrigin occupancy and result shape are enforced"
+  ],
+  "native_acceptance": "PENDING: freeze a clean committed tree, then run the selected 20 Linux cases in both legs and official tools; no E11 or Phase 5 closure"
+}

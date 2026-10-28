@@ -1,0 +1,13 @@
+{
+  "status": "BOUNDARY_GREEN_WITH_ONE_FINAL_ORACLE_EXPECTATION_RED",
+  "source_head": "00317da3495b4920812ac2961bf0461fc886b86c",
+  "files": 1573,
+  "archive_sha256": "e0e53958716da0a06ddb6b4a93320addcdb06b870f40a8bcebac99729b443660",
+  "legs": {
+    "A": {"passed": 16, "failed": 1, "raw_sha256": "3b67c0103a68fffb4b778397e0769cf080c8b19c589e2560735958863942cf99"},
+    "B": {"passed": 16, "failed": 1, "raw_sha256": "7f0c6ce6be92ae6cbb52a0a53cc4d4b2a80f3e7b8e0f37f547e973614a0e1911"}
+  },
+  "failure": "The valid second refund leaves own_in_window=0 and open_tickets=0. The test incorrectly retained expected1/1. Product behavior is correct; only the final snapshot expectations need correction.",
+  "tools": "GREEN: 32 contracts, 1191 formatted files, 1166 mypy files, locks and source identity held.",
+  "next": "Only the failed refund case is rerun on a new frozen test snapshot, with tools. Other passing governor, budget, ratelimit and architecture results are retained; no phase acceptance."
+}

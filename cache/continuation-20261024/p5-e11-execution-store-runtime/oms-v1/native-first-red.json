@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "source": "b07ea13eb174f0842a2bbdf09e65120284e73ded",
+  "archive_sha256": "8ee9eb4d59bb11a688fccf2d424446a6a8cb5e348e96059fda7fe311f46223b1",
+  "files": 1577,
+  "leg": "A",
+  "verdict": "RED",
+  "passed": 12,
+  "failed": 1,
+  "errors": 0,
+  "skipped": 0,
+  "deselected": 0,
+  "failed_node": "tests/unit/execution/test_oms.py::test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back",
+  "failure": "DID NOT RAISE OmsConflictError",
+  "log_sha256": "064b0c53c7636ded1ed8b5ac5b004dfbb72e5fdbb55b375968b293774491a962",
+  "source_unchanged": true,
+  "actual_worktree_matched_at_start": true,
+  "cause": "the test used observed=12_000_000_000, equal to native() default NOW=12_000_000_000; it therefore exercised a valid duplicate instead of a newer conflicting event",
+  "repair_scope": "change only the newer fixture timestamp to 13_000_000_000; preserve OMS/journal code, the assertion and all other test cases",
+  "next": "rerun only the failed case in A on a new committed source, then first B selection and official tools; no blind A/B replay or acceptance"
+}

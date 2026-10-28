@@ -1,0 +1,7 @@
+diff --git a/tests/unit/execution/test_oms.py b/tests/unit/execution/test_oms.py
+index 891ee3f4f..2dc5bcba5 100644
+--- a/tests/unit/execution/test_oms.py
++++ b/tests/unit/execution/test_oms.py
+@@ -120 +120 @@ def test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back(tmp_path: P
+-                native(current.order, observed=12_000_000_000),
++                native(current.order, observed=13_000_000_000),

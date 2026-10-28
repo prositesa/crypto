@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "before": "b07ea13eb174f0842a2bbdf09e65120284e73ded",
+  "after": "06988677f142d6a64207c1486d20c5628a9d6398",
+  "changed_product_files": [],
+  "changed_test_function": "test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back",
+  "literal_change": {
+    "before": "native(current.order, observed=12_000_000_000)",
+    "after": "native(current.order, observed=13_000_000_000)"
+  },
+  "diff_evidence": "fixture-repair.diff",
+  "unchanged_product_pins": {
+    "src/trader/execution/oms.py": "0bca37deb363be12a27283bdd8053d41435d5978fe1e82a8d0ba1971b9d47448",
+    "src/trader/store/journal_db.py": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a"
+  },
+  "test_sha256_after": "ee4d3fd4509580f2048a6734a567f5845504f0d591511015f49254e523f79a0d",
+  "assertions": "unchanged; only the fixture timestamp changed",
+  "other_test_cases": "unchanged by the shown one-line test diff; prior 12 A passes remain bounded evidence, not a fresh full A replay",
+  "acceptance": "pending failed-case A repair, first B selection and official tools on the new archive"
+}

@@ -1,0 +1,69 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE_EDITS",
+  "owner": "ROOT Codex01a18144 / si2_acceptance_audit / win-naji ONLY5/6",
+  "effective_inputs": {
+    ".cache/p5-design/PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "0062c3285fcf4863f47baf7b088838742ce45688899d22d37157723ab15a3e15"
+  },
+  "source_base": "11a37cfdcd495049505d1b163c9871a958bbcaa4",
+  "existing_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO",
+  "new_internal_branch": "codex/p5-e10-venue-core",
+  "preserve_original_ref": "codex/p5-e2-cold-fixtures at11a37; acceptedscalararchive8ce/1582/ZIPdde630 immutable",
+  "effective_scope": [
+    "P5§8 lines956-1000 pureVenueCore sharedbyPaper/Sim, matching+margin/liquidationapprox+funding",
+    "P5E10 lines1441-1468 actualVenueReads18/VenueWrites7/VenueEvents andfourmutation obligations",
+    "AMEND4 lines2101-15 persegmentVenueProfile/quantityunit/capabilities/ack/margin scope",
+    "AMEND5 line2253 explicit gatefaults andpriceScript; no Core signing/network/DB",
+    "MVplan c3cc2d53 MV20 afterE10 (1610-22); Rootexplicitly authorizes necessarysharedVenueProfile contract now, productionpervenueprofiles/wholeMV20 remainOPEN"
+  ],
+  "actual_existing_ABI": {
+    "VenueReads": 18,
+    "VenueWrites": 7,
+    "writes_first_argument": "native DispatchToken issued by dispatcher, never constructed in Sim",
+    "native_models": "strict/frozen/revalidate_instances always; InstrumentKey and VenueScope segmentbound",
+    "clock": "existing ManualClock injected; nohostclock/sleep/random",
+    "contract_suite": "Independent E6 FakeBinance wire model preserved; new Sim subclass exercisesports withoutcopy/importfakeimplementation",
+    "VenueProfile_VenueCore_Sim": "absent; sim package contains onlyplanned docstring"
+  },
+  "implementation_goal": "Genuine complete pureVenueCore price/qty/cappedmarket/IOC/FOK/GTX/no-touch/GTD/stops/reduceonly/fees/inverse harmonicVWAP/position margin+SYNTHETIC_PAPER liquidation/funding, immutableexplicitmatchingdata then actual deterministicSim ports/events/faults. No Paper/DB/network/authority expansion.",
+  "no_business_defaults": "All profiles/settings/matchingfacts explicit immutable nativevalidated; no guessedvenuecapabilities/fees/brackets/clock/readiness orproductionprofile stubs; records v1/UNCALIBRATED.",
+  "ownership_coordination": "phase_closure_audit confirmed no activeedit scope.py/tripwires/test_oms_properties; excludes its owned tests/architecture/test_exec_static.py andallPR20 source/WIP. Source branchfeaturemerge intoPR20 afterqualification; no duplicatebroadPR20.",
+  "owned_exact_paths": [
+    "src/trader_domain/venue_profile.py",
+    "src/trader_domain/venue_core.py",
+    "src/trader/adapters/sim/exchange.py",
+    "src/trader/adapters/sim/scripts.py",
+    "src/trader/adapters/sim/settings.py",
+    "src/trader/adapters/sim/__init__.py",
+    "tests/unit/sim/__init__.py",
+    "tests/unit/sim/test_venue_profile.py",
+    "tests/unit/sim/test_venue_core.py",
+    "tests/unit/sim/test_sim_exchange.py",
+    "tests/unit/sim/test_sim_faults.py",
+    "tests/unit/sim/README.md",
+    "tests/contract/venue/test_sim_exchange.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/unit/boundary/test_scope_sim_rule.py"
+  ],
+  "existing_owned_preimage_sha256": {
+    "src/trader/adapters/sim/__init__.py": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+    "tests/unit/execution/test_oms_properties.py": "c95e5cbbeb7897d886d702d1e1778b333a9cad0e600c34211e7450540be1af15",
+    "tests/architecture/rules/scope.py": "fb4b57ed41375c8ccfbafa7d574a373c351a2443c66ae979530fb60ee07975c1",
+    "tests/architecture/test_tripwires.py": "23edecfa7fea42149ef9a5fb9fce01da310269a750ef52eb480957599d030716"
+  },
+  "edit_limits": {
+    "sim_init": "Keep originaldocstringbyteprefix; appendexports only",
+    "Pfile1": "OnlyappendOP3+neededimports; allold7test/decorator/assert/payloadAST held; no fourthpropertyfile/settings/max_examples/thresholdchange",
+    "scope_metadata": "Onlyexact closed Simclass/trade publicmethod rows+independentliteralpins; no existingrow/rule/assertionweakening",
+    "other_source": "No sharedVenueModels/ports/OMS/Risk/DB change without explicitneededclaim amendment"
+  },
+  "checks": "literalAST/parametrize request check before native; nativeFraction/plain-dict oracles, conservation/FM11/contracts/faults/4mutations; no oldGREENreplays; one laterintegratedreview beforemerge",
+  "timing": "Rootonly frozen8ce timing; no native during announcedreservedquietwindow",
+  "acceptance": "E10/wholeP5/P6 OPEN untilactualcompleteproducer/requiredgates/mutations/integratedreview/dependencymerge; no placeholder pass",
+  "next": "Publish branchHANDOFFclaim+syncattempt, then implement explicitVenueProfile andcompletepureVenueCore with independentconcreteoracles before actualSimconsumes samecore; no sliceapprovalhold"
+}

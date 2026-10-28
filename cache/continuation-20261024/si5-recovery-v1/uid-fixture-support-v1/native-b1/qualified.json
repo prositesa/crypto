@@ -1,0 +1,29 @@
+{
+  "status": "RUNNING",
+  "source_head": "9b73a3a880c409986b260b3b0dab029d75bcc68c",
+  "source_files": 1523,
+  "source_zip_sha256": "84dad4f9ce283c121f5904f85513e3c27c55efccf2801c5375fd24a91522f5f3",
+  "source_manifest_sha256": "57043d565d48bea114ccb12e03f1abf16aff02572acf8c25893a48df39d8bfe9",
+  "adapter_sha256": "fe1eabebe3257cc4fc19c4b40cc35320f46d26249c7aa958c7906117696b796c",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "selection": [
+    "tests/safebox/gate",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/safebox/test_wire_codec.py",
+    "tests/safebox/test_wire_parity.py",
+    "tests/architecture",
+    "tests/unit/boundary/test_scope_kr_rule.py",
+    "tests/unit/scaffold/test_linux_gate.py::test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume",
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap",
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command",
+    "tests/unit/scaffold/test_linux_gate.py::test_a_container_is_removed_initialised_never_pulled_offline_uid_1000_and_bounded",
+    "tests/unit/scaffold/test_linux_gate.py::test_the_tools_container_uses_the_shared_cache_volume"
+  ],
+  "native": [],
+  "retained_required_tools_and_A57_sha256": "021a2a9e8cae777122f15bdb2f8f221ae03072f25e03323810890a7a58def744",
+  "full_SI5_P6_acceptance": false,
+  "acceptance_exit": 1
+}

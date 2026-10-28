@@ -65,5 +65,64 @@
   "checks": "literalAST/parametrize request check before native; nativeFraction/plain-dict oracles, conservation/FM11/contracts/faults/4mutations; no oldGREENreplays; one laterintegratedreview beforemerge",
   "timing": "Rootonly frozen8ce timing; no native during announcedreservedquietwindow",
   "acceptance": "E10/wholeP5/P6 OPEN untilactualcompleteproducer/requiredgates/mutations/integratedreview/dependencymerge; no placeholder pass",
-  "next": "Publish branchHANDOFFclaim+syncattempt, then implement explicitVenueProfile andcompletepureVenueCore with independentconcreteoracles before actualSimconsumes samecore; no sliceapprovalhold"
+  "next": "Publish branchHANDOFFclaim+syncattempt, then implement explicitVenueProfile andcompletepureVenueCore with independentconcreteoracles before actualSimconsumes samecore; no sliceapprovalhold",
+  "scope_exact_rows": [
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-LATER",
+      "class SimExchange"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-STREAM",
+      "identifier LISTENKEY_EXPIRE"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-STREAM",
+      "identifier ListenKeyExpired"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-STREAM",
+      "literal 'listenKeyExpired'"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-TRADE",
+      "defines amend_order"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-TRADE",
+      "defines cancel_order"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-TRADE",
+      "defines set_leverage"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-TRADE",
+      "defines set_margin_type"
+    ],
+    [
+      "src/trader/adapters/sim/exchange.py",
+      "SCOPE-TRADE",
+      "defines submit_order"
+    ],
+    [
+      "src/trader/adapters/sim/scripts.py",
+      "SCOPE-STREAM",
+      "identifier LISTENKEY_EXPIRE"
+    ],
+    [
+      "src/trader/adapters/sim/scripts.py",
+      "SCOPE-STREAM",
+      "literal 'LISTENKEY_EXPIRE'"
+    ]
+  ],
+  "scope_data_context_amendment": "RC9.1 pure scheduled expiry catalogue and existing immutable notification constructor only: exact5 DATA stream rows, native import/constructor/literal/enum contexts independently pinned and negative controls; no HTTP, socket, credentials, signing or arbitrary use. Original scope scanner and old grants unchanged.",
+  "dependency_strategy": "Root refined: distinct E10 goal/branch. Ordinary integrate foundation main when ready, then own actual E10 delta PR/gates; never broad duplicatePR20."
 }

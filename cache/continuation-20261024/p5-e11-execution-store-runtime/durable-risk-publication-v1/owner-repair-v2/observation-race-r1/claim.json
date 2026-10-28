@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "status": "CLAIMED_COHERENT_DURABILITY_OBSERVATION_REPAIR",
+  "source_before": "4d2fbed763cdda358a086073496c265b590351d7",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji SAME PR20",
+  "owned_paths": [
+    "src/trader/risk/durable_repository.py",
+    "tests/unit/execution/test_reservations_handoff.py",
+    "docs/HANDOFF.md"
+  ],
+  "preimage_pins": {
+    "src/trader/risk/durable_repository.py": "1a79b0f47f9bb347a10ef8a04f2edf90b0ee6c5b2d936be7733d071ccd88fa75",
+    "tests/unit/execution/test_reservations_handoff.py": "829de5f32f701ab6d70014aad97ca376a0e091ad637780c4aad26a04b20bce60",
+    "docs/HANDOFF.md": "95d3e8ff07a299e3380b0350dff8e2a4a9c275c5db48de86f58dde9e035d37ad"
+  },
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "effective_owner": "P5 E4/E11/H5-08; AMEND4 perVenue; AMEND5 keyless Core; A3 custody grants no exchange write authority",
+  "root_finding": "P2 real concurrent commit between actual Store read and later root snapshot causes false AuditWriteError",
+  "finite_change": "Same existing publication lock across native Store load and encode_root(self._root), no reentrant snapshot; one scheduling-only realStore/native lifecycle regression; no risk calculations/policy/Memory guard changes",
+  "native": "No R2 native started; preserve prior archive/spec; first repair focused scope plus new race case only"
+}

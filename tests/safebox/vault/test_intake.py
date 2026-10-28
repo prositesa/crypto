@@ -409,17 +409,18 @@ def test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault(
     "values",
     [
         {},
-        {"api_key_id": "SYNTHETIC_ID", "secret": "SYNTHETIC"},
-        {"api_key_id": "SYNTHETIC_ID", "secret": "", "passphrase": "SYNTHETIC"},
-        {"api_key_id": "SYNTHETIC_ID", "secret": "SYNTHETIC", "passphrase": "bad\npassphrase"},
+        {"api_key_id": "SYNTHETIC_OKX_ID", "secret": "SYNTHETIC"},
+        {"api_key_id": "SYNTHETIC_OKX_ID", "secret": "", "passphrase": "SYNTHETIC"},
+        {"api_key_id": "SYNTHETIC_OKX_ID", "secret": "SYNTHETIC", "passphrase": "bad\npassphrase"},
         {"api_key_id": "bad\nidentifier", "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
         {"api_key_id": True, "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
         {
-            "api_key_id": "SYNTHETIC_ID",
+            "api_key_id": "SYNTHETIC_OKX_ID",
             "secret": "SYNTHETIC",
             "passphrase": "SYNTHETIC",
             "ready": True,
         },
+        {"api_key_id": "SYNTHETIC_ID", "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
     ],
 )
 def test_authenticated_but_invalid_credentials_are_not_exported_or_saved(

@@ -14,6 +14,7 @@ OLD_RELEASE_SHA="eaf84fed8658c57981c4877e492f08964e49c1fba17785a2e7f00a6b9219f98
 POLICY_SHA="353281fe21300e2aee0dcc5916066607017321325ee1eb12c6e0839cc7d5010f"
 
 def directories(root,pruned):
+    require(not root.is_symlink() and stat.S_ISDIR(root.lstat().st_mode), "root directory must be regular and nonsymlink")
     result={"."}
     for current,dirs,names in os.walk(root,followlinks=False):
         dirs[:]=sorted(set(dirs)-set(pruned))

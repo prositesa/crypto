@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "status": "QUALIFIED_BOUNDED_FILL_DURABLE_PRODUCER_AND_NATIVE_DEDUPE",
+  "source_head": "27854cb1886af4327325c6ee5a23d4bb5062a1ca",
+  "source_files": 1578,
+  "source_archive_sha256": "e1e4d33c7a224499984ba5687d2ed82b1c7488f53bb07d2ab191d848f8ed6fd6",
+  "first_result_sha256": "bffbea4aa97af4e9277408004bba766ed659c8f90f6b6c19a03674bc055619b6",
+  "repair_result_sha256": "c512f7251bf4d6a7d06d9ddad0f119c661957f10110a1af4692a7941bd504c50",
+  "original_A": {
+    "passed": 18,
+    "failed": 2
+  },
+  "original_B": {
+    "passed": 15,
+    "failed": 1
+  },
+  "actual_repair_A": {
+    "passed": 3,
+    "failed": 0,
+    "errors_skips_deselections": 0
+  },
+  "actual_repair_B": {
+    "passed": 1,
+    "failed": 0,
+    "errors_skips_deselections": 0
+  },
+  "qualified_distinct_A": 20,
+  "qualified_distinct_B": 16,
+  "retention": "A17 retained +fresh3 (stale-grant superseded by causal replay); B15 retained+fresh1. Not fresh20/16; no replayed15 fill cohort.",
+  "all_source_ZIP_manifest_image_held": true,
+  "all_passed_test_functions_helpers_imports_globals_AST_held": true,
+  "reopen_only_new_assignment_in_test": true,
+  "all_other1575_source_inputs_held": true,
+  "native_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "repair_raw_hashes": {
+    "A": "44d91ae4be2fca0a14de4ccb8991db6d6480fcdfcbb5c49a80e7c6841b3d8312",
+    "B": "d39845ee0b6cf61c3068fdcfb9dc6a61376e8dd448140ea4537403e915013708"
+  },
+  "first_raw_hashes": {
+    "A": "9cf6d34a1e473a767063cf1d1075c871c3776beac5d5a7c8067cb0236b308828",
+    "B": "3a34490ee1deb8000a073ff54007a143991a0573edb32c17e7692c2c2f0e24e9"
+  },
+  "qualified_scope": [
+    "F1 fixture revision lifecycle",
+    "F2 native validated event fixture",
+    "F4 full native reservation snapshot decode",
+    "F5 commission asset persistence/conflict",
+    "F3 ordered native PROTECT_FILL+VERIFY_ORDER durable producer, current-snapshot and later-receive native duplicate, Store reopen, all-or-nothing outbox failure rollback",
+    "exact OMS class grant and old-grant preservation"
+  ],
+  "not_accepted": [
+    "actual Guard/Recon effect consumers",
+    "whole OMS/E11/P5/P6",
+    "engine/dispatch/SI5/read/service production path",
+    "ARM/mutations/fullgate/integratedreview/verified PR20 merge/release"
+  ],
+  "next": "Ordinary merge qualified ROOT Bus/E2 branch, preserve current HANDOFF, then exact claimed E11 engine/dispatch actual durable path with explicit real dependencies."
+}

@@ -1,0 +1,170 @@
+{
+  "status": "STATIC_LITERAL_AST_AND_PARAMETER_ID_MAP_NOT_COLLECTED",
+  "file": "tests/unit/execution/test_native_oms_outcome.py",
+  "function_selectors": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps",
+    "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+    "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+    "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+    "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state",
+    "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect"
+  ],
+  "case_ids_static": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[False]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay[True]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[order]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[outbox]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[last_financial_checkpoint]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+    "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+    "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+    "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[CANCELED]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[EXPIRED]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction[REJECTED]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[order]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[outbox]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect"
+  ],
+  "functions": 21,
+  "cases": 31,
+  "parameter_id_note": "Boolean/string literal default IDs and OrderStatus string-enum values. No pytest import/collection; first actual run must validate collection IDs/count.",
+  "all_assertions_and_raises_and_parametrize_unchanged": {
+    "test_native_fill_commits_original_effects_and_complete_financial_successors": {
+      "AST_sha256": "12a9cb343ca49f8c38363bc31fb1d0c6fab28080bb078725668d86e2d46323f5",
+      "assertions": 17,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay": {
+      "AST_sha256": "c6367a2e59f63aec370176f7191ab06e73cf6bcbfe59d7cdc5da93c88b4771c7",
+      "assertions": 10,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps": {
+      "AST_sha256": "ea2d462d24d926d9cd0d0565dbea04dc27bff99247b27009b1c58fce7d9a7f1e",
+      "assertions": 5,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_legacy_fill_cannot_split_an_existing_native_financial_publication": {
+      "AST_sha256": "0a6256e6d66012d5fd3d3af59d01f2c01f6fa498abfc15c0c60b19adcb95fb7a",
+      "assertions": 3,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_foreign_real_store_with_matching_native_state_cannot_publish_outcome": {
+      "AST_sha256": "862a3438bda0dd6b53a1d2305a6b517b45ee396d701de4bfae8272379a97c4ea",
+      "assertions": 4,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_postprepare_replacement_of_actual_oms_writer_is_refused": {
+      "AST_sha256": "054078f19e34f0fe4122afeb72e30dfe547051ac9d15687c8a6cdf0a1348baf8",
+      "assertions": 2,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_changed_native_trade_fact_refuses_before_any_financial_write": {
+      "AST_sha256": "2c753550ceb381358516575c60563d9b9e1c2050796fd07f1f52dcc9548b9268",
+      "assertions": 4,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority": {
+      "AST_sha256": "130282278d37e4ae8ef86c9a9cb8ffded5341101f03604d66399d6cfeaae8123",
+      "assertions": 12,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects": {
+      "AST_sha256": "128f7454d7e51e3b56851be71003770a9a41ed7101a2ea5a5a59293bae79dba3",
+      "assertions": 6,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically": {
+      "AST_sha256": "b0664710250b0ae4f43b01561a3bbf26ad495ae03cc5b2a937350c14cf5a4abc",
+      "assertions": 11,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction": {
+      "AST_sha256": "8dfbd17e8e447c14c2e0aba323c0f08c6d678925da4f30b609fae6b59143435c",
+      "assertions": 13,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation": {
+      "AST_sha256": "c7a529c06218bc575f93a948a1afe9a9f32cb25d79ad2dc62246b067140f9405",
+      "assertions": 9,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations": {
+      "AST_sha256": "1f1c3fa53ad4be7fdc3f42406f078f33c99859b700ef4b042d347634f9664f78",
+      "assertions": 10,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack": {
+      "AST_sha256": "ecf4d00d62126ae5a4af38cd58fceb5d71dbeacea80aacbecd47d0f6b0482e9b",
+      "assertions": 6,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay": {
+      "AST_sha256": "4211ac43f5e0ea93111262639ee9660cc8630294fb53b25b67db2df544ea2d91",
+      "assertions": 14,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state": {
+      "AST_sha256": "537c2384c298b172c72203e89673d8d7a49626e07b35c873e0ce4e2ddeda261f",
+      "assertions": 4,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill": {
+      "AST_sha256": "126a527fec2adb5cc3b5321237eb8d1368c5dd38e28d81317acf1c8b19e02dfe",
+      "assertions": 3,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome": {
+      "AST_sha256": "010943f0701a0e5fb8635de40ab7267bb9b44bd4e0573b036bb49c197ecf9c7a",
+      "assertions": 3,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay": {
+      "AST_sha256": "2fae9aae6194401abdafc2b9075f63e4954608bab98d724983f16e6922af8f95",
+      "assertions": 3,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity": {
+      "AST_sha256": "cb9d9c21402b79ed9a74b81920dbd16c0e65f504d807fede53d00a256b9d1f34",
+      "assertions": 14,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    },
+    "test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect": {
+      "AST_sha256": "1b469ed08b8db25c4d4b666563a6ec4be6d23955de21e33f04464302fa7c0be1",
+      "assertions": 5,
+      "purpose": "original native financial/OMS effect, rollback, duplicate, owner/CAS, recovery, UNKNOWN, metadata/subtype/seal oracle; source and assertions untouched"
+    }
+  }
+}

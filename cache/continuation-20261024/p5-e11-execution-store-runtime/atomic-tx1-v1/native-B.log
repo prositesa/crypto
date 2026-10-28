@@ -1,0 +1,787 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1 tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_detects_reflectively_replaced_operations
+FFFFFFFFFFFFF..                                                          [100%]
+=================================== FAILURES ===================================
+___ test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_prepared_decision_an0')
+
+    def test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+            before = current.durable.repository.financial_snapshot()
+>           initial = counts(current)
+                      ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d680d550>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+_______ test_twenty_actual_concurrent_preparations_publish_one_dispatch ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_twenty_actual_concurrent_0')
+
+    def test_twenty_actual_concurrent_preparations_publish_one_dispatch(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+>           initial = counts(current)
+                      ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d68de490>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+__________ test_real_sql_failure_rolls_back_whole_native_tx1[intent] ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_sql_failure_rolls_ba0')
+stage = 'intent'
+
+    @pytest.mark.parametrize("stage", ["intent", "dispatch", "order", "final_checkpoint"])
+    def test_real_sql_failure_rolls_back_whole_native_tx1(tmp_path: Path, stage: str) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+            before = current.durable.repository.financial_snapshot()
+>           initial = counts(current)
+                      ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d68ec7d0>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+_________ test_real_sql_failure_rolls_back_whole_native_tx1[dispatch] __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_sql_failure_rolls_ba1')
+stage = 'dispatch'
+
+    @pytest.mark.parametrize("stage", ["intent", "dispatch", "order", "final_checkpoint"])
+    def test_real_sql_failure_rolls_back_whole_native_tx1(tmp_path: Path, stage: str) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+            before = current.durable.repository.financial_snapshot()
+>           initial = counts(current)
+                      ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d6fe7490>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+___________ test_real_sql_failure_rolls_back_whole_native_tx1[order] ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_sql_failure_rolls_ba2')
+stage = 'order'
+
+    @pytest.mark.parametrize("stage", ["intent", "dispatch", "order", "final_checkpoint"])
+    def test_real_sql_failure_rolls_back_whole_native_tx1(tmp_path: Path, stage: str) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+            before = current.durable.repository.financial_snapshot()
+>           initial = counts(current)
+                      ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d68f1480>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+_____ test_real_sql_failure_rolls_back_whole_native_tx1[final_checkpoint] ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_sql_failure_rolls_ba3')
+stage = 'final_checkpoint'
+
+    @pytest.mark.parametrize("stage", ["intent", "dispatch", "order", "final_checkpoint"])
+    def test_real_sql_failure_rolls_back_whole_native_tx1(tmp_path: Path, stage: str) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+            before = current.durable.repository.financial_snapshot()
+>           initial = counts(current)
+                      ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d6925b50>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+____ test_foreign_real_full_store_with_identical_native_genesis_is_refused _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_real_full_store_w0')
+
+    def test_foreign_real_full_store_with_identical_native_genesis_is_refused(tmp_path: Path) -> None:
+>       with handoff_rig(tmp_path / "one") as one, handoff_rig(tmp_path / "two") as two:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:129: in handoff_rig
+    runtime.open_writer(
+src/trader/store/runtime.py:89: in open_writer
+    owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:48: in __init__
+    self.schema = self._executor.submit(self._open).result()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:447: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:57: in _open
+    writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:175: in open_writer
+    volume = self._precheck(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x77f8d678d590>
+settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_foreign_real_full_store_w0/one/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=500, wal_autocheckpoint_pages=1000)
+
+    def _precheck(self, settings: DatabaseSettings) -> VolumeAssessment:
+        """Refusals that need no file handle: release, path, volume. Returns the volume grade."""
+        version_text = measured_sqlite_version()
+        parsed = parse_sqlite_version(version_text)
+        if parsed is None:
+            record = grade_release(
+                version_text=version_text,
+                invariants=(),
+                planned_writers_per_file=self._planned_writers,
+                ts_utc_ns=self._clock.now_utc_ns(),
+            )
+            self._latest_grade = record
+            raise SqliteGradeBlockerError(f"SQLite version unreadable: {version_text!r}", record)
+        if parsed < MIN_STRICT_RELEASE:
+            raise StoreError(
+                StoreRefusal.SQLITE_TOO_OLD,
+                f"SQLite {version_text} is older than {MIN_STRICT_RELEASE}: STRICT tables "
+                "(DB-08) are unavailable",
+            )
+        path = settings.path
+        if path.is_dir():
+            raise StoreError(StoreRefusal.PATH_INVALID, f"{path} is a directory")
+        if not path.parent.is_dir():
+>           raise StoreError(StoreRefusal.PATH_INVALID, f"directory {path.parent} does not exist")
+E           trader.store.errors.StoreError: PATH_INVALID: directory /scratch/basetemp/test_foreign_real_full_store_w0/one does not exist
+
+src/trader/store/store.py:315: StoreError
+______ test_postprepare_foreign_real_store_replacement_is_refused[owner] _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_postprepare_foreign_real_0')
+target = 'owner'
+
+    @pytest.mark.parametrize("target", ["owner", "backend"])
+    def test_postprepare_foreign_real_store_replacement_is_refused(tmp_path: Path, target: str) -> None:
+>       with handoff_rig(tmp_path / "one") as one, handoff_rig(tmp_path / "two") as two:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:129: in handoff_rig
+    runtime.open_writer(
+src/trader/store/runtime.py:89: in open_writer
+    owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:48: in __init__
+    self.schema = self._executor.submit(self._open).result()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:57: in _open
+    writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:175: in open_writer
+    volume = self._precheck(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x77f8d678f8a0>
+settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_postprepare_foreign_real_0/one/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=500, wal_autocheckpoint_pages=1000)
+
+    def _precheck(self, settings: DatabaseSettings) -> VolumeAssessment:
+        """Refusals that need no file handle: release, path, volume. Returns the volume grade."""
+        version_text = measured_sqlite_version()
+        parsed = parse_sqlite_version(version_text)
+        if parsed is None:
+            record = grade_release(
+                version_text=version_text,
+                invariants=(),
+                planned_writers_per_file=self._planned_writers,
+                ts_utc_ns=self._clock.now_utc_ns(),
+            )
+            self._latest_grade = record
+            raise SqliteGradeBlockerError(f"SQLite version unreadable: {version_text!r}", record)
+        if parsed < MIN_STRICT_RELEASE:
+            raise StoreError(
+                StoreRefusal.SQLITE_TOO_OLD,
+                f"SQLite {version_text} is older than {MIN_STRICT_RELEASE}: STRICT tables "
+                "(DB-08) are unavailable",
+            )
+        path = settings.path
+        if path.is_dir():
+            raise StoreError(StoreRefusal.PATH_INVALID, f"{path} is a directory")
+        if not path.parent.is_dir():
+>           raise StoreError(StoreRefusal.PATH_INVALID, f"directory {path.parent} does not exist")
+E           trader.store.errors.StoreError: PATH_INVALID: directory /scratch/basetemp/test_postprepare_foreign_real_0/one does not exist
+
+src/trader/store/store.py:315: StoreError
+_____ test_postprepare_foreign_real_store_replacement_is_refused[backend] ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_postprepare_foreign_real_1')
+target = 'backend'
+
+    @pytest.mark.parametrize("target", ["owner", "backend"])
+    def test_postprepare_foreign_real_store_replacement_is_refused(tmp_path: Path, target: str) -> None:
+>       with handoff_rig(tmp_path / "one") as one, handoff_rig(tmp_path / "two") as two:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:129: in handoff_rig
+    runtime.open_writer(
+src/trader/store/runtime.py:89: in open_writer
+    owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:48: in __init__
+    self.schema = self._executor.submit(self._open).result()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:57: in _open
+    writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:175: in open_writer
+    volume = self._precheck(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x77f8d6939b50>
+settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_postprepare_foreign_real_1/one/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=500, wal_autocheckpoint_pages=1000)
+
+    def _precheck(self, settings: DatabaseSettings) -> VolumeAssessment:
+        """Refusals that need no file handle: release, path, volume. Returns the volume grade."""
+        version_text = measured_sqlite_version()
+        parsed = parse_sqlite_version(version_text)
+        if parsed is None:
+            record = grade_release(
+                version_text=version_text,
+                invariants=(),
+                planned_writers_per_file=self._planned_writers,
+                ts_utc_ns=self._clock.now_utc_ns(),
+            )
+            self._latest_grade = record
+            raise SqliteGradeBlockerError(f"SQLite version unreadable: {version_text!r}", record)
+        if parsed < MIN_STRICT_RELEASE:
+            raise StoreError(
+                StoreRefusal.SQLITE_TOO_OLD,
+                f"SQLite {version_text} is older than {MIN_STRICT_RELEASE}: STRICT tables "
+                "(DB-08) are unavailable",
+            )
+        path = settings.path
+        if path.is_dir():
+            raise StoreError(StoreRefusal.PATH_INVALID, f"{path} is a directory")
+        if not path.parent.is_dir():
+>           raise StoreError(StoreRefusal.PATH_INVALID, f"directory {path.parent} does not exist")
+E           trader.store.errors.StoreError: PATH_INVALID: directory /scratch/basetemp/test_postprepare_foreign_real_1/one does not exist
+
+src/trader/store/store.py:315: StoreError
+________________ test_expired_preparation_lease_never_publishes ________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_expired_preparation_lease0')
+
+    def test_expired_preparation_lease_never_publishes(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+>           before = counts(current)
+                     ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d763d260>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+_____ test_actual_clock_root_change_makes_preparation_stale_without_effect _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_clock_root_change_0')
+
+    def test_actual_clock_root_change_makes_preparation_stale_without_effect(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+>           before = counts(current)
+                     ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d763ff00>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+___ test_restart_reuses_actual_committed_native_tx1_without_fresh_authority ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_restart_reuses_actual_com0')
+
+    def test_restart_reuses_actual_committed_native_tx1_without_fresh_authority(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+    
+            async def first() -> EntryCommitted:
+                async with current.engine.prepare_entry(current.world.intents[0]) as prepared:
+                    result = service.commit(prepared, dispatch_data(prepared))
+                    assert isinstance(result, EntryCommitted)
+                    return result
+    
+>           original = asyncio.run(first())
+                       ^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:295: in first
+    result = service.commit(prepared, dispatch_data(prepared))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:87: in commit
+    OrderBinding(
+<string>:7: in __init__
+    ???
+src/trader_domain/risk_reservations.py:101: in __post_init__
+    _validate_binding(self)
+src/trader_domain/risk_reservations.py:350: in _validate_binding
+    _text(value.trade_ref, _TRADE)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 'NEW'
+adapter = TypeAdapter(Annotated[str, Strict(strict=True), FieldInfo(annotation=NoneType, required=True, metadata=[_PydanticGeneralMetadata(pattern='^trd_[0-9A-HJKMNP-TV-Z]{26}$')])])
+
+    def _text(value: object, adapter: TypeAdapter[str]) -> None:
+        if type(value) is not str:
+            raise ReservationInputError("strict text required")
+        try:
+            adapter.validate_python(value, strict=True)
+        except ValidationError:
+>           raise ReservationInputError("invalid identity or evidence text") from None
+E           trader_domain.risk_reservations.ReservationInputError: invalid identity or evidence text
+
+src/trader_domain/risk_reservations.py:281: ReservationInputError
+____ test_actual_native_source_failure_publishes_rejection_without_dispatch ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_source_fail0')
+
+    def test_actual_native_source_failure_publishes_rejection_without_dispatch(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            engine = RiskEngine(current.durable.repository, UnavailableSource(), release_sha256=RELEASE)
+            service = NativeEntryPublication(engine, current.durable, current.runtime.intents)
+    
+            async def run() -> EntryCommitted:
+                async with engine.prepare_entry(current.world.intents[0]) as prepared:
+                    assert prepared.answer.approval is None
+                    result = service.commit(prepared, None)
+                    assert isinstance(result, EntryCommitted)
+                    return result
+    
+            result = asyncio.run(run())
+            assert result.receipt.answer.approval is None
+            assert result.dispatch is None
+            owner = current.runtime.journal.owner
+            assert owner.call(lambda writer: writer.query("SELECT state FROM trade_intent")) == [
+                ("REJECTED",)
+            ]
+>           assert counts(current)[1:5] == (1, 1, 0, 0)
+                   ^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_native_tx1.py:110: in counts
+    return current.runtime.journal.owner.call(read)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:105: in read
+    value = writer.query(query)[0][0]
+            ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x77f8d75c6a50>
+sql = 'SELECT COUNT(*) FROM outbox', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: outbox
+
+src/trader/store/connection.py:358: OperationalError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit
+FAILED tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch
+FAILED tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[intent]
+FAILED tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[dispatch]
+FAILED tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[order]
+FAILED tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[final_checkpoint]
+FAILED tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused
+FAILED tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[owner]
+FAILED tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[backend]
+FAILED tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes
+FAILED tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect
+FAILED tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority
+FAILED tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch
+13 failed, 2 passed in 16.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:04:28.127902+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 130268, "steps": {"snapshot": {"exit": 0, "seconds": 7.3, "tail": "{\"files\": 1595, \"directories\": 159, \"skipped\": 0}", "files": 1595, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[intent]", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[dispatch]", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[order]", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[final_checkpoint]", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused", "kind": "failed", "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd", "lines": ["E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[owner]", "kind": "failed", "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd", "lines": ["E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[backend]", "kind": "failed", "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd", "lines": ["E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority", "kind": "failed", "fingerprint": "c678deeb5cd118b26b84313a6d8917b65655ce72fe47ae8e25778bf60641d6e5", "lines": ["E           trader_domain.risk_reservations.ReservationInputError: invalid identity or evidence text"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch", "kind": "failed", "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c", "lines": ["E           sqlite3.OperationalError: no such table: outbox"]}], "skips": {}}}}}

@@ -1,0 +1,309 @@
+{
+  "source_head": "0d4def97a1754f44c35546178fa5b55315da3858",
+  "source_manifest_sha256": "498bf6f2b24df14248d530585b35fcb4277a9990a1fe4cdbe3d6081fe8a8bc64",
+  "source_zip_sha256": "591d1a1b88783c0fdb4123e0488ca98dd19578b9f53b918c144746a9ab7f93ae",
+  "files": 1595,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T17:04:28.127916+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 150272,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 7.3,
+            "tail": "{\"files\": 1595, \"directories\": 159, \"skipped\": 0}",
+            "files": 1595,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.1,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 68.4,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 13,
+                "passed": 17
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[intent]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[dispatch]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[order]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[final_checkpoint]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+                  "kind": "failed",
+                  "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd",
+                  "lines": [
+                    "E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[owner]",
+                  "kind": "failed",
+                  "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd",
+                  "lines": [
+                    "E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[backend]",
+                  "kind": "failed",
+                  "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd",
+                  "lines": [
+                    "E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+                  "kind": "failed",
+                  "fingerprint": "c678deeb5cd118b26b84313a6d8917b65655ce72fe47ae8e25778bf60641d6e5",
+                  "lines": [
+                    "E           trader_domain.risk_reservations.ReservationInputError: invalid identity or evidence text"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "e526df8d081123fbd8ff3a1b53fbbe539377f9e503363b509cdcf4f0ff955aa8"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T17:04:28.127902+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 130268,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 7.3,
+            "tail": "{\"files\": 1595, \"directories\": 159, \"skipped\": 0}",
+            "files": 1595,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.1,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 19.0,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 13,
+                "passed": 2
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[intent]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[dispatch]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[order]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1[final_checkpoint]",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+                  "kind": "failed",
+                  "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd",
+                  "lines": [
+                    "E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[owner]",
+                  "kind": "failed",
+                  "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd",
+                  "lines": [
+                    "E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[backend]",
+                  "kind": "failed",
+                  "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd",
+                  "lines": [
+                    "E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+                  "kind": "failed",
+                  "fingerprint": "c678deeb5cd118b26b84313a6d8917b65655ce72fe47ae8e25778bf60641d6e5",
+                  "lines": [
+                    "E           trader_domain.risk_reservations.ReservationInputError: invalid identity or evidence text"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+                  "kind": "failed",
+                  "fingerprint": "a99b8be92714f8d7c9339ae68a67e70a7fc1c3a036bf8a1534f794ca1b2d3b8c",
+                  "lines": [
+                    "E           sqlite3.OperationalError: no such table: outbox"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "511194aec47e39bda98c550be1952a0fc0ece801d3fae9d84841e3ccc8141df3"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

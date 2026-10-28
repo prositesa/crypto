@@ -1,0 +1,83 @@
+"""Explicit immutable matching inputs (P5 E10/AMEND4; MV20 data seam).
+
+No production venue profile is selected here. A caller supplies every filter,
+fee, capability, contract conversion and labelled liquidation table. MV20 owns
+production profiles; the pure simulator never infers them from a symbol.
+"""
+
+from decimal import Decimal
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
+
+from trader_domain.contract_family import ContractFamily, QuantityUnit, quantity_unit_of
+from trader_domain.risk_inputs import BracketSource, BracketTable
+from trader_domain.venue_models import VenueCapabilities
+from trader_domain.venues import InstrumentKey
+
+Number = Annotated[Decimal, Field(strict=True, allow_inf_nan=False)]
+Positive = Annotated[Number, Field(gt=0)]
+Nonnegative = Annotated[Number, Field(ge=0)]
+Rate = Annotated[Number, Field(gt=-1, lt=1)]
+Text = Annotated[StrictStr, Field(min_length=1)]
+
+
+class VenueProfile(BaseModel):
+    """All facts needed by one instrument; no business setting has a default."""
+
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, strict=True, revalidate_instances="always"
+    )
+
+    profile_id: Text
+    key: InstrumentKey
+    family: ContractFamily
+    qty_unit: QuantityUnit
+    contract_value: Positive
+    margin_asset: Text
+    commission_asset: Text
+    quantity_step: Positive
+    minimum_quantity: Positive
+    maximum_quantity: Positive
+    price_tick: Positive
+    minimum_notional: Nonnegative
+    percent_price_down: Positive
+    percent_price_up: Positive
+    trigger_protect: Nonnegative
+    market_take_bound: Annotated[Number, Field(gt=0, lt=1)]
+    maker_fee: Rate
+    taker_fee: Rate
+    liquidation_fee: Annotated[Number, Field(ge=0, lt=1)]
+    fee_source: Text
+    funding_source: Text
+    liquidation_model: Literal["SYNTHETIC_PAPER_ISOLATED"]
+    brackets: BracketTable
+    capabilities: VenueCapabilities
+    latency_ns: Annotated[StrictInt, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.family is ContractFamily.UNKNOWN:
+            raise ValueError("matching needs an explicit known contract family")
+        if self.qty_unit is not quantity_unit_of(self.key.segment):
+            raise ValueError("quantity unit must match the listing segment")
+        if self.qty_unit is QuantityUnit.BASE and self.contract_value != 1:
+            raise ValueError("a base-unit quantity has contract conversion one")
+        if self.qty_unit is QuantityUnit.CONTRACT_INVERSE and self.quantity_step % 1:
+            raise ValueError("inverse contract steps are integer contracts")
+        if self.minimum_quantity > self.maximum_quantity:
+            raise ValueError("quantity bounds are ordered")
+        if not self.percent_price_down <= 1 <= self.percent_price_up:
+            raise ValueError("percent-price bounds straddle mark")
+        if (
+            self.brackets.key != self.key
+            or self.brackets.source is not BracketSource.SYNTHETIC_PAPER
+        ):
+            raise ValueError("E10 liquidation uses the instrument's labelled synthetic table")
+        if self.capabilities.scope.segment is not self.key.segment:
+            raise ValueError("capabilities must name this listing segment")
+        if self.capabilities.qty_unit is not self.qty_unit:
+            raise ValueError("quantity capability must be explicitly supplied")
+        if self.margin_asset != self.commission_asset:
+            raise ValueError("this isolated model settles fees in its margin asset")
+        return self

@@ -440,6 +440,8 @@ class BinanceMarketClient:
 
         def build() -> MarkPriceKlinePage:
             bars = parse_mark_price_klines(payload, interval=frame)
+            if until is not None and any(bar.open_time_ms > until for bar in bars):
+                raise ValueError("mark history exceeds requested endTime")
             cut = next(
                 (
                     index

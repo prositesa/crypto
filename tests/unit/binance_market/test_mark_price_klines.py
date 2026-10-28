@@ -160,3 +160,42 @@ def test_dapi_mark_throttle_is_shared_with_fapi_without_retry() -> None:
 def test_duplicate_reversed_short_or_unaligned_rows_are_never_silent_gaps(payload: object) -> None:
     with pytest.raises(ParseFailure):
         parse_mark_price_klines(payload, interval="1m")
+
+
+def test_public_mark_price_keeps_full_global_coefficient_and_smallest_adjusted_exponent() -> None:
+    text = "0." + "0" * 29 + "1" * 40
+    assert len(text) == 71
+    number = Decimal(text)
+    assert len(number.as_tuple().digits) == 40
+    assert number.adjusted() == -30
+    body = row()
+    body[1:5] = [text] * 4
+    rig = scripted_market(now_ms=60000)
+    rig.scripted.on("/fapi/v1/markPriceKlines", response([body]))
+    value = asyncio.run(
+        rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, None)
+    )
+    assert value.bars[0].open == number
+    assert value.bars[0].high == number
+    assert value.bars[0].low == number
+    assert value.bars[0].close == number
+
+
+@pytest.mark.parametrize("now_ms", [60000, 120000])
+def test_public_mark_history_cannot_escape_requested_end_time(now_ms: int) -> None:
+    # Both a forming suffix and a fully closed row are outside endTime59999.
+    rig = scripted_market(now_ms=now_ms)
+    rig.scripted.on("/fapi/v1/markPriceKlines", response([row(60000)]))
+    with pytest.raises(MarketRestError) as caught:
+        asyncio.run(
+            rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, 59999)
+        )
+    assert caught.value.fault is MarketRestFault.UNREADABLE
+    assert rig.client.diagnostics().unreadable_answers == 1
+    # endTime binds the open, not the close: a straddling closed bar remains valid.
+    value = asyncio.run(
+        rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, 60000)
+    )
+    assert len(value.bars) == (1 if now_ms == 120000 else 0)
+    assert value.end_ms == 60000
+    assert rig.client.diagnostics().unreadable_answers == 1

@@ -11,10 +11,12 @@ from typing import Final
 
 from trader.adapters.binance.parsing import ParseFailure, as_array
 from trader_domain.candles import parse_timeframe
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
 from trader_domain.mark_price_klines import MarkPriceBar
 from trader_domain.market_models import MAX_INT64
 
-_PRICE_TEXT_MAX_CHARS: Final = 64
+# 0. + at most29 leading fractional zeros +40 coefficient digits (GL 0.5).
+_PRICE_TEXT_MAX_CHARS: Final = 2 + DECIMAL_MAX_EXPONENT + DECIMAL_MAX_DIGITS - 1
 _SLOTS: Final = 12
 _NUMBER: Final = re.compile(r"[0-9]+(?:\.[0-9]+)?", re.ASCII)
 

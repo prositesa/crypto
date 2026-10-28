@@ -1,0 +1,41 @@
+{
+  "status": "INTERRUPTED_UNQUALIFIED",
+  "observed_utc": "2026-10-28T06:56:02.653227+00:00",
+  "source": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "files": 1513,
+  "archive_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+  "pins_all_held": true,
+  "old_gate_result_absent": true,
+  "old_ARM_result_absent": true,
+  "no_live_gate_containers_at_observation": true,
+  "tools_terminal_result_present": true,
+  "pytest_A_B_terminal_results_absent": true,
+  "ARM_partial_outer_log_only": true,
+  "evidence": {
+    "arm64-P6-SI3-ARM-AFTER-REPAIR-20261027.log": {
+      "bytes": 8873,
+      "sha256": "272804bd23c6ca0499d8cafb673f09105df6675092010c76155a4158e6885ad8"
+    },
+    "gate-P6-SI3-AUTHORITATIVE-AFTER-REPAIR-20261027.log": {
+      "bytes": 214,
+      "sha256": "904e833b17faef70350ee15a2c2cd5f1ddf7822752f6285f651d288ed5176d40"
+    },
+    "source\\.cache\\linux-gate\\P6-SI3-AUTHORITATIVE-AFTER-REPAIR-20261027\\run-0001\\pytest-A.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source\\.cache\\linux-gate\\P6-SI3-AUTHORITATIVE-AFTER-REPAIR-20261027\\run-0001\\pytest-B.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source\\.cache\\linux-gate\\P6-SI3-AUTHORITATIVE-AFTER-REPAIR-20261027\\run-0001\\tools.log": {
+      "bytes": 6431,
+      "sha256": "f8320e883438a414f7533ff66ceea8e9b681d97772916a3aa2f8c747abf767c6"
+    },
+    "source\\.cache\\linux-gate\\P6-SI3-ARM-AFTER-REPAIR-20261027\\run-0001\\arm64.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "next": "Reuse same-source strict tools terminal result; run missing complete pytest A/B and official ARM; no replay of qualified focused checks. Keep original RED and interrupted evidence."
+}

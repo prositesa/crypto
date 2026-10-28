@@ -3,14 +3,18 @@
 No effect consumer, exchange input replay, sender or LIVE admission is created.
 """
 
-from trader.execution.oms import OMS, FillTransition, OmsConflictError
-from trader.risk.durable_repository import _issue_native_outcome_store, native_method_matches
+from trader.execution.oms import OMS, FillTransition, OmsConflictError, OrderOutcomeTransition
+from trader.risk.durable_repository import (
+    _issue_native_order_outcome_store,
+    _issue_native_outcome_store,
+    native_method_matches,
+)
 from trader.risk.memory_store import Stale
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_machine import OrderEvidence, OrderRecord
-from trader_domain.exec_publication import FillDisposition
+from trader_domain.exec_publication import FillDisposition, OutcomeDisposition
 
 
 class NativeOmsPublication:
@@ -33,6 +37,12 @@ class NativeOmsPublication:
         self._repository = financial.repository
         self._writer = oms._owner  # noqa: SLF001 - same native writer/publication boundary
         self._outcome = _issue_native_outcome_store(*methods, self._writer)
+        order_methods = (oms.publish_financial_order_outcome, oms.verify_native_owner)
+        order_originals = (OMS.publish_financial_order_outcome, OMS.verify_native_owner)
+        for operation, original in zip(order_methods, order_originals, strict=True):
+            if not native_method_matches(operation, oms, original):
+                raise OmsConflictError("OMS_NATIVE_ORIGINAL_ORDER_OUTCOME_OPERATIONS_REQUIRED")
+        self._order_outcome = _issue_native_order_outcome_store(*order_methods, self._writer)
 
     def fill(self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence) -> FillTransition:
         if self._repository._store._writer is not self._writer:  # noqa: SLF001 - same native writer/publication boundary
@@ -50,6 +60,27 @@ class NativeOmsPublication:
             duplicate=data.disposition is FillDisposition.RETAINED,
         )
         result = self._repository.commit_fill(prepared, self._outcome)
+        if isinstance(result, Stale):
+            raise OmsConflictError("OMS_NATIVE_FINANCIAL_ROOT_MOVED")
+        return returned
+
+    def outcome(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderOutcomeTransition:
+        """Return only after native financial/order/outbox commit; run no effects."""
+        if self._repository._store._writer is not self._writer:  # noqa: SLF001 - same native writer/publication boundary
+            raise OmsConflictError("OMS_NATIVE_FINANCIAL_WRITER_CHANGED")
+        self._order_outcome.check(self._writer)
+        prepared = self._oms.prepare_order_outcome(key, order, evidence)
+        data = prepared.data
+        returned = OrderOutcomeTransition(
+            data.after,
+            data.effects,
+            data.ledger_after,
+            data.reservation_id,
+            duplicate=data.disposition is OutcomeDisposition.RETAINED,
+        )
+        result = self._repository.commit_order_outcome(prepared, self._order_outcome)
         if isinstance(result, Stale):
             raise OmsConflictError("OMS_NATIVE_FINANCIAL_ROOT_MOVED")
         return returned

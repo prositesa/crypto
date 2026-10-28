@@ -811,3 +811,148 @@ def test_real_native_fill_issuers_have_only_four_exact_owned_calls() -> None:
             counts[name] += count
     assert findings == []
     assert counts == dict.fromkeys(_FILL_CONSTRUCTION, 1)
+
+
+_ORDER_OUTCOME_CONSTRUCTION = {
+    "PreparedOrderOutcome": (
+        "src/trader_domain/exec_publication.py",
+        "_issue_prepared_order_outcome",
+    ),
+    "_issue_prepared_order_outcome": ("src/trader/execution/oms.py", "OMS.prepare_order_outcome"),
+    "NativeOrderOutcomeStore": (
+        "src/trader/risk/durable_repository.py",
+        "_issue_native_order_outcome_store",
+    ),
+    "_issue_native_order_outcome_store": (
+        "src/trader/sys/service/oms_publication.py",
+        "NativeOmsPublication.__init__",
+    ),
+}
+
+
+def _order_outcome_construction(tree: ast.Module, label: str) -> tuple[list[str], dict[str, int]]:
+    resolver = Resolver(tree)
+    findings: list[str] = []
+    counts = dict.fromkeys(_ORDER_OUTCOME_CONSTRUCTION, 0)
+    stack: list[str] = []
+
+    class Visitor(ast.NodeVisitor):
+        def visit_ClassDef(self, node: ast.ClassDef) -> None:
+            stack.append(node.name)
+            self.generic_visit(node)
+            stack.pop()
+
+        def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+            for value in (*node.decorator_list, *node.args.defaults, *node.args.kw_defaults):
+                if value is not None:
+                    self.visit(value)
+            stack.append(node.name)
+            for child in node.body:
+                self.visit(child)
+            stack.pop()
+
+        def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+            self.visit_FunctionDef(node)
+
+        def visit_Call(self, node: ast.Call) -> None:
+            target = resolver.qualified(node.func)
+            name = target
+            if target is not None and target.startswith(
+                ("trader.risk.durable_repository.", "trader_domain.exec_publication.")
+            ):
+                name = target.rsplit(".", 1)[-1]
+            if name in _ORDER_OUTCOME_CONSTRUCTION:
+                counts[name] += 1
+                if (label, ".".join(stack)) != _ORDER_OUTCOME_CONSTRUCTION[name]:
+                    findings.append(
+                        f"{label}:{node.lineno}: foreign native order outcome origin {name}"
+                    )
+            self.generic_visit(node)
+
+    Visitor().visit(tree)
+    return findings, counts
+
+
+@pytest.mark.parametrize(
+    ("source", "label", "accepted"),
+    [
+        (
+            "def _issue_prepared_order_outcome():\n return PreparedOrderOutcome()",
+            "src/trader_domain/exec_publication.py",
+            True,
+        ),
+        (
+            (
+                "from trader_domain.exec_publication import _issue_prepared_order_outcome as mint\n"
+                "class OMS:\n def prepare_order_outcome(self):\n  return mint()"
+            ),
+            "src/trader/execution/oms.py",
+            True,
+        ),
+        (
+            "def _issue_native_order_outcome_store():\n return NativeOrderOutcomeStore()",
+            "src/trader/risk/durable_repository.py",
+            True,
+        ),
+        (
+            (
+                "from trader.risk.durable_repository import "
+                "_issue_native_order_outcome_store as mint\n"
+                "class NativeOmsPublication:\n def __init__(self):\n  mint()"
+            ),
+            "src/trader/sys/service/oms_publication.py",
+            True,
+        ),
+        (
+            "def copied():\n return PreparedOrderOutcome()",
+            "src/trader_domain/exec_publication.py",
+            False,
+        ),
+        (
+            "def _issue_prepared_order_outcome():\n return PreparedOrderOutcome()",
+            "src/trader_domain/exec_publication_extra.py",
+            False,
+        ),
+        (
+            (
+                "from trader_domain.exec_publication import _issue_prepared_order_outcome as mint\n"
+                "class OMS:\n def outcome(self):\n  return mint()"
+            ),
+            "src/trader/execution/oms.py",
+            False,
+        ),
+        (
+            "def copied():\n return NativeOrderOutcomeStore()",
+            "src/trader/risk/durable_repository.py",
+            False,
+        ),
+        (
+            (
+                "from trader.risk.durable_repository import "
+                "_issue_native_order_outcome_store as mint\n"
+                "class NativeOmsPublication:\n def __init__(self):\n  mint()"
+            ),
+            "src/trader/sys/service/oms_publication.py.backup.py",
+            False,
+        ),
+    ],
+)
+def test_native_order_outcome_data_and_binding_have_exact_issuer_origins(
+    source: str, label: str, *, accepted: bool
+) -> None:
+    findings, counts = _order_outcome_construction(ast.parse(source), label)
+    assert sum(counts.values()) == 1
+    assert (not findings) is accepted
+
+
+def test_real_native_order_outcome_issuers_have_only_four_exact_owned_calls() -> None:
+    findings: list[str] = []
+    counts = dict.fromkeys(_ORDER_OUTCOME_CONSTRUCTION, 0)
+    for path in python_files("src"):
+        label = label_of(path)
+        rows, observed = _order_outcome_construction(parse_source(path.read_bytes(), label), label)
+        findings.extend(rows)
+        for name, count in observed.items():
+            counts[name] += count
+    assert findings == []
+    assert counts == dict.fromkeys(_ORDER_OUTCOME_CONSTRUCTION, 1)

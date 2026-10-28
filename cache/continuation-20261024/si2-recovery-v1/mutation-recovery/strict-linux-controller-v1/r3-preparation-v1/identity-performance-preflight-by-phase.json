@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "created_utc": "2026-10-28T13:06:34.097493+00:00",
+  "owner": "Codex01a18144 / phase_closure_audit / win-naji",
+  "status": "READONLY PROOF/RECOMMENDATION; live R3 unchanged and running; no interruption, optimization or execution release",
+  "binding": {
+    "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+    "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+    "source_zip_sha256_from_held_manifest": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+    "source_pins": 1530,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI2-SI3-UNION-SOURCE-20261028",
+    "frozen_gate_sha256": "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949",
+    "live_control_pins": {
+      "controller.py": "63bd810364acdd0878a40ab052ad62d6fee2b9fbc0acdc7428a317c8eb29cb67",
+      "inner.py": "4388d8afc05d1f56c4b97162d369a1222d98c7cd55d369b3d3ecfe3be1f7b2ea",
+      "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5",
+      "si2_common.py": "43bf5ce02964bab216d9185575b69be664c0e39b14b23b81e31b9188d699b3cb",
+      "contracts-r3.json": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99"
+    },
+    "source_AST_closure_pins": {
+      "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "scripts/linux_gate.py": "d669f860a468b49a2e81cbed3cd809e5a639142a9bd433476e3670fa288a4949",
+      "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "tests/safebox/test_request_builders.py": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e",
+      "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+      "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+      "src/trader_safebox/venues/__init__.py": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d",
+      "src/trader_safebox/venues/common.py": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+      "src/trader_safebox/venues/okx.py": "70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760",
+      "src/trader_safebox/venues/kraken.py": "8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4",
+      "src/trader_safebox/venues/bybit.py": "2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727",
+      "src/trader_safebox/venues/binance.py": "f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5",
+      "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "tests/safebox/allowlist_samples.py": "e48ebe277786a059c95b2345ee022dc6ac5bfd0aad8500317adbf67e06354671",
+      "tests/safebox/frozen/test_deny_pins.py": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py": "8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py": "ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py": "5af3e47148c34c6e82a7f6bedb04ab2e64e9d290cd723bd1eb52e68345654423",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py": "9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085"
+    },
+    "selected_files": [
+      "tests/safebox/frozen/test_allowlist_pins_binance.py",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py",
+      "tests/safebox/frozen/test_deny_pins.py",
+      "tests/safebox/test_request_builders.py"
+    ],
+    "effective_selectors": 55,
+    "expected_baseline_nodes": 179
+  },
+  "answer": {
+    "literal_all_executed_code_only_WORK": false,
+    "pytest_product_and_selected_tests_resolve_WORK": true,
+    "live_non_target_SOURCE_product_dependency_found": false,
+    "equivalence_claim": "Conditional preservation of actual executed product/test identity and held archive identity is supportable with the mandatory checks below. Strict equivalence to every old failure-detection observation is NOT claimed: old repeated flat SOURCE walks can detect unused transient mirror drift that before/after campaign checks cannot. Root must explicitly adjudicate this evidence policy change; it is not an automatic gate acceptance waiver.",
+    "no_native_trace_newly_measured": "This is a finite source/AST/config/retained-recorder audit, not a new runtime file-access trace. Third-party interpreter/pytest/image behavior remains the same qualified image/input assumption as R3."
+  },
+  "proven_paths": [
+    {
+      "path": "controller.py",
+      "lines": "197-205",
+      "proof": "Official gate inner script runs from /src/scripts/linux_gate.py; /src bind is read-only. /si2-control, /si2-input, /si2-archive are separately bound and control/input/archive pinned. /work is not a Windows source bind in this spec. No filesystem benchmark is claimed."
+    },
+    {
+      "path": "frozen scripts/linux_gate.py",
+      "lines": "804-813,893-904,951-974",
+      "proof": "Outer official wrapper first imports SystemClock by inserting /src/src (the stopwatch), snapshots /src into /work, offline editable installs -e /work, then starts /si2-control/inner.py with cwd=/work and a rebuilt environment. The already imported outer clock object is used for durations; it is a real SOURCE execution exception that must stay pinned before initial execution."
+    },
+    {
+      "path": "inner.py",
+      "lines": "12-26,54-61",
+      "proof": "Inner imports frozen gate_module(/src) once for commands/constraints, then every pytest is a fresh /opt/venv/bin/python -B -m pytest child, cwd=/work. gate.child_environment returns only PATH/HOME plus explicit B locale, PYTHONPATH=/si2-control, no inherited caller PYTHONPATH. Outer sys.path including /src/src is not inherited by a new process."
+    },
+    {
+      "path": "frozen scripts/linux_gate.py",
+      "lines": "379-392",
+      "proof": "leg_command official plugin is scripts.linux_gate, resolved in new child from /work with cwd/config pythonpath; it is not a python /src/... command. The module has no _Stopwatch instantiation merely from import. Child tool plugin strict_plugin resolves /si2-control and remains separately source bound."
+    },
+    {
+      "path": "tests/safebox/pytest.ini and pyproject.toml",
+      "lines": "ini10; toml246-252",
+      "proof": "Current common root tests/safebox uses pythonpath=../.. (WORK), import-mode=importlib and exact config hash observation. Offline editable project install supplies /work/src; no SOURCE PYTHONPATH is passed."
+    },
+    {
+      "path": "strict_plugin.py",
+      "lines": "18-39",
+      "proof": "Actual pytest config and item.path must resolve relative to /work and are content hashed. Recorded causal traceback frames within WORK include exact relative source/test path/hash. This proves recorded test/causal origin, not exhaustive sys.modules origin for every imported library."
+    },
+    {
+      "path": "six selected test modules and common.py",
+      "lines": "pin modules20-40; deny ROOT34/DATA35; common1355-1357",
+      "proof": "Selected pin/deny tests read allowlist files relative to their own __file__ at WORK. Request builder uses tests.safebox.allowlist_samples and native safebox.venues; read_document reads DATA_DIRECTORY from the module path. Static project import closure is22 pinned Python files, no bare dynamic __import__/eval/exec, and literal /src references only in frozen linux_gate runner. No test/venue reader targets /src."
+    },
+    {
+      "path": "si2_common.py / inner.py",
+      "lines": "common130-137,273-303; inner93-96",
+      "proof": "SOURCE targets are still read for original mutation construction, including eager read default evaluation on each edit. This is live SOURCE input and must remain hash-bound to the exact original bytes used. Contracts_at verifies all44 expected mutated hashes initially, but the current per-trial loop does not repeat that contract-hash comparison because the full SOURCE inventory currently supplies original identity."
+    }
+  ],
+  "all_live_SOURCE_uses_found": [
+    {
+      "use": "official outer gate script and initial stopwatch clock",
+      "frequency": "initial startup, clock object retained in wrapper memory",
+      "required": "Pin frozen gate + clock before starting wrapper; do not replace or reimport them from a mutable unverified mirror."
+    },
+    {
+      "use": "snapshot/install preparation",
+      "frequency": "once campaign setup",
+      "required": "Full SOURCE regular-file hash/inventory before+after snapshot and exact WORK match; exact ZIP/manifest/member pins. Failed/skipped snapshot remains unqualified."
+    },
+    {
+      "use": "inner gate_module(SOURCE)",
+      "frequency": "once initial inner startup",
+      "required": "Move/perform explicit gate file hash assertion BEFORE import in a newly reviewed helper; current host preflight pins before its own gate import, but inner currently imports at22 before its40 full inventory. Do not broaden this TOCTOU window."
+    },
+    {
+      "use": "contracts_at/selector AST and original mutation input construction",
+      "frequency": "initial all44 plus per-mutant target reads",
+      "required": "Bind every original TARGET byte read to manifest/TARGETS; bind resulting changes exactly to contracts[mutant].mutated_target_sha256 each trial. If reducing mirror walks, use one captured verified byte string per target before edits rather than a separate verify then unbound read."
+    },
+    {
+      "use": "full mirror inventory identity checks",
+      "frequency": "initial+all identity boundaries+final and host preflight before/after",
+      "required": "These are the redundant validation walks under audit, not a product dependency. Keep full campaign endpoints and fail closed on any endpoint drift."
+    }
+  ],
+  "candidate_policy_mandatory_conditions": [
+    "New separately preserved helper bundle/review/release; never edit live R3 files or rewrite its saved result. Original payload91225c58, exact44x2 and contracts09dfd1e5, approved X17/M01 semantics, selectors55/node IDs, Python/image/locale/pytest arguments remain unchanged.",
+    "Full SOURCE flat inventory/hash/type (and qualified directory policy) before campaign and after campaign on host and/or native endpoints; manifest exact SHA before+after, source ZIP SHA plus full file-member names/content pins. No missing/extra/special/symlink source accepted.",
+    "Initial exact frozen scripts/linux_gate.py and trader_domain/clock.py pins before any execution/import, and separately exact5 control helper files/payload/contracts/review/release/image identity. Tooling outside WORK must remain accounted for.",
+    "Before AND after EVERY pytest trial retain complete WORK all1530 expected inventory/types/hashes, not just changed targets. Mutated WORK must equal pristine with only reviewed exact changed hashes; after restore exact pristine. Also retain pre-apply and finally-restore boundary checks; compare expected nonpruned directories explicitly if the new policy promises directory equality.",
+    "Current inventory() records only files and rejects directory symlinks, but does not compare the directory-name set or reject extra empty regular directories. Do not falsely describe old inventory as full directory-set equality; any added directory guard is a strengthening and must allow only the original gate-pruned generated dirs.",
+    "At each mutation construct from exact hash-verified SOURCE target bytes actually fed to edit_bytes, then require resulting target hashes equal pre-reviewed contracts for that mutant. The current dynamic expected_inventory alone is insufficient if SOURCE per-trial full walk is removed.",
+    "Retain per-trial SOURCE ZIP SHA/manifest SHA and full ZIP member identity according to the new reviewed policy, all WORK origin/config/test-hash/causal qualification, new subprocess/no bytecode reuse and byte-exact finally restoration. No cache based on mtime or a prior equality boolean.",
+    "No product/test/config/gate/payload/selector changes and no new effect on test import origin. If any future selected test/code begins reading SOURCE or another dependency path, this finite proof is invalid and full policy must be requalified.",
+    "Unused flat SOURCE transient drift detection changes; obtain ROOT explicit evidence-policy disposition before launch/resume. Do not call the optimization strictly identical to all prior integrity checks."
+  ],
+  "walk_cost_bound_from_code_not_benchmark": {
+    "inner_SOURCE_walks_complete44x2": 360,
+    "derivation": "initial1 + baseline2 + 88*(pre-apply1+trial-before1+trial-after1+restore1) +2 restored-baseline legs*2 +final1 =360. Host pre/post preflight adds its own checks.",
+    "candidate_SOURCE_campaign_walks": 2,
+    "retained_WORK_checks": "Same every-boundary complete WORK identity, plus explicit directories if promised. ZIP/target/tool checks remain.",
+    "performance_claim": "No timing measured, no promised speedup; 358 avoided high-file-count SOURCE walks are a concrete orchestration cost opportunity, not product performance credit."
+  },
+  "partial_interruption_and_resume": {
+    "current_checkpoint_observed": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\runs\\SI2-STRICT-MUTATIONS-R3-20261028\\result.json",
+      "sha256": "7026b1b3ad3fea9d83a785d638f11eba1400f6fbb069cda41c8ba57278071c7c",
+      "status": "RUNNING",
+      "completed_killed_and_restored_entries": 23,
+      "all_recorded_entries": 23,
+      "no_native_interrupted": true
+    },
+    "completed_evidence_preservation": "inner writes result.json after every finally restoration; completed records carry killed=True, restored_all_source_exact=True plus exact official/observation/log SHA and causal qualification. One future resume may reuse only those proven entries on the same source/payload/contracts/runtime and restored WORK/inverse, never generic progress-dot count or an unfinished current record.",
+    "SIGINT_not_unconditionally_safe": "Current code has no dedicated quiesce signal handler. SIGINT to inner alone during subprocess.run can raise KeyboardInterrupt while pytest remains alive briefly; restore may race a still-running child. SIGINT arriving during the restoration finally can interrupt it. No blanket safety guarantee or automatic approval.",
+    "conditional_safe_stop_proposal": "ROOT may separately choose ONE SIGINT to the exact inner process only at a verified quiescent pristine boundary: last completion/restoration checkpoint is durable, no pytest child alive, and current WORK is pristine (for example next pre-apply mirror scan). Let inner BaseException handler, final ZIP/SOURCE/WORK checks, result flush and outer host finally complete without a second signal/docker stop. This yields RED_OR_UNQUALIFIED partial campaign, never GREEN.",
+    "mid_trial_rule": "If interruption is unavoidable mid-trial, explicitly stop and reap the child before permitting restore/checkpoint reuse, preserve partial raw evidence and require final all-WORK/target inverse. Failed/partial current trial has no credit; resumed execution must run only actually missing obligations after a new exact release.",
+    "proof_anchors": [
+      "inner.py102-114 byte restore finally and result flush",
+      "inner.py121-139 BaseException/final identity/result",
+      "controller.py226-240 host failure/final full source/control/image validation"
+    ],
+    "no_signal_sent_or_release_given": true
+  },
+  "checks": {
+    "AST_only_no_project_imports": true,
+    "native_or_controls_executed": 0,
+    "Docker_calls": 0,
+    "live_bundle_edits": 0,
+    "source_test_Git_memory_Handoff_edits": 0,
+    "live_bundle_pins_held_before_after": true
+  }
+}

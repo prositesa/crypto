@@ -1,0 +1,27 @@
+{
+  "name": "M20-r1",
+  "selectors": [
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "65a98de426c75bb4e7fa3bd84efdac0dd5153870ff09bbd17171ddbdb7291de8",
+  "observation_sha256": "1ed5b347b27a58a11a74f36f6cd6027bbf22f07ee973237e0a2fbf6df7d618c5",
+  "log_sha256": "76c97f0c78f9c18222c0ef835933246e15a3908c7aea3b55c4929eccf53c53d9"
+}

@@ -25,7 +25,10 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
 
 FULL_CODE: Final = 2
-_EXPECTED: Final = {"core.db": (1, "0001_core.sql"), "paper.db": (2, "0002_paper.sql")}
+_MIGRATIONS: Final = {
+    "core.db": ((1, "0001_core.sql"), (3, "0003_risk_publication.sql")),
+    "paper.db": ((2, "0002_paper.sql"),),
+}
 _SQL_OBJECTS: Final = (
     "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT L"
     "IKE 'sqlite_%' ORDER BY type,name"
@@ -68,12 +71,18 @@ def paper_database_settings(data_dir: Path, *, busy_timeout_ms: int) -> Database
     )
 
 
-def migration(kind: SchemaKind) -> Migration:
+def migrations(kind: SchemaKind) -> tuple[Migration, ...]:
     if type(kind) is not SchemaKind:
         raise MigrationError("MIGRATION_KIND_REFUSED")
-    version, name = _EXPECTED[kind.value]
-    data = files("trader.store").joinpath("migrations", name).read_bytes()
-    return Migration(version, name, data.decode("utf-8"), hashlib.sha256(data).hexdigest())
+    result = []
+    for version, name in _MIGRATIONS[kind.value]:
+        data = files("trader.store").joinpath("migrations", name).read_bytes()
+        result.append(Migration(version, name, data.decode("utf-8"), hashlib.sha256(data).hexdigest()))
+    return tuple(result)
+
+
+def migration(kind: SchemaKind) -> Migration:
+    return migrations(kind)[-1]
 
 
 def statements(text: str) -> tuple[str, ...]:
@@ -113,17 +122,19 @@ def observe_schema(handle: WriterConnection | ReaderConnection, clock: Clock) ->
     )
     if not tables:
         return None
-    expected = migration(kind)
+    registered = migrations(kind)
     rows = handle.query(
         "SELECT version,name,checksum,schema_sha256 FROM schema_migrations ORDER BY version"
     )
-    if len(rows) != 1:
+    if not rows or len(rows) > len(registered):
         raise MigrationError("MIGRATION_LEDGER_GAP_OR_NEWER")
-    version, name, checksum, schema_hash = rows[0]
-    if type(version) is not int or version > expected.version:
-        raise MigrationError("SCHEMA_NEWER_THAN_SUPPORTED")
-    if (version, name, checksum) != (expected.version, expected.name, expected.checksum):
-        raise MigrationError("MIGRATION_CHECKSUM_OR_IDENTITY_MISMATCH")
+    for row, item in zip(rows, registered, strict=False):
+        version, name, checksum, _ = row
+        if type(version) is not int or version > registered[-1].version:
+            raise MigrationError("SCHEMA_NEWER_THAN_SUPPORTED")
+        if (version, name, checksum) != (item.version, item.name, item.checksum):
+            raise MigrationError("MIGRATION_CHECKSUM_OR_IDENTITY_MISMATCH")
+    version, name, checksum, schema_hash = rows[-1]
     if schema_hash != schema_digest(handle):
         raise MigrationError("SCHEMA_DEFINITION_CHANGED")
     for row in handle.query("PRAGMA table_list"):
@@ -136,8 +147,9 @@ def observe_schema(handle: WriterConnection | ReaderConnection, clock: Clock) ->
     observed = clock.now_utc_ns()
     if type(observed) is not int or observed < 0:
         raise MigrationError("SCHEMA_CLOCK_REFUSED")
+    selected = registered[len(rows) - 1]
     return SchemaFact(
-        kind.value, expected.version, expected.name, expected.checksum, str(schema_hash), observed
+        kind.value, selected.version, selected.name, selected.checksum, str(schema_hash), observed
     )
 
 
@@ -156,27 +168,27 @@ def migrate(writer: WriterConnection, clock: Clock) -> SchemaFact:
     if kind is None:
         raise MigrationError("NO_MIGRATION_FOR_DATABASE")
     present = observe_schema(writer, clock)
-    if present is not None:
-        return present
-    if writer.query("SELECT name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'"):
+    if present is None and writer.query("SELECT name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'"):
         raise MigrationError("UNVERSIONED_NONEMPTY_DATABASE")
-    item = migration(kind)
-    with writer.transaction():
-        for statement in statements(item.text):
-            writer.execute(statement)
-        if writer.query("PRAGMA foreign_key_check"):
-            raise MigrationError("MIGRATION_FOREIGN_KEY_FAILURE")
-        applied = clock.now_utc_ns()
-        if type(applied) is not int or applied < 0:
-            raise MigrationError("MIGRATION_CLOCK_REFUSED")
-        writer.execute(
-            (
-                "INSERT INTO schema_migrations(version,name,checksum,schema_sha256"
-                ",applied_utc_ns) VALUES(?,?,?,?,?)"
-            ),
-            (item.version, item.name, item.checksum, schema_digest(writer), applied),
-        )
-    result = observe_schema(writer, clock)
-    if result is None:
+    for item in migrations(kind):
+        if present is not None and item.version <= present.version:
+            continue
+        with writer.transaction():
+            for statement in statements(item.text):
+                writer.execute(statement)
+            if writer.query("PRAGMA foreign_key_check"):
+                raise MigrationError("MIGRATION_FOREIGN_KEY_FAILURE")
+            applied = clock.now_utc_ns()
+            if type(applied) is not int or applied < 0:
+                raise MigrationError("MIGRATION_CLOCK_REFUSED")
+            writer.execute(
+                (
+                    "INSERT INTO schema_migrations(version,name,checksum,schema_sha256"
+                    ",applied_utc_ns) VALUES(?,?,?,?,?)"
+                ),
+                (item.version, item.name, item.checksum, schema_digest(writer), applied),
+            )
+        present = observe_schema(writer, clock)
+    if present is None:
         raise MigrationError("MIGRATION_DID_NOT_PUBLISH")
-    return result
+    return present

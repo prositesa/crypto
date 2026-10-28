@@ -6,6 +6,15 @@ the remaining OMS properties have separate owners.
 """
 
 import json
+from decimal import Decimal
+from fractions import Fraction
+
+from tests.unit.sim import core as sim_core
+from tests.unit.sim import frame as sim_frame
+from tests.unit.sim import order as sim_order
+from tests.unit.sim import profile as sim_profile
+from trader_domain.exchange_models import Side as SimSide
+from trader_domain.exchange_models import TimeInForce as SimTif
 from typing import cast
 
 from hypothesis import event, example, given
@@ -425,3 +434,35 @@ def test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency(
             )
         if action == "timer" and before.state.value in {"OPEN_UNPROTECTED", "UNKNOWN"}:
             assert "EMERGENCY_CLOSE" in {effect.value for effect in effects}
+
+
+_OP3_PROFILE = sim_profile()
+
+
+@given(quantity=st.integers(min_value=1, max_value=8), liquidity=st.integers(min_value=1, max_value=10),
+       buy=st.booleans(), extra=st.integers(min_value=0, max_value=8))
+def test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees(
+    quantity: int, liquidity: int, buy: bool, extra: int,
+) -> None:
+    """P5§8/OP3 literal and rational oracle; no product arithmetic is used as oracle."""
+    engine, _ = sim_core(_OP3_PROFILE)
+    engine.observe(sim_frame(bids=(("99", str(liquidity)),), asks=(("101", str(liquidity)),)))
+    side = SimSide.BUY if buy else SimSide.SELL
+    limit = "101" if buy else "99"
+    req = sim_order(_OP3_PROFILE, quantity=str(quantity), side=side, price=limit, tif=SimTif.IOC)
+    result = engine.accept(req)
+    expected = min(quantity, liquidity)
+    assert sum(Fraction(fill.quantity) for fill in result.fills) == expected
+    assert result.executed_quantity <= quantity
+    for fill in result.fills:
+        assert fill.price <= Decimal(limit) if buy else fill.price >= Decimal(limit)
+        assert Decimal(95) <= fill.price <= Decimal(105)
+        assert Fraction(fill.commission) == Fraction(fill.quantity) * Fraction(fill.price) * Fraction(1, 2000)
+    before = engine.quantity
+    close = sim_order(_OP3_PROFILE, serial=2, quantity=str(expected + extra),
+        side=SimSide.SELL if buy else SimSide.BUY, reduce_only=True)
+    closing = engine.accept(close)
+    assert abs(engine.quantity) <= abs(before)
+    assert engine.quantity * before >= 0
+    assert closing.executed_quantity <= abs(before)
+    assert all(Fraction(fill.commission) == Fraction(fill.quantity) * Fraction(fill.price) * Fraction(1, 2000) for fill in closing.fills)

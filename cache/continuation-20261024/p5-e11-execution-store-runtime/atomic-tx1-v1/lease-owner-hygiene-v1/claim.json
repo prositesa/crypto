@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "status": "CLAIMED_HYG2_NATIVE_INSTANCE_LEASE_REPAIR_BEFORE_SOURCE",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji SAMEPR20",
+  "base": "7bf65414b2cb11b203d6454776c006740eacd3d6",
+  "plan_sha256": "584377bfc017fa65ed8a945e285cefb2be9e0dc77c36ffbdb1ac47990bd86648",
+  "effective": "Existing actualE11 nativeprepared-entry lifetime producer; originalHYG2 mutablemoduleglobals law remainsunchanged. User3s/reportchoice amendmentef43 retained, no newdesignchoice.",
+  "actual_failure": {
+    "root_dispatch_source": "370eb817",
+    "rawA_sha256": "9f46204a996fa75d3ccc5e71bc5f0474ba1f475f187648fe0e01a72c7edfff07",
+    "outcomes": "RootNEW21+architecture10PASS/1HYG2FAIL; firstBstopped",
+    "cause": "module-level mutable _LIVE set in actualnativeprepared.py; exactsource andDurable.__init__ ASTsame onPR20"
+  },
+  "owned_existing": [
+    "src/trader/risk/prepared.py",
+    "src/trader/risk/durable_repository.py"
+  ],
+  "owned_new": [
+    "tests/unit/risk/test_prepared_entry_leases.py"
+  ],
+  "preimage_pins": {
+    "src/trader/risk/prepared.py": "10774890b4b57feb0698f4e63bb0c02f7c642ae56056acdcb67df7154c9076e2",
+    "src/trader/risk/durable_repository.py": "ca87750fa375202332152668eebb4ad860875853f6f210f5363ecf04a36c8da2"
+  },
+  "finite_change": [
+    "Move token registry and lock into actualDurableRiskRepository instance; no globalholder/classsharedmutablestate/grant/linterwaiver.",
+    "PreparedEntry binds opaque originalregistry andlock identities alongwith originalrepository/backend/writer/root/task/thread/token/seal/fingerprint.",
+    "Retirement removes from captured originalregistry under capturedlock, including cleanupafterownerreplacement; exactadmission task/thread and expiryrefusals retained.",
+    "OriginalRiskEngine methods/calculations/defaultMemory/rechecks/limits andfinancialpublisher/OMS methods unchanged; onlyDurable.__init__ newownedstate.",
+    "Meaningful instance-isolation/livecleanup/foreignowner/cross-task/cross-thread/nativeSQLpublication checks; reuseunaffectedTX1cohorts andcurrentOMS successes."
+  ],
+  "Root_disjoint": [
+    "src/trader/execution/dispatch.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/sys/service/production_ports.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "hold": "No sourceedit until currentA15/B15 terminalconsumed, asRootrequested; nativeonlyafterfreeze+AST/request.",
+  "phase_status": "No wholeE11/P5 acceptance; currentfunctionalOMSrepair running; nativeHYGrepair required beforeRootfirstB21."
+}

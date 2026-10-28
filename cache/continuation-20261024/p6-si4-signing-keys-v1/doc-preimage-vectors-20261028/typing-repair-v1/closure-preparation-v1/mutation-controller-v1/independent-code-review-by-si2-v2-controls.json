@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "stdlib_AST_models_only": true,
+  "native_trials": 0,
+  "checks": [
+    {
+      "name": "exact mutated public phase parity",
+      "passed": true,
+      "kind": "positive"
+    },
+    {
+      "name": "wrong telemetry exit",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "bool telemetry exit",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "wrong trial phase",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "foreign raw node",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "missing phase",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "duplicate phase",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "setup failure",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "teardown skip",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "CALL outcome mismatch",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "missing control call",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "foreign collected id",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "wrong official exit",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "wrong control exit",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "actual successful replacement flags",
+      "passed": true,
+      "kind": "positive"
+    },
+    {
+      "name": "actual old-inode preflight refusal flags",
+      "passed": true,
+      "kind": "positive"
+    },
+    {
+      "name": "invalid old previous flag",
+      "passed": true,
+      "kind": "negative"
+    },
+    {
+      "name": "invalid old barrier flag",
+      "passed": true,
+      "kind": "negative"
+    }
+  ],
+  "positive": 3,
+  "negative": 15,
+  "actual_Literal_aliases_exact": true,
+  "actual_OWN4_receipt_keys_bound": true,
+  "gate_source_pin_check_before_import": true,
+  "raw_telemetry_not_mutated": true
+}

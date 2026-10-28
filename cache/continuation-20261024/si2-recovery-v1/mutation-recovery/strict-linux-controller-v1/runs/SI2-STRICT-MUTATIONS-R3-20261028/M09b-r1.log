@@ -1,0 +1,89 @@
+FFF...                                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_binance_position_side_other_than_both_is_refused_by_name[LONG] ______
+
+side = 'LONG'
+
+    @pytest.mark.parametrize("side", ["LONG", "SHORT"])
+    def test_binance_position_side_other_than_both_is_refused_by_name(side: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", positionSide=side)
+>       _refused(Reason.DENIED, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+
+tests/safebox/test_request_builders.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:60: Failed
+_____ test_binance_position_side_other_than_both_is_refused_by_name[SHORT] _____
+
+side = 'SHORT'
+
+    @pytest.mark.parametrize("side", ["LONG", "SHORT"])
+    def test_binance_position_side_other_than_both_is_refused_by_name(side: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", positionSide=side)
+>       _refused(Reason.DENIED, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+
+tests/safebox/test_request_builders.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build(venue, segment, row_id, params, **options)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_VALUE: positionSide')
+E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.DENIED: 'DENIED'>
+E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: positionSide').reason
+E        +    where AllowlistRefusedError('PARAM_VALUE: positionSide') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: positionSide') tblen=4>.value
+
+tests/safebox/test_request_builders.py:62: AssertionError
+_____ test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE] ______
+
+venue = <Venue.BINANCE: 'BINANCE'>
+
+    @pytest.mark.parametrize("venue", list(Venue))
+    def test_the_permanent_refused_by_name_entries_are_in_the_data(venue: Venue) -> None:
+        entries = {
+            (item["match"], item["value"], tuple(sorted(item["methods"])))
+            for item in _document(venue)["deny"]
+        }
+        for token in COMMON_TOKENS:
+            assert ("token", token, ALL) in entries, token
+        for match, value, methods in PERMANENT[venue]:
+>           assert (match, value, tuple(sorted(methods))) in entries, (match, value)
+E           AssertionError: ('param', 'positionSide')
+E           assert ('param', 'positionSide', ('DELETE', 'PATCH', 'POST', 'PUT')) in {('path', '/fapi/v1/multiAssetsMargin', ('POST',)), ('token', 'cancelall', ('*',)), ('prefix', '/sapi/v1/algo/', ('*',)), ('prefix', '/sapi/', ('*',)), ('token', 'batch', ('*',)), ('path', '/sapi/v1/margin/isolated/account', ('*',)), ('path', '/fapi/v1/listenKey', ('DELETE',)), ('token', 'positionmargin', ('*',)), ('path', '/dapi/v1/listenKey', ('DELETE',)), ('prefix', '/sapi/v1/asset/', ('*',)), ('path', '/sapi/v1/equity/account/disclaimer', ('*',)), ('path', '/fapi/v1/stock/contract', ('*',)), ('token', 'transfer', ('*',)), ('token', 'masscancel', ('*',)), ('token', 'allopenorders', ('*',)), ('token', 'loan', ('*',)), ('token', 'algoopenorders', ('*',)), ('token', 'copytrading', ('*',)), ('prefix', '/sapi/v1/portfolio/', ('*',)), ('token', 'earn', ('*',)), ('token', 'lending', ('*',)), ('token', 'tradingbot', ('*',)), ('path', '/fapi/v1/positionSide/dual', ('POST',)), ('token', 'subaccount', ('*',)), ('path', '/sapi/v1/account/apiRestrictions', ('DELETE', 'PATCH', 'POST', 'PUT')), ('path', '/dapi/v1/order/test', ('*',)), ('token', 'withdraw', ('*',)), ('host', 'papi.binance.com', ('*',)), ('path', '/fapi/v1/order/test', ('*',)), ('token', 'deposit', ('*',)), ('path', '/dapi/v1/positionSide/dual', ('POST',))}
+
+tests/safebox/frozen/test_deny_pins.py:264: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]
+FAILED tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]
+FAILED tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]
+3 failed, 3 passed in 1.02s

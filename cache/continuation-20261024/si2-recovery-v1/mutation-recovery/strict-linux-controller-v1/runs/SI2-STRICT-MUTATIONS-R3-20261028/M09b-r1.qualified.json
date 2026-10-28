@@ -1,0 +1,33 @@
+{
+  "name": "M09b-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+    "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+    "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 3,
+    "passed": 3
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+      "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+      "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "a90e31fc27db523e0b34281fcf6715366f695048ca9edea9554cf92ae2f62e62",
+  "observation_sha256": "2f848ca57a208f467987698bf69705f34e7e57cee3787a3143e8c876ef4aab27",
+  "log_sha256": "d3e7c05e20df9146add5f455e3dc6dad5b89d4331a3e0fd1bd15b101260a3aba"
+}

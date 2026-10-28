@@ -1,0 +1,64 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+   "kind": "failed",
+   "fingerprint": "1a0ab648e7fe4882f058f9486cc34148fb5323c2547306a5c4c830a153dc343a",
+   "lines": [
+    "E       assert not True",
+    "E        +  where True = Row(id='KR-W1', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('KRAKEN_PF',), path='/derivatives/api/v3/sendorder', hosts=('futures.kraken.com',), families=('CRYPTO_PERPETUAL',), slot='MAIN', licensed=True, enabled=True, guard_only=False, pool='DERIVATIVES', weight=10, weight_without_symbol=None, body=<BodyShape.DEFAULT: 'DEFAULT'>, params=ParamSchema(specs=mappingpr"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+   "kind": "failed",
+   "fingerprint": "19fd537a6223c55f19d8dc1188c39fa26c7eeb61425b3b8fb0116b847ac91ce6",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = Row(id='KR-W2', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('KRAKEN_PF',), path='/derivatives/api/v3/editorder', hosts=('futures.kraken.com',), families=('CRYPTO_PERPETUAL',), slot='MAIN', licensed=True, enabled=True, guard_only=False, pool='DERIVATIVES', weight=10, weight_without_symbol=None, body=<BodyShape.DEFAULT: 'DEFAULT'>, params=ParamSchema(specs=mappingpr"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+   "kind": "failed",
+   "fingerprint": "e09b23a4b6731504490e9b9ce2603a8a6095477b8f877bde366402f928fe8046",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = Row(id='KR-W3', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('KRAKEN_PF',), path='/derivatives/api/v3/cancelorder', hosts=('futures.kraken.com',), families=('CRYPTO_PERPETUAL',), slot='MAIN', licensed=True, enabled=True, guard_only=False, pool='DERIVATIVES', weight=10, weight_without_symbol=None, body=<BodyShape.DEFAULT: 'DEFAULT'>, params=ParamSchema(specs=mapping"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+   "kind": "failed",
+   "fingerprint": "eddb15aad2d7210b52033585e762e2f715035121f2510d818761530c210ebce4",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = Row(id='KR-W4', kind=<Kind.WRITE: 'WRITE'>, method='PUT', segments=('KRAKEN_PF',), path='/derivatives/api/v3/leveragepreferences', hosts=('futures.kraken.com',), families=('CRYPTO_PERPETUAL',), slot='MAIN', licensed=True, enabled=True, guard_only=False, pool='DERIVATIVES', weight=10, weight_without_symbol=None, body=<BodyShape.DEFAULT: 'DEFAULT'>, params=ParamSchema(specs="
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]",
+   "kind": "failed",
+   "fingerprint": "4ec5624a72299400ca97f1547238bf0f0fc65b506dfc419370c18318822fc12c",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = Row(id='KR-W5', kind=<Kind.WRITE: 'WRITE'>, method='PUT', segments=('KRAKEN_PF',), path='/derivatives/api/v3/pnlpreferences', hosts=('futures.kraken.com',), families=('CRYPTO_PERPETUAL',), slot='MAIN', licensed=True, enabled=True, guard_only=False, pool='DERIVATIVES', weight=10, weight_without_symbol=None, body=<BodyShape.DEFAULT: 'DEFAULT'>, params=ParamSchema(specs=mappi"
+   ]
+  },
+  {
+   "id": "frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+   "kind": "failed",
+   "fingerprint": "7d5c1cbfd8380ecdbf3dd0bc072eda39bf2adb4f07d1c9423e082d67ba925683",
+   "lines": [
+    "E               AssertionError: KR-W1",
+    "E               assert True is False"
+   ]
+  }
+ ],
+ "skips": {}
+}

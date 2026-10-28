@@ -1,0 +1,27 @@
+{
+  "name": "M09-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+    "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+      "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "2d0a50ebdbfda8f7f36b3444d64816f3f8bed58dd2c41aec720541fbefbe738d",
+  "observation_sha256": "ecf87cd6604e6c20dd098d7259a9fc4ff823ac91e0f9abe98fe522d89cdbe020",
+  "log_sha256": "7d88c18e806fce4701aa6bc4afc4a82d2923beeea778361b5f766942c0737e4a"
+}

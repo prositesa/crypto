@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "created_utc": "2026-10-28T12:45:16.010844+00:00",
+  "owner": "Codex01a18144 / phase_closure_audit / win-naji",
+  "mode": "READ_ONLY_SOURCE_PREFLIGHT; only this cache JSON written; no imports, tests, Docker, native measurements, product/Git/HANDOFF/memory writes",
+  "disposition": "E11 prerequisite map qualified against the pinned current source. No F3, E11, P5 or production acceptance credit.",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "branch": "codex/p5-e2-order-state",
+    "head_observed": "8c270d9d915cd977da535b68a5ceccba68dc2934",
+    "canonical_coordination": "C:\\Users\\NSDAA\\CRYPTO",
+    "source_pins": {
+      "src/trader/execution/oms.py": "8e1d3905a3b509e253ee08d0d572755633791669ba9a7e2d2b67aad2c571d38d",
+      "src/trader/store/repos/reservations.py": "e56c66243d48d0229dff81864f8fa8ab9898850a6f1227c875c6d9648ceaadfa",
+      "tests/unit/execution/test_oms_fills.py": "0cf14bd53f584b157c8b5166d8dd525dbe2cb679665cba6caf79a0722b302107",
+      "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84",
+      "src/trader/store/repos/base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+      "src/trader/store/repos/execution.py": "02975edd48be6e286f56f9b3f29f23864265e939e18fa33d9c52f0b40b136308",
+      "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+      "src/trader/store/journal_db.py": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a",
+      "src/trader/store/runtime.py": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09",
+      "src/trader/execution/intake.py": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+      "src/trader/execution/rate.py": "d2af16d917850d1bad85a33f7b7bbc647c988532f07b58a882989f96e4fa7d4b",
+      "src/trader/adapters/base/sbox_client.py": "f94d1a3418cf056b6689541b7fb42193aefe469f818a331ec7c671bec21b7495",
+      "src/trader/adapters/base/license.py": "eeb1749eb9d11c4464004434aabea44ee2114c54437da4d0c1c79424849611b4",
+      "src/trader/adapters/binance/trade_face.py": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c",
+      "src/trader/sys/service/app.py": "4b6e73b360471561486880f603698d1db7a1e20dfa7f7ab455a1fc1b7c830ea6",
+      "src/trader_domain/exec_machine.py": "93d68b5e91326a7ce1083f24fa2a6067c3fac7972f9b2b2a275a25293e5aee42",
+      "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "src/trader_domain/recon_model.py": "27ecab1f076d6c7e7b901b73511d362f9688014ab9d226bb3350c4b5b2b32a4e",
+      "src/trader/bus/__init__.py": "1f16b0acc542c2754c9e0ce48717ba27e412879b3b461f6d8c0bba288e919768",
+      "docs/ARCHITECTURE.md": "f538add36788dd15c1649748108287841cdef46167e7013efee0bc991b371667",
+      "docs/GLOSSARY.md": "71073277ffa87e857c6f2fc0b872ccb5079d33c8f44cb38de999b7e7f527f4f2",
+      "tests/architecture/rules/scope.py": "c65133b34a25ce88a88c81c7b4ef8adfb383d3b123ae84772ebb24433497864c"
+    },
+    "reviewed_kimi_three_pins_match_20659bfd": true,
+    "missing_paths": {
+      "src/trader/execution/engine.py": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      },
+      "src/trader/execution/dispatch.py": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      },
+      "src/trader/execution/guard.py": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      },
+      "src/trader/recon/recon.py": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      },
+      "src/trader/bus/outbox.py": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      },
+      "src/trader/bus/timers.py": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      },
+      "src/trader/adapters/binance/recon_reads.py": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      },
+      "src/trader_safebox/gate": {
+        "pr20_exists": false,
+        "canonical_main_exists": false
+      }
+    },
+    "source_pin_count": 24,
+    "canonical_handoff_sha_observed": "f58ecb12580d2de100956d71ecfb731c364b3c34bd1198b5ad1385032dfee999",
+    "note": "Live PR20 snapshot, not immutable execution archive. Root 3b13 performance source is a separate owned fixture branch pending parent integration; no assumption that main already contains PR20 execution foundations."
+  },
+  "effective_scope": {
+    "plan_pins": {
+      ".cache/p5-design/PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+      ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    },
+    "p5_sections": [
+      "2 steps3-7 lines367-384",
+      "E11 lines1470-1508",
+      "E12 lines1511-1537",
+      "E13 lines1540ff",
+      "E17 lines1682-1692",
+      "AMEND4 E11 per-VenueId",
+      "AMEND5 E7/E8/E11 lines2242-2254",
+      "E7/SI5 ABI v1 lines2377-2422"
+    ],
+    "amendment_rules": [
+      "Core remains keyless for exchange writes; actual signing and fresh HTTP send belong to independent SI5. A3 interim vault custody is not an exception permitting Core exchange writes or cross-imports.",
+      "gate.read must be GET-only/exact READ rows; it may not be routed through a WRITE row or added as a fabricated gate.write verb.",
+      "E11 at-least-once durable event delivery and event_id idempotence are mandatory; after RECOVERING exchange facts are re-derived by Recon, never replayed into apply_evidence from old outbox records.",
+      "Full runtime composition is E17; do not make a missing E17 binding into a false bounded E11 consumer proof."
+    ],
+    "normative_event_contract": [
+      "ARCHITECTURE AR-E-01 one Timers monotonic heap, no component sleep loops",
+      "AR-E-03 at-least-once and idempotent event_id; Guard/Recon own independent timers/reads",
+      "AR-E-04 RECOVERING stale wakes collapse to STATE_REFRESH; exchange events re-derived",
+      "AR-E-05/durable table: commit state plus outbox, dispatch only after commit, per-consumer cursor, restart redelivery",
+      "GLOSSARY2.10 rows823-824: ORDER_PARTIAL_FILL/ORDER_FILLED producer Adapter/OMS; actual consumers OMS, Guard, Learn, Trigger, Dash. VERIFY_ORDER is an OrderEffect, not an invented new glossary event."
+    ]
+  },
+  "ownership": {
+    "evidence": {
+      "source-v1/claim.json": "83a225dca94f185dc38e6383c08ee0e576d2198cb0438fbbcb76a4c7aa5ab62a",
+      "service-binding-v1/claim.json": "2eaf4fe381da44d40f744c54744bed168aae2223a7a58ec87667ec38dc0c9cbc",
+      "rate-governor-v1/claim.json": "c8f2b58ed7a17c82684a2141995001f9cbfa5a3e73784ad1b9d47bafcc531057",
+      "intake-v1/claim.json": "d37b0cf4e6fb24e6bb9d1f8fa08ca89d6ae36b5f2f355ee62d7ecddf3a569cd7",
+      "oms-v1/claim.json": "8a9863b75a347a118a8895ead468622be7c9a6099bcf20af2029a4ef9d389bb1",
+      "fill-v1/claim.json": "97500d1103c419855063cdd1504e2d6ce086f54f937aadd1921287a4797cb122",
+      "readonly-kimi-fill-review-20261028/review.json": "20659bfddb773281575578139f89a4f5a12b039ad411bca90fc4bd262dffee74",
+      "readonly-kimi-fill-review-20261028/snapshot.json": "f4dcabbaec85d9a228c891eb2d66772364a3cb5d43281956ded0d5f504c62d82"
+    },
+    "current_kimi_exclusive": [
+      "src/trader/execution/oms.py",
+      "src/trader/store/repos/reservations.py",
+      "tests/unit/execution/test_oms_fills.py",
+      "src/trader/sys/service/app.py and service composition"
+    ],
+    "preserve_existing_intake_and_rate_owner": true,
+    "unclaimed_planned_paths_observed": [
+      "src/trader/bus/outbox.py",
+      "src/trader/bus/timers.py",
+      "src/trader/execution/engine.py",
+      "src/trader/execution/dispatch.py"
+    ],
+    "qualification": "No active Bus/Timers/engine/dispatch claim was found in current canonical Now/board and existing E11 cache claims. This is an observed ownership map, not a source grant; ROOT must publish a precise claim before edits and re-read the shared board. Scope-LATER Bus/Timers and SCOPE-TRADE dispatch registration require separately owned exact rows, never a broad exception."
+  },
+  "actual_chain": [
+    {
+      "stage": "E2 native transition",
+      "path": "src/trader_domain/exec_machine.py",
+      "anchors": {
+        "EffectKind": 125,
+        "OrderEffect": 143,
+        "native_fill_effect": 513,
+        "stream_verify_append": 639
+      },
+      "contract": "apply_evidence returns (native OrderRecord, tuple[OrderEffect,...]); ordinary positive STREAM transition can require both PROTECT_FILL(delta) and VERIFY_ORDER. Data effects are not an executor."
+    },
+    {
+      "stage": "E11 intake",
+      "path": "src/trader/execution/intake.py",
+      "anchor": 105,
+      "contract": "RiskGate.evaluate only first admission, RiskGate.recheck latest answer thereafter; native GateAnswer identity and approval.verify/protection.verify; in-memory idempotence and explicit OccupiedInstruments. It does not persist dispatch or consume order effects."
+    },
+    {
+      "stage": "durable tx1",
+      "path": "src/trader/store/repos/execution.py",
+      "anchor": 216,
+      "contract": "IntentRepository.tx1(intent,approval,verdict,dispatch,ledger,event)->Tx1Receipt; verify real approval, native binding, exact RESERVED reservation, mark_dispatched, CAS DISPATCHED, keep ledger, DbJournal.reserve_pending and initial order in one FULL WriterConnection transaction. No existing ExecEngine caller."
+    },
+    {
+      "stage": "durable tx2",
+      "path": "src/trader/store/journal_db.py",
+      "anchor": 283,
+      "contract": "DbJournal.mark_sent/mark_sent_pending changes reserved DispatchRow/OrderRow to SENT and audit, representing handed-to-gate metadata; no exchange ACK/signing/send manufactured. DispatchToken constructor is owned exclusively by execution/dispatch.py and must follow real durable tx2."
+    },
+    {
+      "stage": "actual fill producer, still WIP",
+      "path": "src/trader/execution/oms.py",
+      "anchor": 148,
+      "contract": "OMS.fill(key,order,evidence)->FillTransition on the actual DbJournal owner. One transaction: note evidence, exact fill, order CAS, ReservationLedger.apply_fill/terminal confirmation, audit, outbox. Exact current len(effects)==1 guard rejects the ordinary two-effect STREAM result before I/O.",
+      "durability_gap": "FillTransition.effects survives only in the return object. _fill_payload lines435-441 carries table=fill,key=(venue_id,segment,symbol,trade_id),after=plain FillRow,effect_hash; it has no explicit ordered effect obligations, native OrderRecord or DispatchKey. Merely allowing length2 or discarding VERIFY_ORDER does not establish restart-safe effect completion."
+    },
+    {
+      "stage": "existing durable outbox record",
+      "path": "src/trader/store/repos/events.py",
+      "anchor": 25,
+      "contract": "OutboxEvent(sequence:int,event_id:str,kind:str,payload:JsonObject,audit_sequence:int). OMS actual kind strings are ORDER_PARTIAL_FILL and ORDER_FILLED (not bare PARTIAL/FILLED). outbox_pending uses existing canonical JSON payload/hash and sha256({kind,audit_seq,payload_hash}) event ID in the same writer transaction. Do not silently replace it with a new event envelope/ID formula."
+    },
+    {
+      "stage": "existing repository, no delivery worker",
+      "path": "src/trader/store/repos/events.py",
+      "anchor": 82,
+      "contract": "Outbox(owner).read(after,limit)->tuple[OutboxEvent,...], cursor(consumer)->(last_seq,revision)|None, acknowledge(consumer,through,expected_revision)->(seq,rev). read validates canonical JSON/payload hash/event ID/audit binding; acknowledge is durable monotonic contiguous CAS and duplicate same seq idempotent. No caller currently routes any record to Guard or Recon."
+    },
+    {
+      "stage": "real lifetime but no execution composition",
+      "path": "src/trader/store/runtime.py",
+      "anchor": 47,
+      "contract": "ExecutionStoreRuntime owns exactly the actual core WriterThread and existing journal/intents/risk/portfolio/reconciliation/outbox/amendments repositories; core schema1, paper2 only explicit open, market None unsupported. app.production_ports uses it but ServicePorts/run_service only Store+public MarketHub+vault+core public server; no Engine/OMS/Guard/Recon/Bus/Timers construction."
+    }
+  ],
+  "effect_consumer_boundary": {
+    "required_protect": "Committed fill business event -> real Guard E12 PROTECT job, native filled delta, exact book/venue/segment/symbol/trade/order binding, deterministic trigger_ref/job kind+event_id, persist before external action, real reduce-only safety request via existing SystemIntent/dispatch path. A GuardJobRow schema alone is not a Guard consumer.",
+    "required_verify": "VERIFY_ORDER -> real Recon E13 order-by-client-id query through VenueReads/BinanceReconReads and gate.read; consume native observed order facts through OMS. Pure recon_model._order_stream_pending recognizes VERIFY_ORDER but launches no I/O and persists no consumer completion.",
+    "restart_and_idempotence": "Acknowledge per-consumer cursor only once its actual durable idempotent work has committed. Crash before ack may redeliver same event_id without second safety order. Never reapply stored raw exchange evidence to recreate fills or send a blind duplicate. Guard/Recon timers and actual reads remain required independently of event delivery.",
+    "existing_rows": "GuardJobRow(job_id,kind,book,venue_id,venue,symbol,trade_id?,state,quantity?,deadline_utc_ns,reason,revision,ts_utc_ns) exists in repos/models.py274 and generic Repository supports it. There is no actual Guard processor, scheduler or VERIFY_ORDER job contract; do not invent VERIFY_ORDER as a GuardJob kind to make a test pass.",
+    "producer_ownership": "Any expansion of OMS payload to preserve causal effect obligations belongs to Kimi oms.py claim. Coordinate one canonical contract rather than editing that file or creating a shadow effect producer."
+  },
+  "real_blockers": [
+    {
+      "id": "F3",
+      "owner": "Kimi OMS producer + future actual consumers",
+      "missing": "accept and durably preserve both native effects with correct causal state and duplicate handling; actual Guard and Recon processing still absent. Existing review F1/F2/F4/F5 and saved unapplied candidate remain separate owner work."
+    },
+    {
+      "id": "E11-execution",
+      "owner": "unclaimed planned ROOT slice after claim",
+      "missing": "ExecEngine/dispatch absent: execution/protection locks, current occupancy/freeze/live/settings/expiry/limit/kill/position recheck, actual tx1/tx2, horizon/K1-K4, outcome transition/report. Existing repository/record/capability is not this orchestration."
+    },
+    {
+      "id": "E8-real-producers",
+      "owner": "ROOT composition + disjoint declared E8 owner",
+      "missing": "BinanceTradeFace demands exact rows+RegistryInput actual RegistrySource+DispatchContextSource with committed tx2 request ID/envelope/gate SHA+RateSource.acquire+GateWriter. Current RateGovernor.admit API is not RateSource.acquire; no actual adapter/composition is supplied. Actual modifyId repository exists, but current observed order context still needs binding."
+    },
+    {
+      "id": "E7-SI5-profile-admission",
+      "owner": "ROOT SI5 independent producer; app binding Kimi",
+      "missing": "SignedVenueClient only implements gate.write. Actual ChannelProfileSource image-owned UID1010 pin/limits and SoftwareAdmission.require_open must be supplied; SoftwarePhaseCheck returns a phase tuple, not that bool protocol, and is explicitly data only. Missing producer refuses, no hardcoded phase pass/live authority. SI5 gate directory absent on both inspected main/PR20."
+    },
+    {
+      "id": "signed-read-verification",
+      "owner": "SI5 + E8/E13",
+      "missing": "VenueReads eighteen-method protocol exists; BinanceReconReads/recon_reads.py and core gate.read consumer do not. gate.write-only ABI cannot be relabelled as read capability. No verified current-order/fill read producer for VERIFY_ORDER exists."
+    },
+    {
+      "id": "SI5-order",
+      "owner": "ROOT",
+      "missing": "Effective SI5 after accepted SI1/SI2/SI4 and P5E6: actual socket accept peer/auth mode+structured gate.write allowlist/guard/journal/sign/send, gate.read, weight/clock/outcomes/status/stream. Current running SI2/SI4 acceptance is a dependency, not an automatic SI5 pass; SI6 guard/admission still required for risk-increasing writes."
+    },
+    {
+      "id": "production-lifetime",
+      "owner": "Kimi app/service exclusive; E17 composition",
+      "missing": "No execution component binding/lifetime in run_service; ROOT cannot finish this by editing app.py under the live owner or by defaulting a missing port."
+    }
+  ],
+  "minimal_root_recommendation": {
+    "can_unblock_full_E11_without_owner_collision": false,
+    "can_make_disjoint_real_prerequisite_progress": true,
+    "primary_candidate": {
+      "goal": "The already planned E11 Bus durable outbox transport over the actual existing Outbox repository",
+      "new_source_path": "src/trader/bus/outbox.py (class Bus)",
+      "new_test_path_candidate": "tests/unit/bus/test_outbox.py; exact name/claim must be registered before edits",
+      "necessary_inputs": "Actual ExecutionStoreRuntime.outbox / WriterThread-owned Outbox and native OutboxEvent records; real current repository read/cursor/ack contract. No new producer, event schema, duplicate journal, fake effect handler, or inferred authority.",
+      "bounded_behavior": "Post-commit ordered at-least-once delivery per consumer with durable cursor/restart redelivery and event_id idempotence contract; no acknowledge on failure/cancellation/uncommitted consumer work. Use actual Store/OMS ACKED producer for transport tests; a recording test observer is diagnostic only and cannot qualify Guard/Recon. Do not implement a sleep loop; any live drain scheduling must wait for the planned shared Timers/lifetime ownership.",
+      "scope_limit": "This removes the absent transport primitive only. No existing concrete Guard/Recon consumer method signature can currently be reused, so this preflight does not invent a Bus callback/public API or release it as the F3 repair. Before implementing a delivery API, ROOT must bind its exact contract to the real consumer claim; otherwise prepare the actual SI5 producer instead.",
+      "ownership_limit": "Kimi OMS payload/fill/reservation/service untouched; existing events.py/base.py/runtime.py contracts unchanged. A precise SCOPE-LATER Bus registration must be a separately claimed exact row, all old grants preserved."
+    },
+    "most_effective_dependency_now": "Advance the already ROOT-owned independent SI5 producer/peer/read path after SI2/SI4 qualifying dependency merges, while Kimi owns the durable fill producer repair. Do not open a generic effects runner or new standalone API pretending to complete PROTECT_FILL/VERIFY_ORDER.",
+    "handoff_contract_to_kimi": "Kimi must settle the persisted causal obligations and exact event payload under its OMS claim. Then ROOT can claim actual transport/dispatch/Guard/Recon files disjointly; full effect completion and app/service integration wait for that coordinated contract. The current OMS rejection cannot be fully repaired by a disjoint reader alone.",
+    "do_not_repeat": [
+      "intake21 each",
+      "ACKED13 distinct",
+      "store/runtime47 and prior runtime23",
+      "rate17",
+      "E8 prior qualified36/94/8",
+      "E2 changed A47/B46 or original timing on unchanged source"
+    ],
+    "acceptance_remaining": "Only new/changed/causally affected transport/producer/consumer checks under exact frozen identity, then required E11 properties/crash/mutation/whole gate/ARM/integrated review/verified merge/release. No test or native execution occurred in this preflight."
+  },
+  "read_only_failures_retained_as_limits": [
+    "Initial guessed recon_reads.py/intents.py/test_events.py paths were absent; inventory was then located via rg. No code or evidence was changed and no absence was converted to a pass.",
+    "One oversized read output was truncated; exact relevant ranges were subsequently read separately."
+  ],
+  "checks": {
+    "source_imports": 0,
+    "native_runs": 0,
+    "docker_runs": 0,
+    "product_edits": 0,
+    "current_three_kimi_pins_held": true,
+    "ast_parse_only_source_pins": true,
+    "no_claim_or_phase_closed_by_this_report": true,
+    "all_listed_source_pins_held_before_after": true
+  }
+}

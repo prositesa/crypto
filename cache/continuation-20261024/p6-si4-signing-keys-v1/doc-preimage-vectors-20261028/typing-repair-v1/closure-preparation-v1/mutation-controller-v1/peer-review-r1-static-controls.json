@@ -1,0 +1,72 @@
+{
+  "status": "FOUR_PEER_FINDINGS_STATIC_CONTROLS_GREEN_NOT_NATIVE",
+  "actual_immutable_OWN4_field_mapping_checked": true,
+  "preimport_actual_bad_gate_refused_before_marker": true,
+  "preimport_fixture": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\mutation-controller-v1\\peer-review-r1-static-controls\\preimport-negative",
+  "closed_state_aliases_exact_from_frozen_source": {
+    "_PrimaryState": [
+      "ATTEMPTED_UNKNOWN",
+      "NOT_ATTEMPTED",
+      "REPLACE_RETURNED"
+    ],
+    "_PreviousState": [
+      "ATTEMPTED_UNKNOWN",
+      "REPLACE_RETURNED",
+      "UNCHANGED"
+    ],
+    "_BarrierState": [
+      "NONE",
+      "PREVIOUS_FSYNC_RETURNED",
+      "PRIMARY_FSYNC_RETURNED"
+    ],
+    "_WriteReason": [
+      "OK",
+      "PERMISSIONS",
+      "SHAPE",
+      "STORAGE"
+    ]
+  },
+  "public_flags_disclosed_models": {
+    "positive": 2,
+    "negative": 2
+  },
+  "telemetry_parity_disclosed_models": {
+    "positive": 1,
+    "negative": [
+      {
+        "name": "exit",
+        "finding": "telemetry/native/official/control exit mismatch"
+      },
+      {
+        "name": "trial_phase",
+        "finding": "telemetry trial phase label mismatch"
+      },
+      {
+        "name": "foreign_node",
+        "finding": "telemetry raw node missing exact origin"
+      },
+      {
+        "name": "wrong_call_outcome",
+        "finding": "telemetry/control CALL outcome mismatch"
+      },
+      {
+        "name": "setup_failed",
+        "finding": "telemetry setup/teardown notpassed"
+      },
+      {
+        "name": "teardown_failed",
+        "finding": "telemetry setup/teardown notpassed"
+      },
+      {
+        "name": "missing_phase",
+        "finding": "telemetry exact setup/CALL/teardown coverage missing"
+      },
+      {
+        "name": "duplicate_phase",
+        "finding": "telemetry node/phase inventory mismatch"
+      }
+    ]
+  },
+  "full_actual_baseline_validation": "PENDING_ACTUAL_FULL_GATE; not claimedGREEN",
+  "native_runs": 0
+}

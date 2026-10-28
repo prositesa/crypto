@@ -1,0 +1,39 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 3,
+    "passed": 3
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+      "kind": "failed",
+      "fingerprint": "ff0b5b15becaa6e350cb2be82800c32988be2c97fc9658938f4da5a20904271c",
+      "lines": [
+        "E       AssertionError: AllowlistRefusedError('PARAM_VALUE: positionSide')",
+        "E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.DENIED: 'DENIED'>",
+        "E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: positionSide').reason",
+        "E        +    where AllowlistRefusedError('PARAM_VALUE: positionSide') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: positionSide') tblen=4>.value"
+      ]
+    },
+    {
+      "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+      "kind": "failed",
+      "fingerprint": "ff5e810d2daeb19b9554f3c37807b89b7f425f8feb5de79ae6e6471dd1240d15",
+      "lines": [
+        "E           AssertionError: ('param', 'positionSide')",
+        "E           assert ('param', 'positionSide', ('DELETE', 'PATCH', 'POST', 'PUT')) in {('path', '/fapi/v1/multiAssetsMargin', ('POST',)), ('token', 'cancelall', ('*',)), ('prefix', '/sapi/v1/algo/', ('*',)), ('prefix', '/sapi/', ('*',)), ('token', 'batch', ('*',)), ('path', '/sapi/v1/margin/isolated/account', ('*',)), ('path', '/fapi/v1/listenKey', ('DELETE',)), ('token', 'positionmargin', ('*',)), "
+      ]
+    }
+  ],
+  "skips": {}
+}

@@ -1,0 +1,34 @@
+{
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+      "tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids",
+      "tests/unit/paper/test_wire.py::test_exact_derived_paper_text_preserves_value_at_actual_bounds",
+      "tests/unit/paper/test_wire.py::test_derived_paper_text_refuses_foreign_nonfinite_or_unstorable_values",
+      "tests/unit/paper/test_wire.py::test_derived_paper_decode_cannot_change_noncanonical_wire_money",
+      "tests/unit/paper/test_wire.py::test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit"
+    ],
+    "B": [
+      "tests/unit/paper",
+      "tests/contract/venue/test_paper_venue.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 18,
+    "B": 53
+  },
+  "labels": {
+    "A": "P5-E15-EXACT-DERIVED-PAPER-A-20261029",
+    "B": "P5-E15-EXACT-DERIVED-PAPER-B-20261029"
+  },
+  "fail_fast": true,
+  "retention": "A35 earlier cases require explicit inputqualification; not fresh53A; B53firstcurrentrun. Do not mix with RootMark53 catalog."
+}

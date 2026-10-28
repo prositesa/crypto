@@ -60,5 +60,7 @@
   "sync_observation": "the current sync lock is held and respected; direct branch commits/pushes are used, with no lock break or watcher stop",
   "status": "PR36_INTEGRATED",
   "history_evidence": "history-merge.json",
-  "next": "verify the affected history test on the exact merged archive, then complete FN0 typed contracts"
+  "history_verified": "history-qualified.json: A/B48 on the exact merged source, source unchanged",
+  "guard_view_host": "7PASS plus Ruff/format/mypy; guard-view-first-host.json preserves the initial six-pass one-failure diagnostic",
+  "next": "qualify guard_view 7 new cases plus 7 affected architecture checks on a new frozen commit, then complete FN0 typed contracts"
 }

@@ -21,11 +21,11 @@ from trader.risk.memory_store import (
     _Book,
     _CashHold,
     _ledger,
+    _model,
     _receipt,
     _request,
     _Root,
     _stamp,
-    _state,
 )
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -41,6 +41,13 @@ from trader_domain.risk_records import (
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.risk_state import RiskState
+
+
+def durable_state(value: RiskState) -> RiskState:
+    checked = _model(RiskState, value)
+    if not checked.durable:
+        raise InvalidCommit("native durable state must retain its durable identity")
+    return checked
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,7 +146,7 @@ def _checked_receipt(
     book: FinancialBook,
     by_hash: Mapping[str, AuditItem],
 ) -> DecisionReceipt:
-    receipt = _receipt(raw)
+    receipt = _receipt(raw, state_copy=durable_state)
     _, actual_key, content = _request(receipt.request)
     if key != actual_key or content != raw.request_content:
         raise InvalidCommit("financial request identity changed")
@@ -194,7 +201,7 @@ def _checked_book(state: NativeFinancialState) -> FinancialBook:
     _ledger(book.ledger)
     slots = set()
     for item in book.states:
-        checked = _state(item)
+        checked = durable_state(item)
         identity = (checked.book, checked.scope)
         if checked.book is not book.book or identity in slots:
             raise InvalidCommit("financial state slots changed")

@@ -122,8 +122,7 @@ class StoreDispatchContexts:
                 raise DispatchContextError("DISPATCH_CONTEXT_STALE_TX2")
             wire = decode(WriteRequest, record.canonical_request)
             if (
-                record.client_id is None
-                or wire.client_id != record.client_id
+                (record.client_id is not None and wire.client_id != record.client_id)
                 or wire.intent_id != record.key.intent_id
                 or encode(wire) != record.canonical_request
                 or hashlib.sha256(encode(wire)).hexdigest() != record.gate_request_sha256
@@ -135,7 +134,7 @@ class StoreDispatchContexts:
                     scope=record.scope,
                     instrument=record.instrument,
                     request_id=wire.request_id,
-                    client_id=record.client_id,
+                    client_id=wire.client_id,
                     envelope=wire.envelope,
                     gate_request_sha256=record.gate_request_sha256,
                 ),

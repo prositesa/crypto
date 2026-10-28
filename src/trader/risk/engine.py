@@ -39,7 +39,7 @@ from trader.risk.memory_store import (
     DecisionRequest,
     EvaluationRequest,
     InvalidCommit,
-    MemoryRiskRepository,
+    NativeRiskRepository,
     PreparedDecision,
     RecheckRequest,
     RequestConflict,
@@ -384,12 +384,12 @@ def _require(condition: object) -> None:
         raise ValueError("preview association or repository view is unavailable")
 
 
-def _stamp(repository: MemoryRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
+def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
     root = repository._capture_root()  # noqa: SLF001 - immutable pointer capture only
     return root, repository._current(root, book)  # noqa: SLF001 - scalar coordinates, no graph read
 
 
-def _increasing_view(repository: MemoryRiskRepository, book: RiskBook) -> BookSnapshot:
+def _increasing_view(repository: NativeRiskRepository, book: RiskBook) -> BookSnapshot:
     snapshot = repository.read(book)
     if snapshot is None:
         raise ValueError("book snapshot is unavailable")
@@ -416,7 +416,7 @@ def _bind(
 
 
 def _increase_view(
-    repository: MemoryRiskRepository,
+    repository: NativeRiskRepository,
     original: TradeIntent,
     packet: PreviewPacket,
     expected: AdmissionStamp,
@@ -819,7 +819,7 @@ class RiskEngine:
 
     def __init__(
         self,
-        repository: MemoryRiskRepository,
+        repository: NativeRiskRepository,
         source: PreviewSource,
         *,
         reservation_ids: ReservationIds | None = None,

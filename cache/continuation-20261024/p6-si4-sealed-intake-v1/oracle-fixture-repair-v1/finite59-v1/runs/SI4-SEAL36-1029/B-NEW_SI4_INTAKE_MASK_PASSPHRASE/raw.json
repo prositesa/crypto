@@ -1,0 +1,53 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\oracle-fixture-repair-v1\\finite59-v1\\runs\\SI4-SEAL36-1029\\B-NEW_SI4_INTAKE_MASK_PASSPHRASE\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T22:00:44.658953+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 80080,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.1,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+              "kind": "failed",
+              "fingerprint": "d8ac6f9272a9d2aa92b164ceb95b92df2fa1c7a7f33ca2fba83bf519bcc9daf5",
+              "lines": [
+                "E               AssertionError: assert 'SYNTHETIC_PASSPHRASE_PUBLIC' not in 'SYNTHETIC_PASSPHRASE_PUBLIC'",
+                "E",
+                "E                 'SYNTHETIC_PASSPHRASE_PUBLIC' is contained here:",
+                "E                   SYNTHETIC_PASSPHRASE_PUBLIC"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

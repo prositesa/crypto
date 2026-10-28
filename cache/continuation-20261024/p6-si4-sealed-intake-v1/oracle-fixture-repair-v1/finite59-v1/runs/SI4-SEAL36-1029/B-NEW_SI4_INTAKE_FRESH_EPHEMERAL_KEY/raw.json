@@ -1,0 +1,54 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\oracle-fixture-repair-v1\\finite59-v1\\runs\\SI4-SEAL36-1029\\B-NEW_SI4_INTAKE_FRESH_EPHEMERAL_KEY\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T22:03:17.784545+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78852,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.4,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+              "kind": "failed",
+              "fingerprint": "c199401b45488e2bda76c3bf6ff18759a152f37710fb1e73944c127f06561541",
+              "lines": [
+                "E           AssertionError: assert 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' != 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU'",
+                "E            +  where 'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' = IntakeOffer(intake_id='c7984b4ec84856b70a8b39f20b9ac275', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600).public_key",
+                "E            +    where IntakeOffer(intake_id='c7984b4ec84856b70a8b39f20b9ac275', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600) = ***.offer",
+                "E            +  and   'BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU' = IntakeOffer(intake_id='e569ae301a3a4ea8bd77695759babf3b', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600).public_key",
+                "E            +    where IntakeOffer(intake_id='e569ae301a3a4ea8bd77695759babf3b', venue='okx', purpose='CONNECT', public_key='BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU', ttl_s=600) = ***.offer"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

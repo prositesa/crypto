@@ -1,0 +1,54 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\oracle-fixture-repair-v1\\finite59-v1\\runs\\SI4-SEAL36-1029\\B-NEW_SI4_INTAKE_FRESH_SERVER_ID\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T22:02:51.854430+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79808,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.4,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+              "kind": "failed",
+              "fingerprint": "6a3e83dfe032abe88ea7f4fe2c20fc36142a5923bbbeedb25a0825853a5f8465",
+              "lines": [
+                "E           AssertionError: assert '00000000000000000000000000000000' != '00000000000000000000000000000000'",
+                "E            +  where '00000000000000000000000000000000' = IntakeOffer(intake_id='00000000000000000000000000000000', venue='okx', purpose='CONNECT', public_key='BJLtQJqAaIPhMi2JiTNm8UUk-fOoMpVR1DVVlITfOIZHfSrIsvs3gNjGNPGKZS5h7lIfOwAJ7nn8OByAAxH_w7A', ttl_s=600).intake_id",
+                "E            +    where IntakeOffer(intake_id='00000000000000000000000000000000', venue='okx', purpose='CONNECT', public_key='BJLtQJqAaIPhMi2JiTNm8UUk-fOoMpVR1DVVlITfOIZHfSrIsvs3gNjGNPGKZS5h7lIfOwAJ7nn8OByAAxH_w7A', ttl_s=600) = ***.offer",
+                "E            +  and   '00000000000000000000000000000000' = IntakeOffer(intake_id='00000000000000000000000000000000', venue='okx', purpose='CONNECT', public_key='BK73YVPYepc6ZVN4Zcz9yRT-iq7bKSVQufYXebVCs55nD5accvcJjszE79MGN9ExvUXW-nZwP13JI0VX_4xsluM', ttl_s=600).intake_id",
+                "E            +    where IntakeOffer(intake_id='00000000000000000000000000000000', venue='okx', purpose='CONNECT', public_key='BK73YVPYepc6ZVN4Zcz9yRT-iq7bKSVQufYXebVCs55nD5accvcJjszE79MGN9ExvUXW-nZwP13JI0VX_4xsluM', ttl_s=600) = ***.offer"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

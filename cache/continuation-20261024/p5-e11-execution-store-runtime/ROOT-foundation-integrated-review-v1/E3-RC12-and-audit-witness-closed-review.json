@@ -1,0 +1,48 @@
+{
+  "status": "CLOSED_ZERO_OPEN_FINDINGS_BOUNDED_RC12_REPAIR_AND_AUDIT_WITNESS",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "source_files": 1685,
+  "ZIP": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "native_qualification_sha256": "2326321947ab85a9cc8c18a1b312ba4019f189868ff691d09f9cf2d5e5fcf8b2",
+  "native_result_sha256": "acdd74b9d35821656a6989d04fb54073ac131287db673af2e2bc53792c93f473",
+  "source_proof_sha256": "7df195aedf22234a9deef144a991a2a9e1475d168191751fcf8cffb03b0e171f",
+  "independent_RC12_repair_review_sha256": "1c5acb0248b20ce9b43ff2da6ab2e66ec509d4780291940abbd7885f7bcbebbd",
+  "Root_authored_repair_reviewed_independently": true,
+  "RC12_product_and_test_bytes_match_peer_exactly": true,
+  "fresh_each": 15,
+  "composition_each": {
+    "new_RC12": 4,
+    "new_raw_audit_trigger": 2,
+    "affected_RC12": 9
+  },
+  "raws": {
+    "A": "7e8843603846f202c1070d9ec5fbb67ee9effcea8c60897dd8797871a1d3c54a",
+    "B": "d678725d12fae381c1c46f2c41438eda3f390f1d23a25a0d57966beca727d39f"
+  },
+  "audit_full_module_inverse_AST_exact": true,
+  "audit_only_additions": [
+    "trader.admin.audit.audit.AuditContext",
+    "test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer"
+  ],
+  "audit_test_sha256": "388422f1002134af58b14db772c6c38b64e39d3917f42224189051daeb866045",
+  "audit_review": [
+    "Real independent sqlite connection without WriterAuthorizer",
+    "FK ON; exact native UPDATE/DELETE IntegrityError text",
+    "Explicit BEGIN/SQL ROLLBACK in innerfinally, outerclose; named mutant CALL cannot be masked by teardown corruption",
+    "Actual audit rows/head unchanged; no product/schema changes or generic OperationalError kill"
+  ],
+  "host_proof_refusals": [
+    "Overstrong byteprefix claim corrected to full module inverse AST",
+    "Initial inverse targeted wrong audit module path; refused before receipt, corrected actual trader.admin.audit.audit import"
+  ],
+  "native_replays": 0,
+  "source_changes_by_this_review": 0,
+  "whole_E3_E4_PR20_Phase5_accepted": false,
+  "remaining": [
+    "ARM56",
+    "Finite14",
+    "Actual main integration",
+    "Whole authoritative gates/verified merge",
+    "Runtime producers and phase release"
+  ]
+}

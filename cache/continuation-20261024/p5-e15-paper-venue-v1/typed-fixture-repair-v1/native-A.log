@@ -1,0 +1,1481 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link tests/unit/paper/test_market.py::test_public_snapshot_is_detached_complete_and_restores_consumed_budget tests/unit/paper/test_market.py::test_market_refuses_changed_bytes_under_same_book_identity tests/unit/paper/test_market.py::test_snapshot_refuses_future_serial_malformed_native_time_and_detaches_models tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book tests/unit/paper/test_market.py::test_native_income_malformed_time_or_type_is_refused_before_restore tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids
+FFFFF...F.FFFFFFFF                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_reply_and_event_observation_follow_actual_full_commit __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_reply_and_event_observati0')
+
+    def test_reply_and_event_observation_follow_actual_full_commit(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                req = order(r.settings.profiles[0])
+                result = await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert result.outcome.data_trustworthy
+                assert r.owner.call(lambda writer: writer.query("PRAGMA synchronous")) == [(2,)]
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT client_id,book FROM paper_order")
+                ) == [(req.client_id, "PAPER")]
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox")
+                ) == [(2,)]
+                committed = r.repo.latest(r.settings.scope)
+                assert committed is not None
+                assert committed.transition.events
+                observed = [event async for event in r.venue.events()]
+                assert observed
+                assert all(event.stamp.scope == r.settings.scope for event in observed)
+                orders = [event for event in observed if isinstance(event, OrderEvent)]
+                assert orders
+                assert all(
+                    type(event.key) is InstrumentKey and event.key == req.key for event in orders
+                )
+                cursor = r.repo.cursor(r.settings.scope)
+                assert cursor is not None
+                assert cursor[0] == committed.sequence
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_durable_before_reply.py:31: in scenario
+    result = await r.venue.submit_order(
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x78580773a7b0>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+____ test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_sql_effect_failure_rolls_0')
+
+    def test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                # Establish only genesis, then fail after the pending audit insertion.
+                await r.venue.balances(deadline_ns=DEADLINE)
+                before = r.repo.latest(r.settings.scope)
+                r.owner.call(
+                    lambda writer: writer.execute(
+                        "CREATE TRIGGER paper_refusal BEFORE INSERT ON paper_order "
+                        "BEGIN SELECT RAISE(ABORT,'synthetic paper effect failure'); END"
+                    )
+                )
+                req = order(r.settings.profiles[0])
+                with pytest.raises(sqlite3.IntegrityError, match="synthetic paper effect failure"):
+                    await r.venue.submit_order(
+                        DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                    )
+                assert r.repo.latest(r.settings.scope) == before
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
+                ) == [(0,)]
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox")
+                ) == [(1,)]
+                assert r.owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == [
+                    (1,)
+                ]
+                r.owner.call(lambda writer: writer.execute("DROP TRIGGER paper_refusal"))
+                accepted = await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert accepted.outcome.outcome_class is OutcomeClass.ACCEPTED
+                assert accepted.snapshot is not None
+                assert accepted.snapshot.order_id == f"SIM-{req.key.text}-1"
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_durable_before_reply.py:88: in scenario
+    accepted = await r.venue.submit_order(
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x7858076a9590>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+___ test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_commit_then_lost_reply_is0')
+
+    def test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper", faults=("AFTER_LOST_REPLY",)) as r:
+                p = r.settings.profiles[0]
+                req = order(p)
+                lost = await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert lost.outcome.outcome_class is OutcomeClass.INDETERMINATE
+                assert lost.snapshot is None
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
+                ) == [(1,)]
+                restart = r.restart()
+                recovered = (
+                    await restart.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                ).snapshot
+                assert recovered is not None
+                assert recovered.order_id == f"SIM-{p.key.text}-1"
+                again = await restart.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert again.outcome.data_trustworthy
+                assert again.snapshot == recovered
+                latest = r.repo.latest(r.settings.scope)
+                assert latest is not None
+                assert latest.revision == 2
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
+                ) == [(1,)]
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_durable_before_reply.py:103: in scenario
+    lost = await r.venue.submit_order(
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x7858075f0690>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+__ test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails __
+
+tmp_path = PosixPath('/scratch/basetemp/test_mark_liquidation_candidat0')
+
+    def test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails(
+        tmp_path: Path,
+    ) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper", collateral="20") as r:
+                req = order(r.settings.profiles[0])
+                await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                r.inputs.publish()
+                await r.venue.refresh()
+                before = r.repo.latest(r.settings.scope)
+                assert before is not None
+                assert before.transition.state.engines[0].quantity == 1
+                r.owner.call(
+                    lambda writer: writer.execute(
+                        "CREATE TRIGGER paper_fill_refusal BEFORE INSERT ON paper_fill "
+                        "BEGIN SELECT RAISE(ABORT,'synthetic liquidation commit failure'); END"
+                    )
+                )
+                r.inputs.mark = Decimal(70)
+                r.inputs.publish()
+                with pytest.raises(
+                    sqlite3.IntegrityError, match="synthetic liquidation commit failure"
+                ):
+                    await r.venue.refresh()
+                assert r.repo.latest(r.settings.scope) == before
+                current = (await r.venue.positions(None, deadline_ns=DEADLINE)).snapshot
+                assert current is not None
+                assert current[0].signed_quantity == 1
+                assert r.owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM paper_fill")) == [
+                    (1,)
+                ]
+                r.owner.call(lambda writer: writer.execute("DROP TRIGGER paper_fill_refusal"))
+                await r.venue.refresh()
+                after = r.repo.latest(r.settings.scope)
+                assert after is not None
+                assert after.transition.state.engines[0].quantity == 0
+                assert len(after.transition.state.engines[0].fills) == 2
+                delivered = [event async for event in r.venue.events()]
+                accounts = [event for event in delivered if isinstance(event, AccountEvent)]
+                assert accounts
+                for event in accounts:
+                    assert event.positions
+                    assert all(
+                        type(position.key) is InstrumentKey and position.key == req.key
+                        for position in event.positions
+                    )
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_durable_before_reply.py:138: in scenario
+    await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x785807767ce0>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+__ test_triggered_conditional_candidate_rolls_back_then_preserves_child_link ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_triggered_conditional_can0')
+
+    def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
+        tmp_path: Path,
+    ) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                p = r.settings.profiles[0]
+                req = order(p)
+                await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                r.inputs.publish()
+                await r.venue.refresh()
+                dispatch = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
+                stop = AlgoRequest(
+                    scope=req.scope,
+                    key=req.key,
+                    dispatch_key=dispatch,
+                    envelope=None,
+                    client_id=client_id(dispatch, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),
+                    side=Side.SELL,
+                    stp=StpMode.NONE,
+                    resp_type=RespType.RESULT,
+                    algo_type=AlgoType.STOP_MARKET,
+                    quantity=None,
+                    trigger_price=Decimal(91),
+                    limit_price=None,
+                    tif=None,
+                    good_till_date_ms=None,
+                    working_type=WorkingType.MARK_PRICE,
+                    reduce_only=False,
+                    close_position=True,
+                    price_protect=False,
+                    callback_rate=None,
+                    activation_price=None,
+                )
+                placed = await r.venue.submit_algo(DispatchToken(dispatch), stop, deadline_ns=DEADLINE)
+                assert placed.snapshot is not None
+                before = r.repo.latest(r.settings.scope)
+                r.owner.call(
+                    lambda writer: writer.execute(
+                        "CREATE TRIGGER paper_child_refusal BEFORE UPDATE ON paper_order "
+                        "WHEN OLD.order_id IS NULL AND NEW.order_id IS NOT NULL "
+                        "BEGIN SELECT RAISE(ABORT,'synthetic conditional child failure'); END"
+                    )
+                )
+                r.inputs.mark = Decimal(90)
+                r.inputs.publish()
+                with pytest.raises(sqlite3.IntegrityError, match="synthetic conditional child failure"):
+                    await r.venue.refresh()
+                assert r.repo.latest(r.settings.scope) == before
+                prior = (
+                    await r.venue.algo_by_client_id(p.key, stop.client_id, deadline_ns=DEADLINE)
+                ).snapshot
+                assert prior is not None
+                assert prior.child_order_id is None
+                assert prior.status is AlgoStatus.NEW
+                r.owner.call(lambda writer: writer.execute("DROP TRIGGER paper_child_refusal"))
+                await r.venue.refresh()
+                triggered = (
+                    await r.venue.algo_by_client_id(p.key, stop.client_id, deadline_ns=DEADLINE)
+                ).snapshot
+                assert triggered is not None
+                assert triggered.status is AlgoStatus.TRIGGERED
+                assert triggered.child_order_id == f"SIM-{p.key.text}-3"
+                r.clock.advance_ns(20_000_000)
+                r.inputs.publish()
+                await r.venue.refresh()
+                positions = (await r.venue.positions(None, deadline_ns=DEADLINE)).snapshot
+                assert positions is not None
+                assert positions[0].signed_quantity == 0
+                assert r.owner.call(
+                    lambda writer: writer.query(
+                        "SELECT kind,order_id,algo_id,state FROM paper_order WHERE client_id=?",
+                        (stop.client_id,),
+                    )
+                ) == [("ALGO", triggered.child_order_id, triggered.algo_id, "TRIGGERED")]
+                delivered = [event async for event in r.venue.events()]
+                algos = [event for event in delivered if isinstance(event, AlgoEvent)]
+                assert algos
+                assert all(type(event.key) is InstrumentKey and event.key == p.key for event in algos)
+                assert any(event.child_order_id == triggered.child_order_id for event in algos)
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_durable_before_reply.py:189: in scenario
+    await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x785807626060>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+__ test_mark_only_public_observation_runs_actual_liquidation_without_new_book __
+
+    def test_mark_only_public_observation_runs_actual_liquidation_without_new_book() -> None:
+        p = profile()
+        clock = ManualClock(NOW)
+        core = VenueCore(p, clock, wallet=Decimal(100000), isolated_collateral=Decimal(20), leverage=10)
+        first = frame(asks=(("100", "1"),))
+        core.observe(first)
+        assert core.accept(order(p)).executed_quantity == 1
+        clock.advance_ns(1)
+        core.observe_mark(replace(first, sequence=2, utc_ns=clock.now_utc_ns(), mark_price=Decimal(70)))
+        assert core.quantity == 0
+        assert len(core.fills) == 2
+        assert core.fills[-1].liquidation
+        assert core.fills[-1].liquidation_reason == "SYNTHETIC_COMPUTED_BOUNDARY"
+>       assert core.export_state().budget[0][2] == 0
+               ^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_market.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/venue_core.py:1236: in export_state
+    return CoreSnapshot(
+<string>:18: in __init__
+    ???
+src/trader_domain/venue_core.py:183: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:288: in _orders
+    self._identity_bounds()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CoreSnapshot(profile=VenueProfile(profile_id='E15-PUBLIC-SYNTHETIC-V1', key=InstrumentKey(segment=<ContractVenue.USD_M...')), (<Side.SELL: 'SELL'>, Decimal('99'), Decimal('100'))), funding_ids=(), serial=2, last_time_ns=1800000000000000001)
+
+    def _identity_bounds(self) -> None:
+        numbers: set[int] = set()
+        identities: list[tuple[str, tuple[str, ...]]] = [
+            (row.order_id, ("SIM", "LIQ", "ADL")) for row in self.orders
+        ]
+        identities.extend((row.algo_id, ("ALGO",)) for row in self.algos)
+        for identity, prefixes in identities:
+            if type(identity) is not str:
+                raise ValueError("snapshot identity must be native text")
+            stems = tuple(prefix + "-" + self.profile.key.text + "-" for prefix in prefixes)
+            stem = next((value for value in stems if identity.startswith(value)), None)
+            suffix = "" if stem is None else identity.removeprefix(stem)
+            if not suffix or not suffix.isascii() or not suffix.isdecimal():
+>               raise ValueError("snapshot identity namespace changed")
+E               ValueError: snapshot identity namespace changed
+
+src/trader_domain/venue_core.py:254: ValueError
+____ test_mark_only_observation_triggers_real_conditional_on_unchanged_book ____
+
+    def test_mark_only_observation_triggers_real_conditional_on_unchanged_book() -> None:
+        p = profile()
+        clock = ManualClock(NOW)
+        core = VenueCore(
+            p, clock, wallet=Decimal(100000), isolated_collateral=Decimal(10000), leverage=10
+        )
+        original = frame(asks=(("100", "1"),))
+        core.observe(original)
+        assert core.accept(order(p)).executed_quantity == 1
+        key = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
+        stop = AlgoRequest(
+            scope=p.capabilities.scope,
+            key=p.key,
+            dispatch_key=key,
+            envelope=None,
+            client_id=client_id(key, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),
+            side=Side.SELL,
+            stp=StpMode.NONE,
+            resp_type=RespType.RESULT,
+            algo_type=AlgoType.STOP_MARKET,
+            quantity=None,
+            trigger_price=Decimal(91),
+            limit_price=None,
+            tif=None,
+            good_till_date_ms=None,
+            working_type=WorkingType.MARK_PRICE,
+            reduce_only=False,
+            close_position=True,
+            price_protect=False,
+            callback_rate=None,
+            activation_price=None,
+        )
+        conditional = core.conditional(stop)
+        assert conditional.status is AlgoStatus.NEW
+        clock.advance_ns(1)
+        core.observe_mark(
+            replace(original, sequence=2, utc_ns=clock.now_utc_ns(), mark_price=Decimal(90))
+        )
+        assert core.algos[conditional.algo_id].status is AlgoStatus.TRIGGERED
+        assert core.algos[conditional.algo_id].child_order_id is not None
+>       assert core.quantity == 0
+E       AssertionError: assert Decimal('1') == 0
+E        +  where Decimal('1') = <trader_domain.venue_core.VenueCore object at 0x7858060118d0>.quantity
+
+tests/unit/paper/test_market.py:186: AssertionError
+______ test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_restart_keeps_consumed_li0')
+
+    def test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                p = r.settings.profiles[0]
+                req = order(p)
+                await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                r.inputs.publish()
+                await r.venue.refresh()
+                funding = await r.venue.funding(
+                    p.key, "actual-test-funding-1", Decimal("0.001"), utc_ns=r.clock.now_utc_ns()
+                )
+                assert funding.amount == Decimal("-0.1")
+                before = r.repo.latest(r.settings.scope)
+                assert before is not None
+                engine = before.transition.state.engines[0]
+                assert engine.quantity == 1
+                assert engine.funding_ids == ("actual-test-funding-1",)
+                assert engine.wallet == Decimal("99999.8495")
+                restart = r.restart()
+                same = await restart.funding(
+                    p.key,
+                    "actual-test-funding-1",
+                    Decimal("0.001"),
+                    utc_ns=funding.event_time_ms * 1_000_000,
+                )
+                assert same == funding
+                assert r.repo.latest(r.settings.scope) == before
+                second = order(p, serial=2)
+                result = await restart.submit_order(
+                    DispatchToken(second.dispatch_key), second, deadline_ns=DEADLINE
+                )
+                assert result.outcome.data_trustworthy
+                r.inputs.publish()
+                await restart.refresh()
+                found = (
+                    await restart.order_by_client_id(p.key, second.client_id, deadline_ns=DEADLINE)
+                ).snapshot
+                assert found is not None
+                assert found.executed_quantity == 0
+                after = r.repo.latest(r.settings.scope)
+                assert after is not None
+                assert after.transition.state.engines[0].quantity == 1
+                assert len(after.transition.state.engines[0].fills) == 1
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_restart.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_restart.py:16: in scenario
+    await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x78580768e9c0>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+_____________ test_actual_paper_port_assignment_and_native_queries _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_paper_port_assignm0')
+
+    def test_actual_paper_port_assignment_and_native_queries(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                venue = r.venue
+                p = r.settings.profiles[0]
+                reads: VenueReads = venue
+                writes: VenueWrites = venue
+                events: VenueEvents = venue
+                assert reads.scope == writes.scope == events.scope == p.capabilities.scope
+                req = order(p)
+                result = await venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
+                assert result.snapshot is not None
+                assert result.snapshot.executed_quantity == 0
+                assert r.clock.monotonic_ns() == 20_000_000
+                r.inputs.publish()
+                await venue.refresh()
+                found = (
+                    await venue.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                ).snapshot
+                assert found is not None
+                assert found.executed_quantity == 1
+                assert found.average_price == 101
+                assert (await venue.working_orders(None, deadline_ns=DEADLINE)).snapshot == ()
+                assert (await venue.working_algos(None, deadline_ns=DEADLINE)).snapshot == ()
+                assert (
+                    await venue.algos_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+                ).snapshot == ()
+                positions = (await venue.positions(None, deadline_ns=DEADLINE)).snapshot
+                assert positions is not None
+                assert positions[0].signed_quantity == 1
+                fills = (
+                    await venue.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+                ).snapshot
+                assert fills is not None
+                assert len(fills) == 1
+                assert fills[0].price == 101
+                assert (
+                    await venue.liquidations_since(None, 0, until_ms=None, deadline_ns=DEADLINE)
+                ).snapshot == ()
+                assert (await venue.income_window(0, 10**15, deadline_ns=DEADLINE)).snapshot == ()
+                for answer in [
+                    await venue.balances(deadline_ns=DEADLINE),
+                    await venue.orders_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE),
+                    await venue.symbol_config(p.key, deadline_ns=DEADLINE),
+                    await venue.account_config(deadline_ns=DEADLINE),
+                    await venue.position_mode(deadline_ns=DEADLINE),
+                    await venue.asset_mode(deadline_ns=DEADLINE),
+                    await venue.trading_status(None, deadline_ns=DEADLINE),
+                    await venue.brackets(p.key, deadline_ns=DEADLINE),
+                    await venue.commission(p.key, deadline_ns=DEADLINE),
+                ]:
+                    assert answer.outcome.data_trustworthy
+                missing = await venue.algo_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert not missing.outcome.data_trustworthy
+                assert missing.snapshot is None
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_venue.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_venue.py:37: in scenario
+    result = await venue.submit_order(
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x785806050270>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+____ test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_changed_input_cannot_reus0')
+
+    def test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                p = r.settings.profiles[0]
+                req = order(p)
+                first = await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                same = await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert same.snapshot == first.snapshot
+                changed = order(p, quantity="2")
+                refused = await r.venue.submit_order(
+                    DispatchToken(changed.dispatch_key), changed, deadline_ns=DEADLINE
+                )
+                assert refused.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+                cancel = CancelRequest(
+                    scope=req.scope,
+                    key=req.key,
+                    dispatch_key=req.dispatch_key,
+                    client_id=req.client_id,
+                    venue_order_id=None,
+                    store=OrderStore.ORDER,
+                )
+                cross_verb = await r.venue.cancel_order(
+                    DispatchToken(req.dispatch_key), cancel, deadline_ns=DEADLINE
+                )
+                assert cross_verb.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
+                ) == [(1,)]
+                latest = r.repo.latest(r.settings.scope)
+                assert latest is not None
+                assert latest.revision == 2
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_venue.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_venue.py:94: in scenario
+    first = await r.venue.submit_order(
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x785806000050>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+_____ test_actual_normal_algo_and_setting_verbs_keep_native_store_identity _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_normal_algo_and_se0')
+
+    def test_actual_normal_algo_and_setting_verbs_keep_native_store_identity(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                p = r.settings.profiles[0]
+    
+                def key(serial: int, purpose: DispatchPurpose) -> DispatchKey:
+                    return DispatchKey("ti_" + "0" * 25 + str(serial), purpose, 0, 0)
+    
+                leverage = SettingRequest(
+                    scope=p.capabilities.scope,
+                    key=p.key,
+                    dispatch_key=key(3, DispatchPurpose.SETTING_LEVERAGE),
+                    leverage=2,
+                    margin_type=None,
+                )
+                changed = await r.venue.set_leverage(
+                    DispatchToken(leverage.dispatch_key), leverage, deadline_ns=DEADLINE
+                )
+                assert changed.snapshot is not None
+                assert changed.snapshot.leverage == 2
+                margin = SettingRequest(
+                    scope=p.capabilities.scope,
+                    key=p.key,
+                    dispatch_key=key(4, DispatchPurpose.SETTING_MARGIN),
+                    leverage=None,
+                    margin_type=MarginType.ISOLATED,
+                )
+                assert (
+                    await r.venue.set_margin_type(
+                        DispatchToken(margin.dispatch_key), margin, deadline_ns=DEADLINE
+                    )
+                ).outcome.data_trustworthy
+                req = order(p, price="99")
+                placed = await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert placed.snapshot is not None
+                amend = AmendRequest(
+                    scope=req.scope,
+                    key=req.key,
+                    dispatch_key=key(5, DispatchPurpose.AMEND),
+                    envelope=None,
+                    client_id=req.client_id,
+                    venue_order_id=None,
+                    quantity=Decimal(2),
+                    price=Decimal(98),
+                )
+                revised = await r.venue.amend_order(
+                    DispatchToken(amend.dispatch_key), amend, deadline_ns=DEADLINE
+                )
+                assert revised.snapshot is not None
+                assert revised.snapshot.order_id == placed.snapshot.order_id
+                assert revised.snapshot.quantity == 2
+                assert revised.snapshot.price == 98
+                cancel = CancelRequest(
+                    scope=req.scope,
+                    key=req.key,
+                    dispatch_key=key(6, DispatchPurpose.CANCEL_ENTRY),
+                    client_id=req.client_id,
+                    venue_order_id=None,
+                    store=OrderStore.ORDER,
+                )
+                canceled = await r.venue.cancel_order(
+                    DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+                )
+                assert canceled.snapshot is not None
+                assert canceled.snapshot.status is OrderStatus.CANCELED
+                dispatch = key(2, DispatchPurpose.PROTECT_STOP)
+                stop = AlgoRequest(
+                    scope=req.scope,
+                    key=req.key,
+                    dispatch_key=dispatch,
+                    envelope=None,
+                    client_id=client_id(dispatch, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),
+                    side=Side.SELL,
+                    stp=StpMode.NONE,
+                    resp_type=RespType.RESULT,
+                    algo_type=AlgoType.STOP_MARKET,
+                    quantity=None,
+                    trigger_price=Decimal(90),
+                    limit_price=None,
+                    tif=None,
+                    good_till_date_ms=None,
+                    working_type=WorkingType.MARK_PRICE,
+                    reduce_only=False,
+                    close_position=True,
+                    price_protect=False,
+                    callback_rate=None,
+                    activation_price=None,
+                )
+                conditional = await r.venue.submit_algo(
+                    DispatchToken(dispatch), stop, deadline_ns=DEADLINE
+                )
+                assert conditional.snapshot is not None
+                assert conditional.snapshot.status is AlgoStatus.NEW
+                cancellation = CancelRequest(
+                    scope=req.scope,
+                    key=req.key,
+                    dispatch_key=key(7, DispatchPurpose.CLEANUP),
+                    client_id=stop.client_id,
+                    venue_order_id=None,
+                    store=OrderStore.ALGO,
+                )
+                done = await r.venue.cancel_algo(
+                    DispatchToken(cancellation.dispatch_key), cancellation, deadline_ns=DEADLINE
+                )
+                assert done.snapshot is not None
+                assert done.snapshot.algo_id == conditional.snapshot.algo_id
+                assert done.snapshot.status is AlgoStatus.CANCELED
+                assert r.owner.call(
+                    lambda writer: writer.query("SELECT kind,state FROM paper_order ORDER BY kind")
+                ) == [("ALGO", "CANCELED"), ("ORDER", "CANCELED")]
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_venue.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_venue.py:161: in scenario
+    placed = await r.venue.submit_order(
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x785806002650>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+___________ test_complete_codec_roundtrip_and_unbound_mirror_refusal ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_complete_codec_roundtrip_0')
+
+    def test_complete_codec_roundtrip_and_unbound_mirror_refusal(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                req = order(r.settings.profiles[0])
+                await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                saved = r.repo.latest(r.settings.scope)
+                assert saved is not None
+                raw = encode_transition(saved.transition)
+                assert encode_transition(decode_transition(raw)) == raw
+                assert decode_transition(raw) == saved.transition
+                unbound = saved.transition.model_copy(update={"orders": ()})
+                with pytest.raises(ValueError, match="mirrors"):
+                    encode_transition(unbound)
+                forged = saved.transition.model_copy()
+                vars(forged)["unowned_field"] = "not a declared transition"
+                with pytest.raises(ValueError, match="original model fields"):
+                    encode_transition(forged)
+                assert r.repo.latest(r.settings.scope) == saved
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_wire.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_wire.py:53: in scenario
+    await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x785806055c70>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+___ TestPaperVenue.test_committed_paper_native_result_has_no_financial_float ___
+
+self = <tests.contract.venue.test_paper_venue.TestPaperVenue object at 0x785807a8b610>
+tmp_path = PosixPath('/scratch/basetemp/test_committed_paper_native_re0')
+
+    def test_committed_paper_native_result_has_no_financial_float(self, tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                req = order(r.settings.profiles[0])
+                answer = await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+                assert answer.outcome.data_trustworthy
+                assert answer.snapshot is not None
+                assert answer.snapshot.scope.book is RiskBook.PAPER
+                self.no_financial_float(answer.snapshot.model_dump(mode="python"))
+                r.restart()
+                found = await r.venue.order_by_client_id(
+                    req.key, req.client_id, deadline_ns=DEADLINE
+                )
+                assert found.snapshot == answer.snapshot
+    
+>       asyncio.run(scenario())
+
+tests/contract/venue/test_paper_venue.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/contract/venue/test_paper_venue.py:17: in scenario
+    answer = await r.venue.submit_order(
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x785806564d70>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+___ test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_equal_content_fill_append0')
+
+    def test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                p = r.settings.profiles[0]
+                req = order(p, quantity="2")
+                await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                r.inputs.publish(new_book=True)
+                await r.venue.refresh()
+                # A real second book update replenishes one unit without advancing the clock.
+                r.inputs.publish(new_book=True)
+                saved = await r.venue.refresh()
+                fills = saved.transition.state.engines[0].fills
+                assert len(fills) == 2
+                assert fills[0] == fills[1]
+                native = await r.venue.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+                assert native.snapshot is not None
+                expected = (f"PAPERF-{p.key.text}-1", f"PAPERF-{p.key.text}-2")
+                assert tuple(fill.trade_id for fill in native.snapshot) == expected
+                delivered = [event async for event in r.venue.events()]
+                trade_ids = tuple(
+                    event.trade_id
+                    for event in delivered
+                    if isinstance(event, OrderEvent) and event.trade_id is not None
+                )
+                assert trade_ids == expected
+                assert len(set(trade_ids)) == 2
+                restarted = r.restart()
+                recovered = await restarted.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+                assert recovered.snapshot == native.snapshot
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_durable_before_reply.py:270: in scenario
+    await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+src/trader/adapters/paper/venue.py:765: in submit_order
+    return await self._write(
+src/trader/adapters/paper/venue.py:724: in _write
+    saved = await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:329: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:326: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:303: in _commit_pending
+    self._apply_order(writer, record, prior, audit.sequence)
+src/trader/store/repos/paper.py:254: in _apply_order
+    insert_pending(writer, record, audit_sequence)
+src/trader/store/repos/base.py:195: in insert_pending
+    writer.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x78580603de10>
+sql = 'INSERT INTO "paper_order"("client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trig...sion","ts_utc_ns","audit_seq") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+params = ('entP00SC7MP987S84CXMFZVTD11DQ694', 'ti_00000000000000000000000001', 'SIM-USD_M:BTCUSDT-1', None, 'ORDER', 'BUY', ...)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')
+
+src/trader/store/connection.py:371: IntegrityError
+=========================== short test summary info ============================
+FAILED tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit
+FAILED tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id
+FAILED tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers
+FAILED tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails
+FAILED tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link
+FAILED tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book
+FAILED tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book
+FAILED tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding
+FAILED tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries
+FAILED tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution
+FAILED tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity
+FAILED tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal
+FAILED tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float
+FAILED tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids
+14 failed, 4 passed in 4.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T22:01:27.005162+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102892, "steps": {"snapshot": {"exit": 0, "seconds": 18.7, "tail": "{\"files\": 1611, \"directories\": 161, \"skipped\": 0}", "files": 1611, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 6.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book", "kind": "failed", "fingerprint": "42832cb9c8c1119cedd9629099ed6cedd488e460165bde3e43d76578a4af4794", "lines": ["E               ValueError: snapshot identity namespace changed"]}, {"id": "tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book", "kind": "failed", "fingerprint": "3f3c7f9b15f253dcde1f889baa6a0f98b34e39266b4769e3f55dbeb889f96ee4", "lines": ["E       AssertionError: assert Decimal('1') == 0", "E        +  where Decimal('1') = <trader_domain.venue_core.VenueCore object at 0x?>.quantity"]}, {"id": "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}, {"id": "tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids", "kind": "failed", "fingerprint": "a05d88cc41ab7e97d7fc0d063ac0da657c2e8cdb75969c5444d56aef8a1ef27b", "lines": ["E           sqlite3.IntegrityError: CHECK constraint failed: last_source IN ('R','S','Q','L','T')"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit
+  - failed: tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id
+  - failed: tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers
+  - failed: tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails
+  - failed: tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link
+  - failed: tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book
+  - failed: tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book
+  - failed: tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding
+  - failed: tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries
+  - failed: tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution
+  - failed: tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity
+  - failed: tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal
+  - failed: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float
+  - failed: tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids
+RED P5-E15-PAPER-NATIVE-BINDINGS-A-20261029: pytest-A: 15 finding(s)

@@ -5,16 +5,21 @@
   "owned_exact_paths": [
     "src/trader_domain/venue_core.py",
     "tests/unit/sim/test_venue_core.py",
-    "tests/unit/sim/test_sim_exchange.py"
+    "tests/unit/sim/test_sim_exchange.py",
+    "src/trader/adapters/sim/exchange.py"
   ],
   "preimage_sha256": {
     "src/trader_domain/venue_core.py": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
     "tests/unit/sim/test_venue_core.py": "5f2dc06ac7a0441f086d6ab35efa59edd73236ff6ef2d1aa8dccfd4e2a9df38e",
-    "tests/unit/sim/test_sim_exchange.py": "031a3627b8406fba3228025019986aacf7c48facdeea446d5d968c9f2014101b"
+    "tests/unit/sim/test_sim_exchange.py": "031a3627b8406fba3228025019986aacf7c48facdeea446d5d968c9f2014101b",
+    "src/trader/adapters/sim/exchange.py": "f68b89bf95d19dff153b2a78405d16aedf4e33cca8e1536555ac94bdfe13a534"
   },
   "effective_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
   "Root_approved_change": "Move original wallet<0 veto inside existing increases guard with original initialmargin/leverage; no new/increase/flip/price/tier/ROcap/rate/financial limit change. One real Core residualdebt/improvedbuffer+increase/flip refusal regression and actual Sim projection/rejected-financial-rollback control; no changes to Sim product needed.",
   "preserve": "312d/1595/ZIP5de9/native14each eae640 and finitev2 1db8/0c4e immutable; no old14 replay",
   "static_observation_sha256": "89c2c3659b356ec3ba4505759d96c77cbd2ac825dd5c7c1d2cff448d270b4fac",
-  "next": "only new2 A/B after static/source/input/selector proof; freeze final source and rebind same4faults/observer/limits v3; ONE Root review/release9 then Rootwholecurrent8"
+  "next": "only new2 A/B after static/source/input/selector proof; freeze final source and rebind same4faults/observer/limits v3; ONE Root review/release9 then Rootwholecurrent8",
+  "Root_architecture_finding": "rules/exec_static.py::_exception_findings always refuses broad BaseException in EXECUTION_L0 and adapters; source312 prior14 functional component remains distinct, no current fullarchitecture acceptance.",
+  "additional_exact_repair": "Core.funding_transaction +Sim.funding rollback only: committed flag with try/finally handles normal success and all exceptions/cancellation without broadexcept; no scanner/rule waiver. Add one actual post-emit CancelledError fullCore+Sim rollback/sameID retry case and affected test_current_phase5_packages_use_only_allowed_controls. No old14 native replay.",
+  "native_scope": "2 new causal residual-debt cases +1 actual cancellation case +1 affected architecturecase eachA/B=4"
 }

@@ -1,0 +1,34 @@
+{
+  "attempt": "r3",
+  "files": {
+    "src/trader_domain/venue_core.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (112 > 100)\n   --> src\\trader_domain\\venue_core.py:902:101\n    |\n900 |     def funding_transaction(self) -> Iterator[None]:\n901 |         \"\"\"Atomic funding and its synthetic close, including caller native recording.\"\"\"\n902 |         scalars = (self.quantity, self.entry_price, self.wallet, self.collateral, self._serial, self._last_time)\n    |                                                                                                     ^^^^^^^^^^^^\n903 |         orders, algos = (self.orders.copy(), self.algos.copy())\n904 |         fills, income = (self.fills[:], self.income[:])\n    |\n\nline-too-long: Line too long (118 > 100)\n   --> src\\trader_domain\\venue_core.py:912:101\n    |\n910 |         finally:\n911 |             if not committed:\n912 |                 self.quantity, self.entry_price, self.wallet, self.collateral, self._serial, self._last_time = scalars\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^\n913 |                 self.orders.clear()\n914 |                 self.orders.update(orders)\n    |\n\nFound 2 errors.\n",
+      "format_exit": 0,
+      "sha256": "623fb424c2512660f241bc52b286e4d65d547d779ced3a9c7fcab21359b6d204"
+    },
+    "src/trader/adapters/sim/exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (109 > 100)\n   --> src\\trader\\adapters\\sim\\exchange.py:159:101\n    |\n157 |         return self._order(core, row)\n158 |\n159 |     def funding(self, key: InstrumentKey, transaction_id: str, rate: Decimal, *, utc_ns: int) -> VenueIncome:\n    |                                                                                                     ^^^^^^^^^\n160 |         core = self._core(key)\n161 |         events = self._events.copy()\n    |\n\nline-too-long: Line too long (216 > 100)\n   --> src\\trader\\adapters\\sim\\exchange.py:169:101\n    |\n167 | \u2026\n168 | \u2026\n169 | \u2026d, income_type=income.income_type, asset=core.profile.margin_asset, amount=income.amount, event_time_ms=utc_ns // NS_PER_MS)\n    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n170 | \u2026\n171 | \u2026\n    |\n\nFound 3 errors (1 fixed, 2 remaining).\n",
+      "format_exit": 0,
+      "sha256": "df9fbccbc9f7baf62d240add08b3c5af7e56010302d81b396d5b0d60ce6ddc16"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "d37ceab95639deb6604ad443a6ca6bfc8e060e4ffaedcdfcc12abc67fd9939d1"
+    }
+  },
+  "native": 0,
+  "ruff": {
+    "exit": 0,
+    "diagnostics": [],
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+}

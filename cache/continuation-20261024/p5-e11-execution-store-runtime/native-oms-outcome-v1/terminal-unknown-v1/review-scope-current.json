@@ -1,0 +1,872 @@
+{
+  "status": "INTEGRATED_REVIEW_SCOPE_WITH_CAUSE_REPAIR_STATIC_READY_NATIVE_PENDING",
+  "scope_files": {
+    "src/trader/execution/oms.py": {
+      "sha256": "fe6354fc9998f14a46846c997250197275631b20ed1d6ee191258854d3efb353",
+      "definitions": {
+        "OmsConflictError": {
+          "line": 68,
+          "kind": "ClassDef"
+        },
+        "OmsEffectError": {
+          "line": 72,
+          "kind": "ClassDef"
+        },
+        "OmsEffectError.__init__": {
+          "line": 75,
+          "kind": "FunctionDef"
+        },
+        "OrderTransition": {
+          "line": 81,
+          "kind": "ClassDef"
+        },
+        "OrderTransition.__post_init__": {
+          "line": 86,
+          "kind": "FunctionDef"
+        },
+        "FillTransition": {
+          "line": 96,
+          "kind": "ClassDef"
+        },
+        "FillTransition.__post_init__": {
+          "line": 103,
+          "kind": "FunctionDef"
+        },
+        "OrderOutcomeTransition": {
+          "line": 117,
+          "kind": "ClassDef"
+        },
+        "OrderOutcomeTransition.__post_init__": {
+          "line": 126,
+          "kind": "FunctionDef"
+        },
+        "_FillRequest": {
+          "line": 138,
+          "kind": "ClassDef"
+        },
+        "OMS": {
+          "line": 149,
+          "kind": "ClassDef"
+        },
+        "OMS.__init__": {
+          "line": 152,
+          "kind": "FunctionDef"
+        },
+        "OMS.acknowledge": {
+          "line": 158,
+          "kind": "FunctionDef"
+        },
+        "OMS.fill": {
+          "line": 204,
+          "kind": "FunctionDef"
+        },
+        "OMS._fill_commit": {
+          "line": 224,
+          "kind": "FunctionDef"
+        },
+        "OMS._duplicate_fill": {
+          "line": 230,
+          "kind": "FunctionDef"
+        },
+        "OMS._commit_new_fill": {
+          "line": 249,
+          "kind": "FunctionDef"
+        },
+        "OMS._reservation_outcome": {
+          "line": 294,
+          "kind": "FunctionDef"
+        },
+        "OMS._fill_pending": {
+          "line": 319,
+          "kind": "FunctionDef"
+        },
+        "OMS.verify_native_owner": {
+          "line": 336,
+          "kind": "FunctionDef"
+        },
+        "OMS.prepare_fill": {
+          "line": 355,
+          "kind": "FunctionDef"
+        },
+        "OMS.publish_financial_fill": {
+          "line": 437,
+          "kind": "FunctionDef"
+        },
+        "OMS.prepare_order_outcome": {
+          "line": 495,
+          "kind": "FunctionDef"
+        },
+        "OMS._order_outcome_pending": {
+          "line": 583,
+          "kind": "FunctionDef"
+        },
+        "OMS.publish_financial_order_outcome": {
+          "line": 657,
+          "kind": "FunctionDef"
+        },
+        "OMS._current": {
+          "line": 694,
+          "kind": "FunctionDef"
+        },
+        "_identity": {
+          "line": 701,
+          "kind": "FunctionDef"
+        },
+        "_matches": {
+          "line": 716,
+          "kind": "FunctionDef"
+        },
+        "_updated_row": {
+          "line": 730,
+          "kind": "FunctionDef"
+        },
+        "_state_payload": {
+          "line": 748,
+          "kind": "FunctionDef"
+        },
+        "_reservation": {
+          "line": 758,
+          "kind": "FunctionDef"
+        },
+        "_stream_fill": {
+          "line": 789,
+          "kind": "FunctionDef"
+        },
+        "_existing_fill": {
+          "line": 849,
+          "kind": "FunctionDef"
+        },
+        "_same_fill": {
+          "line": 860,
+          "kind": "FunctionDef"
+        },
+        "_updated_fill_row": {
+          "line": 884,
+          "kind": "FunctionDef"
+        },
+        "_fill_payload": {
+          "line": 904,
+          "kind": "FunctionDef"
+        },
+        "_fill_effects": {
+          "line": 913,
+          "kind": "FunctionDef"
+        },
+        "_effects_data": {
+          "line": 922,
+          "kind": "FunctionDef"
+        },
+        "_durable_fill_effects": {
+          "line": 926,
+          "kind": "FunctionDef"
+        },
+        "_order_outcome_kind": {
+          "line": 985,
+          "kind": "FunctionDef"
+        },
+        "_outcome_effects_from_data": {
+          "line": 999,
+          "kind": "FunctionDef"
+        },
+        "_durable_order_outcome_effects": {
+          "line": 1037,
+          "kind": "FunctionDef"
+        }
+      }
+    },
+    "src/trader/risk/durable_repository.py": {
+      "sha256": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f",
+      "definitions": {
+        "NativeFinancialStore": {
+          "line": 95,
+          "kind": "ClassDef"
+        },
+        "NativeFinancialStore.__init__": {
+          "line": 107,
+          "kind": "FunctionDef"
+        },
+        "NativeFinancialStore._check": {
+          "line": 138,
+          "kind": "FunctionDef"
+        },
+        "NativeFinancialStore.load_snapshot": {
+          "line": 152,
+          "kind": "FunctionDef"
+        },
+        "NativeFinancialStore.publish": {
+          "line": 159,
+          "kind": "FunctionDef"
+        },
+        "NativeFinancialStore.publish_entry": {
+          "line": 164,
+          "kind": "FunctionDef"
+        },
+        "native_method_matches": {
+          "line": 183,
+          "kind": "FunctionDef"
+        },
+        "_issue_native_financial_store": {
+          "line": 189,
+          "kind": "FunctionDef"
+        },
+        "_entry_fee_operations": {
+          "line": 212,
+          "kind": "FunctionDef"
+        },
+        "NativeOutcomeStore": {
+          "line": 227,
+          "kind": "ClassDef"
+        },
+        "NativeOutcomeStore.__init__": {
+          "line": 237,
+          "kind": "FunctionDef"
+        },
+        "NativeOutcomeStore.check": {
+          "line": 261,
+          "kind": "FunctionDef"
+        },
+        "NativeOutcomeStore.publish": {
+          "line": 277,
+          "kind": "FunctionDef"
+        },
+        "_issue_native_outcome_store": {
+          "line": 289,
+          "kind": "FunctionDef"
+        },
+        "NativeOrderOutcomeStore": {
+          "line": 302,
+          "kind": "ClassDef"
+        },
+        "NativeOrderOutcomeStore.__init__": {
+          "line": 312,
+          "kind": "FunctionDef"
+        },
+        "NativeOrderOutcomeStore.check": {
+          "line": 336,
+          "kind": "FunctionDef"
+        },
+        "NativeOrderOutcomeStore.publish": {
+          "line": 352,
+          "kind": "FunctionDef"
+        },
+        "_issue_native_order_outcome_store": {
+          "line": 366,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository": {
+          "line": 372,
+          "kind": "ClassDef"
+        },
+        "DurableRiskRepository._current": {
+          "line": 376,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository._find": {
+          "line": 380,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.__init__": {
+          "line": 383,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository._capture_root": {
+          "line": 435,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.financial_snapshot": {
+          "line": 439,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.is_durable": {
+          "line": 442,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository._persist": {
+          "line": 449,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.clock_source": {
+          "line": 457,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.market_source": {
+          "line": 460,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.virtual_account": {
+          "line": 463,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.paper_configuration": {
+          "line": 468,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.paper_guard": {
+          "line": 473,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.admission": {
+          "line": 478,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.read": {
+          "line": 483,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.lookup": {
+          "line": 498,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.load_context": {
+          "line": 508,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.commit": {
+          "line": 525,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository._entry_successor": {
+          "line": 588,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository._commit_known_entry": {
+          "line": 618,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository._entry_record": {
+          "line": 655,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.commit_entry": {
+          "line": 660,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.commit_fill": {
+          "line": 733,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.commit_order_outcome": {
+          "line": 775,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.apply_lifecycle": {
+          "line": 823,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.commit_state_events": {
+          "line": 863,
+          "kind": "FunctionDef"
+        },
+        "DurableRiskRepository.expire_due": {
+          "line": 911,
+          "kind": "FunctionDef"
+        }
+      }
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "sha256": "28eb958c2d07284f5f4694b99fa0010e5ab880c9a3bc13a2fbc35c611ffce9c8",
+      "definitions": {
+        "FinancialPublication": {
+          "line": 48,
+          "kind": "ClassDef"
+        },
+        "_digest": {
+          "line": 58,
+          "kind": "FunctionDef"
+        },
+        "_payload": {
+          "line": 62,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository": {
+          "line": 72,
+          "kind": "ClassDef"
+        },
+        "RiskPublicationRepository.__init__": {
+          "line": 73,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository._verify_native_owner": {
+          "line": 78,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository.load_snapshot": {
+          "line": 88,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository.native_binding": {
+          "line": 92,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository._history": {
+          "line": 106,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository._read": {
+          "line": 144,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository.load": {
+          "line": 156,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository.publish": {
+          "line": 159,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository._publish_pending": {
+          "line": 238,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository._dispatch_checkpoint_pending": {
+          "line": 315,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository._entry_data": {
+          "line": 364,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository.publish_entry": {
+          "line": 420,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository.complete_fill_pending": {
+          "line": 494,
+          "kind": "FunctionDef"
+        },
+        "RiskPublicationRepository.complete_order_outcome_pending": {
+          "line": 572,
+          "kind": "FunctionDef"
+        }
+      }
+    },
+    "tests/architecture/test_exec_static.py": {
+      "sha256": "665e9bd1fabb7c1d2be04d59c99b804a4796c21f0872ce39d6b5da89bf8445cb",
+      "definitions": {
+        "test_a_crash_cannot_be_swallowed": {
+          "line": 49,
+          "kind": "FunctionDef"
+        },
+        "test_execution_uses_injected_time_and_deterministic_ids": {
+          "line": 67,
+          "kind": "FunctionDef"
+        },
+        "test_void_posture_and_bench_inputs_are_refused": {
+          "line": 84,
+          "kind": "FunctionDef"
+        },
+        "test_injected_sources_and_durable_authorization_are_allowed": {
+          "line": 98,
+          "kind": "FunctionDef"
+        },
+        "test_every_execution_package_is_covered": {
+          "line": 103,
+          "kind": "FunctionDef"
+        },
+        "test_l0_execution_vocabulary_is_covered": {
+          "line": 112,
+          "kind": "FunctionDef"
+        },
+        "test_future_module_rules_do_not_reclassify_other_phases": {
+          "line": 116,
+          "kind": "FunctionDef"
+        },
+        "test_venue_writes_are_confined_to_dispatch": {
+          "line": 123,
+          "kind": "FunctionDef"
+        },
+        "test_binding_a_write_to_a_local_name_does_not_hide_the_call": {
+          "line": 129,
+          "kind": "FunctionDef"
+        },
+        "test_capabilities_are_constructed_only_by_their_owner": {
+          "line": 146,
+          "kind": "FunctionDef"
+        },
+        "test_dispatch_owner_is_an_exact_file": {
+          "line": 161,
+          "kind": "FunctionDef"
+        },
+        "test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements": {
+          "line": 177,
+          "kind": "FunctionDef"
+        },
+        "test_native_live_lock_origin_is_the_independently_named_config_module": {
+          "line": 183,
+          "kind": "FunctionDef"
+        },
+        "test_live_lock_accepts_the_real_native_module_and_aliases": {
+          "line": 203,
+          "kind": "FunctionDef"
+        },
+        "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes": {
+          "line": 225,
+          "kind": "FunctionDef"
+        },
+        "test_only_authority_sets_live_authorized_true": {
+          "line": 243,
+          "kind": "FunctionDef"
+        },
+        "test_only_the_safe_box_signs_or_builds_secret_headers": {
+          "line": 268,
+          "kind": "FunctionDef"
+        },
+        "test_scrubbing_header_names_does_not_construct_a_header": {
+          "line": 273,
+          "kind": "FunctionDef"
+        },
+        "test_inherited_read_signers_are_explicit_frozen_migration_debt": {
+          "line": 278,
+          "kind": "FunctionDef"
+        },
+        "test_a3_program_vault_pins_are_exact_and_separate_from_read_signing_debt": {
+          "line": 306,
+          "kind": "FunctionDef"
+        },
+        "test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path": {
+          "line": 332,
+          "kind": "FunctionDef"
+        },
+        "test_the_real_core_has_no_new_signer_or_secret_header_builder": {
+          "line": 355,
+          "kind": "FunctionDef"
+        },
+        "test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner": {
+          "line": 365,
+          "kind": "FunctionDef"
+        },
+        "test_current_phase5_packages_use_only_allowed_controls": {
+          "line": 378,
+          "kind": "FunctionDef"
+        },
+        "_financial_target": {
+          "line": 405,
+          "kind": "FunctionDef"
+        },
+        "_financial_construction": {
+          "line": 415,
+          "kind": "FunctionDef"
+        },
+        "test_native_financial_store_construction_has_exact_owned_origins": {
+          "line": 528,
+          "kind": "FunctionDef"
+        },
+        "test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls": {
+          "line": 536,
+          "kind": "FunctionDef"
+        },
+        "_prepared_construction": {
+          "line": 556,
+          "kind": "FunctionDef"
+        },
+        "test_native_prepared_entry_issuer_and_lifetime_have_exact_origins": {
+          "line": 664,
+          "kind": "FunctionDef"
+        },
+        "test_real_native_prepared_entry_has_only_the_three_owned_origin_calls": {
+          "line": 672,
+          "kind": "FunctionDef"
+        },
+        "_fill_construction": {
+          "line": 696,
+          "kind": "FunctionDef"
+        },
+        "test_native_fill_data_and_publication_have_exact_issuer_origins": {
+          "line": 795,
+          "kind": "FunctionDef"
+        },
+        "test_real_native_fill_issuers_have_only_four_exact_owned_calls": {
+          "line": 803,
+          "kind": "FunctionDef"
+        },
+        "_order_outcome_construction": {
+          "line": 833,
+          "kind": "FunctionDef"
+        },
+        "test_native_order_outcome_data_and_binding_have_exact_issuer_origins": {
+          "line": 940,
+          "kind": "FunctionDef"
+        },
+        "test_real_native_order_outcome_issuers_have_only_four_exact_owned_calls": {
+          "line": 948,
+          "kind": "FunctionDef"
+        }
+      }
+    },
+    "src/trader_domain/exec_publication.py": {
+      "sha256": "d05063e6dd833496acb5fd96db32e7efcdde326386540d1e6cc3840cbe5cd4ce",
+      "definitions": {
+        "FillDisposition": {
+          "line": 25,
+          "kind": "ClassDef"
+        },
+        "FillPublicationData": {
+          "line": 31,
+          "kind": "ClassDef"
+        },
+        "FillPublicationData.__post_init__": {
+          "line": 46,
+          "kind": "FunctionDef"
+        },
+        "_fill_bytes": {
+          "line": 66,
+          "kind": "FunctionDef"
+        },
+        "PreparedFill": {
+          "line": 73,
+          "kind": "ClassDef"
+        },
+        "PreparedFill.__init__": {
+          "line": 81,
+          "kind": "FunctionDef"
+        },
+        "PreparedFill.check": {
+          "line": 90,
+          "kind": "FunctionDef"
+        },
+        "PreparedFill.data": {
+          "line": 100,
+          "kind": "FunctionDef"
+        },
+        "_issue_prepared_fill": {
+          "line": 105,
+          "kind": "FunctionDef"
+        },
+        "OutcomeDisposition": {
+          "line": 112,
+          "kind": "ClassDef"
+        },
+        "OrderOutcomeKind": {
+          "line": 117,
+          "kind": "ClassDef"
+        },
+        "OrderOutcomeData": {
+          "line": 125,
+          "kind": "ClassDef"
+        },
+        "OrderOutcomeData.__post_init__": {
+          "line": 141,
+          "kind": "FunctionDef"
+        },
+        "_outcome_bytes": {
+          "line": 169,
+          "kind": "FunctionDef"
+        },
+        "PreparedOrderOutcome": {
+          "line": 184,
+          "kind": "ClassDef"
+        },
+        "PreparedOrderOutcome.__init__": {
+          "line": 192,
+          "kind": "FunctionDef"
+        },
+        "PreparedOrderOutcome.check": {
+          "line": 201,
+          "kind": "FunctionDef"
+        },
+        "PreparedOrderOutcome.data": {
+          "line": 211,
+          "kind": "FunctionDef"
+        },
+        "_issue_prepared_order_outcome": {
+          "line": 238,
+          "kind": "FunctionDef"
+        }
+      }
+    },
+    "src/trader/sys/service/oms_publication.py": {
+      "sha256": "5c4d1b859749ede0211e488901f480de8f982eab3b3c274705409adcf1fa1e24",
+      "definitions": {
+        "NativeOmsPublication": {
+          "line": 20,
+          "kind": "ClassDef"
+        },
+        "NativeOmsPublication.__init__": {
+          "line": 23,
+          "kind": "FunctionDef"
+        },
+        "NativeOmsPublication.fill": {
+          "line": 47,
+          "kind": "FunctionDef"
+        },
+        "NativeOmsPublication.outcome": {
+          "line": 67,
+          "kind": "FunctionDef"
+        }
+      }
+    },
+    "tests/unit/execution/test_native_oms_outcome.py": {
+      "sha256": "7a5b31bfadfd86352d11e83918e88b7beadd0f77b41978bee96dc6cf82d090c5",
+      "definitions": {
+        "NativeFillRig": {
+          "line": 45,
+          "kind": "ClassDef"
+        },
+        "native_fill_rig": {
+          "line": 52,
+          "kind": "FunctionDef"
+        },
+        "financial_count": {
+          "line": 88,
+          "kind": "FunctionDef"
+        },
+        "assert_current": {
+          "line": 95,
+          "kind": "FunctionDef"
+        },
+        "partial": {
+          "line": 102,
+          "kind": "FunctionDef"
+        },
+        "test_native_fill_commits_original_effects_and_complete_financial_successors": {
+          "line": 107,
+          "kind": "FunctionDef"
+        },
+        "test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay": {
+          "line": 163,
+          "kind": "FunctionDef"
+        },
+        "test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps": {
+          "line": 197,
+          "kind": "FunctionDef"
+        },
+        "test_legacy_fill_cannot_split_an_existing_native_financial_publication": {
+          "line": 248,
+          "kind": "FunctionDef"
+        },
+        "test_foreign_real_store_with_matching_native_state_cannot_publish_outcome": {
+          "line": 260,
+          "kind": "FunctionDef"
+        },
+        "test_postprepare_replacement_of_actual_oms_writer_is_refused": {
+          "line": 279,
+          "kind": "FunctionDef"
+        },
+        "test_changed_native_trade_fact_refuses_before_any_financial_write": {
+          "line": 297,
+          "kind": "FunctionDef"
+        },
+        "test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority": {
+          "line": 313,
+          "kind": "FunctionDef"
+        },
+        "test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects": {
+          "line": 371,
+          "kind": "FunctionDef"
+        },
+        "test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically": {
+          "line": 393,
+          "kind": "FunctionDef"
+        },
+        "native_sent_rig": {
+          "line": 429,
+          "kind": "FunctionDef"
+        },
+        "classified_evidence": {
+          "line": 461,
+          "kind": "FunctionDef"
+        },
+        "test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction": {
+          "line": 483,
+          "kind": "FunctionDef"
+        },
+        "test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation": {
+          "line": 522,
+          "kind": "FunctionDef"
+        },
+        "test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations": {
+          "line": 557,
+          "kind": "FunctionDef"
+        },
+        "test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack": {
+          "line": 586,
+          "kind": "FunctionDef"
+        },
+        "test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay": {
+          "line": 605,
+          "kind": "FunctionDef"
+        },
+        "test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state": {
+          "line": 676,
+          "kind": "FunctionDef"
+        },
+        "test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill": {
+          "line": 724,
+          "kind": "FunctionDef"
+        },
+        "test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome": {
+          "line": 745,
+          "kind": "FunctionDef"
+        },
+        "test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay": {
+          "line": 762,
+          "kind": "FunctionDef"
+        },
+        "test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity": {
+          "line": 781,
+          "kind": "FunctionDef"
+        },
+        "test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect": {
+          "line": 827,
+          "kind": "FunctionDef"
+        }
+      }
+    }
+  },
+  "source_refs": {
+    "qualified_fill_source": "7bf65414b/1598/ZIP889694a8",
+    "qualified_fill": "native-oms-outcome-v1/first-repair-v1/native-qualified.json ffacc105",
+    "first_terminal_source": "a132c272f/1599/ZIPa5a1d83a",
+    "first_terminal_result": "terminal-unknown-v1/native-result.json40f429d3 A31PASS1FAIL/B13PASS1FAIL",
+    "cause_proof": "first-repair-v1/type-drift-proof.json25ae3a22 actualWrite->base lost7fields",
+    "current_narrow_delta": "Domain_outcome_bytes+PreparedOrderOutcome.data fulltype/metadata seal+strictcopy, OMS_pendingcausebyteguard, appendNEW2tests; source/checks held"
+  },
+  "new_runtime_surface": {
+    "src/trader/execution/oms.py": [
+      "verify_native_owner",
+      "prepare_fill",
+      "publish_financial_fill",
+      "_fill_pending original_commitbodyinverse",
+      "prepare_order_outcome",
+      "_order_outcome_pending",
+      "publish_financial_order_outcome",
+      "OrderOutcomeTransition",
+      "_order_outcome_kind",
+      "_outcome_effects_from_data",
+      "_durable_order_outcome_effects"
+    ],
+    "src/trader/risk/durable_repository.py": [
+      "NativeOutcomeStore/_issue_native_outcome_store",
+      "commit_fill",
+      "NativeOrderOutcomeStore/_issue_native_order_outcome_store",
+      "commit_order_outcome"
+    ],
+    "src/trader/store/repos/risk_publication.py": [
+      "complete_fill_pending",
+      "complete_order_outcome_pending"
+    ],
+    "src/trader_domain/exec_publication.py": [
+      "FillPublicationData/FillDisposition/PreparedFill/_issue_prepared_fill",
+      "OrderOutcomeData/OrderOutcomeKind/OutcomeDisposition/PreparedOrderOutcome/_issue_prepared_order_outcome"
+    ],
+    "src/trader/sys/service/oms_publication.py": [
+      "NativeOmsPublication.__init__/fill/outcome exactsamewriter originalmethodpairs"
+    ]
+  },
+  "confinement": "test_exec_static.py append4exactFILL origins+4exactORDER_OUTCOME origins; copied/wrongmethod/alias/wrongpath negatives. AllpreviousOrigin/Scope/crypto/clock guards held. Existing exactOMSclassgrant only, no blanketgrant; Root6dispatchScope qualifiedb57/914 independent andmergedf880.",
+  "retained_reviews": [
+    "R2 nativeowner e528",
+    "TX1 original447274bd",
+    "HYG instancelease4b8d3140",
+    "Root6dispatcher b57f4c51"
+  ],
+  "current_metadata_repair_explanation": "VenueResult declares baseClassifiedOutcome. FullWrite subtype serializedwithserialize_as_any=True intoseal; strictknownWrite schema restoresnative7fields intoalreadyvalidatedouterData; exacttype/fullrawbyte equality required. No generictrust/deepcopy/dumpguardremoval/cause normalization. Fixedpublisher rejectscanonicalcause mismatch beforeSQL.",
+  "final_foundation_goal": "Native normalorder/intent/trade/plan vocabulary +actualLIVE financialdecision/root/restart +jointTX1 +exclusiveTX2/context +ACK/fill/terminal/UNKNOWN durableeffectproducers +Bus/intake/rate foundations, with originallyrequiredgates/mutations/ARM/integratedreview. BoundedPR20foundation, notwholeE11/P5.",
+  "open_real_phase_prerequisites": [
+    "ExecEngine withrealadmission/recheck/registry/profile/read/clock/SI5 suppliers",
+    "Guard/Recon/INTENT_FAILED effectconsumers/verifiedprotection/intent-tradecompletion andcash-fee settlement",
+    "aggregateunrecordedfills/reconciliation, PAPERdurablefinancial/virtualcash/restart owner",
+    "fullP5/P6 acceptance/requiredrelease/deployment; no LIVE/paid authority"
+  ],
+  "next": "Commitrepaircheckpoint, ordinaryactualmainunionPR38, qualifyGateUIDfixture/MANIFEST/scope/ARMactualinputs withclosed38proofs, freezeonlythen failed/changed/newcause+unionarchitecture; nooldcohort replay before fullfoundationgatequeue."
+}

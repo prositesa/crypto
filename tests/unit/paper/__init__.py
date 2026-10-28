@@ -50,6 +50,7 @@ def profile() -> VenueProfile:
     return VenueProfile.model_validate(
         {
             **base.model_dump(mode="python"),
+            "key": base.key,
             "capabilities": caps,
             "profile_id": "E15-PUBLIC-SYNTHETIC-V1",
         },

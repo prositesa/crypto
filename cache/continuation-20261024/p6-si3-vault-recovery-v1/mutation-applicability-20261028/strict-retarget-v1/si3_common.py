@@ -199,7 +199,8 @@ def proof_documents(control, *, check_original=False):
 
 
 def source_directories(root, pruned):
-    result = []
+    # Count the root explicitly, matching the archived155-directory convention.
+    result = ["."]
     for current, directories, _ in os.walk(root, followlinks=False):
         directories[:] = sorted(set(directories) - set(pruned))
         for name in directories:

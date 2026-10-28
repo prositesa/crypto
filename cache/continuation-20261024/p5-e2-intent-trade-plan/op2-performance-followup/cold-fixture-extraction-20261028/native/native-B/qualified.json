@@ -1,0 +1,86 @@
+{
+  "status": "CHANGED_FIXTURE_CORRECTNESS_GREEN_ONLY",
+  "source_head": "ff40f758481fa3abe65de02d781b06c1ad171148",
+  "source_pins": 1579,
+  "source_zip_sha256": "8dca11d032de73cd0bbaa88729e8ff59fc0dd84d52d56da3461dbc312b9211bc",
+  "manifest_sha256": "a815e156078188de3cdfa0cbe4f423aa6c029f97b866bd2632712d41bfd8b780",
+  "leg": "B",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "controls": {
+    "verify_factories.py": "53741a80671723df5051d1bd8e9f6210063561b3aede7809769189ab93799d6e",
+    "inner.py": "4d20b964c73bad50572a14434fc22d7beca7a272adca5b59f00574c9e728a3ef",
+    "selectors.json": "fd97e4509f520b3da6afa81abb271e5e82a1fa0750710309ee70b2e79559471d",
+    "reference-pins.json": "893e09690d69807656892a3d96b42c312177b95edf7c6fc7fb3f65f8f30a9f86",
+    "extraction-map.json": "738ed25e467bcd28df8fe175ba3b82bb99138d704b4dbe1bf3da32b12f3a81b1",
+    "run_qualification.py": "115b89fe74e73d260c0bdfea02d00722e3810f5edb75581ee4a16423cbf4a552"
+  },
+  "reference_pins": {
+    "oms_property_inputs.py": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+    "test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+    "test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "timing_credit": 0,
+  "Pfile7_included": false,
+  "B7_reserved_for_ROOT_cold_timing": true,
+  "acceptance_exit": 0,
+  "container_exit": 0,
+  "timed_out": false,
+  "official_container_result": {
+    "started_utc": "2026-10-28T10:57:15.087287+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 112084,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.1,
+        "tail": "{\"files\": 1579, \"directories\": 158, \"skipped\": 0}",
+        "files": 1579,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 3.5,
+        "tail": ""
+      }
+    }
+  },
+  "native": {
+    "leg": "B",
+    "status": "CORRECTNESS_ONLY_GREEN",
+    "timing_credit": 0,
+    "pytest_exit": 0,
+    "selectors": [
+      "tests/unit/execution/test_oms_property_inputs.py::test_op2_fresh_native_fixture_equals_original_and_is_independent",
+      "tests/unit/execution/test_order_table.py::test_record_and_snapshot_inputs_remain_immutable_and_effects_are_only_values",
+      "tests/unit/execution/test_order_table.py::test_scope_family_client_and_native_identity_mismatches_refuse",
+      "tests/unit/execution/test_algo_table.py::test_a3_stream_trigger_follows_the_opaque_actual_engine_id",
+      "tests/unit/execution/test_algo_table.py::test_algo_original_family_and_request_stay_native_immutable_data",
+      "tests/unit/execution/test_trade_table.py::test_verified_query_is_the_only_way_from_opening_to_protected",
+      "tests/unit/execution/test_trade_table.py::test_real_flat_and_ledger_and_cleanup_are_all_needed_for_closed"
+    ],
+    "official_report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 18
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {}
+    }
+  },
+  "source_manifest_zip_controls_reference_image_before_after_exact": true,
+  "raw_container_log_sha256": "25d631b401e48af181d48426e2822faaf6550d8415dc2984deb445e7f23b4c37",
+  "pytest.log_sha256": "d60a841cadf3ced94743d41ccc9df47e12c082de609dc8c6ec95d052491dd075",
+  "pytest-official.json_sha256": "25969822d125518581e50d5f93645825599102ef4a48987e28ecaae170af5d01"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "M01-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+    "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+    "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2,
+    "passed": 3
+  },
+  "problems": [
+    "unexpected exception is not a causal assertion kill"
+  ],
+  "official_sha256": "ae3aa595efee2d9c1e83eb18dfd281c5b6e90c1778e9610d5828e6413e692b7a",
+  "observation_sha256": "85e3c07ef0959100a0db08e83b21100e22959ba1b613ca15f292f80bdb9291ff",
+  "log_sha256": "e1aac932264e085656619269f10f5d79656af9d6fab6165992f8d696799725bb"
+}

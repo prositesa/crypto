@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "scope": "CURRENT_THREE_RETARGETS_ONLY_NOT_RETAINED97_REPLAY",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "retarget_candidates_sha256": "a0b996e5f4e73a915190b69f6de6dcdaa311e082b05018e6b90bf5e3c1bb1315",
+  "causal_qualification_sha256": "a2291614eb4cbfceef7eadfa987b5179e7bdcfbd1d6f7f40b0c3332621a53764",
+  "mutations": [
+    {
+      "id": "M03-byte-length",
+      "edits": [
+        {
+          "file": "src/trader_safebox/vault/vaultkey.py",
+          "type": "text",
+          "old": "if window.nbytes != KEY_BYTES:",
+          "new": "if len(window) != KEY_BYTES:"
+        }
+      ],
+      "tests": [
+        "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+      ],
+      "before_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "mutated_sha256": "c2171aebc4ed923dcf00d0c97fb7c36c6677b5ce0ee349106bc57c3f03ce0b9a",
+      "allowed_kill": "NAMED_CALL_ASSERTION_OR_DID_NOT_RAISE_ONLY",
+      "semantic_exception_allowlist": [],
+      "cause": "Memoryview elements vsbytes"
+    },
+    {
+      "id": "E09-exact-old8d7-callback-donation",
+      "edits": [
+        {
+          "file": "src/trader_safebox/vault/envelope.py",
+          "type": "text",
+          "old": "nonce = nonce_source(_NONCE_BYTES)",
+          "new": "nonce = nonce_source(_NONCE_BYTES)\n            chosen_id, chosen_index = subkeys.key_id, subkeys.index"
+        }
+      ],
+      "tests": [
+        "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+      ],
+      "before_sha256": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "mutated_sha256": "b8f5545f85e88cb02ffe899024c540bb8be1278cca32bf200eea8e80db006081",
+      "allowed_kill": "NAMED_CALL_ASSERTION_OR_DID_NOT_RAISE_ONLY",
+      "semantic_exception_allowlist": [],
+      "cause": "External nonce callback may donate mutable Subkeys; reread validated fields after it"
+    },
+    {
+      "id": "R06-prev-as-primary",
+      "edits": [
+        {
+          "file": "src/trader_safebox/vault/filevault.py",
+          "type": "text",
+          "old": "_acquire(\"vault.tv1\", _FILE_FLAGS, fds, dir_fd=parent_fd)",
+          "new": "_acquire(\"vault.tv1.prev\", _FILE_FLAGS, fds, dir_fd=parent_fd)"
+        }
+      ],
+      "tests": [
+        "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+      ],
+      "before_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "mutated_sha256": "0237c852aa84a1922574ad9f2f7021e178ec50cb9bd3df43dd12dfb5bdfc72c6",
+      "allowed_kill": "NAMED_CALL_ASSERTION_OR_DID_NOT_RAISE_ONLY",
+      "semantic_exception_allowlist": [],
+      "cause": "Previous file must not substitute for missing primary"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_the_spot_host_read_is_the_one_get",
+   "kind": "failed",
+   "fingerprint": "ae816cb5dc318464cb01938a0c1bd59ddbd68f2d9dd755a2e12e2d9c2d0701b7",
+   "lines": [
+    "E           trader_safebox.venues.common.AllowlistRefusedError: NOT_A_READ: /sapi/v1/account/apiRestrictions"
+   ]
+  },
+  {
+   "id": "frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+   "kind": "failed",
+   "fingerprint": "dd67bbf95b64a0fa426e16ce2fb0816609f7fded917732af142febe0bcaa2013",
+   "lines": [
+    "E           AssertionError: ('path', '/sapi/v1/account/apiRestrictions')",
+    "E           assert ('path', '/sapi/v1/account/apiRestrictions', ('DELETE', 'PATCH', 'POST', 'PUT')) in {('path', '/fapi/v1/stock/contract', ('*',)), ('path', '/fapi/v1/listenKey', ('DELETE',)), ('prefix', '/sapi/v1/asset/', ('*',)), ('path', '/dapi/v1/listenKey', ('DELETE',)), ('path', '/fapi/v1/positionSide/dual', ('POST',)), ('token', 'withdraw', ('*',)), ('token', 'earn', ('*',)), ('path', '/fa"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,81 @@
+{
+  "status": "EXTRACTED_BEFORE_STATIC_OR_NATIVE",
+  "base": "8c270d9d915cd977da535b68a5ceccba68dc2934",
+  "owner": "Codex01a18144/si2_acceptance_audit/win-naji",
+  "new_helpers": [
+    "oms_normal_inputs.py",
+    "oms_algo_inputs.py"
+  ],
+  "moved": {
+    "test_order_table.py": {
+      "functions": [
+        "scope",
+        "position",
+        "order",
+        "snapshot",
+        "stream_event",
+        "native"
+      ],
+      "constants": [
+        "D",
+        "ZERO",
+        "S",
+        "E",
+        "R",
+        "CID",
+        "OTHER_CID",
+        "ORDER_ID",
+        "SENT",
+        "SETTLE",
+        "HORIZON",
+        "READ1",
+        "READ2",
+        "NOW",
+        "SIGN_MS",
+        "EXCHANGE_MS"
+      ]
+    },
+    "test_algo_table.py": {
+      "functions": [
+        "record",
+        "_record_with",
+        "observation"
+      ],
+      "constants": [
+        "D",
+        "ZERO",
+        "TWO",
+        "TEN",
+        "S",
+        "E",
+        "R",
+        "NOW",
+        "DEADLINE",
+        "STALL",
+        "CID",
+        "ENTRY",
+        "ALGO_ID",
+        "CHILD_ID"
+      ]
+    },
+    "test_trade_table.py": {
+      "functions": [
+        "trade",
+        "proof",
+        "close_request"
+      ],
+      "constants": [
+        "D",
+        "NOW",
+        "DEADLINE"
+      ]
+    }
+  },
+  "copied_user_event_functions": [
+    "stamp",
+    "algo_values"
+  ],
+  "test_user_events_held_exact": true,
+  "native_runs": 0,
+  "next": "ASTwholeinverse/functionbytes/constantbinding proof; changed7 Ruff/format/mypy, meaningful affected native before ROOT timing review."
+}

@@ -1,0 +1,49 @@
+{
+  "status": "GREEN_PURE_CONTROLS_ONLY",
+  "positive": 1,
+  "negative": 8,
+  "cases": [
+    {
+      "name": "exact known checkpoint",
+      "qualified": true
+    },
+    {
+      "name": "foreign current source",
+      "qualified": false
+    },
+    {
+      "name": "wrong current contract",
+      "qualified": false
+    },
+    {
+      "name": "wrong Root policy",
+      "qualified": false
+    },
+    {
+      "name": "old whole RED relabeled GREEN",
+      "qualified": false
+    },
+    {
+      "name": "old raw source hash aliased to new",
+      "qualified": false
+    },
+    {
+      "name": "missing completed contribution",
+      "qualified": false
+    },
+    {
+      "name": "foreign injected contribution",
+      "qualified": false
+    },
+    {
+      "name": "wrong current witness provenance",
+      "qualified": false
+    }
+  ],
+  "model_uses_exact_checkpoint_from_actual_raw_qualification_preflight": "c9a010687e4ca9a83ad83cfbbd31fcef0e058f6d929d4efed4fb99e7b1dfa3de",
+  "native_runs": 0,
+  "native_replays": 0,
+  "all7_AST_parse": true,
+  "strict_common_observer_and_old_support_exact": true,
+  "limits": "Synthetic tamper controls validate exact seal/header comparisons only; actual40 raw normalization/causal qualifications remain saved in source-bound preflight, never synthesized."
+}

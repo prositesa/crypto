@@ -28,7 +28,8 @@ from trader.store.repos.base import (
 from trader.store.repos.models import RiskReservationRow
 from trader.store.repos.native import model_copy
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.risk_book import RiskScope
+from trader_domain.contract_family import ContractVenue
+from trader_domain.risk_book import RiskScope, ScopeKind
 from trader_domain.risk_inputs import ReservationView
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import JsonObject, canonical_json, plain, plain_object
@@ -36,11 +37,13 @@ from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationConflict,
     ReservationEvent,
+    ReservationEventKind,
+    ReservationFaultCode,
     ReservationItem,
     ReservationLedger,
     ReservationSpec,
 )
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
@@ -70,6 +73,108 @@ def ledger_copy(value: object) -> object:
     if isinstance(value, Enum) or type(value) in {str, int, bool, Decimal, Fraction, type(None)}:
         return value
     raise ValueError("reservation native value refused")
+
+
+def _mapping(value: object, expected: set[str]) -> dict[str, object]:
+    if (
+        type(value) is not dict
+        or set(value) != expected
+        or any(type(key) is not str for key in value)
+    ):
+        raise ValueError("reservation snapshot shape refused")
+    return value
+
+
+def _fraction_from_data(value: object) -> Fraction | None:
+    if value is None:
+        return None
+    data = _mapping(value, {"numerator", "denominator"})
+    numerator, denominator = data["numerator"], data["denominator"]
+    if type(numerator) is not str or type(denominator) is not str:
+        raise ValueError("reservation fraction shape refused")
+    return Fraction(int(numerator), int(denominator))
+
+
+def _spec_from_data(value: object) -> ReservationSpec:
+    data = _mapping(value, {"original", "scope"})
+    original = ReservationView.model_validate(data["original"], strict=True)
+    scope = _mapping(data["scope"], {"kind", "venue"})
+    return ReservationSpec(
+        original,
+        RiskScope(
+            ScopeKind(scope["kind"]),
+            None if scope["venue"] is None else VenueId(scope["venue"]),
+        ),
+    )
+
+
+def _binding_from_data(value: object) -> OrderBinding:
+    data = _mapping(value, {"book", "key", "trade_ref", "client_order_id"})
+    key = _mapping(data["key"], {"segment", "symbol"})
+    return OrderBinding(
+        RiskBook(data["book"]),
+        InstrumentKey(ContractVenue(key["segment"]), key["symbol"]),
+        data["trade_ref"],
+        data["client_order_id"],
+    )
+
+
+def _event_from_data(value: object) -> ReservationEvent:
+    data = _mapping(value, {"kind", "event_id", "binding", "units", "evidence_sha256"})
+    return ReservationEvent(
+        ReservationEventKind(data["kind"]),
+        data["event_id"],
+        _binding_from_data(data["binding"]),
+        _fraction_from_data(data["units"]),
+        data["evidence_sha256"],
+    )
+
+
+def _conflict_from_data(value: object) -> ReservationConflict:
+    data = _mapping(
+        value,
+        {
+            "reservation_id",
+            "code",
+            "event",
+            "proposed_spec",
+            "witnessed_lower_bound",
+            "accepted_prefix_count",
+        },
+    )
+    return ReservationConflict(
+        data["reservation_id"],
+        ReservationFaultCode(data["code"]),
+        None if data["event"] is None else _event_from_data(data["event"]),
+        None if data["proposed_spec"] is None else _spec_from_data(data["proposed_spec"]),
+        _fraction_from_data(data["witnessed_lower_bound"]),
+        data["accepted_prefix_count"],
+    )
+
+
+def _item_from_data(value: object) -> ReservationItem:
+    data = _mapping(value, {"spec", "binding", "events", "expired_at_ns", "conflicts"})
+    if type(data["events"]) is not list or type(data["conflicts"]) is not list:
+        raise ValueError("reservation history shape refused")
+    return ReservationItem(
+        _spec_from_data(data["spec"]),
+        None if data["binding"] is None else _binding_from_data(data["binding"]),
+        tuple(_event_from_data(event) for event in data["events"]),
+        data["expired_at_ns"],
+        tuple(_conflict_from_data(conflict) for conflict in data["conflicts"]),
+    )
+
+
+def ledger_from_data(value: object) -> ReservationLedger:
+    """Rebuild a complete native ledger from its canonical snapshot, without defaults."""
+    data = _mapping(value, {"book", "revision", "items"})
+    if type(data["items"]) is not list:
+        raise ValueError("reservation items shape refused")
+    return ReservationLedger(
+        RiskBook(data["book"]),
+        data["revision"],
+        tuple(_item_from_data(item) for item in data["items"]),
+    )
 
 
 def ledger_data(value: object) -> object:

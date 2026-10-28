@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "status": "MINIMAL_STRICT_GAP_CANDIDATES_NOT_EXECUTION_RELEASE",
+  "source": {
+    "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+    "manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+    "ZIP_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+    "source_files": 1513,
+    "plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "claim_sha256": "37bc891c320bcdbd68a536bcf73c02c696196e0eef24feb687ed08614a907bc1",
+    "current_targets": {
+      "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "src/trader_safebox/vault/subkeys.py": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+      "src/trader_safebox/vault/envelope.py": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "src/trader_safebox/vault/entry_payload.py": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+      "src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef"
+    },
+    "retained_source_proofs": {
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\writer-retarget-source-proof.json": "7f5906f3a83e3c38eb68acae172d1f204bb302433dd5ca62cd3caf75b3e420f0",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\lazy-crypto-source-proof.json": "8ccfe5d6bba26c77d2b7ce84d6f043b0a613f8d0f4d31237c5c3f901f9188cd3",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\quoted-annotation-proof.json": "2f80ef8833925c02c3e9ade4e5430ef8b32637ef2ba981843c65cdb03ef9c747",
+      ".cache\\si-impl\\SI3\\candidate\\evidence\\part-pins.json": "84a0fc9b37df69bf11fd135ac7ce9a8a40793c3dd59441a7f4733d81e20b4e38"
+    }
+  },
+  "no_automatic_replay": true,
+  "retained_named_assertion_candidates": 65,
+  "retained_explicit_pytest_fail_guards_requiring_causal_disposition": [
+    {
+      "id": "index-codec-v1/mutation-run0001::I01-physical-budget",
+      "tests": [
+        "test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over]"
+      ],
+      "raw_witness": [
+        "E       Failed: oversized index allocated a binary or JSON representation"
+      ]
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I08-graph-depth",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[depth4]"
+      ],
+      "raw_witness": [
+        "E       Failed: input cap/depth preflight did not precede parser"
+      ]
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I09-preparse-byte-budget",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[bytes]"
+      ],
+      "raw_witness": [
+        "E       Failed: input cap/depth preflight did not precede parser"
+      ]
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C04-metadata-before-nonce",
+      "tests": [
+        "test_invalid_explicit_time_never_reaches_nonce_or_value_seal[-1-created]"
+      ],
+      "raw_witness": [
+        "E       Failed: invalid metadata reached private value operation"
+      ]
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C06-private-value-on-index-open",
+      "tests": [
+        "test_index_open_calls_auth_before_decode_and_never_opens_private_value"
+      ],
+      "raw_witness": [
+        "E       Failed: index open touched private entry or Secret constructor"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R01-primary-nofollow",
+      "tests": [
+        "test_real_primary_symlink_fifo_and_directory_refuse_without_read[symlink]"
+      ],
+      "raw_witness": [
+        "E   Failed: unsafe type was read"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R03-preallocation-size",
+      "tests": [
+        "test_pre_stat_oversize_refuses_before_read_or_composition"
+      ],
+      "raw_witness": [
+        "E   Failed: oversize read"
+      ]
+    }
+  ],
+  "historical_nonassertion_cases_needing_new_strict_witness_or_explicit_qualified_causal_disposition": [
+    {
+      "id": "file-header-v1/mutation-run0001::H01-endian",
+      "tests": [
+        "test_independent_literal_golden_header_has_every_documented_field"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ]
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S07-caller-owned-master",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.vaultkey.VaultKeyWipedError: the vault key was wiped"
+      ]
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E02-open-AAD",
+      "tests": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ],
+      "raw_witness": [
+        "E       trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ]
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E06-key-id-routing",
+      "tests": [
+        "test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause"
+      ],
+      "raw_witness": [
+        "E       trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ]
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V04-predecrypt-cap",
+      "tests": [
+        "test_ciphertext_limit_precedes_decrypt"
+      ],
+      "raw_witness": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault entry operation refused"
+      ]
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I05-array-sort",
+      "tests": [
+        "test_name_sorted_tuple_and_entry_count_boundary[512]"
+      ],
+      "raw_witness": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault index operation refused"
+      ]
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C03-parser-precedence",
+      "tests": [
+        "test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError]"
+      ],
+      "raw_witness": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused"
+      ]
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C07-stored-name-routing",
+      "tests": [
+        "test_full_index_and_explicit_entry_record_roundtrip"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ]
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C13-caller-secret-consumption",
+      "tests": [
+        "test_full_index_and_explicit_entry_record_roundtrip"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.errors.SecretWipedError: the secret was wiped"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R02-file-mode",
+      "tests": [
+        "test_real_primary_exact_mode_and_special_bits[416]"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.errors.VaultKeyMissingError: KEY_MISSING"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R04-read-growth-cap",
+      "tests": [
+        "test_controlled_read_and_stat_changes_refuse_before_auth[cap_growth]"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R05-auth-omission",
+      "tests": [
+        "test_all_bounded_complete_bad_files_reach_original_parser_once[0]"
+      ],
+      "raw_witness": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R10-key-holder-alias",
+      "tests": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R11-original-ref-retained",
+      "tests": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ],
+      "raw_witness": [
+        "E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R12-index-name-map-lost",
+      "tests": [
+        "test_exact_existing_crypto_and_namespace_precedence[invalid_namespace-InvalidNameError-vault name or namespace refused]"
+      ],
+      "raw_witness": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused"
+      ]
+    }
+  ],
+  "AW_nonassertion_cases": [
+    {
+      "id": "AW06-collision-ownership",
+      "helper": "_link_write_previous",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "actual_exception": "FileNotFoundError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:505: in test_exclusive_collision_is_never_owned_even_with_matching_old_inode\n    assert path.stat().st_ino == identity\n           ^^^^^^^^^^^\n/usr/local/lib/python3.14/pathlib/__init__.py:654: in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   FileNotFoundError: [Errno 2] No such file or directory: '/vault-test/test_exclusive_collision_is_ne0/.vault.tv1.0123456789abcdef.prev.tmp'",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "REVIEWED_FUNCTIONAL_EXCEPTION_NOT_STRICT_ASSERTION_CREDIT",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW08-control-handler-regression",
+      "helper": "_replace_complete_at",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "actual_exception": "SystemExit",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:714: in fsync\n    raise ForeignStorageError\nE   tests.safebox.vault.test_atomic_file_replace.test_control_from_errno_handler_survives_a_distinct_cleanup_control.<locals>.ForeignStorageError\n\nDuring handling of the above exception, another exception occurred:\ntests/safebox/vault/test_atomic_file_replace.py:709: in __getattribute__\n    raise original\nE   KeyboardInterrupt: original-errno-control\n\nDuring handling of the above exception, another exception occurred:\ntests/safebox/vault/test_atomic_file_replace.py:729: in test_control_from_errno_handler_survives_a_distinct_cleanup_control\n    world.replace()\ntests/safebox/vault/test_atomic_file_replace.py:51: in replace\n    return kernel._replace_complete_at(**arguments)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader_safebox/vault/filevault.py:558: in _replace_complete_at\n    _cleanup_write_at(parent_fd, attempt, unwinding=unwinding)\nsrc/trader_safebox/vault/filevault.py:510: in _cleanup_write_at\n    raise pending\nsrc/trader_safebox/vault/filevault.py:486: in _cleanup_write_at\n    _w_close(fd)\ntests/safebox/vault/test_atomic_file_replace.py:719: in close\n    raise SystemExit(\"different-cleanup-control\")\nE   SystemExit: different-cleanup-control",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "REVIEWED_FUNCTIONAL_EXCEPTION_NOT_STRICT_ASSERTION_CREDIT",
+      "current_source_mutation_credit": false
+    }
+  ],
+  "three_retarget_candidates": [
+    "mutation-run0001::M03-byte-length",
+    "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E09-exact-old8d7-callback-donation",
+    "authenticated-reader-v1/mutation-run0001::R06-prev-as-primary"
+  ],
+  "changed_selected_hook_inputs": [
+    "subkeys-v1::S04-owned-buffer-wipe",
+    "subkeys-v1::S06-foreign-exception-context"
+  ],
+  "I05": "Check retained-wipe-oracle-v2 exact current source/test pins and raw amd64/arm64 records first; do not replay old weak destructor-dependent oracle.",
+  "new_current_graph_mutant": {
+    "mutation": "Append import trader.config in disposable SafeBox vault source copy only",
+    "witness": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "production_scope": "forbidden; noCoreimport/LOCKEDchange/TMPgrant"
+  },
+  "native_candidate_lower_bound_if_all_input_reuse_closes": {
+    "historical_nonassertion": 15,
+    "AW_nonassertion": 2,
+    "retargets": 3,
+    "changed_factory_hooks": 2,
+    "graph": 1,
+    "total_candidate_cases": 23,
+    "not_a_final_release_count": "Some functional exceptions/explicit failure guards can be closed from reviewed raw causal evidence; relevant owner H1 matrix and current dependency requalification remain open. Never label23 as exhaustive fullSI3 campaign."
+  },
+  "new_owner_coverage_pending": {
+    "retained_owner_AST": "writer-retarget-source-proof7f5906f3:32readerhelpers+66COREwriterdefinitions inversealgorithm exact, but FileKeys/Clock/crypto/doc/config inputs must be qualified.",
+    "existing_public_runtime_oracles": "tests/safebox/vault/test_writer_runtime.py covers real flock/5s deadline/EINTR/backwardclock/twoprocess writes/generation exhaustion/tenbackups/rotate/restore/commituncertainty/SIGKILL/reinitialize. Existing passing baseline/fault cases are not newly executed namedmutants.",
+    "required_map_before_claiming_complete": "Attribute relevant named LXH1 guard obligations to exact retained current-qualified source/payload/witness (nofollow,fchmod,directorybarrier,nameAAD,fd3,keyid,flock/CLOEXEC). Freeze additional finite payload only for actual uncovered owner duties.",
+    "out_of_PR32_scope": "H1 wrapperunset/env-i/supervisor/core.sock and SI9 retired-Corevault marker; fullSI3/P6 runtime closure stays OPEN."
+  },
+  "scope_v2_sha256": "01f8e2d6b21e921c525b4e6f64dcde60fbc501bcd5fc8c79e1bc44e0959dce20",
+  "current_source_mutation_credit": 0,
+  "native_executed": 0
+}

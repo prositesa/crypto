@@ -1,0 +1,2271 @@
+{
+  "schema": 1,
+  "status": "PARTIAL_RAW_LINUX_ASSERTION_AUDIT_SOURCE_APPLICABILITY_OPEN",
+  "source": {
+    "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+    "manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+    "ZIP_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+    "source_files": 1513,
+    "plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "claim_sha256": "37bc891c320bcdbd68a536bcf73c02c696196e0eef24feb687ed08614a907bc1",
+    "current_targets": {
+      "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "src/trader_safebox/vault/subkeys.py": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+      "src/trader_safebox/vault/envelope.py": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "src/trader_safebox/vault/entry_payload.py": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+      "src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef"
+    },
+    "retained_source_proofs": {
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\writer-retarget-source-proof.json": "7f5906f3a83e3c38eb68acae172d1f204bb302433dd5ca62cd3caf75b3e420f0",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\lazy-crypto-source-proof.json": "8ccfe5d6bba26c77d2b7ce84d6f043b0a613f8d0f4d31237c5c3f901f9188cd3",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\quoted-annotation-proof.json": "2f80ef8833925c02c3e9ade4e5430ef8b32637ef2ba981843c65cdb03ef9c747",
+      ".cache\\si-impl\\SI3\\candidate\\evidence\\part-pins.json": "84a0fc9b37df69bf11fd135ac7ce9a8a40793c3dd59441a7f4733d81e20b4e38"
+    }
+  },
+  "summary": {
+    "NAMED_ASSERTION_WITNESS": 65,
+    "OTHER_EXCEPTION_OR_UNQUALIFIED": 15,
+    "EXPLICIT_PYTEST_FAIL_GUARD": 7
+  },
+  "rows": [
+    {
+      "id": "mutation-run0001::M01-checksum",
+      "tests": [
+        "test_a_single_character_change_anywhere_is_refused[20]"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultKeyMalformedError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M02-canonical-key",
+      "tests": [
+        "test_noncanonical_key_padding_bits_do_not_name_the_same_key[9]"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultKeyMalformedError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M03-byte-length",
+      "tests": [
+        "test_memoryview_length_counts_bytes_instead_of_elements"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultKeyMalformedError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M04-wipe",
+      "tests": [
+        "test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E           AssertionError: assert <memory at 0x737e18ab2c80> == b'\\x00\\x00\\x0...0\\x00\\x00\\x00'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M05-copy",
+      "tests": [
+        "test_shallow_and_deep_copy_are_refused"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E           Failed: DID NOT RAISE TypeError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M06-redaction",
+      "tests": [
+        "test_every_printable_form_is_redacted_and_has_no_instance_dictionary"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E           AssertionError: assert ['tvk1.AAECAw...', '***', ...] == ['***', '***'...', '***', ...]",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M07-traceback-input",
+      "tests": [
+        "test_malformed_parser_owned_traceback_locals_do_not_retain_the_input"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E               assert 'tvk1.AAECAw...wdHh8.A9BdXA' not in \"{'cls': <cl...K: 'check'>}\"",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M08-csprng",
+      "tests": [
+        "test_generate_uses_the_documented_csprng_exact_byte_count"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E           AssertionError: assert 'tvk1.AAAAAAA...AAAAAA.vROdDA' == 'tvk1.AAECAwQ...xwdHh8.q9BdXA'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M09-pickle",
+      "tests": [
+        "test_all_pickle_protocols_refuse_keys[4]"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE TypeError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "mutation-run0001::M10-readonly",
+      "tests": [
+        "test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads"
+      ],
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "decoded_text_only_per_old_driver",
+      "raw_hashes_verified": null,
+      "first_error_lines": [
+        "E           assert False",
+        "E            +  where False = <memory at 0x7e77b52bb040>.readonly"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "keyintake-v1/mutation-run0001::I01-fifo-only",
+      "tests": [
+        "test_regular_fd_is_refused_and_closed_without_reading"
+      ],
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: regular descriptor must not be read"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "keyintake-v1/mutation-run0001::I02-close",
+      "tests": [
+        "test_socket_fd_is_refused_and_closed"
+      ],
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE OSError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "keyintake-v1/mutation-run0001::I03-fixed-cap",
+      "tests": [
+        "test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]"
+      ],
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert 1025 == 1024"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "keyintake-v1/mutation-run0001::I04-payload-wipe",
+      "tests": [
+        "test_payload_bytearray_is_wiped_after_success_and_refusal[True]"
+      ],
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           AssertionError: assert bytearray(b'c...dXA\\nnext=\\n') == b'\\x00\\x00\\x0...0\\x00\\x00\\x00'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "keyintake-v1/mutation-run0001::I05-partial-key-wipe",
+      "tests": [
+        "test_a_valid_current_key_is_wiped_when_next_key_parse_fails"
+      ],
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert []"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "keyintake-v1/mutation-run0001::I06-raw-registration",
+      "tests": [
+        "test_registration_masks_raw_and_complete_tvk1_renderings"
+      ],
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E                   AssertionError: assert 'before AAECA...GxwdHh8 after' == 'before *** after'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "keyintake-v1/mutation-run0001::I07-full-registration",
+      "tests": [
+        "test_registration_masks_raw_and_complete_tvk1_renderings"
+      ],
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E                   AssertionError: assert 'before dHZrM...5QmRYQQ after' == 'before *** after'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "file-header-v1/mutation-run0001::H01-endian",
+      "tests": [
+        "test_independent_literal_golden_header_has_every_documented_field"
+      ],
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "file-header-v1/mutation-run0001::H02-file-cap",
+      "tests": [
+        "test_one_byte_above_documented_mib_limit_is_corrupt"
+      ],
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "file-header-v1/mutation-run0001::H03-extra-byte",
+      "tests": [
+        "test_extra_byte_is_corrupt_even_with_a_complete_declared_body"
+      ],
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "file-header-v1/mutation-run0001::H04-kdf-id",
+      "tests": [
+        "test_unknown_version_aead_kdf_and_nonzero_flags_are_unsupported[12-2]"
+      ],
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFormatError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "file-header-v1/mutation-run0001::H05-native-bytes",
+      "tests": [
+        "test_bytes_subclasses_are_rejected_before_any_override"
+      ],
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: foreign length must not run"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "file-header-v1/mutation-run0001::H06-owned-locals",
+      "tests": [
+        "test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata[format]"
+      ],
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert False",
+        "E        +  where False = all(<generator object test_closed_errors_drop_parser_owned_untrusted_bytes_and_metadata.<locals>.<genexpr> at 0x79150d790860>)"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S01-index-domain",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ],
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           AssertionError: assert b'wR\\x1bq\\xce...S\\xd5\\xe8\\xe4' == b'\\xa0\\xf3g\\x...G\\xe8?%\\xdfe{'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S02-key-id-domain",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ],
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert b'\\xb0\\xe9\\x1...xef\\xa0=(\\xc7' == b'\\xdb\\xcc\\xf...1\\x7fsL\\x82WV'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S03-nonempty-salt",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ],
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           AssertionError: assert b'\\xb5\\x8dk\\x...xc7&\\xef\\x10_' == b'\\xa0\\xf3g\\x...G\\xe8?%\\xdfe{'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S04-owned-buffer-wipe",
+      "tests": [
+        "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[None]"
+      ],
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert False",
+        "E        +  where False = all(<generator object test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped.<locals>.<genexpr> at 0x7a6fd6061a80>)"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S05-real-buffer-size",
+      "tests": [
+        "test_actual_buffer_size_is_rechecked_and_master_remains_caller_owned[64]"
+      ],
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultUnavailableError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S06-foreign-exception-context",
+      "tests": [
+        "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[1]"
+      ],
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           AssertionError: assert RuntimeError('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f') is None",
+        "E            +  where RuntimeError('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f') = VaultUnavailableError('vault key derivation refused').__context__"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S07-caller-owned-master",
+      "tests": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ],
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.vaultkey.VaultKeyWipedError: the vault key was wiped"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E01-seal-AAD",
+      "tests": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert b'TRDVAULT\\x0...b7Q\\xe05\\xa5I' == b'TRDVAULT\\x0...\\xbbW\\xae\\x0e'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E02-open-AAD",
+      "tests": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E03-authentication-bypass",
+      "tests": [
+        "test_all_bits_of_generation_time_nonce_body_authenticate[32-40]"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E               Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E04-physical-tag-cap",
+      "tests": [
+        "test_documented_physical_mib_limit_includes_header_and_tag_before_nonce"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultUnavailableError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E05-header-nonce",
+      "tests": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert b'TRDVAULT\\x0...0\\x08\\xf7\\xc8' == b'TRDVAULT\\x0...\\xbbW\\xae\\x0e'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E06-key-id-routing",
+      "tests": [
+        "test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E07-foreign-context",
+      "tests": [
+        "test_success_calls_nonce_once_and_callback_error_loses_text_and_context"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert RuntimeError('public opaque canary, not JSON') is None",
+        "E        +  where RuntimeError('public opaque canary, not JSON') = VaultUnavailableError('vault payload seal refused').__context__"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E08-nonce-source-once",
+      "tests": [
+        "test_success_calls_nonce_once_and_callback_error_loses_text_and_context"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert [12, 12] == [12]",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E09-exact-old8d7-callback-donation",
+      "tests": [
+        "test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+      ],
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert [b'public opa...ry, not JSON'] == []",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V01-entry-domain",
+      "tests": [
+        "test_literal_golden_and_entry_domain"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert b'wR\\x1bq\\xce...=\\xc2\\xec\\x9e' == b'wR\\x1bq\\xce...\\x01\\xeb\\x95:'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V02-snapshot-wipe",
+      "tests": [
+        "test_literal_golden_and_entry_domain"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert bytearray(b'p...entry canary') == bytearray(b'\\...\\x00\\x00\\x00')",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V03-real-byte-cap",
+      "tests": [
+        "test_real_byte_limit_precedes_nonce_even_with_hostile_owner_length"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE SecretTooLargeError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V04-predecrypt-cap",
+      "tests": [
+        "test_ciphertext_limit_precedes_decrypt"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault entry operation refused"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V05-callback-field-donation",
+      "tests": [
+        "test_callback_cannot_donate_fields_or_change_selected_plaintext"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert [b'public entry canary'] == []",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V06-private-copy",
+      "tests": [
+        "test_literal_golden_and_entry_domain"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert b'\\x00\\x00\\x0...0\\x00\\x00\\x00' == b'public entry canary'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V07-nonce-once",
+      "tests": [
+        "test_callback_cannot_donate_fields_or_change_selected_plaintext"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert [12, 12] == [12]",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V08-foreign-context",
+      "tests": [
+        "test_callback_exception_cannot_impersonate_input_refusal[RuntimeError]"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert RuntimeError('foreign public canary') is None",
+        "E        +  where RuntimeError('foreign public canary') = VaultUnavailableError('vault entry operation refused').__context__"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V09-authentication-bypass",
+      "tests": [
+        "test_every_bit_of_nonce_cipher_and_tag_is_authenticated[sealed]"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E               Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V10-index-key-misuse",
+      "tests": [
+        "test_literal_golden_and_entry_domain"
+      ],
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert b'\\xa0\\xf3g\\x...06}$pQv\\xf7b!' == b'wR\\x1bq\\xce...\\x01\\xeb\\x95:'",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I01-physical-budget",
+      "tests": [
+        "test_exact_overbudget_rejected_before_any_base64_or_json_output[one-over]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: oversized index allocated a binary or JSON representation"
+      ],
+      "assertion_classification": "EXPLICIT_PYTEST_FAIL_GUARD",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I02-native-bool",
+      "tests": [
+        "test_timestamp_native_domain[True-created_utc_ns]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I03-canonical-roundtrip",
+      "tests": [
+        "test_noncanonical_bytes_never_silently_normalized[ {\"entries\":[],\"namespace\":\"trader\",\"schema\":1}]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I04-namespace-context",
+      "tests": [
+        "test_expected_namespace_mismatch_is_corrupt_and_not_key_routing"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I05-array-sort",
+      "tests": [
+        "test_name_sorted_tuple_and_entry_count_boundary[512]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault index operation refused"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I06-native-buffer",
+      "tests": [
+        "test_native_guards_before_any_overridden_protocol"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultUnavailableError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I07-encoded-size-predecode",
+      "tests": [
+        "test_one_over_sealed_decoded_size_and_encoded_length_before_allocation"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert [16, 87404] == [16]",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I08-graph-depth",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[depth4]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: input cap/depth preflight did not precede parser"
+      ],
+      "assertion_classification": "EXPLICIT_PYTEST_FAIL_GUARD",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I09-preparse-byte-budget",
+      "tests": [
+        "test_input_byte_and_graph_depth_caps_precede_json_parser[bytes]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: input cap/depth preflight did not precede parser"
+      ],
+      "assertion_classification": "EXPLICIT_PYTEST_FAIL_GUARD",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I10-entry-count",
+      "tests": [
+        "test_513_entries_refuse_without_binary_encoding"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultUnavailableError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I11-duplicate-hook",
+      "tests": [
+        "test_closed_parser_hook_refusal_drops_own_payloads[pairs]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE _CodecRefusalError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I12-captured-model-snapshot",
+      "tests": [
+        "test_make_index_snapshots_original_records"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert *** is not ***"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I13-foreign-context",
+      "tests": [
+        "test_foreign_errors_never_escape_text_context_or_own_raw_refs[parser]"
+      ],
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert None is RuntimeError('foreign parser canary')",
+        "E        +  where None = VaultFileCorruptError('FILE_CORRUPT').__cause__"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C01-no-index-validation",
+      "tests": [
+        "test_authenticated_bad_index_is_corrupt_without_entry_open[not JSON]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C02-namespace-default",
+      "tests": [
+        "test_expected_namespace_only_after_successful_auth[other-VaultFileCorruptError]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileCorruptError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C03-parser-precedence",
+      "tests": [
+        "test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C04-metadata-before-nonce",
+      "tests": [
+        "test_invalid_explicit_time_never_reaches_nonce_or_value_seal[-1-created]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: invalid metadata reached private value operation"
+      ],
+      "assertion_classification": "EXPLICIT_PYTEST_FAIL_GUARD",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C05-physical-encode-bypass",
+      "tests": [
+        "test_file_validation_and_budget_refuse_before_nonce[index-overbudget]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultUnavailableError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C06-private-value-on-index-open",
+      "tests": [
+        "test_index_open_calls_auth_before_decode_and_never_opens_private_value"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: index open touched private entry or Secret constructor"
+      ],
+      "assertion_classification": "EXPLICIT_PYTEST_FAIL_GUARD",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C07-stored-name-routing",
+      "tests": [
+        "test_full_index_and_explicit_entry_record_roundtrip"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C08-stage-reason-forgery",
+      "tests": [
+        "test_stage_closed_error_table_and_wrapper_own_local_privacy[VaultFormatError-decode]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert <class 'trader_safebox.vault.errors.VaultFormatError'> is <class 'trader_safebox.vault.errors.VaultUnavailableError'>",
+        "E        +  where <class 'trader_safebox.vault.errors.VaultFormatError'> = type(VaultFormatError('FORMAT_UNSUPPORTED'))"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C09-own-payload-retention",
+      "tests": [
+        "test_expected_namespace_only_after_successful_auth[other-VaultFileCorruptError]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E                   assert b'{\"entries\":[],\"namespace\":\"trader\",\"schema\":1}' is None"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C10-foreign-context",
+      "tests": [
+        "test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError]"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert VaultFileCorruptError('FILE_CORRUPT') is None",
+        "E        +  where VaultFileCorruptError('FILE_CORRUPT') = VaultFileCorruptError('FILE_CORRUPT').__context__"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C11-selected-key-identity",
+      "tests": [
+        "test_independent_literal_file_golden_and_selected_key_identity"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert *** is ***"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C12-explicit-timestamps",
+      "tests": [
+        "test_full_index_and_explicit_entry_record_roundtrip"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert (0, 0) == (18446744073709551615, 0)",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C13-caller-secret-consumption",
+      "tests": [
+        "test_full_index_and_explicit_entry_record_roundtrip"
+      ],
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.errors.SecretWipedError: the secret was wiped"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R01-primary-nofollow",
+      "tests": [
+        "test_real_primary_symlink_fifo_and_directory_refuse_without_read[symlink]"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E   Failed: unsafe type was read"
+      ],
+      "assertion_classification": "EXPLICIT_PYTEST_FAIL_GUARD",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R02-file-mode",
+      "tests": [
+        "test_real_primary_exact_mode_and_special_bits[416]"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.errors.VaultKeyMissingError: KEY_MISSING"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R03-preallocation-size",
+      "tests": [
+        "test_pre_stat_oversize_refuses_before_read_or_composition"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E   Failed: oversize read"
+      ],
+      "assertion_classification": "EXPLICIT_PYTEST_FAIL_GUARD",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R04-read-growth-cap",
+      "tests": [
+        "test_controlled_read_and_stat_changes_refuse_before_auth[cap_growth]"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R05-auth-omission",
+      "tests": [
+        "test_all_bounded_complete_bad_files_reach_original_parser_once[0]"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R06-prev-as-primary",
+      "tests": [
+        "test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultFileAbsentError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R07-close-omission",
+      "tests": [
+        "test_real_fd_stability_on_success_and_refusals"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       AssertionError: assert {PosixPath('/.../fd/13'), ...} == {PosixPath('/...f/fd/3'), ...}",
+        "E"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R08-close-failure-ignored",
+      "tests": [
+        "test_close_once_reverse_order_failure_precedence_and_process_control[success]"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       Failed: DID NOT RAISE VaultStorageError"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R09-registration-close-omission",
+      "tests": [
+        "test_registration_failure_closes_new_untracked_native_fd_once"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       assert 0 == 1",
+        "E        +  where 0 = len([])"
+      ],
+      "assertion_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R10-key-holder-alias",
+      "tests": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R11-original-ref-retained",
+      "tests": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E           trader_safebox.vault.errors.VaultStorageError: STORAGE_UNAVAILABLE"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R12-index-name-map-lost",
+      "tests": [
+        "test_exact_existing_crypto_and_namespace_precedence[invalid_namespace-InvalidNameError-vault name or namespace refused]"
+      ],
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "recorded_counters": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0
+      },
+      "exact_selector_list_match": true,
+      "named_failure_in_raw": true,
+      "raw_storage": "base64_literal_bytes",
+      "raw_hashes_verified": true,
+      "first_error_lines": [
+        "E       trader_safebox.vault.errors.VaultUnavailableError: vault composition operation refused"
+      ],
+      "assertion_classification": "OTHER_EXCEPTION_OR_UNQUALIFIED",
+      "current_source_mutation_credit": false
+    }
+  ],
+  "AW10_rows": [
+    {
+      "id": "AW01-nofollow-entry",
+      "helper": "_write_named_file",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_unsafe_metadata_refuses_before_temporary_creation[primary-symlink]",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:363: in test_unsafe_metadata_refuses_before_temporary_creation\n    assert outcome.reason == \"PERMISSIONS\"\nE   AssertionError: assert 'STORAGE' == 'PERMISSIONS'\nE     \nE     - PERMISSIONS\nE     + STORAGE",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW02-write-all",
+      "helper": "_write_all",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_short_native_writes_reconstruct_the_complete_file",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:395: in test_short_native_writes_reconstruct_the_complete_file\n    assert len(counts) > 1\nE   assert 1 > 1\nE    +  where 1 = len([7])",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW03-file-barrier",
+      "helper": "_perform_write_at",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:236: in test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode\n    assert trace.events == [\nE   AssertionError: assert ['open:new', 'chmod', 'write', 'close:new', 'link', 'open:previous', 'replace:previous', 'previous-sync', 'replace:primary', 'primary-sync', 'close:previous'] == ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'previous-sync', 'replace:primary', 'primary-sync', 'close:previous']\nE     \nE     At index 3 diff: 'close:new' != 'file-sync'\nE     Right contains one more item: 'close:previous'\nE     \nE     Full diff:\nE       [\nE           'open:new',\nE           'chmod',\nE           'write',\nE     -     'file-sync',\nE           'close:new',\nE           'link',\nE           'open:previous',\nE           'replace:previous',\nE           'previous-sync',\nE           'replace:primary',\nE           'primary-sync',\nE           'close:previous',\nE       ]",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW04-previous-barrier",
+      "helper": "_perform_write_at",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:236: in test_complete_authenticated_replacement_has_ordered_barriers_and_preserves_old_inode\n    assert trace.events == [\nE   AssertionError: assert ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'replace:primary', 'previous-sync', 'close:previous'] == ['open:new', 'chmod', 'write', 'file-sync', 'close:new', 'link', 'open:previous', 'replace:previous', 'previous-sync', 'replace:primary', 'primary-sync', 'close:previous']\nE     \nE     At index 8 diff: 'replace:primary' != 'previous-sync'\nE     Right contains one more item: 'close:previous'\nE     \nE     Full diff:\nE       [\nE           'open:new',\nE           'chmod',\nE           'write',\nE           'file-sync',\nE           'close:new',\nE           'link',\nE           'open:previous',\nE           'replace:previous',\nE     +     'replace:primary',\nE           'previous-sync',\nE     -     'replace:primary',\nE     -     'primary-sync',\nE           'close:previous',\nE       ]",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW05-primary-attempt-fact",
+      "helper": "_perform_write_at",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_replace_completed_then_raised_stays_unknown_without_rollback[primary]",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:479: in test_replace_completed_then_raised_stays_unknown_without_rollback\n    assert outcome.primary == \"ATTEMPTED_UNKNOWN\"\nE   AssertionError: assert 'NOT_ATTEMPTED' == 'ATTEMPTED_UNKNOWN'\nE     \nE     - ATTEMPTED_UNKNOWN\nE     + NOT_ATTEMPTED",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW06-collision-ownership",
+      "helper": "_link_write_previous",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "actual_exception": "FileNotFoundError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:505: in test_exclusive_collision_is_never_owned_even_with_matching_old_inode\n    assert path.stat().st_ino == identity\n           ^^^^^^^^^^^\n/usr/local/lib/python3.14/pathlib/__init__.py:654: in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   FileNotFoundError: [Errno 2] No such file or directory: '/vault-test/test_exclusive_collision_is_ne0/.vault.tv1.0123456789abcdef.prev.tmp'",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "REVIEWED_FUNCTIONAL_EXCEPTION_NOT_STRICT_ASSERTION_CREDIT",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW07-commit-facts-cleanup",
+      "helper": "_replace_complete_at",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_every_stage_failure_retains_truthful_commit_facts_without_replay[close:previous-REPLACE_RETURNED-REPLACE_RETURNED-PRIMARY_FSYNC_RETURNED]",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:449: in test_every_stage_failure_retains_truthful_commit_facts_without_replay\n    assert (outcome.primary, outcome.previous, outcome.barrier) == (primary, previous, barrier)\nE   AssertionError: assert ('NOT_ATTEMPTED', 'REPLACE_RETURNED', 'NONE') == ('REPLACE_RETURNED', 'REPLACE_RETURNED', 'PRIMARY_FSYNC_RETURNED')\nE     \nE     At index 0 diff: 'NOT_ATTEMPTED' != 'REPLACE_RETURNED'\nE     \nE     Full diff:\nE       (\nE     +     'NOT_ATTEMPTED',\nE           'REPLACE_RETURNED',\nE     +     'NONE',\nE     -     'REPLACE_RETURNED',\nE     -     'PRIMARY_FSYNC_RETURNED',\nE       )",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW08-control-handler-regression",
+      "helper": "_replace_complete_at",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "actual_exception": "SystemExit",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:714: in fsync\n    raise ForeignStorageError\nE   tests.safebox.vault.test_atomic_file_replace.test_control_from_errno_handler_survives_a_distinct_cleanup_control.<locals>.ForeignStorageError\n\nDuring handling of the above exception, another exception occurred:\ntests/safebox/vault/test_atomic_file_replace.py:709: in __getattribute__\n    raise original\nE   KeyboardInterrupt: original-errno-control\n\nDuring handling of the above exception, another exception occurred:\ntests/safebox/vault/test_atomic_file_replace.py:729: in test_control_from_errno_handler_survives_a_distinct_cleanup_control\n    world.replace()\ntests/safebox/vault/test_atomic_file_replace.py:51: in replace\n    return kernel._replace_complete_at(**arguments)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader_safebox/vault/filevault.py:558: in _replace_complete_at\n    _cleanup_write_at(parent_fd, attempt, unwinding=unwinding)\nsrc/trader_safebox/vault/filevault.py:510: in _cleanup_write_at\n    raise pending\nsrc/trader_safebox/vault/filevault.py:486: in _cleanup_write_at\n    _w_close(fd)\ntests/safebox/vault/test_atomic_file_replace.py:719: in close\n    raise SystemExit(\"different-cleanup-control\")\nE   SystemExit: different-cleanup-control",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "REVIEWED_FUNCTIONAL_EXCEPTION_NOT_STRICT_ASSERTION_CREDIT",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW09-owned-identity-cleanup",
+      "helper": "_cleanup_write_at",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_foreign_substitution_before_cleanup_identity_check_is_preserved",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:600: in test_foreign_substitution_before_cleanup_identity_check_is_preserved\n    assert outcome.cleanup_failed\nE   AssertionError: assert False\nE    +  where False = _ReplaceOutcome(primary='NOT_ATTEMPTED', previous='UNCHANGED', barrier='NONE', cleanup_failed=False, reason='STORAGE', possible_orphan=False).cleanup_failed",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    },
+    {
+      "id": "AW10-registration-close",
+      "helper": "_register_write_fd",
+      "target": "tests/safebox/vault/test_atomic_file_replace.py::test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name",
+      "actual_exception": "AssertionError",
+      "first_reached_oracle": "tests/safebox/vault/test_atomic_file_replace.py:577: in test_registration_failure_closes_unregistered_fd_once_but_leaves_unowned_name\n    assert closed == registered\nE   assert [] == [14]\nE     \nE     Right contains one more item: 14\nE     \nE     Full diff:\nE     + []\nE     - [\nE     -     14,\nE     - ]",
+      "later_unreached_assertions_credit": false,
+      "retained_classification": "NAMED_ASSERTION_WITNESS",
+      "current_source_mutation_credit": false
+    }
+  ],
+  "AW10_evidence": {
+    "causal10-completed-packet-01a16039.json": "bea15bec4e874bcc0aedec72020f193322a4e47f7b0cd0cbfe16ffd997ea0fde",
+    "causal10-completed-root-audit-v1.json": "f5750136f6a66ebe4d418151678234f65c3f1a1059e68754966843625f44c3d9",
+    "causal10-completed-independent-peer-r11-v1.json": "2f88e381629e9f975e03390f1a0c4e92cb9849295f280b37cf53e266df2607df",
+    "causal10-finite-metadata-01a16039.json": "9a0bc6377b385456978c1c4ab21f68d09203dc1d9869b265aec26c2d4ae1eda1"
+  },
+  "limits": [
+    "Named raw assertion is stronger than KILLED/returncode1; no current-source credit is granted until source/test/dependency identity and raw collector provenance are closed.",
+    "Old drivers assert one JUnit failure/noerror/noskip but do not enforce exception class. Listed OTHER_EXCEPTION/explicit pytest.fail cases need causal review; no automatic strict kill credit.",
+    "The root ten-M family retains decoded text, not per-child literal byte hashes. It has real Linux receipt but needs linked original raw proof qualification.",
+    "AW06 FileNotFoundError and AW08 SystemExit are independently reviewed functional first-oracle controls, not strict AssertionError kills.",
+    "No native, Docker, helper/product imports, source/Git/main/memory changes."
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "status": "READONLY_PAYLOAD_PINS_NO_NATIVE_CREDIT",
+  "source": {
+    "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+    "manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+    "ZIP_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+    "source_files": 1513,
+    "plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "claim_sha256": "37bc891c320bcdbd68a536bcf73c02c696196e0eef24feb687ed08614a907bc1",
+    "current_targets": {
+      "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "src/trader_safebox/vault/subkeys.py": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+      "src/trader_safebox/vault/envelope.py": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "src/trader_safebox/vault/entry_payload.py": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+      "src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef"
+    },
+    "retained_source_proofs": {
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\writer-retarget-source-proof.json": "7f5906f3a83e3c38eb68acae172d1f204bb302433dd5ca62cd3caf75b3e420f0",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\lazy-crypto-source-proof.json": "8ccfe5d6bba26c77d2b7ce84d6f043b0a613f8d0f4d31237c5c3f901f9188cd3",
+      ".cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\quoted-annotation-proof.json": "2f80ef8833925c02c3e9ade4e5430ef8b32637ef2ba981843c65cdb03ef9c747",
+      ".cache\\si-impl\\SI3\\candidate\\evidence\\part-pins.json": "84a0fc9b37df69bf11fd135ac7ce9a8a40793c3dd59441a7f4733d81e20b4e38"
+    }
+  },
+  "final_payloads": [
+    {
+      "family": "mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\mutation-run0001\\mutations.json",
+      "payload_sha256": "f6035b5c1925ff746e709a271d9a7e62f29c58d70c44841f00c62a4f3ac3eabf",
+      "mutants": 10,
+      "ids": [
+        "M01-checksum",
+        "M02-canonical-key",
+        "M03-byte-length",
+        "M04-wipe",
+        "M05-copy",
+        "M06-redaction",
+        "M07-traceback-input",
+        "M08-csprng",
+        "M09-pickle",
+        "M10-readonly"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "ea3036c5abfa118ac23f89cc70746513025403ed7df74e97df0a4ab365fc0f41",
+      "driver_sha256": "16b5d8e5ad26baa4dd2bab2958c31bd43fd80f3d75d42adfa9df13f13e24c607",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "keyintake-v1/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\keyintake-v1\\mutation-run0001\\plan.json",
+      "payload_sha256": "405ed55bf410971c428ca01371ebaa32f5b5c3c0b3af34c3cf4791825c227bc3",
+      "mutants": 7,
+      "ids": [
+        "I01-fifo-only",
+        "I02-close",
+        "I03-fixed-cap",
+        "I04-payload-wipe",
+        "I05-partial-key-wipe",
+        "I06-raw-registration",
+        "I07-full-registration"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\keyintake-v1\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "c1950b41d550f5a0f9522318540d9daaf0ed1f69d67bbc1c850b50a0aca03bfe",
+      "driver_sha256": "b805067aaf5c622f142411f7c586f3f5b6cd598d092f979212d908f320579df4",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "file-header-v1/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\file-header-v1\\mutation-run0001\\plan.json",
+      "payload_sha256": "289f4e54daa98f412b131a94c06a8b1d6f2b4d68beb6cea5a9b3d88c379a88dc",
+      "mutants": 6,
+      "ids": [
+        "H01-endian",
+        "H02-file-cap",
+        "H03-extra-byte",
+        "H04-kdf-id",
+        "H05-native-bytes",
+        "H06-owned-locals"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\file-header-v1\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "driver_sha256": "9db775a18ed545463f1bba0d43e31c375a0ea4ed5882b30685729bcfa2159dbd",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "subkeys-v1/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\subkeys-v1\\mutation-run0001\\plan.json",
+      "payload_sha256": "b5ec8be147c5712cd0d0da29e1b6b328fe69a4470dcf9b30366ec2f08ad1d587",
+      "mutants": 7,
+      "ids": [
+        "S01-index-domain",
+        "S02-key-id-domain",
+        "S03-nonempty-salt",
+        "S04-owned-buffer-wipe",
+        "S05-real-buffer-size",
+        "S06-foreign-exception-context",
+        "S07-caller-owned-master"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\subkeys-v1\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "driver_sha256": "232ed4986357d5d99f62b2e5335d8d93365edf6bc9af8655c04a49a045143876",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\plan.json",
+      "payload_sha256": "7d667eab6c64e20d8b4d46dc08010796edc3baab5c8176ddb7c242f91940b6cb",
+      "mutants": 9,
+      "ids": [
+        "E01-seal-AAD",
+        "E02-open-AAD",
+        "E03-authentication-bypass",
+        "E04-physical-tag-cap",
+        "E05-header-nonce",
+        "E06-key-id-routing",
+        "E07-foreign-context",
+        "E08-nonce-source-once",
+        "E09-exact-old8d7-callback-donation"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "driver_sha256": "78d513fc0790493c4e002696c8e0d1b2d282e5750c45cfaa4e5e941112ac70e3",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "entry-payload-v1/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\entry-payload-v1\\mutation-run0001\\plan.json",
+      "payload_sha256": "6e89e01ef2de80564d64f2a2d0932631e332c65dbf3ff492cd80937dbbdcbd11",
+      "mutants": 10,
+      "ids": [
+        "V01-entry-domain",
+        "V02-snapshot-wipe",
+        "V03-real-byte-cap",
+        "V04-predecrypt-cap",
+        "V05-callback-field-donation",
+        "V06-private-copy",
+        "V07-nonce-once",
+        "V08-foreign-context",
+        "V09-authentication-bypass",
+        "V10-index-key-misuse"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\entry-payload-v1\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "driver_sha256": "9d557a5ea4234ccf6c4f440411bbe5d3ded7b4c80c61d59f59f11688b4406f48",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "index-codec-v1/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\index-codec-v1\\mutation-run0001\\plan.json",
+      "payload_sha256": "b7189b91c54ae3ea793eaa805234c7725e9fc2cff6aa35dbdfe4c034f87d9ee4",
+      "mutants": 13,
+      "ids": [
+        "I01-physical-budget",
+        "I02-native-bool",
+        "I03-canonical-roundtrip",
+        "I04-namespace-context",
+        "I05-array-sort",
+        "I06-native-buffer",
+        "I07-encoded-size-predecode",
+        "I08-graph-depth",
+        "I09-preparse-byte-budget",
+        "I10-entry-count",
+        "I11-duplicate-hook",
+        "I12-captured-model-snapshot",
+        "I13-foreign-context"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\index-codec-v1\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "driver_sha256": "62dfe0531ae087a5639c412b4ea499bd033ee17cbe3035e4649650a9fb22e310",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "composition-v1/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\composition-v1\\mutation-run0001\\plan.json",
+      "payload_sha256": "b5124c7ac5c767fbb41acefedc6083c05c5d09d6aa3efd37b20ab9a6451f047a",
+      "mutants": 13,
+      "ids": [
+        "C01-no-index-validation",
+        "C02-namespace-default",
+        "C03-parser-precedence",
+        "C04-metadata-before-nonce",
+        "C05-physical-encode-bypass",
+        "C06-private-value-on-index-open",
+        "C07-stored-name-routing",
+        "C08-stage-reason-forgery",
+        "C09-own-payload-retention",
+        "C10-foreign-context",
+        "C11-selected-key-identity",
+        "C12-explicit-timestamps",
+        "C13-caller-secret-consumption"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\composition-v1\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "driver_sha256": "ed4e1541aa6b76f23526e696a73a5b1db09e3e3fdf2221396c4c1cbd0a6a6dfa",
+      "original_payload_bytes_unchanged": true
+    },
+    {
+      "family": "authenticated-reader-v1/mutation-run0001",
+      "payload_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\authenticated-reader-v1\\mutation-run0001\\plan.json",
+      "payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "mutants": 12,
+      "ids": [
+        "R01-primary-nofollow",
+        "R02-file-mode",
+        "R03-preallocation-size",
+        "R04-read-growth-cap",
+        "R05-auth-omission",
+        "R06-prev-as-primary",
+        "R07-close-omission",
+        "R08-close-failure-ignored",
+        "R09-registration-close-omission",
+        "R10-key-holder-alias",
+        "R11-original-ref-retained",
+        "R12-index-name-map-lost"
+      ],
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-vault-key-20261021\\authenticated-reader-v1\\mutation-run0001\\receipt.json",
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "driver_sha256": "f3218661f7e906efbb9fd903d3f527bd28ded9c7a4f0bb93e38bba07458d76b7",
+      "original_payload_bytes_unchanged": true
+    }
+  ],
+  "final_distinct_mutants": 87,
+  "AW10": {
+    "causal10-completed-packet-01a16039.json": "bea15bec4e874bcc0aedec72020f193322a4e47f7b0cd0cbfe16ffd997ea0fde",
+    "causal10-completed-root-audit-v1.json": "f5750136f6a66ebe4d418151678234f65c3f1a1059e68754966843625f44c3d9",
+    "causal10-completed-independent-peer-r11-v1.json": "2f88e381629e9f975e03390f1a0c4e92cb9849295f280b37cf53e266df2607df",
+    "causal10-finite-metadata-01a16039.json": "9a0bc6377b385456978c1c4ab21f68d09203dc1d9869b265aec26c2d4ae1eda1"
+  },
+  "old_envelope8": "Older8498a029 run0001/run0002 remain historical; final9 payload7d667eab supersedes them, no double counting."
+}

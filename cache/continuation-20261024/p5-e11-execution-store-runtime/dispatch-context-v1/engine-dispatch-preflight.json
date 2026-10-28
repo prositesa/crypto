@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_NEXT_SOURCE_PREFLIGHT_NO_NEW_CLAIM_OR_SOURCE",
+  "head": "158761ec8d064ceddbf01dcc1705237a2f87a681",
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "inputs": {
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+    "src/trader/adapters/binance/trade_face.py": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c",
+    "src/trader/execution/intake.py": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+    "src/trader/store/repos/execution.py": "02975edd48be6e286f56f9b3f29f23864265e939e18fa33d9c52f0b40b136308",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "src/trader/risk/memory_store.py": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+    "src/trader/store/repos/risk.py": "06629551232fe15609512fe047ca493c47ebb05ca423c6962e0ff4b1d7dc4642",
+    "src/trader/store/repos/reservations.py": "5052e6601c6b6ea48bb81d62c3ba9b140ec4dc4b622b2d724ea37b8daa3610d4",
+    "src/trader/sys/service/production_ports.py": "cd0f7725cbbfcc67acc634545966d111177a3b0dc99438fb490e791ccc1ed684",
+    "src/trader/execution/rate.py": "d2af16d917850d1bad85a33f7b7bbc647c988532f07b58a882989f96e4fa7d4b"
+  },
+  "effective_rules": [
+    "E11/section2steps3-7 with AMEND4 per-venue +AMEND5 signing moved to SI5",
+    "AR-P-05-DISPATCH Domain-only: no Store/OMS/adapters imports; tokens and VenueWrites calls only dispatch.py",
+    "AR-P-05-TRADEFACE service-only privateface composition",
+    "A3 interim Core vault custody grants no exchange write authority"
+  ],
+  "actual_missing_paths": [
+    "src/trader/execution/engine.py",
+    "src/trader/execution/dispatch.py",
+    "src/trader/execution/guard.py",
+    "src/trader/recon/recon.py",
+    "src/trader/adapters/binance/recon_reads.py",
+    "src/trader/sys/control/authority.py",
+    "src/trader/sys/control/live_gate.py",
+    "src/trader/sys/service/trade_wiring.py"
+  ],
+  "sim_current_sources": [
+    "src/trader/adapters/sim/__init__.py"
+  ],
+  "paper_current_sources": [
+    "src/trader/adapters/paper/__init__.py"
+  ],
+  "concrete_contracts": [
+    {
+      "boundary": "write result",
+      "current": "L0 VenueWrites seven verbs return VenueResult[snapshot]; actual accepted BinanceTradeFace returns ClassifiedWriteOutcome, which supplies no fill/average/exchange snapshot.",
+      "required": "Explicitly reconcile existing L0 return contract for production classifier without fabricating VenueOrder/VenueResult; keep simulation/paper native snapshot behavior. Dispatch/ExecutionReport must keep state null until real read/stream verification."
+    },
+    {
+      "boundary": "native risk to tx1",
+      "current": "RiskEngine uses MemoryRiskRepository. DecisionReceipt has actual ledger_after/states_after/context/records/cash, public lookup(EvaluationRequest/RecheckRequest), read(book), admission(book), apply_lifecycle. Memory is_durable is LiteralFalse. SqlRiskStore implements legacy load_scope/load/save/scenario only, not DecisionReceipt/PreparedDecision owner. SQL tx1 requires existing native RiskCheckRow and exact audited ReservationRepository snapshot then mark_dispatched CAS.",
+      "required": "Claim a real integrated publication/lifecycle/recovery bridge retaining original risk derive/approval verifier and actual SQL audit+H1 ledger. No caller-supplied invented reservation, no changing is_durable toTrue, no declaring an audit tap alone to be complete durable receipts. Engine cannot double-reserve or omit native Memory lifecycle after SQL dispatch/fill/release."
+    },
+    {
+      "boundary": "admission/settings/observed position",
+      "current": "IntentIntake ownership input is explicit OccupiedInstruments DATA; no actual authority LiveGate/settings/position producer or ExecutionReport implementation.",
+      "required": "Use actual durable owned order/reservation/position state and native current preconditions; do not manufacture empty occupancy/defaultLIVE/approval callbacks."
+    },
+    {
+      "boundary": "production ports",
+      "current": "StoreDispatchContexts is qualified5cba1d14 actual auditedSENT read. Actual kernel boot producer and servicecomposition remainOPEN. RateGovernor exists but E8 RateSource binding/feedback must use the same governor; Registry/Profile/SoftwareLiveLock/read/SI5 suppliers cannot be invented.",
+      "required": "Allowedservice composition only; dispatch.py remainsDomain-only. Actualsigned reads go gate.read exactREAD rows. Root owns SI5; no crossimport or credentials."
+    },
+    {
+      "boundary": "durable effect execution",
+      "current": "Native fill producer+dedupe196436a3 and Bus2daf96ab are qualified; no Guard PROTECT_FILL/Reconciliation VERIFY_ORDER consumer.",
+      "required": "Idempotent actual Guard/Recon work keyed by event_id; ack only after durable work. Do not drop effects, replay outbox as rawexchangeinput, install fakehandler or turn a classification into verified state."
+    }
+  ],
+  "smallest_source_complete_next_goal": "Domain dispatcher+ExecEngine integration must bind real native risk receipt/SQL lifecycle and real preconditions before issuing token aftertx2. Claim exact engine.py/dispatch.py/L0 result-contract and corresponding actual producer bridge/test paths before edit; currentOWN2 remains frozen. If splitting prerequisites, first actual durable risk-publication bridge is the genuine blocker rather than anotherdata API.",
+  "next_checks": "Only changed/uncollected/failed/concretelyaffected selectors after frozenAST/request preflight; reuse current13 and oldGREEN evidence unlessinputcause. ActualfullE11Pfile/acceptance, ARM, mutations, integratedbatch, verifiedmerge/release/full5/6 remainOPEN."
+}

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\si2-recovery-v1\mutation-recovery\strict-linux-controller-v1\r5-direct-casefold-v1\run_direct_controls.py", line 85, in host
+    a=g.run_container(spec,O/"container.log",timeout_s=3600,echo=False);result.update(container_exit=a.exit_code,timed_out=a.timed_out,official_result=a.result);native=load(O/"result.json")
+                                                                                                                                                                        ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\si2-recovery-v1\mutation-recovery\strict-linux-controller-v1\r5-direct-casefold-v1\si2_common.py", line 34, in load
+    return json.loads(path.read_text(encoding="utf-8"))
+                      ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\r5-direct-casefold-v1\\native-controls\\result.json'

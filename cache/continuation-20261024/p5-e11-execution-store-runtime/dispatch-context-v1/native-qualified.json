@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "status": "BOUNDED_DISPATCH_CONTEXT_QUALIFIED",
+  "source_head": "0bb50a8cd4971656c5f2a566c45321c1ed07a4d7",
+  "source_count": 1585,
+  "manifest_sha256": "35072923f68fa373578269e915a4f12980c3945427cdc35230a642f372f156da",
+  "ZIP_sha256": "10960e8f9b8cfee6f4e0b504b9d3954a2537751c682937f1c966daa3e8997b56",
+  "native_result_sha256": "10fbf681cf7c66424e497bae6306f14c7878eac84ae5be9db344680ac755d3f8",
+  "source_proof_sha256": "806155291bba0097378212876e0f8fa3be978c22867496c5eed8f38ed2faa8e7",
+  "actual": {
+    "A": 19,
+    "B": 13,
+    "new_distinct_functional": 13,
+    "affected_architecture": 6,
+    "failure": 0,
+    "error": 0,
+    "skip": 0,
+    "deselected": 0
+  },
+  "raw_logs": {
+    "A": "24b4ae47d5d18c1fc2d25f099871aeabe8bb7485096acc8efbf46f075b3226e4",
+    "B": "d0316448da8668d895a433044abaf74f5f08004eea2c419ae47abc63dc666bda"
+  },
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "identity_before_after": true,
+  "owned_source_held": {
+    "src/trader/sys/service/production_ports.py": "cd0f7725cbbfcc67acc634545966d111177a3b0dc99438fb490e791ccc1ed684",
+    "tests/unit/execution/test_dispatch.py": "39d6c98e63ade0a53313f6991c06c0fd2e004bdc942ddb35a7a0ec8c93250536"
+  },
+  "qualified_scope": "Read-only actual DbJournal audited committed SENT/tx2 DispatchContextSource with exact record/column/wire/hash, explicit caller boot/deadline/horizon; native missing/CREATED/corruption/reboot/closed/queued deadline witnesses. No DispatchToken/send/authority/verified exchange report.",
+  "retained": "First style/formatRED and count erratum preserved; no old Store47/intake21/ACKED13/fill16/Bus5/E2 cohorts replay.",
+  "remaining": [
+    "Actual source of kernel boot id and allowed service wiring",
+    "Domain-only dispatch/ExecEngine with current risk/live/manual/position/settings preconditions and tx1/tx2 order",
+    "Native risk DecisionReceipt to actual SQL ledger/audit/intent lifecycle bridge",
+    "Real Registry/Rate/Profile/software phase/settings/SI5 gate/read producers",
+    "Durable Guard PROTECT_FILL and Recon VERIFY_ORDER consumers",
+    "Integrated batch review, authoritative complete phase gates/ARM/mutations/verified merge/release; E2 cold2.24 strict1.5RED"
+  ]
+}

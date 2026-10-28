@@ -1,0 +1,45 @@
+{
+  "collected": [
+    "test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+  ],
+  "calls": [
+    {
+      "id": "test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null,
+      "exception": null
+    }
+  ],
+  "node_origins": {
+    "test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path": {
+      "path": "tests/safebox/test_deny_entry_casefold.py",
+      "sha256": "99171eea4c0188e468f0935afaac7232c7fdcd758e0cdff11f7732dc4fe31944"
+    }
+  },
+  "phases": [
+    {
+      "id": "test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path",
+      "when": "setup",
+      "outcome": "passed"
+    },
+    {
+      "id": "test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path",
+      "when": "call",
+      "outcome": "passed"
+    },
+    {
+      "id": "test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path",
+      "when": "teardown",
+      "outcome": "passed"
+    }
+  ],
+  "phase_problems": [],
+  "telemetry_schema": "si2-r3-exact-causal-v1",
+  "pytest_root": "tests/safebox",
+  "pytest_config": {
+    "path": "tests/safebox/pytest.ini",
+    "sha256": "dcdd815ac1cd5f496b59e50f3e0db30cd328ff2e0d9c3b47fc377adc87220655"
+  },
+  "exit_status": 0
+}

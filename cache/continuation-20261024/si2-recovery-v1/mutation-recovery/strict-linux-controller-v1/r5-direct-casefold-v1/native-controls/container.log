@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+Traceback (most recent call last):
+  File "/casefold-control/run_direct_controls.py", line 94, in <module>
+    if __name__=="__main__":raise SystemExit(inner()if sys.argv[1]=="inner"else host())
+                                             ~~~~~^^
+  File "/casefold-control/run_direct_controls.py", line 43, in inner
+    require(sha(P.read_bytes())==PAYLOAD_SHA,"original payload");x=next(x for x in load(P)["mutations"]if x["id"]=="X13");require(len(x["edits"])==1 and x["edits"][0]["file"]==TARGET,"original X13")
+                ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/casefold-payload/payload.json'
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T14:37:51.238960+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55652, "steps": {"snapshot": {"exit": 0, "seconds": 23.1, "tail": "{\"files\": 1531, \"directories\": 156, \"skipped\": 0}", "files": 1531, "directories": 156, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "run": {"exit": 1, "seconds": 38.3, "tail": ""}}}

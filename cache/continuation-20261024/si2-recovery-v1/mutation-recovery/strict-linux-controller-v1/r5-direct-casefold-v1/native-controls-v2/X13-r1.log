@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_permanent_deny_matches_uppercase_path __________________
+
+    def test_permanent_deny_matches_uppercase_path() -> None:
+        entry = DenyEntry(
+            match=DenyMatch.SUBSTRING,
+            value="batch",
+            methods=frozenset({"*"}),
+            excepts=(),
+            why="4.6: batch requests are refused by name",
+        )
+>       assert entry.refuses("GET", "fapi.binance.com", "/fapi/v1/BATCHORDERS", {})
+E       AssertionError: assert False
+E        +  where False = refuses('GET', 'fapi.binance.com', '/fapi/v1/BATCHORDERS', {})
+E        +    where refuses = DenyEntry(match=<DenyMatch.SUBSTRING: 'token'>, value='batch', methods=frozenset({'*'}), excepts=(), why='4.6: batch requests are refused by name', allowed=None, refused=None, path=None).refuses
+
+tests/safebox/test_deny_entry_casefold.py:14: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path
+1 failed in 0.64s

@@ -8,7 +8,13 @@ from pathlib import Path
 import pytest
 
 from tests.unit.paper import DEADLINE, order, rig
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.repos.base import Repository, effect_hash, effect_key, sql_values
+from trader.store.repos.models import PaperOrderRow
+from trader_domain.canonical_json import CanonicalJsonError
 from trader_domain.exchange_models import Side
+from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec, paper_decimal_text
+from trader_domain.risk_intent import RiskBook
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent
@@ -166,6 +172,47 @@ def test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails(
             assert after is not None
             assert after.transition.state.engines[0].quantity == 0
             assert len(after.transition.state.engines[0].fills) == 2
+            # The original generic Store consumer, not a Paper-only decoder, verifies400.
+            codec = PaperMoneyCodec.DERIVED_V1
+            context = AuditContext("SYSTEM", "paper.codec.control", RiskBook.PAPER)
+            generic = Repository(r.owner, context, money_codec=codec)
+            closing = after.transition.state.engines[0].orders[-1]
+            persisted = generic.get(PaperOrderRow, closing.order_id)
+            assert persisted is not None
+            assert persisted.avg_price == closing.fills[0].price
+            assert persisted.avg_price is not None
+            assert len(persisted.avg_price.as_tuple().digits) == 400
+            with pytest.raises(CanonicalJsonError, match="exchange bounds"):
+                sql_values(persisted)
+            payload = r.owner.call(
+                lambda writer: AuditLog(writer, r.clock).payload(after.audit_sequence)
+            )
+            assert payload[PAPER_MONEY_CODEC_FIELD] == codec.value
+            assert payload["effects"][effect_key(persisted, money_codec=codec)] == effect_hash(
+                persisted, money_codec=codec
+            )
+            r.owner.call(lambda writer: AuditLog(writer, r.clock).verify())
+            exact_text = paper_decimal_text(persisted.avg_price)
+            r.owner.call(
+                lambda writer: writer.execute(
+                    "UPDATE paper_order SET avg_price=? WHERE client_id=?",
+                    ("80", closing.order_id),
+                )
+            )
+            with pytest.raises(AuditIntegrityError, match="MATERIALIZED_EFFECT_CHANGED"):
+                generic.get(PaperOrderRow, closing.order_id)
+            with pytest.raises(AuditIntegrityError, match="MATERIALIZED_EFFECT_CHANGED"):
+                r.repo.latest(r.settings.scope)
+            r.owner.call(
+                lambda writer: writer.execute(
+                    "UPDATE paper_order SET avg_price=? WHERE client_id=?",
+                    (exact_text, closing.order_id),
+                )
+            )
+            r.restart()
+            assert r.repo.latest(r.settings.scope) == after
+            reopened = Repository(r.owner, context, money_codec=codec)
+            assert reopened.get(PaperOrderRow, closing.order_id) == persisted
             delivered = [event async for event in r.venue.events()]
             accounts = [event for event in delivered if isinstance(event, AccountEvent)]
             assert accounts
@@ -267,9 +314,14 @@ def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
 def test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids(tmp_path: Path) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "paper") as r:
+            r.inputs.bids = ((Decimal(98), Decimal(100)),)
             p = r.settings.profiles[0]
-            req = order(p, quantity="2")
+            req = order(p, quantity="2", price="100")
             await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            # Establish GTC resting on the original book after the measured20ms acknowledgement.
+            r.inputs.publish()
+            await r.venue.refresh()
+            r.inputs.asks = ((Decimal(99), Decimal(1)),)
             r.inputs.publish(new_book=True)
             await r.venue.refresh()
             # A real second book update replenishes one unit without advancing the clock.
@@ -278,6 +330,7 @@ def test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids(tmp_
             fills = saved.transition.state.engines[0].fills
             assert len(fills) == 2
             assert fills[0] == fills[1]
+            assert all(fill.maker for fill in fills)
             native = await r.venue.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
             assert native.snapshot is not None
             expected = (f"PAPERF-{p.key.text}-1", f"PAPERF-{p.key.text}-2")

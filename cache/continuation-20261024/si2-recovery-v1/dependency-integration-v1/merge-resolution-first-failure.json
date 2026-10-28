@@ -1,0 +1,7 @@
+{
+  "status": "STATIC_RESOLUTION_PREFLIGHT_STOPPED_BEFORE_SOURCE_EDIT",
+  "cause": "SI3 branch HANDOFF predates SI2 row; assumed matching row was absent. Assert stopped dependent writes/commit/push.",
+  "native_runs": 0,
+  "product_changes": 0,
+  "resolution": "Use latest canonical coordination HANDOFF as conflict preimage, preserve all other current entries and replace ONLY this SI2 Now/row/summary."
+}

@@ -1,0 +1,58 @@
+{
+  "source": "ba54513426968aab4110aeb83439f4b324127268",
+  "archive_sha256": "8b67d96cf02ee42d3f079390f28798ad3dcee2f860a010f9473f0b7a0ea5265e",
+  "files": 1546,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "legs": [
+    {
+      "leg": "A",
+      "exit": 0,
+      "source_unchanged": true,
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_unchanged": true,
+      "log_sha256": "330f70cf22570dcb08cc98f438f1799159287551ed3b1663932d3d90b40e1f8e",
+      "summary": {
+        "label": "P6-SI4-SCOPE-REPAIR-FIRST-A-20261028",
+        "head": "unknown",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-10-28T07:15:33.149349+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 76164,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 20.4,
+            "tail": "{\"files\": 1546, \"directories\": 158, \"skipped\": 0}",
+            "files": 1546,
+            "directories": 158,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.4,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 0,
+            "seconds": 63.6,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 14
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "strict_qualified": true
+    }
+  ],
+  "phase_acceptance": "OPEN",
+  "status": "RUNNING"
+}

@@ -1,0 +1,27 @@
+{
+  "status": "AST_PREFLIGHT_ONLY_NATIVE_PENDING",
+  "selectors": [
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_the_clock_module_really_reads_the_host_clock",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "literal_nodes_preflighted": true,
+  "reserved_request_absent": true,
+  "tools": [
+    "ruff-check",
+    "ruff-format",
+    "mypy",
+    "lint-imports",
+    "lock-verify"
+  ],
+  "reason": "SI3 dependency changes installed SafeBox module graph, scope grants, clock registration and manifest; SI2 resources and own module set must coexist. This is affected-input qualification, no old523 or wheel11 or wholevaultcohort replay.",
+  "no_full_gate_or_mutation_release": true,
+  "effective_si_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-sealed-intake-v1\\oracle-fixture-repair-v1\\finite59-v1\\runs\\SI4-SEAL36-1029\\A-NEW_SI4_INTAKE_LOCAL_PASSPHRASE_VALIDATION\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T21:42:27.143972+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 80016,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.1,
+        "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}",
+        "files": 1559,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+              "kind": "failed",
+              "fingerprint": "051255dfebc7c6187d563b26e7a2ebe4918296b5bcaa84823059418973079019",
+              "lines": [
+                "E       Failed: DID NOT RAISE IntakeRefusedError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

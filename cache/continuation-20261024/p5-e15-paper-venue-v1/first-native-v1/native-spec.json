@@ -1,0 +1,38 @@
+{
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/paper",
+      "tests/contract/venue/test_paper_venue.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ],
+    "B": [
+      "tests/unit/paper",
+      "tests/contract/venue/test_paper_venue.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 35,
+    "B": 35
+  },
+  "labels": {
+    "A": "P5-E15-PAPER-FIRST-A-20261029",
+    "B": "P5-E15-PAPER-FIRST-B-20261029"
+  },
+  "fail_fast": true,
+  "scope": "Only19 new actual Paper/contract cases +9 exact grant controls +7 affected architecture. No E10/whole8/finite4 replay."
+}

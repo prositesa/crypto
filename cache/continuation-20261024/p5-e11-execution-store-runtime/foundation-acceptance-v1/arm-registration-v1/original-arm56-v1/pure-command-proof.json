@@ -1,0 +1,30 @@
+{
+  "status": "PURE_ORIGINAL_ARM_COMMAND_ADMISSION_AND_PARSER_EQUIVALENCE_GREEN",
+  "source": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "original": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "arm64",
+    "--"
+  ],
+  "admitted": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "arm64"
+  ],
+  "same_original_parser_dispatch_namespace": {
+    "command": "inner",
+    "mode": "arm64",
+    "only": null,
+    "leg": "B",
+    "rest": []
+  },
+  "source_UID_validator_AST_sha256": "4cc815fb5d25bb639544c4eca25b3b291beddae9f025aeeb237ffec26aa59cba",
+  "all56_file_AST_and_literal_request_names_valid": true,
+  "product_or_broker_changes": 0,
+  "Docker_or_native": 0
+}

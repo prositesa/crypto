@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=ff814aff9f6c63441c24e9bbe43048808e208fdfbcd2926479f4c69b4858de37 tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76b4d61d43e0>
+values = {'api_key_id': 'SYNTHETIC_OKX_ID', 'secret': 'SYNTHETIC', 'passphrase': 'SYNTHETIC', 'ready': True}
+
+    @pytest.mark.parametrize(
+        "values",
+        [
+            {},
+            {"api_key_id": "SYNTHETIC_OKX_ID", "secret": "SYNTHETIC"},
+            {"api_key_id": "SYNTHETIC_OKX_ID", "secret": "", "passphrase": "SYNTHETIC"},
+            {"api_key_id": "SYNTHETIC_OKX_ID", "secret": "SYNTHETIC", "passphrase": "bad\npassphrase"},
+            {"api_key_id": "bad\nidentifier", "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
+            {"api_key_id": True, "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
+            {
+                "api_key_id": "SYNTHETIC_OKX_ID",
+                "secret": "SYNTHETIC",
+                "passphrase": "SYNTHETIC",
+                "ready": True,
+            },
+            {"api_key_id": "SYNTHETIC_ID", "secret": "SYNTHETIC", "passphrase": "SYNTHETIC"},
+        ],
+    )
+    def test_authenticated_but_invalid_credentials_are_not_exported_or_saved(
+        monkeypatch: pytest.MonkeyPatch, values: object
+    ) -> None:
+        slot = session(monkeypatch)
+        packet = reference_seal(slot.offer, canonical(values))
+>       with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IntakeRefusedError
+
+tests/safebox/vault/test_intake.py:431: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]
+1 failed in 1.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:42:00.284456+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80024, "steps": {"snapshot": {"exit": 0, "seconds": 19.0, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]", "kind": "failed", "fingerprint": "051255dfebc7c6187d563b26e7a2ebe4918296b5bcaa84823059418973079019", "lines": ["E       Failed: DID NOT RAISE IntakeRefusedError"]}], "skips": {}}}}}

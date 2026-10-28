@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=029396148bcab3daff847cdf090dab7d2a55444077afaa78fdc2413b9d51152a tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70c35f9383e0>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x70c35f750440>
+
+    def test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled(
+        monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        masker = Masker()
+        slot = session(monkeypatch, masker=masker)
+        signer = slot.consume(VECTORS[0]["envelope_utf8"].encode(), device_binding=DEVICE)
+        try:
+            with caplog.at_level(logging.WARNING):
+                logging.getLogger(__name__).warning("slot=%r signer=%s", slot, signer)
+            for value in VECTORS[0]["credentials"].values():
+                assert type(value) is str
+                assert value not in slot.offer.encode().decode()
+                assert value not in " ".join(row.getMessage() for row in caplog.records)
+>               assert value not in masker.mask(value)
+E               AssertionError: assert 'SYNTHETIC_INTAKE_SECRET_PUBLIC' not in 'SYNTHETIC_INTAKE_SECRET_PUBLIC'
+E                 
+E                 'SYNTHETIC_INTAKE_SECRET_PUBLIC' is contained here:
+E                   SYNTHETIC_INTAKE_SECRET_PUBLIC
+
+tests/safebox/vault/test_intake.py:449: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tests.safebox.vault.test_intake:test_intake.py:444 slot=*** signer=***
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled
+1 failed in 1.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:43:18.909796+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79824, "steps": {"snapshot": {"exit": 0, "seconds": 18.6, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled", "kind": "failed", "fingerprint": "7caedb69a4e1e600f1c3d584fcca8bc68199c81410e4fe5ae56527f3d6599350", "lines": ["E               AssertionError: assert 'SYNTHETIC_INTAKE_SECRET_PUBLIC' not in 'SYNTHETIC_INTAKE_SECRET_PUBLIC'", "E", "E                 'SYNTHETIC_INTAKE_SECRET_PUBLIC' is contained here:", "E                   SYNTHETIC_INTAKE_SECRET_PUBLIC"]}], "skips": {}}}}}

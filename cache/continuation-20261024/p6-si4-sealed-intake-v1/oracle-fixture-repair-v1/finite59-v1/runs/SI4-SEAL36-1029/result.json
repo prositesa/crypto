@@ -1,0 +1,347 @@
+{
+  "status": "RUNNING",
+  "source_head": "fe2f633d70b4cdf9f203d0ca3a969d1c109d0cfe",
+  "bundle": {
+    "controller.py": "8118e15b9a0389f75cfde82f1fa79c97f68bc7d379e4887e2860837d1de58b4e",
+    "common.py": "586d72e319477cb38d9caccfacc976d38168f46f86d3e87632bc89ecc3e64c77",
+    "observer.py": "36b6196978dcc997e2903864dc218e44f2011b326261c4fec64c2dbbe1abeb0b",
+    "catalog.json": "fe2e3b539366cfd6a18d43ad60f6feb501cc832d133586f5dc7597a78e3b2bb6",
+    "policy.json": "bb8f3ddd21539b427eae314f9c92198e7efce1e98d0e32f8c5a74e34fd904e2c",
+    "baseline.json": "b8ab9f7f38ab45eb013ae337ae7cdab2cdb5902e462d7ecab3125fa6d90c3251"
+  },
+  "ROOT_release_sha256": "7a520eccf52ad50c16149edc4b30ec1d4dd2912a134e3622b792cc5a663ae848",
+  "rounds": [
+    {
+      "leg": "A",
+      "mutations": [
+        {
+          "id": "NEW_SI4_INTAKE_UNKNOWN_CREDENTIAL_FIELD",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_UNKNOWN_CREDENTIAL_FIELD",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "95006cd0578704980852c72958ba72344982bad2f112c3865a60de35acd0a752",
+            "log_sha256": "0bc21177b1937cc8b881bf549af76eaffd3096b5eb6cc9ec94c3fec5252d6c30",
+            "observation_sha256": "ab3e5a6eeaba442ffa2bc731a2d8d562bd271ec9d1dddaaf32ad0b59dbf0499b",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_LOCAL_PASSPHRASE_VALIDATION",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_LOCAL_PASSPHRASE_VALIDATION",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "e1b1700352299ac161f28a18839456fa5e35240988cd2d471dc40aa85d247a13",
+            "log_sha256": "6125f2d58d108b7ab74a2dd5a189ffe7ac744a6884619dfddcad4a561d4ff5ca",
+            "observation_sha256": "b91f8d7000ebc50a7decbf5b7f8db765a2ad6fbf7a1b36574703aa4dc3a78c43",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_MASK_API_ID",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_MASK_API_ID",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "2dddb5f6ba9437a05f7585952ecfd0e58703362865a7daf0c15925a5a4c05563",
+            "log_sha256": "840c88f2ace4c70cf1f5b1f0e8f061025f66a15d6e02a82bd9bc6d0547937b67",
+            "observation_sha256": "1b1e5b6c26eb4eeff4d7c32698d58eee5d4bb112cb2b957c00827e3424a5dc9b",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_MASK_SECRET",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_MASK_SECRET",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "adcd0726be4f98a507b5d2615e0848c172f7fa5237ca375b3f01da86e09377ce",
+            "log_sha256": "6d6259034e4d798100f8ad93cf8343ddaa83fee4051e00a9a82befb3d6591d25",
+            "observation_sha256": "1b1e5b6c26eb4eeff4d7c32698d58eee5d4bb112cb2b957c00827e3424a5dc9b",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_MASK_PASSPHRASE",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_MASK_PASSPHRASE",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "d06d01de27f79560f83ec9d50da929660fbfead75657979aa8d8440466a3d948",
+            "log_sha256": "9d9b16bcb4fa9d29d2645092d8056698ecc15badabcac792335c177135fcd2f0",
+            "observation_sha256": "1b1e5b6c26eb4eeff4d7c32698d58eee5d4bb112cb2b957c00827e3424a5dc9b",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_REFUSAL_WIPE_SECRET",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_REFUSAL_WIPE_SECRET",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "d6f0004b89f1cc9bc1693115748e70bf25f2d6309b80d5987c6f6b11bde5f5d7",
+            "log_sha256": "bf7ee32b4fba6169ab3fa9ec311f3188a99cd3e0487d07dd5a0775a469975f95",
+            "observation_sha256": "86458ca553a45d19dd76bf3a02f199ab0cab82529e7ec70886c81fdac5394e18",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_REFUSAL_WIPE_PASSPHRASE",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_REFUSAL_WIPE_PASSPHRASE",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "e5fd9051831578a487047bd3e177ba6bb0a0f1820b2d4d41de4903a1a89160bb",
+            "log_sha256": "a48623f59dd770aa0659b3c64a6234e3219cdddbcd4e162dc35661f79b2bc3ac",
+            "observation_sha256": "86458ca553a45d19dd76bf3a02f199ab0cab82529e7ec70886c81fdac5394e18",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_SUCCESS_OWNERSHIP_TRANSFER",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_SUCCESS_OWNERSHIP_TRANSFER",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "c1eac684fe0687799206694ca1c4906f2d866f722a523c0a3e600236b76f3fc6",
+            "log_sha256": "caa103764ef8275e3e775748f9dd640449d09a5b2d573042736c99def5183541",
+            "observation_sha256": "68d6245fb1afda35a02bac75cc716e2c4e6bb4895b7fa2640be939c028aad237",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_CANCEL_PRIVATE_RELEASE",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_CANCEL_PRIVATE_RELEASE",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "aae104b3ba7ded9638395ccd5ed3b1952196b3e2ce3eff35ff657c369252de67",
+            "log_sha256": "935511428f938c771ac474e9c0590f3a52082fafd23ee677e1c24324e9b81c06",
+            "observation_sha256": "7704c19d08f1867b98545e51cb3b7da4cb71bc69b5ba94c8c66ad60c176278f0",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        },
+        {
+          "id": "NEW_SI4_INTAKE_FRESH_SERVER_ID",
+          "killed": true,
+          "trial": {
+            "name": "A-NEW_SI4_INTAKE_FRESH_SERVER_ID",
+            "leg": "A",
+            "selectors": [
+              "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault"
+            ],
+            "expected_ids": [
+              "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault"
+            ],
+            "outcomes": {
+              "failed": 1
+            },
+            "exit": 1,
+            "raw_sha256": "7fba93cbc94b41e941350aaafe2d11b17a5e9250b91fcf52144ed79c3fff1de8",
+            "log_sha256": "adce7c07951863b3ae24e9c02e36fe60b0c4abc4b60e7439747a323eeaa841af",
+            "observation_sha256": "c4a215b7b3d41f8f9d46d20ab52a29b4bc177bc007d5be9e2eaff9d4a51f9276",
+            "native_WORK_pristine_restored": true,
+            "source_ZIP_controls_release_before_after_exact": true
+          },
+          "trial_source_pristine_restored": true
+        }
+      ],
+      "retained_mutations": [
+        "NEW_SI4_INTAKE_DEVICE_BINDING",
+        "NEW_SI4_INTAKE_CONSUMED_BEFORE_CRYPTO",
+        "NEW_SI4_INTAKE_SINGLE_WINNER",
+        "NEW_SI4_INTAKE_TTL_EXPIRY",
+        "NEW_SI4_INTAKE_CLOCK_ROLLBACK",
+        "NEW_SI4_INTAKE_TTL_UNITS",
+        "NEW_SI4_INTAKE_SIZE_BOUND",
+        "NEW_SI4_INTAKE_UNKNOWN_ENVELOPE_FIELD",
+        "NEW_SI4_INTAKE_EXACT_INT_VERSION",
+        "NEW_SI4_INTAKE_CONTEXT_INTAKE_ID",
+        "NEW_SI4_INTAKE_CONTEXT_VENUE",
+        "NEW_SI4_INTAKE_CONTEXT_PURPOSE",
+        "NEW_SI4_INTAKE_CANONICAL_ENVELOPE",
+        "NEW_SI4_INTAKE_CANONICAL_BASE64URL",
+        "NEW_SI4_INTAKE_RAW_POINT_FORM",
+        "NEW_SI4_INTAKE_EXACT_IV12",
+        "NEW_SI4_INTAKE_DUPLICATE_PLAINTEXT"
+      ],
+      "pristine": {
+        "name": "A-pristine",
+        "leg": "A",
+        "selectors": [
+          "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+          "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values7]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+          "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+          "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+          "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+          "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+          "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+          "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+          "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+          "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+          "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+          "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt"
+        ],
+        "expected_ids": [
+          "tests/safebox/vault/test_intake.py::test_actual_sdk_key_and_server_identifier_are_fresh_and_only_public_points_leave_vault",
+          "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values3]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values6]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_but_invalid_credentials_are_not_exported_or_saved[values7]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]",
+          "tests/safebox/vault/test_intake.py::test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto[okx-over-limit]",
+          "tests/safebox/vault/test_intake.py::test_backwards_clock_refuses_relative_to_creation_before_crypto",
+          "tests/safebox/vault/test_intake.py::test_canaries_are_masked_and_no_sensitive_owner_can_be_copied_or_pickled",
+          "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[device-SYNTHETIC]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[intake_id-ffffffffffffffffffffffffffffffff]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[purpose-RENEW]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[v-True]",
+          "tests/safebox/vault/test_intake.py::test_exact_envelope_fields_and_canonical_binary_are_required_once[venue-bybit]",
+          "tests/safebox/vault/test_intake.py::test_noncanonical_base64url_pad_bits_refuse_before_crypto",
+          "tests/safebox/vault/test_intake.py::test_public_valid_payload_cannot_mask_a_wire_or_authentication_fault[whitespace]",
+          "tests/safebox/vault/test_intake.py::test_public_webcrypto_acceptance_has_an_explicit_assertion_witness[okx-connect]",
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[compressed-point]",
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[duplicate-plaintext]",
+          "tests/safebox/vault/test_intake.py::test_sdk_valid_authenticated_inputs_still_obey_exact_wire_contract[iv-11]",
+          "tests/safebox/vault/test_intake.py::test_session_is_consumed_before_crypto_and_cannot_be_replayed",
+          "tests/safebox/vault/test_intake.py::test_ttl_boundary_and_invalid_monotonic_clock_refuse_before_crypto[600000000000]",
+          "tests/safebox/vault/test_intake.py::test_two_concurrent_submits_have_exactly_one_native_decryption_winner",
+          "tests/safebox/vault/test_intake.py::test_wrong_device_data_is_not_an_authority_bypass_or_a_decrypt_attempt"
+        ],
+        "outcomes": {
+          "passed": 24
+        },
+        "exit": 0,
+        "raw_sha256": "0f8ec4602ae80401b37c50ec6764e4eab3be51321ccab5ca68eec3212e25facf",
+        "log_sha256": "730361310b0aa7b4d2131d76ca6b588fc9425895d1386f432504c3079245b774",
+        "observation_sha256": "b58922e6539878eee28a0ce8e3d6a0acb081ca04937d6b2f31888dc04bba976f",
+        "native_WORK_pristine_restored": true,
+        "source_ZIP_controls_release_before_after_exact": true
+      }
+    }
+  ],
+  "native_trials": 11,
+  "mutant_trials": 10,
+  "full_phase_acceptance": false
+}

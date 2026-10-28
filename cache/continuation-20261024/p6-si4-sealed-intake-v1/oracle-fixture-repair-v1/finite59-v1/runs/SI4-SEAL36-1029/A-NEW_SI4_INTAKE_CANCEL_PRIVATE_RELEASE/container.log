@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=7ed3faeb9c2089b2536a7e4c5d4c2a10a8fe8723ab153c9fab5d87ee3fc8bfe9 tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_cancel_releases_the_actual_ephemeral_private_reference __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x738d85bc03e0>
+
+    def test_cancel_releases_the_actual_ephemeral_private_reference(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        with session(monkeypatch) as slot:
+            original_private = slot._private
+            assert isinstance(original_private, ec.EllipticCurvePrivateKey)
+>       assert slot._private is None
+E       assert <cryptography.hazmat.bindings._rust.openssl.ec.ECPrivateKey object at 0x738d85f901d0> is None
+E        +  where <cryptography.hazmat.bindings._rust.openssl.ec.ECPrivateKey object at 0x738d85f901d0> = ***._private
+
+tests/safebox/vault/test_intake.py:761: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference
+1 failed in 1.09s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:45:30.771500+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78664, "steps": {"snapshot": {"exit": 0, "seconds": 18.2, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_cancel_releases_the_actual_ephemeral_private_reference", "kind": "failed", "fingerprint": "7faaa6e8a7b0629a12cbd26c2851b1b02a8897fce51ae32455d9144c834b5dbe", "lines": ["E       assert <cryptography.hazmat.bindings._rust.openssl.ec.ECPrivateKey object at 0x?> is None", "E        +  where <cryptography.hazmat.bindings._rust.openssl.ec.ECPrivateKey object at 0x?> = ***._private"]}], "skips": {}}}}}

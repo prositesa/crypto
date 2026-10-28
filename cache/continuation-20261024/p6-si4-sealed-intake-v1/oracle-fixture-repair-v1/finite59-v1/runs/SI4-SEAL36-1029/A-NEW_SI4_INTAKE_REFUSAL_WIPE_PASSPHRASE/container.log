@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=ff9b60b4a696d16b6cfb3d31a204edbbeefc63f119fd1be64fa2833dfadcc75b tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7395826243e0>
+field = 'api_key_id'
+
+    @pytest.mark.parametrize("field", ["api_key_id", "passphrase"])
+    def test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers(
+        monkeypatch: pytest.MonkeyPatch, field: str
+    ) -> None:
+        from trader_safebox.vault.secret import Secret  # noqa: PLC0415 -- Observe the real class locally without changing any original module input.
+    
+        slot = session(monkeypatch)
+        values = {**VECTORS[0]["credentials"], field: "bad" + chr(10) + field}
+        packet = reference_seal(slot.offer, canonical(values))
+        created: list[Secret] = []
+        original = Secret.from_text
+    
+        def observed(text: str) -> Secret:
+            owner = original(text)
+            created.append(owner)
+            return owner
+    
+        monkeypatch.setattr(Secret, "from_text", observed)
+        try:
+            with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+                slot.consume(packet, device_binding=DEVICE)
+            assert len(created) == 2
+            for owner in created:
+>               assert owner.is_wiped
+E               assert False
+E                +  where False = ***.is_wiped
+
+tests/safebox/vault/test_intake.py:678: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]
+1 failed in 1.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T21:44:35.902055+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80040, "steps": {"snapshot": {"exit": 0, "seconds": 19.6, "tail": "{\"files\": 1559, \"directories\": 160, \"skipped\": 0}", "files": 1559, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_intake.py::test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers[api_key_id]", "kind": "failed", "fingerprint": "12ec7c3ccbfbd77280b70180b8d5b17984faadfacbc0e0ed9cb207db25001359", "lines": ["E               assert False", "E                +  where False = ***.is_wiped"]}], "skips": {}}}}}

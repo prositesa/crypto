@@ -1,0 +1,247 @@
+{
+ "label": "P5-E15-PAPER-FIRST-A-20261029",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit",
+  "failed: tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id",
+  "failed: tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers",
+  "failed: tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+  "failed: tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link",
+  "failed: tests/unit/paper/test_market.py::test_public_snapshot_is_detached_complete_and_restores_consumed_budget",
+  "failed: tests/unit/paper/test_market.py::test_market_refuses_changed_bytes_under_same_book_identity",
+  "failed: tests/unit/paper/test_market.py::test_snapshot_refuses_future_serial_malformed_native_time_and_detaches_models",
+  "failed: tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book",
+  "failed: tests/unit/paper/test_market.py::test_native_income_malformed_time_or_type_is_refused_before_restore",
+  "failed: tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book",
+  "failed: tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+  "failed: tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries",
+  "failed: tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+  "failed: tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity",
+  "failed: tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal",
+  "failed: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float"
+ ],
+ "started_utc": "2026-10-28T21:44:53.957073+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 117724,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.0,
+   "tail": "{\"files\": 1611, \"directories\": 161, \"skipped\": 0}",
+   "files": 1611,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 39.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 17,
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_market.py::test_public_snapshot_is_detached_complete_and_restores_consumed_budget",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_market.py::test_market_refuses_changed_bytes_under_same_book_identity",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_market.py::test_snapshot_refuses_future_serial_malformed_native_time_and_detaches_models",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_market.py::test_native_income_malformed_time_or_type_is_refused_before_restore",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float",
+      "kind": "failed",
+      "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

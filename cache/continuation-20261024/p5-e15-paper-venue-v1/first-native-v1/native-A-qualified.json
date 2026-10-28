@@ -1,0 +1,49 @@
+{
+  "leg": "A",
+  "source_head": "82b974112666633128d5c9fb3fb0a66b6bfda69b",
+  "source_files": 1611,
+  "ZIP": "4bd9b26087c885ccd8c0054ed3298dd53a8abcb892dc3b586b211748cb8dbe4e",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 1,
+  "actual_passed": 18,
+  "outcomes": {
+    "failed": 17,
+    "passed": 18
+  },
+  "problems": [
+    "official process/verdict/findings",
+    "nonpassing/missing cases"
+  ],
+  "source_archive_controls_before_after_held": true,
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-PAPER-SOURCE-20261029\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E15-PAPER-FIRST-A-20261029",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/unit/paper",
+    "tests/contract/venue/test_paper_venue.py",
+    "tests/unit/boundary/test_scope_paper_rule.py",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+    "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+    "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+    "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-PAPER-SOURCE-20261029\\source\\.cache\\linux-gate\\P5-E15-PAPER-FIRST-A-20261029\\run-0001\\summary.json",
+  "summary_sha256": "a18ebfed044ebea1cdfc41f900bacac324ed43e1e202e7d4653732a147b19902",
+  "raw_sha256": "dda058780733a56963df0e323e2be17e432115dc99f40036369e8ab7a020cc98",
+  "whole_E15_or_PAPER_financial_restored": false
+}

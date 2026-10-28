@@ -1,0 +1,11 @@
+line-too-long: Line too long (106 > 100)
+   --> src\trader_domain\mark_price_klines.py:108:101
+    |
+106 |             ):
+107 |                 raise ValueError(
+108 |                     "mark bar is unaligned, outside requested window, or not closed at original clock cut"
+    |                                                                                                     ^^^^^^
+109 |                 )
+    |
+
+Found 1 error.

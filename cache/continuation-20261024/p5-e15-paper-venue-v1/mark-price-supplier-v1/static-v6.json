@@ -1,0 +1,24 @@
+{
+  "scope": [
+    "src/trader/adapters/binance/parse_mark_price_klines.py",
+    "tests/unit/binance_market/test_mark_price_klines.py"
+  ],
+  "steps": [
+    {
+      "step": "ruff",
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "step": "format",
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "step": "mypy",
+      "exit": 0,
+      "log_sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8"
+    }
+  ],
+  "native": 0
+}

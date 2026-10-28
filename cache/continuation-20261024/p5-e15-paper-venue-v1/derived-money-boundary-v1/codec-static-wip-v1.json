@@ -1,0 +1,32 @@
+{
+  "status": "RED_SOURCE_WIP_NATIVE0",
+  "paths": [
+    "src/trader_domain/paper_money.py",
+    "src/trader/store/repos/base.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader_domain/paper_ports.py"
+  ],
+  "pins": {
+    "src/trader_domain/paper_money.py": "e8d296a35736436ef2a7adcfdb78804645f149936950fa5aa29d9b1f8d338cac",
+    "src/trader/store/repos/base.py": "2ab776e54bb45325168f738a4174cc8c9a1594c05bbc33cd06ca662deef8c787",
+    "src/trader/store/repos/paper.py": "759bc244c83a4a1d2cdb4b6b76f56e6de49463e9fe6e02ec99a0fc40954c3b16",
+    "src/trader_domain/paper_ports.py": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220"
+  },
+  "results": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 1,
+      "stdout": "src\\trader\\store\\repos\\base.py:58: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\store\\repos\\base.py:90: error: Incompatible return value type (got \"dict[str, JsonValue]\", expected \"dict[str, object]\")  [return-value]\nsrc\\trader\\store\\repos\\base.py:90: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\nsrc\\trader\\store\\repos\\base.py:90: note: Consider using \"Mapping\" instead, which is covariant in the value type\nsrc\\trader\\store\\repos\\base.py:95: error: Incompatible return value type (got \"dict[str, JsonValue]\", expected \"dict[str, object]\")  [return-value]\nsrc\\trader\\store\\repos\\base.py:95: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\nsrc\\trader\\store\\repos\\base.py:95: note: Consider using \"Mapping\" instead, which is covariant in the value type\nsrc\\trader\\store\\repos\\base.py:226: error: Argument 1 to \"_stored_codec\" has incompatible type \"dict[str, JsonValue]\"; expected \"dict[str, object]\"  [arg-type]\nsrc\\trader\\store\\repos\\base.py:226: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\nsrc\\trader\\store\\repos\\base.py:226: note: Consider using \"Mapping\" instead, which is covariant in the value type\nsrc\\trader\\store\\repos\\base.py:347: error: Argument 1 to \"codec_payload\" has incompatible type \"dict[str, Collection[int | float | str | bytes | None]]\"; expected \"dict[str, object]\"  [arg-type]\nsrc\\trader\\store\\repos\\base.py:347: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\nsrc\\trader\\store\\repos\\base.py:347: note: Consider using \"Mapping\" instead, which is covariant in the value type\nsrc\\trader\\store\\repos\\base.py:375: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\store\\repos\\base.py:427: error: Incompatible types in assignment (expression has type \"dict[str, object]\", variable has type \"dict[str, Collection[int | float | str | bytes | None]]\")  [assignment]\nsrc\\trader\\store\\repos\\base.py:427: error: Argument 1 to \"codec_payload\" has incompatible type \"dict[str, Collection[int | float | str | bytes | None]]\"; expected \"dict[str, object]\"  [arg-type]\nsrc\\trader\\store\\repos\\base.py:427: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\nsrc\\trader\\store\\repos\\base.py:427: note: Consider using \"Mapping\" instead, which is covariant in the value type\nFound 8 errors in 1 file (checked 4 source files)\n",
+      "stderr": ""
+    }
+  }
+}

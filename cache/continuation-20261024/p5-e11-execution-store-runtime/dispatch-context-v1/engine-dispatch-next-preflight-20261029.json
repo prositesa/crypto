@@ -1,0 +1,134 @@
+{
+  "status": "READ_ONLY_NEXT_PRODUCER_PREFLIGHT_NOT_A_NEW_SOURCE_CLAIM",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "current_branch_head": "7c02501d97fb0b0a2f122fc7787d5a7b60d86979",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "precedence_sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+  "readme_sha256": "987700f6cd500ad622bc5522c22bfdcc8cf448972efdd8b58200e46e71c22aac",
+  "source_input_pins": {
+    "src/trader/execution/intake.py": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+    "src/trader/execution/dispatch.py": "f1974a6224ddd670be6d0b6945225376da7afe96ab41d934205c4e7ab83e7c87",
+    "src/trader/execution/oms.py": "fe6354fc9998f14a46846c997250197275631b20ed1d6ee191258854d3efb353",
+    "src/trader/execution/rate.py": "d2af16d917850d1bad85a33f7b7bbc647c988532f07b58a882989f96e4fa7d4b",
+    "src/trader/bus/outbox.py": "4173e435fbfc4f7442e7d2bc256e17f74a1dd46fd72b2b8612d6e67b3c6bd674",
+    "src/trader/risk/engine.py": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+    "src/trader/risk/durable_repository.py": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f",
+    "src/trader/risk/durable_state.py": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/store/runtime.py": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09",
+    "src/trader/store/journal_db.py": "1f203b3ec23c212509bcf61f60a6dd11c6a8201da39fe0550199d91076f6bbeb",
+    "src/trader/store/repos/execution.py": "6545e498c5a86f4623e73c1c079471afab55ebfc7ad2e9799f249249d08ec105",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84",
+    "src/trader/store/repos/reconciliation.py": "cfdd2fe82498fdbde2e66e2c5e32067e1753823328bd93dec95b0d3b6e8ae82b",
+    "src/trader/store/repos/portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "src/trader/sys/service/app.py": "4b6e73b360471561486880f603698d1db7a1e20dfa7f7ab455a1fc1b7c830ea6",
+    "src/trader/sys/service/production_ports.py": "59fd452742df75a7fed0fd1edfc6e1b95cbabe23967ff5fbf24c9b48feb2ad15",
+    "src/trader/sys/service/entry_publication.py": "78c609b24670ddbd3e782a07634c19f487ae4f59cd5d3a12f955f7d32fd94eb3",
+    "src/trader/sys/service/oms_publication.py": "5c4d1b859749ede0211e488901f480de8f982eab3b3c274705409adcf1fa1e24",
+    "src/trader/sys/service/risk_wiring.py": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader/adapters/base/sbox_client.py": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054",
+    "src/trader/adapters/binance/trade_face.py": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c",
+    "src/trader_safebox/gate/conn.py": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+    "src/trader_safebox/gate/admission.py": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7"
+  },
+  "all_read_product_inputs_exact_final_foundation": true,
+  "effective_rules": [
+    "P5 E11 1470-1508 and section2 367-384: true preconditions, oneTX1, oneTX2, nativeOMS outcome, verifiedstate only",
+    "AMEND4: perVenueId clocks/rate andRouteRecord; oneRuntime acrossnativeports",
+    "AMEND5 2121+: Core keyless; signing/authenticatedI/O/readsenders inSafeBox. Core gate.read uses existing structured WriteRequest and cannot import trader_safebox",
+    "Q-SI3-1/A3 readme800-808 retains interim vault custody only; noCore exchange-write authorization",
+    "E12 protectionthreewayverify and E13 L-A..L-J/S0..S11 are actualruntime obligations, not delivered by Domainmodels or storedrows",
+    "User3sPfile1/funding-expansion are scoped amendments; no admission/authority/risk bypass"
+  ],
+  "actual_reusable_boundaries": [
+    {
+      "path": "src/trader/risk/engine.py:861",
+      "contract": "async with RiskEngine.prepare_entry(native TradeIntent) as actualsealed PreparedEntry; requires exact nativeDurableRiskRepository and entry action, holds realbook admission; originaldecide/math/verifier reused. Never call publicevaluate first thenunrelatedStoretx."
+    },
+    {
+      "path": "src/trader/sys/service/entry_publication.py",
+      "contract": "NativeEntryPublication(real RiskEngine,real DurableRiskPublication,actual IntentRepository) pins SAMEoriginalWriter. retained(prepared,key) returns actualcommittedrecorddata only; commit(prepared,DispatchRecord|None) publishes actualrisk+intent+reservation+dispatch/order/audit/outbox in ONEFULLtx. No token/LiveGate/readiness."
+    },
+    {
+      "path": "src/trader/execution/dispatch.py:191",
+      "contract": "Domain-only dispatch(actualclaim_sentJournal,VenueWrites,WriteOperation,WriteRow,NativeWrite,DispatchRecord,Clock,boot_id,deadline_ns). Durable CREATED->SENTCAS viaDbJournal.claim_sent, thenexacttoken/one7verbcall. Returns DispatchObservation(stage,result), notverifiedExecutionReport."
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "contract": "NativeOmsPublication.fill/outcome take nativeDispatchKey/OrderRecord/OrderEvidence, commit sameWriter nativefinancialroot+order/fill/evidence/audit/outbox, keepUNKNOWNreservation. No effects are executed."
+    },
+    {
+      "path": "src/trader/bus/outbox.py",
+      "contract": "Bus(actual Outbox,consumer_id).deliver(handler,limit) acks eachONLYafterhandlerdurableidempotentwork; stopsfirstfailure. Outbox verifies payloadhash/event_id/auditbinding. It cannot replaystoredexchangeevents asnewinput."
+    }
+  ],
+  "actual_missing_paths": [
+    "src/trader/execution/engine.py",
+    "src/trader/execution/guard.py",
+    "src/trader/recon/recon.py",
+    "src/trader/recon/recovery.py",
+    "src/trader/recon/account.py",
+    "src/trader/bus/timers.py",
+    "src/trader/adapters/binance/recon_reads.py",
+    "src/trader/sys/control/authority.py",
+    "src/trader/sys/control/live_gate.py",
+    "src/trader/sys/service/trade_wiring.py"
+  ],
+  "smallest_concrete_unclaimed_goal": {
+    "goal": "Genuine Store-derived per-book instrument ownership source for existing IntentIntake.OccupiedInstruments; closes the real missing ownership/manual-lock fact producer before an ExecEngine can be safely composed. This is an admission-data prerequisite, not an ExecEngine stub or permission source.",
+    "finite_paths_before_claim": [
+      "src/trader/store/repos/execution.py: NEW fixed read-only coherent ownership query over actualaudited intents/orders/reservations/positions/trades; retain all existing TX1/receive/verdict AST",
+      "NEW src/trader/sys/service/trade_wiring.py: ONLY actual-owner composition and conversion to existing OccupiedInstruments for an explicitnativeintent/book; no sender or LiveGate constructor",
+      "NEW tests/unit/execution/test_durable_occupancy.py: actualsameFULLStore nativeTX1/OMS/restart/origin conflict cases; no empty-default/fakeauthority"
+    ],
+    "existing_native_data": "TradeIntentRow suppliesbook/origin/nativeintent_json/trade_ref; OrderRow intent_id/origin/state/qty/cum_qty; RiskReservationRow intent_id/book/client_id/state/filled+retained exactrational/reservation_json/hash/trade_ref; PositionRow owned_trade_id/signed_qty andTradeRowtrade_id/book/state. Foreign/unresolved/unknownownership mustrefuse/failclosed, neverbecomeemptyoccupancy.",
+    "required_semantics": [
+      "One coherent realWriter observation, correctbook+VenueId+segment+symbol/family, originalaudit/canonical/nativeidentity checks",
+      "Include workingentry, dispatched/UNKNOWN reservation and nonflat/filled exposure until actualauthoritativeclose; do notinferflat from reservationremaining0",
+      "ResolveactualAI/MANUALorigin via committedintent/order/reservation/trade linkage; missingorconflictingownership isnotcallerselected",
+      "Do notmarkRESTORED, mintauthority/token, callriskmath, addprivateexchangeI/O orackPROTECT_FILL/VERIFY_ORDER",
+      "ActualExecEngine must recapture source under its requiredper-symbol/book admission ordering and nativeCAS; thisprojectionalone isnotpermission"
+    ],
+    "claim_disposition": "These exact3paths are a candidate next sourceclaim only AFTER Root checks currentownership/mainunion. No sourceclaim/branch/edit/test/native was made by thispreflight. No ownership of activeE15/PAPER/SI5producer is taken."
+  },
+  "next_runtime_dependency_order": [
+    {
+      "producer": "Gate-backed signedread supplier",
+      "actual": "CoreSignedVenueClient currentlywriteonly; SafeBoxgate/conn decodes exactgate.write only; allowlistREAD builders exist but are not a runtimeRPCproducer. Existing guard_wire.WriteRequest is the planned structured read shape (envelope mayNone); do notinvent a newReadRequest/API.",
+      "scope": "Coordinate existingSI5owner first for actual gate.read process/signer/authenticatedsender/peer policy, then E8 NEWBinanceReconReads(VenueReads exact18queries)+Coreclient.read andservicecomposition withsameRateGovernor/ExchangeTimeSource. NoCore signing/crossimport."
+    },
+    {
+      "producer": "Recon/Guard actualeffect consumption",
+      "actual": "OMS storesordered PROTECT_FILL(quantity),VERIFY_ORDER in actualORDER_PARTIAL_FILL/ORDER_FILLED payload; outcomesstoreVERIFY_ORDER/INTENT_FAILED etc. GuardJobRow andReconciliationRepository aredata/storageonly. No Guard/Recon runtime orTimers exists.",
+      "scope": "E13 actualVenueReads->ReadSet/compare/store/adoption plusL-Averification; E12 actualplan_protection/SystemIntent->onlyDomainDispatch->nativeOMS->threewayreadverification. Busackonlyafterdurableidempotentwork; merelyqueuing/dropping/callingfakehandler cannotclose protection/recon."
+    },
+    {
+      "producer": "Complete ExecEngine runtime",
+      "actual": "ServicePorts/run_service currentlyopenExecutionStoreRuntime andmarketCoreServer only; theydo notconstruct nativefinancialpublication/RiskEngine/entrypublisher/OMS/Bus/engine. IntentIntake._records isvolatile and publicevaluate commitsfinancialstate separately; cannotwireit naivelyas atomicentryproducer.",
+      "scope": "Aftergenuineownership+Registry/Profile/Settings/LiveGate/authority/freshclock/read producers, integrate prepare_entry->plan_dispatch->NativeEntryPublication->DomainDispatch->NativeOmsPublication->ReconverifiedExecutionReport. Unknownstatenull; no callerledger/bool/GateAnswer fabricated; protectreducersneverimporttrader.risk."
+    }
+  ],
+  "real_other_prerequisites": [
+    "Qualified E10VenueCore/Sim inputs must be actuallymerged/qualifiedbefore reuse; theyare notpresent in currentPR20 asactualruntimeproducer",
+    "Core ChannelProfileSource is only Protocol; no actualprocessprofile supplier inServicePorts",
+    "Registry/immutableprofile/PlanFacts andsameperVenueRateSource/feedback/time notcomposed",
+    "LIVE entry requires actualE16LiveGate/authority/phasegates; continuationneverauthorizesLIVE",
+    "PAPER durablefinancialroot mandatory andcurrentlyLIVE-only: retain Rootsseparatediagnosis/ownership; thispreflightdoesnotreopenorclaimit",
+    "SI5/SI6/SI9 missingruntimeauthorizations/read/send/recovery stayownedPhase6; PR39sealedintake/mainunion alonecannotmanufacturegate.read/admission"
+  ],
+  "retained_evidence_to_reuse": {
+    "risk_publication": "RootR2e528 /nativead097",
+    "native_atomic_TX1": "Root447274bd /native4ab16",
+    "dispatcher": "Rootb57+4b8/native914e",
+    "OMSfill_terminal": "Root82b3/nativeffacc105+58f4",
+    "Bus": "Rootba6df351/native2daf227A5B",
+    "RC12_audit": "Root925913/native23263215each",
+    "foundation_mutations": "f5bcf12714faults/2retained+27fresh",
+    "fullgate_ARM": "OriginalARM3812stillrunning; stockfullPR20OPENafter39actualmainunion; no replaysauthorizedbythispreflight"
+  },
+  "no_new_source_tests_native_Gitbranch": true
+}

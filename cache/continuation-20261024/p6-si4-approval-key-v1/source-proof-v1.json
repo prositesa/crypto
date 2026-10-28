@@ -1,0 +1,78 @@
+{
+  "status": "IMPLEMENTED_STATIC_GREEN_NATIVE0_WORKING_SOURCE_PINS_BEFORE_COMMIT",
+  "base_claim_commit": "99a5c768714721764198181349bf05e924309b4b",
+  "claim_sha256": "8bbabf576d0528700046723737da4cca3ea48271a69a007acf02de8f4a89fced",
+  "new_source_pins": {
+    "src/trader_safebox/approve/__init__.py": "6c333378ab58552493d333388d6b3b1c2dfc072c0c6470f7338275a48dd6cadb",
+    "src/trader_safebox/approve/keys.py": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4",
+    "tests/safebox/vault/test_approval_keys.py": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+  },
+  "manifest_sha256": "b10a2110604009b71f61d8221822c167f0665f773328acd6e500f5f9ce7f5c33",
+  "all_old_manifest_prefix_bytes_held": true,
+  "manifest_rows_before": 139,
+  "manifest_rows_after": 142,
+  "all_other_base_git_blobs_held": 1555,
+  "frozen_reused_sources_held": {
+    "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b"
+  },
+  "native_runs": 0,
+  "selectors": [
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+  ],
+  "case_counts": {
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates": 2,
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite": 3,
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration": 2,
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer": 1,
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material": 1
+  },
+  "expected_new_cases": 17,
+  "expected_case_ids": [
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+  ],
+  "static_proof": "static-after-assertion-style.json Ruff/checkformat/mypy3GREEN; initdoc Phase6->Phase 6 soletrivia then actualformatcheckGREEN",
+  "first_host_cache_and_style_refusals_retained": [
+    "static-first.json",
+    "static-no-cache-invocation.json",
+    "static-after-stdin-format.json"
+  ],
+  "scope": "onlyclaimed3newfiles+exact3FILErows; no grants/config/locks changes; actualFileVault/KeyManager reuse; laterauthority/CA/backup excluded"
+}

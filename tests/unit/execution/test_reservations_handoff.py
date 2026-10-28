@@ -18,12 +18,15 @@ import pytest
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_engine_evaluate import RELEASE, Source, World
 from trader.risk.clock_source import OwnedClockConfig
+from trader.risk.durable_repository import DurableRiskRepository, NativeFinancialStore
 from trader.risk.durable_state import decode_state
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import (
     EvaluationRequest,
     LifecycleApplied,
+    MemoryRiskRepository,
+    InvalidCommit,
     PreparedStateEvents,
     StateEventsCommitted,
 )
@@ -150,7 +153,8 @@ def test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records
         assert stored is not None
         assert stored.snapshot == data
         assert current.durable.is_durable() is True
-        assert current.durable.repository.is_durable() is False
+        assert type(current.durable.repository) is DurableRiskRepository
+        assert current.durable.repository.is_durable() is True
         rows = current.runtime.journal.owner.call(
             lambda writer: writer.query("SELECT check_id FROM risk_check")
         )
@@ -359,3 +363,32 @@ def test_append_only_financial_rows_cannot_be_updated_or_deleted(tmp_path: Path)
             with pytest.raises(sqlite3.Error, match="append-only"):
                 owner.call(attempt)
         assert current.durable.is_durable() is True
+
+
+def test_memory_owner_still_refuses_restored_durable_state() -> None:
+    world = live_world()
+    memory = MemoryRiskRepository(states=(world.state,), ledgers=(empty_ledger(RiskBook.LIVE),), clock_config=clock_config(world))
+    assert memory.is_durable() is False
+    restored = establish_restored(world.state, ledger=world.state.ledger, day=world.state.day, now_ns=world.inputs.now_utc_ns, reconciled=True).state
+    with pytest.raises(InvalidCommit, match="memory cannot establish a restored durable baseline"):
+        MemoryRiskRepository(states=(restored,), ledgers=(empty_ledger(RiskBook.LIVE),), clock_config=clock_config(world))
+
+
+@pytest.mark.parametrize("fake", [True, False, object()])
+def test_durable_owner_refuses_non_native_store_binding(fake: object) -> None:
+    world = live_world()
+    with pytest.raises(InvalidCommit, match="actual native FULL financial Store binding required"):
+        DurableRiskRepository(fake, states=(world.state,), ledgers=(empty_ledger(RiskBook.LIVE),), clock_config=clock_config(world))
+
+
+def test_native_store_binding_cannot_be_constructed_with_a_foreign_seal() -> None:
+    with pytest.raises(InvalidCommit, match="native financial Store binding refused"):
+        NativeFinancialStore(lambda: None, lambda _before, _after: None, lambda: None, seal=object())
+
+
+def test_native_store_binding_detects_reflectively_replaced_operations(tmp_path: Path) -> None:
+    with handoff_rig(tmp_path) as current:
+        binding = RiskPublicationRepository(current.runtime.journal.owner).native_binding()
+        object.__setattr__(binding, "_load", lambda: b"foreign")
+        with pytest.raises(InvalidCommit, match="original operations changed"):
+            binding.load_snapshot()

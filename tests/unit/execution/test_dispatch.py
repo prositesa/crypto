@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -211,3 +212,33 @@ def test_closed_actual_writer_never_yields_cached_context(tmp_path: Path) -> Non
         current.runtime.close()
         with pytest.raises(WriterClosedError, match="WRITER_CLOSED"):
             context(current)
+
+
+def test_deadline_expiring_in_actual_writer_queue_refuses_without_context(tmp_path: Path) -> None:
+    with context_rig(tmp_path) as current:
+        current.journal.reserve(current.record)
+        current.journal.mark_sent(current.record.key)
+        entered, release = Event(), Event()
+
+        def occupy(_writer: WriterConnection) -> None:
+            entered.set()
+            assert release.wait(timeout=2)
+
+        async def exercise() -> None:
+            blocked = asyncio.create_task(current.journal.owner.run(occupy))
+            try:
+                assert await asyncio.to_thread(entered.wait, 2)
+                pending = asyncio.create_task(
+                    current.source.context(current.record.key, deadline_ns=1_000_000_000)
+                )
+                # Let the caller capture its deadline while the real writer is occupied.
+                await asyncio.sleep(0)
+                current.clock.advance_ns(1_000_000_000)
+                release.set()
+                with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_DEADLINE_REFUSED"):
+                    await pending
+            finally:
+                release.set()
+                await blocked
+
+        asyncio.run(exercise())

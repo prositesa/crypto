@@ -3,13 +3,13 @@
   "controls": {
     "controller.py": "341a5bee84257354159d9aef6935fcea5b080c45651f1d0e21f2a56d1e5323eb",
     "inner.py": "29b85927ec43fe3e0135aa1dfb84903d36f518faf3f9d756b03638f2682b8ef0",
-    "m5_common.py": "aa0f959d283929314742d143c1c71836feff062501b927ca40055457e3486079",
+    "m5_common.py": "b667d1e995fd20e3b41efd5a6f69c2405f97cbb4354c6ce86937a8d508d32d6f",
     "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
     "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
     "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
     "plan.json": "3afcd03daab774edf7eae1cc5a02767fb4e3a6f39925985d87893cc206a596be",
     "proofs.json": "147739c4fb566d8c2ac11a86453b3073724022b018f5a6765e3bb499e2e21c18",
-    "selfcheck.py": "76623e967f88e760b9ff95d0349fcefe282979a39948f3ddc80cec10380fc4d1"
+    "selfcheck.py": "5d2f5d1b7dfc3ab76b4a4b6ade16f1abc4a2996b48befe3aa14b38630183ee39"
   },
   "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
   "files": 1685,
@@ -37,11 +37,16 @@
     "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
   ],
   "pure_checks": {
-    "positive": 5,
-    "negative": 38,
+    "positive": 6,
+    "negative": 40,
     "namespace_positive": 2,
     "namespace_negative": 9,
-    "native_runs": 0
+    "native_runs": 0,
+    "root_controls": {
+      "physical_directory": "actual filesystem",
+      "regular_file": "actual filesystem",
+      "symlink": "modeled lstat/link root, actual identical physical backing; Windows creation privilege absent, no actual symlink claim"
+    }
   },
   "native_runs": 0,
   "release_required": {
@@ -49,13 +54,13 @@
     "controls": {
       "controller.py": "341a5bee84257354159d9aef6935fcea5b080c45651f1d0e21f2a56d1e5323eb",
       "inner.py": "29b85927ec43fe3e0135aa1dfb84903d36f518faf3f9d756b03638f2682b8ef0",
-      "m5_common.py": "aa0f959d283929314742d143c1c71836feff062501b927ca40055457e3486079",
+      "m5_common.py": "b667d1e995fd20e3b41efd5a6f69c2405f97cbb4354c6ce86937a8d508d32d6f",
       "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
       "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
       "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
       "plan.json": "3afcd03daab774edf7eae1cc5a02767fb4e3a6f39925985d87893cc206a596be",
       "proofs.json": "147739c4fb566d8c2ac11a86453b3073724022b018f5a6765e3bb499e2e21c18",
-      "selfcheck.py": "76623e967f88e760b9ff95d0349fcefe282979a39948f3ddc80cec10380fc4d1"
+      "selfcheck.py": "5d2f5d1b7dfc3ab76b4a4b6ade16f1abc4a2996b48befe3aa14b38630183ee39"
     },
     "prepared_sha256": "SHA256_OF_THIS_PREPARED_JSON",
     "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",

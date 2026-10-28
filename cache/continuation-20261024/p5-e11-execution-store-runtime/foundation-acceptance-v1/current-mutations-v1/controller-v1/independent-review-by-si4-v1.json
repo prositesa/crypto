@@ -1,0 +1,47 @@
+{
+  "status": "OPEN_FINDINGS",
+  "findings_count": 1,
+  "reviewer": "Codex01a18144/si4_acceptance_audit/win-naji independent of PR20 author",
+  "reviewed_utc": "2026-10-28T22:25:39.926634+00:00",
+  "prepared_sha256": "57817be2bda546a1eca499a6a0399179cc535937e0e923e434d50c8475fe1eb7",
+  "controls": {
+    "controller.py": "341a5bee84257354159d9aef6935fcea5b080c45651f1d0e21f2a56d1e5323eb",
+    "inner.py": "29b85927ec43fe3e0135aa1dfb84903d36f518faf3f9d756b03638f2682b8ef0",
+    "m5_common.py": "aa0f959d283929314742d143c1c71836feff062501b927ca40055457e3486079",
+    "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
+    "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
+    "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
+    "plan.json": "3afcd03daab774edf7eae1cc5a02767fb4e3a6f39925985d87893cc206a596be",
+    "proofs.json": "147739c4fb566d8c2ac11a86453b3073724022b018f5a6765e3bb499e2e21c18",
+    "selfcheck.py": "76623e967f88e760b9ff95d0349fcefe282979a39948f3ddc80cec10380fc4d1"
+  },
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "source_files": 1685,
+  "source_manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "source_ZIP_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "original_prepared_preserved_at": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\controller-v1\\before-root-entry-guard-v1\\prepared.json",
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "file": "m5_common.py",
+      "line": 105,
+      "function": "scan",
+      "problem": "SOURCE/WORK root itself is not lstat-checked as regular non-symlink directory. os.walk checks only child dirs/files; a symlink root to matching bytes is followed. The stated all-root/type identity is therefore unenforced. No actual current SOURCE drift is alleged.",
+      "required_change": "Minimal regular-directory and non-symlink lstat check before os.walk, reused for SOURCE and WORK, plus pure root-file/root-symlink negative controls. Preserve original bundle preimage and all other logic/payload/witness/profile."
+    }
+  ],
+  "complete_reviewed_scope": [
+    "all controller/inner/common/plugin/selfcheck code; exact B29 oneunion/14mutants/14freshrestored flow and finally restoration",
+    "all14 wholefile payload diffs and all selected causal test bodies, actual SQLite trigger and native base/connection frames",
+    "original direct UID1000 gate spec/legB command/env/limits; all immutable source/archive/livecontrol/WORK checks read, with R1 only",
+    "raw root/config/testpath/hash namespace bijection; full threephase and official/CALL parity; other13 named terminal assertion/DIDNOTRAISE only",
+    "soleM5-85 exact Root2afe adjudication type/args/frames/hash/lines; no generic exception or public argument/locals telemetry",
+    "fixed current source/head/ZIP/payload/control pins and pertrial identities; unused SOURCE transient mirror policy explicit"
+  ],
+  "reviewer_static_verifier_note": "One optional independent inventory verifier stopped on AST literal-evaluation of a starred PRUNED_DIRECTORIES constant before writing; no native or source/control mutation. This is not a source finding or acceptance credit.",
+  "native_runs": 0,
+  "source_or_control_mutations_by_reviewer": 0,
+  "execution_eligible": false,
+  "next": "Author exact R1 guard+pure controls, then same integrated review closes on narrow inverse delta and final frozen pins."
+}

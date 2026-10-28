@@ -103,6 +103,7 @@ def gate_module(source,plan):
     return module
 
 def scan(root,pruned):
+    require(stat.S_ISDIR(root.lstat().st_mode) and not root.is_symlink() and not root.is_junction(),'root must be a physical directory, not a file or link')
     found={};dirs=set()
     for current,children,names in os.walk(root,followlinks=False):
         children[:]=sorted(set(children)-set(pruned))

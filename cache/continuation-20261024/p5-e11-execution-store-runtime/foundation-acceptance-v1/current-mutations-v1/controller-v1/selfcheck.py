@@ -1,5 +1,5 @@
 """Pure synthetic acceptance/namespace negative controls; never pytest or Docker."""
-import copy
+import copy,tempfile
 from m5_common import *
 
 def controls_test():
@@ -66,5 +66,31 @@ def controls_test():
         try:payload_bytes(bad)
         except (ValueError,base64.binascii.Error):checks['negative']+=1
         else:raise ValueError('bad payload accepted')
+    # Real filesystem controls: the root itself must be physical, not merely its children.
+    parent=Path(__file__).resolve().parent
+    with tempfile.TemporaryDirectory(prefix='root-identity-control-',dir=parent) as tmp:
+        root=Path(tmp);require(root.resolve().is_relative_to(parent),'temporary control outside owned folder')
+        physical=root/'physical';physical.mkdir();(physical/'sample.txt').write_bytes(b'identity')
+        require(scan(physical,frozenset())==({'sample.txt':sha(b'identity')},[]),'physical directory positive');checks['positive']+=1
+        ordinary_file=root/'not-directory';ordinary_file.write_bytes(b'identity')
+        try:scan(ordinary_file,frozenset())
+        except ValueError:checks['negative']+=1
+        else:raise ValueError('root regular file accepted')
+        # This Windows token cannot create symlinks (WinError1314 preserved).
+        # Model only root lstat/link metadata; os.walk and bytes use the real target.
+        # Without the entry guard, the old scan accepts that identical backing tree.
+        class ModeledLinkedRoot:
+            def __fspath__(self):return str(physical)
+            def lstat(self):
+                actual=list(physical.lstat());actual[0]=stat.S_IFLNK|0o777
+                return os.stat_result(actual)
+            def is_symlink(self):return True
+            def is_junction(self):return False
+        linked=ModeledLinkedRoot()
+        require(list(os.walk(linked))[0][0]==str(physical),'modeled root has actual traversable identical backing')
+        try:scan(linked,frozenset())
+        except ValueError:checks['negative']+=1
+        else:raise ValueError('root symlink accepted')
+    checks['root_controls']={'physical_directory':'actual filesystem','regular_file':'actual filesystem','symlink':'modeled lstat/link root, actual identical physical backing; Windows creation privilege absent, no actual symlink claim'}
     return checks
 if __name__=='__main__':print(json.dumps(controls_test(),sort_keys=True))

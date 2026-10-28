@@ -1,0 +1,50 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\B-NEW_OUTER_PEER_FIELDS_IGNORED\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T18:04:04.653750+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78272,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.6,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]",
+              "kind": "failed",
+              "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f",
+              "lines": [
+                "E       Failed: DID NOT RAISE FrameError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

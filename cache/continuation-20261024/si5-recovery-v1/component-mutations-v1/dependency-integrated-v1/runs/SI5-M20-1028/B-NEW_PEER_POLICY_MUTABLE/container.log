@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=cb5fcc66e1ceb5971805376491ebd8f23927d2070d858e4037f43a7b82fc5aa7 tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_policy_is_an_immutable_copy_of_data ___________________
+
+    def test_policy_is_an_immutable_copy_of_data() -> None:
+        policy = socket_policy("sbox.sock")
+>       with pytest.raises(TypeError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/safebox/gate/test_peers.py:56: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data
+1 failed in 1.09s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:04:57.438829+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69552, "steps": {"snapshot": {"exit": 0, "seconds": 18.5, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data", "kind": "failed", "fingerprint": "d51f3ba312c2fad49d624dba92e0800938aac949561c0ffbb459ea4be27bb8f6", "lines": ["E       Failed: DID NOT RAISE TypeError"]}], "skips": {}}}}}

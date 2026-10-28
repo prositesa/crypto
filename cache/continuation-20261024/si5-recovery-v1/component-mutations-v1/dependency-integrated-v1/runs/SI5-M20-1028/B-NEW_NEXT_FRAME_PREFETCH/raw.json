@@ -1,0 +1,69 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\B-NEW_NEXT_FRAME_PREFETCH\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T18:02:20.718317+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78080,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.5,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+              "kind": "failed",
+              "fingerprint": "74c6a72fcd872a4595024a6fb0ee67f48c0d6ca310df69f80881b84cf650fe50",
+              "lines": [
+                "E               assert b'\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SYNTHETIC_E7_CANCEL\",\"envelope\":null,\"intent_id\":null,\"params\":{\"origClientOrderId\":\"SYNTHETIC_E7_CID\",\"symbol\":\"BTCUSDT\"},\"request_id\":\"SYNTHETIC_E7_REQUEST\",\"segment\":\"fapi\",\"venue\":\"BINANCE\"},\"v\":1,\"verb\":\"gate.write\"}' == b'\\x00\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SYN",
+                "E",
+                "E                 At index 1 diff: b'\\x01' != b'\\x00'",
+                "E",
+                "E                 Full diff:",
+                "E                 - (b'\\x00\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SY'",
+                "E                 ?    ----",
+                "E                 + (b'\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SYN'",
+                "E                 ?                                                                            +",
+                "E                 -  b'NTHETIC_E7_CANCEL\",\"envelope\":null,\"intent_id\":null,\"params\":{\"origClientOrd'",
+                "E                 ?    -",
+                "E                 +  b'THETIC_E7_CANCEL\",\"envelope\":null,\"intent_id\":null,\"params\":{\"origClientOrde'",
+                "E                 ?                                                                               +",
+                "E                 -  b'erId\":\"SYNTHETIC_E7_CID\",\"symbol\":\"BTCUSDT\"},\"request_id\":\"SYNTHETIC_E7_REQU'",
+                "E                 ?    -",
+                "E                 +  b'rId\":\"SYNTHETIC_E7_CID\",\"symbol\":\"BTCUSDT\"},\"request_id\":\"SYNTHETIC_E7_REQUE'",
+                "E                 ?                                                                               +",
+                "E                 -  b'EST\",\"segment\":\"fapi\",\"venue\":\"BINANCE\"},\"v\":1,\"verb\":\"gate.write\"}')",
+                "E                 ?    -",
+                "E                 +  b'ST\",\"segment\":\"fapi\",\"venue\":\"BINANCE\"},\"v\":1,\"verb\":\"gate.write\"}')"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

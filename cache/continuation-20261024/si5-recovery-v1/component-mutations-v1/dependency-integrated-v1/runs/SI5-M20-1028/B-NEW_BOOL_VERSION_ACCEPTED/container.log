@@ -1,0 +1,67 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=ce26ef6ea3262f737cee9035bf90721313ac8cb6887fc6bba5ff1b9431bb3660 tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version] _
+
+field = 'v', value = True
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("verb", "key.activate"),
+            ("verb", "gate.read"),
+            ("v", True),
+            ("v", 2),
+            ("peer", "core"),
+            ("uid", 1001),
+            ("key", "unlisted"),
+        ],
+        ids=[
+            "human-verb",
+            "read-verb",
+            "bool-version",
+            "unknown-version",
+            "outer-peer",
+            "outer-uid",
+            "outer-key",
+        ],
+    )
+    def test_valid_golden_payload_cannot_authorize_other_outer_metadata(
+        field: str, value: object
+    ) -> None:
+        original = golden()
+        baseline = json.loads(original)
+        changed = json.loads(original)
+        payload = json.dumps(baseline["payload"], sort_keys=True, separators=(",", ":")).encode("ascii")
+        independent = guard_wire.decode(guard_wire.WriteRequest, payload)
+        assert guard_wire.encode(independent) == payload
+        assert independent.request_id == "SYNTHETIC_E7_REQUEST"
+        assert decode_write(original).request_id == independent.request_id
+        changed[field] = value
+        differences = {
+            key
+            for key in changed
+            if key not in baseline
+            or type(changed[key]) is not type(baseline[key])
+            or changed[key] != baseline[key]
+        }
+        assert differences == {field}
+        assert set(baseline) <= set(changed)
+        changed_payload = json.dumps(changed["payload"], sort_keys=True, separators=(",", ":")).encode(
+            "ascii"
+        )
+        assert changed_payload == payload
+        altered = json.dumps(changed, sort_keys=True, separators=(",", ":")).encode("ascii")
+        assert altered != original
+>       with pytest.raises(FrameError, match=r"invalid gate\.write frame"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/safebox/gate/test_conn.py:259: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]
+1 failed in 1.11s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:03:15.423485+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77864, "steps": {"snapshot": {"exit": 0, "seconds": 15.6, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

@@ -1,0 +1,51 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+   "kind": "failed",
+   "fingerprint": "1c100222548dfe8c7dba46b7ce726ecae826ddbba10407e648476ea1dd785e79",
+   "lines": [
+    "E       AssertionError: assert False is True",
+    "E        +  where False = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'GET', '/api/history/v3/orders')",
+    "E        +    where <Venue.KRAKEN: 'KRAKEN'> = Venue.KRAKEN"
+   ]
+  },
+  {
+   "id": "frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+   "kind": "failed",
+   "fingerprint": "229ff15178aaa80cbe9a99c3efe60c697b24ec1daca9c078061539e43a600c65",
+   "lines": [
+    "E           AssertionError: read_prefixes",
+    "E           assert [{'host': 'futures.kraken.com', 'prefix': '/derivatives/api/v3/', 'segments': ['KRAKEN_PF'], 'pool': 'DERIVATIVES'}] == [{'host': 'futures.kraken.com', 'prefix': '/derivatives/api/v3/', 'segments': ['KRAKEN_PF'], 'pool': 'DERIVATIVES'}, {'host': 'futures.kraken.com', 'prefix': '/api/history/v3/', 'segments': ['KRAKEN_PF'], 'pool': 'HISTORY'}]",
+    "E",
+    "E             Right contains one more item: {'host': 'futures.kraken.com', 'prefix': '/api/history/v3/', 'segments': ['KRAKEN_PF'], 'pool': 'HISTORY'}",
+    "E",
+    "E             Full diff:",
+    "E               [",
+    "E                   {",
+    "E                       'host': 'futures.kraken.com',",
+    "E                       'prefix': '/derivatives/api/v3/',",
+    "E                       'segments': [",
+    "E                           'KRAKEN_PF',",
+    "E                       ],",
+    "E                       'pool': 'DERIVATIVES',",
+    "E                   },",
+    "E             -     {",
+    "E             -         'host': 'futures.kraken.com',",
+    "E             -         'prefix': '/api/history/v3/',",
+    "E             -         'segments': [",
+    "E             -             'KRAKEN_PF',",
+    "E             -         ],",
+    "E             -         'pool': 'HISTORY',",
+    "E             -     },",
+    "E               ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

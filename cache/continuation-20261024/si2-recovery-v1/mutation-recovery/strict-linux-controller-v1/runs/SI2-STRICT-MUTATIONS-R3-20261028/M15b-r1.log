@@ -1,0 +1,52 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False] __
+
+method = 'GET', path = '/api/auth/v1/api-keys/v3/create', allowed = False
+
+    @pytest.mark.parametrize(
+        ("method", "path", "allowed"),
+        [
+            ("GET", "/api/auth/v1/api-keys/v3/check", True),
+            ("GET", "/api/history/v3/account-log", True),
+            ("GET", "/api/history/v3/executions", True),
+            ("GET", "/api/history/v3/orders", True),
+            ("GET", "/api/history/v3/positions", True),
+            ("GET", "/derivatives/api/v3/accounts", True),
+            ("POST", "/derivatives/api/v3/orders/status", True),
+            ("POST", "/api/auth/v1/api-keys/v3/check", False),
+            ("GET", "/api/auth/v1/api-keys/v3/create", False),
+            ("POST", "/api/auth/v1/api-keys/v3/create", False),
+            ("DELETE", "/derivatives/api/v3/rfq-assignment/max-leverage", False),
+            ("GET", "/api/charts/v1/trade/PF_XBTUSD/1h", False),
+            ("GET", "/api/charts/v1", False),
+            ("POST", "/derivatives/api/v3/withdrawal", False),
+            ("GET", "/derivatives/api/v3/withdrawal", False),
+            ("PUT", "/derivatives/api/v3/self-trade-strategy", False),
+            ("DELETE", "/derivatives/api/v3/pnlpreferences", False),
+            ("POST", "/derivatives/api/v4/anything", False),
+        ],
+    )
+    def test_kraken_read_allowed_qr2_11(method: str, path: str, allowed: bool) -> None:
+>       assert read_allowed(Venue.KRAKEN, method, path) is allowed
+E       AssertionError: assert True is False
+E        +  where True = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'GET', '/api/auth/v1/api-keys/v3/create')
+E        +    where <Venue.KRAKEN: 'KRAKEN'> = Venue.KRAKEN
+
+tests/safebox/test_request_builders.py:872: AssertionError
+____ test_no_read_prefix_opens_the_key_service_or_the_spot_account_service _____
+
+    def test_no_read_prefix_opens_the_key_service_or_the_spot_account_service() -> None:
+        for venue in Venue:
+            for item in _document(venue)["read_prefixes"]:
+>               assert not item["prefix"].startswith(("/api/auth/", "/sapi/")), item
+E               AssertionError: {'host': 'futures.kraken.com', 'prefix': '/api/auth/v1/', 'segments': ['KRAKEN_PF'], 'pool': 'AUTH'}
+E               assert not True
+E                +  where True = <built-in method startswith of str object at 0x7120cd6c5c70>(('/api/auth/', '/sapi/'))
+E                +    where <built-in method startswith of str object at 0x7120cd6c5c70> = '/api/auth/v1/'.startswith
+
+tests/safebox/frozen/test_deny_pins.py:334: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]
+FAILED tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service
+2 failed in 0.84s

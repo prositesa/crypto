@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+   "kind": "failed",
+   "fingerprint": "0d947f604cf8a347e64ad30e74f0d763d0d644b91ead3390c83dab52a8b27278",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'GET', '/api/auth/v1/api-keys/v3/create')",
+    "E        +    where <Venue.KRAKEN: 'KRAKEN'> = Venue.KRAKEN"
+   ]
+  },
+  {
+   "id": "frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+   "kind": "failed",
+   "fingerprint": "ef68103461adde1d7be47069d0e359f19a1f6b446c45687691dc0f5885ced7fd",
+   "lines": [
+    "E               AssertionError: {'host': 'futures.kraken.com', 'prefix': '/api/auth/v1/', 'segments': ['KRAKEN_PF'], 'pool': 'AUTH'}",
+    "E               assert not True",
+    "E                +  where True = <built-in method startswith of str object at 0x?>(('/api/auth/', '/sapi/'))",
+    "E                +    where <built-in method startswith of str object at 0x?> = '/api/auth/v1/'.startswith"
+   ]
+  }
+ ],
+ "skips": {}
+}

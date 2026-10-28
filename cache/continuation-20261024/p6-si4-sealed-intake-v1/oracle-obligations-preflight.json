@@ -1,0 +1,37 @@
+{
+  "status": "ROOT_AUTHORIZED_DATA_ONLY_PREFLIGHT_PENDING_CURRENT_TERMINAL_AND_BRANCH_CLAIM",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "source_held": "3ad710c2feb1702bfe2a0a6fbe8979cc9b5b15bd",
+  "owned_test": "tests/safebox/vault/test_intake.py",
+  "only_other_source_edit": "sole test FILE sha256 in src/trader_safebox/data/MANIFEST.toml",
+  "new_definitions": [
+    {
+      "name": "test_public_webcrypto_acceptance_has_an_explicit_assertion_witness",
+      "cases": 2,
+      "indexes": [
+        0,
+        1
+      ],
+      "witness": "Catch ONLY public IntakeRefusedError around actual consume; assert existing opaque candidate present, owned Secret buffers not wiped, then HMAC equals literal from independent preserved WebCrypto artifact. Other exceptions remain unqualified errors; no blanket except or exception kill."
+    },
+    {
+      "name": "test_authenticated_local_refusal_zeroizes_both_actual_owned_buffers",
+      "cases": 2,
+      "changes": [
+        [
+          "api_key_id",
+          "bad\\nidentifier"
+        ],
+        [
+          "passphrase",
+          "bad\\npassphrase"
+        ]
+      ],
+      "witness": "Otherwise-valid independently sealed public payload. Spy actual original Secret.from_text, retain both real Secret instances, require fixed public refusal, assert exactly2 created and both is_wiped plus actual bytearrays allzero; finally wipe every retained buffer and close session even on mutant failure."
+    }
+  ],
+  "source_product_helpers_all63oldcases_fullprefix_AST_held": true,
+  "original_reference_provenance_sha256": "3fbe5ec3ba85a8b1dd5aa156768c43fad0fa779122967b85608c746244d7f9d1",
+  "root_release": "After saving current terminal, publish narrow branch claim before test edits; AST/static/freeze then ONLY4new+affectedMANIFEST per A/B/ARM, keep current88 evidence; one final finite catalogue for integrated review, no exception kill.",
+  "native_executed": false
+}

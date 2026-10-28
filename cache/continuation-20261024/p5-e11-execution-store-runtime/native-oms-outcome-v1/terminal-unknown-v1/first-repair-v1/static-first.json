@@ -1,0 +1,40 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/execution/oms.py",
+      "tests/unit/execution/test_native_oms_outcome.py"
+    ],
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/execution/oms.py",
+      "tests/unit/execution/test_native_oms_outcome.py"
+    ],
+    "returncode": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\first-repair-v1\\mypy-cache",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/execution/oms.py",
+      "tests/unit/execution/test_native_oms_outcome.py"
+    ],
+    "returncode": 1,
+    "stdout": "tests\\unit\\execution\\test_native_oms_outcome.py:807: error: Item \"None\" of \"VenueResult[VenueOrder] | None\" has no attribute \"outcome\"  [union-attr]\nFound 1 error in 1 file (checked 3 source files)\n",
+    "stderr": ""
+  }
+]

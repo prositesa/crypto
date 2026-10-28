@@ -1,0 +1,7 @@
+Implements SafeBox raw AF_UNIX SO_PEERCRED admission before reads, fixed peer/verb quotas, exact canonical gate.write v1 framing, a 64 KiB cap and the absolute 1000 ms deadline. Sockets and quota slots are released on refusal, cancellation and failures. The finite test UID broker runs only fixed test operations; the main pytest process permanently uses UID/GID1000.
+
+Validation on frozen 078eba0c (1557 files, ZIP7a6e3864): the original complete Linux gate passed tools and both full legs, A40145/B40145 with no other outcomes. Independent integrated source/controller review c3070ec3 is CLOSED with no findings. All 40 designated assertion mutation kills and four pristine/restored 16-case controls passed; ROOT verified 176 evidence pins. Current dependency controls pass A21/B21/ARM21; retained component coverage and overlap are explicit.
+
+The original outer wrapper remains UNQUALIFIED/exit1 because the user changed external P5 plan/readme pins during the full run. Its stock native gate exited0. Separate ROOT qualification e2ca71fc proves all frozen native source/archive/image/control identities and verifies only the explicit user development-duration, workflow and funding-model doc amendments changed. Those external docs were not mounted into the native run. Final input proof a20ba1db holds all1555 other blobs; no native rerun or harness relabel was used.
+
+This completes only the peer/frame prerequisite. The listener, Guard/journal/sign/send, PA2/PA3, service readiness, release/deployment and whole SI5/Phase6 remain open.

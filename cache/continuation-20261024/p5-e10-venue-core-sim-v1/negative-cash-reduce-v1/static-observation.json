@@ -1,0 +1,27 @@
+{
+  "status": "STATIC_SOURCE_AND_EXACT_ARITHMETIC_ONLY_NO_NATIVE",
+  "source_head": "312d522d9a186015ec5e2a6fb2796e91920fdc77",
+  "Core_sha256": "d2e276baa9c4cf77f65f296673a0d11c50f99a8bac3e76a4bdbb943c6f09b430",
+  "case": "initialwallet=collateral10, leverage10, fee0, long1@100; mark200/book199-201; fundingrate0.1 debit20",
+  "before_reduction": {
+    "wallet": "-10",
+    "collateral": "-10",
+    "quantity": "1",
+    "equity": "90",
+    "maintenance": "2",
+    "buffer": "88"
+  },
+  "partialRO_sell0_1_at199": {
+    "realized": "9.9",
+    "wallet": "-0.1",
+    "collateral": "-0.1",
+    "quantity": "0.9",
+    "equity": "89.9",
+    "maintenance": "1.8",
+    "buffer": "88.1"
+  },
+  "reachability": "constructor positivewallet onlygenesis; nativefilters/percent-price/takeband/ROdirection pass; maintenance covered, no liquidation; Risk reduce_only_valid uses held direction/fraction and bypasses entryfacts",
+  "defect": "unconditional wallet<0 alone rejects safe exposure decrease -2019",
+  "literal_0_1_at200_fee0_note": "cash reaches0 and original check passes; bid199 or normalcommission makes residualcashnegative",
+  "Root_disposition": "Approved existing functional risk-reduction correction, walletnegveto becomes increases-only; no new model/userdecision needed"
+}

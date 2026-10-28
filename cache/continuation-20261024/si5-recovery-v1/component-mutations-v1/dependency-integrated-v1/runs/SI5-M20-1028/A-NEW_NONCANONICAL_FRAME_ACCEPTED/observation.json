@@ -1,0 +1,67 @@
+{
+  "collected": [
+    "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical"
+  ],
+  "node_origins": {
+    "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical": {
+      "path": "tests/safebox/gate/test_conn.py",
+      "sha256": "7f2b5e499a6b2c8db355b42be4ad7d9f0a918f1ab49949aa1e421b8f53f783f8"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+      "phase": "call",
+      "outcome": "failed",
+      "predicate": "Failed: DID NOT RAISE",
+      "exception_type": "Failed",
+      "project_frames": [
+        {
+          "path": "tests/safebox/gate/test_conn.py",
+          "function": "test_outer_and_payload_bytes_must_be_canonical",
+          "line": 67,
+          "sha256": "7f2b5e499a6b2c8db355b42be4ad7d9f0a918f1ab49949aa1e421b8f53f783f8"
+        }
+      ]
+    },
+    {
+      "id": "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "project_frames": []
+    }
+  ],
+  "actual_worker_uid_gid_groups": {
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "gid": [
+      1000,
+      1000,
+      1000
+    ],
+    "groups": []
+  },
+  "WORK_before_collection_exact": true,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "WORK_expected_before_and_after_tests": true,
+  "source_ZIP_controls_release_exact": true,
+  "WORK_final_pristine_restored": true,
+  "exit_status": 1
+}

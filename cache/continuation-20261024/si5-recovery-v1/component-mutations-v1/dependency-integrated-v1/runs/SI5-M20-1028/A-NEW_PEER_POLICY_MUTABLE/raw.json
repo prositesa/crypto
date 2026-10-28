@@ -1,0 +1,50 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_PEER_POLICY_MUTABLE\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:55:20.044598+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 69352,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.8,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 2.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data",
+              "kind": "failed",
+              "fingerprint": "d51f3ba312c2fad49d624dba92e0800938aac949561c0ffbb459ea4be27bb8f6",
+              "lines": [
+                "E       Failed: DID NOT RAISE TypeError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

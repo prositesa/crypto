@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=f55eea4d9545dfb05ea6c8f12fd6cb75e5fb540beeefe239204b47f11dcbbc64 tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_unsupported_modes_are_refused_without_a_fallback[PA-2] __________
+
+mode = 'PA-2'
+
+    @pytest.mark.parametrize("mode", ["key", "tls", "PA-2", "PA-3", "", None, True])
+    def test_unsupported_modes_are_refused_without_a_fallback(mode: object) -> None:
+>       with pytest.raises(AdmissionError, match="unsupported peer authentication"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AdmissionError
+
+tests/safebox/gate/test_admission.py:141: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]
+1 failed in 0.94s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:55:45.318397+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69872, "steps": {"snapshot": {"exit": 0, "seconds": 16.6, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]", "kind": "failed", "fingerprint": "e5b8378c65be356fbd82fbce7eac3948e041821a496b3a26be5245503d6fa173", "lines": ["E       Failed: DID NOT RAISE AdmissionError"]}], "skips": {}}}}}

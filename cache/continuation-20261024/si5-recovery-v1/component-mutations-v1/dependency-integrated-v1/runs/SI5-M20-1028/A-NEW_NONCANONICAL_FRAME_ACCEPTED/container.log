@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=8c9fac019007fda05ea94f24044d87d5b311d39a6057277233ffc5605b2620eb tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_outer_and_payload_bytes_must_be_canonical ________________
+
+    def test_outer_and_payload_bytes_must_be_canonical() -> None:
+>       with pytest.raises(FrameError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/safebox/gate/test_conn.py:67: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical
+1 failed in 1.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:54:53.634438+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78256, "steps": {"snapshot": {"exit": 0, "seconds": 17.5, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

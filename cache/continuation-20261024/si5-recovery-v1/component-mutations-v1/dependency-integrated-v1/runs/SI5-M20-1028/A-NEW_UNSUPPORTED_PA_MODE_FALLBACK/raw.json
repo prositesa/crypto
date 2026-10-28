@@ -1,0 +1,50 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_UNSUPPORTED_PA_MODE_FALLBACK\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:55:45.318397+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 69872,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.6,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 2.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+              "kind": "failed",
+              "fingerprint": "e5b8378c65be356fbd82fbce7eac3948e041821a496b3a26be5245503d6fa173",
+              "lines": [
+                "E       Failed: DID NOT RAISE AdmissionError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

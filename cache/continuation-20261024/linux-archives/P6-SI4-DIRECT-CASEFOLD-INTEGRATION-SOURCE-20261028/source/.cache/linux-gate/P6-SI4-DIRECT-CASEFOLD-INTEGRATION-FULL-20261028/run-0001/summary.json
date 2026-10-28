@@ -1,0 +1,67 @@
+{
+ "label": "P6-SI4-DIRECT-CASEFOLD-INTEGRATION-FULL-20261028",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-28T15:21:20.169539+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 185424,
+   "durations": {
+    "snapshot": 15.8,
+    "install": 4.1,
+    "ruff-check": 0.3,
+    "ruff-format": 0.2,
+    "mypy": 2.6,
+    "lint-imports": 2.6,
+    "lock-verify": 0.5
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-28T15:21:30.553584+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1104052,
+   "durations": {
+    "snapshot": 20.3,
+    "install": 4.1,
+    "pytest-B": 5113.1
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-28T15:21:19.737152+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1098008,
+   "durations": {
+    "snapshot": 15.8,
+    "install": 4.0,
+    "pytest-A": 5133.9
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "passed": 40059
+  },
+  "pytest-A": {
+   "passed": 40059
+  }
+ },
+ "verdict": "GREEN",
+ "findings": [],
+ "notes": []
+}

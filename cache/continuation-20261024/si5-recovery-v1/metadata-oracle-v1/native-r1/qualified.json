@@ -1,0 +1,57 @@
+{
+  "status": "QUALIFIED_NEW7_PLUS_CHANGED_MANIFEST_A_B_ARM_PENDING_INTEGRATED_REVIEW",
+  "source_head": "b972fca19079a9659a4ee1136a1716cce9f55dd3",
+  "source_zip_sha256": "79c3a2e6747307fd3c1bd50167e069a271ef24866beff1174b588e297c8487db",
+  "source_manifest_sha256": "ed738bf94f03be1b4a5bef6dcba0a4f1be1899bde25752c9f683ed2c6738d62d",
+  "source_files": 1523,
+  "adapter_sha256": "e3ad28a27ada6e4b855b3ffa635c2818451048e288f8e0b1e7cac986fb0b52cb",
+  "selection": [
+    "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata",
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "native": [
+    {
+      "kind": "A",
+      "passed": 9,
+      "new_passed": 7,
+      "affected_manifest": 2,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "raw_sha256": "e2a13af42dc7017b2aafe011a5e087b36cd2e691dc274ef0c909accd2431325e",
+      "log_sha256": "f955d9422c9e3a97ece20a4b9a855d2f73f48f2245d393f16f2847d509794dfc",
+      "junit_sha256": "f8c9fad07d6f5e48c2d656f08f27fb968d5f0b26d1150c835db64c2d242e3fe1",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    },
+    {
+      "kind": "B",
+      "passed": 9,
+      "new_passed": 7,
+      "affected_manifest": 2,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "raw_sha256": "6536ed12813303c0e204b95ec2ef6994f0665b16f44e39dbef58f95eae7c4aeb",
+      "log_sha256": "a693034f3a68f8c921a627aae1bbdd06707868b45c7afee826d9f0e681607a83",
+      "junit_sha256": "b4e7313f0f9778518a788ba22149ba7208924cf448b079e524d481f07b759326",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    },
+    {
+      "kind": "ARM",
+      "passed": 9,
+      "new_passed": 7,
+      "affected_manifest": 2,
+      "python": "3.14.8",
+      "machine": "aarch64",
+      "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+      "raw_sha256": "32463676b6f9c4cdd0fdd4086b585e1d3fb9d014f3436fd9eac0a5181e6ea5c7",
+      "log_sha256": "da3195446c57a7d7494deb24511dfd06304e87b3eaf497024944b192e475397b",
+      "junit_sha256": "9b6c19484b4cb2e26587e05bb0249942360e8a6119579c2b428c4c5ab3869024",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    }
+  ],
+  "full_phase_acceptance": false,
+  "acceptance_exit": 0,
+  "all_source_ZIP_adapter_final_exact": true
+}

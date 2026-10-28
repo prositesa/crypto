@@ -1,0 +1,13 @@
+line-too-long: Line too long (101 > 100)
+  --> tests\architecture\rules\scope_sb.py:87:101
+   |
+85 |         "imports socket",
+86 |         SB_PLAN + " 4.4; SI5 SI1-only peer/frame prerequisite",
+87 |         "Read accepted raw AF_UNIX kernel credentials before reads; fixed peer quotas, no listener.",
+   |                                                                                                     ^
+88 |     ),
+89 | )
+   |
+
+Found 1 error.
+

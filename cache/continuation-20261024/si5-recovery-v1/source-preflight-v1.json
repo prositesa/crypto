@@ -1,0 +1,53 @@
+{
+  "status": "HOST_RUFF_GREEN_AST_SELECTORS_VALID_NATIVE0_MYPY_PENDING",
+  "owned": {
+    "src/trader_safebox/gate/__init__.py": "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb",
+    "src/trader_safebox/gate/admission.py": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+    "src/trader_safebox/gate/conn.py": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+    "src/trader_safebox/gate/peers.py": "e941e0369c5b98f1d78c35da0dd565c48778341107fec517fd8dda710d8b1938",
+    "tests/safebox/gate/__init__.py": "2fc5672b8e1b01de65ef5af264218905d4240b44e6dd7ea11b5093798031284b",
+    "tests/safebox/gate/test_admission.py": "c108e5ac58225ca4a1c4b0d6bff8721757999efd74648624f113643665b12248",
+    "tests/safebox/gate/test_conn.py": "0919822884da988ccfd9c76069815d49cf0f2996006aaddcdac6a65afeb52bde",
+    "tests/safebox/gate/test_peers.py": "68c78bc2d8b9bf5d3cf6a0ff160917cd94d140f86747cd3375431d00920bec65"
+  },
+  "selectors": [
+    "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+    "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read",
+    "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
+    "tests/safebox/gate/test_admission.py::test_twelve_actual_connections_and_independent_total_quota_guard",
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot",
+    "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback",
+    "tests/safebox/gate/test_admission.py::test_a_tcp_or_listening_socket_cannot_be_admitted",
+    "tests/safebox/gate/test_admission.py::test_caller_peer_object_is_not_a_native_admission",
+    "tests/safebox/gate/test_conn.py::test_exact_golden_uses_independent_codecs_without_production_cross_import",
+    "tests/safebox/gate/test_conn.py::test_invalid_v1_shapes_are_refused",
+    "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical",
+    "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame",
+    "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body",
+    "tests/safebox/gate/test_conn.py::test_eof_at_every_frame_phase_closes_and_releases",
+    "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+    "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
+    "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",
+    "tests/safebox/gate/test_conn.py::test_exact_64kib_body_is_accepted_without_raising_the_cap",
+    "tests/safebox/gate/test_conn.py::test_idle_wait_before_first_byte_does_not_spend_frame_deadline",
+    "tests/safebox/gate/test_conn.py::test_rewinding_or_exactly_expired_clock_refuses_and_releases",
+    "tests/safebox/gate/test_peers.py::test_socket_matrix_is_the_accepted_si1_data",
+    "tests/safebox/gate/test_peers.py::test_other_socket_quotas_and_local_pid_requirement_are_preserved",
+    "tests/safebox/gate/test_peers.py::test_unknown_socket_is_refused_without_a_fallback",
+    "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+  ],
+  "parametrize_names": [
+    "uid",
+    "failure",
+    "mode",
+    "body",
+    "length",
+    "data",
+    "values"
+  ],
+  "old_manifest_prefix_exact": true,
+  "new_FILE_rows": 8,
+  "sole_socket_grant": "src/trader_safebox/gate/admission.py imports socket",
+  "golden_sha256": "93195ab22617563288d03fa168fe68a674ede5391f3a3e324a27c5671b1770c1",
+  "native_runs": 0
+}

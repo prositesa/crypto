@@ -1,0 +1,89 @@
+{
+  "status": "CORRECTION_SOURCE_INPUT_QUALIFIED_NATIVE_HOLD",
+  "previous_source": "11eca13ff74dff5dbd20e43463edbdb4f36308a5",
+  "previous_actual_A4PASS14FAIL_B_NOTRUN": true,
+  "previous_summary_sha256": "41d641b9991a454e4d2d853df554820b73723fa0f02d7f7b0e5662b031236178",
+  "previous_raw_sha256": "5427b40f425002c3a410e6f5a697ed96ab6bec97570b27c16a5b9cc7f882a5b8",
+  "previous_whole_RED_preserved": true,
+  "all_original31_Core_financial_methods_AST_exact": true,
+  "all_three_public_Core_methods_AST_exact": true,
+  "CoreSnapshot_only_changed_method": "_identity_bounds",
+  "canonical_suffix_serial_duplicate_loop_AST_exact": true,
+  "actual_native_namespace_by_ownership": {
+    "OWN": [
+      "SIM"
+    ],
+    "EXCHANGE_LIQUIDATION": [
+      "autoclose-PAPER",
+      "autoclose-PAPER-funding-bankruptcy-UNCALIBRATED"
+    ],
+    "EXCHANGE_ADL": [
+      "adl-SIM"
+    ]
+  },
+  "repo_only_mapping_change": "last_source=EvidenceSource.LOCAL.value == L; authoritative exec_machine enum and unchanged schema2 CHECK R/S/Q/L/T. Synthetic model labels remain in durable complete state.",
+  "all_other_order_mapping_AST_exact": true,
+  "original_assertions": {
+    "tests/unit/paper/test_market.py": {
+      "old_assertions_preserved": 24,
+      "new_assertions": 7
+    },
+    "tests/unit/paper/test_durable_before_reply.py": {
+      "old_assertions_preserved": 62,
+      "new_assertions": 0
+    }
+  },
+  "corrected_fixture_only": "DirectCore and Paper conditional original book BID90 instead99; mark90/trigger91 and samebook/latency0 or20ms unchanged; actual band5%=85.5..94.5 includes90 and excludes99. No guard or threshold changed.",
+  "retained_current_A4_ids": [
+    "tests/unit/paper/test_market.py::test_market_refuses_changed_bytes_under_same_book_identity",
+    "tests/unit/paper/test_market.py::test_native_income_malformed_time_or_type_is_refused_before_restore",
+    "tests/unit/paper/test_market.py::test_public_snapshot_is_detached_complete_and_restores_consumed_budget",
+    "tests/unit/paper/test_market.py::test_snapshot_refuses_future_serial_malformed_native_time_and_detaches_models"
+  ],
+  "retained_A4_input_qualification": "All4 bodies/payloads unchanged. Empty-order identity loop unchanged, normal OWN/SIM and ALGO matching unchanged, same exact canonical suffix/serial/duplicate loop; no passedcase uses liquidation or ADL stems. FutureSIMserial/malformedtime/income refusals unchanged. Paper repo _order not called by any4; fixture market state/schema/commonStore unchanged.",
+  "retained_prior_A18_input_qualification": "Prior scanner/nonconsumer proof still applies; this correction must prove exact current scanner outcomes beforefreeze.",
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit",
+      "tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id",
+      "tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers",
+      "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+      "tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link",
+      "tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book",
+      "tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book",
+      "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+      "tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries",
+      "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+      "tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity",
+      "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal",
+      "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float",
+      "tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids",
+      "tests/unit/paper/test_market.py::test_funding_bankruptcy_snapshot_restores_exact_native_close_identity"
+    ],
+    "B": [
+      "tests/unit/paper",
+      "tests/contract/venue/test_paper_venue.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted",
+      "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+      "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+      "tests/architecture/test_tripwires.py::test_present_phase_5_packages_name_phase_5_before_holding_code",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 15,
+    "B": 37
+  },
+  "fresh_NEW1_reason": "Public snapshot/export/restore for funding-bankruptcy actual second liquidation producer stem/debt, not oldfinancial algorithm replay.",
+  "static_sha256": "d50807cab7be6b7e48dcd34d0da565dd0a653eb18a95013f738463620ac171ee",
+  "source_pins": {
+    "src/trader/store/repos/paper.py": "118ffec72dffe341689144de5bfdb89db4acb570c7c6064a6c3be2e4d1657591",
+    "src/trader_domain/venue_core.py": "6757632cd64a30cef79d783a91304237698218af48ba779e3bf40ba2c2c66bf4",
+    "tests/unit/paper/test_market.py": "5331d97f6995d509d217505dc519d6d50960460ef5e8e192ac90b77bb45121fc",
+    "tests/unit/paper/test_durable_before_reply.py": "7764b15db7626235652109dd6f14bd9df923796493f43480eca926e4f018279f"
+  },
+  "whole_phase_acceptance": false
+}

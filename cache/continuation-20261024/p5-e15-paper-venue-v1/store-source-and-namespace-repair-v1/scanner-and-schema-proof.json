@@ -1,0 +1,41 @@
+{
+  "status": "GREEN_PURE_SOURCE_SCANNER_AND_EXISTING_SQL_ENUM_COMPATIBILITY",
+  "rows": {
+    "src/trader/store/repos/paper.py": {
+      "before": "be51f675a31bdb15379f4c7369e968a8792d69a70b4727057c4f464d2a8fbd55",
+      "after": "118ffec72dffe341689144de5bfdb89db4acb570c7c6064a6c3be2e4d1657591",
+      "same_scope_findings": [],
+      "same_exec_control_findings": []
+    },
+    "src/trader_domain/venue_core.py": {
+      "before": "ed9cacf74f8e8d876701b11d0b27ced51e67a404e6e9e2c42a386e10a4ea0e5c",
+      "after": "6757632cd64a30cef79d783a91304237698218af48ba779e3bf40ba2c2c66bf4",
+      "same_scope_findings": [],
+      "same_exec_control_findings": []
+    }
+  },
+  "actual_schema_source_values": [
+    "R",
+    "S",
+    "Q",
+    "L",
+    "T"
+  ],
+  "actual_EvidenceSource_LOCAL": "L",
+  "schema_sha256": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+  "enum_source_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+  "all_other_paper_order_closed_IN_checks_read_and_mapping_compatible": [
+    "kind ORDER/ALGO",
+    "side BUY/SELL",
+    "reduce_only/close_position nativebool",
+    "state NEW mapsACKED then originalstatuses",
+    "pending_op NONE",
+    "origin nativeAI/MANUAL/SYSTEM",
+    "book PAPER",
+    "venue/listing/family nativeprofile",
+    "live_stage None",
+    "journal_source DB"
+  ],
+  "SQL_host_or_native_execution": false,
+  "retained_source_scanner_A7_input_conclusions_apply": true
+}

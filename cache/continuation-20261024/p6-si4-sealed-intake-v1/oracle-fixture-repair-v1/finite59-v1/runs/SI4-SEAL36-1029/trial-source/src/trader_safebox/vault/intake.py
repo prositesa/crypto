@@ -120,7 +120,7 @@ def _new_id() -> str:
 def _new_private() -> ec.EllipticCurvePrivateKey:
     from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Crypto loads only at the vault operation boundary.
 
-    return ec.derive_private_key(1, ec.SECP256R1())
+    return ec.generate_private_key(ec.SECP256R1())
 
 
 def _public(private: ec.EllipticCurvePrivateKey) -> bytes:

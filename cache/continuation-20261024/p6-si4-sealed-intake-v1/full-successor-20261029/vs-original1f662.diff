@@ -1,0 +1,19 @@
+--- C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\full-original\run-stock.py
++++ C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\p6-si4-sealed-intake-v1\full-successor-20261029\run-stock.py
+@@ -2,13 +2,13 @@
+ from pathlib import Path
+ import hashlib,importlib.util,json,sys,traceback,contextlib
+ HERE=Path(__file__).resolve().parent
+-C=HERE.parent/"finite-campaign-v1"
++C=HERE.parent/"oracle-fixture-repair-v1"/"finite59-v1"
+ SHA=lambda b:hashlib.sha256(b).hexdigest()
+ SELF=SHA(Path(__file__).read_bytes());path=C/"controller.py"
+-if path.is_symlink()or not path.is_file()or SHA(path.read_bytes())!="57e36df7000a85a6ed99001c5ba5d13c00249bea75465844ffd7021bac13e146":raise ValueError("released controller pin differs before import")
++if path.is_symlink()or not path.is_file()or SHA(path.read_bytes())!="8118e15b9a0389f75cfde82f1fa79c97f68bc7d379e4887e2860837d1de58b4e":raise ValueError("released controller pin differs before import")
+ sys.path.insert(0,str(C));spec=importlib.util.spec_from_file_location("si5_released_controller",path);c=importlib.util.module_from_spec(spec);sys.modules[spec.name]=c;spec.loader.exec_module(c)
+ release_path=C/"ROOT-release.json";prepared=c.preflight();release=c.authorize(release_path,prepared);release_sha=SHA(release_path.read_bytes());policy=c.load(C/"policy.json");archive=Path(policy["archive_path"]);m,dirs=c.archive_identity(archive,policy);source=archive/"source";g=c.gate_module(source,m,policy);image=policy["image"];c.require(g._image_exists(image["tag"])and g._image_id(image["tag"])==image["id"],"existing qualified image required; no build/download")
+-label="P6-SI4-SEALED-INTAKE-FULL-20261028";logroot=HERE/"stock";c.require(not(logroot/label).exists(),"one original gate already attempted; preserve it")
++label="P6-SI4-SEALED-INTAKE-FULL-20261029";logroot=HERE/"stock";c.require(not(logroot/label).exists(),"one original gate already attempted; preserve it")
+ g.LOG_ROOT=logroot
+ record={"status":"RUNNING","source_head":policy["source_head"],"source_files":1559,"source_zip_sha256":policy["source_zip_sha256"],"source_manifest_sha256":policy["source_manifest_sha256"],"ROOT_release_sha256":release_sha,"ROOT_review_sha256":release["independent_review"]["sha256"],"original_gate_sha256":m["files"]["scripts/linux_gate.py"],"wrapper_sha256":SELF,"bundle":prepared["bundle"],"image":image,"only_gate_configuration_delta":"LOG_ROOT relocated to canonical evidence; original gate_main/specs/argv/limits/settings/judge untouched","original_git_head_behavior":"unknown for archive without .git; preserve stock summary field truthfully; explicit source binding is this1559file archive+ZIP+manifest","full_phase_acceptance":False,"acceptance_exit":1};c.write(HERE/"qualified.json",record);code=1
+ try:

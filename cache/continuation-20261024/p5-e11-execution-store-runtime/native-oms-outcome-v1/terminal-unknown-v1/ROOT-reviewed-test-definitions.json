@@ -1,0 +1,29 @@
+{
+  "status": "CORRECTION_OF_REVIEW_PROSE_DEFINITION_COUNT_ONLY",
+  "original_review_sha256": "5804daaa3dc16c3e57918860d580c3920a4346eb62857c7706481765180ec646",
+  "correct_reviewed_test_definitions": 19,
+  "original_prose_said": 20,
+  "all19_original_definitions_and_parametrizations_were_read": true,
+  "test_functions": [
+    "test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+    "test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps",
+    "test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+    "test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+    "test_postprepare_replacement_of_actual_oms_writer_is_refused",
+    "test_changed_native_trade_fact_refuses_before_any_financial_write",
+    "test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+    "test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+    "test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically",
+    "test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction",
+    "test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation",
+    "test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay",
+    "test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state",
+    "test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+    "test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+    "test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay"
+  ],
+  "native_results_or_source_changes": false
+}

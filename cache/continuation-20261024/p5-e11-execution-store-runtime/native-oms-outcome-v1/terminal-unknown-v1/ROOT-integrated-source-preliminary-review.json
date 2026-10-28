@@ -1,0 +1,48 @@
+{
+  "status": "ROOT_INTEGRATED_OMS_SOURCE_REVIEW_REPAIR_DELTA_PENDING",
+  "reviewer": "ROOT01a18144 / win-naji",
+  "frozen_source_head": "a132c272fd7f9392585bd7c7f0da694ea47c0218",
+  "source_zip_sha256": "a5a1d83ad580a020b19e25bcbf9374a77325cbc21cc6b0a912e3cb4c02d038f6",
+  "reviewed7path_pins": {
+    "src/trader/execution/oms.py": "628b39a9adfa8c063a7bd16794e550d9c25502437d08f2e357f7b38cd2c18cfe",
+    "src/trader/risk/durable_repository.py": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f",
+    "src/trader/store/repos/risk_publication.py": "28eb958c2d07284f5f4694b99fa0010e5ab880c9a3bc13a2fbc35c611ffce9c8",
+    "tests/architecture/test_exec_static.py": "665e9bd1fabb7c1d2be04d59c99b804a4796c21f0872ce39d6b5da89bf8445cb",
+    "src/trader_domain/exec_publication.py": "c0b56302ca90bb8ad147ea047f8dddfcabad342c8d2b692f94af832daf2f98f4",
+    "src/trader/sys/service/oms_publication.py": "5c4d1b859749ede0211e488901f480de8f982eab3b3c274705409adcf1fa1e24",
+    "tests/unit/execution/test_native_oms_outcome.py": "2686cc7877326ba3fe57864d2f34afae82f701f7f9768d0be5250f13acda0b18"
+  },
+  "read_scope": [
+    "Complete exec_publication sealedFill/OutcomeData andissuer/check methods",
+    "OMSoriginalnativeowner,prepare_fill,publish_financial_fill,prepare_order_outcome,_order_outcome_pending,publish_financial_order_outcome andallnewprivatehelpers",
+    "RiskNativeOutcomeStore/NativeOrderOutcomeStore originalWriter+method/owner bindings, commit_fill/commit_order_outcome original_lifecycle/CAS/finalrootswap",
+    "Store complete_fill_pending/complete_order_outcome_pending independentoriginalH1math/fullcompletefinancialsuccessor identity/oneFULLtransaction/finalSQLsnapshot parity",
+    "Complete NativeOmsPublication service constructor/fill/outcome (noeffectconsumer/sender)",
+    "Alloriginal20testfunctions/caseparametrizations andrealTX1/handoff/Store fixtures imported; no fake financialapproval",
+    "Bothnew4origin issuer scanners withpositive/negative fixtures andwhole-src exactcounts"
+  ],
+  "findings": [
+    {
+      "id": "OMS-CAUSE-SUBTYPE-DRIFT",
+      "status": "OPEN_OWNER_REPAIRING",
+      "description": "Known actualA31PASS1FAIL/B13PASS1FAIL: strict baseClassifiedOutcome JSONroundtrip loses nativewrite subclass metadata and canonicalcause id, breaksunknown duplicate",
+      "required": "Losslessnativefullserialization, strictnativeClassifiedWriteOutcome restoration, byte/typeequality andcausehashguardbeforeSQL. Preserveoriginalassertions andnativefacts; rerunfailed/new/actuallyaffected only."
+    }
+  ],
+  "accepted_design_boundaries": [
+    "Genuine originalWriter/DbJournal, exacttypednativeOrderEvidence/uniquetrade fills; note/order/H1/audit/outbox andallfinancialcheckpoint steps inoneFULLcommit beforeRootswap/result",
+    "Originalledger mathrecomputed byRisk andStore, CAS onactualcompleteroot/orderrow/H1; no arbitrarycallerledger/callbackauthority; foreignowners refusedevenwithmatchingbytes",
+    "Partialthenfinalfills keep PROTECT_FILL->VERIFY_ORDER asdurableobligations, not executed effects. Terminal withoutfill releasesunfilled, partialretainsknownfilledpendingRecon, UNKNOWNkeepswhole; aggregateRESTquantitycannotfabricateFillRow",
+    "Idempotence fromcommittednativeFillRow/cause/outboxauditchain, no replay afterduplicate/reopen, failedSQLcheckpoint rollsback all",
+    "Openingcash/entryfee/PnLsettlement/PAPER/Engine/Guard/Recon/INTENT_FAILED andactualread/phase/SI5sources remainexplicitactualP5work, not claimedcompletebythiscomponent"
+  ],
+  "reused_prior_integrated_review": [
+    "Risk e528 CLOSED0",
+    "TX1 447274bd CLOSED0 (laterHYGfindingclosed4b8)",
+    "instanceleaseHYG4b8 CLOSED0",
+    "ROOTdispatcher b57f CLOSED0 andqualifiedintegration914e"
+  ],
+  "next": "Finalsource repairdelta+exactretainedtest/inputqualification/currentmain dependency integration; actualfocusedGREEN; thencloseONEintegratedbatchreview onexactfinalsource andpreparefullgate+finite catalogue. No nativework repeated forreviewalone.",
+  "native_runs_by_reviewer": 0,
+  "whole_E11_P5_acceptance": false
+}

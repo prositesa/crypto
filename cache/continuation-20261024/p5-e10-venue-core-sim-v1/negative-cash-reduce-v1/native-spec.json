@@ -1,0 +1,28 @@
+{
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/sim/test_venue_core.py::test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_risk",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_finances",
+      "tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ],
+    "B": [
+      "tests/unit/sim/test_venue_core.py::test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_risk",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_finances",
+      "tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+    ]
+  },
+  "literal_test_functions": {
+    "tests/unit/sim/test_venue_core.py::test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_risk": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_finances": 1,
+    "tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry": 1,
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls": 1
+  },
+  "expected_passed_by_leg": {
+    "A": 4,
+    "B": 4
+  },
+  "all_literal_selectors_and_reserved_parametrize_AST_valid": true,
+  "scope": "new2 residualdebt causal cases +new1 actual cancellation +affected1 realarchitecture, no old14/Pfile replay"
+}

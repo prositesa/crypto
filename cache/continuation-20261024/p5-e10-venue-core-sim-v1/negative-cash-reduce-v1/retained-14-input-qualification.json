@@ -1,0 +1,33 @@
+{
+  "status": "RETAINED_PRIOR_SOURCE_14_EACH_BY_EXACT_INPUT_QUALIFICATION_NOT_FRESH_CURRENT",
+  "prior_source_head": "312d522d9a186015ec5e2a6fb2796e91920fdc77",
+  "prior_source_zip_sha256": "5de9bceba5df953411fac3d924acdecf2cffd4156850b5935055869bd1ad0b72",
+  "prior_native_qualification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e10-venue-core-sim-v1\\funding-bankruptcy-model-v1\\native-qualified.json",
+    "sha256": "eae6405940a4e60c6dff58e284de1f36a9d27adb5d9cf55a63009cbd20943698"
+  },
+  "current_owned_source_fingerprint": {
+    "src/trader_domain/venue_core.py": "623fb424c2512660f241bc52b286e4d65d547d779ced3a9c7fcab21359b6d204",
+    "tests/unit/sim/test_venue_core.py": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb",
+    "tests/unit/sim/test_sim_exchange.py": "d37ceab95639deb6604ad443a6ca6bfc8e060e4ffaedcdfcc12abc67fd9939d1",
+    "src/trader/adapters/sim/exchange.py": "df9fbccbc9f7baf62d240add08b3c5af7e56010302d81b396d5b0d60ce6ddc16"
+  },
+  "current_source_delta_proof_sha256": "afb3ceac0658f586bba0284862d15046cf1502f69dc0d2f7a329b76ba4b08564",
+  "old_all10_selected_function_and_helper_AST_held": true,
+  "source_dispositions": {
+    "bankruptcy_accounting_Core_and_Sim_and_validation_recording_retry_cases": "ordinary _execute only in unchanged setup with wallet11; after negative funding liquidation uses unchanged _fill directly, not _execute",
+    "normal_mark_and_funding_liquidation_cases": "entry wallet100000; liquidation direct unchanged _fill",
+    "signed_funding4_and_exact_once": "ordinary entries wallet100000; rates +-0.001 remain positive; no ordinary decrease after debt",
+    "partial_RO_after_funding": "wallet99993 then99992; newwallet-neg difference never entered; increase/flip predicates exactly equal",
+    "actualSim_setting_funding": "initialwallet100000 less0.0505fee and0.1funding remainspositive"
+  },
+  "rollback_equivalence": "old exact restore actions/order reused under finally iff yield/body fails; committed flag suppresses rollback only on actual normal completion; runtime old14 classValidationError/RuntimeError behavior unchanged. New BaseException cancellation case +real architecture will be actual fresh, not inferred.",
+  "retained_cases_per_leg": 14,
+  "current_fresh_cases_per_leg_expected": 4,
+  "old_source_fullarchitecture_not_claimed": "source312 had static broadexcept blocker; prior14 remains functional component evidence, not wholeGREEN",
+  "raw_paths_and_statuses_unchanged_no_alias": true,
+  "whole_E10_or_phase_acceptance": false,
+  "current_target_source_head": "54f4fa35d5dafa5e9f3494a11d73a3201a0dfe25",
+  "current_target_source_manifest_sha256": "43b35eddbb76582665805664275285d85ea35a2a43edfcf18ff8a963f9df755d",
+  "current_target_source_zip_sha256": "9ef34a06b984f14f582535f7f6177b085a22d2db4e75174200f7b2bd5dfcf6d3"
+}

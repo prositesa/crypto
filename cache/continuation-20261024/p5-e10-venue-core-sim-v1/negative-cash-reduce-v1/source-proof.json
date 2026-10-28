@@ -1,0 +1,30 @@
+{
+  "status": "EXACT_EFFECT_GUARD_AND_ARCHITECTURE_SAFE_ROLLBACK_DELTA_STATIC_GREEN_NATIVE_PENDING",
+  "base_source": "312d522d9a186015ec5e2a6fb2796e91920fdc77",
+  "claim_sha256": "6b6b660994199dfdf2b13de24d96b8a29c4b27fdc8fb4fcb20bf09d90cd20b76",
+  "Core_changed_methods": [
+    "_execute",
+    "funding_transaction"
+  ],
+  "Sim_changed_method": "funding",
+  "original_wallet_veto_expression_held_only_moved_inside_increases": true,
+  "full_Boolean_truth_table_32_states_difference_only_pure_decrease_with_debt": true,
+  "all_other_financial_math_limits_native_price_tier_ROcap_ABI_AST_held": true,
+  "rollback_exact_mutations_and_order_held_exception_handler_replaced_committed_flag_finally": true,
+  "all_BaseExceptions_automatically_propagate_after_finally_including_cancellation": true,
+  "no_scanner_waiver": true,
+  "old_test_function_decorators_payloads_assertions_AST_held": true,
+  "new_tests": [
+    "test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_risk",
+    "test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry",
+    "test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_finances"
+  ],
+  "Pfile8_bytes_held": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
+  "owned_sha256": {
+    "src/trader_domain/venue_core.py": "623fb424c2512660f241bc52b286e4d65d547d779ced3a9c7fcab21359b6d204",
+    "tests/unit/sim/test_venue_core.py": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb",
+    "tests/unit/sim/test_sim_exchange.py": "d37ceab95639deb6604ad443a6ca6bfc8e060e4ffaedcdfcc12abc67fd9939d1",
+    "src/trader/adapters/sim/exchange.py": "df9fbccbc9f7baf62d240add08b3c5af7e56010302d81b396d5b0d60ce6ddc16"
+  },
+  "whole_E10_or_phase_acceptance": false
+}

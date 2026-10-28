@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "QUALIFIED_BOUNDARY_A5_INCOMPLETE_B88_ARM88_PENDING_INTEGRATED_REVIEW",
   "source_head": "3ad710c2feb1702bfe2a0a6fbe8979cc9b5b15bd",
   "source_zip_sha256": "dd1759dc31a050af6642df230464aa4233f9ea6bf28c1197ed966ae537432911",
   "source_manifest_sha256": "63242ce4c299d7f1e347f447db4750830073b45b06a882f79a3a4e17897f93e5",
@@ -73,8 +73,22 @@
       "log_sha256": "03b03c294855c893c4ee8636f3ba4a6c71ec29b4761f666c3026b4de34c5f58c",
       "junit_sha256": "820b07770e3ff2ffb2cb8b2a0f41d6ae50af551988c98617d808007e44546e12",
       "all_source_ZIP_adapter_image_before_after_exact": true
+    },
+    {
+      "kind": "ARM",
+      "passed": 88,
+      "new_cases": 63,
+      "affected_cases": 25,
+      "python": "3.14.8",
+      "machine": "aarch64",
+      "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+      "raw_sha256": "6c4eb40e8de189b452e345018e21d3314d63eb9059e52ff97f208819079b6098",
+      "log_sha256": "0f05aaa05c609ca38405f858667d29bd0a052e56709c1a36adafdc41a2550a45",
+      "junit_sha256": "697fb2ff9e4ae42496adf492dc9803a63206e275ba9eb45025a4e27f5372a448",
+      "all_source_ZIP_adapter_image_before_after_exact": true
     }
   ],
   "full_phase_acceptance": false,
-  "acceptance_exit": 1
+  "acceptance_exit": 0,
+  "all_source_ZIP_adapter_final_exact": true
 }

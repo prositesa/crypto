@@ -404,18 +404,30 @@ def test_funding_debit_keeps_partial_reduce_only_admissible_above_maintenance() 
 def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context(
     operation: str,
 ) -> None:
-    whole = D("1." + "0" * 38 + "1")
+    whole = D("1000000000." + "0" * 29 + "1")
     p = profile(fee="0").model_copy(
-        update={"quantity_step": D("1e-39"), "minimum_quantity": D("1e-39")}
+        update={
+            "quantity_step": D("1e-30"),
+            "minimum_quantity": D("1e-30"),
+            "maximum_quantity": D("2000000000"),
+            "price_tick": D("1e-11"),
+        }
     )
     engine, clock = core(p)
-    engine.observe(frame())
+    engine.observe(
+        frame(
+            mark="1e-9",
+            contract="1e-9",
+            bids=(("0.99e-9", "2000000000"),),
+            asks=(("1.01e-9", "2000000000"),),
+        )
+    )
     engine.accept(order(p, quantity=str(whole)))
     assert engine.quantity == whole
     with localcontext() as context:
         context.prec = 6
         if operation == "adl":
-            result = engine.delever(whole, D(99), D(0))
+            result = engine.delever(whole, D("0.99e-9"), D(0))
         else:
             base = order(p, serial=2, side=Side.SELL)
             stop = AlgoRequest(
@@ -429,7 +441,7 @@ def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context
                 resp_type=RespType.RESULT,
                 algo_type=AlgoType.STOP_MARKET,
                 quantity=None,
-                trigger_price=D(98),
+                trigger_price=D("0.98e-9"),
                 limit_price=None,
                 tif=None,
                 good_till_date_ms=None,
@@ -446,10 +458,10 @@ def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context
                 frame(
                     sequence=2,
                     now=clock.now_utc_ns(),
-                    mark="95",
-                    bids=(("94", "10"),),
-                    asks=(("96", "10"),),
-                    contract="95",
+                    mark="0.95e-9",
+                    bids=(("0.94e-9", "2000000000"),),
+                    asks=(("0.96e-9", "2000000000"),),
+                    contract="0.95e-9",
                 )
             )
             child = engine.algos[placed.algo_id].child_order_id

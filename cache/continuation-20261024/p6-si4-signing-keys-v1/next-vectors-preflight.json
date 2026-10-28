@@ -1,0 +1,204 @@
+{
+  "status": "READ_ONLY_PREFLIGHT_NO_SOURCE_TEST_OR_NATIVE_CHANGE",
+  "owner": "Codex01a18144 / si4_acceptance_audit / win-naji",
+  "frozen_source": "ba54513426968aab4110aeb83439f4b324127268",
+  "qualified_evidence": "scope-registration-v1/native-qualified.json SHA256 9ad007aab4d376b1198e0c03d673393b94687f693443397c6973a73f0fd17462",
+  "effective_plan": {
+    "path": ".cache/si-design/PLAN.md",
+    "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "owner": "SI4 lines1854-1876; first bounded goal venue signing/key custody only; full SI4 followups remain open"
+  },
+  "sources": [
+    {
+      "url": "https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md",
+      "blob": "fcc2e4a5c2c3ce584a3376857f890dbb04292136",
+      "ranges": [
+        [
+          440,
+          825
+        ]
+      ],
+      "role": "Official REST payload and RSA scheme. Ed section contains invalid or RSA-sized displayed signature examples; not qualified as an Ed known answer."
+    },
+    {
+      "url": "https://github.com/binance/binance-signature-examples/blob/master/python/ed25519_signature.py",
+      "blob": "b643c5c03e67275f42a824e4aa15cbf6414c6c51",
+      "role": "Official Ed25519 signing procedure; external key file and dynamic timestamp, no complete reproducible published signature tuple."
+    },
+    {
+      "url": "https://github.com/binance/binance-signature-examples/blob/master/python/private_key.pem",
+      "blob": "c22093af4ea9f387206714b654bc70f031a36a0f",
+      "repository_tree": "f3deb0a280435e36042093a82b28a2191baf0167",
+      "role": "Deliberately public demonstration PKCS8 RSA private fixture, not an account credential. Existing repo tests generate random RSA keys and have no fixed RSA fixture. Reuse public demo bytes inline in one existing test module; do not create a separate private-fixture file."
+    },
+    {
+      "url": "https://github.com/binance/binance-signature-examples/blob/master/python/rsa_signature.py",
+      "blob": "0c06ccfff71b0b7fc75fa89edb4ef54e6af79343",
+      "role": "Official RSA SHA256 PKCS1v1.5 procedure with public demo key; prints result dynamically, does not pin expected signature."
+    },
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/guide",
+      "role": "Official GET/POST timestamp+API key+window+exact query/body preimages; example API key masked and no published RSA signature tuple."
+    },
+    {
+      "url": "https://github.com/bybit-exchange/api-usage-examples/blob/master/V5_demo/api_demo/Encryption_RSA.py",
+      "blob": "90b6998b10d187ffe84dccba388fa5be3acdc252",
+      "role": "Official RSA PKCS1v1.5 SHA256 and base64 procedure; placeholder key path, no reproducible RSA tuple."
+    },
+    {
+      "url": "https://github.com/binance/binance-spot-api-docs/blob/master/faqs/api_key_types.md",
+      "blob": "1bd53fc7533f2b94991c2b66814e63cadfe23c1d",
+      "role": "Public keys/sample signatures without associated payload/private key. Not usable as full request signing KAT."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8032.html#section-7.1",
+      "role": "Existing public Ed25519 seed/public key and empty-message primitive KAT already in tests/safebox/vault/test_keys.py; reuse them, no new secret or algorithm."
+    },
+    {
+      "url": "https://docs.openssl.org/1.1.1/man7/Ed25519/",
+      "role": "Pure EdDSA one-shot signing must not specify a prehash digest. Use pkeyutl -sign -rawin for the independent fixture, not the malformed DOC command."
+    }
+  ],
+  "malformed_vendor_examples": {
+    "status": "HISTORICAL_UNQUALIFIED_DO_NOT_COPY_AS_KAT",
+    "shape_proof": {
+      "rsa_section_signatures": [
+        {
+          "prefix": "HZ8HOjiJ1s/i",
+          "base64_chars": 344,
+          "decoded_bytes": 256
+        },
+        {
+          "prefix": "qJtv66wyp/1m",
+          "base64_chars": 344,
+          "decoded_bytes": 256
+        }
+      ],
+      "ed_section_signatures": [
+        {
+          "prefix": "HaZnek7KOGa/",
+          "base64_chars": 343,
+          "decoded_bytes": null,
+          "base64_length_mod4": 3
+        },
+        {
+          "prefix": "qJtv66wyp/1m",
+          "base64_chars": 344,
+          "decoded_bytes": 256,
+          "base64_length_mod4": 0
+        }
+      ],
+      "faq_signatures": [
+        {
+          "prefix": "E7luAubOlcRx",
+          "base64_chars": 88,
+          "decoded_bytes": 64
+        },
+        {
+          "prefix": "wS6q6h77AvH1",
+          "base64_chars": 344,
+          "decoded_bytes": 256
+        }
+      ],
+      "copied_rsa_unicode_in_ed": true,
+      "vendor_doc_blob": "fcc2e4a5c2c3ce584a3376857f890dbb04292136",
+      "no_crypto_or_native_execution": true
+    },
+    "conclusion": "Ed ASCII displayed base64 length343 is not a multiple of4; Ed Unicode displayed value decodes to256bytes and equals the RSA Unicode signature. Ed25519 requires64 raw signature bytes. No production algorithm change follows from this DOC error."
+  },
+  "existing79_limits": {
+    "Ed25519": "RFC8032 primitive KAT exists; request test verifies payload taken from signed output, so does not freeze independent expected request/signature.",
+    "RSA": "Generated-key standard verifier and RSA-PSS refusal exist, but no literal complete request known answer.",
+    "BybitHMAC": "DOC-shaped preimage with public synthetic key; official sample signature not claimed reproduced because private HMAC key is undisclosed.",
+    "other_published_KATs": "Existing Binance HMAC and Kraken WS challenge public known answers remain retained; not replayed."
+  },
+  "root_direction": "Accepted DOC-preimage conformance KATs with independent OpenSSL expected literals using public test keys. Never label locally precomputed values vendor-published signatures.",
+  "proposed_exact_OWN2": [
+    {
+      "path": "tests/safebox/sign/test_custody.py",
+      "edit": "Append only one parametrized five-case request conformance test plus minimum imports/public fixed-vector constants/helper; preserve every existing function AST and behavior. Embed the deliberately public vendor RSA fixture inline rather than a separate private-fixture file; reuse existing RFC8032 seed/known helper. No private SDK object enters production sign modules."
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "edit": "Update only the FILE sha256 of tests/safebox/sign/test_custody.py. All130 rows/kinds/locks and all other FILE hashes held."
+    }
+  ],
+  "candidate_cases": [
+    {
+      "id": "binance-ed25519-rest",
+      "algorithm": "Ed25519",
+      "public_key": "existing RFC8032 seed test1",
+      "payload": "symbol=BTCUSDT&side=SELL&type=LIMIT&timeInForce=GTC&quantity=1&price=0.2&recvWindow=5000&timestamp=1668481559918",
+      "expected_format": "64 raw bytes, base64 then percent-encoded in signature parameter",
+      "oracle": "To be computed ONCE with independent OpenSSL against this literal payload, not production signer. DOC permits parameter order; canonical window/timestamp order differs from displayed arbitrary order and must be stated."
+    },
+    {
+      "id": "binance-rsa2048-rest",
+      "algorithm": "RSA-2048 PKCS1v1.5 SHA256",
+      "public_key": "official public demo PKCS8 fixture c22093af",
+      "payload": "symbol=BTCUSDT&side=SELL&type=LIMIT&timeInForce=GTC&quantity=1&price=0.2&recvWindow=5000&timestamp=1668481559918",
+      "expected_format": "256 raw bytes, base64 then percent-encoded",
+      "oracle": "Independent OpenSSL literal generation, plus existing independent RFC8017 verification recipe where appropriate; no runtime production-derived expected value."
+    },
+    {
+      "id": "bybit-rsa-get",
+      "algorithm": "RSA-2048 PKCS1v1.5 SHA256",
+      "public_key": "same public demo RSA fixture",
+      "payload": "1658384314791XXXXXXXXXX5000category=option&symbol=BTC-29JUL22-25000-C",
+      "expected_format": "256 raw bytes, base64 in X-BAPI-SIGN",
+      "oracle": "DOC GET literal fields; independent OpenSSL expected literal."
+    },
+    {
+      "id": "bybit-rsa-post",
+      "algorithm": "RSA-2048 PKCS1v1.5 SHA256",
+      "public_key": "same public demo RSA fixture",
+      "payload": "1658385579423XXXXXXXXXX5000{\"category\": \"option\"}",
+      "expected_format": "256 raw bytes, base64 in X-BAPI-SIGN",
+      "oracle": "DOC POST literal timestamp/body including spaces; expected body byte-identical, independent OpenSSL expected literal."
+    },
+    {
+      "id": "bybit-rsa-websocket-auth",
+      "algorithm": "RSA-2048 PKCS1v1.5 SHA256",
+      "public_key": "same public demo RSA fixture",
+      "payload": "GET/realtime1700000000123",
+      "expected_format": "256 raw bytes, base64 auth argument",
+      "oracle": "Official sample protocol preimage with explicitly frozen synthetic expiry; independent OpenSSL expected literal, not vendor-published value."
+    }
+  ],
+  "reference_provenance_before_use": {
+    "required": [
+      "Exact public key/seed origin and fingerprints",
+      "Exact literal preimages and SHA256",
+      "OpenSSL version and image/executable identity",
+      "Exact offline signing command and exit status",
+      "Expected raw/base64/wire signature literals and byte lengths",
+      "Independent verification before using literals; no calls to production signer to calculate expectations"
+    ],
+    "native_status": "NOT_STARTED; wait for ROOT release and P5 profile idle window",
+    "commands": [
+      "openssl pkeyutl -sign -rawin -inkey PUBLIC_RFC8032_FIXTURE -in LITERAL_PREIMAGE",
+      "openssl dgst -sha256 -sign PUBLIC_VENDOR_DEMO_RSA_FIXTURE -out SIGNATURE LITERAL_PREIMAGE"
+    ],
+    "no_download_or_install_needed": "Use existing approved runtime/tool; public data fetch only. No vendor scripts executed."
+  },
+  "verification_plan": "After exact claim/release: static preparation; AST selectors and reserved parametrize checks; narrow new5 plus concretely affected manifest/control checks under immutable source identity. Preserve existing115 with input proof, no old79/atomic24/SI2523 replay. No native until ROOT releases P5 timing window.",
+  "deferred": [
+    "sealed intake",
+    "approval keys",
+    "TLS/CA",
+    "backup key",
+    "persistent nonce",
+    "exchange clock",
+    "SI5 sender/service/safe-point",
+    "full SI4/P6 gates/ARM/mutations/release"
+  ],
+  "changes": {
+    "source": 0,
+    "tests": 0,
+    "manifest": 0,
+    "native": 0,
+    "live_or_private_calls": 0,
+    "credentials": 0
+  },
+  "next": "ROOT publish exact OWN2 claim then release test-only static work; generate/audit independent literal provenance offline only in approved idle window. Keep production frozen."
+}

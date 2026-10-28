@@ -1,0 +1,10 @@
+{
+  "status": "STATIC_CONTROL_RED_NO_NATIVE",
+  "adapter_sha256": "27d0e708992d29b3dd65aba906d319a23ea2fa8392f17deac3d40ef56cd0cec8",
+  "failure": "ValueError: pure full judge failed to reject deselection",
+  "cause": "Original frozen official gate.compare does not inspect deselected count; synthetic expectation was incorrect.",
+  "repair": "Keep official observe/compare unchanged; separate adapter complete-leg qualification rejects deselection and runtime/snapshot/process-exit inconsistency. Preserve native results and any failures.",
+  "native_runs": 0,
+  "tools_replays": 0,
+  "product_gate_changes": 0
+}

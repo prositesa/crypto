@@ -1,0 +1,22 @@
+{
+  "status": "OPEN_ACTUAL_PRODUCT_FINDING",
+  "owner": "ROOT01a18144/phase_closure_audit/win-naji",
+  "source_head": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+  "rule": "si-design PLAN3756 canonicalJSON outer; existingguard_wire codec exactcanonicalform unchanged",
+  "client": {
+    "path": "src/trader/adapters/base/sbox_client.py",
+    "sha256": "f94d1a3418cf056b6689541b7fb42193aefe469f818a331ec7c671bec21b7495"
+  },
+  "reproduction": {
+    "tool_result_chunk": "fc2d7f",
+    "exit": 0,
+    "runtime": "existingprojectvenv Python actualproductionimports, no testimports/network/pytest",
+    "golden_sha256": "93195ab22617563288d03fa168fe68a674ede5391f3a3e324a27c5671b1770c1",
+    "input": "one leading ASCII space followed by byteexactcanonicalsharedreply",
+    "actual": "GateOutcome REFUSED returned; noncanonicalraw accepted",
+    "required": "local ProtocolRefusedError, preserve UNKNOWN aftersend through existingcaller; no fabricatedremoteoutcome"
+  },
+  "repair": "Exactcanonicalouterbyte equality beforetypeddecode; newcausalnoncanonicalreplycases+positivegolden; preserveoldtestAST; newaffectedchecks thenoneofficialARM56",
+  "native_test_credit": 0,
+  "full_phase_acceptance": false
+}

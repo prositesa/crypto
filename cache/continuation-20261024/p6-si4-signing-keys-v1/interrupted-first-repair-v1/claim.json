@@ -1,0 +1,26 @@
+{
+  "status": "CLAIM_BEFORE_SOURCE_TEST_ONLY",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji successor to stopped phase8_gemini",
+  "root_claim_commit": "aef564d6c",
+  "branch": "codex/p6-si4-signing-keys",
+  "base": "4e739afef7ce7f601f353f2a1e485ebb570bf442",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si4-signing-keys\\CRYPTO",
+  "owned": [
+    "tests/safebox/sign/test_okx.py",
+    "src/trader_safebox/data/MANIFEST.toml exact tests/safebox/sign/test_okx.py FILE sha256 only",
+    "docs/HANDOFF.md branch SI4 Now/row/summary"
+  ],
+  "production_source": "FROZEN unchanged",
+  "effective_plans": {
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "1ae2acd96cc69c86af707c0809c3a438276bb6f5683f3dad425d2a3a51bd8670"
+  },
+  "effective_scope": "Original SI4 venue signing/key custody packet; plan and MV hashes unchanged. Later readme changes are continuation/deploy process only; no capability expansion. UTC oracle-only correction. All7product modules, rootatomic3, SI2 supplier, frozen INVARIANT/PIN/LOCKED rows remain held.",
+  "original_first": "INTERRUPTED_UNQUALIFIED: log has67dots thenFF at68%; no terminal report, observed at least2 failures, no fresh79 credit",
+  "original_log_sha256": "7bd9c5aa2c622de291cf91f1eed0786db3dac48da79053e2d023e1af775c4b19",
+  "diagnosis": "Case68 timestamp fixture and69 sign-string fixture hardcode09:33 for1607405621003; independent UTC epoch arithmetic is05:33. Source is UTC epoch+timedelta. Preserve production source.",
+  "next": "Correct exactly2 timestamp literals; claim and qualify changed/incomplete tail only with frozen identity before+after, strict Linux A/B; no oldatomic24/SI2cohort replay",
+  "phase_acceptance": "OPEN"
+}

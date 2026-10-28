@@ -156,6 +156,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " SI4; pure venue sign-string vocabulary; QR2-11 endpointPath",
         "Pure signing input validation/canonical preimage only; no sender, network or Core grant.",
     ),
+    Grant(
+        "src/trader_safebox/gate/admission.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.4; SI5 SI1-only peer/frame prerequisite",
+        "Check raw AF_UNIX kernel peers before reads; fixed quotas, no listener.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 

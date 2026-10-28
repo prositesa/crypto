@@ -14,7 +14,6 @@ from pydantic import (
     ConfigDict,
     Field,
     StrictInt,
-    StrictStr,
     field_validator,
     model_validator,
 )
@@ -26,7 +25,7 @@ from trader_domain.risk_inputs import (
     BracketTable,
     segment_families,
 )
-from trader_domain.venue_models import VenueCapabilities
+from trader_domain.venue_models import Text, VenueCapabilities
 from trader_domain.venues import InstrumentKey
 
 
@@ -46,7 +45,6 @@ Number = Annotated[
 Positive = Annotated[Number, Field(gt=0)]
 Nonnegative = Annotated[Number, Field(ge=0)]
 Rate = Annotated[Number, Field(gt=-1, lt=1)]
-Text = Annotated[StrictStr, Field(min_length=1)]
 
 
 class VenueProfile(BaseModel):

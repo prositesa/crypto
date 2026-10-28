@@ -8,7 +8,7 @@ No SQL connection, risk calculation or LIVE authority is created here.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from trader.risk.durable_repository import (
@@ -17,8 +17,14 @@ from trader.risk.durable_repository import (
     native_method_matches,
 )
 from trader.risk.durable_state import audit_records, decode_state
+from trader.risk.memory_store import EvaluationRequest
+from trader.store.repos.execution import IntentRepository
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.risk_records import RiskCheckRecord
+from trader_domain.risk_reservations import ReservationEvent, ReservationEventKind, mark_dispatched
 from trader.store.audit_db import AuditContext, AuditLog, now
 from trader.store.migrate import require_full
+from trader.store.journal_db import key_text
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_data
 from trader.store.repos.risk import append_pending
 from trader.store.writer_thread import WriterThread
@@ -77,18 +83,19 @@ class RiskPublicationRepository:
 
     def native_binding(self) -> NativeFinancialStore:
         self._verify_native_owner()
-        methods = (self.load_snapshot, self.publish, self._verify_native_owner)
+        methods = (self.load_snapshot, self.publish, self._verify_native_owner, self.publish_entry)
         originals = (
             RiskPublicationRepository.load_snapshot,
             RiskPublicationRepository.publish,
             RiskPublicationRepository._verify_native_owner,
+            RiskPublicationRepository.publish_entry,
         )
         for operation, original in zip(methods, originals, strict=True):
             if not native_method_matches(operation, self, original):
                 raise AuditWriteError("DB_FINANCIAL_NATIVE_REPOSITORY_OPERATION_CHANGED")
         return _issue_native_financial_store(*methods)
 
-    def _read(self, writer: WriterConnection) -> FinancialPublication | None:
+    def _history(self, writer: WriterConnection) -> FinancialPublication | None:
         require_full(writer)
         rows = writer.query(
             "SELECT seq,snapshot_json,snapshot_sha256,previous_snapshot_sha256,"
@@ -124,6 +131,12 @@ class RiskPublicationRepository:
             previous = digest
         if result is None:
             raise AuditWriteError("DB_FINANCIAL_HISTORY_MISSING")
+        return result
+
+    def _read(self, writer: WriterConnection) -> FinancialPublication | None:
+        result = self._history(writer)
+        if result is None:
+            return None
         state = decode_state(result.snapshot)
         if state.head != result.risk_head or state.books[0].revision != result.sequence - 1:
             raise AuditWriteError("DB_FINANCIAL_RISK_COORDINATE_CHANGED")
@@ -213,3 +226,211 @@ class RiskPublicationRepository:
                 )
 
         return self.owner.call(write)
+
+    def _publish_pending(
+        self, writer: WriterConnection, before: bytes | None, after: bytes
+    ) -> FinancialPublication:
+        """The original complete native publication body inside one caller transaction."""
+        proposed = decode_state(after)
+        prior = None if before is None else decode_state(before)
+        if prior is not None and proposed.records[: len(prior.records)] != prior.records:
+            raise AuditWriteError("DB_FINANCIAL_RECORD_PREFIX_CHANGED")
+        if prior is None and (
+            proposed.head != GENESIS_HASH or proposed.records or proposed.receipts
+        ):
+            raise AuditWriteError("DB_FINANCIAL_GENESIS_REQUIRED")
+        if prior is None and proposed.books[0].revision != 0:
+            raise AuditWriteError("DB_FINANCIAL_GENESIS_REVISION_REQUIRED")
+        if (
+            prior is not None
+            and before != after
+            and (proposed.books[0].revision != prior.books[0].revision + 1)
+        ):
+            raise AuditWriteError("DB_FINANCIAL_SUCCESSOR_REVISION_REQUIRED")
+        records = audit_records(proposed)
+        new_records = records if prior is None else records[len(prior.records) :]
+
+        current = self._read(writer)
+        if current is not None and current.snapshot == after:
+            if before == after or current.previous_sha256 == (
+                None if before is None else _digest(before)
+            ):
+                return current
+            raise AuditWriteError("DB_FINANCIAL_REPLAY_PARENT_CHANGED")
+        if (current is None) != (before is None) or (
+            current is not None and current.snapshot != before
+        ):
+            raise AuditWriteError("DB_FINANCIAL_CAS_LOST")
+        if current is None and writer.query(
+            "SELECT risk_record_hash FROM audit_log "
+            "WHERE risk_record_hash IS NOT NULL LIMIT 1"
+        ):
+            raise AuditWriteError("DB_FINANCIAL_UNOWNED_HISTORY")
+        for record in new_records:
+            append_pending(writer, self.owner, record)
+        keep_pending(
+            writer,
+            self.owner,
+            proposed.books[0].ledger,
+            None if prior is None else prior.books[0].ledger.revision,
+        )
+        sequence = 1 if current is None else current.sequence + 1
+        digest = _digest(after)
+        prior_digest = None if current is None else current.sha256
+        timestamp = now(self.owner.clock)
+        row = FinancialPublication(
+            sequence, after, digest, prior_digest, proposed.head, 0, timestamp
+        )
+        audit = AuditLog(writer, self.owner.clock).append_pending(
+            "RISK_FINANCIAL_PUBLICATION",
+            _payload(row),
+            AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
+        )
+        writer.execute(
+            "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
+            "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) "
+            "VALUES(?,?,?,?,?,?,?,?)",
+            (
+                sequence,
+                RiskBook.LIVE.value,
+                after.decode("ascii"),
+                digest,
+                prior_digest,
+                proposed.head,
+                audit.sequence,
+                timestamp,
+            ),
+        )
+        return FinancialPublication(
+            sequence, after, digest, prior_digest, proposed.head, audit.sequence, timestamp
+        )
+
+    def _dispatch_checkpoint_pending(
+        self, writer: WriterConnection, previous: FinancialPublication, after: bytes
+    ) -> FinancialPublication:
+        """Close the actual TX1 ledger step, with its entire native history still pinned."""
+        current = self._history(writer)
+        if current != previous:
+            raise AuditWriteError("DB_FINANCIAL_TX1_PARENT_CHANGED")
+        prior = decode_state(previous.snapshot)
+        state = decode_state(after)
+        if (
+            state.head != prior.head
+            or state.records != prior.records
+            or state.books[0].revision != previous.sequence
+            or prior.books[0].revision != previous.sequence - 1
+        ):
+            raise AuditWriteError("DB_FINANCIAL_TX1_COORDINATE_CHANGED")
+        observed = last_snapshot(writer, RiskBook.LIVE)
+        if observed is None or observed.get("ledger") != ledger_data(state.books[0].ledger):
+            raise AuditWriteError("DB_FINANCIAL_TX1_LEDGER_CHANGED")
+        sequence = previous.sequence + 1
+        digest = _digest(after)
+        timestamp = now(self.owner.clock)
+        row = FinancialPublication(sequence, after, digest, previous.sha256, state.head, 0, timestamp)
+        audit = AuditLog(writer, self.owner.clock).append_pending(
+            "RISK_FINANCIAL_PUBLICATION",
+            _payload(row),
+            AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
+        )
+        writer.execute(
+            "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
+            "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) "
+            "VALUES(?,?,?,?,?,?,?,?)",
+            (sequence, RiskBook.LIVE.value, after.decode("ascii"), digest,
+             previous.sha256, state.head, audit.sequence, timestamp),
+        )
+        return FinancialPublication(
+            sequence, after, digest, previous.sha256, state.head, audit.sequence, timestamp
+        )
+
+    def publish_entry(
+        self,
+        before: bytes,
+        decision: bytes,
+        after: bytes,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+    ) -> None:
+        """Commit actual native decision, intent and TX1 in ONE FULL writer transaction."""
+        self._verify_native_owner()
+        proposed = decode_state(decision)
+        final = decode_state(after)
+        if record is not None and type(record) is not DispatchRecord:
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECORD_REQUIRED")
+        intent_id = (
+            record.key.intent_id
+            if record is not None
+            else next((receipt.request.intent.intent_id for _, receipt in proposed.receipts
+                       if receipt.after.audit_head == proposed.head), None)
+        )
+        receipts = [receipt for _, receipt in proposed.receipts
+                    if type(receipt.request) is EvaluationRequest
+                    and receipt.request.intent.intent_id == intent_id]
+        if len(receipts) != 1 or type(receipts[0].records[-1]) is not RiskCheckRecord:
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECEIPT_REQUIRED")
+        receipt = receipts[0]
+        intent = receipt.request.intent
+        approval = receipt.answer.approval
+        if approval is None:
+            if record is not None or event is not None or after != decision:
+                raise AuditWriteError("DB_FINANCIAL_TX1_REFUSED_ENTRY")
+        else:
+            if (
+                record is None or type(event) is not ReservationEvent
+                or event.kind is not ReservationEventKind.DISPATCH
+                or approval.reservation_id is None
+            ):
+                raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REQUIRED")
+            step = mark_dispatched(proposed.books[0].ledger, approval.reservation_id, event)
+            if step.faults or not (step.changed or step.duplicate):
+                raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED")
+            expected = proposed if step.duplicate else replace(
+                proposed,
+                books=(replace(proposed.books[0], revision=proposed.books[0].revision + 1,
+                               ledger=step.ledger),),
+            )
+            if final != expected:
+                raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
+
+        def write(writer: WriterConnection) -> None:
+            require_full(writer)
+            with writer.transaction():
+                previous = self._read(writer)
+                if previous is None or previous.snapshot != before:
+                    raise AuditWriteError("DB_FINANCIAL_CAS_LOST")
+                if decision != before:
+                    previous = self._publish_pending(writer, before, decision)
+                intents = IntentRepository(self.owner, timeout_ms=500)
+                if record is not None and writer.query(
+                    "SELECT dk FROM dispatch WHERE dk=?", (key_text(record.key),)
+                ):
+                    if before != decision or after != decision or approval is None or event is None:
+                        raise AuditWriteError("DB_FINANCIAL_TX1_REPLAY_CHANGED")
+                    replay = intents.tx1_pending(
+                        writer, intent=intent, approval=approval, verdict=receipt.answer.verdict,
+                        dispatch=record, ledger=proposed.books[0].ledger, event=event,
+                    )
+                    if not replay.duplicate or replay.ledger != final.books[0].ledger:
+                        raise AuditWriteError("DB_FINANCIAL_TX1_REPLAY_LEDGER_CHANGED")
+                    return
+                intents.receive_pending(writer, intent)
+                check = receipt.records[-1]
+                if type(check) is not RiskCheckRecord:
+                    raise AuditWriteError("DB_FINANCIAL_TX1_RISK_CHECK_REQUIRED")
+                intents.verdict_pending(writer, check)
+                if approval is None:
+                    return
+                if record is None or event is None:
+                    raise AuditWriteError("DB_FINANCIAL_TX1_DISPATCH_DISAPPEARED")
+                committed = intents.tx1_pending(
+                    writer, intent=intent, approval=approval, verdict=receipt.answer.verdict,
+                    dispatch=record, ledger=proposed.books[0].ledger, event=event,
+                )
+                if committed.duplicate or committed.ledger != final.books[0].ledger:
+                    raise AuditWriteError("DB_FINANCIAL_TX1_COMMITTED_LEDGER_CHANGED")
+                self._dispatch_checkpoint_pending(writer, previous, after)
+                if self._read(writer).snapshot != after:
+                    raise AuditWriteError("DB_FINANCIAL_TX1_FINAL_SNAPSHOT_CHANGED")
+
+        self.owner.call(write)

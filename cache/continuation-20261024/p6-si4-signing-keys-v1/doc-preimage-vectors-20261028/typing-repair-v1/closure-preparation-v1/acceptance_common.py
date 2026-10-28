@@ -1,5 +1,5 @@
 from pathlib import Path
-import hashlib,importlib.util,json,os,subprocess,sys
+import ast,hashlib,importlib.util,json,os,subprocess,sys
 sys.dont_write_bytecode=True
 HERE=Path(__file__).resolve().parent
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -75,3 +75,51 @@ def result_identity(result,arch):
  assert result.get("python")=="3.14.8" and result.get("machine")=={"amd64":"x86_64","arm64":"aarch64"}[arch]
  snapshot=result.get("steps",{}).get("snapshot",{})
  assert snapshot.get("exit")==0 and snapshot.get("files")==CONTROL["files"] and snapshot.get("skipped")==0
+
+def capture_binding(kind):
+ authority=release(kind)
+ return {"bundle_sha256":sha(HERE/"bundle.json"),"controls_sha256":sha(HERE/"controls.json"),"root_release_sha256":sha(HERE/"root-native-release.json")},authority
+def finish_binding(kind,before,authority):
+ after={"bundle_sha256":sha(HERE/"bundle.json"),"controls_sha256":sha(HERE/"controls.json"),"root_release_sha256":sha(HERE/"root-native-release.json")}
+ assert release(kind)==authority,"ROOT_RELEASE_DATA_CHANGED"
+ assert after==before,"BUNDLE_CONTROL_OR_RELEASE_BYTES_CHANGED"
+ return after
+def canonical_summary(gate,label,run_dir,image,results):
+ return {
+  "label":label,"run":run_dir.name,"head":CONTROL["source"],
+  "image":{"tag":CONTROL["images"]["amd64"]["tag"],"id":image},
+  "locks":{name:gate._sha256_of(SOURCE/name)for name in gate.IMAGE_LOCKS},
+  "policy":{"mode":"strict","allowed_nonwindows_skips":sorted(gate.ALLOWED_NONWINDOWS_SKIPS)},
+  "containers":{job:{key:value for key,value in result.items()if key!="steps"}|{"durations":{step:outcome.get("seconds")for step,outcome in result.get("steps",{}).items()}}for job,result in results.items()},
+  "counts":gate._counts(results),
+  "head_provenance":"Exact source head of validated immutable Git archive manifest; archive filesystem has no .git",
+ }
+def arm_expected_steps(gate):
+ tree=ast.parse(Path(gate.__file__).read_text(encoding="utf-8"))
+ inner=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=="inner_main")
+ arm=next(n for n in ast.walk(inner)if isinstance(n,ast.If)and isinstance(n.test,ast.Compare)and any(isinstance(v,ast.Constant)and v.value=="arm64"for v in n.test.comparators))
+ found=set(gate.SETUP_STEPS)
+ for node in ast.walk(ast.Module(body=arm.body,type_ignores=[])):
+  if isinstance(node,ast.Call)and isinstance(node.func,ast.Attribute)and isinstance(node.func.value,ast.Name)and node.func.value.id=="run":
+   if node.func.attr=="step":
+    assert node.args and isinstance(node.args[0],ast.Constant)and type(node.args[0].value)is str
+    found.add(node.args[0].value)
+   elif node.func.attr=="pytest":
+    value=next(k.value for k in node.keywords if k.arg=="step")
+    assert isinstance(value,ast.Constant)and type(value.value)is str
+    found.add(value.value)
+ assert sorted(found)==CONTROL["arm_expected_steps"],"OFFICIAL_ARM_INVENTORY_CHANGED"
+ return found
+def arm_findings(gate,result):
+ steps=result.get("steps",{})
+ findings=list(gate.single_findings(steps))
+ expected=arm_expected_steps(gate)
+ if set(steps)!=expected:findings.append("ARM required official step inventory mismatch")
+ for name in sorted(expected):
+  if name not in steps or steps[name].get("exit")!=0:findings.append("ARM required step missing/nonzero: "+name)
+ report=steps.get(gate.SPOT_STEP,{}).get("report",{})
+ counts=report.get("outcomes",{})
+ passed=counts.get("passed")
+ if type(passed)is not int or passed<=0 or any(value!=0 for name,value in counts.items()if name!="passed"):findings.append("ARM requires positive passed and zero other outcomes")
+ if report.get("exit_status")!=0 or report.get("deselected")!=0 or report.get("failures") or report.get("skips"):findings.append("ARM strict complete spot report required")
+ return findings

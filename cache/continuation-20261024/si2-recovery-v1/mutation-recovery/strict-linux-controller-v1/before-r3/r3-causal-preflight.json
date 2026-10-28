@@ -1,0 +1,1126 @@
+{
+  "schema": "si2-r3-causal-preflight-proposal-v1",
+  "status": "STATIC_PROPOSAL_ONLY_NOT_IMPLEMENTED_NOT_RELEASED",
+  "created_utc": "2026-10-28T11:27:55.761480+00:00",
+  "owner": "/root/si2_acceptance_audit",
+  "source": {
+    "head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+    "manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+    "zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+    "pins": 1530,
+    "all_manifest_bytes_verified": true
+  },
+  "original_payload": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\payload.json",
+    "sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+    "mutations": 44,
+    "unique_selectors": 57,
+    "unchanged": true
+  },
+  "r2_bundle_unchanged": {
+    "controller.py": "167ce0cf5268a6a431101ec879d72b6927a171c9d0860b207d50d668274bf4d3",
+    "inner.py": "e2e3815fcb6dbc65acdded606da0757d77b04898d89bbb5cb461f2d4131bb569",
+    "strict_plugin.py": "bf625364aded7671c42b9c086a595b78101d4b5904890d116d11442b5ae501bd",
+    "si2_common.py": "db6dd541e81049aa366dc2070ddc7c5a8be523e4d19e52b5a87de01f2b9c2439"
+  },
+  "evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si2-recovery-v1\\mutation-recovery\\strict-linux-controller-v1\\runs\\SI2-STRICT-MUTATIONS-R2-20261028",
+    "hashes": {
+      "baseline.canonical.observation.json": "8cc733552299963b6a7fe59ae8529b5dc4568700555eca1531b497c9feaeea57",
+      "baseline.canonical.official.json": "6527894aed9f950119f2a54e5defb44a5ac77b9a3edefe8d0a18b76d6661d3c4",
+      "baseline.qualified.json": "c84ccd7a05aecb9f5c2e98f74a3283bc472c783d2e94ed978bc0f265af122850",
+      "M01-r1.canonical.observation.json": "1866e396bd115cd2725f47fdb73266e45f04550a24ede71fdc246e4b13df5fe2",
+      "M01-r1.canonical.official.json": "0a3b44a75d048b5d711fe3c37883b45ce740382b02c91af24b51432a011ee2ab",
+      "M01-r1.log": "e1aac932264e085656619269f10f5d79656af9d6fab6165992f8d696799725bb",
+      "M01-r1.qualified.json": "65c1f0834b4ea4c07174d9915bfdbe45cab91f63284d2bbc0f83722021b80a29"
+    },
+    "baseline_exact_nodes": 228,
+    "actual_M01_disposition": "R2 correctly refuses extra nonassert CALL despite a valid independent primary named assertion. Original refusal and evidence retained."
+  },
+  "static_checks": {
+    "selected_function_AST": 57,
+    "test_modules": {
+      "tests/safebox/frozen/test_allowlist_pins_binance.py": "9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085",
+      "tests/safebox/frozen/test_allowlist_pins_bybit.py": "5af3e47148c34c6e82a7f6bedb04ab2e64e9d290cd723bd1eb52e68345654423",
+      "tests/safebox/frozen/test_allowlist_pins_kraken.py": "ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7",
+      "tests/safebox/frozen/test_allowlist_pins_okx.py": "8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd",
+      "tests/safebox/frozen/test_deny_pins.py": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f",
+      "tests/safebox/test_request_builders.py": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+    },
+    "literal_selector_errors": [],
+    "reserved_request_parametrize": [],
+    "all44_edits_and_selected_flow_reviewed": true,
+    "no_test_import_or_native_process": true,
+    "module_collection_hazards": [
+      "M15",
+      "M21"
+    ],
+    "sole_nonassert_contract_breach": [
+      "X17"
+    ],
+    "additional_nonassert_collateral_proposal": [
+      "M01"
+    ],
+    "remaining_mutants": 40,
+    "limitations": "Static paths are predictions; dynamic collection IDs, pytest raises behavior and actual exception frames remain independently verified only during a released native trial."
+  },
+  "minimal_R3_tool_change_proposal": {
+    "scope": [
+      "strict_plugin.py exact exception telemetry",
+      "si2_common.py mutant-bound ancillary matcher",
+      "inner.py pass exact mutant contract and record primary/ancillary separately",
+      "controller.py/static controls bind reviewed contract hashes into bundle/release"
+    ],
+    "original_tests_payload_source_held": true,
+    "telemetry": [
+      "Fully qualified exception type; no isinstance generic allowance",
+      "exact semantic reason/detail for AllowlistRefusedError",
+      "exact stable exception text and JSON scalar args where relevant",
+      "terminal traceback source path/function/line and byte hash; exact test frame/path/hash; no locals or arbitrary repr/credentials"
+    ],
+    "qualification": [
+      "All R2 identity/official recorder parity/exit/count/selected-ID checks stay mandatory.",
+      "Zero collection/setup/teardown errors, skips, xfails, deselections, foreign IDs or duplicate IDs; no infrastructure error credit.",
+      "Require at least one predeclared exact named primary AssertionError or pytest DID NOT RAISE from the expected obligation in the SAME mutant trial.",
+      "For M01 the frozen BINANCE deny pin assertion is mandatory; the GET refusal alone can never kill.",
+      "Every nonassert failed CALL must exactly match one pre-reviewed mutant-specific ancillary contract, including exact node, class, semantic reason/detail, source frame/hash and primary co-witness. Any mismatch rejects.",
+      "Primary and ancillary failures remain failed in raw official outcomes; record ancillary_not_credited separately. Never rewrite exits/outcomes or count collateral as a kill.",
+      "No wildcard exception types, message substring match, selector suffix matching or global error allowance.",
+      "No allow entry for X17. If no qualifying primary exists, reject and leave semantic adjudication explicitly pending.",
+      "M15/M21 retarget proposals are a distinct reviewed selection contract. They cannot be enacted by the ancillary matcher, and no collection error is excused.",
+      "Full source/ZIP/image/runtime/control/payload pins, exact inverse-target restoration after each trial, fresh pytest process, restored baseline after each round and both rounds remain unchanged."
+    ],
+    "pure_static_controls_required_before_review": [
+      "Observed M01 exact witness pair accepts only after contract release; same primary alone can qualify when remaining selected nodes pass.",
+      "M01 ancillary alone/no primary refuses.",
+      "Wrong mutant, class/reason/detail/node/path/function/line/hash or foreign extra exception refuses.",
+      "Ordinary selected AssertionError/pytest DID NOT RAISE still qualifies; unexpected SystemExit/KeyError/AllowlistDataError still refuses.",
+      "All errors/skips/deselections/official-count mismatches/duplicate calls/identity failures still refuse.",
+      "X17 two predicted KeyErrors remain UNQUALIFIED under minimal R3.",
+      "M15/M21 collection errors remain UNQUALIFIED; proposed frozen-only retargets require new reviewed exact selector and baseline contracts."
+    ]
+  },
+  "mutant_catalog": [
+    {
+      "id": "M01",
+      "plan_obligation": "a /sapi POST allowed",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+        "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get"
+      ],
+      "status": "ACTUAL_R2_PRIMARY_ASSERTION_PLUS_EXACT_ANCILLARY_REFUSAL",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited.",
+      "mandatory_primary": {
+        "id": "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+        "kind": "AssertionError",
+        "source_frame": {
+          "path": "tests/safebox/frozen/test_deny_pins.py",
+          "function": "test_the_permanent_refused_by_name_entries_are_in_the_data",
+          "line": 264,
+          "sha256": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f"
+        },
+        "obligation": "Permanent /sapi apiRestrictions non-GET denial entry must remain pinned."
+      },
+      "proposed_ancillary_noncredited": [
+        {
+          "id": "tests/safebox/test_request_builders.py::test_the_spot_host_read_is_the_one_get",
+          "phase": "call",
+          "exception_fqcn": "trader_safebox.venues.common.AllowlistRefusedError",
+          "exception_type": "AllowlistRefusedError",
+          "reason": "NOT_A_READ",
+          "detail": "/sapi/v1/account/apiRestrictions",
+          "exception_text": "NOT_A_READ: /sapi/v1/account/apiRestrictions",
+          "terminal_source_frame": {
+            "path": "src/trader_safebox/venues/common.py",
+            "function": "_pick_host",
+            "line": 977,
+            "sha256": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd"
+          },
+          "required_test_frame": {
+            "path": "tests/safebox/test_request_builders.py",
+            "function": "test_the_spot_host_read_is_the_one_get",
+            "line": 1007,
+            "sha256": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+          },
+          "required_product_call_chain": [
+            [
+              "src/trader_safebox/venues/__init__.py",
+              "build_read",
+              104
+            ],
+            [
+              "src/trader_safebox/venues/common.py",
+              "build_read",
+              1048
+            ],
+            [
+              "src/trader_safebox/venues/common.py",
+              "_read_path",
+              1089
+            ],
+            [
+              "src/trader_safebox/venues/common.py",
+              "_pick_host",
+              977
+            ]
+          ],
+          "cause": "M01 changes the only exact GET row to POST; _get_row ignores non-GET rows, there is no /sapi read prefix, so _pick_host receives no candidates.",
+          "credited_as_kill": false,
+          "allowed_only_with_mandatory_primary_same_trial": true,
+          "approval": "PROPOSAL_NOT_RELEASED"
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "plan_obligation": "the deny check dropped",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix",
+        "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/order/test]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer]",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M03",
+      "plan_obligation": "MARKET accepted without reduceOnly",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_binance_market_is_refused_without_reduce_only"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M04",
+      "plan_obligation": "marginType CROSSED accepted",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M05",
+      "plan_obligation": "leverage 51",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M06",
+      "plan_obligation": "Bybit category spot accepted while SPOT is OFF (SI AMENDMENT FV): the schema admits spot and the spot selector is gone",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-BY-ORDER-CREATE-params0]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_OPTION-BYBIT_LINEAR-BY-ORDER-CREATE-params1]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params2]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-OK-ORDER-params3]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_write_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-OK-ORDER-params4]",
+        "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M06a",
+      "plan_obligation": "Bybit category spot in the order schema alone",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]",
+        "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M06b",
+      "plan_obligation": "the Bybit spot selector dropped alone",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4]",
+        "tests/safebox/test_request_builders.py::test_bybit_category_other_than_linear_is_refused_while_its_product_is_not_built[spot]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M07",
+      "plan_obligation": "OKX tdMode cross",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]",
+        "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M08",
+      "plan_obligation": "Kraken enabled",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15",
+        "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]",
+        "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]",
+        "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]",
+        "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]",
+        "tests/safebox/test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M09",
+      "plan_obligation": "positionSide LONG (in the schema)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M09b",
+      "plan_obligation": "positionSide LONG (schema and the refused-by-name entry)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]",
+        "tests/safebox/test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M10",
+      "plan_obligation": "read_allowed ignores the method",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/]",
+        "tests/safebox/test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/]",
+        "tests/safebox/test_request_builders.py::test_read_allowed_names_the_method"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M11",
+      "plan_obligation": "the read builder builds a WRITE row",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M12",
+      "plan_obligation": "the read builder sends POST /fapi/v1/order, DELETE /fapi/v1/order, POST /v5/order/create, POST /api/v5/account/set-leverage (the write row's method for its path)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order]",
+        "tests/safebox/test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M12b",
+      "plan_obligation": "the read builder sends POST /api/v5/account/position/margin-balance (the refused-by-name entry dropped)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BYBIT]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[KRAKEN]",
+        "tests/safebox/test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M13",
+      "plan_obligation": "Kraken orders/status accepted with a parameter outside its schema",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M14",
+      "plan_obligation": "the Kraken /api/history/v3 prefix dropped",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M15",
+      "plan_obligation": "/api/auth/v1 opened as a prefix",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11",
+        "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/check-True]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/account-log-True]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/executions-True]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/positions-True]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/derivatives/api/v3/accounts-True]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[POST-/derivatives/api/v3/orders/status-True]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[POST-/api/auth/v1/api-keys/v3/check-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[POST-/api/auth/v1/api-keys/v3/create-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[DELETE-/derivatives/api/v3/rfq-assignment/max-leverage-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/charts/v1/trade/PF_XBTUSD/1h-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/charts/v1-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[POST-/derivatives/api/v3/withdrawal-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/derivatives/api/v3/withdrawal-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[PUT-/derivatives/api/v3/self-trade-strategy-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[DELETE-/derivatives/api/v3/pnlpreferences-False]",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[POST-/derivatives/api/v4/anything-False]"
+      ],
+      "status": "PREDICTED_COLLECTION_ERROR_REQUIRES_SEPARATE_RETARGET_REVIEW",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": true,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited.",
+      "exception": {
+        "class": "trader_safebox.venues.common.AllowlistDataError",
+        "text": "read prefix /api/auth/v1/ is refused by name",
+        "terminal_frame": [
+          "src/trader_safebox/venues/common.py",
+          "__post_init__",
+          901
+        ],
+        "collection_entry": [
+          "tests/safebox/test_request_builders.py",
+          "_write_rows",
+          897
+        ],
+        "decorator_line": 902
+      },
+      "cause": "Added prefix itself matches retained denied /api/auth/v1/ prefix, before any tests call read_allowed. Full builder module collection invokes _write_rows() across all venue tables.",
+      "proposed_disposition": {
+        "keep_original_payload_bytes": true,
+        "separate_review_required": true,
+        "retarget_selectors": [
+          "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+        ],
+        "mandatory_primary_id": "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+        "source_assert_line": 334,
+        "adequacy": "Existing frozen raw-data test directly asserts that no read prefix opens /api/auth/ or /sapi/. It imports venues without loading a table; only the builder module decorator produces the collection hazard.",
+        "guard_removal_composite": "Do not invent one: M15b already drops the retained denial and covers behavioral opening separately.",
+        "not_credited": true
+      }
+    },
+    {
+      "id": "M15b",
+      "plan_obligation": "/api/auth/v1 opened as a prefix and its refused-by-name entry dropped",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]",
+        "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_no_read_prefix_opens_the_key_service_or_the_spot_account_service",
+        "tests/safebox/test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/auth/v1/api-keys/v3/create-False]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M16",
+      "plan_obligation": "priceProtect=true accepted",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]",
+        "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]",
+        "tests/safebox/test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M17",
+      "plan_obligation": "STOP_MARKET without workingType accepted",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP_MARKET]",
+        "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[STOP]",
+        "tests/safebox/test_request_builders.py::test_binance_stop_types_need_working_type_mark_price[TRAILING_STOP_MARKET]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M18",
+      "plan_obligation": "Bybit stopLoss without slTriggerBy accepted",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M19",
+      "plan_obligation": "OKX conditional with slTriggerPxType last accepted",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]",
+        "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M20",
+      "plan_obligation": "a PIN edit without its data (the USD-M marginType pin admits CROSSED)",
+      "original_selectors": [
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id",
+        "tests/safebox/frozen/test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "M21",
+      "plan_obligation": "a host outside a venue's pinned domain",
+      "original_selectors": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-ORDER-NEW]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-ORDER-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-ORDER-AMEND]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-ALGO-NEW]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-ALGO-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-MARGIN-TYPE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-LISTEN-KEY-NEW]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-UM-LISTEN-KEY-KEEP]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-ORDER-NEW]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-ORDER-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-ORDER-AMEND]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-ALGO-NEW]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-ALGO-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-MARGIN-TYPE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-LISTEN-KEY-NEW]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BINANCE-BN-CM-LISTEN-KEY-KEEP]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BYBIT-BY-ORDER-CREATE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BYBIT-BY-ORDER-AMEND]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BYBIT-BY-ORDER-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BYBIT-BY-SET-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BYBIT-BY-TRADING-STOP]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BYBIT-BY-SWITCH-MODE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[BYBIT-BY-SET-MARGIN-MODE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-ORDER]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-AMEND]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-CANCEL]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-ALGO]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-CANCEL-ALGOS]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-SET-LEVERAGE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-SET-POSITION-MODE]",
+        "tests/safebox/test_request_builders.py::test_every_write_row_builds_from_its_sample[OKX-OK-SET-ISOLATED-MODE]"
+      ],
+      "status": "PREDICTED_COLLECTION_ERROR_REQUIRES_SEPARATE_RETARGET_REVIEW",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": true,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited.",
+      "exception": {
+        "class": "trader_safebox.venues.common.AllowlistDataError",
+        "text": "BINANCE: host 'fapi.binance.co' is outside the pinned domains",
+        "terminal_frame": [
+          "src/trader_safebox/venues/common.py",
+          "_hosts_under",
+          802
+        ],
+        "collection_entry": [
+          "tests/safebox/test_request_builders.py",
+          "_write_rows",
+          897
+        ],
+        "decorator_line": 902
+      },
+      "cause": "BINANCE domain validation rejects changed USD_M segment host while builder module decorators construct all venue tables.",
+      "proposed_disposition": {
+        "keep_original_payload_bytes": true,
+        "separate_review_required": true,
+        "retarget_selectors": [
+          "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+        ],
+        "mandatory_primary_id": "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+        "source_assert_line": 252,
+        "adequacy": "Existing frozen _hosts includes every segment host and directly asserts domain suffix membership independently from production parser. Other three venue parameterizations must pass; all four exact IDs remain selected.",
+        "guard_removal_composite": "M21b already applies the same data edit plus removal of _hosts_under and retains frozen raw-data witness; no extra composite/source edit is proposed.",
+        "not_credited": true
+      }
+    },
+    {
+      "id": "M21b",
+      "plan_obligation": "a host outside the pinned domain with the code's domain check dropped",
+      "original_selectors": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BINANCE]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[BYBIT]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[OKX]",
+        "tests/safebox/frozen/test_deny_pins.py::test_the_registrable_domain_set_of_each_venue_is_pinned[KRAKEN]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X01",
+      "plan_obligation": "a guard role accepted from core",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gps]",
+        "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfl]",
+        "tests/safebox/test_request_builders.py::test_a_core_request_with_a_guard_role_is_refused[gfd]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X02",
+      "plan_obligation": "OWN_CLIENT_ID_RE admits any role",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ent-L010000000000000000000000000]",
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]",
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entX0100000000000000000000000000]",
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000]",
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL01000000000000000000000000000]",
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000I]",
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ENTL0100000000000000000000000000]",
+        "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entl0100000000000000000000000000]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X03",
+      "plan_obligation": "a duplicate parameter in another case accepted",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs0]",
+        "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]",
+        "tests/safebox/test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X04",
+      "plan_obligation": "a dot segment accepted in a read path",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/../v1/order]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/./order]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1//order]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/order/]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/%6Frder]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/order?symbol=X]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/ord\\xe9r]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[fapi/v1/order]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/FAPI/v1/order]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v10/order]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1]",
+        "tests/safebox/test_request_builders.py::test_a_read_path_in_another_spelling_is_refused[/fapi/v1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X05",
+      "plan_obligation": "an unlicensed row builds",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_an_unlicensed_row_is_refused"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X06",
+      "plan_obligation": "the product check dropped (a product that is not built builds)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-/api/v5/trade/orders-pending-params1]",
+        "tests/safebox/frozen/test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-/api/v5/account/positions-params2]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3]",
+        "tests/safebox/test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X07",
+      "plan_obligation": "the listenKey rows built for core",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-NEW]",
+        "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-KEEP]",
+        "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-NEW]",
+        "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-KEEP]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X08",
+      "plan_obligation": "f_v(KRAKEN) = 0.0006 (ATK2-02)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned",
+        "tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X09",
+      "plan_obligation": "COIN-M risk-increasing orders admitted (Q22)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_binance_coin_m_risk_increasing_writes_stay_refused"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X10",
+      "plan_obligation": "OKX market without reduceOnly",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[market]",
+        "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X11",
+      "plan_obligation": "a Kraken stp with a limit accepted",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X12",
+      "plan_obligation": "a Kraken mkt from core",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_kraken_mkt_only_from_the_guard_with_reduce_only"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X13",
+      "plan_obligation": "the refused-by-name match case-sensitive",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]",
+        "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/frozen/test_deny_pins.py::test_deny_wins_over_a_read_prefix",
+        "tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X14",
+      "plan_obligation": "OKX cancel-algos sent as a plain object",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X15",
+      "plan_obligation": "a JSON flag written as a string",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values",
+        "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte",
+        "tests/safebox/test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X16",
+      "plan_obligation": "the Binance VALID_STOP form without its mark condition",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_the_binance_valid_stop_form"
+      ],
+      "status": "STATIC_NAMED_ASSERTION_PATH_EXPECTED_NOT_EXECUTED",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited."
+    },
+    {
+      "id": "X17",
+      "plan_obligation": "a write rule names a parameter outside the closed schema (unknown parameters admitted)",
+      "original_selectors": [
+        "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+        "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema"
+      ],
+      "baseline_exact_nodes": [
+        "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+        "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema"
+      ],
+      "status": "PREDICTED_SOLE_NONASSERT_KEYERROR_UNQUALIFIED_SEPARATE_SEMANTIC_ADJUDICATION",
+      "unexpected_nonassert_call_allowance": [],
+      "predicted_collection_hazard": false,
+      "qualification_limit": "Static flow prediction only; every actual result must satisfy the strict trial contract. No kill or completeness credited.",
+      "cause": "After only removing PARAM_UNKNOWN guard, check iterates provided parameters and accesses self.specs[name] in the wrong-value generator. Unknown keys raise KeyError before any typed-refusal assertion; both selected tests catch only AllowlistRefusedError.",
+      "predicted_failures": [
+        {
+          "id": "tests/safebox/test_request_builders.py::test_an_unknown_parameter_is_refused",
+          "exception_fqcn": "builtins.KeyError",
+          "args": [
+            "recvWindow"
+          ],
+          "terminal_frame": [
+            "src/trader_safebox/venues/common.py",
+            "<genexpr>",
+            480
+          ]
+        },
+        {
+          "id": "tests/safebox/test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema",
+          "exception_fqcn": "builtins.KeyError",
+          "args": [
+            "attachAlgoOrds"
+          ],
+          "terminal_frame": [
+            "src/trader_safebox/venues/common.py",
+            "<genexpr>",
+            480
+          ]
+        }
+      ],
+      "primary_assertion_expected": false,
+      "semantic_adjudication_option": {
+        "separate_pre_review_required": true,
+        "intended_obligation": "Unknown parameters are refused with the explicit AllowlistRefusedError/Reason.PARAM_UNKNOWN contract; leaking an internal KeyError violates that contract even though no request builds.",
+        "must_prove": [
+          "exact named test/input and missing schema key",
+          "exact KeyError class/args and source expression/frame under exact mutant hash",
+          "frozen test expects explicit typed refusal for the closed schema",
+          "no collection/setup/teardown error or foreign/skipped node",
+          "explicit owner decision whether contract-breach exception witnesses satisfy this SI2 mutation obligation"
+        ],
+        "automatic_credit": false,
+        "minimal_R3_assertion_qualifier_cannot_accept": true
+      }
+    }
+  ],
+  "authorization_limits": {
+    "written_only": "r3-causal-preflight.json",
+    "no_tool_patch": true,
+    "no_native_run": true,
+    "no_source_or_tests_or_payload_or_git_or_handoff_or_memory_edits": true,
+    "independent_review_and_root_release_required": true,
+    "full44x2_readiness": "NOT_READY: M15/M21 retarget review and X17 semantic adjudication remain open; M01 ancillary proposal alone does not resolve all44."
+  }
+}

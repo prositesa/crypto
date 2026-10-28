@@ -1,0 +1,9 @@
+{
+  "status": "SECOND_PREPARATION_REFUSAL_PRESERVED_WITH_CAUSAL_CORRECTION",
+  "exception": "ValueError: substring not found",
+  "cause": "After CRLF normalization the actual ALLOW-to-tree boundary is one newline, not the assumed two. The first record over-attributed the failure to CRLF; exact boundary inspection disproves the blank-line assumption.",
+  "repair": "Use AST assignment source span, not a blank-line search.",
+  "prior_record": "freezer-preparation-refusal-v1.json",
+  "Git_export_or_native_runs": 0,
+  "shared_script_source_Git_modified": false
+}

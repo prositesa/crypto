@@ -54,8 +54,58 @@
             "log_sha256": "b51b07ffaa0b0304527309c260ada74b888b089a4a5380f7485d4493033ba8ff"
           },
           "restored_all_source_exact": true
+        },
+        {
+          "id": "R06-prev-as-primary",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/vault/filevault.py": "0237c852aa84a1922574ad9f2f7021e178ec50cb9bd3df43dd12dfb5bdfc72c6"
+          },
+          "trial": {
+            "name": "R06-prev-as-primary-r1",
+            "selectors": [
+              "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "official_sha256": "bf8c168ffcc865b243b9152432df1919dfe1deb7e6f382c630b3ad86254e4010",
+            "observation_sha256": "695b097d212689da3d37098bfade2cf074bd79f35e2060eacdbd853afa240da2",
+            "log_sha256": "a5787c3110f1c899340fff4481b46c71c35351ed103a0d309b42bcf6aff68e83"
+          },
+          "restored_all_source_exact": true
         }
-      ]
+      ],
+      "restored_baseline": {
+        "name": "restored-r1",
+        "selectors": [
+          "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+          "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+          "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+        ],
+        "expected_node_ids": [
+          "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+          "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+          "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 3
+        },
+        "problems": [],
+        "official_sha256": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+        "observation_sha256": "f38b8f65104c899622944d8062f983f815ba05d98080275614bc26e2bf380c51",
+        "log_sha256": "2a40ccb8ce5b291d87dfdd150f6212ac2d1c76b5a121e4830cfe51c2dec145fd"
+      }
+    },
+    {
+      "round": 2,
+      "mutations": []
     }
   ],
   "python": "3.14.8",
@@ -68,7 +118,7 @@
   "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
   "source_pins": 1513,
   "network": "none",
-  "native_trials_executed": 3,
+  "native_trials_executed": 5,
   "scratch_initial_extra_files": {},
   "baseline": {
     "name": "baseline",

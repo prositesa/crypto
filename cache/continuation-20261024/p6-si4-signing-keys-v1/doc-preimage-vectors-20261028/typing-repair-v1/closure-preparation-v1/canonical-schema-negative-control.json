@@ -1,0 +1,72 @@
+{
+  "label": "PREPARATION-ONLY-ACTUAL-FOCUSED4",
+  "run": "prepared-only",
+  "head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "policy": {
+    "mode": "strict",
+    "allowed_nonwindows_skips": []
+  },
+  "containers": {
+    "tools": {
+      "started_utc": "2026-10-28T11:44:06.158314+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 178448,
+      "durations": {
+        "snapshot": 20.2,
+        "install": 2.5,
+        "ruff-check": 0.4,
+        "ruff-format": 0.1,
+        "mypy": 4.4,
+        "lint-imports": 2.0,
+        "lock-verify": 0.4
+      }
+    },
+    "pytest-A": {
+      "started_utc": "2026-10-28T11:44:39.804559+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 80748,
+      "durations": {
+        "snapshot": 28.4,
+        "install": 2.4,
+        "pytest-A": 2.2
+      }
+    },
+    "pytest-B": {
+      "started_utc": "2026-10-28T11:45:16.049984+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 80428,
+      "durations": {
+        "snapshot": 22.0,
+        "install": 2.5,
+        "pytest-B": 2.0
+      }
+    }
+  },
+  "counts": {
+    "pytest-A": {
+      "passed": 4
+    },
+    "pytest-B": {
+      "passed": 4
+    }
+  },
+  "head_provenance": "Exact source head of validated immutable Git archive manifest; archive filesystem has no .git",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-A passed 4 tests, fewer than 15800: the suite did not run through",
+    "step pytest-B passed 4 tests, fewer than 15800: the suite did not run through"
+  ],
+  "notes": [],
+  "preparation_only": "Schema proof reuses actual existing focused4/tool reports; NOT a native full-gate result"
+}

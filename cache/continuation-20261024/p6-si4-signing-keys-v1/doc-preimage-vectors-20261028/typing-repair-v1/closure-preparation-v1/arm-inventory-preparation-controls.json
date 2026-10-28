@@ -1,0 +1,122 @@
+{
+  "status": "PURE_PREPARATION_POLICY_CONTROLS_GREEN_NOT_NATIVE_EVIDENCE",
+  "synthetic_model_disclosed": true,
+  "not_an_ARM_receipt": true,
+  "official_AST_derived_steps": [
+    "install",
+    "pip-check",
+    "pytest-spot",
+    "ruff-src",
+    "snapshot",
+    "vp08-dev",
+    "vp08-runtime"
+  ],
+  "complete_model_findings": [],
+  "each_missing7_rejected": [
+    {
+      "missing": "install",
+      "findings": [
+        "ARM required official step inventory mismatch",
+        "ARM required step missing/nonzero: install"
+      ]
+    },
+    {
+      "missing": "pip-check",
+      "findings": [
+        "ARM required official step inventory mismatch",
+        "ARM required step missing/nonzero: pip-check"
+      ]
+    },
+    {
+      "missing": "pytest-spot",
+      "findings": [
+        "ARM required official step inventory mismatch",
+        "ARM required step missing/nonzero: pytest-spot",
+        "ARM requires positive passed and zero other outcomes",
+        "ARM strict complete spot report required"
+      ]
+    },
+    {
+      "missing": "ruff-src",
+      "findings": [
+        "ARM required official step inventory mismatch",
+        "ARM required step missing/nonzero: ruff-src"
+      ]
+    },
+    {
+      "missing": "snapshot",
+      "findings": [
+        "ARM required official step inventory mismatch",
+        "ARM required step missing/nonzero: snapshot"
+      ]
+    },
+    {
+      "missing": "vp08-dev",
+      "findings": [
+        "ARM required official step inventory mismatch",
+        "ARM required step missing/nonzero: vp08-dev"
+      ]
+    },
+    {
+      "missing": "vp08-runtime",
+      "findings": [
+        "ARM required official step inventory mismatch",
+        "ARM required step missing/nonzero: vp08-runtime"
+      ]
+    }
+  ],
+  "each_nonzero7_rejected": [
+    {
+      "nonzero": "install",
+      "findings": [
+        "step install failed with exit 1",
+        "ARM required step missing/nonzero: install"
+      ]
+    },
+    {
+      "nonzero": "pip-check",
+      "findings": [
+        "step pip-check failed with exit 1",
+        "ARM required step missing/nonzero: pip-check"
+      ]
+    },
+    {
+      "nonzero": "pytest-spot",
+      "findings": [
+        "step pytest-spot failed with exit 1",
+        "step pytest-spot: the pytest report says exit status 0, the process ended with 1",
+        "ARM required step missing/nonzero: pytest-spot"
+      ]
+    },
+    {
+      "nonzero": "ruff-src",
+      "findings": [
+        "step ruff-src failed with exit 1",
+        "ARM required step missing/nonzero: ruff-src"
+      ]
+    },
+    {
+      "nonzero": "snapshot",
+      "findings": [
+        "step snapshot failed with exit 1",
+        "ARM required step missing/nonzero: snapshot"
+      ]
+    },
+    {
+      "nonzero": "vp08-dev",
+      "findings": [
+        "step vp08-dev failed with exit 1",
+        "ARM required step missing/nonzero: vp08-dev"
+      ]
+    },
+    {
+      "nonzero": "vp08-runtime",
+      "findings": [
+        "step vp08-runtime failed with exit 1",
+        "ARM required step missing/nonzero: vp08-runtime"
+      ]
+    }
+  ],
+  "other_outcomes5_rejected": true,
+  "no_root_release_file": true
+}

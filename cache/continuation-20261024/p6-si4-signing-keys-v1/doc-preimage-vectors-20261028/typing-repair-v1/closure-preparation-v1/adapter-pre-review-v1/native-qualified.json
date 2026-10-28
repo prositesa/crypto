@@ -1,0 +1,64 @@
+{
+  "status": "QUALIFIED_FINAL_SOURCE_REQUIRED_TOOLS_AND_BOUNDED4",
+  "source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "files": 1546,
+  "archive_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "jobs": [
+    {
+      "job": "tools",
+      "exit": 0,
+      "source_unchanged": true,
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_unchanged": true,
+      "log_sha256": "a607280f5364428a8efdcd85ec7dc678f0119a617981d3991abcf210ef0834c2",
+      "tool_steps": {
+        "snapshot": 0,
+        "install": 0,
+        "ruff-check": 0,
+        "ruff-format": 0,
+        "mypy": 0,
+        "lint-imports": 0,
+        "lock-verify": 0
+      },
+      "strict_qualified": true
+    },
+    {
+      "job": "A",
+      "exit": 0,
+      "source_unchanged": true,
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_unchanged": true,
+      "log_sha256": "82db7763e47f0ff64929411fc521e06ae22eb355021096207c448179764e680f",
+      "counts": {
+        "passed": 4
+      },
+      "strict_qualified": true
+    },
+    {
+      "job": "B",
+      "exit": 0,
+      "source_unchanged": true,
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_unchanged": true,
+      "log_sha256": "174a399df90a08969aa09e98bf53275ce26d939594411c5e0c88eaa3776f81b2",
+      "counts": {
+        "passed": 4
+      },
+      "strict_qualified": true
+    }
+  ],
+  "source_proof_sha256": "09a3673ab016d529b6ca887d861d421f2077e00a96784d30e93eec508125a622",
+  "independent_OWN4_review_sha256": "2a7a99f044a1812b5615526e3495702dd47db56daeca0c4fc54df95f07a67032",
+  "prior_source_review7045": "reusable, production held",
+  "prior_test_delta_review0f70": "CLOSED0 reusable; new OWN4 separately CLOSED0",
+  "scope": {
+    "new2": true,
+    "direct_changed_ARM_list_consumer": 1,
+    "changed_manifest_control": 1,
+    "each_A_B": 4,
+    "old115_79_atomic24_SI2523_replayed": false
+  },
+  "whole_gate_ARM_mutations": "NOT_EXECUTED_PENDING_ROOT_BUNDLE_REVIEW_RELEASE",
+  "whole_SI4_P6": "OPEN",
+  "original_failure_preservation": "original100/41/7/Ruffstyle2 andnewyoda1 retained; original interrupted FIRST/UTC/scope RED retained; none relabeled"
+}

@@ -45,10 +45,13 @@ def main():
             report_path = OUT / (name + ".official.json")
             observation_path = OUT / (name + ".observation.json")
             command = gate.leg_command(str(report_path), ["-p", "strict_plugin", "--si2-observation=" + str(observation_path), *tests])
-            environment = gate.child_environment({**gate.LEG_ENVIRONMENTS["B"], "PYTHONPATH": "/si2-control"})
+            command.insert(1, "-B")
+            environment = gate.child_environment({**gate.LEG_ENVIRONMENTS["B"], "PYTHONPATH": "/si2-control",
+                                                  "PYTHONDONTWRITEBYTECODE": "1",
+                                                  "PYTHONPYCACHEPREFIX": "/scratch/si2-pyc-" + name})
+            result["native_trials_executed"] += 1
             with (OUT / (name + ".log")).open("wb") as handle:
                 done = subprocess.run(command, cwd=WORK, env=environment, stdout=handle, stderr=subprocess.STDOUT, timeout=900, check=False)
-            result["native_trials_executed"] += 1
             require(report_path.is_file() and observation_path.is_file(), "missing official/control recorder")
             report, observation = load(report_path), load(observation_path)
             if expected is None:

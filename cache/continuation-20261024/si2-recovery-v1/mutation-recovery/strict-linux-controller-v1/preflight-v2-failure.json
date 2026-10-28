@@ -1,0 +1,9 @@
+{
+  "status": "STATIC_CONTROLLER_SELFCHECK_RED",
+  "controller_sha256": "473bb0a8465a929b7c333525634fcd18d31ca835d0afb6076f241a5bb2ddbd30",
+  "failure": "ValueError: selfcheck legitimate assertion kill",
+  "cause": "Selfcheck synthetic red observation incorrectly used exit_status=0 after adding strict exit matching; qualifier correctly rejected it.",
+  "native_runs": 0,
+  "product_source_changes": 0,
+  "next": "Correct only synthetic red observation exit_status to 1, then static preflight again."
+}

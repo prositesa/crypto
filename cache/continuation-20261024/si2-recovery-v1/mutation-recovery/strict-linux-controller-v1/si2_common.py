@@ -139,6 +139,8 @@ def mutated_files(source, item):
 def qualify(report, observation, code, expected, *, kill):
     problems = []
     outcomes = report.get("outcomes", {})
+    if observation.get("exit_status") != code:
+        problems.append("control recorder exit mismatch")
     if code != (1 if kill else 0) or report.get("exit_status") != code:
         problems.append("unexpected pytest exit")
     if any(value for key, value in outcomes.items() if key not in {"passed", "failed"}):
@@ -155,6 +157,8 @@ def qualify(report, observation, code, expected, *, kill):
         problems.append("nonterminal call outcome")
     failed = [c for c in calls if c.get("outcome") == "failed"]
     recorded = report.get("failures", [])
+    if outcomes.get("passed", 0) != sum(c.get("outcome") == "passed" for c in calls):
+        problems.append("passed outcome recorder mismatch")
     if kill:
         if not failed or outcomes.get("failed", 0) != len(failed):
             problems.append("no named assertion failure")

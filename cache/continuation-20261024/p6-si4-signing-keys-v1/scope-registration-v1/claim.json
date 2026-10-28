@@ -1,0 +1,104 @@
+{
+  "status": "CLAIM_BEFORE_METADATA_EDIT",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "root_main_claim": "de8eed312 OWN2; ROOT explicit authorized third exactaffectedKRoracle",
+  "branch": "codex/p6-si4-signing-keys",
+  "base": "333eb0f9a35a759dcc6c2d8cc454f3f7152273dd",
+  "paths": [
+    "tests/architecture/rules/scope_sb.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/unit/boundary/test_scope_kr_rule.py"
+  ],
+  "before_pins": {
+    "tests/architecture/rules/scope_sb.py": "bbcdb39d97f248ed794de06b658253b7905563bcdcec2ca689713758075275a5",
+    "tests/architecture/test_tripwires.py": "bbcd35a767a86b10aa149364ea2d908006d44f13db3804a34be7ddf12fb2e34d",
+    "tests/unit/boundary/test_scope_kr_rule.py": "668582ff7a6bdde05aadd775a93cf2f68fe949eebb0d856abdc10ff634d46c0c"
+  },
+  "new_exact_rows_and_counts": [
+    [
+      "src/trader_safebox/sign/__init__.py",
+      "SCOPE-STREAM",
+      "literal 'DELETE'",
+      1
+    ],
+    [
+      "src/trader_safebox/sign/__init__.py",
+      "SCOPE-STREAM",
+      "literal 'POST'",
+      1
+    ],
+    [
+      "src/trader_safebox/sign/__init__.py",
+      "SCOPE-STREAM",
+      "literal 'PUT'",
+      1
+    ],
+    [
+      "src/trader_safebox/sign/bybit.py",
+      "SCOPE-STREAM",
+      "literal 'POST'",
+      2
+    ],
+    [
+      "src/trader_safebox/sign/kraken.py",
+      "SCOPE-STREAM",
+      "literal '/derivatives/api/v3/'",
+      1
+    ],
+    [
+      "src/trader_safebox/sign/kraken.py",
+      "SCOPE-STREAM",
+      "literal '/api/auth/v1/'",
+      1
+    ],
+    [
+      "src/trader_safebox/sign/kraken.py",
+      "SCOPE-STREAM",
+      "literal '/api/history/v3/'",
+      3
+    ],
+    [
+      "src/trader_safebox/sign/kraken.py",
+      "SCOPE-STREAM",
+      "literal '/api/auth/v1'",
+      1
+    ],
+    [
+      "src/trader_safebox/sign/kraken.py",
+      "SCOPE-STREAM",
+      "literal '/api/history/v3'",
+      1
+    ]
+  ],
+  "effective_plan": {
+    "path": ".cache/si-design/PLAN.md",
+    "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "owner": "SI4 Signers lines1854-1876; QR2-11 exact endpointPath forms; no Core/HTTP/network grants"
+  },
+  "changed_tripwire_functions": [
+    "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+    "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+  ],
+  "unit_KR_scope": "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant plus needed import only; allotherfunctionAST exact; originalKR2rows unchanged",
+  "negative_controls": [
+    "copied Grant object cannot gain identity",
+    "foreign ownerpath row not admitted",
+    "unpinned row not admitted",
+    "added occurrence of same owned literal fails exact12site multiplicity",
+    "removed occurrence fails exactsite multiplicity"
+  ],
+  "metadata_policy": "Only exact3SI4 sourcepaths/9vocabulary findings/12actualsites; no scannerchanges, broadSB ruleexemption, algorithmrename, Core/write/netgrant or new authority",
+  "original_A": {
+    "source": "52b35793e27453b1989bbd11e99e363a436e2d75",
+    "counts": {
+      "passed": 104,
+      "failed": 1
+    },
+    "raw_sha256": "d12e5733cb35fc39d09d2a5821e6d62dc13d0628e26547f2225adcc7efd6ed5e",
+    "failure": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "B": "NOTRUN failfast"
+  },
+  "verification": "Afailed+affectedmetadata+NEWnegativecontrols only, prior104/new79 retained after frozeninputproof; Bfirstnew79+affectedcontrols; noA79/atomic24/SI2523replay",
+  "phase_acceptance": "OPEN"
+}

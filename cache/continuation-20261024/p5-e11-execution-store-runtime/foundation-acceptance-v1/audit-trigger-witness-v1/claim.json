@@ -1,0 +1,18 @@
+{
+  "status": "EXACT_CLAIM_BEFORE_SOURCE_EDIT",
+  "owner": "phase_closure_audit win-naji SAME PR20 afterRootE3lease9ca04 complete",
+  "path": "tests/unit/store/test_e4_journal.py",
+  "scope": "appendONEparametrized2case rawSQLite Audittrigger witness +necessaryAuditContext import; allold3testfunctions/assertions/SQLbody held",
+  "before_sha256": "b73d74253db8a1e18f2486e79d36affbbd72dc57e1f0316f2526760dc56e09b8",
+  "requirement": "P5E4 originalexplicit audittriggerremoved; triggersandwriterAuthorizer mustindependentlyrefuseUPDATE/DELETE",
+  "existing_oracle_search": {
+    "command": "rg audit_log_no_update|audit_log_no_delete|UPDATE.*audit_log|DELETE.*audit_log|sqlite3.connect tests/unit/store tests/security tests/integration",
+    "result": "Onlytest_e4_audit existingwriterAuthorizer/DROP guards; rawSQLite testsfoundreader/kv/backup only. No independentrawAudittriggeroracle available."
+  },
+  "baseline": "realFULLWriterThread appendsnativeAuditrow; separateactualsqlite3 connection noWriterAuthorizer, FKON, exacttypedIntegrityError message; sameactualAuditrows/head afterrefusal",
+  "mutant_primary": "Removingrequired nativeSQLtrigger yieldsnamedDIDNOTRAISE atdirectSQLcontext; no OperationalError killcredit",
+  "ARM": "filealreadyincludedapprovedARM10, no extraARMregistration oroldcase replay",
+  "source_code_changes": 0,
+  "native_before_AST_static_freeze": 0,
+  "source_before": "9ca04de25293234450601baed5bf8f06d4a50296"
+}

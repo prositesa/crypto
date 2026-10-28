@@ -1,0 +1,43 @@
+{
+  "status": "GREEN",
+  "native_runs": 0,
+  "results": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 19 source files\n",
+      "stderr": ""
+    }
+  },
+  "pins": {
+    "tests/unit/paper/__init__.py": "bf049de556dad77a9495e0060c91a0ba907563ec2c672ac5df2b01e7e2fa7cf0",
+    "tests/unit/paper/test_durable_before_reply.py": "997fbe908e0a77ebd08d59800a8c30d913be3b334e923decb9e93b24a3f17e7e",
+    "tests/unit/paper/test_market.py": "69069ad7fe83f42ddf4a4618959c256dfdc0337bf7c09455507a1b4733a51132",
+    "tests/unit/paper/test_restart.py": "bbe610622e8295ef7f6c363733228740dc10aa779dcbb5b075a8e7c6e1773411",
+    "tests/unit/paper/test_venue.py": "1a446c470d2f2343b32fa8e40b4ef16417574f845f1443a0bd99123db976d97e",
+    "tests/unit/paper/test_wire.py": "f031f5f7d3cfdc295408f9373f1c09023fd9d5129c8e16ba0f59ea3fc63aefea",
+    "tests/contract/venue/test_paper_venue.py": "1bec41e857a7c68e2b81fa5a713ed1dd74cb13ca18e981c740d003ad1107ff9e",
+    "tests/unit/boundary/test_scope_paper_rule.py": "d280f3f9fe31ce3be1f865b77b5ed8f94232ad9f9ebc520b11a350c364a36c03",
+    "tests/architecture/test_tripwires.py": "4b72167f7f950b2824d7e144e27fdc526b6795a77f3ac2f1df28bbab3761e513",
+    "tests/architecture/rules/scope.py": "cc40114fbe447e8f80bc26e7dc0bd2a413c8fdae459cb1e5278fb5e42fec48ab",
+    "src/trader_domain/paper_ports.py": "ffe42920763922d5ffd540847d92d6463a94d0089e7683c9eb586bbee3e828a1",
+    "src/trader_domain/venue_core.py": "ed9cacf74f8e8d876701b11d0b27ced51e67a404e6e9e2c42a386e10a4ea0e5c",
+    "src/trader/store/repos/paper.py": "d11d80cc365521de93feb6737fa5e2df86d0100741f2c1ffecf3d6b4a5407f2e",
+    "src/trader/adapters/paper/__init__.py": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+    "src/trader/adapters/paper/market.py": "e743be93bacac872f14128c95a9e1d973ce9ffe3716ca85b908ee9328a631688",
+    "src/trader/adapters/paper/settings.py": "0c1e21093322ffabc2201b8ebfb2cf73923a0d9adaea08ccfa6f4b1b2f882262",
+    "src/trader/adapters/paper/state.py": "3fda6f509cd4cbe1f4b69a1bf562d61962a36eb0580ef0900f68a9ce1002fcf3",
+    "src/trader/adapters/paper/venue.py": "ca5626800e445aa8f9c52e922e6b131cbc0d7b31d2b0bdbaa1ef29f0cfca44e0",
+    "src/trader/adapters/paper/wire.py": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360"
+  },
+  "prior_static_preserved": "static-first-native-v1.json cf438457 (CRLF formatting refusal); fixed explicit UTF8/LF byte writes only, no native test run."
+}

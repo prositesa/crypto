@@ -170,7 +170,7 @@ class Admission:
             raw.close()
             raise AdmissionError("kernel peer credentials unavailable") from None
         except BaseException:
-            pass
+            raw.close()
             raise
         else:
             return lease

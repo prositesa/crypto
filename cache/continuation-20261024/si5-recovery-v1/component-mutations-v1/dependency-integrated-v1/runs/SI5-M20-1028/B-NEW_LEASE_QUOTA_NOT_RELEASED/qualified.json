@@ -1,0 +1,19 @@
+{
+  "name": "B-NEW_LEASE_QUOTA_NOT_RELEASED",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+  ],
+  "expected_ids": [
+    "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "exit": 1,
+  "raw_sha256": "37568272879aa3b1ccafc2bbce60050fef47f155eb8868be62fcba640020ee6b",
+  "log_sha256": "80a9646b63c832211ba9ab383350366f1ccf48376f819218b5b1a5fd1e1106d4",
+  "observation_sha256": "90e5baf1ac9b26e3ec3c926374acbac6b4ee8d215233e9e3f18ca3303d98d23b",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

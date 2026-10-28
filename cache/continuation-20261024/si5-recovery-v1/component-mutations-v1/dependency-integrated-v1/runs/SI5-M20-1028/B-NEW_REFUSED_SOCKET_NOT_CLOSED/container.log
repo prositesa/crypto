@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=beb8b4a304fafb31c701142fff9cdada320051d7725ee68a264cd36580c29051 tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_unlisted_kernel_uid_is_closed_before_any_read[1000] ___________
+
+uid = 1000
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+        with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+            with pytest.raises(AdmissionError, match="kernel peer refused"):
+                pool.accept(raw)
+>           assert raw.fileno() == -1
+E           AssertionError: assert 13 == -1
+E            +  where 13 = <built-in method fileno of socket object at 0x7153f2688830>()
+E            +    where <built-in method fileno of socket object at 0x7153f2688830> = <socket.socket fd=13, family=1, type=1, proto=0, laddr=b'\x00si5-peer-9233b8f559f040c4937ff78807758bcb'>.fileno
+
+tests/safebox/gate/test_admission.py:84: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]
+1 failed in 1.01s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:59:38.761894+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70152, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]", "kind": "failed", "fingerprint": "42a663d502d8d727509dccba6c3f6507d2080347a60fcceee99e9103a7468753", "lines": ["E           AssertionError: assert 13 == -1", "E            +  where 13 = <built-in method fileno of socket object at 0x?>()", "E            +    where <built-in method fileno of socket object at 0x?> = <socket.socket fd=13, family=1, type=1, proto=0, laddr=b'\\x00si5-peer-9233b8f559f040c4937ff78807758bcb'>.fileno"]}], "skips": {}}}}}

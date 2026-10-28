@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=61cfd050409383088fc0ece08acf33247023fb5bd1c1951610b4c51c8fd1571f tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes ________
+
+    @native
+    def test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        data = framed(golden())
+        with (
+            native_peer(1002, data) as (raw, _),
+            socket.socket(fileno=os.dup(raw.fileno())) as observer,
+        ):
+            lease = pool.accept(raw)
+>           with pytest.raises(AdmissionError, match="verb unavailable"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AdmissionError
+
+tests/safebox/gate/test_conn.py:145: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes
+1 failed in 1.28s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:01:00.258033+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78608, "steps": {"snapshot": {"exit": 0, "seconds": 16.5, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes", "kind": "failed", "fingerprint": "0411923582a8e80a4e1130ac409ef49d83703baf5c651202d78e0d2acf77f183", "lines": ["E           Failed: DID NOT RAISE AdmissionError"]}], "skips": {}}}}}

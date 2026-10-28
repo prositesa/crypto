@@ -6,20 +6,25 @@
     "src/trader_domain/venue_core.py",
     "src/trader/adapters/sim/exchange.py",
     "tests/unit/sim/test_venue_core.py",
-    "tests/unit/sim/test_sim_exchange.py"
+    "tests/unit/sim/test_sim_exchange.py",
+    "src/trader_domain/venue_profile.py",
+    "tests/unit/sim/test_venue_profile.py"
   ],
   "preimage_sha256": {
     "src/trader_domain/venue_core.py": "32b843bcb92908a92fd259bf43dcfa89d3e563a53ce178e257f783f109589324",
     "src/trader/adapters/sim/exchange.py": "3391cf4d959ac4ce55264f19b19dd8acfe99a357c5748c2fcaebfebfa7abfeaa",
     "tests/unit/sim/test_venue_core.py": "44ecdb6e1005342a993854f42ccb22e15039af7c59a439d165d4e88234dac604",
-    "tests/unit/sim/test_sim_exchange.py": "2b7d85d3dd3eccfbfd8fb7f064b5ef2cd075004b2e6e6c849c82317de127fa55"
+    "tests/unit/sim/test_sim_exchange.py": "2b7d85d3dd3eccfbfd8fb7f064b5ef2cd075004b2e6e6c849c82317de127fa55",
+    "src/trader_domain/venue_profile.py": "0de058fb97c23614f44328d5229cf9045abfcbfdac421e8577ec75cce2f85047",
+    "tests/unit/sim/test_venue_profile.py": "29ecd177de8f68a31a88cde9f1711a0d577fb3ff7e83aad855766f94ee10b2c8"
   },
   "effective_P5_plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
   "root_review_findings": [
     "Effect-sensitive initial margin/leverage admission must not reject decreasing partial reduce-only after funding while maintenance is covered. Preserve all new/increase/flip admission checks.",
     "Sim balances aggregate unrealized PnL through existing _total explicit context, with exact independent multiinstrument cancellation oracle.",
     "ClosePosition/ADL native40digit magnitudes must not use ambient-rounding abs; use exact copy_abs or bounded local context.",
-    "Section8 line979 computed isolated liquidation price is the antecedent of that price; pin mark-cross and fill at computed boundary +explicitfee, separate978 walked-price stop gap rule."
+    "Section8 line979 computed isolated liquidation price is the antecedent of that price; pin mark-cross and fill at computed boundary +explicitfee, separate978 walked-price stop gap rule.",
+    "Exact accepted-input/native-output Text alignment: reuse existing VenueModels.Text NUL/nonempty/native validator, preserve strict/frozen/numeric rules; one real both-assets-NUL rejection control before Core mutation. Root explicitly directs same functional repair."
   ],
   "limits": "No product/profile/financial limit/Hypothesis count/seed/deadline/threshold changes; no other path/source expansion; original a874/sourceZIP/cold/AlphaGreen evidence remains immutable. Finite4 E10 catalogue only after repaired source/readiness; ONE integrated Root review/release.",
   "preserved_actual_results": {
@@ -30,5 +35,13 @@
     "cold_receipt_sha256": "4aa0489cbd67c1e54470c2f89c5caeb80afc4f3addc9d42a8c620da2ae87d7ae"
   },
   "liquidation_old_markprice_test": "historical requirement-unqualified despite actual pass; preserve preimage/payload, correct only after explicit requirement pin",
-  "next": "Add real targeted regressions, correct exact reviewed source seams, static+new/concretely affected native only, then finite4 catalogue/source review bundle."
+  "next": "Add real targeted regressions, correct exact reviewed source seams, static+new/concretely affected native only, then finite4 catalogue/source review bundle.",
+  "effective_user_duration_amendment": {
+    "receipt": "p5-e2-intent-trade-plan/user-timing-budget-20261028.json",
+    "sha256": "ef43da33643ba7a325755fa4440d337edf7ec6e3d3769f22242f84f6e65524e6",
+    "whole_Pfile1_dev_seconds": 3,
+    "actual_current8PASS_2_06_reused_without_replay": true,
+    "old1_5RED_preserved": true,
+    "documentation_queued_until_pinned_SI5_terminal": true
+  }
 }

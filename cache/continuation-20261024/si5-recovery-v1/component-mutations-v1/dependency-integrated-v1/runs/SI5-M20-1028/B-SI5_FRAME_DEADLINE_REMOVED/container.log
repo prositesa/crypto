@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=0c0285911d2ec232630f45e4bb6b41630efedcedea1fb2cc5c93938e02a7b69c tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body ______
+
+    @native
+    def test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body() -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        data = framed(golden())
+        with native_peer(1001, data[:1], later=[(0.6, data[1:4]), (0.6, data[4:])]) as (raw, _):
+            lease = pool.accept(raw)
+>           with pytest.raises(FrameError, match=r"frame read failed|deadline exceeded"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE FrameError
+
+tests/safebox/gate/test_conn.py:130: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body
+1 failed in 2.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:01:52.217844+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78156, "steps": {"snapshot": {"exit": 0, "seconds": 17.7, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body", "kind": "failed", "fingerprint": "28b5283ffea1e861830ac24dfc2c8059c93dcbd01739842aadaf9bf6c7efa773", "lines": ["E           Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

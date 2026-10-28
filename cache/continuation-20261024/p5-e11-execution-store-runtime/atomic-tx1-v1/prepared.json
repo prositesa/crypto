@@ -1,0 +1,210 @@
+{
+  "status": "FROZEN_SOURCE_AST_REQUEST_PREFLIGHT_GREEN_NATIVE0",
+  "source": "0d4def97a1754f44c35546178fa5b55315da3858",
+  "files": 1595,
+  "ZIP": "591d1a1b88783c0fdb4123e0488ca98dd19578b9f53b918c144746a9ab7f93ae",
+  "manifest_sha256": "498bf6f2b24df14248d530585b35fcb4277a9990a1fe4cdbe3d6081fe8a8bc64",
+  "controls": {
+    "run_native.py": "a526cc476b93f68096df11709e3f357e899bfbc0084df6f6508e5d6569a6d03d",
+    "native-spec.json": "0b8008c52c2e11ae2250f778fe114c8fdafe71adb0460f311f2ca52ac096d989",
+    "source-proof.json": "e01496c2b36a52e27610b166742bc0e239324734050c64cbe9db5bbda2ae232a",
+    "claim.json": "cf185340e9c28bc5c9630d5bfe0b27e30b62318586fe1dc8f247bb7d0073ee8b"
+  },
+  "control_manifest_sha256": "6b5087924d1f0bb6d595f0004e8877052a433552297a02c913a44d94abe190da",
+  "counts": {
+    "A": 30,
+    "B": 15
+  },
+  "selectors": [
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1",
+      "cases": 4,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused",
+      "cases": 2,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_native_prepared_entry_issuer_and_lifetime_have_exact_origins",
+      "cases": 7,
+      "source_sha256": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_real_native_prepared_entry_has_only_the_three_owned_origin_calls",
+      "cases": 1,
+      "source_sha256": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "cases": 1,
+      "source_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+      "cases": 1,
+      "source_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "cases": 1,
+      "source_sha256": "23edecfa7fea42149ef9a5fb9fce01da310269a750ef52eb480957599d030716"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "cases": 1,
+      "source_sha256": "23edecfa7fea42149ef9a5fb9fce01da310269a750ef52eb480957599d030716"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "cases": 1,
+      "source_sha256": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "cases": 1,
+      "source_sha256": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls",
+      "cases": 1,
+      "source_sha256": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records",
+      "cases": 1,
+      "source_sha256": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_detects_reflectively_replaced_operations",
+      "cases": 1,
+      "source_sha256": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1",
+      "cases": 4,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_foreign_real_full_store_with_identical_native_genesis_is_refused",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused",
+      "cases": 2,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_native_source_failure_publishes_rejection_without_dispatch",
+      "cases": 1,
+      "source_sha256": "d774e94c2b7c66b8d0910bfa83d224c2cd55dd121051cbbaac13121f04920782"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records",
+      "cases": 1,
+      "source_sha256": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_detects_reflectively_replaced_operations",
+      "cases": 1,
+      "source_sha256": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1"
+    }
+  ],
+  "gate_cli": "unchanged frozenofficialgate leg_spec/run_container +offlineexactimageb04, originalA/Bprofile/runtime/ext4snapshot/outcomes unchanged",
+  "parent_runner_sha256": "c935f2391631e51a229821eb4404081601ca3282a1582a249cb80f7f002f36fb",
+  "limited_runner_delta": "source label+task labels+status text only",
+  "no_native_before_preflight": true
+}

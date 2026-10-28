@@ -3884,12 +3884,14 @@ def _apply_buffered_algo(join: _BufferJoin, buffered: BufferedEvent, event: Algo
     )
 
 
-def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> None:
+def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> bool:
     event = buffered.event
+    previous_effects = len(join.reducer_effects)
     issue = _event_problem(join.packet, buffered, join.now, join.limits)
     if issue is not None:
         join.note(issue, buffered, None)
-    elif isinstance(event, OrderEvent):
+        return False
+    if isinstance(event, OrderEvent):
         _apply_buffered_order(join, buffered, event)
     elif isinstance(event, AlgoEvent):
         _apply_buffered_algo(join, buffered, event)
@@ -3902,6 +3904,10 @@ def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> None:
             else StreamJoinCode.UNSUPPORTED_PROJECTION
         )
         join.note(code, buffered, None)
+        return True
+    # Stale/superseded observations have not handled a later eligible delivery.
+    # Native unresolved contributions still consume their identity exactly once.
+    return len(join.reducer_effects) > previous_effects
 
 
 def join_buffered_stream(
@@ -3938,9 +3944,8 @@ def join_buffered_stream(
             joined.note(StreamJoinCode.CONFLICTING_DUPLICATE, buffered, None, incident=True)
         elif identity in seen:
             joined.note(StreamJoinCode.DUPLICATE, buffered, None)
-        else:
+        elif _join_event(joined, buffered):
             seen.add(identity)
-            _join_event(joined, buffered)
     order_keys = sorted(
         joined.orders,
         key=lambda key: (

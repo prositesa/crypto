@@ -30,8 +30,6 @@ if TYPE_CHECKING:
     from trader_domain.risk_reservations import ReservationLedger, ReservationSpec
 
 _SEAL: Final = object()
-_LIVE: Final[set[object]] = set()
-_LIVE_LOCK: Final = Lock()
 
 
 def _fingerprint(value: PreparedDecision | DecisionReceipt) -> str:
@@ -54,6 +52,8 @@ class PreparedEntry:
     _task: object
     _thread: int
     _token: object
+    _leases: set[object]
+    _lease_lock: Lock
     _seal: object
 
     def __init__(
@@ -76,6 +76,10 @@ class PreparedEntry:
             raise InvalidCommit("native prepared entry has no native decision")
         original = _model(TradeIntent, intent)
         token = object()
+        leases = repository._entry_leases  # noqa: SLF001 - original native owner/lease pins
+        lease_lock = repository._entry_lease_lock  # noqa: SLF001 - original native owner/lease pins
+        if type(leases) is not set or type(lease_lock) is not Lock:
+            raise InvalidCommit("native prepared entry requires its actual owner lease registry")
         repository._store._check()  # noqa: SLF001 - original native owner/lease pins
         object.__setattr__(self, "_repository", repository)
         object.__setattr__(self, "_backend", repository._store)  # noqa: SLF001 - original native owner/lease pins
@@ -88,9 +92,16 @@ class PreparedEntry:
         object.__setattr__(self, "_task", task)
         object.__setattr__(self, "_thread", get_ident())
         object.__setattr__(self, "_token", token)
+        object.__setattr__(self, "_leases", leases)
+        object.__setattr__(self, "_lease_lock", lease_lock)
         object.__setattr__(self, "_seal", seal)
-        with _LIVE_LOCK:
-            _LIVE.add(token)
+        with lease_lock:
+            if (
+                repository._entry_leases is not leases  # noqa: SLF001 - original native owner/lease pins
+                or repository._entry_lease_lock is not lease_lock  # noqa: SLF001 - original native owner/lease pins
+            ):
+                raise InvalidCommit("native prepared entry lease registry owner changed")
+            leases.add(token)
 
     @property
     def intent(self) -> TradeIntent:
@@ -133,8 +144,15 @@ class PreparedEntry:
             task = current_task()
         except RuntimeError as exc:
             raise InvalidCommit("native prepared entry belongs to another task") from exc
-        with _LIVE_LOCK:
-            live = self._token in _LIVE
+        if (
+            type(self._leases) is not set
+            or type(self._lease_lock) is not Lock
+            or repository._entry_leases is not self._leases  # noqa: SLF001 - original native owner/lease pins
+            or repository._entry_lease_lock is not self._lease_lock  # noqa: SLF001 - original native owner/lease pins
+        ):
+            raise InvalidCommit("native prepared entry lease registry owner changed")
+        with self._lease_lock:
+            live = self._token in self._leases
         if (
             type(self) is not PreparedEntry
             or self._seal is not _SEAL
@@ -167,8 +185,14 @@ def _issue_prepared_entry(
 def _retire_prepared_entry(entry: PreparedEntry) -> None:
     if type(entry) is not PreparedEntry or entry._seal is not _SEAL:  # noqa: SLF001 - original native owner/lease pins
         raise InvalidCommit("native prepared entry cleanup refused")
-    with _LIVE_LOCK:
-        _LIVE.discard(entry._token)  # noqa: SLF001 - original native owner/lease pins
+    leases = entry._leases  # noqa: SLF001 - original native owner/lease pins
+    lease_lock = entry._lease_lock  # noqa: SLF001 - original native owner/lease pins
+    if type(leases) is not set or type(lease_lock) is not Lock:
+        raise InvalidCommit("native prepared entry cleanup registry refused")
+    # Cleanup uses the captured actual owner registry even if a private owner
+    # field was replaced; it never grants a new lifetime or touches another owner.
+    with lease_lock:
+        leases.discard(entry._token)  # noqa: SLF001 - original native owner/lease pins
 
 
 @dataclass(frozen=True, slots=True)

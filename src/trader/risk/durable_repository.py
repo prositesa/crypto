@@ -342,6 +342,8 @@ class DurableRiskRepository:
         self._root = initial if current is None else restore_root(initial, current)
         self._publication = Lock()
         self._admissions = {RiskBook.LIVE: AdmissionLock()}
+        self._entry_leases: set[object] = set()
+        self._entry_lease_lock = Lock()
         self._paper_configurations: Mapping[RiskBook, PaperConfigurationOwner] = MappingProxyType(
             {}
         )

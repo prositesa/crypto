@@ -1,0 +1,34 @@
+{
+  "source_head": "b972fca19079a9659a4ee1136a1716cce9f55dd3",
+  "source_files": 1523,
+  "source_zip_sha256": "79c3a2e6747307fd3c1bd50167e069a271ef24866beff1174b588e297c8487db",
+  "source_manifest_sha256": "ed738bf94f03be1b4a5bef6dcba0a4f1be1899bde25752c9f683ed2c6738d62d",
+  "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI5-METADATA-ORACLE-SOURCE-20261028",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd"
+  },
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "candidate_count": 18,
+  "expected_trials": 40,
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "consumed_SOURCE_controls": [
+    "scripts/linux_gate.py",
+    "src/trader_domain/clock.py",
+    "scripts/linux_uid_peer_fixture.py"
+  ],
+  "native_policy": "Fresh official leg_spec per trial; unchanged root bootstrap verifies irreversible UID1000 and runs original official inner argv. No custom inner/run bypass, tools/user/profile/judge/limits changes.",
+  "source_policy": "full pristine archive endpoints; consumed SOURCE target/control pins before each native; full actual trial mirror inventory before mutation/after restore; native actual WORK all files/types/dirs before collection, after tests and after finally restore; original ZIP/allmember/control/release pins each trial",
+  "semantic_exception_allowlist": [],
+  "phase_scope": "SI1-only input admission/frame prerequisite; fullSI5/P6 open"
+}

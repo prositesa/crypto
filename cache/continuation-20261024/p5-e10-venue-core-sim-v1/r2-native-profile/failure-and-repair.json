@@ -1,0 +1,20 @@
+{
+  "status": "ORIGINAL_A_RED_PRESERVED_NATIVE_PROFILE_FIX_PREPARED",
+  "original_source": "25309ccaf9185ea0f2b1e90707300de8ffd566f5",
+  "original_A": {
+    "passed": 727,
+    "failed": 3,
+    "raw_sha256": "6befeca1a34603c3428e0487a509d92fb274469596a319f2a2c418461692d39c",
+    "source_ZIP_image_controls_held": true
+  },
+  "owned_failure": "tests/unit/sim/test_venue_profile.py::test_coercion_and_inconsistent_profile_are_refused[maker_fee-0.0002]",
+  "root_cause": "RiskInputs.Number embeds JSON ExactDecimal conversion; using it overrode the intended native-only profile boundary and accepted a str. Replace only the profile numeric alias with strict native Decimal + identical financial range and sign/rate constraints. No test assertion/payload/financial limit changed.",
+  "preimage_sha256": "1ca7dcfee354217814d8dcf2c749b1d763dbe6bc8d32eac7dd5014dd23c42963",
+  "remaining_external_failures": [
+    "inherited class OMS grant missing; Root/source owner coordination pending",
+    "inherited rate_budget.py module-level For at139/150; Root/source owner correction pending"
+  ],
+  "B_not_started": true,
+  "no_replay_of_727": true,
+  "whole_E10_acceptance": false
+}

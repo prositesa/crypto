@@ -1,0 +1,14 @@
+{
+  "native": 0,
+  "all7syntheticASTpayloads_parse": true,
+  "preimage_fixture_values": [
+    "def _issue_prepared_entry():\n return PreparedEntry()\n",
+    "from trader.risk.prepared import _issue_prepared_entry as mint\nclass RiskEngine:\n async def prepare_entry(self):\n  return mint()\n",
+    "from trader.risk.prepared import _retire_prepared_entry as close\nclass RiskEngine:\n async def prepare_entry(self):\n  close()\n",
+    "def copied():\n return PreparedEntry()\n",
+    "def _issue_prepared_entry():\n return PreparedEntry()\n",
+    "from trader.risk.prepared import _issue_prepared_entry as mint\nclass RiskEngine:\n async def evaluate(self):\n  return mint()\n",
+    "from trader.risk.prepared import _retire_prepared_entry as close\nclass RiskEngine:\n async def prepare_entry(self):\n  close()\n"
+  ],
+  "change": "Beforefirstnative normalize authored literal backslash-n to intended Python source newlines; alloldnativeorigin8 fixtures held."
+}

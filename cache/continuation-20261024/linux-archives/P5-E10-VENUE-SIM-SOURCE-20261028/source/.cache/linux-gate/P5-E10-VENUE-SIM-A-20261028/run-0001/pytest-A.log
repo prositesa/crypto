@@ -1,0 +1,86 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/sim/test_venue_profile.py tests/unit/sim/test_venue_core.py tests/unit/sim/test_sim_exchange.py tests/unit/sim/test_sim_faults.py tests/contract/venue/test_sim_exchange.py tests/unit/boundary/test_scope_sim_rule.py tests/architecture/test_tripwires.py tests/architecture/test_import_contracts.py tests/architecture/test_venue_static.py tests/architecture/test_exec_static.py tests/unit/execution/test_oms_properties.py
+......F................................................................. [  9%]
+..............F...........................................F............. [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+........................................................................ [ 98%]
+..........                                                               [100%]
+=================================== FAILURES ===================================
+_____ test_coercion_and_inconsistent_profile_are_refused[maker_fee-0.0002] _____
+
+field = 'maker_fee', value = '0.0002'
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("market_take_bound", 0.05),
+            ("maker_fee", "0.0002"),
+            ("latency_ns", True),
+            ("contract_value", Decimal(0)),
+            ("percent_price_down", Decimal("1.01")),
+            ("qty_unit", QuantityUnit.CONTRACT_INVERSE),
+        ],
+    )
+    def test_coercion_and_inconsistent_profile_are_refused(field: str, value: object) -> None:
+        original = profile()
+        fields = {name: getattr(original, name) for name in VenueProfile.model_fields}
+        fields[field] = value
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/sim/test_venue_profile.py:39: Failed
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader/execution/oms.py:54 [SCOPE-LATER] class OMS'] == []
+E         
+E         Left contains one more item: 'src/trader/execution/oms.py:54 [SCOPE-LATER] class OMS'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/execution/oms.py:54 [SCOPE-LATER] class OMS',
+E         + ]
+
+tests/architecture/test_tripwires.py:292: AssertionError
+_________ test_no_import_time_side_effect_and_no_mutable_global_in_src _________
+
+    def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
+>       assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_domain/rate_budget.py:139 [HYG-1] For at module level', 'src/trader_domain/rate_budget.py:150 [HYG-1] For at module level'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader_domain/rate_budget.py:139 [HYG-1] For at module level'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/rate_budget.py:139 [HYG-1] For at module level',
+E         +     'src/trader_domain/rate_budget.py:150 [HYG-1] For at module level',
+E         + ]
+
+tests/architecture/test_tripwires.py:1065: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/sim/test_venue_profile.py::test_coercion_and_inconsistent_profile_are_refused[maker_fee-0.0002]
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+3 failed, 727 passed in 209.30s (0:03:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T16:49:38.828165+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 135548, "steps": {"snapshot": {"exit": 0, "seconds": 16.3, "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}", "files": 1595, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 211.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 727}, "deselected": 0, "failures": [{"id": "tests/unit/sim/test_venue_profile.py::test_coercion_and_inconsistent_profile_are_refused[maker_fee-0.0002]", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "25bacfcdd1a88f386951505773e2ca097a79d3324dc1ca9e05a8f4b8a3b09497", "lines": ["E       AssertionError: assert ['src/trader/execution/oms.py:N [SCOPE-LATER] class OMS'] == []", "E", "E         Left contains one more item: 'src/trader/execution/oms.py:N [SCOPE-LATER] class OMS'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/execution/oms.py:N [SCOPE-LATER] class OMS',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "8cae9b41efb309c4366f82c3bb416fa306ffd80603a6cfb0853aece2a434f7d9", "lines": ["E       AssertionError: assert ['src/trader_domain/rate_budget.py:N [HYG-1] For at module level', 'src/trader_domain/rate_budget.py:N [HYG-1] For at module level'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader_domain/rate_budget.py:N [HYG-1] For at module level'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/rate_budget.py:N [HYG-1] For at module level',", "E         +     'src/trader_domain/rate_budget.py:N [HYG-1] For at module level',", "E         + ]"]}], "skips": {}}}}}

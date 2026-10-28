@@ -1,0 +1,87 @@
+{
+ "label": "P5-E10-VENUE-SIM-A-20261028",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/sim/test_venue_profile.py::test_coercion_and_inconsistent_profile_are_refused[maker_fee-0.0002]",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+ ],
+ "started_utc": "2026-10-28T16:49:38.828165+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 135548,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.3,
+   "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}",
+   "files": 1595,
+   "directories": 160,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 211.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 727
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/sim/test_venue_profile.py::test_coercion_and_inconsistent_profile_are_refused[maker_fee-0.0002]",
+      "kind": "failed",
+      "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValidationError"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "25bacfcdd1a88f386951505773e2ca097a79d3324dc1ca9e05a8f4b8a3b09497",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/execution/oms.py:N [SCOPE-LATER] class OMS'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader/execution/oms.py:N [SCOPE-LATER] class OMS'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/execution/oms.py:N [SCOPE-LATER] class OMS',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "fingerprint": "8cae9b41efb309c4366f82c3bb416fa306ffd80603a6cfb0853aece2a434f7d9",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_domain/rate_budget.py:N [HYG-1] For at module level', 'src/trader_domain/rate_budget.py:N [HYG-1] For at module level'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'src/trader_domain/rate_budget.py:N [HYG-1] For at module level'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_domain/rate_budget.py:N [HYG-1] For at module level',",
+       "E         +     'src/trader_domain/rate_budget.py:N [HYG-1] For at module level',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

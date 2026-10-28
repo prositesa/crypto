@@ -1,0 +1,92 @@
+{
+  "status": "HOLD_1_SOURCE_FINDING_COMPONENT_E3_API_REVIEW",
+  "reviewer": "si2_acceptance_audit independent of E3 authors; no native/source edits",
+  "source_head": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+  "source_files": 1685,
+  "source_zip_sha256": "a36e510abea3f03a459ec75876847f7f3f7e91151678b150bf8cc718467fa4c5",
+  "pins": {
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+    "src/trader_domain/venue_amend.py": "28ccc26c859f095f960bb2ffb8162f7d3a57deafd6b4c786ab4e3b3680968485",
+    "src/trader_domain/venue_write_binding.py": "70dd55c605534dc1dc5db1895f23877eda0c46e8d71c0555276f40d8980b7859",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "src/trader_domain/recon_model.py": "27ecab1f076d6c7e7b901b73511d362f9688014ab9d226bb3350c4b5b2b32a4e",
+    "src/trader/adapters/binance/parse_orders.py": "23d9141b3570e52f8d47ec9d4e11f07030349f471d52661e20ec94b4b46db52f",
+    "src/trader/adapters/binance/parse_account.py": "432f65a953703c3a99840de09cc9aec3e6f6cbda23a3a2d84cee8fd54611a7fd",
+    "src/trader/adapters/binance/parse_trade.py": "d71e8834691832b900e80a8940cd3f12b689fe80eb606b6af2df5389e595b11d",
+    "tests/unit/recon/test_compare.py": "2b335ec92c25f43fd0203b4f5d8d936ccdf88fb83edd8d66d34cf873ddb42eb8",
+    "docs/RECONCILIATION.md": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59"
+  },
+  "native_runs": 0,
+  "source_changes": 0,
+  "finding": {
+    "id": "E3-RC12-NONCONTRIBUTING-EVENT-CONSUMES-DEDUPE",
+    "priority": 2,
+    "source": "src/trader_domain/recon_model.py",
+    "anchors": [
+      3487,
+      3494,
+      3758,
+      3793,
+      3907,
+      3934
+    ],
+    "contract": "docs/RECONCILIATION.md27 RC-12: REST read r supersedes E<=r; later events apply on top; native E2 T priority and terminal-state/incident rules remain unchanged. Financial identity intentionally ignores receiver stamp and can represent the same economic fact across native E values. The first rejected observation must not consume the sole permitted contribution.",
+    "existing_typed_fixture": {
+      "module": "tests/unit/recon/test_compare.py",
+      "helpers": {
+        "stream_epoch": 337,
+        "stream_cut": 341,
+        "stream_order": 347,
+        "stream_packet": 382,
+        "buffered": 398,
+        "joined": 402
+      },
+      "query_cut_ms": 2000,
+      "baseline": "unchanged stream_packet uses native trusted order snapshot ACKED/cumulative0",
+      "first": "buffered(stream_order(event_ms=2000))",
+      "second": "buffered(stream_order(event_ms=2001,received=22*NS))",
+      "unchanged_body": "same native scope/key/order_id000123/clientID; statusPARTIALLY_FILLED; z1; T1990/tradeT1120; same fill/trade ID/fee/body; no parser/quantity/payload tweak",
+      "existing_separate_witnesses": "test_rc12_e_at_or_before_its_read_cut_supersedes_even_later_t and test_rc12_applies_later_order_and_preserves_rest_and_native_effects already establish each half of the E-cut contract separately."
+    },
+    "source_predicted_actual": "Both events have the same _event_identity and same _event_facts because full stamp is removed. Loop sorts E2000 first; adds seen before _join_event. First is SUPERSEDED and emits zero reducer contribution. E2001 is now DUPLICATE and never reaches the cut/native reducer. Result stays ACKED/q0 rather than the eligible single q1/PROTECT_FILL. It can have no unresolved incident. No native execution performed by reviewer.",
+    "required_behavior": "First remains SUPERSEDED, later event is eligible and reduces once (q1), exactly one PROTECT_FILL with all existing VERIFY_ORDER/nativeUNRESOLVED effects retained; same-E redelivery still does not double-credit; conflicting same-identity pre-scan remains unchanged.",
+    "finite_repair_boundary": "Root owns exact recon_model.py + existing test_compare.py lease. Have _join_event return contribution/eligibility: false on _event_problem/unknown binding/cut rejection/native ValueError; for native ORDER/ALGO true when successful reducer appends StreamReducerEffects, including NATIVE_UNRESOLVED with real effects; valid lifecycle/partial projection may return true after recording its existing FULL_RESYNC/UNSUPPORTED_PROJECTION note to preserve that dedupe behavior. Loop marks seen only on true. Keep fingerprint conflict pre-scan/E2/oracles/cut/profile unchanged."
+  },
+  "closed_source_checks": [
+    {
+      "area": "Typed request/snapshot/book/segment/API identity",
+      "conclusion": "Exact native scope/key/venue linkage, dispatch key, nullable observed flags and unknown enums remain explicit immutable data. Request grammar enforces known write shapes, book-specific core client IDs and no guard-owned role. Native reads/writes/events ports retain18 queries/7 verbs/caller deadlines/capability-first signature; no constructor in these data modules grants dispatch/restoration."
+    },
+    {
+      "area": "Typed outcomes and partial native snapshots",
+      "conclusion": "VenueResult only carries facts for trustworthy ACCEPTED; copies declared native rows/one-kind same-scope tuples and exact existing ClassifiedOutcome/Write metadata. Rejects foreign snapshot kinds, bool-as-int metadata, cross-scope collections and source/segment mismatches. None native fields remain unknown; no zero balance/available/quantity is invented by these models."
+    },
+    {
+      "area": "Durable amendment and builder metadata",
+      "conclusion": "venue_amend native_request revalidates complete original native field graph before canonical hashing; DurableAmendContext checked_for binds actual request body/id/scope/key/target/revision/modifyId and observed normal limit entry, without send authority. WriteRow is pure injected registry data; actual registry/activation validation belongs to Root E8 review, never inferred here."
+    },
+    {
+      "area": "UserEvents and actual parser boundary",
+      "conclusion": "UserEvent is the concrete eight-variant native partial union, with nullable E/T and native kind/scope/identity/unknown fields retained. StreamState never invents native E/T. Frozen Binance parse_orders keeps ORDER/ALGO namespaces separate, strict required safety fields and reports unknown enums; parse_account keeps failed reads distinct from empty/flat. parse_trade only classifies existing safe-box result; it deliberately cannot fabricate VenueOrder/Fill from a partial ACK. Frozen source has no actual Binance UserEvent/private-stream decoder/18-read Venue projection implementation; consumer DATA/normalized records are not a claim that those producers or cut/epoch ownership exist."
+    },
+    {
+      "area": "RC12 existing source repair and unknowns",
+      "conclusion": "Current6bf _BufferJoin.usable is typed (OrderStore,scope,key,CID), checked at3758; the old cross-store baseline admission finding is actually repaired. _flat_confirmed checks all available current required reads before insufficient-history classification. Bound native unknown TP flags/type stay UNKNOWN. No old open finding was simply relabeled; source corrections verified and existing separate bounded evidence retained."
+    },
+    {
+      "area": "RC12 copied inputs, cut/epoch, financial conflicts",
+      "conclusion": "Fresh native records/cuts/epochs copied at entry; per-query received envelope/epoch/buffering start/age and E cut enforced. Conflicting native financial fingerprints are incident before selecting any representative; REST fills use scoped order/trade identities and conflicted fees do not become confirmed fills. Unsupported partial/lifecycle events remain retained and unresolved/full-resync, never healthy account/position/ready facts. Deduplication contribution-order finding above is the remaining concrete issue."
+    }
+  ],
+  "retained_review_evidence": {
+    "cross_store_bounded_closure": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\rc12-buffered-join\\cross-store-admission-repair\\bounded-closure.json",
+    "sha256": "ae3a620e8c41e5fec4c310429498f143b11d114e1c1d0bd544cded3aae0700c9",
+    "qualification": "Existing5 fixed/affected native passes and43 distinct earlier passes stay historical bounded evidence, not fresh48 or wholeE3. Original independent HOLD review retained. Protected venue_models97bae/venue_portsdfa4/user_events03b8 pins remain exact. No old native replay."
+  },
+  "limits": [
+    "Component source/API ledger; no new native assertions or acceptance/release/wholePhase5 claim.",
+    "Root fixes one actual RC12 defect under separately published source lease; this review is HOLD until exact fix/source/native disposition independently reviewed.",
+    "Actual source/transport epoch/query-cut/private-stream and partial-to-complete account producers remain explicit prerequisites; raw wire unknown fields are not re-labeled as healthy normalized data."
+  ]
+}

@@ -26,6 +26,7 @@ from trader.store.repos.events import Outbox, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
+from trader_domain.exec_machine import EvidenceSource
 from trader_domain.paper_ports import (
     PaperFillFacts,
     PaperOrderFacts,
@@ -77,7 +78,7 @@ def _order(facts: PaperOrderFacts, revision: int) -> PaperOrderRow:
             avg_price=None if normal is None else normal.average_price,
             terminal_unfilled_qty=None,
             er=None,
-            last_source="PAPER_ENGINE_V1_UNCALIBRATED",
+            last_source=EvidenceSource.LOCAL.value,
             last_exchange_T=row.update_time_ms,
             origin=context.origin,
             purpose=context.dispatch_key.purpose.value,

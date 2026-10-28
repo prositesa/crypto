@@ -149,7 +149,7 @@ def test_mark_only_observation_triggers_real_conditional_on_unchanged_book() -> 
     core = VenueCore(
         p, clock, wallet=Decimal(100000), isolated_collateral=Decimal(10000), leverage=10
     )
-    original = frame(asks=(("100", "1"),))
+    original = frame(bids=(("90", "100"),), asks=(("100", "1"),))
     core.observe(original)
     assert core.accept(order(p)).executed_quantity == 1
     key = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
@@ -186,3 +186,33 @@ def test_mark_only_observation_triggers_real_conditional_on_unchanged_book() -> 
     assert core.quantity == 0
     assert len(core.fills) == 2
     assert not core.fills[-1].liquidation
+
+
+def test_funding_bankruptcy_snapshot_restores_exact_native_close_identity() -> None:
+    p = profile()
+    clock = ManualClock(NOW)
+    core = VenueCore(p, clock, wallet=Decimal(11), isolated_collateral=Decimal(11), leverage=10)
+    core.observe(frame())
+    assert core.accept(order(p, side=Side.SELL)).executed_quantity == 1
+    income = core.funding("paper-snapshot-bankruptcy", Decimal(-2), utc_ns=NOW)
+    assert income.amount == -200
+    state = core.export_state()
+    assert state.wallet < 0
+    assert state.quantity == 0
+    closing = state.orders[-1]
+    expected = f"autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-{p.key.text}-2"
+    assert closing.order_id == expected
+    assert state.fills[-1].liquidation_reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
+    restored = VenueCore.restore_state(
+        state,
+        clock,
+        initial_wallet=Decimal(11),
+        initial_collateral=Decimal(11),
+        initial_leverage=10,
+    )
+    assert restored.export_state() == state
+    forged = f"LIQ-{p.key.text}-2"
+    bad_fill = replace(state.fills[-1], order_id=forged)
+    bad_order = replace(closing, order_id=forged, fills=(bad_fill,))
+    with pytest.raises(ValueError, match="namespace"):
+        replace(state, orders=(*state.orders[:-1], bad_order), fills=(*state.fills[:-1], bad_fill))

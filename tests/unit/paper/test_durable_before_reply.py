@@ -184,6 +184,8 @@ def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
 ) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "paper") as r:
+            # Initial native book must permit the later mark90 protective close within 5%.
+            r.inputs.bids = ((Decimal(90), Decimal(100)),)
             p = r.settings.profiles[0]
             req = order(p)
             await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)

@@ -1,0 +1,39 @@
+{
+  "head": "06988677f142d6a64207c1486d20c5628a9d6398",
+  "archive_sha256": "3805f26b3626d1cd4534e5aa106d34079d9df2d4174ac5ba97ec1d47220a3631",
+  "files": 1577,
+  "leg": "B",
+  "expected_cases": 13,
+  "selectors": [
+    "tests/unit/execution/test_oms.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-OMS-V2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E11-OMS-V2-B",
+    "--",
+    "tests/unit/execution/test_oms.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "literal_nodes_preflighted": true,
+  "reserved_request_absent": true,
+  "autoretry": false
+}

@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_oms.py tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+.............                                                            [100%]
+13 passed in 21.62s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T09:29:19.920231+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124768, "steps": {"snapshot": {"exit": 0, "seconds": 10.2, "tail": "{\"files\": 1577, \"directories\": 158, \"skipped\": 0}", "files": 1577, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 23.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 13}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E11-OMS-V2-B: pytest-B

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "bounded_scope": "OMS ACKED evidence with real Store atomicity and legacy DbJournal.note compatibility",
+  "source": {
+    "head": "06988677f142d6a64207c1486d20c5628a9d6398",
+    "archive": ".cache/continuation-20261024/linux-archives/P5-E11-OMS-V2",
+    "archive_sha256": "3805f26b3626d1cd4534e5aa106d34079d9df2d4174ac5ba97ec1d47220a3631",
+    "files": 1577,
+    "platform": "Linux x86_64 / Python 3.14.8",
+    "oms_sha256": "0bca37deb363be12a27283bdd8053d41435d5978fe1e82a8d0ba1971b9d47448",
+    "journal_sha256": "6b277ba7bab0e3239dd9e07c6aae91f9575c6409ebbdb0057dff1ef1c8b3da4a",
+    "test_sha256": "ee4d3fd4509580f2048a6734a567f5845504f0d591511015f49254e523f79a0d",
+    "identity": "all pinned files matched at each start and after each run; the actual clean worktree matched at each start"
+  },
+  "original_A": {
+    "source": "b07ea13eb174f0842a2bbdf09e65120284e73ded",
+    "passed": 12,
+    "failed": 1,
+    "log_sha256": "064b0c53c7636ded1ed8b5ac5b004dfbb72e5fdbb55b375968b293774491a962",
+    "evidence": "native-first-red.json",
+    "cause": "the newer-evidence fixture reused the original timestamp, correctly producing a duplicate; one literal was repaired without changing OMS, journal, assertions or other cases"
+  },
+  "repair_A": {
+    "verdict": "GREEN",
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "log_sha256": "2d2c345ed47f86b2f6bd0b470cd325502957d8d1baa261116d800d85422bf4fb",
+    "result": "P5-E11-OMS-V2-REPAIR-A/result.json",
+    "summary": "source/.cache/linux-gate/P5-E11-OMS-V2-REPAIR-A/run-0001/summary.json"
+  },
+  "qualified_A_accounting": "12 retained distinct cases plus 1 repaired case = 13, not a fresh full-A replay",
+  "B": {
+    "verdict": "GREEN",
+    "passed": 13,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "log_sha256": "314e32b424b092358caa169b96ca57b115873143e6ab386036b239105562bab2",
+    "result": "P5-E11-OMS-V2-B/result.json",
+    "summary": "source/.cache/linux-gate/P5-E11-OMS-V2-B/run-0001/summary.json"
+  },
+  "case_scope": "six actual temporary-Store cases and seven affected import/architecture cases; AST selectors and reserved-request preflight passed; no automatic retry and no intake/governor replay",
+  "verified_behaviour": [
+    "OrderRow state, evidence, audit and outbox commit in one actual WriterConnection.transaction",
+    "identical evidence does not create a second state revision, audit row or outbox event",
+    "a newer change from a stale snapshot rolls back its evidence insert",
+    "state-audit failure rolls back evidence, order state, audit and outbox",
+    "nonempty effects such as fills/reservation work refuse before I/O",
+    "legacy DbJournal.note retains independent transaction and idempotence"
+  ],
+  "tools": {
+    "verdict": "GREEN",
+    "ruff_check": "PASS",
+    "ruff_format": "1195 files already formatted",
+    "mypy_strict": "1170 source files, no issues",
+    "import_contracts": "32 kept, 0 broken",
+    "lock_verify": "PASS",
+    "log_sha256": "c5dd144a439c91b115235bae3b585d948b2cb6b595783ef1e2eb880809c82315",
+    "result": "P5-E11-OMS-V2-TOOLS/result.json",
+    "summary": "source/.cache/linux-gate/P5-E11-OMS-V2-TOOLS/run-0001/summary.json"
+  },
+  "evidence": ["claim.json", "first-host-diagnostic.json", "host-static.json", "native-first-red.json", "fixture-repair.diff", "fixture-repair-proof.json", "ready-v2.json", "run_oms_v2.py"],
+  "not_accepted": [
+    "full OMS, fills, ReservationLedger mutation, protection, cancellation, recovery or system intents",
+    "engine, dispatch, network, signing, venue calls or LIVE authority",
+    "full E11/E2/Phase5, authoritative full gate, ARM, mutations, integrated review, merge or deployment"
+  ],
+  "next": "inspect the existing ReservationLedger and fill repositories, then claim a bounded fill outcome transaction; do not imply OMS or phase completion"
+}

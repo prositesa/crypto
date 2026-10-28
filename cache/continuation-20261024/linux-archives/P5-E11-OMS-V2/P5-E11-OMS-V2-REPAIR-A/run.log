@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_oms.py::test_duplicate_is_idempotent_and_a_newer_stale_change_rolls_back
+.                                                                        [100%]
+1 passed in 1.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T09:28:19.587899+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 104552, "steps": {"snapshot": {"exit": 0, "seconds": 19.6, "tail": "{\"files\": 1577, \"directories\": 158, \"skipped\": 0}", "files": 1577, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 3.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E11-OMS-V2-REPAIR-A: pytest-A

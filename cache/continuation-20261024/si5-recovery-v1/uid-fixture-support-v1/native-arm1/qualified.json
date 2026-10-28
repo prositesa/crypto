@@ -1,0 +1,46 @@
+{
+  "status": "QUALIFIED_ARM85_WITH_NEW77_PENDING_INTEGRATED_REVIEW",
+  "source_head": "9b73a3a880c409986b260b3b0dab029d75bcc68c",
+  "source_files": 1523,
+  "source_zip_sha256": "84dad4f9ce283c121f5904f85513e3c27c55efccf2801c5375fd24a91522f5f3",
+  "source_manifest_sha256": "57043d565d48bea114ccb12e03f1abf16aff02572acf8c25893a48df39d8bfe9",
+  "adapter_sha256": "1f0e85f8bc627da58876ccfa47b433e795136d2b2a898ed590a09ac67dba80da",
+  "image": {
+    "tag": "trader-linux-test-arm64:844f8d0b8a3b",
+    "id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e"
+  },
+  "selection": [
+    "tests/safebox/gate",
+    "tests/unit/scaffold/test_linux_gate.py::test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume",
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap",
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command",
+    "tests/unit/scaffold/test_linux_gate.py::test_a_container_is_removed_initialised_never_pulled_offline_uid_1000_and_bounded",
+    "tests/unit/scaffold/test_linux_gate.py::test_the_tools_container_uses_the_shared_cache_volume",
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "native": [
+    {
+      "kind": "ARM",
+      "exit": 0,
+      "python": "3.14.8",
+      "machine": "aarch64",
+      "steps": [
+        "snapshot",
+        "install",
+        "pytest-B"
+      ],
+      "log_sha256": "1c13079b425eca48a8b87f968e4e15e13b85dea74c62ef214d576d88e5862a64",
+      "raw_sha256": "c6353b19a7e9ccf215997b1c3a380834f22137dbad558413bae5668869e0530d",
+      "passed": 85,
+      "new_passed": 77,
+      "affected_passed": 8,
+      "junit_sha256": "63e01b7db1729446655019ae5de54ac36790cdca177b2917e37a7d87447db2d0",
+      "full_source_ZIP_adapter_image_before_after_exact": true
+    }
+  ],
+  "retained_required_tools_and_A57_sha256": "021a2a9e8cae777122f15bdb2f8f221ae03072f25e03323810890a7a58def744",
+  "full_SI5_P6_acceptance": false,
+  "acceptance_exit": 0,
+  "all_source_ZIP_adapter_image_final_exact": true
+}

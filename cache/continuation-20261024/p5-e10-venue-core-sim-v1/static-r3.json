@@ -1,0 +1,254 @@
+{
+  "attempt": "r3",
+  "files": {
+    "src/trader_domain/venue_profile.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (106 > 100)\n  --> src\\trader_domain\\venue_profile.py:79:101\n   |\n77 |     @model_validator(mode=\"after\")\n78 |     def _consistent(self) -> Self:\n79 |         if self.family is ContractFamily.UNKNOWN or self.family not in segment_families(self.key.segment):\n   |                                                                                                     ^^^^^^\n80 |             raise ValueError(\"matching needs an explicit known contract family\")\n81 |         if self.qty_unit is not quantity_unit_of(self.key.segment):\n   |\n\nline-too-long: Line too long (123 > 100)\n  --> src\\trader_domain\\venue_profile.py:85:101\n   |\n83 |         if self.qty_unit is QuantityUnit.BASE and self.contract_value != 1:\n84 |             raise ValueError(\"a base-unit quantity has contract conversion one\")\n85 |         if self.qty_unit is QuantityUnit.CONTRACT_INVERSE and self.quantity_step != self.quantity_step.to_integral_value():\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^\n86 |             raise ValueError(\"inverse contract steps are integer contracts\")\n87 |         if self.minimum_quantity > self.maximum_quantity:\n   |\n\nFound 4 errors (2 fixed, 2 remaining).\n",
+      "format_exit": 0,
+      "sha256": "1ca7dcfee354217814d8dcf2c749b1d763dbe6bc8d32eac7dd5014dd23c42963"
+    },
+    "src/trader_domain/venue_core.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (117 > 100)\n  --> src\\trader_domain\\venue_core.py:40:101\n   |\n38 |     if type(value) is not Decimal or not value.is_finite() or (positive and value <= 0):\n39 |         raise ValueError(\"a finite native Decimal is required\")\n40 |     if len(value.as_tuple().digits) > DECIMAL_MAX_DIGITS or (value and abs(value.adjusted()) > DECIMAL_MAX_EXPONENT):\n   |                                                                                                     ^^^^^^^^^^^^^^^^^\n41 |         raise ValueError(\"financial input exceeds native supported range\")\n   |\n\nline-too-long: Line too long (132 > 100)\n   --> src\\trader_domain\\venue_core.py:174:101\n    |\n172 |         _money(wallet, positive=True)\n173 |         _money(isolated_collateral, positive=True)\n174 |         if isolated_collateral > wallet or type(leverage) is not int or not 1 <= leverage <= profile.brackets.tiers[0].max_leverage:\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n175 |             raise ValueError(\"explicit collateral must be funded and leverage positive\")\n176 |         self.clock = clock\n    |\n\nline-too-long: Line too long (156 > 100)\n   --> src\\trader_domain\\venue_core.py:449:101\n    |\n447 | \u2026\n448 | \u2026\n449 | \u2026ed_ns=self._now(), ownership=Ownership.EXCHANGE_LIQUIDATION if liquidation else row.ownership)\n    |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n450 | \u2026\n451 | \u2026\n    |\n\nline-too-long: Line too long (109 > 100)\n   --> src\\trader_domain\\venue_core.py:742:101\n    |\n740 |             self.cancel_conditional(identity)\n741 |         row = self._close_row(abs(self.quantity), \"autoclose-PAPER\")\n742 |         self.orders[row.order_id] = self._fill(row, price, abs(self.quantity), maker=False, liquidation=True)\n    |                                                                                                     ^^^^^^^^^\n743 |\n744 |     def _close_row(self, quantity: Decimal, prefix: str) -> CoreOrder:\n    |\n\nunnecessary-assign: Unnecessary assignment to `row` before `return` statement\n   --> src\\trader_domain\\venue_core.py:771:16\n    |\n769 |             rejection_code=None,\n770 |         )\n771 |         return row\n    |                ^^^\n772 |\n773 |     def delever(self, quantity: Decimal, price: Decimal, commission: Decimal) -> CoreOrder:\n    |\nhelp: Remove unnecessary assignment\n\nline-too-long: Line too long (125 > 100)\n   --> src\\trader_domain\\venue_core.py:780:101\n    |\n778 |         _money(price, positive=True)\n779 |         _money(commission)\n780 |         if not self.quantity or quantity > abs(self.quantity) or (self.inverse and quantity != quantity.to_integral_value()):\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^\n781 |             raise ValueError(\"ADL can only reduce an existing native position\")\n782 |         row = self._close_row(quantity, \"adl-SIM\")\n    |\n\nline-too-long: Line too long (110 > 100)\n   --> src\\trader_domain\\venue_core.py:790:101\n    |\n788 |             self.collateral += change\n789 |             fill = CoreFill(row.order_id, quantity, price, maker=False, commission=commission,\n790 |                             realized_pnl=change + commission, utc_ns=self._now(), liquidation=False, adl=True)\n    |                                                                                                     ^^^^^^^^^^\n791 |         self.fills.append(fill)\n792 |         result = replace(row, status=OrderStatus.FILLED, fills=(fill,), ownership=Ownership.EXCHANGE_ADL)\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> src\\trader_domain\\venue_core.py:792:101\n    |\n790 |                             realized_pnl=change + commission, utc_ns=self._now(), liquidation=False, adl=True)\n791 |         self.fills.append(fill)\n792 |         result = replace(row, status=OrderStatus.FILLED, fills=(fill,), ownership=Ownership.EXCHANGE_ADL)\n    |                                                                                                     ^^^^^\n793 |         self.orders[row.order_id] = result\n794 |         return result\n    |\n\nFound 9 errors (1 fixed, 8 remaining).\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "format_exit": 0,
+      "sha256": "b90a22b40927abb529055089a84939455e2a69633c6cfbc982404874d3e1837b"
+    },
+    "src/trader/adapters/sim/exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (115 > 100)\n   --> src\\trader\\adapters\\sim\\exchange.py:142:101\n    |\n140 |         self._capture(core)\n141 |\n142 |     def inject_adl(self, key: InstrumentKey, quantity: Decimal, price: Decimal, commission: Decimal) -> VenueOrder:\n    |                                                                                                     ^^^^^^^^^^^^^^^\n143 |         core = self._core(key)\n144 |         row = core.delever(quantity, price, commission)\n    |\n\nline-too-long: Line too long (130 > 100)\n   --> src\\trader\\adapters\\sim\\exchange.py:241:101\n    |\n239 |             realized_pnl=row.realized_pnl,\n240 |             event_time_ms=row.utc_ns // NS_PER_MS,\n241 |             ownership=Ownership.EXCHANGE_LIQUIDATION if row.liquidation else Ownership.EXCHANGE_ADL if row.adl else Ownership.OWN,\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n242 |         )\n    |\n\nline-too-long: Line too long (146 > 100)\n   --> src\\trader\\adapters\\sim\\exchange.py:298:101\n    |\n296 | \u2026\n297 | \u2026\n298 | \u2026for row in self.cores.values() if row.profile.margin_asset == core.profile.margin_asset),\n    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n299 | \u2026\n300 | \u2026\n    |\n\nFound 3 errors.\n",
+      "format_exit": 0,
+      "sha256": "73818cb0e2e3f059aa253ef66e9d734c536566c955ab4cedb3b2b5372e26e1ba"
+    },
+    "src/trader/adapters/sim/scripts.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "200727dd7779288bac1dad0d14fb1f308bcb5ba8158244e1fa9a75de51473684"
+    },
+    "src/trader/adapters/sim/settings.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "33b322236ed0f5d808f339942d78f97284c8117fa91e533e6138d070d1f0afbe"
+    },
+    "src/trader/adapters/sim/__init__.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "13a0c58d5c92810c8c45828ed591af95597018931abdceb779b92eb645497ea7"
+    },
+    "tests/unit/sim/__init__.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "ab8c2af5a27b96a63c437d6bbece48edfd274cf3a96244e38128d4abc1855b25"
+    },
+    "tests/unit/sim/test_venue_profile.py": {
+      "fix_exit": 1,
+      "fix_stderr": "boolean-positional-value-in-call: Boolean positional value in function call\n  --> tests\\unit\\sim\\test_venue_profile.py:52:40\n   |\n50 |         _change(p, \"latency_ns\", 4)\n51 |     with pytest.raises(ValidationError):\n52 |         _change(p.capabilities, \"gtd\", False)\n   |                                        ^^^^^\n53 |     assert p.profile_id == \"E10-PUBLIC-SYNTHETIC-V1\"\n54 |     assert p.brackets.source.value == \"SYNTHETIC_PAPER\"\n   |\n\nFound 1 error.\n",
+      "format_exit": 0,
+      "sha256": "ddaad292566346dda35df9e7054208c3f1854e822dbec02319f1b256b515c708"
+    },
+    "tests/unit/sim/test_venue_core.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (103 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:284:101\n    |\n282 |         buy = engine.accept(order(engine.profile, quantity=amount))\n283 |         sell = engine.accept(order(engine.profile, serial=2, quantity=amount, side=Side.SELL))\n284 |         buy_average, sell_average = buy.average_price(inverse=False), sell.average_price(inverse=False)\n    |                                                                                                     ^^^\n285 |         assert buy_average is not None\n286 |         assert sell_average is not None\n    |\n\nline-too-long: Line too long (107 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:296:101\n    |\n294 |     (Side.BUY, \"-0.001\", \"0.1\"), (Side.SELL, \"-0.001\", \"-0.1\"),\n295 | ])\n296 | def test_signed_funding_pays_and_receives_in_both_directions(side: Side, rate: str, expected: str) -> None:\n    |                                                                                                     ^^^^^^^\n297 |     engine, _ = core(profile(fee=\"0\"))\n298 |     engine.observe(frame())\n    |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\sim\\test_venue_core.py:306:42\n    |\n304 |     engine, _ = core(profile(inverse=True))\n305 |     engine.observe(frame())\n306 |     with pytest.raises(ValueError, match=\"quantity|integer\"):\n    |                                          ^^^^^^^^^^^^^^^^^^\n307 |         engine.accept(order(engine.profile, quantity=\"1.5\"))\n308 |     with pytest.raises(ValueError, match=\"advance\"):\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 5 errors (2 fixed, 3 remaining).\n",
+      "format_exit": 0,
+      "sha256": "6ada12e449a5300c52c85dc19ad037df70e535e939a9c2047d9420c534762acd"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "import-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\sim\\test_sim_exchange.py:202:9\n    |\n200 | def test_algo_cancel_amend_and_explicit_adl_update_real_native_state() -> None:\n201 |     async def scenario() -> None:\n202 |         from trader_domain.exec_ids import Ownership\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n203 |         from trader_domain.venue_models import (\n204 |             AlgoRequest,\n    |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\sim\\test_sim_exchange.py:203:9\n    |\n201 |       async def scenario() -> None:\n202 |           from trader_domain.exec_ids import Ownership\n203 | /         from trader_domain.venue_models import (\n204 | |             AlgoRequest,\n205 | |             AlgoType,\n206 | |             AmendRequest,\n207 | |             RespType,\n208 | |             StpMode,\n209 | |             WorkingType,\n210 | |         )\n    | |_________^\n211 |           exchange, p = simulation()\n212 |           req = order(p, price=\"98\", tif=TimeInForce.GTC)\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:213:101\n    |\n211 |         exchange, p = simulation()\n212 |         req = order(p, price=\"98\", tif=TimeInForce.GTC)\n213 |         placed = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^\n214 |         assert placed.snapshot is not None\n215 |         amend = AmendRequest(scope=req.scope, key=req.key, dispatch_key=req.dispatch_key, envelope=None,\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:215:101\n    |\n213 |         placed = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n214 |         assert placed.snapshot is not None\n215 |         amend = AmendRequest(scope=req.scope, key=req.key, dispatch_key=req.dispatch_key, envelope=None,\n    |                                                                                                     ^^^^\n216 |             client_id=req.client_id, venue_order_id=None, quantity=D(2), price=D(97))\n217 |         revised = await exchange.amend_order(DispatchToken(amend.dispatch_key), amend, deadline_ns=DEADLINE)\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:217:101\n    |\n215 |         amend = AmendRequest(scope=req.scope, key=req.key, dispatch_key=req.dispatch_key, envelope=None,\n216 |             client_id=req.client_id, venue_order_id=None, quantity=D(2), price=D(97))\n217 |         revised = await exchange.amend_order(DispatchToken(amend.dispatch_key), amend, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^^^^^\n218 |         assert revised.snapshot is not None\n219 |         assert revised.snapshot.quantity == 2\n    |\n\nundefined-name: Undefined name `Side`\n   --> tests\\unit\\sim\\test_sim_exchange.py:223:64\n    |\n221 |         stop_base = order(p, serial=2)\n222 |         stop = AlgoRequest(scope=stop_base.scope, key=p.key, dispatch_key=stop_base.dispatch_key,\n223 |             envelope=None, client_id=stop_base.client_id, side=Side.SELL, stp=StpMode.NONE,\n    |                                                                ^^^^\n224 |             resp_type=RespType.RESULT, algo_type=AlgoType.STOP_MARKET, quantity=None,\n225 |             trigger_price=D(95), limit_price=None, tif=None, good_till_date_ms=None,\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:228:101\n    |\n226 |             working_type=WorkingType.MARK_PRICE, reduce_only=False, close_position=True,\n227 |             price_protect=False, callback_rate=None, activation_price=None)\n228 |         submitted = await exchange.submit_algo(DispatchToken(stop.dispatch_key), stop, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^^^^^\n229 |         assert submitted.snapshot is not None\n230 |         cancel = CancelRequest(scope=stop.scope, key=p.key, dispatch_key=stop.dispatch_key,\n    |\n\nline-too-long: Line too long (111 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:232:101\n    |\n230 |         cancel = CancelRequest(scope=stop.scope, key=p.key, dispatch_key=stop.dispatch_key,\n231 |             client_id=stop.client_id, venue_order_id=None, store=OrderStore.ALGO)\n232 |         canceled = await exchange.cancel_algo(DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^^^^^^^^\n233 |         assert canceled.snapshot is not None\n234 |         assert canceled.snapshot.status.value == \"CANCELED\"\n    |\n\nFound 15 errors (7 fixed, 8 remaining).\n",
+      "format_exit": 0,
+      "sha256": "ed9d6e56ada20d1119babe4354ee97bbc7f9b63c14212d2117ad6be992d570bc"
+    },
+    "tests/unit/sim/test_sim_faults.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (101 > 100)\n   --> tests\\unit\\sim\\test_sim_faults.py:132:101\n    |\n130 | def test_query_lag_is_absence_observation_and_not_exchange_deletion() -> None:\n131 |     async def scenario() -> None:\n132 |         exchange, p = simulation(faults=(Fault(FaultKind.QUERY_LAG, \"order_by_client_id\", 0, None),))\n    |                                                                                                     ^\n133 |         req = order(p)\n134 |         await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n    |\n\nFound 3 errors (2 fixed, 1 remaining).\n",
+      "format_exit": 0,
+      "sha256": "10c80d48c4cf06b9cb15df4633ce51ebbe739dd7a51b94bb50f13dd2924c4a25"
+    },
+    "tests/contract/venue/test_sim_exchange.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "6f406f3708220a5664c96b1dbffa7bdf01e1be9b611486c254caf5c29653cd4b"
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b"
+    },
+    "tests/architecture/rules/scope.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "716bb86850adc9ce406bd60f2e24da104bd45cf4a1e39d018c62ec53e30a361a"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "2d18db801d91d199c7676d376f41ca611cc4fcb9a4deadbfc30fef57f81ddf81"
+    },
+    "tests/unit/boundary/test_scope_sim_rule.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "61c9c2749f64c6c6156ec0d72eab1386fddea490b35deed29ea08df2e0d2d535"
+    }
+  },
+  "native": 0,
+  "ruff": {
+    "exit": 1,
+    "diagnostics": [
+      {
+        "cell": null,
+        "code": "RET504",
+        "end_location": {
+          "column": 19,
+          "row": 784
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\src\\trader_domain\\venue_core.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "return",
+              "end_location": {
+                "column": 14,
+                "row": 773
+              },
+              "location": {
+                "column": 9,
+                "row": 773
+              }
+            },
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 785
+              },
+              "location": {
+                "column": 1,
+                "row": 784
+              }
+            }
+          ],
+          "message": "Remove unnecessary assignment"
+        },
+        "location": {
+          "column": 16,
+          "row": 784
+        },
+        "message": "Unnecessary assignment to `row` before `return` statement",
+        "name": "unnecessary-assign",
+        "noqa_row": 784,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unnecessary-assign"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 53,
+          "row": 201
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_sim_exchange.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 201
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 201,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 10,
+          "row": 209
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_sim_exchange.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 202
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 202,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 22,
+          "row": 240
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_sim_exchange.py",
+        "fix": null,
+        "location": {
+          "column": 18,
+          "row": 240
+        },
+        "message": "Undefined name `Side`",
+        "name": "undefined-name",
+        "noqa_row": 240,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 60,
+          "row": 314
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_venue_core.py",
+        "fix": null,
+        "location": {
+          "column": 42,
+          "row": 314
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 314,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "FBT003",
+        "end_location": {
+          "column": 45,
+          "row": 52
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_venue_profile.py",
+        "fix": null,
+        "location": {
+          "column": 40,
+          "row": 52
+        },
+        "message": "Boolean positional value in function call",
+        "name": "boolean-positional-value-in-call",
+        "noqa_row": 52,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+      }
+    ],
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 1,
+    "stdout": "src\\trader\\adapters\\sim\\exchange.py:519: error: Statement is unreachable  [unreachable]\ntests\\unit\\sim\\test_sim_exchange.py:240: error: Name \"Side\" is not defined  [name-defined]\nFound 2 errors in 2 files (checked 16 source files)\n",
+    "stderr": ""
+  }
+}

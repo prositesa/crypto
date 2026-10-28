@@ -1,0 +1,25 @@
+{
+  "source_head": "9a5e9300763e04abd5d71490a5a2cff1b097a73f",
+  "source_manifest_sha256": "6663a66874b3b34e4363a87a7ce2091db3d0212565afc7bb562c0562ca64e6da",
+  "source_zip_sha256": "ac0dafb357269dc6211b069c77d3ff5d6215ae03d5e06c3afb358476c1552746",
+  "source_count": 1592,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "selectors_A": [
+    "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence",
+    "tests/unit/execution/test_reservations_handoff.py::test_durable_observation_is_coherent_with_a_real_concurrent_publication"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence",
+    "tests/unit/execution/test_reservations_handoff.py::test_durable_observation_is_coherent_with_a_real_concurrent_publication"
+  ],
+  "expected_counts": {
+    "A": 5,
+    "B": 5
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Onlyfailed/changedfivecase oracle+schedule repair. Current33A/17Bpassing cases retained by exactotherAST/product/config inputproof. Nativeproductunchanged; no oldGREENreplay.",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

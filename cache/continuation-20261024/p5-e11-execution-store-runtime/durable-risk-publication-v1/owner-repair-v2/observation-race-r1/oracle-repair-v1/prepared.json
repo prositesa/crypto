@@ -1,0 +1,32 @@
+{
+  "status": "FROZEN_AST_REQUEST_PREFLIGHT_GREEN_NATIVE0",
+  "source_head": "9a5e9300763e04abd5d71490a5a2cff1b097a73f",
+  "files": 1592,
+  "source_zip_sha256": "ac0dafb357269dc6211b069c77d3ff5d6215ae03d5e06c3afb358476c1552746",
+  "source_manifest_sha256": "6663a66874b3b34e4363a87a7ce2091db3d0212565afc7bb562c0562ca64e6da",
+  "controls": {
+    "run_native.py": "c935f2391631e51a229821eb4404081601ca3282a1582a249cb80f7f002f36fb",
+    "native-spec.json": "1cf512e092a5f6d1fa263356a24de280baa5cefc901313336e98da423080a99e",
+    "source-proof.json": "6d35ea48b7def2b6c6d06bc88e7352021f6949ddb556c60fdb89471e72cf4005",
+    "claim.json": "5d22bc9e5de211ce56a285cb83e15d82316b88f09ecb6bcf21f20a6747b9c71d"
+  },
+  "control_manifest_sha256": "de2bb4b70c5ad935f32e2fe3848b4bbeb56da500ad02c48e29f5179120ee7101",
+  "selectors": [
+    {
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence",
+      "cases": 4,
+      "file_sha256": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1"
+    },
+    {
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_durable_observation_is_coherent_with_a_real_concurrent_publication",
+      "cases": 1,
+      "file_sha256": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1"
+    }
+  ],
+  "counts": {
+    "A": 5,
+    "B": 5
+  },
+  "unchanged_parent_runner_except_source_label": "e95b31792771720df44163126b840bfab6e2c2250b189eb04b6da55e03ec809a",
+  "identity_policy": "allsource+ZIPmembers+manifest+tools+runtime+image beforeafter, unchanged frozenofficialgate"
+}

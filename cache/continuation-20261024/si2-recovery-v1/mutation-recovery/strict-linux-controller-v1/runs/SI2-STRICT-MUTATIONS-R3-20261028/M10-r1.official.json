@@ -1,0 +1,245 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 26
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_read_allowed_names_the_method",
+   "kind": "failed",
+   "fingerprint": "b2e17ead6e8da77fa28a0ef86ee79bb1ed47aab30fff27af4f36e116ef9be95a",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v1/order')",
+    "E        +    where <Venue.BINANCE: 'BINANCE'> = Venue.BINANCE"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/]",
+   "kind": "failed",
+   "fingerprint": "97159b5729e3f76a400bbfba838944c43fa9888e934a988edc5ad37220b55229",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v1/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/]",
+   "kind": "failed",
+   "fingerprint": "0cf5d5c706cfd77f9f5b2bdc82cc3239e0470b72ec79e92d43a1f0d65c10524a",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v2/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/]",
+   "kind": "failed",
+   "fingerprint": "35f0cf432201ca4d4548effa45c425c58e76d8d0e53e21d18ae0ee7fa9202c6c",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v3/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/]",
+   "kind": "failed",
+   "fingerprint": "91cbbcf4cd22903d0976026eb6ce112a0b4cf38051156a618c52c2d813b66394",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/dapi/v1/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/]",
+   "kind": "failed",
+   "fingerprint": "ac46447d9105660bf91b023b5e4ab1e4832d79692fd9ef904b854f7d1c43703d",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/dapi/v2/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0]",
+   "kind": "failed",
+   "fingerprint": "f358c723ebe0572e37081da958f7fb831050edc202c8ade906d3a59b5b391793",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/order/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0]",
+   "kind": "failed",
+   "fingerprint": "970a7b681fa0107c32c42469758d671589b609b4fdb58d12fd6f29f21c2c4c95",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/position/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0]",
+   "kind": "failed",
+   "fingerprint": "795e6a268ce9ea2bd1d166405345f6b8e4872147b0e327c68fc5f3688bb7be37",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/execution/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0]",
+   "kind": "failed",
+   "fingerprint": "8acfa4669507573a06315e5c2750593b9198c945e47b0d9e6c06c579481e1099",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/account/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0]",
+   "kind": "failed",
+   "fingerprint": "651665cb4123b5a521ad2cb4ee1ae4de51731f3c710db1e3ab8565769a2112bb",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/market/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1]",
+   "kind": "failed",
+   "fingerprint": "f358c723ebe0572e37081da958f7fb831050edc202c8ade906d3a59b5b391793",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/order/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1]",
+   "kind": "failed",
+   "fingerprint": "970a7b681fa0107c32c42469758d671589b609b4fdb58d12fd6f29f21c2c4c95",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/position/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1]",
+   "kind": "failed",
+   "fingerprint": "795e6a268ce9ea2bd1d166405345f6b8e4872147b0e327c68fc5f3688bb7be37",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/execution/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1]",
+   "kind": "failed",
+   "fingerprint": "8acfa4669507573a06315e5c2750593b9198c945e47b0d9e6c06c579481e1099",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/account/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1]",
+   "kind": "failed",
+   "fingerprint": "651665cb4123b5a521ad2cb4ee1ae4de51731f3c710db1e3ab8565769a2112bb",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/market/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0]",
+   "kind": "failed",
+   "fingerprint": "c90f9fd28177efa4de809ebc14911e25c5fa39b68f803ad3972d41eafa090004",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/account/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0]",
+   "kind": "failed",
+   "fingerprint": "a4106950f719d4b661832afe742d2360df6f63de06a89c7b3c20db0a8b12b395",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/trade/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0]",
+   "kind": "failed",
+   "fingerprint": "e7b6b5e6971bdde32b8450eff39907f616fe1fa936859a105ecc7d8501f6a18c",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/public/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0]",
+   "kind": "failed",
+   "fingerprint": "efd7eba8b046b8f7fb46560f7aa680c9f156322aad5d77ae5243f27a4057fb87",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/market/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1]",
+   "kind": "failed",
+   "fingerprint": "c90f9fd28177efa4de809ebc14911e25c5fa39b68f803ad3972d41eafa090004",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/account/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1]",
+   "kind": "failed",
+   "fingerprint": "a4106950f719d4b661832afe742d2360df6f63de06a89c7b3c20db0a8b12b395",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/trade/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1]",
+   "kind": "failed",
+   "fingerprint": "e7b6b5e6971bdde32b8450eff39907f616fe1fa936859a105ecc7d8501f6a18c",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/public/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1]",
+   "kind": "failed",
+   "fingerprint": "efd7eba8b046b8f7fb46560f7aa680c9f156322aad5d77ae5243f27a4057fb87",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/market/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/]",
+   "kind": "failed",
+   "fingerprint": "cc244e24a6335097a753440d641ed87ce661a56b87bbf9e2a0e548ad08b3eb24",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'POST', '/derivatives/api/v3/someEndpoint')"
+   ]
+  },
+  {
+   "id": "test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/]",
+   "kind": "failed",
+   "fingerprint": "90a781f3ffd03e33c76fc68603049b2dfcab16f576be2b6f4d8da5b9db6e97a8",
+   "lines": [
+    "E           AssertionError: assert True is False",
+    "E            +  where True = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'POST', '/api/history/v3/someEndpoint')"
+   ]
+  }
+ ],
+ "skips": {}
+}

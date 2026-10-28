@@ -1,0 +1,380 @@
+{
+  "schema": "P5-FOUNDATION-14-B-STRICT-v1",
+  "require_complete_phases": true,
+  "mutations": {
+    "M5-07": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+      ],
+      "primary_nodes": [
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+      ],
+      "test_origins": {
+        "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate": {
+          "path": "tests/unit/store/test_e4_journal.py",
+          "sha256": "388422f1002134af58b14db772c6c38b64e39d3917f42224189051daeb866045",
+          "AST_sha256": "d329832a56009f71198466b31e03b6de207b2c6cd11ef92649e6c3cdf8756755",
+          "function": "test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+          "line_start": 65,
+          "line_end": 102
+        }
+      }
+    },
+    "M5-08": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+      ],
+      "primary_nodes": [
+        "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+      ],
+      "test_origins": {
+        "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit": {
+          "path": "tests/unit/store/test_e4_repositories.py",
+          "sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775",
+          "AST_sha256": "2424ee9cad485946a7c45cbf981653656bc878653d220f8100e665d55c72b73e",
+          "function": "test_cas_loser_cannot_overwrite_or_leave_audit",
+          "line_start": 90,
+          "line_end": 104
+        }
+      }
+    },
+    "M5-85": {
+      "policy": "EXACT_M5_85_SEMANTIC_CALL",
+      "tests": [
+        "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+      ],
+      "primary_nodes": [
+        "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect"
+      ],
+      "test_origins": {
+        "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect": {
+          "path": "tests/unit/store/test_e4_repositories.py",
+          "sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775",
+          "AST_sha256": "f838c8efbdb8beff1e0fd272b4416b1ac5a83c0acf72a1ded368c55b13f3ea40",
+          "function": "test_audit_is_inserted_before_materialized_effect",
+          "line_start": 60,
+          "line_end": 70
+        }
+      }
+    },
+    "E4-EXPLICIT-AUDIT-TRIGGER-REMOVED": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+      ],
+      "primary_nodes": [
+        "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+      ],
+      "test_origins": {
+        "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]": {
+          "path": "tests/unit/store/test_e4_journal.py",
+          "sha256": "388422f1002134af58b14db772c6c38b64e39d3917f42224189051daeb866045",
+          "AST_sha256": "a6df0d3ecfc217e582cb3e678fb9b3d2041eff3df3c521ca9364bc1464fcaeae",
+          "function": "test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer",
+          "line_start": 106,
+          "line_end": 140
+        }
+      }
+    },
+    "E4-EXPLICIT-CORE-NORMAL": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+      ],
+      "primary_nodes": [
+        "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+      ],
+      "test_origins": {
+        "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations": {
+          "path": "tests/unit/store/test_e4_migrate.py",
+          "sha256": "de2b60dc205f962c395e249ed4361a01d32717c53753b8a8eb060eae2849c706",
+          "AST_sha256": "b543038b8bc3e6d2d9623bf3264b53aef00a4bd00a9331ba762d3bda3eff4bc7",
+          "function": "test_normal_is_refused_for_core_migrations",
+          "line_start": 141,
+          "line_end": 148
+        }
+      }
+    },
+    "E5-EXPLICIT-FSYNC-SKIP": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+      ],
+      "primary_nodes": [
+        "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness"
+      ],
+      "test_origins": {
+        "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness": {
+          "path": "tests/unit/execution/test_ejournal.py",
+          "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c",
+          "AST_sha256": "fb038b95c11c215de46b2732730a5d4ac312b18036b2c3f886e18ee12e8b5803",
+          "function": "test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+          "line_start": 137,
+          "line_end": 166
+        }
+      }
+    },
+    "E5-EXPLICIT-REPLAY-TWICE": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+      ],
+      "primary_nodes": [
+        "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable"
+      ],
+      "test_origins": {
+        "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable": {
+          "path": "tests/unit/execution/test_ej_replay.py",
+          "sha256": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de",
+          "AST_sha256": "60f347e6d8f3eb6803545ebf9c69fb4bce3a92d039eaedaad211cc420065aee3",
+          "function": "test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+          "line_start": 57,
+          "line_end": 86
+        }
+      }
+    },
+    "E5-EXPLICIT-ENTRY-FALLBACK": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+      ],
+      "primary_nodes": [
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back"
+      ],
+      "test_origins": {
+        "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back": {
+          "path": "tests/unit/execution/test_ejournal.py",
+          "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c",
+          "AST_sha256": "5d281e9187a4d2188d87e0eaff156201308bd4bbe55cd608717b504d05c68952",
+          "function": "test_entries_and_every_ai_action_never_fall_back",
+          "line_start": 308,
+          "line_end": 317
+        }
+      }
+    },
+    "NEW-E2-CF-06-APPROVED-BODY-REWRITE": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "test_origins": {
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": {
+          "path": "tests/unit/execution/test_intent_table.py",
+          "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "function": "test_approved_and_dispatched_never_accept_a_revised_payload",
+          "line_start": 80,
+          "line_end": 87
+        },
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": {
+          "path": "tests/unit/execution/test_intent_table.py",
+          "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "function": "test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "line_start": 65,
+          "line_end": 77
+        }
+      }
+    },
+    "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "test_origins": {
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": {
+          "path": "tests/unit/execution/test_intent_table.py",
+          "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "function": "test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "line_start": 65,
+          "line_end": 77
+        },
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": {
+          "path": "tests/unit/execution/test_intent_table.py",
+          "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "function": "test_approved_and_dispatched_never_accept_a_revised_payload",
+          "line_start": 80,
+          "line_end": 87
+        }
+      }
+    },
+    "M5-83": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+      ],
+      "primary_nodes": [
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route"
+      ],
+      "test_origins": {
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route": {
+          "path": "tests/unit/adapters/binance/test_trade_endpoints.py",
+          "sha256": "dd6b26b4a22062458a9191d78fa92e81ee842b289be93f5a67e5e1ba2f9c4958",
+          "AST_sha256": "ae2dd2a1d8a0fe2f7011e1f60a36361a3fdc9b0de2d7faa484a1380571cd33c9",
+          "function": "test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+          "line_start": 16,
+          "line_end": 35
+        }
+      }
+    },
+    "E8-EXPLICIT-CM-ALGO-VERIFIED": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+      ],
+      "primary_nodes": [
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+      ],
+      "test_origins": {
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag": {
+          "path": "tests/unit/adapters/binance/test_trade_endpoints.py",
+          "sha256": "dd6b26b4a22062458a9191d78fa92e81ee842b289be93f5a67e5e1ba2f9c4958",
+          "AST_sha256": "518a798a2a41314cb676ca64369d66c43a75b8b56864e4d48dcac1ea24f693fd",
+          "function": "test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag",
+          "line_start": 60,
+          "line_end": 62
+        }
+      }
+    },
+    "E8-EXPLICIT-PHASE-LICENCE": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+      ],
+      "primary_nodes": [
+        "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass"
+      ],
+      "test_origins": {
+        "tests/unit/transport/test_software_live_lock.py::test_existing_predicate_is_read_afresh_without_caching_software_pass": {
+          "path": "tests/unit/transport/test_software_live_lock.py",
+          "sha256": "11faf5ca3e388184203a3c90389da1f2468513bf9f9f1d8094438aa6160aa706",
+          "AST_sha256": "19214a776c49ff2b136c65c392fd708c564d47a0b3c8cc622595262eae3b1809",
+          "function": "test_existing_predicate_is_read_afresh_without_caching_software_pass",
+          "line_start": 72,
+          "line_end": 80
+        }
+      }
+    },
+    "M5-27": {
+      "policy": "NAMED_TEST_ASSERTION_ONLY",
+      "tests": [
+        "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+      ],
+      "primary_nodes": [
+        "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot"
+      ],
+      "test_origins": {
+        "tests/unit/adapters/binance/test_parse_trade.py::test_place_average_and_executed_quantity_are_not_a_fill_snapshot": {
+          "path": "tests/unit/adapters/binance/test_parse_trade.py",
+          "sha256": "e6b191a11037ddf38a57375df99ea64a4ec25c12962f907a4700d508fc0502d3",
+          "AST_sha256": "fdaaa309c1db66f6dc16eb21c8e666ff7323e86ccb85b0b0e52b0c6e97d1d4a1",
+          "function": "test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+          "line_start": 52,
+          "line_end": 65
+        }
+      }
+    }
+  },
+  "M5-85": {
+    "adjudication_sha256": "2afe818e315253e970713aafe8c68ecf063e2eefe2600b0a9113565b06da6679",
+    "adjudication": {
+      "status": "APPROVED_EXACT_SEMANTIC_CALL_PREDICATE_BEFORE_ANY_TRIAL",
+      "reviewer": "ROOT01a18144/win-naji",
+      "id": "M5-85",
+      "source_file": "src/trader/store/repos/base.py",
+      "base_sha256": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+      "payload_sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b",
+      "test_path": "tests/unit/store/test_e4_repositories.py",
+      "test_sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775",
+      "witness_AST_sha256": "f838c8efbdb8beff1e0fd272b4416b1ac5a83c0acf72a1ded368c55b13f3ea40",
+      "scope_review": "ActualRepository.insertnativeeffectINSERTmovedbeforeROW_INSERTaudit; predictedactualnextsequenceonlynecessaryforreorder. Wholepayloadinverseexact; no explicitraise/testnamebranch/fakeSQLite/fixturechange. RootreadoriginalnativeBEFOREINSERTrequire_prior_audittriggerandfullRepositorybase.",
+      "accepted_failure_only": {
+        "phase": "call",
+        "exception_module": "sqlite3",
+        "exception_qualname": "IntegrityError",
+        "exact_args": [
+          "audit was late"
+        ],
+        "actual_native_SQL_trigger": "require_prior_audit",
+        "first_bad_effect": "BEFORE INSERT ON guard_job seesnoROW_INSERTauditseqforNEW.audit_seq",
+        "required_native_source_frames": [
+          "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+          "src/trader/store/repos/base.py::Repository.insert.apply",
+          "src/trader/store/repos/base.py::insert_pending",
+          "src/trader/store/connection.py::WriterConnection.execute"
+        ],
+        "connection_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f"
+      },
+      "rejected": [
+        "otherIntegrityError/message/args",
+        "genericAssertionError/error/nonzero",
+        "import/setup/teardown/collection/syntax/type/infra/timeout/deselection/skip",
+        "messagefromwrapper/manualraise/faultyfixture/sourceidentityfailure"
+      ],
+      "conditions": [
+        "currentpristinebaselinepasses",
+        "allactualofficial/observerphaseparity+nativeframe/hashpins",
+        "sourceandtestnamespaceallidentityheld",
+        "byteexactrestoreandfreshrestoredpositive",
+        "finalsource/controller/rootfinitebatchreleasepending"
+      ],
+      "native_runs_or_credit": 0,
+      "full_campaign_release": false
+    },
+    "fqcn": "sqlite3.IntegrityError",
+    "semantics": {
+      "args": [
+        "audit was late"
+      ]
+    },
+    "required_frames": [
+      {
+        "path": "tests/unit/store/test_e4_repositories.py",
+        "sha256": "fab1f75f777ada933a46d859d8bc126776b8ac9bb2c3e950006306cd133e3775",
+        "function": "test_audit_is_inserted_before_materialized_effect",
+        "line_start": 60,
+        "line_end": 70
+      },
+      {
+        "path": "src/trader/store/repos/base.py",
+        "sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b",
+        "function": "apply",
+        "line_start": 298,
+        "line_end": 321
+      },
+      {
+        "path": "src/trader/store/repos/base.py",
+        "sha256": "c651438adf9bb34cd64fcc2c236486bf3e5303951d9dab2e12ea519f53ca931b",
+        "function": "insert_pending",
+        "line_start": 190,
+        "line_end": 204
+      },
+      {
+        "path": "src/trader/store/connection.py",
+        "sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+        "function": "execute",
+        "line_start": 364,
+        "line_end": 375
+      }
+    ],
+    "terminal_frame": {
+      "path": "src/trader/store/connection.py",
+      "sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "function": "execute",
+      "line_start": 364,
+      "line_end": 375
+    }
+  }
+}

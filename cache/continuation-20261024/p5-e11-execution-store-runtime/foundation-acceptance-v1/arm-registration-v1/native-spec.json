@@ -1,0 +1,40 @@
+{
+  "source_head": "52e344dc49f1127b676453f100883b07bf8b0689",
+  "source_manifest_sha256": "b1bc20283a44b045b130cae107095217de9bdd720c2b9d413eaf69ffbbd8d88b",
+  "source_zip_sha256": "5ed1d21187dda6d805775f5f11b052bf71effc3d89bf07d6ad098741525d1f22",
+  "source_count": 1685,
+  "gate_sha256": "8df93a1200fc0de2b4060d3a986dd6b3a0ff5e4a589a32a1f339558c81fcc731",
+  "selectors_A": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers"
+  ],
+  "selectors_B": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers"
+  ],
+  "expected_counts": {
+    "A": 2,
+    "B": 2
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Root exact10 ARM approval and focused-original-step adapter approval, release pending independent helper read; no old46 replay",
+  "source_proof_sha256": "d9f9b7afe9a1f9b35d2ab0c17325f3aaa464ba46d570f5f4a8b425d8957fa43f",
+  "native_before_preflight": 0,
+  "reserved_request": [],
+  "arm_image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "arm_selectors": [
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_risk_publication.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/adapters/binance/test_trade_face.py"
+  ],
+  "expected_arm_machine": "aarch64"
+}

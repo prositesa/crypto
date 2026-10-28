@@ -1,0 +1,77 @@
+{
+  "status": "PREPARED_NOT_RELEASED_FOR_NATIVE_ARM10_AND_A2_B2",
+  "source_head": "52e344dc49f1127b676453f100883b07bf8b0689",
+  "files": 1685,
+  "source_zip_sha256": "5ed1d21187dda6d805775f5f11b052bf71effc3d89bf07d6ad098741525d1f22",
+  "manifest_sha256": "b1bc20283a44b045b130cae107095217de9bdd720c2b9d413eaf69ffbbd8d88b",
+  "tools": {
+    "run_native.py": "66946e22a2b67296ff54e552cbd43e7d37fc0cc3b788b5078392f1e1a2af203b",
+    "arm10_inner.py": "cac3b637557822613f62814dfa3cc0951b3c593c223f01b8b49dddc51f5ccac7",
+    "native-spec.json": "90899b9ca4109abd44344cd06bc5b4bac4a18c62116f6c3c2b90c445b3a9d653",
+    "native-control-pins.json": "9310fd972a110ba5326030936ed264003284ded65b94f42ea9c7c2324bc5ae36"
+  },
+  "frozen_AST_request_preflight": [
+    {
+      "path": "tests/unit/execution/test_journal_sink_contract.py",
+      "sha256": "d417d8a201b5affb34b066b4f6e3cce778e29af6790f108f403faf508d2491d4",
+      "literal_test_functions": 7
+    },
+    {
+      "path": "tests/unit/execution/test_ejournal.py",
+      "sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c",
+      "literal_test_functions": 17
+    },
+    {
+      "path": "tests/unit/execution/test_ej_replay.py",
+      "sha256": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de",
+      "literal_test_functions": 22
+    },
+    {
+      "path": "tests/unit/store/test_e4_journal.py",
+      "sha256": "9e4dbf30dbf260a21453d8e9ab324c09277c9d5a3e6f957fccbcc2622ce9bf2e",
+      "literal_test_functions": 2
+    },
+    {
+      "path": "tests/unit/store/test_risk_publication.py",
+      "sha256": "109fd7ca2769db459c06b389fa4e26b7b3b5503fc7c1054d050fd0d9f6898a24",
+      "literal_test_functions": 2
+    },
+    {
+      "path": "tests/unit/execution/test_native_tx1.py",
+      "sha256": "401eb358f142008fd936eecf4d7dbb10dd5d47c6b7b7817a801f71108d5b2bd8",
+      "literal_test_functions": 10
+    },
+    {
+      "path": "tests/unit/execution/test_native_oms_outcome.py",
+      "sha256": "7a5b31bfadfd86352d11e83918e88b7beadd0f77b41978bee96dc6cf82d090c5",
+      "literal_test_functions": 21
+    },
+    {
+      "path": "tests/unit/execution/test_dispatch_runtime.py",
+      "sha256": "82c18a2e7c637c955f9608172cc1e0d900cb1bfac1b94460bfad8a41bc0d30ad",
+      "literal_test_functions": 12
+    },
+    {
+      "path": "tests/unit/transport/test_sbox_client.py",
+      "sha256": "2fbc246e9d6625f8c79db2c886a6839a1004352961ceb60171aa8ceb0a56adf0",
+      "literal_test_functions": 18
+    },
+    {
+      "path": "tests/unit/adapters/binance/test_trade_face.py",
+      "sha256": "40e8d32ced3026e906a28a780f3a0a1d46a582377a1ccdb9478a09c1eabe58a6",
+      "literal_test_functions": 22
+    }
+  ],
+  "prefix46_byte_literal_exact": true,
+  "all1682_other_source_files_exact_from_qualified6bf": true,
+  "changed3": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "original_ARM_step_sequence": true,
+  "only_approved_subset_differs": true,
+  "original_judge": "frozen single_findings +strict runtime/snapshot/nonpass checks",
+  "spec": "original uid_fixture_spec ARM timeout; same networkNone,platform,source+scratch mounts/env/limits/defaults; add RO evidence mount only",
+  "native_actions": 0
+}

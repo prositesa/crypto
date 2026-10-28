@@ -1,0 +1,24 @@
+ERROR: found no collectors for /work/tests/safebox/test_request_builders.py::test_deny_wins_over_a_read_prefix
+
+
+==================================== ERRORS ====================================
+__________________ ERROR collecting test_request_builders.py ___________________
+tests/safebox/test_request_builders.py:902: in <module>
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+                                                  ^^^^^^^^^^^^^
+tests/safebox/test_request_builders.py:897: in _write_rows
+    for row in table(venue).rows.values()
+               ^^^^^^^^^^^^
+src/trader_safebox/venues/__init__.py:79: in table
+    return AllowList.from_document(venue, document, _encoder(venue, document))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/venues/common.py:869: in from_document
+    return cls(
+<string>:14: in __init__
+    ???
+src/trader_safebox/venues/common.py:897: in __post_init__
+    raise AllowlistDataError(f"{row.id} is refused by name: {entry.why}")
+E   trader_safebox.venues.common.AllowlistDataError: BN-R-API-RESTRICTIONS is refused by name: 4.6: every /sapi path except the one GET (the FV products keep their own prefixes, judged by their selectors)
+=========================== short test summary info ============================
+ERROR tests/safebox/test_request_builders.py - trader_safebox.venues.common.A...
+1 error in 0.84s

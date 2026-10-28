@@ -1,0 +1,57 @@
+{
+  "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "bundle": {
+    "controller.py": "b6644ec92405ae5ca2ff3c8f9762a72ed782529af97a0ff12e228396b64edfe2",
+    "inner.py": "07a2f2497357c6ede368c0b0f7295d3eb7488eb74cf8070e7fa11fba718196a6",
+    "strict_plugin.py": "8a42906371acd644b6526c815ddc223e590b716e342adadc53c50708604477c5",
+    "si2_common.py": "43bf5ce02964bab216d9185575b69be664c0e39b14b23b81e31b9188d699b3cb",
+    "contracts-r3.json": "09dfd1e56a7056e167539000615d9d8a4aeada6bee64564d7a41ea0dad38eb99",
+    "r4_support.py": "1bf0543965677408880f6a375274163b07aa6c228ff1426a2f58d218c586993a"
+  },
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "expected_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux",
+    "docker_platform": "linux/amd64"
+  },
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "status": "RED_OR_UNQUALIFIED",
+  "acceptance_exit": 1,
+  "container_exit": 1,
+  "timed_out": false,
+  "official_result": {
+    "started_utc": "2026-10-28T14:14:16.234254+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 61144,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.5,
+        "tail": "{\"files\": 1530, \"directories\": 156, \"skipped\": 0}",
+        "files": 1530,
+        "directories": 156,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.0,
+        "tail": ""
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 121.9,
+        "tail": ""
+      }
+    }
+  },
+  "native_status": "RED_OR_UNQUALIFIED",
+  "failure": "container failed/infra/missing official result",
+  "host_source_and_control_before_after_exact": true,
+  "container_log_sha256": "9bf63f259bef0cab290a907e1d2fa0da10195ee728f57b687ea50609601e38df"
+}

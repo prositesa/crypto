@@ -1,0 +1,34 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "test_request_builders.py::test_kraken_f_v_is_ten_basis_points",
+   "kind": "failed",
+   "fingerprint": "0d8f5cab1bb759062c161b7b2249525e1571682e269d578d0dd92cae9e8c87d6",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.0006') == Decimal('0.0010')",
+    "E        +  where Decimal('0.0006') = <function f_v at 0x?>()",
+    "E        +    where <function f_v at 0x?> = kraken.f_v",
+    "E        +  and   Decimal('0.0010') = Decimal('0.0010')"
+   ]
+  },
+  {
+   "id": "frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned",
+   "kind": "failed",
+   "fingerprint": "edd8073e3aaf79c2277ca4799aad0106d0a21f470af9ed9add75678c22da3c8f",
+   "lines": [
+    "E       AssertionError: assert '0.0006' == '0.0010'",
+    "E",
+    "E         - 0.0010",
+    "E         ?     -",
+    "E         + 0.0006",
+    "E         ?      +"
+   ]
+  }
+ ],
+ "skips": {}
+}

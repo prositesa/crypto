@@ -1,5 +1,5 @@
 """SI4 finite campaign source/identity/oracle controls. No product imports/native work."""
-import ast,base64,hashlib,importlib.util,json,os,re,stat,sys,zipfile
+import ast,base64,hashlib,importlib.util,json,os,re,stat,sys,zipfile,io
 from pathlib import Path,PurePosixPath
 sys.dont_write_bytecode=True
 
@@ -163,7 +163,7 @@ ZIP_SHA="daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89"
 MANIFEST_SHA="9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644"
 PAYLOAD_SHA="2cce8bb29e24e994ad0ac05831b98d32d266d75285bc7957a2bb46b725ca9006"
 APPROVED_GATE_BUNDLE="ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b"
-BUNDLE=("controller.py","inner.py","strict_plugin.py","si4_common.py","payload.json","proofs.json","provenance.json","m21-overlay.json","ROOT-M21-exact-positive-call-adjudication.json","retained-M21-B.json","causal_observer.py","causal-observer-policy.json","finite-source-policy.json")
+BUNDLE=("controller.py","inner.py","strict_plugin.py","si4_common.py","payload.json","proofs.json","provenance.json","m21-overlay.json","ROOT-M21-exact-positive-call-adjudication.json","retained-M21-B.json","probe_observer.py","probe-policy.json","finite-source-policy.json")
 PROOF_NAMES={"root-bundle","root-controls","root-release","root-adapter-review","source-own4-review","full-summary","pytest-A-log","pytest-B-log","tools-log","arm-summary","arm-log"}
 def bundle_pins(control):
  return {name:sha((control/name).read_bytes())for name in BUNDLE}
@@ -180,8 +180,7 @@ def source_contract(archive):
  require(sha((archive/"manifest.json").read_bytes())==MANIFEST_SHA,"source manifest differs")
  require(manifest["head"]==SOURCE_HEAD and len(manifest["files"])==1546,"source head/count differs")
  require(sha((archive/"source.zip").read_bytes())==manifest["archive_sha256"]==ZIP_SHA,"sourceZIP differs")
- gate_path=source/"scripts/linux_gate.py"
- require(gate_path.is_file()and not gate_path.is_symlink()and sha(gate_path.read_bytes())==manifest["files"]["scripts/linux_gate.py"],"frozen gate pin mismatch before import")
+ exact_source_target(source,"scripts/linux_gate.py",manifest["files"]["scripts/linux_gate.py"])
  gate=gate_module(source)
  require(inventory(source,gate.PRUNED_DIRECTORIES)==manifest["files"],"all source bytes/inventory differs")
  require(not gate.ALLOWED_NONWINDOWS_SKIPS and gate.PASSED_FLOOR==15800,"official strict judge differs")
@@ -280,9 +279,10 @@ def zip_contract(archive,manifest):
  require(stat.S_ISDIR(archive.lstat().st_mode)and not archive.is_symlink(),"archive root type differs")
  zpath=archive/"source.zip";mpath=archive/"manifest.json"
  require(all(stat.S_ISREG(p.lstat().st_mode)and not p.is_symlink()for p in (zpath,mpath)),"ZIP/manifest file type differs")
- require(sha(mpath.read_bytes())==MANIFEST_SHA and sha(zpath.read_bytes())==ZIP_SHA==manifest["archive_sha256"],"ZIP/manifest byte identity differs")
+ mbytes=mpath.read_bytes();zbytes=zpath.read_bytes()
+ require(sha(mbytes)==MANIFEST_SHA and json.loads(mbytes.decode("utf-8"))==manifest and sha(zbytes)==ZIP_SHA==manifest["archive_sha256"],"ZIP/manifest captured byte identity differs")
  files={};dirs={"."};seen=set()
- with zipfile.ZipFile(zpath)as z:
+ with zipfile.ZipFile(io.BytesIO(zbytes))as z:
   for item in z.infolist():
    name=item.filename.rstrip("/");pure=PurePosixPath(name)
    require(name and not pure.is_absolute()and ".."not in pure.parts and pure.as_posix()==name and name not in seen,"unsafe/duplicate ZIP member")
@@ -302,7 +302,13 @@ def exact_source_target(root,name,digest):
  for part in PurePosixPath(name).parts[:-1]:
   current=current/part;require(stat.S_ISDIR(current.lstat().st_mode)and not current.is_symlink(),"SOURCE target parent type differs")
  path=root/name
- require(stat.S_ISREG(path.lstat().st_mode)and not path.is_symlink()and sha(path.read_bytes())==digest,"SOURCE target pin/type differs")
+ require(stat.S_ISREG(path.lstat().st_mode)and not path.is_symlink(),"SOURCE target type differs")
+ fd=os.open(path,os.O_RDONLY|getattr(os,"O_NOFOLLOW",0))
+ with os.fdopen(fd,"rb")as handle:
+  require(stat.S_ISREG(os.fstat(handle.fileno()).st_mode),"opened SOURCE target type differs")
+  data=handle.read()
+ require(sha(data)==digest,"captured SOURCE target pin differs")
+ return data
 def fast_trial_identity(source,archive_source,work,archive,manifest,expected,control,controls,pruned):
  verify_pins(control,controls);proof_documents(control)
  directories=zip_contract(archive,manifest)

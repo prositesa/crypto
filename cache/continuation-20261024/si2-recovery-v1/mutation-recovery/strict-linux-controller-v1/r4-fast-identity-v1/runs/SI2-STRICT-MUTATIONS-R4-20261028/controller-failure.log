@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/si2-control/inner.py", line 77, in main
+    record["trial"]=trial(item["id"]+"-r"+str(number),item["tests"],expected,item["id"]);record["killed"]=True
+                    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/inner.py", line 48, in trial
+    report,observation=normalize_recorders(load(report_path),load(observe_path),expected)
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/si2_common.py", line 269, in normalize_recorders
+    require(failure.get("id") in mapped, "official failure missing exact collected origin")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/si2_common.py", line 25, in require
+    raise ValueError(message)
+ValueError: official failure missing exact collected origin

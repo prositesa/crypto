@@ -1,0 +1,26 @@
+{
+  "name": "X10-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[market]",
+    "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[market]",
+      "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "42df91d9ddc4ef3b36a8cf8652b9f58a0ffe5bd34ea90dec96f15f6a9460631e",
+  "observation_sha256": "643e54edc4111322fccaaecc72d6480df67a4597d5734b18caaee9e74b01b5ce",
+  "log_sha256": "39509b7485431f1de2a3c446594f145f42f276712eea14e78c9e836c1b8df930"
+}

@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_kraken_stp_carries_no_limit[limitPrice] _________________
+
+limit = 'limitPrice'
+
+    @pytest.mark.parametrize("limit", ["limitPrice", "limitPriceOffsetValue"])
+    def test_kraken_stp_carries_no_limit(limit: str) -> None:
+>       _kraken_refused(Reason.PARAM_RULE, "KR-W1", _kraken_stop(**{limit: "58900"}))
+
+tests/safebox/test_request_builders.py:738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, row_id = 'KR-W1'
+params = {'orderType': 'stp', 'symbol': 'PF_XBTUSD', 'side': 'sell', 'size': '0.01', ...}
+minter = <Minter.CORE: 'CORE'>
+
+    def _kraken_refused(
+        reason: Reason, row_id: str, params: Mapping[str, str], minter: Minter = Minter.CORE
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests/safebox/test_request_builders.py:724: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_kraken_stp_carries_no_limit[limitPrice]
+1 failed in 0.77s

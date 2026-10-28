@@ -1,0 +1,30 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________ test_kraken_f_v_is_ten_basis_points ______________________
+
+    def test_kraken_f_v_is_ten_basis_points() -> None:
+>       assert kraken.f_v() == Decimal("0.0010")
+E       AssertionError: assert Decimal('0.0006') == Decimal('0.0010')
+E        +  where Decimal('0.0006') = <function f_v at 0x70173a8e7ab0>()
+E        +    where <function f_v at 0x70173a8e7ab0> = kraken.f_v
+E        +  and   Decimal('0.0010') = Decimal('0.0010')
+
+tests/safebox/test_request_builders.py:876: AssertionError
+__________________ test_the_kraken_constants_block_is_pinned ___________________
+
+    def test_the_kraken_constants_block_is_pinned() -> None:
+        """6.D: F_V 0.0010 (f_v(KRAKEN), equal to core's fee_max_taker_bps 10 / 10,000) and the rest."""
+        constants = _document()["constants"]
+>       assert constants["F_V"] == "0.0010"
+E       AssertionError: assert '0.0006' == '0.0010'
+E         
+E         - 0.0010
+E         ?     -
+E         + 0.0006
+E         ?      +
+
+tests/safebox/frozen/test_allowlist_pins_kraken.py:70: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_request_builders.py::test_kraken_f_v_is_ten_basis_points
+FAILED tests/safebox/frozen/test_allowlist_pins_kraken.py::test_the_kraken_constants_block_is_pinned
+2 failed in 0.82s

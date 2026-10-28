@@ -1,0 +1,26 @@
+{
+  "exit_status": 1,
+  "outcomes": {
+    "failed": 2
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[market]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc]",
+      "kind": "failed",
+      "fingerprint": "1aa983a5fa63217e81fb544d969ef62a345175fe5cc67a458f3b9b2b7b072e47",
+      "lines": [
+        "E       Failed: DID NOT RAISE AllowlistRefusedError"
+      ]
+    }
+  ],
+  "skips": {}
+}

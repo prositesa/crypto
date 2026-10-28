@@ -1,0 +1,30 @@
+{
+  "name": "X07-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-KEEP]",
+    "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-NEW]",
+    "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-KEEP]",
+    "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-NEW]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 4
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-KEEP]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-NEW]",
+      "tests/safebox/test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-KEEP]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "e8164d4907ad9054fc78afbaf2f0c6be5c45220c9c3ff487c807b1f12b39cc09",
+  "observation_sha256": "f12d600e5b18b4238a91388af6e4aa1b294f330409dbd55b138c8efe6474a498",
+  "log_sha256": "ed78b9cd0d3cb227bc90920659e0cd23d69a34a3046e0aa41bc8ec13585bf910"
+}

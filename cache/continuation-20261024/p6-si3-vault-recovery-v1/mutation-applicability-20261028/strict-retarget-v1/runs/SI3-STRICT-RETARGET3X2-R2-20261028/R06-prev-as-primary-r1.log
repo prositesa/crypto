@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_absent_primary_is_not_missing_ancestor_or_prev_fallback _________
+
+directory = PosixPath('/scratch/basetemp/test_absent_primary_is_not_mis0/reader-14fa926a871c44f9bef188d5e3014a49')
+
+    def test_absent_primary_is_not_missing_ancestor_or_prev_fallback(directory: Path) -> None:
+        key = keys()
+        write_file(directory, sealed(key), "vault.tv1.prev")
+>       refusal(lambda: read(directory, (key,)), VaultFileAbsentError, "ABSENT")
+
+tests/safebox/vault/test_file_vault_read.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = <function test_absent_primary_is_not_missing_ancestor_or_prev_fallback.<locals>.<lambda> at 0x791e868d3320>
+error_type = <class 'trader_safebox.vault.errors.VaultFileAbsentError'>
+message = 'ABSENT'
+
+    def refusal(action: Callable[[], object], error_type: type[VaultError], message: str) -> VaultError:
+>       with pytest.raises(error_type) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE VaultFileAbsentError
+
+tests/safebox/vault/test_file_vault_read.py:96: Failed
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback
+1 failed in 1.30s

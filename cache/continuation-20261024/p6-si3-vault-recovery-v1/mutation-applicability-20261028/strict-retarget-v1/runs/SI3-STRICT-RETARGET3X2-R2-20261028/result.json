@@ -4,7 +4,58 @@
   "rounds": [
     {
       "round": 1,
-      "mutations": []
+      "mutations": [
+        {
+          "id": "M03-byte-length",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/vault/vaultkey.py": "c2171aebc4ed923dcf00d0c97fb7c36c6677b5ce0ee349106bc57c3f03ce0b9a"
+          },
+          "trial": {
+            "name": "M03-byte-length-r1",
+            "selectors": [
+              "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "official_sha256": "a00ce265c50b16aea978b56568d9a7f1ec2c9503fc02ae2d20118d2a3485243c",
+            "observation_sha256": "d73a972bd67449b933fde1c788e28348e0306d15ce53bb8c8503eff3b65f72a4",
+            "log_sha256": "04a3839192bf17047115f29b4f9cd0ef56aa09dfacc8aeaec5a7cf758c2e0683"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "E09-exact-old8d7-callback-donation",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/vault/envelope.py": "b8f5545f85e88cb02ffe899024c540bb8be1278cca32bf200eea8e80db006081"
+          },
+          "trial": {
+            "name": "E09-exact-old8d7-callback-donation-r1",
+            "selectors": [
+              "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "official_sha256": "77356fefa4813bdab9d836083731a693e34bc2b70e7308361b7942e1c2b8741a",
+            "observation_sha256": "02bc53cd484fb18b309277548c76a1e564e6a571afb50d7fda37e075d96c5d12",
+            "log_sha256": "b51b07ffaa0b0304527309c260ada74b888b089a4a5380f7485d4493033ba8ff"
+          },
+          "restored_all_source_exact": true
+        }
+      ]
     }
   ],
   "python": "3.14.8",
@@ -17,7 +68,7 @@
   "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
   "source_pins": 1513,
   "network": "none",
-  "native_trials_executed": 1,
+  "native_trials_executed": 3,
   "scratch_initial_extra_files": {},
   "baseline": {
     "name": "baseline",

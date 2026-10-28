@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "status": "CLOSED",
+  "findings_count": 0,
+  "findings": [],
+  "reviewer": "independent phase_closure_audit / source-only",
+  "source_head": "3b13f7be9db898dde5c4efc4bc596c92f260a693",
+  "source_file": "src/trader_domain/exec_machine.py",
+  "source_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+  "base_source": "ff40f758481fa3abe65de02d781b06c1ad171148",
+  "preflight_sha256": "3b8f670da90926e6847ac1ce96587e2280102cb1547b8da426e4506105318ca7",
+  "source_proof_r2_sha256": "c445f14c815e8a5ce8b6bf908e071ed722887e604f3b6f9e99ddfe6cf9107eef",
+  "static_qualified_r3_sha256": "37d5d71b360a1849c14ccdcddd2a25fc12e059dfa4be7cc6d9c029dd5540a122",
+  "independent_checks": {
+    "whole_raw_bytes_inverse_exact": true,
+    "whole_module_AST_inverse_exact": true,
+    "predicate_return_AST_exact": true,
+    "all_other1577_frozen_files_byte_held": 1577,
+    "LF_source_confirmed": true,
+    "source_hash_before_after_held": true
+  },
+  "disposition": [
+    "The only modified existing definitions are _verdict_leaf and _verdict_payload; one module predicate helper is added.",
+    "_verdict_fields remains byte/AST-held and returns dict(raw), so payload reuses a private shallow dictionary rather than caller __dict__. Replacing existing value entries during dict.items iteration changes neither key set nor iteration order. Each recursive child still builds its own private snapshot.",
+    "The predicate return expression is AST-identical, including set-based native-type membership and isinstance(Enum). Local native = _native_verdict_leaf binds one callable for the leaf and its flat tuple walk, preserving the old per-call predicate binding.",
+    "Every per-field RiskVerdict test and each utilization tuple/LimitUse/GateReport/leaf guard remain. No type hoist or structural/value-check fusion was introduced.",
+    "Both full model snapshots precede unchanged comparison; strict model_validate and all approval.verify implementations/callers remain unchanged through whole-module inverse plus other-file pins.",
+    "Ruff/format/mypy1 passed on exact source hash. Existing first environment/cache/CRLF failures and raw original source proof stay historical unqualified where specified."
+  ],
+  "limits": [
+    "Closed source review only; no Linux/native/timing acceptance or0.37s gain claim.",
+    "The current source still requires affected A13/B12 and separately authorized final whole7 cold B timing. Old7fixture/18consumer cohorts are not replayed by this review."
+  ],
+  "native_runs": 0,
+  "product_source_tests_Git_HANDOFF_memory_modified": false
+}

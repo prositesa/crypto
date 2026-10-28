@@ -1,0 +1,28 @@
+{
+  "collected": [
+    "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+  ],
+  "calls": [
+    {
+      "id": "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+      "outcome": "failed",
+      "assertion_failure": true,
+      "exception_type": "Failed"
+    }
+  ],
+  "node_origins": {
+    "vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback": {
+      "path": "tests/safebox/vault/test_file_vault_read.py",
+      "sha256": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2"
+    }
+  },
+  "pytest_root": "tests/safebox",
+  "pytest_config": {
+    "path": "tests/safebox/pytest.ini",
+    "sha256": "dcdd815ac1cd5f496b59e50f3e0db30cd328ff2e0d9c3b47fc377adc87220655"
+  },
+  "exit_status": 1,
+  "raw_to_canonical": {
+    "vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback": "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+  }
+}

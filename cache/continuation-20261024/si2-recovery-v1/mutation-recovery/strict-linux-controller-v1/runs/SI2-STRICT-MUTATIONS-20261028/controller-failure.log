@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/si2-control/inner.py", line 78, in main
+    baseline = trial("baseline", selectors)
+  File "/si2-control/inner.py", line 64, in trial
+    require(bool(expected_ids) and all(any(node_matches(n, s) for s in tests) for n in expected_ids), "baseline collected unrelated/empty node set")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/si2_common.py", line 25, in require
+    raise ValueError(message)
+ValueError: baseline collected unrelated/empty node set

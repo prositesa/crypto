@@ -1,0 +1,949 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pip-check: /opt/venv/bin/python -m pip check
+No broken requirements found.
+===== vp08-runtime: /opt/venv/bin/python -I scripts/vp08_import_check.py
+{
+  "python": "3.14.8",
+  "implementation": "CPython",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.41",
+  "executable": "/opt/venv/bin/python",
+  "sqlite_library_version": "3.46.1",
+  "all_ok": true,
+  "results": [
+    {
+      "module": "pydantic",
+      "distribution": "pydantic",
+      "ok": true,
+      "version": "2.13.5"
+    },
+    {
+      "module": "pydantic_core",
+      "distribution": "pydantic-core",
+      "ok": true,
+      "version": "2.46.5"
+    },
+    {
+      "module": "sqlalchemy",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "sqlalchemy.engine",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "alembic",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.config",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.operations",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "fastapi",
+      "distribution": "fastapi",
+      "ok": true,
+      "version": "0.142.2"
+    },
+    {
+      "module": "starlette",
+      "distribution": "starlette",
+      "ok": true,
+      "version": "1.7.0"
+    },
+    {
+      "module": "uvicorn",
+      "distribution": "uvicorn",
+      "ok": true,
+      "version": "0.54.0"
+    },
+    {
+      "module": "websockets",
+      "distribution": "websockets",
+      "ok": true,
+      "version": "17.2"
+    },
+    {
+      "module": "httpx2",
+      "distribution": "httpx2",
+      "ok": true,
+      "version": "2.13.1"
+    },
+    {
+      "module": "mcp",
+      "distribution": "mcp",
+      "ok": true,
+      "version": "2.3.0"
+    },
+    {
+      "module": "cryptography",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.ed25519",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.rsa",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "numpy",
+      "distribution": "numpy",
+      "ok": true,
+      "version": "2.5.3"
+    }
+  ]
+}
+===== vp08-dev: /opt/venv/bin/python -I scripts/vp08_import_check.py --dev
+{
+  "python": "3.14.8",
+  "implementation": "CPython",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.41",
+  "executable": "/opt/venv/bin/python",
+  "sqlite_library_version": "3.46.1",
+  "all_ok": true,
+  "results": [
+    {
+      "module": "pydantic",
+      "distribution": "pydantic",
+      "ok": true,
+      "version": "2.13.5"
+    },
+    {
+      "module": "pydantic_core",
+      "distribution": "pydantic-core",
+      "ok": true,
+      "version": "2.46.5"
+    },
+    {
+      "module": "sqlalchemy",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "sqlalchemy.engine",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "alembic",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.config",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.operations",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "fastapi",
+      "distribution": "fastapi",
+      "ok": true,
+      "version": "0.142.2"
+    },
+    {
+      "module": "starlette",
+      "distribution": "starlette",
+      "ok": true,
+      "version": "1.7.0"
+    },
+    {
+      "module": "uvicorn",
+      "distribution": "uvicorn",
+      "ok": true,
+      "version": "0.54.0"
+    },
+    {
+      "module": "websockets",
+      "distribution": "websockets",
+      "ok": true,
+      "version": "17.2"
+    },
+    {
+      "module": "httpx2",
+      "distribution": "httpx2",
+      "ok": true,
+      "version": "2.13.1"
+    },
+    {
+      "module": "mcp",
+      "distribution": "mcp",
+      "ok": true,
+      "version": "2.3.0"
+    },
+    {
+      "module": "cryptography",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.ed25519",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.rsa",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "numpy",
+      "distribution": "numpy",
+      "ok": true,
+      "version": "2.5.3"
+    },
+    {
+      "module": "pytest",
+      "distribution": "pytest",
+      "ok": true,
+      "version": "9.1.1"
+    },
+    {
+      "module": "hypothesis",
+      "distribution": "hypothesis",
+      "ok": true,
+      "version": "6.168.5"
+    },
+    {
+      "module": "coverage",
+      "distribution": "coverage",
+      "ok": true,
+      "version": "7.16.2"
+    },
+    {
+      "module": "pytest_cov",
+      "distribution": "pytest-cov",
+      "ok": true,
+      "version": "7.1.0"
+    },
+    {
+      "module": "mypy.version",
+      "distribution": "mypy",
+      "ok": true,
+      "version": "2.4.0"
+    },
+    {
+      "module": "importlinter",
+      "distribution": "import-linter",
+      "ok": true,
+      "version": "2.15"
+    },
+    {
+      "module": "grimp",
+      "distribution": "grimp",
+      "ok": true,
+      "version": "3.17"
+    },
+    {
+      "module": "setuptools",
+      "distribution": "setuptools",
+      "ok": true,
+      "version": "84.0.0"
+    }
+  ]
+}
+===== ruff-src: ruff check --no-cache src
+All checks passed!
+===== pytest-spot: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-spot.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_lock.py tests/unit/store/test_volume.py tests/unit/store/test_database_names.py tests/unit/store/test_database_aliases.py tests/unit/store/test_writer_lock.py tests/unit/store/test_fault_kill.py tests/unit/transport/test_wire_and_tls.py tests/contract/stream/test_ws_transport_live.py tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_determinism.py tests/safebox/test_guard_rules.py tests/safebox/frozen/test_guard_properties.py tests/unit/vault/test_linux_vault_vectors.py tests/unit/vault/test_file_vault_io.py tests/unit/vault/test_linux_cli.py tests/unit/transport/test_signing_rsa.py tests/unit/vault/test_process_guard.py tests/safebox/vault/test_atomic_file_replace.py tests/safebox/vault/test_authenticated_payload.py tests/safebox/vault/test_composition.py tests/safebox/vault/test_entry_payload.py tests/safebox/vault/test_file_header.py tests/safebox/vault/test_file_vault_read.py tests/safebox/vault/test_held_index_auth.py tests/safebox/vault/test_index_codec.py tests/safebox/vault/test_key_intake.py tests/safebox/vault/test_masker_floor.py tests/safebox/vault/test_names.py tests/safebox/vault/test_portable_contract.py tests/safebox/vault/test_scrub.py tests/safebox/vault/test_secret.py tests/safebox/vault/test_secret_scan.py tests/safebox/vault/test_shared_kat.py tests/safebox/vault/test_subkeys.py tests/safebox/vault/test_vault_contract.py tests/safebox/vault/test_vault_key.py tests/safebox/vault/test_writer_runtime.py tests/safebox/vault/test_keys.py tests/safebox/sign/test_binance.py tests/safebox/sign/test_bybit.py tests/safebox/sign/test_custody.py tests/safebox/sign/test_kraken.py tests/safebox/sign/test_okx.py tests/safebox/sign/test_wsauth.py tests/safebox/vault/test_atomic_batch.py tests/unit/execution/test_journal_sink_contract.py tests/unit/execution/test_ejournal.py tests/unit/execution/test_ej_replay.py tests/unit/store/test_e4_journal.py tests/unit/store/test_risk_publication.py tests/unit/execution/test_native_tx1.py tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_dispatch_runtime.py tests/unit/transport/test_sbox_client.py tests/unit/adapters/binance/test_trade_face.py
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................Timeout (0:02:00)!
+Thread 0x000074d955630160 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/guard_wire.py", line ??? in _plain_scalar
+  <invalid frame>
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_tx1.py", line 124 in run
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_tx1.py", line 128 in test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000074d95da76160 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/risk_records.py", line 104 in plain
+  File "/work/src/trader_domain/risk_records.py", line 115 in plain
+  File "/work/src/trader_domain/risk_records.py", line 124 in _plain_object
+  File "/work/src/trader_domain/risk_records.py", line 113 in plain
+  File "/work/src/trader_domain/risk_records.py", line 124 in _plain_object
+  File "/work/src/trader_domain/risk_records.py", line 113 in plain
+  File "/work/src/trader_domain/risk_records.py", line 111 in plain
+  File "/work/src/trader_domain/risk_records.py", line 160 in content_hash
+  File "/work/src/trader_domain/risk_replay.py", line 615 in _v2_metadata_matches
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 732 in model_validate
+  File "/work/src/trader_domain/risk_replay.py", line 777 in to_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 787 in from_bytes
+  File "/work/src/trader/risk/cash.py", line 155 in _derive
+  File "/work/src/trader/risk/cash.py", line 244 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_tx1.py", line 163 in submit
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_tx1.py", line 170 in test_twenty_actual_concurrent_preparations_publish_one_dispatch
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000074d955630160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/json/decoder.py", line 361 in raw_decode
+  File "/usr/local/lib/python3.14/json/decoder.py", line 345 in decode
+  File "/usr/local/lib/python3.14/json/__init__.py", line 365 in loads
+  File "/work/src/trader_domain/canonical_json.py", line 236 in loads_strict
+  File "/work/src/trader/store/repos/models.py", line 58 in canonical_documents
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 732 in model_validate
+  File "/work/src/trader/store/repos/base.py", line 40 in native
+  File "/work/src/trader/store/repos/base.py", line 50 in sql_values
+  File "/work/src/trader/store/repos/base.py", line 74 in effect_key
+  File "/work/src/trader/store/repos/reservations.py", line 363 in keep_pending
+  File "/work/src/trader/store/repos/risk_publication.py", line 278 in _publish_pending
+  File "/work/src/trader/store/repos/risk_publication.py", line 448 in write
+  File "/work/src/trader/store/writer_thread.py", line 70 in _work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_tx1.py", line 210 in run
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_tx1.py", line 212 in test_real_sql_failure_rolls_back_whole_native_tx1
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000074d95da76160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py", line 461 in from_annotated_attribute
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_fields.py", line 598 in collect_dataclass_fields
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1894 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1344 in _union_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1184 in _match_generic_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1161 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2231 in inner_handler
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2252 in _apply_annotations
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1299 in _common_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1263 in _generate_dc_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1917 in <genexpr>
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1916 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1693 in _tuple_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1186 in _match_generic_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1161 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2231 in inner_handler
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2252 in _apply_annotations
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1299 in _common_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1263 in _generate_dc_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1917 in <genexpr>
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1916 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2231 in inner_handler
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2252 in _apply_annotations
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1299 in _common_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1263 in _generate_dc_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1917 in <genexpr>
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1916 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1693 in _tuple_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1186 in _match_generic_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1161 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2231 in inner_handler
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2252 in _apply_annotations
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1299 in _common_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1263 in _generate_dc_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1917 in <genexpr>
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1916 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 306 in _init_core_attrs
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 244 in __init__
+  File "/work/src/trader/risk/durable_state.py", line 264 in _encode
+  File "/work/src/trader/risk/durable_state.py", line 273 in decode_state
+  File "/work/src/trader/risk/durable_state.py", line 293 in encode_root
+  File "/work/src/trader/risk/durable_repository.py", line 440 in financial_snapshot
+  File "/work/tests/unit/execution/test_native_tx1.py", line 214 in test_real_sql_failure_rolls_back_whole_native_tx1
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+..Timeout (0:02:00)!
+Thread 0x000074d955630160 [store-writer_0] (most recent call first):
+  <invalid frame>
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_tx1.py", line 210 in run
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_tx1.py", line 212 in test_real_sql_failure_rolls_back_whole_native_tx1
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+......Timeout (0:02:00)!
+Thread 0x000074d95da76160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/contextlib.py", line 305 in helper
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1299 in _common_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1263 in _generate_dc_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1917 in <genexpr>
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1916 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 306 in _init_core_attrs
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 244 in __init__
+  File "/work/src/trader/risk/durable_state.py", line 264 in _encode
+  File "/work/src/trader/risk/durable_state.py", line 273 in decode_state
+  File "/work/src/trader/store/repos/risk_publication.py", line 148 in _read
+  File "/work/src/trader/store/repos/risk_publication.py", line 444 in write
+  File "/work/src/trader/store/writer_thread.py", line 70 in _work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_tx1.py", line 300 in first
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_tx1.py", line 304 in test_restart_reuses_actual_committed_native_tx1_without_fresh_authority
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..Timeout (0:02:00)!
+Thread 0x000074d955630160 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/risk_verify.py", line 1703 in _portfolio
+  File "/work/src/trader_domain/risk_verify.py", line 1735 in _ordinary
+  File "/work/src/trader_domain/risk_verify.py", line 2154 in run
+  File "/work/src/trader_domain/risk_verify.py", line 2868 in verify_approval
+  File "/work/src/trader_domain/risk_replay.py", line 683 in _v2_check_bindings
+  File "/work/src/trader_domain/risk_replay.py", line 833 in _checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 874 in replay
+  File "/work/src/trader/risk/reservations.py", line 150 in reservation_spec_from_context
+  File "/work/src/trader/risk/cash.py", line 161 in _derive
+  File "/work/src/trader/risk/cash.py", line 244 in __post_init__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader/risk/durable_state.py", line 271 in decode_state
+  File "/work/src/trader/store/repos/risk_publication.py", line 322 in _dispatch_checkpoint_pending
+  File "/work/src/trader/store/repos/risk_publication.py", line 487 in write
+  File "/work/src/trader/store/writer_thread.py", line 70 in _work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_tx1.py", line 397 in run
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_tx1.py", line 401 in test_original_fee_operations_are_held_before_the_actual_source_callback
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000074d95da76160 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/contract_family.py", line ??? in decimal_text
+  <invalid frame>
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_oms_outcome.py", line 58 in commit
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_oms_outcome.py", line 62 in native_fill_rig
+  File "/usr/local/lib/python3.14/contextlib.py", line 141 in __enter__
+  File "/work/tests/unit/execution/test_native_oms_outcome.py", line 110 in test_native_fill_commits_original_effects_and_complete_financial_successors
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000074d955630160 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/risk_book.py", line 310 in _instrument_identity
+  File "/usr/local/lib/python3.14/fractions.py", line 245 in __new__
+  File "/work/src/trader_domain/risk_book.py", line 1036 in _unit_stress_and_margin
+  File "/work/src/trader_domain/risk_book.py", line 994 in candidate_unit
+  File "/work/src/trader_domain/risk_book.py", line 1362 in cap_candidate
+  File "/work/src/trader_domain/risk_evaluate.py", line 2989 in _cap_candidate
+  File "/work/src/trader_domain/risk_evaluate.py", line 3041 in _caps
+  File "/work/src/trader_domain/risk_evaluate.py", line 3698 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3683 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 4075 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1196 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1002 in evaluate
+  File "/work/src/trader_domain/risk_replay.py", line 813 in _checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 874 in replay
+  File "/work/src/trader/risk/reservations.py", line 150 in reservation_spec_from_context
+  File "/work/src/trader/risk/cash.py", line 161 in _derive
+  File "/work/src/trader/risk/cash.py", line 244 in __post_init__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 492 in validate_json
+  File "/work/src/trader/risk/durable_state.py", line 271 in decode_state
+  File "/work/src/trader/store/repos/risk_publication.py", line 242 in _publish_pending
+  File "/work/src/trader/store/repos/risk_publication.py", line 448 in write
+  File "/work/src/trader/store/writer_thread.py", line 70 in _work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000074d96ab084c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 88 in call
+  File "/work/src/trader/store/repos/risk_publication.py", line 492 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 175 in publish_entry
+  File "/work/src/trader/risk/durable_repository.py", line 719 in publish
+  File "/work/src/trader/risk/durable_repository.py", line 731 in commit_entry
+  File "/work/src/trader/sys/service/entry_publication.py", line 96 in commit
+  File "/work/tests/unit/execution/test_native_oms_outcome.py", line 58 in commit
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/execution/test_native_oms_outcome.py", line 62 in native_fill_rig
+  File "/usr/local/lib/python3.14/contextlib.py", line 141 in __enter__
+  File "/work/tests/unit/execution/test_native_oms_outcome.py", line 110 in test_native_fill_commits_original_effects_and_complete_financial_successors
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

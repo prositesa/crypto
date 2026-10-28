@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "RED_OR_UNQUALIFIED",
   "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
   "files": 1685,
   "manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
@@ -10,5 +10,13 @@
   "spots": 56,
   "original_arm64_inner": true,
   "pure_command_validator_and_parser_equivalence": true,
-  "A_B_reruns": 0
+  "A_B_reruns": 0,
+  "exit": 137,
+  "timed_out": true,
+  "summary": null,
+  "raw_sha256": "45dbd24a5abcae7431e948870f8bd50da136d15567dfdbf680fa6b38e2d21dcd",
+  "issues": [
+    "ARM failed/infra"
+  ],
+  "source_ZIP_image_controls_before_after_exact": true
 }

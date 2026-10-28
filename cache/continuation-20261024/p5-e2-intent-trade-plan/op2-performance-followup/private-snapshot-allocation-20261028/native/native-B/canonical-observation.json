@@ -1,0 +1,568 @@
+{
+  "collected": [
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[age]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[hash]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[quantity]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[reject]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]",
+    "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope",
+    "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority",
+    "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request"
+  ],
+  "calls": [
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[age]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[hash]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[quantity]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[reject]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    },
+    {
+      "id": "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request",
+      "outcome": "passed",
+      "assertion_failure": false,
+      "exception_type": null
+    }
+  ],
+  "node_origins": {
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]": {
+      "path": "tests/unit/execution/test_native_verdict_inputs.py",
+      "sha256": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+    },
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[age]": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[hash]": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[quantity]": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[reject]": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]": {
+      "path": "tests/unit/execution/test_intent_table.py",
+      "sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope": {
+      "path": "tests/unit/execution/test_plan.py",
+      "sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616"
+    },
+    "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority": {
+      "path": "tests/unit/execution/test_plan.py",
+      "sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616"
+    },
+    "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request": {
+      "path": "tests/unit/execution/test_plan.py",
+      "sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616"
+    }
+  },
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "264452087e24c4ed6921f318ea775d0de668328491239fca255f9f4571b0052a"
+  },
+  "exit_status": 0,
+  "raw_to_canonical": {
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[record]": "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary[recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity": "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]",
+    "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]",
+    "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+    "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[age]": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[age]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[hash]": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[hash]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[quantity]": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[quantity]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[reject]": "tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[reject]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]",
+    "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]",
+    "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope": "tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope",
+    "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority": "tests/unit/execution/test_plan.py::test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority",
+    "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request": "tests/unit/execution/test_plan.py::test_expired_approval_and_cross_family_spec_refuse_before_request"
+  }
+}

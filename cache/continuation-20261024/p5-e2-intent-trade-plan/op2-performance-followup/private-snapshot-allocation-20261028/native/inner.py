@@ -32,7 +32,7 @@ try:
     require(inventory(SOURCE, gate.PRUNED_DIRECTORIES) == pins, "immutable full source inventory")
     verify(WORK, pins)
     pristine = inventory(WORK, gate.PRUNED_DIRECTORIES)
-    command = gate.leg_command(str(OUT / "pytest-official.json"), ["-p", "observer", "--allocation-observation=" + str(OUT / "observation.json"), "--hypothesis-profile=dev", "--hypothesis-show-statistics", *selectors])
+    command = gate.leg_command(str(OUT / "pytest-official.json"), ["-p", "observer", "--allocation-observation=" + str(OUT / "observation.json"), "--hypothesis-profile=" + ("thorough" if leg == "A" else "dev"), "--hypothesis-show-statistics", *selectors])
     command[1:1] = ["-B", "-X", "pycache_prefix=/scratch/allocation-pytest-" + leg]
     environment = gate.child_environment({**gate.LEG_ENVIRONMENTS[leg], "PYTHONPATH": str(CONTROL), "PYTHONDONTWRITEBYTECODE": "1"})
     with (OUT / "pytest.log").open("wb") as log:

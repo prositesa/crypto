@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "STRICT_LINUX_3X2_GREEN",
   "head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
   "rounds": [
     {
@@ -105,7 +105,104 @@
     },
     {
       "round": 2,
-      "mutations": []
+      "mutations": [
+        {
+          "id": "M03-byte-length",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/vault/vaultkey.py": "c2171aebc4ed923dcf00d0c97fb7c36c6677b5ce0ee349106bc57c3f03ce0b9a"
+          },
+          "trial": {
+            "name": "M03-byte-length-r2",
+            "selectors": [
+              "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "official_sha256": "a00ce265c50b16aea978b56568d9a7f1ec2c9503fc02ae2d20118d2a3485243c",
+            "observation_sha256": "d73a972bd67449b933fde1c788e28348e0306d15ce53bb8c8503eff3b65f72a4",
+            "log_sha256": "87b3c1d5bffca3809b25ac0a5e06f24edb813f46bb0d1f8c4d089842af19d9ff"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "E09-exact-old8d7-callback-donation",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/vault/envelope.py": "b8f5545f85e88cb02ffe899024c540bb8be1278cca32bf200eea8e80db006081"
+          },
+          "trial": {
+            "name": "E09-exact-old8d7-callback-donation-r2",
+            "selectors": [
+              "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "official_sha256": "77356fefa4813bdab9d836083731a693e34bc2b70e7308361b7942e1c2b8741a",
+            "observation_sha256": "02bc53cd484fb18b309277548c76a1e564e6a571afb50d7fda37e075d96c5d12",
+            "log_sha256": "717b71385b2eb9a2687eda369305e68d3e25361e67b35149853fc761d4672351"
+          },
+          "restored_all_source_exact": true
+        },
+        {
+          "id": "R06-prev-as-primary",
+          "killed": true,
+          "mutated_files": {
+            "src/trader_safebox/vault/filevault.py": "0237c852aa84a1922574ad9f2f7021e178ec50cb9bd3df43dd12dfb5bdfc72c6"
+          },
+          "trial": {
+            "name": "R06-prev-as-primary-r2",
+            "selectors": [
+              "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+            ],
+            "expected_node_ids": [
+              "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback"
+            ],
+            "pytest_exit": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "problems": [],
+            "official_sha256": "bf8c168ffcc865b243b9152432df1919dfe1deb7e6f382c630b3ad86254e4010",
+            "observation_sha256": "695b097d212689da3d37098bfade2cf074bd79f35e2060eacdbd853afa240da2",
+            "log_sha256": "8b5f65a75170d24b3b2e2d1ef269a31528ac92de21c2ea2dd0195b88aeb56906"
+          },
+          "restored_all_source_exact": true
+        }
+      ],
+      "restored_baseline": {
+        "name": "restored-r2",
+        "selectors": [
+          "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+          "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+          "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+        ],
+        "expected_node_ids": [
+          "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+          "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+          "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements"
+        ],
+        "pytest_exit": 0,
+        "outcomes": {
+          "passed": 3
+        },
+        "problems": [],
+        "official_sha256": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+        "observation_sha256": "f38b8f65104c899622944d8062f983f815ba05d98080275614bc26e2bf380c51",
+        "log_sha256": "649825ff3f2d47110fe81ef64865a16ab498e6f3f318b83469364c16a1c91225"
+      }
     }
   ],
   "python": "3.14.8",
@@ -118,7 +215,7 @@
   "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
   "source_pins": 1513,
   "network": "none",
-  "native_trials_executed": 5,
+  "native_trials_executed": 9,
   "scratch_initial_extra_files": {},
   "baseline": {
     "name": "baseline",
@@ -140,5 +237,7 @@
     "official_sha256": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
     "observation_sha256": "f38b8f65104c899622944d8062f983f815ba05d98080275614bc26e2bf380c51",
     "log_sha256": "a418c47504043a1d44192edbf5716f76be97d45a078454b2040f9559a22a8cba"
-  }
+  },
+  "source_zip_before_after_exact": true,
+  "final_source_and_scratch_identity_exact": true
 }

@@ -1,0 +1,19 @@
+{
+  "name": "B-NEW_CANCELLATION_LEASE_NOT_CLOSED",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]"
+  ],
+  "expected_ids": [
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "exit": 1,
+  "raw_sha256": "c5b279f054933fa52b206ffc88caf3fcc21974c31ecefe0de161b3bb1b4ee75d",
+  "log_sha256": "2eb2d47ba5518f27cce30ceab8a2a97943c5647e5d318dbbd8887bd66e9c176c",
+  "observation_sha256": "ca4e89ce86ea53937f893da4a40e176be7ab49c4aae31e04f12a74e7a67858cc",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

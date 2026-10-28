@@ -1,0 +1,46 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/execution/oms.py",
+      "src/trader/sys/service/oms_publication.py"
+    ],
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/execution/oms.py",
+      "src/trader/sys/service/oms_publication.py"
+    ],
+    "returncode": 0,
+    "stdout": "5 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e11-execution-store-runtime/native-oms-outcome-v1/mypy-cache",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/execution/oms.py",
+      "src/trader/sys/service/oms_publication.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 5 source files\n",
+    "stderr": ""
+  }
+]

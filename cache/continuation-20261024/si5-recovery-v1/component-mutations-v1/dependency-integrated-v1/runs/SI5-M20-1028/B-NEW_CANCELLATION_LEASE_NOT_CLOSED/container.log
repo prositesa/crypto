@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=8f2736bd10f036dfbf35eb255e26b764716e8cadc77cb73be8cd37033167cf95 tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_context_error_releases_exactly_one_slot[CancelledError] _________
+
+failure = <class 'asyncio.exceptions.CancelledError'>
+
+    @pytest.mark.parametrize("failure", [RuntimeError, asyncio.CancelledError])
+    def test_context_error_releases_exactly_one_slot(failure: type[BaseException]) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with (
+            native_peer(1001) as (raw, _),
+            pytest.raises(failure, match="test cancellation"),
+            pool.accept(raw),
+        ):
+            raise failure("test cancellation")
+>       assert pool.connection_count == 0
+E       assert 1 == 0
+E        +  where 1 = <trader_safebox.gate.admission.Admission object at 0x768fe06d16a0>.connection_count
+
+tests/safebox/gate/test_admission.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]
+1 failed in 2.26s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:05:54.203665+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70100, "steps": {"snapshot": {"exit": 0, "seconds": 16.9, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]", "kind": "failed", "fingerprint": "70d9c4d02411414a304b10a1c75eb2f76ed5c26c24dddb689f5d18b3e4f95c56", "lines": ["E       assert 1 == 0", "E        +  where 1 = <trader_safebox.gate.admission.Admission object at 0x?>.connection_count"]}], "skips": {}}}}}

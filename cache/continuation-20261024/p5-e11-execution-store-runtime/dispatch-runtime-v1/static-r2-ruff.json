@@ -1,0 +1,19 @@
+{
+  "exit": 0,
+  "stdout": "All checks passed!\n",
+  "stderr": "",
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "src/trader/execution/dispatch.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/sys/service/production_ports.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py"
+  ]
+}

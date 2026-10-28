@@ -1,0 +1,25 @@
+{
+  "status": "A7_B7_EXACT_PREPARED",
+  "source": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+  "files": 1685,
+  "manifest_sha256": "9f94356a146e6eb7610b1c1fb33dd059c10aeb9444b08c44303280771f09ad9f",
+  "ZIP_sha256": "a36e510abea3f03a459ec75876847f7f3f7e91151678b150bf8cc718467fa4c5",
+  "AST_selectors": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect"
+  ],
+  "reserved_request": [],
+  "source_changes_from_c7df": [
+    "docs/HANDOFF.md",
+    "src/trader_domain/exec_publication.py"
+  ],
+  "all_1683_other_files_exact": true,
+  "retained_A13_B1": "original c7df RED preserved; changed seal positive tamper rechecked solely as affected",
+  "control_pins_sha256": "90dc3ed8e9cc0d6253c0a44c32300a88ea76c034c4d52667a79151522802f023",
+  "root_delta_review": "6bf9 final typed codec read zero new findings; authorized A7/B7"
+}

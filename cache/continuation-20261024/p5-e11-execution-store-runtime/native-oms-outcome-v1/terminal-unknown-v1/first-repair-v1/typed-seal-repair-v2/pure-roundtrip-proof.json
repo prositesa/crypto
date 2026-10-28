@@ -1,0 +1,35 @@
+{
+  "status": "PURE_DOMAIN_TYPED_ROUNDTRIP_GREEN",
+  "no_pytest_Store_network_or_native": true,
+  "qualification": "synthetic constructor-valid codec proof only; not exchange, Store, financial or authoritative acceptance",
+  "source_sha256": "622307987909daf0f8b59549c4629de04fa0d86fc9c3783f0f89bf7b773ad7c2",
+  "cases": [
+    {
+      "case": "unknown-write",
+      "exact_subtype": "ClassifiedWriteOutcome",
+      "exact_fraction": "None",
+      "canonical_cause_equal": true,
+      "detached_copy": true,
+      "all_payload_bytes_equal": true,
+      "metadata_tamper_rejected": true
+    },
+    {
+      "case": "rejected-write-zero-rational",
+      "exact_subtype": "ClassifiedWriteOutcome",
+      "exact_fraction": "0",
+      "canonical_cause_equal": true,
+      "detached_copy": true,
+      "all_payload_bytes_equal": true,
+      "metadata_tamper_rejected": true
+    },
+    {
+      "case": "cancelled-read-exact-rational",
+      "exact_subtype": "ClassifiedOutcome",
+      "exact_fraction": "1/8",
+      "canonical_cause_equal": true,
+      "detached_copy": true,
+      "all_payload_bytes_equal": true,
+      "metadata_tamper_rejected": false
+    }
+  ]
+}

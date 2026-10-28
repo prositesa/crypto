@@ -1,0 +1,48 @@
+{
+  "status": "ACTUAL_SERIALIZER_REPAIR_REQUIRED",
+  "source_head": "c7df969ca60e5bd29a7710ff3493ad95fd9d5dd2",
+  "source_manifest_sha256": "82863102aeae32bec3415b22aeadb89243f489e6e9a1184fb6dc300cad947b95",
+  "source_zip_sha256": "0e2980b3e507fa600ed8d4e7173c481f58bba6259fffd3f21ac89d9343a6b5cc",
+  "native_result_sha256": "d3e406dde788ed360b348d9be1d8885a6b33884c5c90ef5ca76843815f8e38f7",
+  "identity_held": true,
+  "legs": {
+    "A": {
+      "outcomes": {
+        "failed": 6,
+        "passed": 13
+      },
+      "failures": [
+        "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+        "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+        "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+        "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+        "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+        "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity"
+      ],
+      "log_sha256": "3c8b4c2c4575b0736bd8b115ee45834a32a64a54b2b1b7040e62836dc27cc509"
+    },
+    "B": {
+      "outcomes": {
+        "failed": 6,
+        "passed": 1
+      },
+      "failures": [
+        "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+        "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+        "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+        "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+        "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+        "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity"
+      ],
+      "log_sha256": "ac5c88fdb6408f9e0d71198351eee63b5c83dcf1278b337d110b0ab5df64c1cf"
+    }
+  },
+  "causes": [
+    "global serialize_as_any bypasses declared Fraction JSON serializer",
+    "full write fields cannot enter base ClassifiedOutcome strict schema; validate typed base separately then restore strict native subtype"
+  ],
+  "repair": "original typed base JSON plus NUL-separated exact ClassifiedWriteOutcome type/payload in internal seal; strict base+strict subtype reconstruction; unchanged exacttype+whole seal parity and pre-SQLcauseguard",
+  "retained_passes": "A13 incl8graph+4union+1sealcontrol, B1sealcontrol; only changed sealcontrol concretely affected again",
+  "source_before_sha256": "d05063e6dd833496acb5fd96db32e7efcdde326386540d1e6cc3840cbe5cd4ce",
+  "source_after_sha256": "cd0d1bb0ac4f78902923e9016e895eb21ab61212ea0c54f85798ce18bb9734d3"
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader_domain/exec_publication.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader_domain/exec_publication.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\first-repair-v1\\typed-seal-repair-v2\\mypy-cache",
+      "src/trader_domain/exec_publication.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader_domain\\exec_publication.py:228: error: Argument 1 to \"dump_json\" of \"TypeAdapter\" has incompatible type \"ClassifiedWriteOutcome\"; expected \"OrderOutcomeData\"  [arg-type]\nsrc\\trader_domain\\exec_publication.py:232: error: Argument \"outcome\" to \"replace\" of \"VenueResult[VenueOrder]\" has incompatible type \"OrderOutcomeData\"; expected \"ClassifiedOutcome\"  [arg-type]\nFound 2 errors in 1 file (checked 1 source file)\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "source_head": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+  "source_manifest_sha256": "9f94356a146e6eb7610b1c1fb33dd059c10aeb9444b08c44303280771f09ad9f",
+  "source_zip_sha256": "a36e510abea3f03a459ec75876847f7f3f7e91151678b150bf8cc718467fa4c5",
+  "source_count": 1685,
+  "gate_sha256": "ef0b50756c4bac9a4cf452396ad60142cd6c15c0f69eae5d944df8f96e555169",
+  "selectors_A": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[unknown]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay[terminal]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state[last_checkpoint]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect"
+  ],
+  "expected_counts": {
+    "A": 7,
+    "B": 7
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Root exact6bf9 codec delta read CLOSED0 newfindings; failed6+directchanged metadata seal1 A7/B7 only. A13/B1 and all union/graph passed retained.",
+  "source_proof_sha256": "1b75d23bd93d5b3b0b49e3b6ab76c52d7108037e430ce9342b51b403e3dcb87c",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

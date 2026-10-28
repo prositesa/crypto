@@ -28,6 +28,9 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-28; exact owners on work board)
 
+E10 inherited metadata repair claim (before edits): base11a37 has32 actual Phase5 grant rows, including existing class Bus, but its independent tripwire pins/count still31 and later-class check still2. First source proof REFUSED honestly before native. Root directs exact Bus literal/count/foreign-home correction in owned tripwires, preserving all32 original source grant ASTs and Bus product bytes; E10 adds11 rows, total43/fourlaterclasses. No new Bus grant or Bus227 replay. Canonical claim SHA 709feda89415aa5d9d46531fec4b4ebef6ad19e87e2a00b8467371f2944c9846; source/tests WIP/native0. NEXT close exact inverse/static proof then actual affected E10/architecture native scope.
+
+
 E10 claim amendment before metadata edits: RC9.1 actual simulated expiry needs exactly five DATA SCOPE-STREAM rows (catalog enum/literal and native notification import/constructor), plus five public write definitions and the SimExchange class. Pure AST raw preflight saved in canonical p5-e10-venue-core-sim-v1/scope-raw-preflight.json; exact rows and bounded negative-context guards are claimed in claim.json SHA b4d4a9bd992e760fbaeffee06db17714164b92459a758978d0bcd2e568bfe39c. No runtime I/O/credential/private-stream authority is granted. E10 remains a separate goal/branch with a later delta-only PR after its foundation reaches main; source is WIP/native0, not accepted. NEXT implement the exact independent context controls, complete OP3/fault/matching tests and static/native qualification.
 
 

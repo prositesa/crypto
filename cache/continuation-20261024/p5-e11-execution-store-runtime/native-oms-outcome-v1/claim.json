@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "status": "CLAIMED_ACTUAL_OMS_NATIVE_OUTCOME_OWN7",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji SAMEPR20",
+  "base": "f4a6183aa1a72984a2f1de85f89183a3e2f30cfa",
+  "owned_existing": [
+    "src/trader/execution/oms.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/store/repos/risk_publication.py",
+    "tests/architecture/test_exec_static.py"
+  ],
+  "owned_new": [
+    "src/trader_domain/exec_publication.py",
+    "src/trader/sys/service/oms_publication.py",
+    "tests/unit/execution/test_native_oms_outcome.py"
+  ],
+  "preimage_pins": {
+    "src/trader/execution/oms.py": "a236450a3b2d9ea6df2578b9b050e6e8578342fbae201a606dd40833aa71dc98",
+    "src/trader/risk/durable_repository.py": "10634633a88a294e0f73c1c662a87ab09ec84aa19f13bcda9f9060abb61508a0",
+    "src/trader/store/repos/risk_publication.py": "2ba91421b18c6fe7fd9d1b95661b32285df30da4df8b157c9ce25c3be5cf64ae",
+    "tests/architecture/test_exec_static.py": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4"
+  },
+  "preflight_sha256": "293755c96a53a6efc0a1f3de340dc5512899f372815f9ac1cd99794f27a41ccb",
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "effective_user_amendment_sha256": "ef43da33643ba7a325755fa4440d337edf7ec6e3d3769f22242f84f6e65524e6",
+  "authorization": "Root actualOMS nextsourceaccepted; preserve oldfilloracles/effects/actualWriter/nativeMath; sourcecontinueafterquietclear; Domain-dispatch/journal_db/Scope separateRoot claim99ecfece."
+}

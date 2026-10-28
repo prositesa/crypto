@@ -1,0 +1,52 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_OVERSIZE_BODY_READ_BEFORE_REFUSAL\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:51:38.395126+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78524,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.5,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 4.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]",
+              "kind": "failed",
+              "fingerprint": "35b27349a04cae9aec00d1102afbaa179d1aae30f08fe654b262ad0b932579ff",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'length refused'",
+                "E             Actual message: 'frame read failed'"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

@@ -6,7 +6,10 @@
   "canonical_cache_memory_owner": "C:\\Users\\NSDAA\\CRYPTO",
   "owned_exact_paths": [
     "src/trader/execution/dispatch.py",
-    "tests/unit/execution/test_dispatch_runtime.py"
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "src/trader/store/journal_db.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py"
   ],
   "effective_inputs": {
     ".cache/p5-design/PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
@@ -15,9 +18,11 @@
     "docs/spec/readme-answers.md": "c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd"
   },
   "effective_scope": "P5 E11/section2 steps3-7/clockK1-K4/DP1-9 and superseding AMEND4+5 keyless SafeBox gate; Domain-only actual dispatcher with original journal+clock+native token+VenueWrites; no Risk/Store/OMS/service imports.",
-  "coordination": "phase_closure_audit confirmed disjoint twoNEWpaths and holds actualOMS/Store/risk/exec_publication/service/test_exec_static; existing StoreDispatchContexts/test_dispatch.py held, no rate/source grant edits.",
+  "coordination": "phase_closure_audit explicitlyconfirmed nojournal_db/scope/tripwires edits; Rootowns these5paths. ActualOMS/risk/financial service/nativeDTO/test_exec_static staysagent-owned. E10metadata onanotherphysicalbranch preserved and ordinary-integratedlater.",
   "preflight": "Current plan hashes and amendments read; original effective dispatch replaces direct HTTP/signing. Read actual original JournalRecord and tx2 bindings before code; no injected boolean admission or fake authority.",
   "goal": "Actual write-ahead native dispatch and ambiguity/no-duplicate handling used by composed ExecEngine; preserve originalapprovedplan/payload/rechecks/realadmission producers.",
   "checks": "ASTselectors/reservedparamnames, meaningful realjournal/nativewire fault/clock/rollback/restart observations; integrated review and required originalgate beforemerge. No unchanged passed work replay.",
-  "whole_phase_acceptance": false
+  "whole_phase_acceptance": false,
+  "claim_amendment": "Beforeanycode: original idempotent mark_sent has no exclusive send claim. Add separate actual FULL single-writer claim_sent(record) CAS, exact oldrecord match and CREATED-only transition; hold every existing journal method AST. Necessary literal dispatch5trade call grants (all7 port calls still confined by exec_static) and independent strict count/copied-home rows; retain preexisting OMS/Bus grant provenance. Separate physical WT from E10 metadata owner, merge disjoint changes ordinarily; no blanketgrant.",
+  "prior_claim_sha256": "99ecfece5939fa99f96307b76dba1a9cc9621c6a3e2242ca07391768167e53a2"
 }

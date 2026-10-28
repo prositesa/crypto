@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "status": "FINITE_ACTUAL_OMS_FINANCIAL_OUTCOME_SOURCE_CLAIMED",
+  "owner": "ROOT Codex01a18144 / phase_closure_audit / win-naji SAMEPR20",
+  "base": "f4a6183aa1a72984a2f1de85f89183a3e2f30cfa",
+  "owned_existing": [
+    "src/trader/execution/oms.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/store/repos/risk_publication.py",
+    "tests/architecture/test_exec_static.py"
+  ],
+  "owned_new": [
+    "src/trader_domain/exec_publication.py",
+    "src/trader/sys/service/oms_publication.py",
+    "tests/unit/execution/test_native_oms_outcome.py"
+  ],
+  "preimage_pins": {
+    "src/trader/execution/oms.py": "a236450a3b2d9ea6df2578b9b050e6e8578342fbae201a606dd40833aa71dc98",
+    "src/trader/risk/durable_repository.py": "10634633a88a294e0f73c1c662a87ab09ec84aa19f13bcda9f9060abb61508a0",
+    "src/trader/store/repos/risk_publication.py": "2ba91421b18c6fe7fd9d1b95661b32285df30da4df8b157c9ce25c3be5cf64ae",
+    "tests/architecture/test_exec_static.py": "2a6379d3e1cedd1adafd37bd04c05828a093050ddcd98c94aa5ca0f8809cc7f4"
+  },
+  "plan_sha256": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+  "effective_amendment": "P5 E11/H5-03/H5-08 +E4 audit/outbox; AMEND4 perVenue; AMEND5 keylessCore; QSI3/A3 custody grantsnoCoreexchangeauthority. UsercurrentPfile1devbudget3s supersedesold1.5; canonicalplan/readme updatequeued byRoot untilpinnedSI5run5395terminal. No risk/tradinglimit changes.",
+  "user_timing_decision_sha256": "ef43da33643ba7a325755fa4440d337edf7ec6e3d3769f22242f84f6e65524e6",
+  "accepted_dependencies": {
+    "native_TX1": "7dd3/1595/ZIPe797 qualified4ab16fb9 (31distinctA/16B), ROOTintegrated447274bdCLOSED0",
+    "durable_R2": "9a5e/1592/ZIPac0d qualifiedad097eac/ROOTe528CLOSED0",
+    "original_OMS_fill": "196436a3 A20distinct/B16 plusACKED13 held; originalF1F2F3F4F5/effects/testassertions retained",
+    "rate_metadata": "Exactsinglefile6acc9e93 transferredf4a6183aa/proofe3eeddfb, originalallclass/functionAST +10modulevalues/order preserved; actualE10A21/B89 reused, no broadE10merge"
+  },
+  "actual_missing_boundary": "OMS.fill original _commit_new_fill updates actualSQLH1 snapshot while currentfinancialcheckpoint/native root staysold. Realfinancial _read/is_durable/restart rightlyrefusesmismatch. Needs sameactualFULLtransaction, notsecond unrelatedpersist or memoryauditTap inference.",
+  "finite_goal": [
+    "Actual OMS read-only prepares typed exact fill facts from current auditedOrderRow/H1/FillRow and original _stream_fill/_reservation_outcome/_duplicate_fill; no SQL effect or exchange-derived event replay from outbox. Freshfacts contain originalFILL/optionalTERMINAL; retainedduplicate containsno newlifecycleevents and originaldurableeffectdata.",
+    "NEW pureDomain exec_publication DTO is sealed to exactOMS issuer/opaqueoriginalWriter and immutablepayloadfingerprint; no Store/risk/Execution import or IOpublisher inDomain.",
+    "Service composes actualOMS +existingDurableRiskPublication; issue a closed NativeOutcomeStore binding inriskmodule to actualoriginalOMS fixedpublish/verify MethodTypes after exactsameoriginalWriter checks. No Risk\u2192Execution/Store imports, callerbool/arbitraryledger or genericcallback.",
+    "Native durable owner derives completeRoot candidatechain with originalH1 Fill/Terminal algorithms under originalrootCAS; cash/receipts/context/state/records remainnativefullcontract. OnlyafteractualStorecommit does finalrootpublish.",
+    "Fixed actualOMS publisher targets capturedoriginalWriter and hiddenlocalOMS/Storehelpers; oneFULLtransaction runs originalpending fill body (originalalloracles/effectorder), completefinancialcheckpointchain (+1revision/sequence per nativeH1step, sameonephysicalcommit), validates finalactualSQLledger and financialroot. No awaitinsideSQL/workerRisklockinversion.",
+    "Legacy publicOMS.fill refuses actualfinancialpublicationStore ratherthanmutatingH1behindnativefinancialowner; originallegacyfillableStorewithoutfinancialpublication retainsoriginalbody/guards. No bypassflag.",
+    "Return originalFillTransition data onlyafteractualcommit; preconstructtypedcopiesbeforelinearization. Preserve PROTECT_FILL\u2192VERIFY_ORDER tuple/order/nativeFillRowdedupe/receive-metadata/reopen/rollback/currentrecord semantics; actualGuard/Recon execution remainsOPEN."
+  ],
+  "architecture": "Existing exactsrc/trader/execution/oms.py classOMS grant atscope.py901-907 covers Store/outbox only; no scope.py/test_tripwires edits needed. Appendexact newDTO/binding constructor+issuer origins to ownedtest_exec_static only, alloldrules held.",
+  "disjoint_ROOT": [
+    "src/trader/execution/dispatch.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "src/trader/store/journal_db.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "disjoint_frozen": [
+    "src/trader_domain/canonical_json.py",
+    "src/trader_domain/risk_records.py",
+    "src/trader_domain/rate_budget.py"
+  ],
+  "verification": "MeaningfulactualEntry\u2192markSent/ACK\u2192partial/fullnativeOMS, SQLrollbackafteroutbox/finalcheckpoint, exactduplicates/changedreceivemeta/reopen/currentrecord, actualforeignWriter/CAS/legacybypassrefusal; oldfilloracles/payloads held. FrozenASTselectors/request+allsourceZIPimageidentity beforefirstnative. Runonlynew/failed/actuallyaffected, preserve oldqualifiedevidence.",
+  "native_before_claim": 0,
+  "phase_status": "No wholeE11/P5/P6 acceptance/Engine/protection/Recon/admission/supplier/SI5/authority/release claim. UserwantsONLY5/6fullclosure; nextactualproducer priority, no slicesreviewhold."
+}

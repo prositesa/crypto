@@ -1,0 +1,50 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-SI5_FRAME_DEADLINE_REMOVED\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:52:09.169649+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78248,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.7,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 4.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
+              "kind": "failed",
+              "fingerprint": "28b5283ffea1e861830ac24dfc2c8059c93dcbd01739842aadaf9bf6c7efa773",
+              "lines": [
+                "E           Failed: DID NOT RAISE FrameError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

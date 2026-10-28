@@ -1,0 +1,52 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_REFUSED_SOCKET_NOT_CLOSED\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:49:48.192816+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 70012,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.4,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+              "kind": "failed",
+              "fingerprint": "9756ecdce3b10d6436f0df56b240771a18f44eb69d14984c72cff89d7cec0188",
+              "lines": [
+                "E           AssertionError: assert 13 == -1",
+                "E            +  where 13 = <built-in method fileno of socket object at 0x?>()",
+                "E            +    where <built-in method fileno of socket object at 0x?> = <socket.socket fd=13, family=1, type=1, proto=0, laddr=b'\\x00si5-peer-a01e7bbd6cd14cca9b9e07a5f6d8dd19'>.fileno"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

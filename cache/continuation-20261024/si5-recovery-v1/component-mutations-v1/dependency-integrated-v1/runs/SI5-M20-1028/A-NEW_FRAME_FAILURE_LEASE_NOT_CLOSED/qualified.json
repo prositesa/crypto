@@ -1,0 +1,19 @@
+{
+  "name": "A-NEW_FRAME_FAILURE_LEASE_NOT_CLOSED",
+  "leg": "A",
+  "selectors": [
+    "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot"
+  ],
+  "expected_ids": [
+    "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot"
+  ],
+  "outcomes": {
+    "failed": 1
+  },
+  "exit": 1,
+  "raw_sha256": "bb3d30123e20cbabd9a13fe7e87a42d45a6b75826f222b019f0a566000613436",
+  "log_sha256": "c27a53d72d44fda224fd9885b3c70098e65fbfec9834870c34f87fa76eab21fb",
+  "observation_sha256": "12661bc15546df748e86d737ccf724720746eaad7f8ed6faa6211592b1ea6018",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

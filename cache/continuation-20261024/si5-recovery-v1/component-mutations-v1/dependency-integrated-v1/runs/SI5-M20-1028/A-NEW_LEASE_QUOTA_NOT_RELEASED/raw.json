@@ -1,0 +1,51 @@
+{
+  "name": "trader-linux-slot-1",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\dependency-integrated-v1\\runs\\SI5-M20-1028\\A-NEW_LEASE_QUOTA_NOT_RELEASED\\container.log",
+  "result": {
+    "started_utc": "2026-10-28T17:50:15.841987+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 69868,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.6,
+        "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}",
+        "files": 1557,
+        "directories": 160,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+              "kind": "failed",
+              "fingerprint": "80aec977e83d9f86083e1616110fd867db7a4bae48ac742b8d0fdecb5fbaace9",
+              "lines": [
+                "E           assert 1 == 0",
+                "E            +  where 1 = <trader_safebox.gate.admission.Admission object at 0x?>.connection_count"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

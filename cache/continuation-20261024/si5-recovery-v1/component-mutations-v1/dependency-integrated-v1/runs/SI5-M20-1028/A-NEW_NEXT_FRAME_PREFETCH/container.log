@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=d479226551f7a811047acb529e739e1454949ce3ad645983dc520f88c52c5d42 tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_split_prefix_and_two_frames_never_prefetch_the_next_frame ________
+
+    @native
+    def test_split_prefix_and_two_frames_never_prefetch_the_next_frame() -> None:
+        body = golden()
+        data = framed(body)
+        pool = Admission("sbox.sock", peer_auth="uid")
+        with (
+            native_peer(1001, data[:1], later=[(0.01, data[1:3]), (0.01, data[3:] + data)]) as (raw, _),
+            pool.accept(raw) as lease,
+        ):
+            first = read_write(lease, clock=SystemClock())
+            assert first.request_id == "SYNTHETIC_E7_REQUEST"
+            with socket.socket(fileno=os.dup(raw.fileno())) as observer:
+>               assert observer.recv(len(data), socket.MSG_PEEK) == data
+E               assert b'\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"intent_id":null,"params":{"origClientOrderId":"SYNTHETIC_E7_CID","symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}' == b'\x00\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"intent_id":null,"params":{"origClientOrderId":"SYNTHETIC_E7_CID","symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}'
+E                 
+E                 At index 1 diff: b'\x01' != b'\x00'
+E                 
+E                 Full diff:
+E                 - (b'\x00\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SY'
+E                 ?    ----
+E                 + (b'\x00\x01\x17{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYN'
+E                 ?                                                                            +
+E                 -  b'NTHETIC_E7_CANCEL","envelope":null,"intent_id":null,"params":{"origClientOrd'
+E                 ?    -
+E                 +  b'THETIC_E7_CANCEL","envelope":null,"intent_id":null,"params":{"origClientOrde'
+E                 ?                                                                               +
+E                 -  b'erId":"SYNTHETIC_E7_CID","symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQU'
+E                 ?    -
+E                 +  b'rId":"SYNTHETIC_E7_CID","symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUE'
+E                 ?                                                                               +
+E                 -  b'EST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}')
+E                 ?    -
+E                 +  b'ST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}')
+
+tests/safebox/gate/test_conn.py:90: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame
+1 failed in 1.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:52:36.262691+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77752, "steps": {"snapshot": {"exit": 0, "seconds": 17.3, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame", "kind": "failed", "fingerprint": "74c6a72fcd872a4595024a6fb0ee67f48c0d6ca310df69f80881b84cf650fe50", "lines": ["E               assert b'\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SYNTHETIC_E7_CANCEL\",\"envelope\":null,\"intent_id\":null,\"params\":{\"origClientOrderId\":\"SYNTHETIC_E7_CID\",\"symbol\":\"BTCUSDT\"},\"request_id\":\"SYNTHETIC_E7_REQUEST\",\"segment\":\"fapi\",\"venue\":\"BINANCE\"},\"v\":1,\"verb\":\"gate.write\"}' == b'\\x00\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SYN", "E", "E                 At index 1 diff: b'\\x01' != b'\\x00'", "E", "E                 Full diff:", "E                 - (b'\\x00\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SY'", "E                 ?    ----", "E                 + (b'\\x00\\x01\\x17{\"payload\":{\"client_id\":\"SYNTHETIC_E7_CID\",\"endpoint_id\":\"SYN'", "E                 ?                                                                            +", "E                 -  b'NTHETIC_E7_CANCEL\",\"envelope\":null,\"intent_id\":null,\"params\":{\"origClientOrd'", "E                 ?    -", "E                 +  b'THETIC_E7_CANCEL\",\"envelope\":null,\"intent_id\":null,\"params\":{\"origClientOrde'", "E                 ?                                                                               +", "E                 -  b'erId\":\"SYNTHETIC_E7_CID\",\"symbol\":\"BTCUSDT\"},\"request_id\":\"SYNTHETIC_E7_REQU'", "E                 ?    -", "E                 +  b'rId\":\"SYNTHETIC_E7_CID\",\"symbol\":\"BTCUSDT\"},\"request_id\":\"SYNTHETIC_E7_REQUE'", "E                 ?                                                                               +", "E                 -  b'EST\",\"segment\":\"fapi\",\"venue\":\"BINANCE\"},\"v\":1,\"verb\":\"gate.write\"}')", "E                 ?    -", "E                 +  b'ST\",\"segment\":\"fapi\",\"venue\":\"BINANCE\"},\"v\":1,\"verb\":\"gate.write\"}')"]}], "skips": {}}}}}

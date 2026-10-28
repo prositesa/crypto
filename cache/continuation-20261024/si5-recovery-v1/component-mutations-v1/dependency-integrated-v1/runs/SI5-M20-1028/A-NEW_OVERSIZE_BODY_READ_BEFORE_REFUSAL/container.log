@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=aa393b56b241bc546979b03e4038ba35f72ea3eee6d623c7c841464a0dcc7c8f tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_oversize_prefix_refuses_before_reading_or_allocating_body[65537] _____
+
+length = 65537
+
+    @native
+    @pytest.mark.parametrize("length", [0, 65537, 2**32 - 1])
+    def test_oversize_prefix_refuses_before_reading_or_allocating_body(length: int) -> None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        marker = b"body must remain queued"
+        with (
+            native_peer(1001, length.to_bytes(4, "big") + marker) as (raw, _),
+            socket.socket(fileno=os.dup(raw.fileno())) as observer,
+        ):
+            lease = pool.accept(raw)
+>           with pytest.raises(FrameError, match="length refused"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'length refused'
+E             Actual message: 'frame read failed'
+
+tests/safebox/gate/test_conn.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]
+1 failed in 2.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T17:51:38.395126+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78524, "steps": {"snapshot": {"exit": 0, "seconds": 20.5, "tail": "{\"files\": 1557, \"directories\": 160, \"skipped\": 0}", "files": 1557, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]", "kind": "failed", "fingerprint": "35b27349a04cae9aec00d1102afbaa179d1aae30f08fe654b262ad0b932579ff", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'length refused'", "E             Actual message: 'frame read failed'"]}], "skips": {}}}}}

@@ -137,59 +137,42 @@ BEFORE_PHASE_10_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
 ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
-    (
-        "src/trader/adapters/binance/trade_endpoints.py",
-        "SCOPE-STREAM",
-        "literal '/dapi/v1/algoOrder'",
-    ),
-    (
-        "src/trader/adapters/binance/trade_endpoints.py",
-        "SCOPE-STREAM",
-        "literal '/dapi/v1/leverage'",
-    ),
-    (
-        "src/trader/adapters/binance/trade_endpoints.py",
-        "SCOPE-STREAM",
-        "literal '/dapi/v1/marginType'",
-    ),
-    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/dapi/v1/order'"),
-    (
-        "src/trader/adapters/binance/trade_endpoints.py",
-        "SCOPE-STREAM",
-        "literal '/fapi/v1/algoOrder'",
-    ),
-    (
-        "src/trader/adapters/binance/trade_endpoints.py",
-        "SCOPE-STREAM",
-        "literal '/fapi/v1/leverage'",
-    ),
-    (
-        "src/trader/adapters/binance/trade_endpoints.py",
-        "SCOPE-STREAM",
-        "literal '/fapi/v1/marginType'",
-    ),
-    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
-    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
-    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
-    ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
-    ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
-    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
-    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
-    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
-    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
-    ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
-    ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
-    ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
-    ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
-    ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
-    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
-    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
-    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
-    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
-    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
-    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
-    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
-    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/algoOrder'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/leverage'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/marginType'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/order'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/algoOrder'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/leverage'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/marginType'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'DELETE'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'POST'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'PUT'"),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-STREAM', "literal 'newOrderRespType'"),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines amend_order'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines cancel_order'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines set_leverage'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines set_margin_type'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines submit_order'),
+    ('src/trader/admin/audit/audit.py', 'SCOPE-LATER', 'class Audit'),
+    ('src/trader/bus/outbox.py', 'SCOPE-LATER', 'class Bus'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls amend_order'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls cancel_order'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls set_leverage'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls set_margin_type'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls submit_order'),
+    ('src/trader/execution/ejournal.py', 'SCOPE-LATER', 'class EmergencyJournal'),
+    ('src/trader/execution/oms.py', 'SCOPE-LATER', 'class OMS'),
+    ('src/trader_domain/exec_journal.py', 'SCOPE-STREAM', "literal 'listenkey'"),
+    ('src/trader_domain/recon_model.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'),
+    ('src/trader_domain/user_events.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'),
+    ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'ListenKeyExpired'"),
+    ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'listenKeyExpired'"),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines amend_order'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines cancel_order'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines set_leverage'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines set_margin_type'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines submit_order'),
 )
 PHASE_5_LATER_ROWS = frozenset(
     {
@@ -374,10 +357,15 @@ def test_nothing_that_trades_is_granted() -> None:
         if grant.rule == "SCOPE-TRADE"
     }
     assert granted_trade == allowed
-    # E1 owns five port definitions; E8 owns five keyless builder definitions, no write calls.
+    # E1 owns five port definitions; E8 owns five keyless builder definitions; E11 owns five exact native dispatcher call grants.
     assert {
         (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
     } == {
+        ('src/trader/execution/dispatch.py', 'calls amend_order'),
+        ('src/trader/execution/dispatch.py', 'calls cancel_order'),
+        ('src/trader/execution/dispatch.py', 'calls set_leverage'),
+        ('src/trader/execution/dispatch.py', 'calls set_margin_type'),
+        ('src/trader/execution/dispatch.py', 'calls submit_order'),
         ("src/trader_domain/venue_ports.py", "defines amend_order"),
         ("src/trader_domain/venue_ports.py", "defines cancel_order"),
         ("src/trader_domain/venue_ports.py", "defines set_leverage"),
@@ -486,7 +474,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 31
+    assert len(PHASE_5_GRANTS) == 38
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -502,68 +490,43 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         PINNED_PHASE_5_RESTRICTED
     )
     assert PINNED_PHASE_5_RESTRICTED == (
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/dapi/v1/algoOrder'",
-        ),
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/dapi/v1/leverage'",
-        ),
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/dapi/v1/marginType'",
-        ),
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/dapi/v1/order'",
-        ),
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/fapi/v1/algoOrder'",
-        ),
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/fapi/v1/leverage'",
-        ),
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/fapi/v1/marginType'",
-        ),
-        (
-            "src/trader/adapters/binance/trade_endpoints.py",
-            "SCOPE-STREAM",
-            "literal '/fapi/v1/order'",
-        ),
-        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
-        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
-        ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
-        ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
-        ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
-        ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
-        ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
-        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
-        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
-        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
-        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
-        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
-        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
-        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
-        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
-    )
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/algoOrder'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/leverage'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/marginType'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/order'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/algoOrder'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/leverage'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/marginType'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'DELETE'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'POST'"),
+    ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'PUT'"),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-STREAM', "literal 'newOrderRespType'"),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines amend_order'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines cancel_order'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines set_leverage'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines set_margin_type'),
+    ('src/trader/adapters/binance/trade_face.py', 'SCOPE-TRADE', 'defines submit_order'),
+    ('src/trader/admin/audit/audit.py', 'SCOPE-LATER', 'class Audit'),
+    ('src/trader/bus/outbox.py', 'SCOPE-LATER', 'class Bus'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls amend_order'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls cancel_order'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls set_leverage'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls set_margin_type'),
+    ('src/trader/execution/dispatch.py', 'SCOPE-TRADE', 'calls submit_order'),
+    ('src/trader/execution/ejournal.py', 'SCOPE-LATER', 'class EmergencyJournal'),
+    ('src/trader/execution/oms.py', 'SCOPE-LATER', 'class OMS'),
+    ('src/trader_domain/exec_journal.py', 'SCOPE-STREAM', "literal 'listenkey'"),
+    ('src/trader_domain/recon_model.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'),
+    ('src/trader_domain/user_events.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'),
+    ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'ListenKeyExpired'"),
+    ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'listenKeyExpired'"),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines amend_order'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines cancel_order'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines set_leverage'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines set_margin_type'),
+    ('src/trader_domain/venue_ports.py', 'SCOPE-TRADE', 'defines submit_order'),
+)
     for grant in PHASE_5_GRANTS:
         assert (PROJECT_ROOT / grant.path).is_file(), grant.path
         assert "AR-P-05" in grant.document

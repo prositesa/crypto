@@ -1,0 +1,273 @@
+"""P5 section8 concrete fill and native-money laws; Fraction/literal oracles."""
+
+from decimal import Decimal, localcontext
+from fractions import Fraction
+
+import pytest
+
+from tests.unit.sim import NOW, core, frame, order, profile
+from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.venue_models import (
+    AlgoRequest,
+    AlgoStatus,
+    AlgoType,
+    RespType,
+    StpMode,
+    WorkingType,
+)
+
+D = Decimal
+
+
+def test_market_cap_walks_then_expires_remainder_er9() -> None:
+    engine, _ = core()
+    engine.observe(frame(asks=(("101", "1"), ("104", "2"), ("106", "9"))))
+    result = engine.accept(order(engine.profile, quantity="4"))
+    assert [(fill.quantity, fill.price) for fill in result.fills] == [
+        (D(1), D(101)),
+        (D(2), D(104)),
+    ]
+    assert result.executed_quantity == 3
+    assert result.status is OrderStatus.EXPIRED
+    assert result.expiry_reason == "9"
+    assert result.average_price(inverse=False) == 103
+    assert result.calibration == "UNCALIBRATED"
+    assert result.model_version == 1
+
+
+def test_market_best_outside_percent_price_is_rejected_without_fill() -> None:
+    engine, _ = core()
+    engine.observe(frame(asks=(("111", "5"),)))
+    result = engine.accept(order(engine.profile))
+    assert result.rejection_code == -4131
+    assert result.status is OrderStatus.REJECTED
+    assert not result.fills
+    assert engine.quantity == 0
+
+
+def test_ioc_remainder_never_survives_later_book() -> None:
+    engine, clock = core()
+    engine.observe(frame(asks=(("101", "1"),)))
+    result = engine.accept(order(engine.profile, quantity="3", price="101", tif=TimeInForce.IOC))
+    assert result.executed_quantity == 1
+    assert result.status is OrderStatus.EXPIRED
+    clock.advance_ns(1)
+    engine.observe(frame(sequence=2, now=clock.now_utc_ns(), asks=(("100", "9"),)))
+    assert engine.orders[result.order_id] == result
+    assert engine.quantity == 1
+
+
+def test_fok_failure_is_atomic_and_does_not_consume_liquidity() -> None:
+    engine, _ = core()
+    engine.observe(frame(asks=(("101", "1"),)))
+    before = engine.wallet, engine.collateral, engine.quantity
+    refused = engine.accept(order(engine.profile, quantity="2", price="101", tif=TimeInForce.FOK))
+    assert refused.rejection_code == -5021
+    assert not refused.fills
+    assert (engine.wallet, engine.collateral, engine.quantity) == before
+    accepted = engine.accept(order(engine.profile, serial=2, price="101", tif=TimeInForce.FOK))
+    assert accepted.status is OrderStatus.FILLED
+    assert accepted.executed_quantity == 1
+
+
+@pytest.mark.parametrize("side,price", [(Side.BUY, "101"), (Side.SELL, "99")])
+def test_crossing_gtx_rejected_even_on_touch(side: Side, price: str) -> None:
+    engine, _ = core()
+    engine.observe(frame())
+    result = engine.accept(order(engine.profile, side=side, price=price, tif=TimeInForce.GTX))
+    assert result.status is OrderStatus.REJECTED
+    assert result.rejection_code == -5022
+    assert not result.fills
+
+
+def test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget() -> None:
+    engine, clock = core()
+    engine.observe(frame())
+    first = engine.accept(order(engine.profile, quantity="2", price="100", tif=TimeInForce.GTC))
+    second = engine.accept(
+        order(engine.profile, serial=2, quantity="2", price="100", tif=TimeInForce.GTC)
+    )
+    clock.advance_ns(1)
+    engine.observe(
+        frame(sequence=2, now=clock.now_utc_ns(), bids=(("98", "5"),), asks=(("100", "5"),))
+    )
+    assert not engine.orders[first.order_id].fills
+    assert not engine.orders[second.order_id].fills
+    clock.advance_ns(1)
+    engine.observe(
+        frame(sequence=3, now=clock.now_utc_ns(), bids=(("98", "5"),), asks=(("99", "3"),))
+    )
+    a, b = engine.orders[first.order_id], engine.orders[second.order_id]
+    assert a.executed_quantity == 2
+    assert b.executed_quantity == 1
+    assert all(fill.price == 100 and fill.maker for fill in (*a.fills, *b.fills))
+    engine.advance()
+    assert engine.orders[second.order_id].executed_quantity == 1
+    assert sum(fill.commission for fill in (*a.fills, *b.fills)) == D("0.06")
+
+
+def test_gtd_cancels_at_exact_expiry_and_latency_uses_later_book() -> None:
+    p = profile(latency_ns=2_000_000)
+    engine, clock = core(p)
+    engine.observe(frame())
+    delayed = engine.accept(
+        order(p, price="102", tif=TimeInForce.GTD, good_till_date_ms=NOW // 1_000_000 + 1)
+    )
+    assert not delayed.fills
+    clock.advance_ns(1_000_000)
+    engine.advance()
+    assert engine.orders[delayed.order_id].status is OrderStatus.CANCELED
+    market = engine.accept(order(p, serial=2))
+    clock.advance_ns(2_000_000)
+    engine.observe(frame(sequence=2, now=clock.now_utc_ns(), asks=(("103", "2"),)))
+    assert engine.orders[market.order_id].fills[0].price == 103
+
+
+def test_reduce_only_closes_without_flipping_and_wrong_side_expires() -> None:
+    engine, _ = core()
+    engine.observe(frame())
+    engine.accept(order(engine.profile, quantity="2"))
+    wrong = engine.accept(order(engine.profile, serial=2, reduce_only=True))
+    assert not wrong.fills
+    assert engine.quantity == 2
+    closing = engine.accept(
+        order(engine.profile, serial=3, quantity="5", side=Side.SELL, reduce_only=True)
+    )
+    assert closing.executed_quantity == 2
+    assert engine.quantity == 0
+    assert closing.status is OrderStatus.EXPIRED
+    assert sum(fill.realized_pnl for fill in closing.fills) == -4
+
+
+def test_inverse_contract_vwap_and_coin_pnl_use_harmonic_price() -> None:
+    p = profile(inverse=True, fee="0")
+    engine, _ = core(p)
+    engine.observe(frame(mark="100", asks=(("100", "1"), ("104", "1")), bids=(("99", "5"),)))
+    filled = engine.accept(order(p, quantity="2"))
+    expected = Fraction(2) / (Fraction(1, 100) + Fraction(1, 104))
+    actual = filled.average_price(inverse=True)
+    assert actual is not None
+    assert abs(Fraction(actual) - expected) < Fraction(1, 10**390)
+    assert engine.entry_price == actual
+    closing = engine.accept(order(p, serial=2, quantity="2", side=Side.SELL, reduce_only=True))
+    pnl = Fraction(100) * (Fraction(1, 100) + Fraction(1, 104) - Fraction(2, 99))
+    assert abs(Fraction(sum(fill.realized_pnl for fill in closing.fills)) - pnl) < Fraction(
+        1, 10**25
+    )
+    assert engine.quantity == 0
+
+
+def test_margin_rejection_rolls_back_all_accounting_and_book() -> None:
+    engine, _ = core(collateral="1")
+    engine.observe(frame())
+    before = engine.quantity, engine.wallet, engine.collateral, engine.entry_price
+    refused = engine.accept(order(engine.profile, quantity="10"))
+    assert refused.status is OrderStatus.REJECTED
+    assert refused.rejection_code == -2019
+    assert (engine.quantity, engine.wallet, engine.collateral, engine.entry_price) == before
+    assert not engine.fills
+
+
+def test_funding_sign_and_exact_once_native_asset() -> None:
+    engine, _ = core(profile(fee="0"))
+    engine.observe(frame())
+    engine.accept(order(engine.profile, quantity="2"))
+    before = engine.wallet
+    income = engine.funding("fund-1", D("0.001"), utc_ns=NOW)
+    assert income.amount == D("-0.2")
+    assert engine.wallet == before - D("0.2")
+    assert income.income_type == "FUNDING_FEE"
+    with pytest.raises(ValueError, match="twice"):
+        engine.funding("fund-1", D("0.001"), utc_ns=NOW)
+
+
+def test_synthetic_liquidation_uses_mark_bracket_and_explicit_fee() -> None:
+    engine, clock = core(profile(fee="0"), collateral="11")
+    engine.observe(frame())
+    engine.accept(order(engine.profile))
+    boundary = engine.liquidation_price()
+    assert boundary is not None
+    assert abs(Fraction(boundary) - Fraction(90, 1) / Fraction(99, 100)) < Fraction(1, 10**390)
+    clock.advance_ns(1)
+    engine.observe(
+        frame(
+            sequence=2,
+            now=clock.now_utc_ns(),
+            mark="90",
+            bids=(("89", "9"),),
+            asks=(("91", "9"),),
+            contract="90",
+        )
+    )
+    closing = engine.fills[-1]
+    assert closing.liquidation
+    assert closing.price == 90
+    assert closing.quantity == 1
+    assert closing.commission == D("1.125")
+    assert engine.quantity == 0
+    assert closing.order_id.startswith("autoclose-PAPER-")
+
+
+def test_stop_gap_triggers_market_after_latency_never_at_trigger() -> None:
+    p = profile(latency_ns=1)
+    engine, clock = core(p)
+    engine.observe(frame())
+    opening = engine.accept(order(p))
+    clock.advance_ns(1)
+    engine.advance()
+    assert engine.orders[opening.order_id].status is OrderStatus.FILLED
+    base = order(p, serial=2, side=Side.SELL)
+    stop = AlgoRequest(
+        scope=base.scope,
+        key=base.key,
+        dispatch_key=base.dispatch_key,
+        envelope=None,
+        client_id=base.client_id,
+        side=base.side,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        algo_type=AlgoType.STOP_MARKET,
+        quantity=None,
+        trigger_price=D(98),
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=False,
+        close_position=True,
+        price_protect=False,
+        callback_rate=None,
+        activation_price=None,
+    )
+    conditional = engine.conditional(stop)
+    clock.advance_ns(1)
+    engine.observe(
+        frame(
+            sequence=2,
+            now=clock.now_utc_ns(),
+            mark="95",
+            bids=(("94", "10"),),
+            asks=(("96", "10"),),
+            contract="95",
+        )
+    )
+    triggered = engine.algos[conditional.algo_id]
+    assert triggered.status is AlgoStatus.TRIGGERED
+    assert triggered.child_order_id is not None
+    assert not engine.orders[triggered.child_order_id].fills
+    clock.advance_ns(1)
+    engine.advance()
+    assert engine.orders[triggered.child_order_id].fills[0].price == 94
+    assert engine.quantity == 0
+
+
+def test_ambient_decimal_context_does_not_change_engine_money() -> None:
+    outputs = []
+    for precision in (6, 28, 80):
+        with localcontext() as context:
+            context.prec = precision
+            engine, _ = core()
+            engine.observe(frame())
+            filled = engine.accept(order(engine.profile, quantity="1.123"))
+            outputs.append((engine.wallet, engine.entry_price, filled.fills))
+    assert outputs[0] == outputs[1] == outputs[2]

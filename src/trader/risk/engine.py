@@ -21,13 +21,16 @@ the EmergencyJournal default are Phase 4 memory sinks; the durable store is Phas
 Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
-from contextlib import suppress
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from typing import Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
 
+from trader.risk.durable_repository import DurableRiskRepository
+from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.inputs import GuardSelection, NativeStageA, RepositoryClock, RiskCollector
 from trader.risk.memory_store import (
     AdmissionStamp,
@@ -853,6 +856,57 @@ class RiskEngine:
         whose unit the store itself refuses (InvalidCommit, a pending virtual book) is refused
         CALC_FAILURE and not counted."""
         return self._audit_failures
+
+    @asynccontextmanager
+    async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:
+        """Hold the native book admission lease around an uncommitted E11 entry.
+
+        All calculations, independent approval verification and v2 context capture
+        come from the original decision path. Only the native FULL publisher may
+        commit this data; returning it does not grant dispatch or LIVE authority.
+        """
+        repository = self._repository
+        if type(repository) is not DurableRiskRepository:
+            raise InvalidCommit("prepared entry requires the actual native durable owner")
+        original = _model(TradeIntent, intent)
+        if original.action not in ENTRY_ACTIONS:
+            raise InvalidCommit("native entry preparation requires an entry action")
+        async with repository.admission(original.book):
+            known = repository.lookup(EvaluationRequest(original))
+            unit = None
+            if known is None:
+                for _attempt in range(_ATTEMPTS):
+                    step = await self._decide(original)
+                    if isinstance(step, _Unit):
+                        if step.reducing:
+                            raise InvalidCommit("an entry preparation cannot publish a reduction")
+                        unit = step.unit
+                        break
+                    if isinstance(step, _Plain):
+                        snapshot = _increasing_view(repository, original.book)
+                        cited = step.citations
+                        record = check_record(
+                            original,
+                            step.answer.verdict,
+                            prev_hash=snapshot.stamp.audit_head,
+                            at_utc_ns=step.at_utc_ns,
+                            ceiling_set_sha256=cited.ceiling_set_sha256,
+                            guard_facts_sha256=cited.guard_facts_sha256,
+                            facts_seq=cited.facts_seq,
+                        )
+                        unit = _Under(EvaluationRequest(original)).unit(
+                            snapshot.stamp, step.answer, (record,), None, None, snapshot.ledger
+                        )
+                        break
+                if unit is None:
+                    raise InvalidCommit("native entry preparation lost every bounded race")
+            prepared = _issue_prepared_entry(
+                repository, repository._capture_root(), original, unit, known  # noqa: SLF001 - native pointer identity
+            )
+            try:
+                yield prepared
+            finally:
+                _retire_prepared_entry(prepared)
 
     async def evaluate(self, intent: TradeIntent) -> GateAnswer:
         """Judge ``intent``, commit its record BEFORE answering, and reserve an approved entry.

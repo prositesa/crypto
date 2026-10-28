@@ -1,0 +1,246 @@
+{
+  "label": "P6-SI4-BOUNDED-FULL-20261028",
+  "run": "run-0001",
+  "head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "policy": {
+    "mode": "strict",
+    "allowed_nonwindows_skips": []
+  },
+  "containers": {
+    "tools": {
+      "started_utc": "2026-10-28T11:44:06.158314+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 178448,
+      "durations": {
+        "snapshot": 20.2,
+        "install": 2.5,
+        "ruff-check": 0.4,
+        "ruff-format": 0.1,
+        "mypy": 4.4,
+        "lint-imports": 2.0,
+        "lock-verify": 0.4
+      }
+    },
+    "pytest-B": {
+      "started_utc": "2026-10-28T11:57:54.729089+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1102028,
+      "durations": {
+        "snapshot": 14.6,
+        "install": 3.7,
+        "pytest-B": 4572.4
+      }
+    },
+    "pytest-A": {
+      "started_utc": "2026-10-28T11:57:54.229466+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1101336,
+      "durations": {
+        "snapshot": 15.0,
+        "install": 3.8,
+        "pytest-A": 4572.4
+      }
+    }
+  },
+  "counts": {
+    "pytest-B": {
+      "passed": 40058
+    },
+    "pytest-A": {
+      "passed": 40058
+    }
+  },
+  "head_provenance": "Exact source head of validated immutable Git archive manifest; archive filesystem has no .git",
+  "source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+  "archive_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+  "files": 1546,
+  "judge_sha256": "941373e7e981b763e32b0f3dc8e1ddb0d5461d60bda0ceb9081ce8b8b6fcf63f",
+  "mode": "official-full-A-B-reusing-actual-same-source-tools",
+  "reused_tools": {
+    "qualified": true,
+    "source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+    "actual_run_label": "P6-SI4-OWN4-TOOLS-20261028",
+    "outer_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\linux-result.json",
+      "sha256": "43ad02f98f6ea46e93d4914e41ae8b0e7cfa920fdde69925da46090542c93728"
+    },
+    "raw_log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\linux-tools.log",
+      "sha256": "a607280f5364428a8efdcd85ec7dc678f0119a617981d3991abcf210ef0834c2"
+    },
+    "summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-BOUNDED-ACCEPTANCE-SOURCE-20261028\\source\\.cache\\linux-gate\\P6-SI4-OWN4-TOOLS-20261028\\run-0001\\summary.json",
+      "sha256": "8275aadcca73e5e5504e0f810eeb40d959f5aadba9198156f2694e351358ee22"
+    },
+    "qualification": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\native-qualified.json",
+      "sha256": "77d4cf3a65b3e3ba2d86501781da9921cc7c33cdc5fa3f245c095172fd3e7273"
+    },
+    "disposition": "Actual full required SAME source tools retained with original timestamps/results; never fabricated as freshly executed by A/B adapter"
+  },
+  "actual_raw_results": {
+    "tools": {
+      "started_utc": "2026-10-28T11:44:06.158314+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 178448,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 20.2,
+          "tail": "{\"files\": 1546, \"directories\": 158, \"skipped\": 0}",
+          "files": 1546,
+          "directories": 158,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.5,
+          "tail": ""
+        },
+        "ruff-check": {
+          "exit": 0,
+          "seconds": 0.4,
+          "tail": "All checks passed!"
+        },
+        "ruff-format": {
+          "exit": 0,
+          "seconds": 0.1,
+          "tail": "1164 files already formatted"
+        },
+        "mypy": {
+          "exit": 0,
+          "seconds": 4.4,
+          "tail": "Success: no issues found in 1139 source files",
+          "errors": []
+        },
+        "lint-imports": {
+          "exit": 0,
+          "seconds": 2.0,
+          "tail": "Contracts\n---------\n\nAnalyzed 466 files, 3791 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."
+        },
+        "lock-verify": {
+          "exit": 0,
+          "seconds": 0.4,
+          "tail": "lock files: OK"
+        }
+      }
+    },
+    "pytest-B": {
+      "started_utc": "2026-10-28T11:57:54.729089+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1102028,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 14.6,
+          "tail": "{\"files\": 1546, \"directories\": 158, \"skipped\": 0}",
+          "files": 1546,
+          "directories": 158,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 3.7,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 4572.4,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 40058
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "pytest-A": {
+      "started_utc": "2026-10-28T11:57:54.229466+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 1101336,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 15.0,
+          "tail": "{\"files\": 1546, \"directories\": 158, \"skipped\": 0}",
+          "files": 1546,
+          "directories": 158,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 3.8,
+          "tail": ""
+        },
+        "pytest-A": {
+          "exit": 0,
+          "seconds": 4572.4,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 40058
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    }
+  },
+  "tools_rerun": false,
+  "binding_before": {
+    "bundle_sha256": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+    "controls_sha256": "b28de248670e0bdee409fd23bc78e0e7ecc61d71c6af5ebc120a8894205e3630",
+    "root_release_sha256": "29d4f2c256eddf16b12ee7b25ba1408b9884b386833b692a0dd787ed498bedde"
+  },
+  "binding_after": {
+    "bundle_sha256": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+    "controls_sha256": "b28de248670e0bdee409fd23bc78e0e7ecc61d71c6af5ebc120a8894205e3630",
+    "root_release_sha256": "29d4f2c256eddf16b12ee7b25ba1408b9884b386833b692a0dd787ed498bedde"
+  },
+  "binding_bytes_held": true,
+  "root_release": {
+    "authority": "ROOT",
+    "source": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+    "bundle_sha256": "ccf4ca10e120d9a7301a8acd315071476ed4ff2c9d89c081c6a6e832f4c2a87b",
+    "allowed_runs": [
+      "full-A-B",
+      "official-ARM46"
+    ],
+    "independent_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\typing-repair-v1\\closure-preparation-v1\\root-adapter-review.json",
+      "sha256": "c39c046398f756edbd685dd3894f6cf82dbe9964a2685d4a6aec9de11fa48674"
+    },
+    "source_scope": "BoundedPR37signing/keycustody +requiredARM46/canary evidence; no source expansion.",
+    "repeat_policy": "Reuse finalactualtools a607280f/sourceca7e, run only missingcompleteA/B andARM46; mutation22notreleased. QualifiedPRmerges immediatelyonceactualgates/review/sourcecomplete, fullphaseacceptance separate."
+  },
+  "process_exits": {
+    "pytest-B": 0,
+    "pytest-A": 0
+  },
+  "source_and_image_before_after_held": true,
+  "verdict": "GREEN",
+  "findings": [],
+  "notes": []
+}

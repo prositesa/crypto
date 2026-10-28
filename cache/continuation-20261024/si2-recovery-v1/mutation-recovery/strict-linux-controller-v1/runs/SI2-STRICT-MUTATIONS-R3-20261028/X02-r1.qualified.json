@@ -1,0 +1,32 @@
+{
+  "name": "X02-r1",
+  "selectors": [
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar"
+  ],
+  "expected_node_ids": [
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ENTL0100000000000000000000000000]",
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[ent-L010000000000000000000000000]",
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL01000000000000000000000000000]",
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000I]",
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entL010000000000000000000000000]",
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entX0100000000000000000000000000]",
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[entl0100000000000000000000000000]",
+    "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]"
+  ],
+  "pytest_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 7
+  },
+  "problems": [],
+  "causal_classification": {
+    "primary_assertion_ids": [
+      "tests/safebox/test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]"
+    ],
+    "ancillary_not_credited_ids": [],
+    "semantic_contract_breach_ids": []
+  },
+  "official_sha256": "1ae208054b2088c246f0e8c9559ca43a664386cb034c5d68feacdf7a203fe4e9",
+  "observation_sha256": "8d1c24e0666270faa809a8048b83ad93591c225d335fc31adc1c1d207303116f",
+  "log_sha256": "f7c16e5a2e8d83f8b67591900bd3c4d82cfb6985d3dee3c1937811bbbdfc51a4"
+}

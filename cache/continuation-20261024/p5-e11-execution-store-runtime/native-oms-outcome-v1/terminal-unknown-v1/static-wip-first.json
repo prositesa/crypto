@@ -1,0 +1,49 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/execution/oms.py",
+      "src/trader/sys/service/oms_publication.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "returncode": 1,
+    "stdout": "line-too-long: Line too long (104 > 100)\n   --> tests\\architecture\\test_exec_static.py:899:101\n    |\n897 |         (\n898 |             (\n899 |                 \"from trader.risk.durable_repository import _issue_native_order_outcome_store as mint\\n\"\n    |                                                                                                     ^^^^\n900 |                 \"class NativeOmsPublication:\\n def __init__(self):\\n  mint()\"\n901 |             ),\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> tests\\architecture\\test_exec_static.py:930:101\n    |\n928 |         (\n929 |             (\n930 |                 \"from trader.risk.durable_repository import _issue_native_order_outcome_store as mint\\n\"\n    |                                                                                                     ^^^^\n931 |                 \"class NativeOmsPublication:\\n def __init__(self):\\n  mint()\"\n932 |             ),\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/execution/oms.py",
+      "src/trader/sys/service/oms_publication.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "returncode": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\mypy-cache",
+      "src/trader_domain/exec_publication.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/execution/oms.py",
+      "src/trader/sys/service/oms_publication.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "returncode": 1,
+    "stdout": "src\\trader\\execution\\oms.py:987: error: Argument 1 to \"get\" of \"dict\" has incompatible type \"OrderState | None\"; expected \"OrderState\"  [arg-type]\nsrc\\trader\\sys\\service\\oms_publication.py:41: error: Incompatible types in assignment (expression has type \"tuple[Callable[[OMS, object, bytes, tuple[bytes, ...], PreparedOrderOutcome], OrderOutcomeTransition], Callable[[OMS], None]]\", variable has type \"tuple[Callable[[OMS, object, bytes, tuple[bytes, ...], PreparedFill], FillTransition], Callable[[OMS], None]]\")  [assignment]\nFound 2 errors in 2 files (checked 6 source files)\n",
+    "stderr": ""
+  }
+]

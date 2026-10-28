@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "status": "I05_AND_S04_S06_RETAINED_NEGATIVE_INPUT_FRONTIER_QUALIFIED",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "preserved_prior_static_refusal_sha256": "951bffe0c6cb7d4379fb8fc40de4920826f052a4306a9bd5372ef5bd162509a6",
+  "I05_retained_stronger_actual_linux": [
+    {
+      "leg": "amd64-mutant",
+      "receipt_sha256": "f9a8db304d679a07a0132f866c320c060dd94651b74b4834f600a0fc332f042a",
+      "payload_sha256": "e930ec2f6d0fc23dc910d3d14e54d7ad28c94852d3b14d59b93131947248d9ec",
+      "source_before_after_equal": true,
+      "target_exact_current": true,
+      "selected_strengthened_oracle_AST_exact_after_multicontext_with_expansion": true,
+      "only_later_test_delta": "with raises: with key.view -> with raises, key.view; same ordered enter/exit semantics, all payloads/assertions held.",
+      "old_test_sha256": "29a23666b0d498b1bd8985d0432084c34b61469af9a263d49cc05fc53fdd553d",
+      "current_test_sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "first_error_lines": [
+        "E       assert 0 == 1",
+        "E        +  where 0 = sum(<generator object test_a_valid_current_key_is_wiped_when_next_key_parse_fails.<locals>.<genexpr> at 0x73d24fae09e0>)"
+      ],
+      "baseline1PASS_mutant1CALLFAIL_zeroerror_skip": true,
+      "literal_raw_sha256": "6cbc1a636f09bdc8f89d2f723015a5d458eb6f26fd7f352071377ad68da0a40d",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    {
+      "leg": "arm64-mutant",
+      "receipt_sha256": "0d471b55c886315aa9c0d44a19532c2c2e72f5dd3be1dc1d111496b1d09dbce9",
+      "payload_sha256": "e930ec2f6d0fc23dc910d3d14e54d7ad28c94852d3b14d59b93131947248d9ec",
+      "source_before_after_equal": true,
+      "target_exact_current": true,
+      "selected_strengthened_oracle_AST_exact_after_multicontext_with_expansion": true,
+      "only_later_test_delta": "with raises: with key.view -> with raises, key.view; same ordered enter/exit semantics, all payloads/assertions held.",
+      "old_test_sha256": "29a23666b0d498b1bd8985d0432084c34b61469af9a263d49cc05fc53fdd553d",
+      "current_test_sha256": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+      "first_error_lines": [
+        "E       assert 0 == 1",
+        "E        +  where 0 = sum(<generator object test_a_valid_current_key_is_wiped_when_next_key_parse_fails.<locals>.<genexpr> at 0x7843bef44ba0>)"
+      ],
+      "baseline1PASS_mutant1CALLFAIL_zeroerror_skip": true,
+      "literal_raw_sha256": "8cb47cc616cc4bcc3b6cc37653b692c591f5a0366e1e52b963d3eb139d6b933e",
+      "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e"
+    }
+  ],
+  "factory_retargeted_witnesses": [
+    {
+      "id": "S04-owned-buffer-wipe",
+      "payload_sha256": "b5ec8be147c5712cd0d0da29e1b6b328fe69a4470dcf9b30366ec2f08ad1d587",
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "old_and_current_mutated_derive_algorithm_inverse_AST_exact": true,
+      "only_test_hook_retarget_literals_inverse_whole_bytes_exact": true,
+      "tests": [
+        "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[None]"
+      ],
+      "first_error_lines": [
+        "E       assert False",
+        "E        +  where False = all(<generator object test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped.<locals>.<genexpr> at 0x7a6fd6061a80>)"
+      ],
+      "raw_stdout_sha256": "40f2f54633024351a6679a4f09340f8154111aac861133aacb00cfaabb2b475f",
+      "new_native_executed": false
+    },
+    {
+      "id": "S06-foreign-exception-context",
+      "payload_sha256": "b5ec8be147c5712cd0d0da29e1b6b328fe69a4470dcf9b30366ec2f08ad1d587",
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "old_and_current_mutated_derive_algorithm_inverse_AST_exact": true,
+      "only_test_hook_retarget_literals_inverse_whole_bytes_exact": true,
+      "tests": [
+        "test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[1]"
+      ],
+      "first_error_lines": [
+        "E           AssertionError: assert RuntimeError('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f') is None",
+        "E            +  where RuntimeError('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f') = VaultUnavailableError('vault key derivation refused').__context__",
+        "E            +    where VaultUnavailableError('vault key derivation refused') = <ExceptionInfo VaultUnavailableError('vault key derivation refused') tblen=2>.value"
+      ],
+      "raw_stdout_sha256": "e45554c16214abbabaa673fb2c2f0aaf782793fb717ad40620b32ced6fdaf22e",
+      "new_native_executed": false
+    }
+  ],
+  "private_factory_scope": "_new_hkdf/_new_aead only defer the original same SDK constructors; lazy-crypto-source-proof8ccfe5d6 and current actualfullgate4b53fae1/source1513/imageb04 qualify the new binding. These exact named negative effects map through the same inverse proof; no blanket oldcampaign acceptance.",
+  "source_implementation_or_tests_or_profiles_modified": false,
+  "fresh_mutation_executions": 0,
+  "credit": "Retained meaningful causal evidence with explicit current input qualification, not freshly executed mutants or wholeSI3 acceptance."
+}

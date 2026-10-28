@@ -1,0 +1,48 @@
+{
+  "status": "READ_ONLY_EXISTING_REQUIRED_MYPY_RED",
+  "unique_errors": 100,
+  "functions": [
+    {
+      "path": "tests/safebox/sign/__init__.py",
+      "function": "changed",
+      "diagnostics": 6
+    },
+    {
+      "path": "tests/safebox/vault/test_keys.py",
+      "function": "test_real_generation_and_standard_public_verifier",
+      "diagnostics": 25
+    },
+    {
+      "path": "tests/safebox/vault/test_keys.py",
+      "function": "test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+      "diagnostics": 8
+    },
+    {
+      "path": "tests/safebox/vault/test_keys.py",
+      "function": "test_generation_race_uses_actual_batch_cas_and_wipes_owned_material",
+      "diagnostics": 1
+    },
+    {
+      "path": "tests/safebox/sign/test_custody.py",
+      "function": "test_native_hmac_holder_rechecks_mutated_key_id_and_secret_without_callback",
+      "diagnostics": 1
+    },
+    {
+      "path": "tests/safebox/sign/test_wsauth.py",
+      "function": "test_bybit_websocket_rsa_uses_same_native_vault_key",
+      "diagnostics": 17
+    },
+    {
+      "path": "tests/safebox/sign/test_bybit.py",
+      "function": "test_rsa_uses_pkcs1v15_sha256_not_pss",
+      "diagnostics": 34
+    },
+    {
+      "path": "tests/safebox/sign/test_binance.py",
+      "function": "test_real_si2_built_read_with_vault_ed25519_key",
+      "diagnostics": 8
+    }
+  ],
+  "source_changes": 0,
+  "native_delta": 0
+}

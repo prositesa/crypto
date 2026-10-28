@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "bounded_scope": "IntentIntake admission, idempotent in-process receipts, explicit ownership and injected RiskGate recheck",
+  "source": {
+    "head": "f42f7e056692303c5a177de6ede191e9410e8bfc",
+    "archive": ".cache/continuation-20261024/linux-archives/P5-E11-INTAKE-V2",
+    "archive_sha256": "77a30d06163c83ce09f2e92124c35d421f678e4f24377f2da4503046155d9a88",
+    "files": 1575,
+    "intake_sha256": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+    "test_sha256": "49e6f42b1d64ed4d2a0c60d2e6c8092081ebe674a9520830f18527e155dc8ccf",
+    "platform": "Linux x86_64 / Python 3.14.8",
+    "identity": "every pinned file matched at each start and after each run; the actual clean worktree matched at each start; summaries have no .git head, so the external immutable manifest supplies the source identity"
+  },
+  "legs": {
+    "A": {
+      "verdict": "GREEN",
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "log_sha256": "3ef7880618362d5d16a17c13a4d658a033daa92fc04bac393ce282af3d4b963b",
+      "result": "P5-E11-INTAKE-V2-A/result.json",
+      "summary": "source/.cache/linux-gate/P5-E11-INTAKE-V2-A/run-0001/summary.json"
+    },
+    "B": {
+      "verdict": "GREEN",
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "log_sha256": "58712858b79151e5bb6a0312150315041ab23830c02712b8de61fcf4ed4b40d5",
+      "result": "P5-E11-INTAKE-V2-B/result.json",
+      "summary": "source/.cache/linux-gate/P5-E11-INTAKE-V2-B/run-0001/summary.json"
+    }
+  },
+  "case_accounting": "14 intake cases plus 7 concretely affected real architecture/import cases in each leg; literal AST selector and reserved-request preflight passed; no automatic retry and no RateGovernor replay",
+  "tools": {
+    "verdict": "GREEN",
+    "ruff_check": "PASS",
+    "ruff_format": "1193 files already formatted",
+    "mypy_strict": "1168 source files, no issues",
+    "import_contracts": "32 kept, 0 broken",
+    "lock_verify": "PASS",
+    "log_sha256": "e1d9cbdb2fa527f8c18f1b409fcba23ad31a1b143cad02adb4653ef1090fe007",
+    "result": "P5-E11-INTAKE-V2-TOOLS/result.json",
+    "summary": "source/.cache/linux-gate/P5-E11-INTAKE-V2-TOOLS/run-0001/summary.json"
+  },
+  "evidence": ["claim.json", "first-host-diagnostic.json", "host-qualified.json", "host-protection-v2.json", "ready-v2.json", "selectors.json", "run_intake.py"],
+  "preserved_failures": "initial host fixture RED and lint/type findings retained; previous V1 archive ran no native tests and was not used as acceptance",
+  "not_accepted": [
+    "whole E11, E2 timing, Phase 5 or any later phase",
+    "engine, dispatch, OMS, production composition, persistent replay/restart deduplication or system intents",
+    "real network, venue calls, order submission, signing or LIVE authority",
+    "full authoritative phase gate, ARM, mutations, integrated independent review, verified merge or deployment"
+  ],
+  "next": "Claim the next narrow E11 component with actual existing models and Store APIs; preserve this source and evidence; do not imply phase completion or deploy"
+}

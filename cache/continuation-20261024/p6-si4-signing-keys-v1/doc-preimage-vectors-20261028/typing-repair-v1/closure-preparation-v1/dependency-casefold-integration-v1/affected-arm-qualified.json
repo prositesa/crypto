@@ -1,0 +1,49 @@
+{
+  "source_head": "4012193be72f10590e6213b9c1270cc8a4b280aa",
+  "source_files": 1547,
+  "ZIP": "14b681abededf12dc4685b18be732b56db38032786953ea970baa53383c47abb",
+  "status": "GREEN_CURRENT_ARM_CHANGED_INPUTS_ONLY",
+  "problems": [],
+  "actual_result": {
+    "started_utc": "2026-10-28T17:05:22.888447+00:00",
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "max_rss_kib": 120696,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 38.9,
+        "tail": "{\"files\": 1547, \"directories\": 158, \"skipped\": 0}",
+        "files": 1547,
+        "directories": 158,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 42.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 29.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "exit": 0,
+  "timed_out": false,
+  "source_ZIP_image_before_after_held": true,
+  "raw_sha256": "c96abd49f3b931662d9b50a72ff8cff5dd51ad5aed69ec1808274b9da1d86421",
+  "release_sha256": "23f9851539fafd854c0a36450728522f1d14a6f894902d9a0881be43036654e8",
+  "old2983_not_replayed": true,
+  "wholeSI4_or_phase6_acceptance": false
+}

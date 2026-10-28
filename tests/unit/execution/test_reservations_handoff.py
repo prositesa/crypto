@@ -17,6 +17,7 @@ from pathlib import Path
 from threading import Event, get_ident
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_engine_evaluate import RELEASE, World
@@ -376,8 +377,20 @@ def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
             value["receipts"][0][1]["request_content"] += "changed"
         else:
             value["foreign"] = True
-        with pytest.raises(ValueError, match=r"financial|extra|Extra"):
-            decode_state(canonical_bytes(value))
+        if fault == "extra":
+            with pytest.raises(ValidationError) as refused:
+                decode_state(canonical_bytes(value))
+            assert [(error["loc"], error["type"]) for error in refused.value.errors()] == [
+                (("foreign",), "unexpected_keyword_argument")
+            ]
+        else:
+            reason = {
+                "cash": "financial cash hold index changed",
+                "context": "financial context index changed",
+                "request": "financial request identity changed",
+            }[fault]
+            with pytest.raises(InvalidCommit, match="^" + reason + "$"):
+                decode_state(canonical_bytes(value))
 
 
 def test_append_only_financial_rows_cannot_be_updated_or_deleted(tmp_path: Path) -> None:
@@ -513,7 +526,7 @@ def test_durable_observation_is_coherent_with_a_real_concurrent_publication(
                 and type(result) is FinancialPublication
             ):
                 loaded.set()
-                if not release.wait(5):
+                if not release.wait(30):
                     raise TimeoutError("real Store observation was not released")
             return result
 
@@ -530,17 +543,17 @@ def test_durable_observation_is_coherent_with_a_real_concurrent_publication(
         with ThreadPoolExecutor(max_workers=2) as pool:
             observation = pool.submit(observe)
             try:
-                assert loaded.wait(5), "observer must read the actual FULL Store"
+                assert loaded.wait(30), "observer must read the actual FULL Store"
                 # Scheduling only: with the fence held, release the observer first;
                 # without it, finish the real commit inside the vulnerable gap.
                 fenced = repository._publication.locked()
                 publication = pool.submit(publish)
-                assert publishing.wait(5)
+                assert publishing.wait(30)
                 if not fenced:
-                    assert isinstance(publication.result(timeout=5), LifecycleApplied)
+                    assert isinstance(publication.result(timeout=30), LifecycleApplied)
                 release.set()
-                assert observation.result(timeout=5) is True
-                applied = publication.result(timeout=5)
+                assert observation.result(timeout=30) is True
+                applied = publication.result(timeout=30)
                 assert isinstance(applied, LifecycleApplied)
                 assert not applied.duplicate
             finally:

@@ -240,8 +240,16 @@ class CoreSnapshot:
 
     def _identity_bounds(self) -> None:
         numbers: set[int] = set()
+        order_prefixes = {
+            Ownership.OWN: ("SIM",),
+            Ownership.EXCHANGE_LIQUIDATION: (
+                "autoclose-PAPER",
+                "autoclose-PAPER-funding-bankruptcy-UNCALIBRATED",
+            ),
+            Ownership.EXCHANGE_ADL: ("adl-SIM",),
+        }
         identities: list[tuple[str, tuple[str, ...]]] = [
-            (row.order_id, ("SIM", "LIQ", "ADL")) for row in self.orders
+            (row.order_id, order_prefixes.get(row.ownership, ())) for row in self.orders
         ]
         identities.extend((row.algo_id, ("ALGO",)) for row in self.algos)
         for identity, prefixes in identities:

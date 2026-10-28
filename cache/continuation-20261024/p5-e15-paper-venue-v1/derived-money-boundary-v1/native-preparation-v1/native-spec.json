@@ -6,7 +6,20 @@
       "tests/unit/paper/test_wire.py::test_exact_derived_paper_text_preserves_value_at_actual_bounds",
       "tests/unit/paper/test_wire.py::test_derived_paper_text_refuses_foreign_nonfinite_or_unstorable_values",
       "tests/unit/paper/test_wire.py::test_derived_paper_decode_cannot_change_noncanonical_wire_money",
-      "tests/unit/paper/test_wire.py::test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit"
+      "tests/unit/paper/test_wire.py::test_actual_generic_legacy_and_versioned_paper_readers_verify_the_same_audit",
+      "tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit",
+      "tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id",
+      "tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers",
+      "tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link",
+      "tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book",
+      "tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book",
+      "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+      "tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries",
+      "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+      "tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity",
+      "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal",
+      "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float",
+      "tests/unit/paper/test_market.py::test_funding_bankruptcy_snapshot_restores_exact_native_close_identity"
     ],
     "B": [
       "tests/unit/paper",
@@ -22,7 +35,7 @@
     ]
   },
   "expected_passed_by_leg": {
-    "A": 18,
+    "A": 31,
     "B": 53
   },
   "labels": {
@@ -30,5 +43,5 @@
     "B": "P5-E15-EXACT-DERIVED-PAPER-B-20261029"
   },
   "fail_fast": true,
-  "retention": "A35 earlier cases require explicit inputqualification; not fresh53A; B53firstcurrentrun. Do not mix with RootMark53 catalog."
+  "retention": "Only unaffectedA22 retained; 13newcodecconsumer successes included in SAME freshA31. No mixing RootMark53 catalog."
 }

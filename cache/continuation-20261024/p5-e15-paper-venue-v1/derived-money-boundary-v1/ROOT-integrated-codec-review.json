@@ -1,0 +1,50 @@
+{
+  "status": "CLOSED_ZERO_OPEN_FINDINGS_BOUNDED_CODEC_SOURCE_ONLY_NATIVE_PENDING",
+  "reviewer": "ROOT01a18144/win-naji",
+  "utc": "2026-10-28T23:49:00.492356+00:00",
+  "source_head": "ed696f3692fd779505b0633b891fab627bc4d2c8",
+  "peer_fix_proof_sha256": "622d8d5d1cf8feede28d95284788ab422a8f2520748d40ef0c5fc089372de828",
+  "source_pins": {
+    "src/trader_domain/paper_money.py": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+    "src/trader/store/repos/base.py": "66be9c1794f19e297127fba926c6e392e67e57a728488e83a20920f275909af3",
+    "src/trader/store/repos/paper.py": "40086e893f4bff65afb8b8ab444da2124abad30a66b272af1d98fb4014f6ffbf",
+    "src/trader_domain/paper_ports.py": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220",
+    "tests/unit/paper/test_durable_before_reply.py": "c124ee72b8a75dcd03b1754164f6ac2030fb089dcdff9106537473acb305e335",
+    "tests/unit/paper/test_wire.py": "cfb57fcf009400b8f3a7303e14ddcd89f14f12b58c594b2deffd5f3b2ddf1f9a",
+    "docs/spec/readme-answers.md": "92493b84050918becc4f7ffa29529e4bcee3e8d13d875911d597916843839ed8"
+  },
+  "scope": "One integrated review of approved derived PAPER storage source, complete wire/durable witnesses, existing generic Store/Audit/Outbox/row models and final correction delta; E15 whole acceptance remains OPEN.",
+  "original_findings": [
+    {
+      "id": "PAPER-CODEC-NULL-VERSION",
+      "original_source": "4dd2d7ee2325150423732a842403a9ff4ab20343",
+      "status": "CLOSED",
+      "cause": "Absent marker and explicit null were conflated in generic reader and journal.",
+      "repair": "Only absent marker selects legacy. Present null/non-string/unknown version refuses. Verified generic null-audit witness added."
+    },
+    {
+      "id": "PAPER-CODEC-POSITIVE-EXPONENT",
+      "original_source": "4dd2d7ee2325150423732a842403a9ff4ab20343",
+      "status": "CLOSED",
+      "cause": "Encoder accepted compact positive exponent with <=400 significant digits while expanded SQL decimal decoder counted place-value zeros as excess significant digits.",
+      "repair": "Exact tuple trailing-zero compaction before significant400 check and on decode; no context rounding or normalize. Bounded1024 text preallocation proof retained. Scalar1e400,1e1023 plus real generic1e400 insert/read/outbox witness."
+    }
+  ],
+  "findings_open": [],
+  "qualified_source_properties": [
+    "Explicit native PaperMoneyCodec enum; only actual PaperOrderRow/PaperFillRow and native RiskBook.PAPER selected; original global/exchange40/30 and schema unchanged.",
+    "Current finite Core400 computed Decimal preserved exactly; signed zero canonical0, finite/native/type/coefficient/text and canonical syntax guards; no invented derived exponent30 cap.",
+    "Verified default generic Store reader binds actual Audit payload version, effect key/hash and row materialization. Unknown or null version refuses.",
+    "verify_effect=False/defaultNone explicitly retains original UNVERIFIED legacy <=40 path. It does not inspect audit/version, confer integrity/version acceptance or grant400. Documentation and witness state this limitation.",
+    "Actual journal lineage plus materialized order/fill mirror comparison precedes latest/restart publication; tampered avg_price rejected by generic and journal, bytes restored then actual restart verified in authored native witness.",
+    "Equal-content fill witness uses real GTC resting liquidity updates and retains independent persisted ordinals, public fills/events/restart assertions; no Core math or latency protection weakening.",
+    "User decision recorded in SAME approved product commits4dd/ed696f; no false financial RESTORED, LIVE or whole-phase credit."
+  ],
+  "native_status": "ZERO successor codec native runs; static author evidence held, final A31/B53 input qualification/helper release separately required.",
+  "native_scope_review": "A13 prior successes now concretely affected by codec version/read/hash/replay, so include them with2failed+16new in SAME A31. FirstB53. Retain only unaffected22 via exact input proof; no old passed cohort replay without changed inputs.",
+  "limits": [
+    "No wholeE15/P5/P6 acceptance",
+    "FullPAPER financial root/virtual cash/Guard RESTORED, data producers/gap replay/Engine integration, ARM/integration/fullgate/release remain OPEN",
+    "No merge or deployment release"
+  ]
+}

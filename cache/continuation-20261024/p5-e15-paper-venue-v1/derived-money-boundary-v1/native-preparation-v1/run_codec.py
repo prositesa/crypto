@@ -5,7 +5,7 @@ read=lambda p:Path("//?/"+p.resolve().as_posix()).read_bytes()
 sha=lambda p:hashlib.sha256(read(p)).hexdigest()
 ready=json.loads(read(D/"source-ready.json")); A=Path(ready["archive"])
 m=json.loads(read(A/"manifest.json")); files=m["files"]; spec=json.loads(read(D/"native-spec.json"))
-control_paths=[D/n for n in ("source-ready.json","native-spec.json","run_codec.py","retained-input-qualification.json")]+[D.parent/n for n in ("peer-r1-source-proof.json","codec-static-peer-fix-v2.json","codec-static-wip-v5.json","claim.json","shared-codec-claim-amendment.json")]+[Q/"claim.json"]
+control_paths=[D/n for n in ("source-ready.json","native-spec.json","run_codec.py","retained-input-qualification.json")]+[D.parent/n for n in ("peer-r1-source-proof.json","codec-static-peer-fix-v2.json","codec-static-wip-v5.json","claim.json","shared-codec-claim-amendment.json","ROOT-integrated-codec-review.json")]+[Q/"claim.json"]
 controls={str(p):sha(p) for p in control_paths}
 TAG=ready["image_tag"]; IMAGE=ready["image_full_id"]
 def write(p,x):
@@ -49,4 +49,4 @@ for leg in ("A","B"):
  row={"leg":leg,"source_head":m["head"],"source_files":len(files),"ZIP":ready["ZIP"],"image_tag":TAG,"image_full_id":IMAGE,"process_exit":process.returncode,"actual_passed":passed,"outcomes":report["outcomes"],"problems":problems,"source_archive_controls_before_after_held":held,"argv":argv,"summary_path":str(summary),"summary_sha256":sha(summary),"raw_sha256":sha(D/("native-"+leg+".log")),"whole_E15_or_PAPER_financial_restored":False}; results.append(row)
  write(D/("native-"+leg+"-qualified.json"),row); print(json.dumps(row),flush=True)
  if problems:sys.exit(1)
-write(D/"native-qualified.json",{"status":"GREEN_CURRENT_PAPER_A18_B53_WITH_SEPARATELY_QUALIFIED_A35","source_head":m["head"],"source_files":len(files),"ZIP":ready["ZIP"],"controls":controls,"results":results,"whole_E15_or_PAPER_financial_restored":False})
+write(D/"native-qualified.json",{"status":"GREEN_CURRENT_PAPER_A31_B53_WITH_SEPARATELY_QUALIFIED_A22","source_head":m["head"],"source_files":len(files),"ZIP":ready["ZIP"],"controls":controls,"results":results,"whole_E15_or_PAPER_financial_restored":False})

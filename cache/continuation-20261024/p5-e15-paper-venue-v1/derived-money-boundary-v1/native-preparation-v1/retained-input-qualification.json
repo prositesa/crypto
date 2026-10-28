@@ -1,0 +1,80 @@
+{
+  "status": "EXPLICIT_UNAFFECTED22_INPUT_QUALIFIED_AFFECTED13_FRESH_REQUIRED",
+  "source_head": "ed696f3692fd779505b0633b891fab627bc4d2c8",
+  "files": 1616,
+  "ZIP": "7225bab2553d3d0e82af7ecd78a4427ff41da4d83353a3d4258c8db948f52800",
+  "retained22": {
+    "original_A18": {
+      "boundary": 9,
+      "architecture": 7,
+      "independent_wire": 2
+    },
+    "second_actual_Core_A4": 4
+  },
+  "raw_evidence_paths": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\first-native-v1\\native-A-qualified.json",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\typed-fixture-repair-v1\\native-A-qualified.json"
+  ],
+  "raw_evidence_hashes": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\first-native-v1\\native-A-qualified.json": "71d57259484f9cf7e1d9a2c29c1cd8e89828581546c867809bbad4924ad65fd8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\typed-fixture-repair-v1\\native-A-qualified.json": "19d3876959e6fbfae54f675a173540f6360c326f235fe3ccf001656a2de48083"
+  },
+  "latest_architecture_anchor": "RootMarkA142=currentfresh2+old140, f109; includes exactsame7actualarchitecture checks with rootpublicsupplier inputs. Those newRoot6 inputs are frozen/byteexact; codec4source scanner results shownbelow unchanged.",
+  "unchanged_direct_inputs": {
+    "src/trader_domain/venue_core.py": "6757632cd64a30cef79d783a91304237698218af48ba779e3bf40ba2c2c66bf4",
+    "tests/unit/paper/test_market.py": "5331d97f6995d509d217505dc519d6d50960460ef5e8e192ac90b77bb45121fc",
+    "tests/unit/paper/__init__.py": "7b13fa4761ce063b4bdadd0c59bbc692f5bc0dc1d57531c37688db2b21dfe143",
+    "tests/unit/boundary/test_scope_paper_rule.py": "d280f3f9fe31ce3be1f865b77b5ed8f94232ad9f9ebc520b11a350c364a36c03",
+    "tests/architecture/rules/scope.py": "cc40114fbe447e8f80bc26e7dc0bd2a413c8fdae459cb1e5278fb5e42fec48ab",
+    "tests/architecture/test_tripwires.py": "4b72167f7f950b2824d7e144e27fdc526b6795a77f3ac2f1df28bbab3761e513",
+    "src/trader/adapters/paper/__init__.py": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e"
+  },
+  "scanner_input_deltas": {
+    "src/trader/store/repos/base.py": {
+      "current_sha256": "66be9c1794f19e297127fba926c6e392e67e57a728488e83a20920f275909af3",
+      "scope_findings_exact": [],
+      "exec_control_findings": []
+    },
+    "src/trader/store/repos/paper.py": {
+      "current_sha256": "40086e893f4bff65afb8b8ab444da2124abad30a66b272af1d98fb4014f6ffbf",
+      "scope_findings_exact": [],
+      "exec_control_findings": []
+    },
+    "src/trader_domain/paper_ports.py": {
+      "current_sha256": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220",
+      "scope_findings_exact": [],
+      "exec_control_findings": []
+    },
+    "src/trader_domain/paper_money.py": {
+      "current_sha256": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+      "scope_findings_exact": [],
+      "exec_control_findings": []
+    }
+  },
+  "wire_function_AST_exact": [
+    "test_hash_fault_source_is_seed_counter_deterministic_without_entropy",
+    "test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero"
+  ],
+  "core_four_input_reason": "ExactCore675/test_market5331/factory7b13/nativeprofile/market/clock methods. ThreeCore-only cases neverinvokePapercodec; samebookmarket case constructs an emptyStore andcapturesnativeCore, notrecordwrite/read/versionedhistory. NewStorehistory/replay branchnotentered for emptyowner.",
+  "architectural_input_reason": "Fixed51grants/packageheaders/assertions unchanged; fourchanged/new source modules produce exactsameforbidden-scope findings andzeroexecutioncontrols. Moduleadditionhasnoallowedpackage/grant/import-rule waiver.",
+  "affected13": "Explicitly FRESH in SAME Aprocess: successfuloldPaperStore cases nowexecute newversionedencode/read/hash/Audit/mirrorreplay, so no unchanged-input claim.",
+  "affected13_selectors": [
+    "tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit",
+    "tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id",
+    "tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers",
+    "tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link",
+    "tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book",
+    "tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book",
+    "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+    "tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries",
+    "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+    "tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity",
+    "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal",
+    "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float",
+    "tests/unit/paper/test_market.py::test_funding_bankruptcy_snapshot_restores_exact_native_close_identity"
+  ],
+  "all_original_whole_RED_statuses_preserved": true,
+  "no_native_requalification_claim": true,
+  "root_disposition": "Root agreedA31 =remaining2+new16+affected13; firstB53, retain22 only.",
+  "whole_phase_acceptance": false
+}

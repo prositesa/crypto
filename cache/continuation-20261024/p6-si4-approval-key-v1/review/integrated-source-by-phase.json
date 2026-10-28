@@ -1,0 +1,75 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "phase_closure_audit independent ROOT team win-naji",
+  "scope": "PR40 bounded fixed approval-key custody producer, full3newfiles/currentKeyManager+FileVault+Secret public binding+exact3MFrows",
+  "source_head": "64bb257d3ea32d244e86a3f21a1dc8c16d234d9c",
+  "current_docs_only_head": "1b0d9464d1caa890071a19f175b07e1b8f1e9308",
+  "source_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-APPROVAL-KEY-SOURCE-20261029",
+  "source_files": 1560,
+  "archive_manifest_sha256": "d8b05e923fe6e8926f2141a0462fe5d28a9fe6be91a06d70563b100955ad1592",
+  "ZIP_sha256": "5ebec03c97509971a09b3981c4818e92769bab303cd8a6c583262ca4262332f4",
+  "claim_sha256": "8bbabf576d0528700046723737da4cca3ea48271a69a007acf02de8f4a89fced",
+  "sourceproof_sha256": "d13f1e7d7b7ea71d946ca0b2dfa0d9b0acc63b9b640cb3de88d7b7dd916f8fce",
+  "source_pins": {
+    "src/trader_safebox/approve/__init__.py": "6c333378ab58552493d333388d6b3b1c2dfc072c0c6470f7338275a48dd6cadb",
+    "src/trader_safebox/approve/keys.py": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4",
+    "tests/safebox/vault/test_approval_keys.py": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54",
+    "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+    "src/trader_safebox/data/MANIFEST.toml": "b10a2110604009b71f61d8221822c167f0665f773328acd6e500f5f9ce7f5c33"
+  },
+  "findings": [],
+  "reviewed_contracts": [
+    {
+      "subject": "fixed identity/explicit creation",
+      "evidence": "ApprovalKeyProducer accepts exactKeyManager only; fixedliteralapproval/ED25519, no callerlabel/algorithm/staging/path. Onlycreate invokesgenerate. Read/sign nevergenerate/repair. Existing/partial/corrupt orwrongalgorithm refusals preserved."
+    },
+    {
+      "subject": "durable create/CAS/uncertain commit",
+      "evidence": "AcceptedKeyManager.generate reads authenticatedgeneration, refusesexistingeitherentry, publishesprivate+meta inoneFileVault.batch expected_generation, wipesownedSecrets in finally. Producer addsno retry/compensatingdelete/fallback; publicGeneratedKey only aftersuccessfulnativecommit. ActualCASwinner/uncertain publication tests coverretainedsemantics."
+    },
+    {
+      "subject": "actual private/public identity",
+      "evidence": "KeyManager.signer loadsactualprivate/meta, generationcheck andnative_signature paircheck. Approval_signer enforcesED25519 andownsopaqueSigningKey; public_key separatelychecksED25519+fingerprint against opened signer. Foreignpublic race refuses. _signature loads/validatesnativeprivate/SPKI insidevault only and signs exactcallerbytes."
+    },
+    {
+      "subject": "cleanup and lifetimes",
+      "evidence": "Wrongalgorithm/algorithm-property failure closes borrowed signer; public_key/sign finallyclose on success, errors andBaseException interruption. Missing/corrupt pair cleanup staysnativeKeyManager. No privateSDK object/rawprivateBytes returned fromthismodule; publicmetadata/signaturebytes only; repr/str/format masked, copy/deepcopy/pickle refused."
+    },
+    {
+      "subject": "policy separation",
+      "evidence": "This internalproducer signs caller-owned bytes; it doesnotvalidateapprovalschema/canonicalJSON/authorization, pintrust or mintapprovalpolicy. Those consumersremain SI6A/SI13/SI9. No RPCverb orCore import, network, TLS/CA/backup/defaultproduction initialization orauthorityflag introduced. These areexplicit boundedclaimlimits, not a missingproducer policy implementation."
+    },
+    {
+      "subject": "manifest and source scope",
+      "evidence": "Entire139-row oldMF byteprefix+parsedrows held; appendexact3FILErows142 matchingsourcehashes. All3owned and3reused APIs+productMF match1560frozenarchive. HEAD differsfrom64bb solelyHANDOFF; worktreeclean; inputpins stablebefore/after."
+    }
+  ],
+  "retained_native_evidence": {
+    "qualified_sha256": "e12f12066b3bdc0d2479e5d7f04fef2ae922ad1f58258a375b8cd3951ef840a6",
+    "A": 21,
+    "B": 21,
+    "ARM": 21,
+    "new_cases": 17,
+    "affected_registration": 4,
+    "python": "3.14.8",
+    "x86_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "ARM_image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "all_raw_log_XML_reference_hashes_verified": true,
+    "new_tests_or_native_runs_by_reviewer": 0
+  },
+  "effective_plan": {
+    "SI_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "SI4_lines": "1854-1866 approve/keys.py fixedEd25519approvalkey; privateSDK onlyvault",
+    "PC2_09_lines": "901-907 export/trust/first-use/repin consumers separate",
+    "P5_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "amendments": "P5 AMEND5 keylessCore, Q-SI3-1/A3 interimvault only. LatestKimi17exception workflow-only, no approval-key behaviorchange."
+  },
+  "qualification_limits": [
+    "CLOSED0 is this integratedsource review only, not wholeSI4/Phase6/approvalpolicy acceptance.",
+    "RFC8032empty-messageknownanswer isprimitivekeyfixture, not a vendorrequest KAT.",
+    "Creation API isexplicittrustedinitialization, not automaticproduction startup nor humanapproval/token policy. Consumersmust validate their schema/canonicalbytes/authorization and pinnedfingerprint.",
+    "Remaining catalogue/strictmutations/authoritativefullgates/finalactualmain39dependencyunion/reviewofthoseinputs/verifiedmerge/deploy remainRoot acceptance queue; no newnative run authorized bythisreceipt."
+  ]
+}

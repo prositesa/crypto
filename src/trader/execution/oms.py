@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from fractions import Fraction
 from types import MethodType
 from typing import TYPE_CHECKING
@@ -18,7 +19,7 @@ from trader.store.repos.base import (
     replace_pending,
 )
 from trader.store.repos.events import read_events
-from trader.store.repos.models import FillRow, OrderRow
+from trader.store.repos.models import FillRow, OrderEventRow, OrderRow
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_from_data
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.writer_thread import WriterThread
@@ -39,6 +40,11 @@ from trader_domain.exec_publication import (
     FillDisposition,
     FillPublicationData,
     PreparedFill,
+    OrderOutcomeData,
+    OrderOutcomeKind,
+    OutcomeDisposition,
+    PreparedOrderOutcome,
+    _issue_prepared_order_outcome,
     _issue_prepared_fill,
 )
 from trader_domain.risk_ports import AuditWriteError
@@ -50,13 +56,12 @@ from trader_domain.risk_reservations import (
     ReservationItem,
     ReservationLedger,
     confirm_terminal,
+    mark_unknown,
 )
 from trader_domain.risk_reservations import apply_fill as apply_reservation_fill
 from trader_domain.user_events import OrderEvent
 
 if TYPE_CHECKING:
-    from decimal import Decimal
-
     from trader.store.connection import WriterConnection
 
 
@@ -106,6 +111,27 @@ class FillTransition:
             raise TypeError("a native reservation ledger is required")
         if type(self.reservation_id) is not str or not self.reservation_id:
             raise ValueError("a reservation identity is required")
+
+
+@dataclass(frozen=True, slots=True)
+class OrderOutcomeTransition:
+    """Committed native terminal/UNKNOWN state and obligations, never execution truth."""
+
+    order: OrderRecord
+    effects: tuple[OrderEffect, ...]
+    ledger: ReservationLedger
+    reservation_id: str
+    duplicate: bool = False
+
+    def __post_init__(self) -> None:
+        if type(self.order) is not OrderRecord or type(self.ledger) is not ReservationLedger:
+            raise TypeError("native order and reservation ledger required")
+        if any(type(effect) is not OrderEffect for effect in self.effects):
+            raise TypeError("native order effects required")
+        if type(self.duplicate) is not bool:
+            raise TypeError("native duplicate marker required")
+        if type(self.reservation_id) is not str or not self.reservation_id:
+            raise ValueError("native reservation identity required")
 
 
 @dataclass(frozen=True, slots=True)
@@ -466,6 +492,126 @@ class OMS:
         # financial Store. The legacy journal caller wait budget remains unchanged.
         return operation(write)
 
+    def prepare_order_outcome(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> PreparedOrderOutcome:
+        """Read native terminal/UNKNOWN facts; unseen fills need their actual producer."""
+        self.verify_native_owner()
+        if type(key) is not DispatchKey or type(order) is not OrderRecord or type(evidence) is not OrderEvidence:
+            raise TypeError("native dispatch, order and evidence values required")
+        updated, effects = apply_evidence(order, evidence)
+        kind = _order_outcome_kind(updated, effects)
+        encoded = note_payload(key, evidence)
+        cause = content_hash({"dk": key_text(key), "evidence": loads_strict(encoded)})
+        original_writer = self._owner
+
+        def read(writer: WriterConnection) -> OrderOutcomeData:
+            previous = self._current(writer, key, order)
+            ledger, item, reservation_id = _reservation(writer, key, order, previous)
+            existing = load_row(writer, OrderEventRow, (cause,), original_writer.clock)
+            if existing is not None:
+                if existing.dispatch_key != key_text(key) or existing.evidence_json != encoded.decode("ascii") or not _matches(previous, updated, key):
+                    raise OmsConflictError("OMS_ORDER_OUTCOME_CAUSE_CHANGED")
+                retained = _durable_order_outcome_effects(writer, key, cause, previous, kind)
+                return OrderOutcomeData(key, order, updated, evidence, retained, ledger, ledger,
+                                        reservation_id, effect_hash(previous), cause, kind,
+                                        OutcomeDisposition.RETAINED, None)
+            if not _matches(previous, order, key):
+                raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
+            if item.conflicts or Fraction(updated.cumulative_quantity) != item.known_filled_units:
+                raise OmsConflictError("OMS_ORDER_OUTCOME_REQUIRES_UNIQUE_NATIVE_FILLS")
+            binding = OrderBinding(order.scope.book, order.key, item.spec.original.trade_ref, order.client_id)
+            event = ReservationEvent(
+                ReservationEventKind.UNKNOWN if kind is OrderOutcomeKind.UNKNOWN else ReservationEventKind.TERMINAL,
+                cause, binding,
+                None if kind is OrderOutcomeKind.UNKNOWN else Fraction(updated.cumulative_quantity),
+                content_hash(loads_strict(encoded)),
+            )
+            step = (mark_unknown(ledger, reservation_id, event)
+                    if kind is OrderOutcomeKind.UNKNOWN else confirm_terminal(ledger, reservation_id, event))
+            if step.duplicate or step.faults or not step.changed:
+                raise OmsConflictError("OMS_ORDER_OUTCOME_LIFECYCLE_REFUSED")
+            return OrderOutcomeData(key, order, updated, evidence, effects, ledger, step.ledger,
+                                    reservation_id, effect_hash(previous), cause, kind,
+                                    OutcomeDisposition.FRESH, event)
+
+        data = original_writer.call(read)
+        if self._owner is not original_writer or self._journal.owner is not original_writer:
+            raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
+        return _issue_prepared_order_outcome(original_writer, data)
+
+    def _order_outcome_pending(
+        self, writer: WriterConnection, data: OrderOutcomeData
+    ) -> OrderOutcomeTransition:
+        previous = self._current(writer, data.key, data.before)
+        ledger, item, reservation_id = _reservation(writer, data.key, data.before, previous)
+        if effect_hash(previous) != data.order_sha256 or ledger != data.ledger_before:
+            raise OmsConflictError("OMS_PREPARED_ORDER_OUTCOME_CHANGED")
+        updated, effects = apply_evidence(data.before, data.evidence)
+        if updated != data.after or _order_outcome_kind(updated, effects) is not data.kind:
+            raise OmsConflictError("OMS_PREPARED_ORDER_OUTCOME_STATE_CHANGED")
+        if data.disposition is OutcomeDisposition.RETAINED:
+            existing = load_row(writer, OrderEventRow, (data.cause_event_id,), self._owner.clock)
+            if existing is None or existing.evidence_json != note_payload(data.key, data.evidence).decode("ascii") or not _matches(previous, updated, data.key):
+                raise OmsConflictError("OMS_RETAINED_ORDER_OUTCOME_CAUSE_CHANGED")
+            retained = _durable_order_outcome_effects(writer, data.key, data.cause_event_id, previous, data.kind)
+            if retained != data.effects or ledger != data.ledger_after:
+                raise OmsConflictError("OMS_RETAINED_ORDER_OUTCOME_EFFECTS_CHANGED")
+            return OrderOutcomeTransition(updated, retained, ledger, reservation_id, duplicate=True)
+        if effects != data.effects or item.conflicts or Fraction(updated.cumulative_quantity) != item.known_filled_units or not _matches(previous, data.before, data.key):
+            raise OmsConflictError("OMS_PREPARED_ORDER_OUTCOME_FACTS_CHANGED")
+        event = data.lifecycle
+        if event is None or event.event_id != data.cause_event_id:
+            raise OmsConflictError("OMS_PREPARED_ORDER_OUTCOME_EVENT_CHANGED")
+        step = (mark_unknown(ledger, reservation_id, event)
+                if data.kind is OrderOutcomeKind.UNKNOWN else confirm_terminal(ledger, reservation_id, event))
+        if step.duplicate or step.faults or not step.changed or step.ledger != data.ledger_after:
+            raise OmsConflictError("OMS_PREPARED_ORDER_OUTCOME_LEDGER_CHANGED")
+        if self._journal.note_pending(writer, data.key, data.evidence):
+            raise OmsConflictError("OMS_DUPLICATE_ORDER_OUTCOME_MISSING_OR_CHANGED")
+        row = _updated_row(previous, updated, now(self._owner.clock))
+        if data.kind is not OrderOutcomeKind.UNKNOWN:
+            row = OrderRow.model_validate({**vars(row), "terminal_unfilled_qty": updated.quantity - updated.cumulative_quantity}, strict=True)
+        context = AuditContext(previous.origin, "execution.oms.outcome", previous.book)
+        replace_pending(writer, row, previous, self._owner.clock, context, "OMS_ORDER_OUTCOME_STATE")
+        keep_pending(writer, self._owner, step.ledger, ledger.revision)
+        payload = {"dispatch_key": key_text(data.key), "cause_event_id": data.cause_event_id,
+                   "kind": data.kind.value, "effects": _effects_data(effects),
+                   "order": _state_payload(row, previous)}
+        audit = AuditLog(writer, self._owner.clock).append_pending(
+            "OMS_ORDER_OUTCOME_RECORDED", payload, context, input_ref=data.cause_event_id
+        )
+        outbox_pending(writer, self._owner.clock, context, data.kind.value, payload, audit.sequence)
+        return OrderOutcomeTransition(updated, effects, step.ledger, reservation_id)
+
+    def publish_financial_order_outcome(
+        self, original_writer: object, before: bytes, candidates: tuple[bytes, ...], prepared: PreparedOrderOutcome
+    ) -> OrderOutcomeTransition:
+        """Fixed same-writer one-FULL outcome publisher, never an injected callback."""
+        if type(original_writer) is not WriterThread or self._owner is not original_writer:
+            raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
+        self.verify_native_owner()
+        prepared.check(original_writer)
+        data = prepared.data
+        bound = OMS(DbJournal(original_writer, timeout_ms=self._journal.timeout_ms))
+
+        def write(writer: WriterConnection) -> OrderOutcomeTransition:
+            require_full(writer)
+            with writer.transaction():
+                if self._owner is not original_writer or self._journal.owner is not original_writer:
+                    raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
+                financial = RiskPublicationRepository(original_writer)
+                current = financial._read(writer)
+                if current is None or current.snapshot != before:
+                    raise AuditWriteError("DB_FINANCIAL_OMS_ORDER_OUTCOME_CAS_LOST")
+                result = bound._order_outcome_pending(writer, data)
+                if result.order != data.after or result.effects != data.effects or result.ledger != data.ledger_after or result.duplicate is not (data.disposition is OutcomeDisposition.RETAINED):
+                    raise OmsConflictError("OMS_NATIVE_PREPARED_ORDER_OUTCOME_CHANGED")
+                financial.complete_order_outcome_pending(writer, before, candidates, data)
+                return result
+
+        return original_writer.call(write)
+
     def _current(self, writer: WriterConnection, key: DispatchKey, order: OrderRecord) -> OrderRow:
         row = load_row(writer, OrderRow, (order.client_id,), self._owner.clock)
         if row is None or not _identity(row, order, key):
@@ -755,3 +901,63 @@ def _durable_fill_effects(
     ):
         raise OmsConflictError("OMS_DUPLICATE_DURABLE_EFFECTS_CHANGED")
     return effects
+
+
+def _order_outcome_kind(order: OrderRecord, effects: tuple[OrderEffect, ...]) -> OrderOutcomeKind:
+    kind = {
+        OrderState.CANCELED: OrderOutcomeKind.CANCELED,
+        OrderState.REJECTED: OrderOutcomeKind.REJECTED,
+        OrderState.EXPIRED: OrderOutcomeKind.EXPIRED,
+        OrderState.UNKNOWN: OrderOutcomeKind.UNKNOWN,
+    }.get(order.state)
+    if kind is None:
+        raise OmsEffectError(effects)
+    return kind
+
+
+def _outcome_effects_from_data(raw: object) -> tuple[OrderEffect, ...]:
+    if type(raw) is not list:
+        raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_EFFECTS_CHANGED")
+    effects = []
+    allowed = {EffectKind.RELEASE_RESERVATION, EffectKind.RELEASE_UNFILLED,
+               EffectKind.KEEP_RESERVATION, EffectKind.FREEZE_ENTRY, EffectKind.VERIFY_ORDER,
+               EffectKind.INTENT_FAILED, EffectKind.CLOCK_RESYNC, EffectKind.INCIDENT}
+    for item in raw:
+        if type(item) is not dict or set(item) != {"kind", "quantity"} or type(item["kind"]) is not str:
+            raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_EFFECTS_CHANGED")
+        try:
+            kind = EffectKind(item["kind"])
+        except ValueError as exc:
+            raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_EFFECTS_CHANGED") from exc
+        quantity = item["quantity"]
+        if kind not in allowed or (quantity is not None and type(quantity) is not str):
+            raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_EFFECTS_CHANGED")
+        value = None if quantity is None else Decimal(quantity)
+        if value is not None and (not value.is_finite() or value < 0):
+            raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_EFFECTS_CHANGED")
+        effects.append(OrderEffect(kind, value))
+    result = tuple(effects)
+    if _effects_data(result) != raw:
+        raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_EFFECTS_CHANGED")
+    return result
+
+
+def _durable_order_outcome_effects(
+    writer: WriterConnection, key: DispatchKey, cause: str, current: OrderRow, kind: OrderOutcomeKind
+) -> tuple[OrderEffect, ...]:
+    rows = writer.query(
+        "SELECT e.seq FROM event_outbox e JOIN audit_log a ON e.audit_seq=a.seq "
+        "WHERE a.action='OMS_ORDER_OUTCOME_RECORDED' AND a.input_ref=?", (cause,)
+    )
+    if len(rows) != 1 or type(rows[0][0]) is not int:
+        raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_MISSING")
+    events = read_events(writer, after=rows[0][0]-1, limit=1)
+    if len(events) != 1 or events[0].sequence != rows[0][0] or events[0].kind != kind.value:
+        raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_MISSING")
+    payload = events[0].payload
+    state = payload.get("order")
+    if set(payload) != {"dispatch_key", "cause_event_id", "kind", "effects", "order"} or type(state) is not dict or set(state) != {"table", "key", "after", "effect_hash", "before_hash"}:
+        raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_CHANGED")
+    if payload["dispatch_key"] != key_text(key) or payload["cause_event_id"] != cause or payload["kind"] != kind.value or state["table"] != "order" or state["key"] != [current.client_id] or state["after"] != plain_object(current) or state["effect_hash"] != effect_hash(current):
+        raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_CHANGED")
+    return _outcome_effects_from_data(payload["effects"])

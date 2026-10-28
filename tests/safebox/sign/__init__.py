@@ -1,10 +1,14 @@
 """Synthetic SI4 fixtures; no account, transport, clock or admission evidence."""
 
 from dataclasses import replace
+from typing import TYPE_CHECKING, cast
 
 from trader_safebox.vault.keys import HmacSigningKey
 from trader_safebox.vault.secret import Secret
 from trader_safebox.venues.common import CanonicalRequest, Kind
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 API_ID = "Ab1" * 21 + "x"
 
@@ -24,4 +28,4 @@ def hmac_key(
 
 
 def changed(value: CanonicalRequest, **fields: object) -> CanonicalRequest:
-    return replace(value, **fields)
+    return cast("Callable[..., CanonicalRequest]", replace)(value, **fields)

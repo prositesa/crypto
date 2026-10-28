@@ -7,6 +7,7 @@ import hmac
 import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
 from tests.safebox.vault.test_writer_runtime import World, world
@@ -69,6 +70,7 @@ def test_bybit_websocket_rsa_uses_same_native_vault_key(world: World) -> None:
     assert key_id == API_ID
     assert expires == "1700000000123"
     verifier = load_pem_public_key(public.public_key_pem.encode())
+    assert isinstance(verifier, RSAPublicKey)
     verifier.verify(
         base64.b64decode(signature),
         b"GET/realtime1700000000123",

@@ -8,6 +8,7 @@ import pytest
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
 from tests.safebox.sign import API_ID, hmac_key, request
@@ -59,6 +60,7 @@ def test_rsa_uses_pkcs1v15_sha256_not_pss(world: World) -> None:
     result = bybit.sign(request(query="category=linear"), key, timestamp_ms=10, recv_window_ms=5000)
     signature = base64.b64decode(dict(result.headers)["X-BAPI-SIGN"])
     verifier = load_pem_public_key(public.public_key_pem.encode())
+    assert isinstance(verifier, RSAPublicKey)
     payload = ("10" + API_ID + "5000category=linear").encode()
     verifier.verify(signature, payload, padding.PKCS1v15(), hashes.SHA256())
     with pytest.raises(InvalidSignature):

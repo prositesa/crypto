@@ -9,6 +9,8 @@ from typing import cast
 import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
 from tests.safebox.vault.test_writer_runtime import World, world
@@ -88,8 +90,10 @@ def test_real_generation_and_standard_public_verifier(
         signature = key.sign(b"SI4-public-test-message")
         public = load_pem_public_key(result.public_key_pem.encode())
         if algorithm is KeyAlgorithm.ED25519:
+            assert isinstance(public, Ed25519PublicKey)
             public.verify(signature, b"SI4-public-test-message")
         else:
+            assert isinstance(public, RSAPublicKey)
             public.verify(
                 signature, b"SI4-public-test-message", padding.PKCS1v15(), hashes.SHA256()
             )
@@ -111,9 +115,9 @@ def test_next_activation_is_one_real_generation_and_removes_both_next_entries(wo
     key = manager.signer("venue")
     try:
         assert key.api_key_id == API_ID
-        load_pem_public_key(new.public_key_pem.encode()).verify(
-            key.sign(b"after-swap"), b"after-swap"
-        )
+        verifier = load_pem_public_key(new.public_key_pem.encode())
+        assert isinstance(verifier, Ed25519PublicKey)
+        verifier.verify(key.sign(b"after-swap"), b"after-swap")
     finally:
         key.close()
 
@@ -134,7 +138,7 @@ def test_generation_race_uses_actual_batch_cas_and_wipes_owned_material(
 ) -> None:
     manager = known(world, monkeypatch)
     native = world.vault.batch
-    observed = []
+    observed: list[Secret] = []
 
     def race(
         self: FileVault,

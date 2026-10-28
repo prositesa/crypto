@@ -1,0 +1,50 @@
+{
+  "source_head": "a132c272fd7f9392585bd7c7f0da694ea47c0218",
+  "source_manifest_sha256": "1ce3457252ef287acdefb10661e06374ce022638a07c9675ffe6a203988199cc",
+  "source_zip_sha256": "a5a1d83ad580a020b19e25bcbf9374a77325cbc21cc6b0a912e3cb4c02d038f6",
+  "source_count": 1599,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "selectors_A": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state",
+    "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay",
+    "tests/architecture/test_exec_static.py::test_native_order_outcome_data_and_binding_have_exact_issuer_origins",
+    "tests/architecture/test_exec_static.py::test_real_native_order_outcome_issuers_have_only_four_exact_owned_calls",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+    "tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+    "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state",
+    "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+    "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay"
+  ],
+  "expected_counts": {
+    "A": 32,
+    "B": 14
+  },
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "authorization": "Sameowned7 actualterminal/UNKNOWN originalnativeH1/cash-context-receipt preserved oneFULLStore producer, Rootproceed. NEW14functional +10origins +8actualgraph/HYG A32, B14; no oldqualifiedfill/lease/TX1cohorts replay. AllpreviousmethodASTheld exceptappended closedservicepair constructor, newpartial->cancel test qualifiesactualsharedfillctor dependency.",
+  "source_proof_sha256": "b7deb156331f9c1c417e7c61dc7348fcb1555c4ac0f5cc03d3cffa5ffbef8139",
+  "native_before_preflight": 0,
+  "reserved_request": []
+}

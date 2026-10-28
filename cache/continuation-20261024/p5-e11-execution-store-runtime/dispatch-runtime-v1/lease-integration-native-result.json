@@ -1,0 +1,111 @@
+{
+  "status": "QUALIFIED_LEASE_INTEGRATION_A2_B32_RETAINED_SCOPE_EXPLICIT",
+  "source": "e966c55322c24fc9f2ecefe15bb7b0012d3ba152",
+  "legs": [
+    {
+      "leg": "A",
+      "process_exit": 0,
+      "native": {
+        "started_utc": "2026-10-28T18:57:28.264299+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 146172,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 19.3,
+            "tail": "{\"files\": 1598, \"directories\": 159, \"skipped\": 0}",
+            "files": 1598,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.7,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 0,
+            "seconds": 20.7,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 2
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 2
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      },
+      "before_after_exact": true,
+      "raw_sha256": "a2073953aaa228fe14503ee65cbc1b20b916bdb311788255bf02d168b373a4ca",
+      "expected": 2,
+      "qualified": true
+    },
+    {
+      "leg": "B",
+      "process_exit": 0,
+      "native": {
+        "started_utc": "2026-10-28T18:58:14.781742+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 143844,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 16.3,
+            "tail": "{\"files\": 1598, \"directories\": 159, \"skipped\": 0}",
+            "files": 1598,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.0,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 69.2,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 32
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 32
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      },
+      "before_after_exact": true,
+      "raw_sha256": "2baa0607943e11ecfd6430e92e497c23c2e671986f9f3a6e0b3927d7f3d20a02",
+      "expected": 32,
+      "qualified": true
+    }
+  ],
+  "whole_phase_acceptance": false
+}

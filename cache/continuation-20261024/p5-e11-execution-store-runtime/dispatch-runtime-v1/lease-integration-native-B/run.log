@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -v tests/unit/execution/test_dispatch_runtime.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/unit/risk/test_prepared_entry_leases.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collected 32 items
+
+tests/unit/execution/test_dispatch_runtime.py .....................      [ 65%]
+tests/architecture/test_tripwires.py ....                                [ 78%]
+tests/unit/risk/test_prepared_entry_leases.py .......                    [100%]
+
+======================== 32 passed in 67.27s (0:01:07) =========================
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T18:58:14.781742+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143844, "steps": {"snapshot": {"exit": 0, "seconds": 16.3, "tail": "{\"files\": 1598, \"directories\": 159, \"skipped\": 0}", "files": 1598, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 69.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 32}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-DISPATCH-LEASE-B-1028: pytest-B

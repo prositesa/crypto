@@ -6,6 +6,7 @@ import hmac
 from urllib.parse import parse_qsl
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
 from tests.safebox.sign import hmac_key, request
@@ -41,9 +42,9 @@ def test_real_si2_built_read_with_vault_ed25519_key(world: World) -> None:
     result = binance.sign(original, key, timestamp_ms=1700000000123, recv_window_ms=5000)
     payload, signature = result.query.rsplit("&signature=", 1)
     decoded = dict(parse_qsl("signature=" + signature))["signature"]
-    load_pem_public_key(public.public_key_pem.encode()).verify(
-        base64.b64decode(decoded), payload.encode()
-    )
+    verifier = load_pem_public_key(public.public_key_pem.encode())
+    assert isinstance(verifier, Ed25519PublicKey)
+    verifier.verify(base64.b64decode(decoded), payload.encode())
     assert result.host == original.host
     assert result.path == original.path
     assert dict(result.headers)["X-MBX-APIKEY"] == "A" * 64

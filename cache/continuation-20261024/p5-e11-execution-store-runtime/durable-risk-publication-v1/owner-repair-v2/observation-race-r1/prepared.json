@@ -1,0 +1,245 @@
+{
+  "status": "PREPARED_AST_REQUEST_PREFLIGHT_GREEN_NATIVE0",
+  "source": "602b4cc455b322956d533b7a6e1542f6be071a13",
+  "files": 1592,
+  "archive_sha256": "8740e03343ed47b1faf68d87a42a1d1098635d0a1a3f2bda18f9aef279ef3855",
+  "manifest_sha256": "825319d095a057a3b1d75f954cb63114da0887b4f03ee5071741f184a5641ebd",
+  "counts": {
+    "A": 38,
+    "B": 22
+  },
+  "controls": {
+    "run_native.py": "e95b31792771720df44163126b840bfab6e2c2250b189eb04b6da55e03ec809a",
+    "native-spec.json": "173f56799b2cae9636c02a08bb56c9716fee144ce8d5a0871df6890663dbc038",
+    "source-proof.json": "9dc398c097872e1626a8dea391633d55d9fb3c84f648e171ca0dd4b20c0c7075",
+    "claim.json": "a5255aed5ebd60fa2ed4d5c272462a53ee1697ad9f04d23050da059293c801f1"
+  },
+  "control_manifest_sha256": "c2d5dcd7dcdedf04e06d34c2dd25f4563e4d20e095968e92544984b0122cc25f",
+  "selectors": [
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state",
+      "cases": 3,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence",
+      "cases": 4,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_memory_owner_still_refuses_restored_durable_state",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_durable_owner_refuses_non_native_store_binding",
+      "cases": 4,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_cannot_be_constructed_with_a_foreign_seal",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_detects_reflectively_replaced_operations",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_new_store_cannot_bootstrap_a_callers_ready_state",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_native_financial_store_construction_has_exact_owned_origins",
+      "cases": 8,
+      "source_sha256": "c3df5dfd1fc25fa7829cd9a344f4e683310b44eba023b6a31172b6b7aa796dc2"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls",
+      "cases": 1,
+      "source_sha256": "c3df5dfd1fc25fa7829cd9a344f4e683310b44eba023b6a31172b6b7aa796dc2"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation[newer]",
+      "cases": 1,
+      "source_sha256": "de2b60dc205f962c395e249ed4361a01d32717c53753b8a8eb060eae2849c706"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "cases": 1,
+      "source_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+      "cases": 1,
+      "source_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "cases": 1,
+      "source_sha256": "23edecfa7fea42149ef9a5fb9fce01da310269a750ef52eb480957599d030716"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "cases": 1,
+      "source_sha256": "23edecfa7fea42149ef9a5fb9fce01da310269a750ef52eb480957599d030716"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "cases": 1,
+      "source_sha256": "c3df5dfd1fc25fa7829cd9a344f4e683310b44eba023b6a31172b6b7aa796dc2"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "cases": 1,
+      "source_sha256": "c3df5dfd1fc25fa7829cd9a344f4e683310b44eba023b6a31172b6b7aa796dc2"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_durable_observation_is_coherent_with_a_real_concurrent_publication",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state",
+      "cases": 3,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence",
+      "cases": 4,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_memory_owner_still_refuses_restored_durable_state",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_durable_owner_refuses_non_native_store_binding",
+      "cases": 4,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_cannot_be_constructed_with_a_foreign_seal",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_native_store_binding_detects_reflectively_replaced_operations",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_new_store_cannot_bootstrap_a_callers_ready_state",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_reservations_handoff.py::test_durable_observation_is_coherent_with_a_real_concurrent_publication",
+      "cases": 1,
+      "source_sha256": "83188972992693f18651cce505fe38caf2675fdfef5d2a216dfadd5f62d53891"
+    }
+  ],
+  "gate_cli": "unchanged frozen linux_gate.leg_spec + run_container; same offline pinned image",
+  "old_run_native_sha256": "dae059acdea2f3e7234247a3daa4e321b653bf91eedd95b0663f063434b4c3a9",
+  "limited_runner_delta": "newarchive/labels plus exact literal [newer] AST support, unchanged gate/outcomes/identity/runtime predicate"
+}

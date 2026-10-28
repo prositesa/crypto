@@ -1,0 +1,360 @@
+[
+  {
+    "path": "src/trader_domain/venue_profile.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader_domain/venue_core.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (112 > 100)\n   --> src\\trader_domain\\venue_core.py:571:101\n    |\n569 |             raise ValueError(\"duplicate conditional id never re-executes\")\n570 |         row = CoreAlgo(\n571 |             self._identity(\"ALGO\"), request, AlgoStatus.NEW, None, None, activated=False, updated_ns=self._now()\n    |                                                                                                     ^^^^^^^^^^^^\n572 |         )\n573 |         self.algos[row.algo_id] = row\n    |\n\nline-too-long: Line too long (132 > 100)\n   --> src\\trader_domain\\venue_core.py:730:101\n    |\n728 |         identity = self._identity(\"autoclose-PAPER\")\n729 |         row = CoreOrder(\n730 |             identity, request, OrderStatus.NEW, (), self._now(), self._now(), resting=False, expiry_reason=None, rejection_code=None\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n731 |         )\n732 |         self.orders[identity] = self._fill(\n    |\n\nFound 2 errors.\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/exchange.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/scripts.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/settings.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/__init__.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (119 > 100)\n  --> src\\trader\\adapters\\sim\\__init__.py:12:101\n   |\n10 | from trader.adapters.sim.settings import SimCapital, SimSettings\n11 |\n12 | __all__ = (\"Fault\", \"FaultKind\", \"FaultScript\", \"PriceScript\", \"PriceStep\", \"SimCapital\", \"SimExchange\", \"SimSettings\")\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^\n\nFound 1 error.\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/__init__.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (104 > 100)\n  --> tests\\unit\\sim\\__init__.py:50:101\n   |\n48 |         qty_unit=quantity_unit_of(segment), contract_value=D(100) if inverse else D(1),\n49 |         margin_asset=\"BTC\" if inverse else \"USDT\", commission_asset=\"BTC\" if inverse else \"USDT\",\n50 |         quantity_step=D(1) if inverse else D(\"0.001\"), minimum_quantity=D(1) if inverse else D(\"0.001\"),\n   |                                                                                                     ^^^^\n51 |         maximum_quantity=D(1000), price_tick=D(\"0.01\"), minimum_notional=D(0),\n52 |         percent_price_down=D(\"0.9\"), percent_price_up=D(\"1.1\"), market_take_bound=D(\"0.05\"),\n   |\n\nline-too-long: Line too long (106 > 100)\n  --> tests\\unit\\sim\\__init__.py:54:101\n   |\n52 |         percent_price_down=D(\"0.9\"), percent_price_up=D(\"1.1\"), market_take_bound=D(\"0.05\"),\n53 |         trigger_protect=D(\"0.05\"), maker_fee=D(\"0.0002\"), taker_fee=D(fee),\n54 |         liquidation_fee=D(\"0.0125\"), fee_source=\"P5-8-PUBLIC-SYNTHETIC\", funding_source=\"EXPLICIT-SCRIPT\",\n   |                                                                                                     ^^^^^^\n55 |         liquidation_model=\"SYNTHETIC_PAPER_ISOLATED\", brackets=table, capabilities=caps, latency_ns=latency_ns)\n   |\n\nline-too-long: Line too long (111 > 100)\n  --> tests\\unit\\sim\\__init__.py:55:101\n   |\n53 |         trigger_protect=D(\"0.05\"), maker_fee=D(\"0.0002\"), taker_fee=D(fee),\n54 |         liquidation_fee=D(\"0.0125\"), fee_source=\"P5-8-PUBLIC-SYNTHETIC\", funding_source=\"EXPLICIT-SCRIPT\",\n55 |         liquidation_model=\"SYNTHETIC_PAPER_ISOLATED\", brackets=table, capabilities=caps, latency_ns=latency_ns)\n   |                                                                                                     ^^^^^^^^^^^\n\ntoo-many-arguments: Too many arguments in function definition (8 > 7)\n  --> tests\\unit\\sim\\__init__.py:58:5\n   |\n58 | def order(p: VenueProfile, *, serial: int = 1, quantity: str = \"1\", side: Side = Side.BUY,\n   |     ^^^^^\n59 |           price: str | None = None, tif: TimeInForce | None = None, reduce_only: bool = False,\n60 |           good_till_date_ms: int | None = None) -> OrderRequest:\n   |\n\nline-too-long: Line too long (103 > 100)\n  --> tests\\unit\\sim\\__init__.py:79:101\n   |\n79 | def core(p: VenueProfile | None = None, *, collateral: str = \"10000\") -> tuple[VenueCore, ManualClock]:\n   |                                                                                                     ^^^\n80 |     clock = ManualClock(NOW)\n81 |     engine = VenueCore(profile() if p is None else p, clock, wallet=D(\"100000\"),\n   |\n\nmissing-return-type-undocumented-public-function: Missing return type annotation for public function `simulation`\n  --> tests\\unit\\sim\\__init__.py:86:5\n   |\n86 | def simulation(*, faults: tuple = ()):\n   |     ^^^^^^^^^^\n87 |     from trader.adapters.sim.exchange import SimExchange\n88 |     from trader.adapters.sim.scripts import FaultScript\n   |\nhelp: Add return type annotation\n\nimport-outside-top-level: `import` should be at the top-level of a file\n  --> tests\\unit\\sim\\__init__.py:87:5\n   |\n86 | def simulation(*, faults: tuple = ()):\n87 |     from trader.adapters.sim.exchange import SimExchange\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n88 |     from trader.adapters.sim.scripts import FaultScript\n89 |     from trader.adapters.sim.settings import SimCapital, SimSettings\n   |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n  --> tests\\unit\\sim\\__init__.py:88:5\n   |\n86 | def simulation(*, faults: tuple = ()):\n87 |     from trader.adapters.sim.exchange import SimExchange\n88 |     from trader.adapters.sim.scripts import FaultScript\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n89 |     from trader.adapters.sim.settings import SimCapital, SimSettings\n   |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n  --> tests\\unit\\sim\\__init__.py:89:5\n   |\n87 |     from trader.adapters.sim.exchange import SimExchange\n88 |     from trader.adapters.sim.scripts import FaultScript\n89 |     from trader.adapters.sim.settings import SimCapital, SimSettings\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n90 |\n91 |     p = profile()\n   |\n\nline-too-long: Line too long (102 > 100)\n  --> tests\\unit\\sim\\__init__.py:93:101\n   |\n91 |     p = profile()\n92 |     settings = SimSettings(scope=p.capabilities.scope, profiles=(p,),\n93 |         capital=(SimCapital(key=p.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10),),\n   |                                                                                                     ^^\n94 |         dual_side_position=False, multi_assets_margin=False)\n95 |     exchange = SimExchange(settings, ManualClock(NOW), FaultScript(faults))\n   |\n\nFound 11 errors (1 fixed, 10 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_venue_profile.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (106 > 100)\n  --> tests\\unit\\sim\\test_venue_profile.py:13:101\n   |\n13 | @pytest.mark.parametrize(\"field\", [\"maker_fee\", \"latency_ns\", \"contract_value\", \"brackets\", \"fee_source\"])\n   |                                                                                                     ^^^^^^\n14 | def test_matching_facts_are_required(field: str) -> None:\n15 |     original = profile()\n   |\n\npytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n  --> tests\\unit\\sim\\test_venue_profile.py:22:26\n   |\n22 | @pytest.mark.parametrize(\"field,value\", [\n   |                          ^^^^^^^^^^^^^\n23 |     (\"market_take_bound\", 0.05), (\"maker_fee\", \"0.0002\"), (\"latency_ns\", True),\n24 |     (\"contract_value\", Decimal(0)), (\"percent_price_down\", Decimal(\"1.01\")),\n   |\nhelp: Use a `tuple` for the first argument\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_venue_core.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (101 > 100)\n  --> tests\\unit\\sim\\test_venue_core.py:26:101\n   |\n24 |     engine.observe(frame(asks=((\"101\", \"1\"), (\"104\", \"2\"), (\"106\", \"9\"))))\n25 |     result = engine.accept(order(engine.profile, quantity=\"4\"))\n26 |     assert [(fill.quantity, fill.price) for fill in result.fills] == [(D(1), D(101)), (D(2), D(104))]\n   |                                                                                                     ^\n27 |     assert result.executed_quantity == 3\n28 |     assert result.status is OrderStatus.EXPIRED\n   |\n\npytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n  --> tests\\unit\\sim\\test_venue_core.py:70:26\n   |\n70 | @pytest.mark.parametrize(\"side,price\", [(Side.BUY, \"101\"), (Side.SELL, \"99\")])\n   |                          ^^^^^^^^^^^^\n71 | def test_crossing_gtx_rejected_even_on_touch(side: Side, price: str) -> None:\n72 |     engine, _ = core()\n   |\nhelp: Use a `tuple` for the first argument\n\nline-too-long: Line too long (107 > 100)\n  --> tests\\unit\\sim\\test_venue_core.py:84:101\n   |\n82 |     engine.observe(frame())\n83 |     first = engine.accept(order(engine.profile, quantity=\"2\", price=\"100\", tif=TimeInForce.GTC))\n84 |     second = engine.accept(order(engine.profile, serial=2, quantity=\"2\", price=\"100\", tif=TimeInForce.GTC))\n   |                                                                                                     ^^^^^^^\n85 |     clock.advance_ns(1)\n86 |     engine.observe(frame(sequence=2, now=clock.now_utc_ns(), bids=((\"98\", \"5\"),), asks=((\"100\", \"5\"),)))\n   |\n\nline-too-long: Line too long (104 > 100)\n  --> tests\\unit\\sim\\test_venue_core.py:86:101\n   |\n84 |     second = engine.accept(order(engine.profile, serial=2, quantity=\"2\", price=\"100\", tif=TimeInForce.GTC))\n85 |     clock.advance_ns(1)\n86 |     engine.observe(frame(sequence=2, now=clock.now_utc_ns(), bids=((\"98\", \"5\"),), asks=((\"100\", \"5\"),)))\n   |                                                                                                     ^^^^\n87 |     assert not engine.orders[first.order_id].fills\n88 |     assert not engine.orders[second.order_id].fills\n   |\n\nline-too-long: Line too long (103 > 100)\n  --> tests\\unit\\sim\\test_venue_core.py:90:101\n   |\n88 |     assert not engine.orders[second.order_id].fills\n89 |     clock.advance_ns(1)\n90 |     engine.observe(frame(sequence=3, now=clock.now_utc_ns(), bids=((\"98\", \"5\"),), asks=((\"99\", \"3\"),)))\n   |                                                                                                     ^^^\n91 |     a, b = engine.orders[first.order_id], engine.orders[second.order_id]\n92 |     assert a.executed_quantity == 2\n   |\n\nline-too-long: Line too long (111 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:104:101\n    |\n102 |     engine, clock = core(p)\n103 |     engine.observe(frame())\n104 |     delayed = engine.accept(order(p, price=\"102\", tif=TimeInForce.GTD, good_till_date_ms=NOW // 1_000_000 + 1))\n    |                                                                                                     ^^^^^^^^^^^\n105 |     assert not delayed.fills\n106 |     clock.advance_ns(1_000_000)\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:122:101\n    |\n120 |     assert not wrong.fills\n121 |     assert engine.quantity == 2\n122 |     closing = engine.accept(order(engine.profile, serial=3, quantity=\"5\", side=Side.SELL, reduce_only=True))\n    |                                                                                                     ^^^^^^^^\n123 |     assert closing.executed_quantity == 2\n124 |     assert engine.quantity == 0\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:141:101\n    |\n139 |     closing = engine.accept(order(p, serial=2, quantity=\"2\", side=Side.SELL, reduce_only=True))\n140 |     pnl = Fraction(100) * (Fraction(1,100) + Fraction(1,104) - Fraction(2,99))\n141 |     assert abs(Fraction(sum(fill.realized_pnl for fill in closing.fills)) - pnl) < Fraction(1, 10**25)\n    |                                                                                                     ^^\n142 |     assert engine.quantity == 0\n    |\n\nline-too-long: Line too long (129 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:177:101\n    |\n175 |     assert abs(Fraction(boundary) - Fraction(90, 1) / Fraction(99, 100)) < Fraction(1,10**390)\n176 |     clock.advance_ns(1)\n177 |     engine.observe(frame(sequence=2, now=clock.now_utc_ns(), mark=\"90\", bids=((\"89\", \"9\"),), asks=((\"91\", \"9\"),), contract=\"90\"))\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n178 |     closing = engine.fills[-1]\n179 |     assert closing.liquidation\n    |\n\nline-too-long: Line too long (131 > 100)\n   --> tests\\unit\\sim\\test_venue_core.py:204:101\n    |\n202 |     conditional = engine.conditional(stop)\n203 |     clock.advance_ns(1)\n204 |     engine.observe(frame(sequence=2, now=clock.now_utc_ns(), mark=\"95\", bids=((\"94\", \"10\"),), asks=((\"96\", \"10\"),), contract=\"95\"))\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n205 |     triggered = engine.algos[conditional.algo_id]\n206 |     assert triggered.status is AlgoStatus.TRIGGERED\n    |\n\nFound 29 errors (19 fixed, 10 remaining).\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_sim_exchange.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (104 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:37:101\n   |\n35 |         exchange, p = simulation()\n36 |         req = order(p)\n37 |         placed = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n   |                                                                                                     ^^^^\n38 |         assert placed.outcome.outcome_class is OutcomeClass.ACCEPTED\n39 |         assert placed.snapshot is not None\n   |\n\nline-too-long: Line too long (110 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:43:101\n   |\n41 |         found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)\n42 |         assert found.snapshot == placed.snapshot\n43 |         assert (await exchange.algo_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)).snapshot is None\n   |                                                                                                     ^^^^^^^^^^\n44 |         assert (await exchange.working_orders(None, deadline_ns=DEADLINE)).snapshot == ()\n45 |         assert (await exchange.working_algos(None, deadline_ns=DEADLINE)).snapshot == ()\n   |\n\nline-too-long: Line too long (116 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:56:101\n   |\n54 |         assert len(fills) == 1\n55 |         assert fills[0].price == 101\n56 |         assert len((await exchange.orders_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot or ()) == 1\n   |                                                                                                     ^^^^^^^^^^^^^^^^\n57 |         assert (await exchange.algos_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n58 |         assert (await exchange.liquidations_since(None, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n   |\n\nline-too-long: Line too long (105 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:57:101\n   |\n55 |         assert fills[0].price == 101\n56 |         assert len((await exchange.orders_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot or ()) == 1\n57 |         assert (await exchange.algos_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n   |                                                                                                     ^^^^^\n58 |         assert (await exchange.liquidations_since(None, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n59 |         assert (await exchange.income_window(0, NOW // 1_000_000, deadline_ns=DEADLINE)).snapshot == ()\n   |\n\nline-too-long: Line too long (111 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:58:101\n   |\n56 |         assert len((await exchange.orders_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot or ()) == 1\n57 |         assert (await exchange.algos_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n58 |         assert (await exchange.liquidations_since(None, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n   |                                                                                                     ^^^^^^^^^^^\n59 |         assert (await exchange.income_window(0, NOW // 1_000_000, deadline_ns=DEADLINE)).snapshot == ()\n60 |         for answer, kind in [\n   |\n\nline-too-long: Line too long (103 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:59:101\n   |\n57 |         assert (await exchange.algos_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n58 |         assert (await exchange.liquidations_since(None, 0, until_ms=None, deadline_ns=DEADLINE)).snapshot == ()\n59 |         assert (await exchange.income_window(0, NOW // 1_000_000, deadline_ns=DEADLINE)).snapshot == ()\n   |                                                                                                     ^^^\n60 |         for answer, kind in [\n61 |             (await exchange.symbol_config(p.key, deadline_ns=DEADLINE), ConfigKind.SYMBOL_CONFIG),\n   |\n\nline-too-long: Line too long (113 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:73:101\n   |\n71 |         assert (await exchange.brackets(p.key, deadline_ns=DEADLINE)).snapshot == p.brackets\n72 |         events = [event async for event in exchange.events()]\n73 |         trades = [event for event in events if isinstance(event, OrderEvent) and event.execution_type == \"TRADE\"]\n   |                                                                                                     ^^^^^^^^^^^^^\n74 |         assert len(trades) == 1\n75 |         assert trades[0].last_quantity == 1\n   |\n\nline-too-long: Line too long (103 > 100)\n  --> tests\\unit\\sim\\test_sim_exchange.py:77:101\n   |\n75 |         assert trades[0].last_quantity == 1\n76 |         assert trades[0].last_price == 101\n77 |         assert any(isinstance(event, AccountEvent) and event.reason_raw == \"ORDER\" for event in events)\n   |                                                                                                     ^^^\n78 |     asyncio.run(scenario())\n   |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\sim\\test_sim_exchange.py:101:9\n    |\n 99 |     async def scenario() -> None:\n100 |         exchange, p = simulation()\n101 |         from trader_domain.exchange_models import TimeInForce\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n102 |         req = order(p, price=\"98\", tif=TimeInForce.GTC)\n103 |         placed = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:103:101\n    |\n101 |         from trader_domain.exchange_models import TimeInForce\n102 |         req = order(p, price=\"98\", tif=TimeInForce.GTC)\n103 |         placed = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^\n104 |         assert placed.snapshot is not None\n105 |         assert placed.snapshot.status is OrderStatus.NEW\n    |\n\nline-too-long: Line too long (112 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:108:101\n    |\n106 |         cancel = CancelRequest(scope=req.scope, key=req.key, dispatch_key=req.dispatch_key,\n107 |             client_id=req.client_id, venue_order_id=None, store=OrderStore.ORDER)\n108 |         canceled = await exchange.cancel_order(DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^^^^^^^^^\n109 |         assert canceled.snapshot is not None\n110 |         assert canceled.snapshot.status is OrderStatus.CANCELED\n    |\n\nline-too-long: Line too long (113 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:123:101\n    |\n121 |         setting = SettingRequest(scope=req.scope, key=req.key, dispatch_key=req.dispatch_key,\n122 |                                  leverage=5, margin_type=None)\n123 |         changed = await exchange.set_leverage(DispatchToken(setting.dispatch_key), setting, deadline_ns=DEADLINE)\n    |                                                                                                     ^^^^^^^^^^^^^\n124 |         assert changed.snapshot is not None\n125 |         assert changed.snapshot.leverage == 5\n    |\n\nline-too-long: Line too long (138 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:128:101\n    |\n126 | \u2026req.key, dispatch_key=req.dispatch_key,\n127 | \u2026_type=MarginType.ISOLATED)\n128 | \u2026chToken(margin.dispatch_key), margin, deadline_ns=DEADLINE)).outcome.data_trustworthy\n    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n129 | \u2026.dispatch_key), req, deadline_ns=DEADLINE)\n130 | \u2026nding\", D(\"0.001\"), utc_ns=NOW)\n    |\n\nline-too-long: Line too long (118 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:133:101\n    |\n131 |         assert income.amount == D(\"-0.1\")\n132 |         events = [event async for event in exchange.events()]\n133 |         funding = [event for event in events if isinstance(event, AccountEvent) and event.reason_raw == \"FUNDING_FEE\"]\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^\n134 |         assert len(funding) == 1\n135 |         assert funding[0].funding_symbol == p.key.symbol\n    |\n\nFound 31 errors (17 fixed, 14 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_sim_faults.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (104 > 100)\n  --> tests\\unit\\sim\\test_sim_faults.py:22:101\n   |\n20 |         exchange, p = simulation(faults=(Fault(kind, \"submit_order\", 0, None),))\n21 |         req = order(p)\n22 |         answer = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n   |                                                                                                     ^^^^\n23 |         assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE\n24 |         assert answer.snapshot is None\n   |\n\npytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n  --> tests\\unit\\sim\\test_sim_faults.py:34:26\n   |\n34 | @pytest.mark.parametrize(\"kind,expected\", [\n   |                          ^^^^^^^^^^^^^^^\n35 |     (FaultKind.CONNECT_FAIL, OutcomeClass.RETRYABLE_FAILURE),\n36 |     (FaultKind.REFUSE_503, OutcomeClass.RETRYABLE_FAILURE),\n   |\nhelp: Use a `tuple` for the first argument\n\nline-too-long: Line too long (104 > 100)\n  --> tests\\unit\\sim\\test_sim_faults.py:51:101\n   |\n49 |         exchange, p = simulation(faults=(Fault(kind, \"submit_order\", 125, None),))\n50 |         req = order(p)\n51 |         answer = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n   |                                                                                                     ^^^^\n52 |         assert answer.outcome.outcome_class is expected\n53 |         assert answer.snapshot is None\n   |\n\nline-too-long: Line too long (112 > 100)\n  --> tests\\unit\\sim\\test_sim_faults.py:65:101\n   |\n63 | def test_gate_refusal_retains_exact_public_code_and_kind() -> None:\n64 |     async def scenario() -> None:\n65 |         exchange, p = simulation(faults=(Fault(FaultKind.GATE_REFUSED, \"submit_order\", 0, GuardCode.LEVERAGE),))\n   |                                                                                                     ^^^^^^^^^^^^\n66 |         req = order(p)\n67 |         answer = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n   |\n\nline-too-long: Line too long (104 > 100)\n  --> tests\\unit\\sim\\test_sim_faults.py:67:101\n   |\n65 |         exchange, p = simulation(faults=(Fault(FaultKind.GATE_REFUSED, \"submit_order\", 0, GuardCode.LEVERAGE),))\n66 |         req = order(p)\n67 |         answer = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)\n   |                                                                                                     ^^^^\n68 |         assert isinstance(answer.outcome, ClassifiedWriteOutcome)\n69 |         assert answer.outcome.guard_code is GuardCode.LEVERAGE\n   |\n\nline-too-long: Line too long (104 > 100)\n  --> tests\\unit\\sim\\test_sim_faults.py:75:101\n   |\n75 | @pytest.mark.parametrize(\"kind\", [FaultKind.STREAM_DROP, FaultKind.STREAM_DUP, FaultKind.STREAM_REORDER,\n   |                                                                                                     ^^^^\n76 |                                    FaultKind.STREAM_DELAY, FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H])\n77 | def test_stream_fault_changes_only_observation_not_exchange_history(kind: FaultKind) -> None:\n   |\n\nline-too-long: Line too long (113 > 100)\n  --> tests\\unit\\sim\\test_sim_faults.py:76:101\n   |\n75 | @pytest.mark.parametrize(\"kind\", [FaultKind.STREAM_DROP, FaultKind.STREAM_DUP, FaultKind.STREAM_REORDER,\n76 |                                    FaultKind.STREAM_DELAY, FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H])\n   |                                                                                                     ^^^^^^^^^^^^^\n77 | def test_stream_fault_changes_only_observation_not_exchange_history(kind: FaultKind) -> None:\n78 |     async def scenario() -> None:\n   |\n\nFound 17 errors (10 fixed, 7 remaining).\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/contract/venue/test_sim_exchange.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (106 > 100)\n  --> tests\\contract\\venue\\test_sim_exchange.py:15:101\n   |\n13 |             exchange, p = simulation()\n14 |             req = order(p)\n15 |             result = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=10**15)\n   |                                                                                                     ^^^^^^\n16 |             assert result.outcome.data_trustworthy\n17 |             assert result.snapshot is not None\n   |\n\nline-too-long: Line too long (105 > 100)\n  --> tests\\contract\\venue\\test_sim_exchange.py:21:101\n   |\n19 |             assert result.snapshot.executed_quantity == 1\n20 |             assert result.snapshot.average_price == 101\n21 |             again = await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=10**15)\n   |                                                                                                     ^^^^^\n22 |             assert not again.outcome.data_trustworthy\n23 |             assert again.snapshot is None\n   |\n\nline-too-long: Line too long (102 > 100)\n  --> tests\\contract\\venue\\test_sim_exchange.py:24:101\n   |\n22 |             assert not again.outcome.data_trustworthy\n23 |             assert again.snapshot is None\n24 |             assert sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 1\n   |                                                                                                     ^^\n25 |         asyncio.run(scenario())\n   |\n\nFound 5 errors (2 fixed, 3 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/execution/test_oms_properties.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (104 > 100)\n   --> tests\\unit\\execution\\test_oms_properties.py:441:101\n    |\n441 | @given(quantity=st.integers(min_value=1, max_value=8), liquidity=st.integers(min_value=1, max_value=10),\n    |                                                                                                     ^^^^\n442 |        buy=st.booleans(), extra=st.integers(min_value=0, max_value=8))\n443 | def test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees(\n    |\n\nline-too-long: Line too long (110 > 100)\n   --> tests\\unit\\execution\\test_oms_properties.py:459:101\n    |\n457 |         assert fill.price <= Decimal(limit) if buy else fill.price >= Decimal(limit)\n458 |         assert Decimal(95) <= fill.price <= Decimal(105)\n459 |         assert Fraction(fill.commission) == Fraction(fill.quantity) * Fraction(fill.price) * Fraction(1, 2000)\n    |                                                                                                     ^^^^^^^^^^\n460 |     before = engine.quantity\n461 |     close = sim_order(_OP3_PROFILE, serial=2, quantity=str(expected + extra),\n    |\n\nline-too-long: Line too long (137 > 100)\n   --> tests\\unit\\execution\\test_oms_properties.py:467:101\n    |\n465 | \u2026\n466 | \u2026\n467 | \u2026fill.quantity) * Fraction(fill.price) * Fraction(1, 2000) for fill in closing.fills)\n    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nFound 4 errors (1 fixed, 3 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/architecture/rules/scope.py",
+    "fix_exit": 0,
+    "fix_stderr": "Found 31 errors (31 fixed, 0 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/architecture/test_tripwires.py",
+    "fix_exit": 1,
+    "fix_stderr": "line-too-long: Line too long (107 > 100)\n   --> tests\\architecture\\test_tripwires.py:903:101\n    |\n901 |     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == \"SCOPE-STREAM\")\n902 |     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (\n903 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/algoOrder'\"),\n    |                                                                                                     ^^^^^^^\n904 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/leverage'\"),\n905 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/marginType'\"),\n    |\n\nline-too-long: Line too long (106 > 100)\n   --> tests\\architecture\\test_tripwires.py:904:101\n    |\n902 |     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (\n903 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/algoOrder'\"),\n904 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/leverage'\"),\n    |                                                                                                     ^^^^^^\n905 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/marginType'\"),\n906 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/order'\"),\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\architecture\\test_tripwires.py:905:101\n    |\n903 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/algoOrder'\"),\n904 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/leverage'\"),\n905 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/marginType'\"),\n    |                                                                                                     ^^^^^^^^\n906 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/order'\"),\n907 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/algoOrder'\"),\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\architecture\\test_tripwires.py:906:101\n    |\n904 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/leverage'\"),\n905 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/marginType'\"),\n906 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/order'\"),\n    |                                                                                                     ^^^\n907 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/algoOrder'\"),\n908 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/leverage'\"),\n    |\n\nline-too-long: Line too long (107 > 100)\n   --> tests\\architecture\\test_tripwires.py:907:101\n    |\n905 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/marginType'\"),\n906 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/order'\"),\n907 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/algoOrder'\"),\n    |                                                                                                     ^^^^^^^\n908 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/leverage'\"),\n909 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/marginType'\"),\n    |\n\nline-too-long: Line too long (106 > 100)\n   --> tests\\architecture\\test_tripwires.py:908:101\n    |\n906 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/dapi/v1/order'\"),\n907 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/algoOrder'\"),\n908 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/leverage'\"),\n    |                                                                                                     ^^^^^^\n909 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/marginType'\"),\n910 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/order'\"),\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\architecture\\test_tripwires.py:909:101\n    |\n907 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/algoOrder'\"),\n908 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/leverage'\"),\n909 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/marginType'\"),\n    |                                                                                                     ^^^^^^^^\n910 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/order'\"),\n911 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal 'DELETE'\"),\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\architecture\\test_tripwires.py:910:101\n    |\n908 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/leverage'\"),\n909 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/marginType'\"),\n910 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal '/fapi/v1/order'\"),\n    |                                                                                                     ^^^\n911 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal 'DELETE'\"),\n912 |         (\"src/trader/adapters/binance/trade_endpoints.py\", \"SCOPE-STREAM\", \"literal 'POST'\"),\n    |\n\ntoo-many-statements: Too many statements (53 > 50)\n    --> tests\\architecture\\test_tripwires.py:2659:5\n     |\n2658 | # E10: independently literal-pinned DATA contexts, never a private stream capability.\n2659 | def _assert_e10_sim_expiry_data_context(exchange_source: str, script_source: str) -> None:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2660 |     exchange, script = ast.parse(exchange_source), ast.parse(script_source)\n2661 |     parents = {child: node for node in ast.walk(exchange) for child in ast.iter_child_nodes(node)}\n     |\n\nline-too-long: Line too long (137 > 100)\n    --> tests\\architecture\\test_tripwires.py:2665:101\n     |\n2663 | \u2026_events\"]\n2664 | \u2026\n2665 | \u2026mports[0].names if alias.name == \"ListenKeyExpired\"] == [(\"ListenKeyExpired\", None)]\n     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2666 | \u2026sinstance(node, ast.Call)\n2667 | \u2026node.func.id == \"ListenKeyExpired\"]\n     |\n\nline-too-long: Line too long (131 > 100)\n    --> tests\\architecture\\test_tripwires.py:2669:101\n     |\n2667 |              and isinstance(node.func, ast.Name) and node.func.id == \"ListenKeyExpired\"]\n2668 |     assert len(calls) == 1\n2669 |     expected = ast.parse('ListenKeyExpired(kind=\"listenKeyExpired\", stamp=self._stamp(self.clock.now_utc_ns()))', mode=\"eval\").body\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2670 |     assert ast.dump(calls[0], include_attributes=False) == ast.dump(expected, include_attributes=False)\n2671 |     assert isinstance(parents[calls[0]], ast.Yield)\n     |\n\nline-too-long: Line too long (103 > 100)\n    --> tests\\architecture\\test_tripwires.py:2670:101\n     |\n2668 |     assert len(calls) == 1\n2669 |     expected = ast.parse('ListenKeyExpired(kind=\"listenKeyExpired\", stamp=self._stamp(self.clock.now_utc_ns()))', mode=\"eval\").body\n2670 |     assert ast.dump(calls[0], include_attributes=False) == ast.dump(expected, include_attributes=False)\n     |                                                                                                     ^^^\n2671 |     assert isinstance(parents[calls[0]], ast.Yield)\n2672 |     owner = parents[calls[0]]\n     |\n\nline-too-long: Line too long (113 > 100)\n    --> tests\\architecture\\test_tripwires.py:2677:101\n     |\n2675 |     assert isinstance(owner, ast.AsyncFunctionDef)\n2676 |     assert owner.name == \"events\"\n2677 |     names = [node for node in ast.walk(exchange) if isinstance(node, ast.Name) and node.id == \"ListenKeyExpired\"]\n     |                                                                                                     ^^^^^^^^^^^^^\n2678 |     assert names == [calls[0].func]\n2679 |     literals = [node for node in ast.walk(exchange) if isinstance(node, ast.Constant) and isinstance(node.value, str) and \"listenkey\u2026\n     |\n\nline-too-long: Line too long (156 > 100)\n    --> tests\\architecture\\test_tripwires.py:2679:101\n     |\n2677 | \u2026node, ast.Name) and node.id == \"ListenKeyExpired\"]\n2678 | \u2026\n2679 | \u2026ce(node, ast.Constant) and isinstance(node.value, str) and \"listenkey\" in node.value.lower()]\n     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2680 | \u2026\n2681 | \u2026\n     |\n\nline-too-long: Line too long (125 > 100)\n    --> tests\\architecture\\test_tripwires.py:2682:101\n     |\n2680 |     assert len(literals) == 1\n2681 |     assert literals[0].value == \"listenKeyExpired\"\n2682 |     attributes = [node for node in ast.walk(exchange) if isinstance(node, ast.Attribute) and node.attr == \"LISTENKEY_EXPIRE\"]\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^\n2683 |     assert len(attributes) == 2\n2684 |     for node in attributes:\n     |\n\nline-too-long: Line too long (102 > 100)\n    --> tests\\architecture\\test_tripwires.py:2689:101\n     |\n2687 |         parent = parents[node]\n2688 |         if isinstance(parent, ast.Compare):\n2689 |             expected_compare = ast.parse(\"fault.kind is FaultKind.LISTENKEY_EXPIRE\", mode=\"eval\").body\n     |                                                                                                     ^^\n2690 |             assert ast.dump(parent, include_attributes=False) == ast.dump(expected_compare, include_attributes=False)\n2691 |         else:\n     |\n\nline-too-long: Line too long (117 > 100)\n    --> tests\\architecture\\test_tripwires.py:2690:101\n     |\n2688 |         if isinstance(parent, ast.Compare):\n2689 |             expected_compare = ast.parse(\"fault.kind is FaultKind.LISTENKEY_EXPIRE\", mode=\"eval\").body\n2690 |             assert ast.dump(parent, include_attributes=False) == ast.dump(expected_compare, include_attributes=False)\n     |                                                                                                     ^^^^^^^^^^^^^^^^^\n2691 |         else:\n2692 |             assert isinstance(parent, ast.Set)\n     |\n\nline-too-long: Line too long (112 > 100)\n    --> tests\\architecture\\test_tripwires.py:2693:101\n     |\n2691 |         else:\n2692 |             assert isinstance(parent, ast.Set)\n2693 |             expected_set = ast.parse(\"{FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H}\", mode=\"eval\").body\n     |                                                                                                     ^^^^^^^^^^^^\n2694 |             assert ast.dump(parent, include_attributes=False) == ast.dump(expected_set, include_attributes=False)\n2695 |     classes = [node for node in script.body if isinstance(node, ast.ClassDef) and node.name == \"FaultKind\"]\n     |\n\nline-too-long: Line too long (113 > 100)\n    --> tests\\architecture\\test_tripwires.py:2694:101\n     |\n2692 |             assert isinstance(parent, ast.Set)\n2693 |             expected_set = ast.parse(\"{FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H}\", mode=\"eval\").body\n2694 |             assert ast.dump(parent, include_attributes=False) == ast.dump(expected_set, include_attributes=False)\n     |                                                                                                     ^^^^^^^^^^^^^\n2695 |     classes = [node for node in script.body if isinstance(node, ast.ClassDef) and node.name == \"FaultKind\"]\n2696 |     assert len(classes) == 1\n     |\n\nline-too-long: Line too long (107 > 100)\n    --> tests\\architecture\\test_tripwires.py:2695:101\n     |\n2693 |             expected_set = ast.parse(\"{FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H}\", mode=\"eval\").body\n2694 |             assert ast.dump(parent, include_attributes=False) == ast.dump(expected_set, include_attributes=False)\n2695 |     classes = [node for node in script.body if isinstance(node, ast.ClassDef) and node.name == \"FaultKind\"]\n     |                                                                                                     ^^^^^^^\n2696 |     assert len(classes) == 1\n2697 |     assert len(classes[0].bases) == 1\n     |\n\nline-too-long: Line too long (185 > 100)\n    --> tests\\architecture\\test_tripwires.py:2700:101\n     |\n2698 | \u2026\n2699 | \u2026\n2700 | \u2026ssign) and any(isinstance(target, ast.Name) and target.id == \"LISTENKEY_EXPIRE\" for target in node.targets)]\n     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2701 | \u2026\n2702 | \u2026.parse('LISTENKEY_EXPIRE = \"LISTENKEY_EXPIRE\"').body[0], include_attributes=False)\n     |\n\nline-too-long: Line too long (159 > 100)\n    --> tests\\architecture\\test_tripwires.py:2702:101\n     |\n2700 | \u2026e(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == \"LISTENKEY_EXPIRE\" for target in node.targets)]\n2701 | \u2026\n2702 | \u2026 ast.dump(ast.parse('LISTENKEY_EXPIRE = \"LISTENKEY_EXPIRE\"').body[0], include_attributes=False)\n     |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2703 | \u2026nce(node, ast.Name) and node.id == \"LISTENKEY_EXPIRE\"]\n2704 | \u2026\n     |\n\nline-too-long: Line too long (118 > 100)\n    --> tests\\architecture\\test_tripwires.py:2703:101\n     |\n2701 |     assert len(assignments) == 1\n2702 |     assert ast.dump(assignments[0], include_attributes=False) == ast.dump(ast.parse('LISTENKEY_EXPIRE = \"LISTENKEY_EXPIRE\"').body[0]\u2026\n2703 |     script_names = [node for node in ast.walk(script) if isinstance(node, ast.Name) and node.id == \"LISTENKEY_EXPIRE\"]\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^\n2704 |     assert script_names == assignments[0].targets\n2705 |     script_literals = [node for node in ast.walk(script) if isinstance(node, ast.Constant) and isinstance(node.value, str) and \"list\u2026\n     |\n\nline-too-long: Line too long (161 > 100)\n    --> tests\\architecture\\test_tripwires.py:2705:101\n     |\n2703 | \u2026ce(node, ast.Name) and node.id == \"LISTENKEY_EXPIRE\"]\n2704 | \u2026\n2705 | \u2026tance(node, ast.Constant) and isinstance(node.value, str) and \"listenkey\" in node.value.lower()]\n     |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2706 | \u2026\n2707 | \u2026\n     |\n\nline-too-long: Line too long (130 > 100)\n    --> tests\\architecture\\test_tripwires.py:2708:101\n     |\n2706 | \u2026\n2707 | \u2026lue\n2708 | \u2026(script) if isinstance(node, ast.Attribute) and node.attr == \"LISTENKEY_EXPIRE\"]\n     |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2709 | \u2026\n2710 | \u2026ance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == \"STREAM_KINDS\" for target in node.targets)]\n     |\n\nline-too-long: Line too long (170 > 100)\n    --> tests\\architecture\\test_tripwires.py:2710:101\n     |\n2708 | \u2026ce(node, ast.Attribute) and node.attr == \"LISTENKEY_EXPIRE\"]\n2709 | \u2026\n2710 | \u2026n) and any(isinstance(target, ast.Name) and target.id == \"STREAM_KINDS\" for target in node.targets)]\n     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2711 | \u2026\n2712 | \u2026\n     |\n\nline-too-long: Line too long (213 > 100)\n    --> tests\\architecture\\test_tripwires.py:2713:101\n     |\n2711 | \u2026\n2712 | \u2026\n2713 | \u2026ultKind.STREAM_REORDER, FaultKind.STREAM_DELAY, FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H})\", mode=\"eval\").body\n     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2714 | \u2026nclude_attributes=False)\n2715 | \u2026\n     |\n\nline-too-long: Line too long (115 > 100)\n    --> tests\\architecture\\test_tripwires.py:2714:101\n     |\n2712 |     assert isinstance(sets[0].value, ast.Call)\n2713 |     expected_stream = ast.parse(\"frozenset({FaultKind.STREAM_DROP, FaultKind.STREAM_DUP, FaultKind.STREAM_REORDER, FaultKind.STREAM_\u2026\n2714 |     assert ast.dump(sets[0].value, include_attributes=False) == ast.dump(expected_stream, include_attributes=False)\n     |                                                                                                     ^^^^^^^^^^^^^^^\n2715 |     # No shadowing of the native notification type or fault enum can inherit a grant.\n2716 |     for module in (exchange, script):\n     |\n\nline-too-long: Line too long (169 > 100)\n    --> tests\\architecture\\test_tripwires.py:2717:101\n     |\n2715 | \u2026inherit a grant.\n2716 | \u2026\n2717 | \u2026ode, ast.Name) and isinstance(node.ctx, ast.Store) and node.id in {\"ListenKeyExpired\", \"FaultKind\"}]\n     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nline-too-long: Line too long (121 > 100)\n    --> tests\\architecture\\test_tripwires.py:2727:101\n     |\n2727 | @pytest.mark.parametrize(\"fault\", [\"native-call\", \"payload\", \"read\", \"extra-name\", \"shadow\", \"catalog\", \"extra-literal\"])\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^\n2728 | def test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use(fault: str) -> None:\n2729 |     exchange = (SRC_ROOT / \"trader/adapters/sim/exchange.py\").read_text(encoding=\"utf-8\")\n     |\n\nline-too-long: Line too long (112 > 100)\n    --> tests\\architecture\\test_tripwires.py:2734:101\n     |\n2732 |         exchange = exchange.replace('kind=\"listenKeyExpired\"', \"kind=fetch()\", 1)\n2733 |     elif fault == \"payload\":\n2734 |         exchange = exchange.replace(\"stamp=self._stamp(self.clock.now_utc_ns())\", \"stamp=read_credentials()\", 1)\n     |                                                                                                     ^^^^^^^^^^^^\n2735 |     elif fault == \"read\":\n2736 |         exchange += \"\\nListenKeyExpired.read()\\n\"\n     |\n\nline-too-long: Line too long (111 > 100)\n    --> tests\\architecture\\test_tripwires.py:2742:101\n     |\n2740 |         exchange += \"\\nListenKeyExpired = dict\\n\"\n2741 |     elif fault == \"catalog\":\n2742 |         script = script.replace('LISTENKEY_EXPIRE = \"LISTENKEY_EXPIRE\"', \"LISTENKEY_EXPIRE = read_secret()\", 1)\n     |                                                                                                     ^^^^^^^^^^^\n2743 |     else:\n2744 |         script += '\\nother = \"LISTENKEY_EXPIRE\"\\n'\n     |\n\nFound 125 errors (93 fixed, 32 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/boundary/test_scope_sim_rule.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "remaining": [
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 40,
+          "row": 2691
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\architecture\\test_tripwires.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2691
+        },
+        "message": "Too many statements (53 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 2691,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 172,
+          "row": 2816
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\architecture\\test_tripwires.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 2816
+        },
+        "message": "Line too long (171 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 2816,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      },
+      {
+        "cell": null,
+        "code": "PLR0913",
+        "end_location": {
+          "column": 10,
+          "row": 88
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\__init__.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 88
+        },
+        "message": "Too many arguments in function definition (8 > 7)",
+        "name": "too-many-arguments",
+        "noqa_row": 88,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+      },
+      {
+        "cell": null,
+        "code": "ANN201",
+        "end_location": {
+          "column": 15,
+          "row": 152
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\__init__.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 152
+        },
+        "message": "Missing return type annotation for public function `simulation`",
+        "name": "missing-return-type-undocumented-public-function",
+        "noqa_row": 152,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/missing-return-type-undocumented-public-function"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 57,
+          "row": 153
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\__init__.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 153
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 153,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 56,
+          "row": 154
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\__init__.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 154
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 154,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 69,
+          "row": 155
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\__init__.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 155
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 155,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 62,
+          "row": 127
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_sim_exchange.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 127
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 127,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PT006",
+        "end_location": {
+          "column": 20,
+          "row": 38
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_sim_faults.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "(\"kind\", \"expected\")",
+              "end_location": {
+                "column": 20,
+                "row": 38
+              },
+              "location": {
+                "column": 5,
+                "row": 38
+              }
+            }
+          ],
+          "message": "Use a `tuple` for the first argument"
+        },
+        "location": {
+          "column": 5,
+          "row": 38
+        },
+        "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+        "name": "pytest-parametrize-names-wrong-type",
+        "noqa_row": 38,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+      },
+      {
+        "cell": null,
+        "code": "PT006",
+        "end_location": {
+          "column": 38,
+          "row": 73
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_venue_core.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "(\"side\", \"price\")",
+              "end_location": {
+                "column": 38,
+                "row": 73
+              },
+              "location": {
+                "column": 26,
+                "row": 73
+              }
+            }
+          ],
+          "message": "Use a `tuple` for the first argument"
+        },
+        "location": {
+          "column": 26,
+          "row": 73
+        },
+        "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+        "name": "pytest-parametrize-names-wrong-type",
+        "noqa_row": 73,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+      },
+      {
+        "cell": null,
+        "code": "PT006",
+        "end_location": {
+          "column": 18,
+          "row": 25
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_venue_profile.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "(\"field\", \"value\")",
+              "end_location": {
+                "column": 18,
+                "row": 25
+              },
+              "location": {
+                "column": 5,
+                "row": 25
+              }
+            }
+          ],
+          "message": "Use a `tuple` for the first argument"
+        },
+        "location": {
+          "column": 5,
+          "row": 25
+        },
+        "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+        "name": "pytest-parametrize-names-wrong-type",
+        "noqa_row": 25,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+      }
+    ],
+    "exit": 1
+  }
+]

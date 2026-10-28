@@ -1,0 +1,122 @@
+[
+  {
+    "path": "src/trader_domain/venue_profile.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader_domain/venue_core.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/exchange.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/scripts.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/settings.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "src/trader/adapters/sim/__init__.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/__init__.py",
+    "fix_exit": 0,
+    "fix_stderr": "Found 1 error (1 fixed, 0 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_venue_profile.py",
+    "fix_exit": 0,
+    "fix_stderr": "Found 2 errors (2 fixed, 0 remaining).\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_venue_core.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_sim_exchange.py",
+    "fix_exit": 1,
+    "fix_stderr": "undefined-name: Undefined name `TimeInForce`\n   --> tests\\unit\\sim\\test_sim_exchange.py:128:40\n    |\n126 |         exchange, p = simulation()\n127 |\n128 |         req = order(p, price=\"98\", tif=TimeInForce.GTC)\n    |                                        ^^^^^^^^^^^\n129 |         placed = await exchange.submit_order(\n130 |             DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE\n    |\n\nFound 1 error.\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/sim/test_sim_faults.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/contract/venue/test_sim_exchange.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/execution/test_oms_properties.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/architecture/rules/scope.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/architecture/test_tripwires.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "path": "tests/unit/boundary/test_scope_sim_rule.py",
+    "fix_exit": 0,
+    "fix_stderr": "All checks passed!\n",
+    "format_exit": 0
+  },
+  {
+    "remaining": [
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 51,
+          "row": 128
+        },
+        "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-e2-cold-fixtures\\CRYPTO\\tests\\unit\\sim\\test_sim_exchange.py",
+        "fix": null,
+        "location": {
+          "column": 40,
+          "row": 128
+        },
+        "message": "Undefined name `TimeInForce`",
+        "name": "undefined-name",
+        "noqa_row": 128,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      }
+    ],
+    "exit": 1
+  }
+]

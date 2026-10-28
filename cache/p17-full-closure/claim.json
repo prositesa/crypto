@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "task": "Phase 17 portal full final closure, starting with FN0 contract completion",
+  "owner": "KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af / win-naji",
+  "branch": "kimi/p17-portal-view",
+  "base_head": "3aa28b5c03c38cc1363e1c7fd3b4d60cfd40efe1",
+  "history_branch": "kimi/p17-history-boundary",
+  "claimed_date": "2026-10-29",
+  "plan": {
+    "path": ".cache/p17-design/PLAN.md",
+    "sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "scope": "FN0-FN14, original acceptance and all applicable architecture/mutation/ARM/container/release obligations",
+    "amendments": ["P17 AMENDMENT 1", "P17 AMENDMENT 2 multi-venue", "P17 AMENDMENT 3 SafeBox", "P17 AMENDMENT 4 Kraken", "P17/LX AMENDMENT FV"],
+    "coordination_packet": {
+      "path": ".cache/continuation-20261024/portal-coordination-20261026/phase-interfaces.json",
+      "sha256": "acb4d0ba23661bdec243112b056c01f186c3dda38b5136fc143acea21fa79288",
+      "receipt": "ACK: actual producers/readiness are not manufactured by portal display; Phase16 V and actual upstream producers remain open"
+    }
+  },
+  "initial_owned_source_paths": [
+    "src/trader_domain/admin_wire.py",
+    "src/trader_domain/portal_codes.py",
+    "src/trader_domain/notify_model.py",
+    "src/trader_domain/guard_view.py",
+    "src/trader_dash/__init__.py",
+    "tests/unit/domain/test_admin_wire.py",
+    "tests/unit/domain/test_portal_codes.py",
+    "tests/unit/domain/test_notify_model.py",
+    "tests/unit/domain/test_guard_view.py",
+    "tests/unit/ctl/test_stage_a_wiring.py"
+  ],
+  "coordination_paths": ["AGENTS.md", "docs/HANDOFF.md", "docs/spec/readme-answers.md"],
+  "retained_sources": [
+    "src/trader_domain/portal_view.py and its existing tests on PR26",
+    "PR36 fixture source 57a46738d and documentation 1ae52788d, with full gate A/B37886 and original RED retained",
+    "PR35 is a different merged SI2 task and is not the fixture carrier"
+  ],
+  "first_work": [
+    "merge PR36 into PR26 with ordinary history, preserving original failures and the identical test blob 3b3233c2e594e9178ee17de10e1a45457035d5c4",
+    "complete the FN0 typed contracts without inventing runtime data, permissions, financial values or READY",
+    "record affected checks on the new source; the old full gates are not PR26 or Phase17 acceptance"
+  ],
+  "upstream_dependencies_not_owned": [
+    "Phase16 V and Phases5/6 producers",
+    "src/trader/config/keys.py, registry.py and deferred.py",
+    "execution, Paper, SafeBox and other ROOT-owned runtime/release files",
+    "brain, learning, lab and release producers"
+  ],
+  "gate_coordination": {
+    "full_gate": "PENDING a ROOT-coordinated window; do not run while PR39 full gate or foundation ARM is running",
+    "focused_checks": "only changed/failed/concretely affected scope on an exact frozen source; never a second full gate",
+    "acceptance": "no phase acceptance before full scope, required original gates, ARM/container where applicable, mutations, integrated independent review, verified merges, required Linux release/deployment and synchronized HANDOFF/memory"
+  },
+  "safety": [
+    "no LIVE, paid provider calls, purchases, real secrets or gate waivers",
+    "no main edit, force-push, rebase, reset or deletion of other owners' refs",
+    "no third-party font, template engine or demo financial data",
+    "no direct exchange access or production portal deployment before qualified release"
+  ],
+  "sync_observation": "the current sync lock is held and respected; direct branch commits/pushes are used, with no lock break or watcher stop",
+  "status": "CLAIMED_BEFORE_SOURCE"
+}

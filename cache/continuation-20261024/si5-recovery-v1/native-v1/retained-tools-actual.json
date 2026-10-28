@@ -1,0 +1,82 @@
+{
+  "status": "ACTUAL_NATIVE_TOOLS_GREEN_RETAINED_AFTER_HOST_PATH_SERIALIZATION_ERROR",
+  "container_id": "3a4af50585794744080944eb61838ccb39f82c947f1a436ff8708d34883af9ca",
+  "actual_docker_die_event_exit": 0,
+  "die_event": {
+    "Type": "container",
+    "Action": "die",
+    "Actor": {
+      "ID": "3a4af50585794744080944eb61838ccb39f82c947f1a436ff8708d34883af9ca",
+      "Attributes": {
+        "desktop.docker.io/mounts/0/Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI5-PEER-FRAME-SOURCE-20261028\\source",
+        "desktop.docker.io/mounts/0/SourceKind": "hostFile",
+        "desktop.docker.io/mounts/0/Target": "/src",
+        "desktop.docker.io/ports.scheme": "v2",
+        "execDuration": "25",
+        "exitCode": "0",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "name": "trader-linux-slot-0",
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P6-SI5-PEER-FRAME-tools-20261028",
+        "trader.linux-gate.step": "tools"
+      }
+    },
+    "scope": "local",
+    "time": 1793200618,
+    "timeNano": 1793200618916124392
+  },
+  "events_sha256": "5d937d331d2322827f1e2b0a3c6b31df946f6464d9d42c6d0c820e8d6ea6e712",
+  "result": {
+    "started_utc": "2026-10-28T15:16:34.381491+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 167736,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.8,
+        "tail": "{\"files\": 1522, \"directories\": 157, \"skipped\": 0}",
+        "files": 1522,
+        "directories": 157,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "ruff-check": {
+        "exit": 0,
+        "seconds": 0.3,
+        "tail": "All checks passed!"
+      },
+      "ruff-format": {
+        "exit": 0,
+        "seconds": 0.2,
+        "tail": "1142 files already formatted"
+      },
+      "mypy": {
+        "exit": 0,
+        "seconds": 1.0,
+        "tail": "Success: no issues found in 1117 source files",
+        "errors": []
+      },
+      "lint-imports": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": "Contracts\n---------\n\nAnalyzed 457 files, 3734 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."
+      },
+      "lock-verify": {
+        "exit": 0,
+        "seconds": 0.4,
+        "tail": "lock files: OK"
+      }
+    }
+  },
+  "log_sha256": "e008b199dbd3f85102e6128d196f23eb0add7d38bc1d537fad71196ca600d433",
+  "original_host_failure_sha256": "8c8e1707b7c3f578b81986b31a652c733a5820bc31897a15efa207b65e2377c7",
+  "original_host_all_source_identity_final_exact": true,
+  "new_pytest_processes": 0,
+  "tools_replay": false
+}

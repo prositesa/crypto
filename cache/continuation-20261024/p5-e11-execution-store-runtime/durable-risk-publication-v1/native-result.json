@@ -1,0 +1,317 @@
+{
+  "source_head": "a7ddb50e2ddd4ce36ff6149044e1f1c5978f3f00",
+  "source_manifest_sha256": "e67db020c5938b626c4dcca2050cf45fc087e2338a36b3733c9dc527378b4ff1",
+  "source_zip_sha256": "a0e6eec7f63757dfff35e920a8a41a4e8b29391222b03a7c9b2a5dfdd09ce4c2",
+  "files": 1591,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T15:19:34.589193+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 152756,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 14.4,
+            "tail": "{\"files\": 1591, \"directories\": 159, \"skipped\": 0}",
+            "files": 1591,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.7,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 92.1,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 14,
+                "passed": 28
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[revoke]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[expiry]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[unknown]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation[newer]",
+                  "kind": "failed",
+                  "fingerprint": "e0a74d07d66a253554ffaec7f294b8fe22b47ca8f25ee84ccfe0e380a4b1e307",
+                  "lines": [
+                    "E           sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "09b484dd004ae950fb8c6960ec62c0f5552134baa3a648460eb886185640a239"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-28T15:19:35.576988+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 126460,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 14.7,
+            "tail": "{\"files\": 1591, \"directories\": 159, \"skipped\": 0}",
+            "files": 1591,
+            "directories": 159,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 3.8,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 10.6,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 13,
+                "passed": 2
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[revoke]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[expiry]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[unknown]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted",
+                  "kind": "failed",
+                  "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521",
+                  "lines": [
+                    "E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "2748847401641037292df5ce92a5f6eaa07e0188c2a7103cf9d03b34c89f4539"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

@@ -1,0 +1,567 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_risk_publication.py::test_forward_core3_keeps_original_migration_and_audit_bytes tests/unit/store/test_risk_publication.py::test_failed_forward_script_rolls_back_only_new_schema_and_retains_old_data tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted tests/unit/store/test_e4_migrate.py::test_actual_schema_is_strict_full_checksummed_and_idempotent tests/unit/store/test_e4_migrate.py::test_unknown_market_schema_is_not_assumed_zero tests/unit/store/test_e4_migrate.py::test_unversioned_nonempty_database_is_refused_without_touching_old_rows tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations tests/unit/store/test_e4_migrate.py::test_migration_history_cannot_update_or_delete tests/unit/store/test_execution_runtime.py::test_actual_runtime_exposes_observed_schema_and_one_owner_for_existing_ports tests/unit/store/test_execution_runtime.py::test_competing_runtime_cannot_acquire_a_second_writer_and_closed_owner_releases_lock tests/unit/store/test_execution_runtime.py::test_paper_version_is_observed_only_after_explicit_same_home_full_open tests/unit/store/test_execution_runtime.py::test_startup_audit_failure_releases_actual_writer_without_publishing_runtime tests/unit/risk/test_memory_store.py::test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor tests/unit/risk/test_memory_store.py::test_memory_status_is_honest_and_book_queries_require_the_actual_enum tests/unit/risk/test_memory_store.py::test_dispatch_partial_fill_and_terminal_retain_filled_units_without_an_audit_row tests/unit/risk/test_memory_store.py::test_expire_due_keeps_at_ttl_minus_one_and_tombstones_at_the_ttl tests/unit/risk/test_engine_evaluate.py::test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error tests/unit/execution/test_dispatch.py::test_actual_sent_context_is_bound_to_canonical_wire_without_any_write tests/unit/execution/test_dispatch.py::test_committed_data_survives_reopen_but_a_new_boot_cannot_reuse_old_tx2 tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+..FFFFFFFFFFFFF....F......................                               [100%]
+=================================== FAILURES ===================================
+_ test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records _
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_engine_commits_full_0')
+
+    def test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records(
+        tmp_path: Path,
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_restart_restores_same_native_financial_graph_and_exact_original_answer __
+
+tmp_path = PosixPath('/scratch/basetemp/test_restart_restores_same_nat0')
+
+    def test_restart_restores_same_native_financial_graph_and_exact_original_answer(
+        tmp_path: Path,
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each _
+
+tmp_path = PosixPath('/scratch/basetemp/test_dispatch_fill_terminal_an0')
+
+    def test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each(
+        tmp_path: Path,
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[revoke] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_release_expiry_and0')
+operation = 'revoke'
+
+    @pytest.mark.parametrize("operation", ["revoke", "expiry", "unknown"])
+    def test_native_release_expiry_and_unknown_keep_exact_durable_financial_state(
+        tmp_path: Path, operation: str
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[expiry] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_release_expiry_and1')
+operation = 'expiry'
+
+    @pytest.mark.parametrize("operation", ["revoke", "expiry", "unknown"])
+    def test_native_release_expiry_and_unknown_keep_exact_durable_financial_state(
+        tmp_path: Path, operation: str
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[unknown] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_release_expiry_and2')
+operation = 'unknown'
+
+    @pytest.mark.parametrize("operation", ["revoke", "expiry", "unknown"])
+    def test_native_release_expiry_and_unknown_keep_exact_durable_financial_state(
+        tmp_path: Path, operation: str
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap __
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_sql_publication_ro0')
+
+    def test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap(
+        tmp_path: Path,
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_______ test_stale_financial_root_cannot_overwrite_a_committed_decision ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_stale_financial_root_cann0')
+
+    def test_stale_financial_root_cannot_overwrite_a_committed_decision(tmp_path: Path) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_0')
+fault = 'cash'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_1')
+fault = 'context'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_2')
+fault = 'request'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_ test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_closed_financial_restore_3')
+fault = 'extra'
+
+    @pytest.mark.parametrize("fault", ["cash", "context", "request", "extra"])
+    def test_closed_financial_restore_refuses_dropped_or_changed_native_evidence(
+        tmp_path: Path, fault: str
+    ) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+_________ test_append_only_financial_rows_cannot_be_updated_or_deleted _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_append_only_financial_row0')
+
+    def test_append_only_financial_rows_cannot_be_updated_or_deleted(tmp_path: Path) -> None:
+>       with handoff_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_reservations_handoff.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:120: in handoff_rig
+    result = repository.commit_state_events(unit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:1908: in commit_state_events
+    states = _states(book, unit.state_updates, records)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/memory_store.py:850: in _states
+    copied = tuple(_state(state) for state in updates)
+             ^^^^^
+src/trader/risk/memory_store.py:850: in <genexpr>
+    copied = tuple(_state(state) for state in updates)
+                   ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+
+    def _state(value: RiskState) -> RiskState:
+        copied = _model(RiskState, value)
+        if copied.durable and copied.status is not StateStatus.UNRESTORED:
+>           raise InvalidCommit("memory cannot establish a restored durable baseline")
+E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline
+
+src/trader/risk/memory_store.py:463: InvalidCommit
+____________ test_schema_mutation_is_refused_on_observation[newer] _____________
+
+data_dir = PosixPath('/scratch/basetemp/test_schema_mutation_is_refuse0/data')
+clock = <trader_domain.clock.ManualClock object at 0x7642e0c78110>
+corruption = 'newer'
+
+    @pytest.mark.parametrize("corruption", ["newer", "checksum", "missing-trigger"])
+    def test_schema_mutation_is_refused_on_observation(
+        data_dir: Path, clock: ManualClock, corruption: str
+    ) -> None:
+        with Store(clock) as store:
+            writer = store.open_writer(core_database_settings(data_dir))
+            migrate(writer, clock)
+            if corruption == "missing-trigger":
+                writer.execute("DROP TRIGGER dispatch_no_delete")
+            else:
+                writer.execute("DROP TRIGGER schema_migrations_no_update")
+>               writer.execute(
+                    "UPDATE schema_migrations SET "  # noqa: S608 - identifiers are fixed source constants; values are bound
+                    + ("version=999" if corruption == "newer" else "checksum='" + "0" * 64 + "'")
+                )
+
+tests/unit/store/test_e4_migrate.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x7642e2dd74d0>
+sql = 'UPDATE schema_migrations SET version=999', params = ()
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src/trader/store/connection.py:371: IntegrityError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records
+FAILED tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer
+FAILED tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each
+FAILED tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[revoke]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[expiry]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[unknown]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap
+FAILED tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]
+FAILED tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted
+FAILED tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation[newer]
+14 failed, 28 passed in 89.38s (0:01:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T15:19:34.589193+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152756, "steps": {"snapshot": {"exit": 0, "seconds": 14.4, "tail": "{\"files\": 1591, \"directories\": 159, \"skipped\": 0}", "files": 1591, "directories": 159, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 92.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 28}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[revoke]", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[expiry]", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state[unknown]", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[cash]", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[context]", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[request]", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence[extra]", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted", "kind": "failed", "fingerprint": "6a6de8298579de09238878db7cba78c54f9f0839ea7c7c2fc976c2c0c1b12521", "lines": ["E           trader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline"]}, {"id": "tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation[newer]", "kind": "failed", "fingerprint": "e0a74d07d66a253554ffaec7f294b8fe22b47ca8f25ee84ccfe0e380a4b1e307", "lines": ["E           sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version"]}], "skips": {}}}}}

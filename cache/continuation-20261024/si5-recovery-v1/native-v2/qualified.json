@@ -1,0 +1,76 @@
+{
+  "status": "RUNNING",
+  "source_head": "84374ed4e5b3032f33b45d5cec805518dfbf5798",
+  "source_files": 1522,
+  "source_zip_sha256": "8042d85d6237413d9a44868cbe6ef2866380d7190eed1a30c3bb4de0236b3fe4",
+  "source_manifest_sha256": "08b670e7f6bb365fdd25b00c7e0dcca470fb13a2dde30dea14cd5504759bd596",
+  "adapter_sha256": "28789f8dec0ef2d1927ce0cb2a80f2ee040bd2712fea1b661a558f5f62c27d73",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "selection": [
+    "tests/safebox/gate",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/safebox/test_wire_codec.py",
+    "tests/safebox/test_wire_parity.py",
+    "tests/architecture",
+    "tests/unit/boundary/test_scope_kr_rule.py"
+  ],
+  "native": [],
+  "full_SI5_P6_acceptance": false,
+  "acceptance_exit": 1,
+  "retained_required_tools": {
+    "receipt_sha256": "53b37c28fd5ca642e3a75fbf8dde18562b45fc61188160b1b60228f17fdfaa97",
+    "native_result": {
+      "started_utc": "2026-10-28T15:16:34.381491+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 167736,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 17.8,
+          "tail": "{\"files\": 1522, \"directories\": 157, \"skipped\": 0}",
+          "files": 1522,
+          "directories": 157,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 3.0,
+          "tail": ""
+        },
+        "ruff-check": {
+          "exit": 0,
+          "seconds": 0.3,
+          "tail": "All checks passed!"
+        },
+        "ruff-format": {
+          "exit": 0,
+          "seconds": 0.2,
+          "tail": "1142 files already formatted"
+        },
+        "mypy": {
+          "exit": 0,
+          "seconds": 1.0,
+          "tail": "Success: no issues found in 1117 source files",
+          "errors": []
+        },
+        "lint-imports": {
+          "exit": 0,
+          "seconds": 1.7,
+          "tail": "Contracts\n---------\n\nAnalyzed 457 files, 3734 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."
+        },
+        "lock-verify": {
+          "exit": 0,
+          "seconds": 0.4,
+          "tail": "lock files: OK"
+        }
+      }
+    },
+    "container_id": "3a4af50585794744080944eb61838ccb39f82c947f1a436ff8708d34883af9ca",
+    "actual_docker_exit": 0,
+    "native_replay": false
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "status": "STATIC_READY_NATIVE_NOT_RUN",
+  "base": "ad02980f27f83c07919ee96839cb63ddd56b7491",
+  "claim_sha256": "86a578989ef2f87c86b13c7c48695b851c02f1dd254d944c62e7d0be8ff990b2",
+  "source": {
+    "src/trader/risk/memory_store.py": "7ccd2db0d75dfd3845ec34466258f6e8ecbc5a53d246b72941eab98f70e06d50",
+    "src/trader/store/migrate.py": "e05dbbeda4d8484bf933a26406bf2d29ca8d4c016fb1bd002855c49375fed088",
+    "docs/ARCHITECTURE.md": "9731762e7ffad3e96c684aaf480597b5598efef206296b9b3e26de999f999ce9",
+    "tests/unit/store/test_e4_migrate.py": "20c97991fc8e1c3dc1b2628fbe294bcfa26417101f13dbf5f12c6512c0c82100",
+    "tests/unit/store/test_execution_runtime.py": "08c34586087f54c1a9cdaa1cb350c69600d8f028cb04c786a70c78bfd0069265",
+    "src/trader/risk/durable_state.py": "b48076925f31b9107b6379cd712ceb617877bba964d97232c747093840442c7e",
+    "src/trader/store/repos/risk_publication.py": "fdba29341dc09dca7e7c2ea100e3b34d4eaa4f54ed499ea72f9c847b842ee5ac",
+    "src/trader/store/migrations/0003_risk_publication.sql": "fb405219659a19647ea7ecb570e814162144392391c6c0eee49fc07640fa533c",
+    "src/trader/sys/service/risk_wiring.py": "19e92f26c535887430a8a07ea160061bc6b0856a780efa7ca1b852b3b863c582",
+    "tests/unit/store/test_risk_publication.py": "109fd7ca2769db459c06b389fa4e26b7b3b5503fc7c1054d050fd0d9f6898a24",
+    "tests/unit/execution/test_reservations_handoff.py": "1881587606adb4754bb509b35dae84354793f6e26296a069bb04746c54d9d7bc"
+  },
+  "whole_memory_inverse_AST_exact": true,
+  "exact_removed_hooks": [
+    [
+      "__init__",
+      "_configure_financial"
+    ],
+    [
+      "commit",
+      "_publish_financial"
+    ],
+    [
+      "apply_lifecycle",
+      "_publish_financial"
+    ],
+    [
+      "commit_state_events",
+      "_publish_financial"
+    ],
+    [
+      "expire_due",
+      "_publish_financial"
+    ]
+  ],
+  "Memory_is_durable_LiteralFalse_AST_held": true,
+  "all_original_risk_math_copy_approval_verifiers_and_DefaultMemory_algorithm_AST_held": true,
+  "held_inputs": {
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+    "src/trader/risk/cash.py": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+    "src/trader/store/repos/risk.py": "06629551232fe15609512fe047ca493c47ebb05ca423c6962e0ff4b1d7dc4642",
+    "src/trader/store/repos/reservations.py": "5052e6601c6b6ea48bb81d62c3ba9b140ec4dc4b622b2d724ea37b8daa3610d4",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/sys/service/production_ports.py": "cd0f7725cbbfcc67acc634545966d111177a3b0dc99438fb490e791ccc1ed684"
+  },
+  "held_inputs_match": true,
+  "original_migrations_byte_exact": true,
+  "changed_only_claim_and_handoff": true,
+  "new_selectors": [
+    "tests/unit/store/test_risk_publication.py::test_forward_core3_keeps_original_migration_and_audit_bytes",
+    "tests/unit/store/test_risk_publication.py::test_failed_forward_script_rolls_back_only_new_schema_and_retains_old_data",
+    "tests/unit/execution/test_reservations_handoff.py::test_real_engine_commits_full_native_receipt_ledger_cash_context_and_records",
+    "tests/unit/execution/test_reservations_handoff.py::test_restart_restores_same_native_financial_graph_and_exact_original_answer",
+    "tests/unit/execution/test_reservations_handoff.py::test_dispatch_fill_terminal_and_exact_retry_publish_one_durable_lifecycle_each",
+    "tests/unit/execution/test_reservations_handoff.py::test_native_release_expiry_and_unknown_keep_exact_durable_financial_state",
+    "tests/unit/execution/test_reservations_handoff.py::test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap",
+    "tests/unit/execution/test_reservations_handoff.py::test_stale_financial_root_cannot_overwrite_a_committed_decision",
+    "tests/unit/execution/test_reservations_handoff.py::test_closed_financial_restore_refuses_dropped_or_changed_native_evidence",
+    "tests/unit/execution/test_reservations_handoff.py::test_append_only_financial_rows_cannot_be_updated_or_deleted"
+  ],
+  "new_literal_functions": 10,
+  "new_actual_cases": 15,
+  "reserved_request": [],
+  "static": "Ruff/format/mypy9GREEN; finalH1guardRuff/mypy2GREEN; original55style+6types and later7style+1type/partialfix preserved",
+  "scope": "Real native LIVE financial publication bridge only; no actualE11Engine/OMS lifecycle composition or runtimeauthority grant",
+  "startup": "Fresh clock/market identity, same native financial graph. Foreign pre-existing R8/H1 history cannot be silently bootstrapped without complete receipts/cash/context; refuse rather than drop data."
+}

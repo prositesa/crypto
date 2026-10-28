@@ -378,16 +378,21 @@ def test_nothing_that_trades_is_granted() -> None:
     assert {
         (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
     } == {
-        ("src/trader_domain/venue_ports.py", "defines amend_order"),
-        ("src/trader_domain/venue_ports.py", "defines cancel_order"),
-        ("src/trader_domain/venue_ports.py", "defines set_leverage"),
-        ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
-        ("src/trader_domain/venue_ports.py", "defines submit_order"),
         ("src/trader/adapters/binance/trade_face.py", "defines amend_order"),
         ("src/trader/adapters/binance/trade_face.py", "defines cancel_order"),
         ("src/trader/adapters/binance/trade_face.py", "defines set_leverage"),
         ("src/trader/adapters/binance/trade_face.py", "defines set_margin_type"),
         ("src/trader/adapters/binance/trade_face.py", "defines submit_order"),
+        ("src/trader/adapters/sim/exchange.py", "defines amend_order"),
+        ("src/trader/adapters/sim/exchange.py", "defines cancel_order"),
+        ("src/trader/adapters/sim/exchange.py", "defines set_leverage"),
+        ("src/trader/adapters/sim/exchange.py", "defines set_margin_type"),
+        ("src/trader/adapters/sim/exchange.py", "defines submit_order"),
+        ("src/trader_domain/venue_ports.py", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "defines submit_order"),
     }
 
 
@@ -486,7 +491,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 31
+    assert len(PHASE_5_GRANTS) == 42
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -944,11 +949,20 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+        ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
     )
     _assert_e2_journal_denylist_context(_e2_journal_source())
     _assert_e1_expiry_notification_context(_e1_expiry_source())
     _assert_e3_expiry_consumer_context(
         (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+    )
+    _assert_e10_sim_expiry_data_context(
+        (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
     )
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5)]
@@ -1818,8 +1832,9 @@ def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> No
 
 def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
-    assert len(grants) == 2
+    assert len(grants) == 3
     for name, owned in (
+        ("SimExchange", "src/trader/adapters/sim/exchange.py"),
         ("Audit", "src/trader/admin/audit/audit.py"),
         ("EmergencyJournal", "src/trader/execution/ejournal.py"),
     ):
@@ -2670,3 +2685,189 @@ def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
     assert changed != source
     with pytest.raises(AssertionError):
         _assert_e8_face_context(changed)
+
+
+# E10: independently literal-pinned DATA contexts, never a private stream capability.
+def _assert_e10_sim_expiry_data_context(exchange_source: str, script_source: str) -> None:
+    exchange, script = ast.parse(exchange_source), ast.parse(script_source)
+    parents = {child: node for node in ast.walk(exchange) for child in ast.iter_child_nodes(node)}
+    imports = [
+        node
+        for node in exchange.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.user_events"
+    ]
+    assert len(imports) == 1
+    assert [
+        (alias.name, alias.asname) for alias in imports[0].names if alias.name == "ListenKeyExpired"
+    ] == [("ListenKeyExpired", None)]
+    calls = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "ListenKeyExpired"
+    ]
+    assert len(calls) == 1
+    expected = ast.parse(
+        'ListenKeyExpired(kind="listenKeyExpired", stamp=self._stamp(self.clock.now_utc_ns()))',
+        mode="eval",
+    ).body
+    assert ast.dump(calls[0], include_attributes=False) == ast.dump(
+        expected, include_attributes=False
+    )
+    assert isinstance(parents[calls[0]], ast.Yield)
+    owner = parents[calls[0]]
+    while owner in parents and not isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        owner = parents[owner]
+    assert isinstance(owner, ast.AsyncFunctionDef)
+    assert owner.name == "events"
+    names = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Name) and node.id == "ListenKeyExpired"
+    ]
+    assert names == [calls[0].func]
+    literals = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and "listenkey" in node.value.lower()
+    ]
+    assert len(literals) == 1
+    assert literals[0].value == "listenKeyExpired"
+    attributes = [
+        node
+        for node in ast.walk(exchange)
+        if isinstance(node, ast.Attribute) and node.attr == "LISTENKEY_EXPIRE"
+    ]
+    assert len(attributes) == 2
+    for node in attributes:
+        assert isinstance(node.value, ast.Name)
+        assert node.value.id == "FaultKind"
+        parent = parents[node]
+        if isinstance(parent, ast.Compare):
+            expected_compare = ast.parse(
+                "fault.kind is FaultKind.LISTENKEY_EXPIRE", mode="eval"
+            ).body
+            assert ast.dump(parent, include_attributes=False) == ast.dump(
+                expected_compare, include_attributes=False
+            )
+        else:
+            assert isinstance(parent, ast.Set)
+            expected_set = ast.parse(
+                "{FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H}", mode="eval"
+            ).body
+            assert ast.dump(parent, include_attributes=False) == ast.dump(
+                expected_set, include_attributes=False
+            )
+    _assert_e10_sim_expiry_catalog(script)
+    # No shadowing of the native notification type or fault enum can inherit a grant.
+    for module in (exchange, script):
+        assert not [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, ast.Name)
+            and isinstance(node.ctx, ast.Store)
+            and node.id in {"ListenKeyExpired", "FaultKind"}
+        ]
+
+
+def _assert_e10_sim_expiry_catalog(script: ast.Module) -> None:
+    classes = [
+        node for node in script.body if isinstance(node, ast.ClassDef) and node.name == "FaultKind"
+    ]
+    assert len(classes) == 1
+    assert len(classes[0].bases) == 1
+    assert isinstance(classes[0].bases[0], ast.Name)
+    assert classes[0].bases[0].id == "StrEnum"
+    assignments = [
+        node
+        for node in classes[0].body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "LISTENKEY_EXPIRE"
+            for target in node.targets
+        )
+    ]
+    assert len(assignments) == 1
+    assert ast.dump(assignments[0], include_attributes=False) == ast.dump(
+        ast.parse('LISTENKEY_EXPIRE = "LISTENKEY_EXPIRE"').body[0], include_attributes=False
+    )
+    script_names = [
+        node
+        for node in ast.walk(script)
+        if isinstance(node, ast.Name) and node.id == "LISTENKEY_EXPIRE"
+    ]
+    assert script_names == assignments[0].targets
+    script_literals = [
+        node
+        for node in ast.walk(script)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and "listenkey" in node.value.lower()
+    ]
+    assert len(script_literals) == 1
+    assert script_literals[0] is assignments[0].value
+    script_attributes = [
+        node
+        for node in ast.walk(script)
+        if isinstance(node, ast.Attribute) and node.attr == "LISTENKEY_EXPIRE"
+    ]
+    assert len(script_attributes) == 1
+    sets = [
+        node
+        for node in script.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "STREAM_KINDS" for target in node.targets
+        )
+    ]
+    assert len(sets) == 1
+    assert isinstance(sets[0].value, ast.Call)
+    expected_stream = ast.parse(
+        (
+            "frozenset({FaultKind.STREAM_DROP, FaultKind.STREAM_DUP, "
+            "FaultKind.STREAM_REORDER, FaultKind.STREAM_DELAY, "
+            "FaultKind.LISTENKEY_EXPIRE, FaultKind.DISCONNECT_24H})"
+        ),
+        mode="eval",
+    ).body
+    assert ast.dump(sets[0].value, include_attributes=False) == ast.dump(
+        expected_stream, include_attributes=False
+    )
+
+
+def test_e10_sim_expiry_data_context_is_exact() -> None:
+    _assert_e10_sim_expiry_data_context(
+        (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
+    )
+
+
+@pytest.mark.parametrize(
+    "fault", ["native-call", "payload", "read", "extra-name", "shadow", "catalog", "extra-literal"]
+)
+def test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use(fault: str) -> None:
+    exchange = (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8")
+    script = (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8")
+    if fault == "native-call":
+        exchange = exchange.replace('kind="listenKeyExpired"', "kind=fetch()", 1)
+    elif fault == "payload":
+        exchange = exchange.replace(
+            "stamp=self._stamp(self.clock.now_utc_ns())", "stamp=read_credentials()", 1
+        )
+    elif fault == "read":
+        exchange += "\nListenKeyExpired.read()\n"
+    elif fault == "extra-name":
+        exchange += "\nother = FaultKind.LISTENKEY_EXPIRE\n"
+    elif fault == "shadow":
+        exchange += "\nListenKeyExpired = dict\n"
+    elif fault == "catalog":
+        script = script.replace(
+            'LISTENKEY_EXPIRE = "LISTENKEY_EXPIRE"', "LISTENKEY_EXPIRE = read_secret()", 1
+        )
+    else:
+        script += '\nother = "LISTENKEY_EXPIRE"\n'
+    with pytest.raises(AssertionError):
+        _assert_e10_sim_expiry_data_context(exchange, script)

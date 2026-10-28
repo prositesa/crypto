@@ -913,6 +913,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "Exact E4 Audit definition only, no credential, process or trading capability.",
     ),
     Grant(
+        "src/trader/bus/outbox.py",
+        "SCOPE-LATER",
+        "class Bus",
+        _PHASE_5 + " E11; AR-E-04; durable internal outbox delivery",
+        "Exact Bus definition; cursor acknowledgement after consumer success only, "
+        "no exchange input replay, process startup or trading authority.",
+    ),
+    Grant(
         "src/trader/execution/ejournal.py",
         "SCOPE-LATER",
         "class EmergencyJournal",

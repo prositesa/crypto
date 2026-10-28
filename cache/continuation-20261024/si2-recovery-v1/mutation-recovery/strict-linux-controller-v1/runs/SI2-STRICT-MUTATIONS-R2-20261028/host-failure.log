@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\si2-recovery-v1\mutation-recovery\strict-linux-controller-v1\controller.py", line 204, in execute
+    require(not outcome.timed_out and outcome.exit_code == 0 and outcome.result is not None, "container failed/infra/missing official result")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\si2-recovery-v1\mutation-recovery\strict-linux-controller-v1\si2_common.py", line 25, in require
+    raise ValueError(message)
+ValueError: container failed/infra/missing official result

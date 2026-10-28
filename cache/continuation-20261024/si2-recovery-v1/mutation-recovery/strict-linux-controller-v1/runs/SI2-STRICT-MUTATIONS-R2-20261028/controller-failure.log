@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/si2-control/inner.py", line 103, in main
+    record["trial"] = trial(item["id"] + "-r" + str(round_number), item["tests"], (expected_ids, expected_inventory), kill=True)
+                      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/inner.py", line 78, in trial
+    require(not problems, name + ": " + "; ".join(problems))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/si2-control/si2_common.py", line 25, in require
+    raise ValueError(message)
+ValueError: M01-r1: unexpected exception is not a causal assertion kill

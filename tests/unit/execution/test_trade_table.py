@@ -1,5 +1,14 @@
 """Literal GL2.11 trade edges using native position/order/algo query observations."""
 
+from tests.unit.execution.oms_property_inputs import (
+    D as D,
+    NOW as NOW,
+    DEADLINE as DEADLINE,
+    trade as trade,
+    proof as proof,
+    close_request as close_request,
+)
+
 from dataclasses import replace
 from decimal import Decimal
 
@@ -15,99 +24,12 @@ from trader_domain.risk_intent import OrderKind, WorkingType
 from trader_domain.risk_verdict import StopPlan
 from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
 
-D = Decimal
-NOW = 10_000
-DEADLINE = 20_000
 
 
-def trade(state: m.TradeState = m.TradeState.OPENING) -> m.TradeRecord:
-    own = normal.order()
-    return m.TradeRecord(
-        trade_id="trd_" + "0" * 26,
-        scope=own.scope,
-        key=own.key,
-        family=own.family,
-        state=state,
-        entry_client_id=own.client_id,
-        entry_client_ids=(own.client_id,),
-        entry_side=Side.BUY,
-        reference_price=D(100),
-        stop=StopPlan(
-            order_type="STOP_MARKET",
-            trigger_price=D(90),
-            working_type=WorkingType.MARK_PRICE,
-            close_position=True,
-            quantity=None,
-        ),
-        filled_quantity=D(2),
-        fill_ids=(),
-        first_fill_mono_ns=NOW,
-        protection_deadline_mono_ns=DEADLINE,
-        protection_verified_mono_ns=None,
-        last_reconcile_mono_ns=None,
-        closing_client_id=None,
-        closing_order_id=None,
-        entry_to_stop_window_ns=None,
-        slippage_bps=None,
-        verification_latency_ns=None,
-    )
 
 
-def proof(
-    own: m.TradeRecord, *, protected: bool = True, flat: bool = False, now: int = NOW + 1
-) -> m.ProtectionEvidence:
-    position = normal.position(
-        own.scope,
-        key=own.key,
-        family=own.family,
-        signed_quantity=D(0) if flat else D(2),
-        mark_price=D(100),
-        liquidation_price=D(80),
-    )
-    native = algo.observation(algo.record(), observed=now)
-    assert native.result is not None
-    assert native.result.snapshot is not None
-    stop = native.result.snapshot
-    rows = (stop,) if protected and not flat else ()
-    accepted = classify_read_outcome(http_status=200)
-    return m.ProtectionEvidence(
-        m.ReadObservation(
-            own.scope,
-            own.key,
-            own.family,
-            own.entry_client_id,
-            now,
-            VenueResult(accepted, position),
-        ),
-        m.ReadObservation(
-            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, ())
-        ),
-        m.ReadObservation(
-            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, rows)
-        ),
-        position.signed_quantity,
-        now - 1,
-        now,
-    )
 
 
-def close_request(own: m.TradeRecord) -> OrderRequest:
-    return OrderRequest(
-        scope=own.scope,
-        key=own.key,
-        dispatch_key=DispatchKey("ti_" + "0" * 26, DispatchPurpose.EMERGENCY, 0, 0),
-        envelope=None,
-        client_id="clsL00" + "2" * 26,
-        side=Side.SELL,
-        stp=StpMode.EXPIRE_MAKER,
-        resp_type=RespType.ACK,
-        order_type=OrderKind.MARKET,
-        quantity=D(2),
-        price=None,
-        tif=None,
-        good_till_date_ms=None,
-        reduce_only=True,
-    )
 
 
 @pytest.mark.parametrize(

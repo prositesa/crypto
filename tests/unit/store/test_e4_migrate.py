@@ -128,6 +128,7 @@ def test_schema_mutation_is_refused_on_observation(
             writer.execute(
                 "UPDATE schema_migrations SET "  # noqa: S608 - identifiers are fixed source constants; values are bound
                 + ("version=999" if corruption == "newer" else "checksum='" + "0" * 64 + "'")
+                + (" WHERE version=(SELECT MAX(version) FROM schema_migrations)" if corruption == "newer" else "")
             )
         with pytest.raises(MigrationError):
             observe_schema(writer, clock)

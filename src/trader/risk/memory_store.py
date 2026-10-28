@@ -21,11 +21,10 @@ A state unit (PreparedStateEvents, task P4-15) publishes one audited risk-state
 transition outside a decision, a resume: its kill-switch events, then its state
 records, by the same CAS and tap; no trip leaves or joins a state slot without its event,
 and the tap must stand at the store's head (a refusal is AuditTapRefused).
-It grants no runtime allocation or dispatch authority. E4/E11 may bind an explicit
-financial publisher before a native root swap; the separate actual Store owner
-performs the FULL commit and restoration. This memory object remains nondurable.
+It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
+from _thread import LockType
 from asyncio import Lock as AdmissionLock
 from collections import Counter
 from collections.abc import Callable, Mapping
@@ -36,7 +35,7 @@ from fractions import Fraction
 from math import gcd
 from threading import Lock
 from types import FunctionType, MappingProxyType
-from typing import TYPE_CHECKING, Final, Literal
+from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeGuard
 
 from pydantic import BaseModel, TypeAdapter
 
@@ -406,6 +405,40 @@ class _Root:
     market: _OwnedMarket | None
 
 
+class NativeRiskRepository(Protocol):
+    """Existing native repository ABI, admitted by exact owner kind at composition."""
+
+    _root: _Root
+    _publication: LockType
+
+    @property
+    def _paper_configurations(self) -> Mapping[RiskBook, PaperConfigurationOwner]: ...
+    @property
+    def _clock_controller(self) -> "OwnedClockController": ...
+    def clock_source(self) -> "OwnedClockController": ...
+    def market_source(self) -> OwnedMarketController: ...
+    def virtual_account(self, book: RiskBook) -> VirtualAccount | None: ...
+    def paper_configuration(self, book: RiskBook) -> PaperConfigurationOwner | None: ...
+    def paper_guard(self, book: RiskBook) -> "PaperGuardOwner | None": ...
+    def is_durable(self) -> bool: ...
+    def admission(self, book: RiskBook) -> AbstractAsyncContextManager[None]: ...
+    def _capture_root(self) -> _Root: ...
+    @staticmethod
+    def _current(root: _Root, book: RiskBook) -> AdmissionStamp: ...
+    def read(self, book: RiskBook) -> BookSnapshot | None: ...
+    def lookup(self, request: DecisionRequest) -> DecisionReceipt | None: ...
+    def load_context(self, record_hash: str) -> AnchoredDecision | None: ...
+    def commit(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected: ...
+    def apply_lifecycle(
+        self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent
+    ) -> LifecycleApplied | Stale: ...
+    def commit_state_events(self, unit: PreparedStateEvents) -> StateEventsCommitted | Stale: ...
+    def expire_due(self, book: RiskBook, now_utc_ns: int) -> LifecycleApplied | None: ...
+
+
+type _StateCopy = Callable[[RiskState], RiskState]
+
+
 def _same_shape(left: object, right: object) -> bool:
     if type(left) is not type(right):
         return False
@@ -767,7 +800,7 @@ def _cash_copy(value: CashPublication | None) -> CashPublication | None:
     )
 
 
-def _receipt(value: DecisionReceipt) -> DecisionReceipt:
+def _receipt(value: DecisionReceipt, *, state_copy: _StateCopy | None = None) -> DecisionReceipt:
     request, _, content = _request(value.request)
     return DecisionReceipt(
         request,
@@ -777,7 +810,10 @@ def _receipt(value: DecisionReceipt) -> DecisionReceipt:
         _model(GateAnswer, value.answer),
         tuple(_record(record) for record in value.records),
         _context(value.context),
-        tuple(_state(state) for state in value.states_after),
+        tuple(
+            _state(state) if state_copy is None else state_copy(state)
+            for state in value.states_after
+        ),
         _ledger(value.ledger_after),
         _cash_copy(value.cash),
     )
@@ -842,12 +878,16 @@ def _audit(
 
 
 def _states(
-    book: _Book, updates: tuple[RiskState, ...], audited: tuple[AuditItem, ...]
+    book: _Book,
+    updates: tuple[RiskState, ...],
+    audited: tuple[AuditItem, ...],
+    *,
+    state_copy: _StateCopy | None = None,
 ) -> tuple[RiskState, ...]:
     """The book's states with ``updates`` applied, each paired with its one state record among
     ``audited``: a decision's records before its check record, or a state unit's records."""
     _tuple(updates)
-    copied = tuple(_state(state) for state in updates)
+    copied = tuple(_state(state) if state_copy is None else state_copy(state) for state in updates)
     old = {state.scope: state for state in book.states}
     if len({state.scope for state in copied}) != len(copied):
         raise InvalidCommit("duplicate updated scope")
@@ -855,7 +895,11 @@ def _states(
     for record in audited:
         if isinstance(record, RiskStateRecord):
             try:
-                recorded = _state(RiskState.model_validate(record.state))
+                recorded = (
+                    _state(RiskState.model_validate(record.state))
+                    if state_copy is None
+                    else state_copy(RiskState.model_validate(record.state))
+                )
             except (ValueError, TypeError, InvalidCommit) as exc:
                 raise AuditWriteError("invalid recorded state") from exc
             if recorded.scope in state_records:
@@ -1339,7 +1383,7 @@ type _FeeCurrent = Callable[
     bool,
 ]
 type _FeeAssociate = Callable[
-    [MemoryRiskRepository, _Root, _Root | None, RequestKey],
+    [NativeRiskRepository, _Root, _Root | None, RequestKey],
     tuple[
         PaperConfigurationOwner,
         _ConfigActive,
@@ -1350,13 +1394,13 @@ type _FeeAssociate = Callable[
     ]
     | None,
 ]
-type _FeeOperation[Result] = Callable[
-    [MemoryRiskRepository, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
+type _FeeOperation[RepositoryT, Result] = Callable[
+    [RepositoryT, _FeeAssociate, _FeeCurrent, PreparedDecision], Result
 ]
 
 
 def _fee_association(
-    repository: "MemoryRiskRepository",
+    repository: "NativeRiskRepository",
     base: _Root,
     candidate: _Root | None,
     key: RequestKey,
@@ -1426,9 +1470,9 @@ def _fee_association(
     return owner, active, slots, risk_association, guard_owner, guard_association
 
 
-def _hold_fee_operations[Result](
-    operation: _FeeOperation[Result],
-) -> "Callable[[MemoryRiskRepository, PreparedDecision], Result]":
+def _hold_fee_operations[RepositoryT, Result](
+    operation: _FeeOperation[RepositoryT, Result],
+) -> "Callable[[RepositoryT, PreparedDecision], Result]":
     """Retain original private operations before callbacks; public commit ABI stays one unit."""
     check = PaperConfigurationOwner._check_fee_model  # noqa: SLF001 - original private operation
     fee_current = PaperConfigurationOwner._fee_current  # noqa: SLF001 - original bounded identity check
@@ -1438,7 +1482,7 @@ def _hold_fee_operations[Result](
     read_guards = _READ_GUARD_COMMIT_OPERATIONS
 
     def associate(
-        repository: "MemoryRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
+        repository: "NativeRiskRepository", base: _Root, candidate: _Root | None, key: RequestKey
     ) -> (
         tuple[
             PaperConfigurationOwner,
@@ -1470,7 +1514,7 @@ def _hold_fee_operations[Result](
             and guard_current(guard_owner, root, *guard)
         )
 
-    def invoke(repository: MemoryRiskRepository, unit: PreparedDecision) -> Result:
+    def invoke(repository: RepositoryT, unit: PreparedDecision) -> Result:
         return operation(repository, associate, current, unit)
 
     return invoke
@@ -1487,8 +1531,6 @@ class MemoryRiskRepository:
         clock_config: OwnedClockConfig,
         pending_virtual: tuple[VirtualAccountConfig, ...] = (),
         audit_tap: AuditSink | None = None,
-        financial_publisher: Callable[[bytes, bytes], None] | None = None,
-        restored_financial: bytes | None = None,
     ) -> None:
         """Configure explicit scopes and one ledger per book; never invent history.
 
@@ -1542,13 +1584,12 @@ class MemoryRiskRepository:
             ),
             None,
         )
-        self._configure_financial(financial_publisher, restored_financial, audit_tap)
         self._publication = Lock()
         self._audit_tap = audit_tap
         self._admissions = {book: AdmissionLock() for book in books}
-        self._clock_controller = OwnedClockController(self, configured)
-        self._market_controller = OwnedMarketController(self)
-        self._virtual_accounts = MappingProxyType(
+        self._clock_controller: OwnedClockController = OwnedClockController(self, configured)
+        self._market_controller: OwnedMarketController = OwnedMarketController(self)
+        self._virtual_accounts: Mapping[RiskBook, VirtualAccount] = MappingProxyType(
             {book: VirtualAccount(self, book) for book in pending}
         )
         self._paper_configurations: Mapping[RiskBook, PaperConfigurationOwner] = MappingProxyType(
@@ -1599,41 +1640,6 @@ class MemoryRiskRepository:
             return None
         root = self._capture_root()
         return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
-
-    def _configure_financial(
-        self,
-        publisher: Callable[[bytes, bytes], None] | None,
-        restored: bytes | None,
-        tap: AuditSink | None,
-    ) -> None:
-        if publisher is not None and tap is not None:
-            raise InvalidCommit("one native financial publisher owns its atomic audit unit")
-        if restored is not None:
-            if publisher is None:
-                raise InvalidCommit("financial restoration requires its actual publication owner")
-            from trader.risk.durable_state import restore_root  # noqa: PLC0415 - owned native root codec
-
-            self._root = restore_root(self._root, restored)
-        self._financial_publisher = publisher
-
-    def financial_snapshot(self) -> bytes:
-        """Detached complete financial data; the memory owner remains nondurable."""
-        from trader.risk.durable_state import encode_root  # noqa: PLC0415 - owned native root codec
-
-        return encode_root(self._capture_root())
-
-    def _publish_financial(self, before: _Root, after: _Root) -> None:
-        publisher = self._financial_publisher
-        if publisher is None:
-            return
-        from trader.risk.durable_state import encode_root  # noqa: PLC0415 - owned native root codec
-
-        try:
-            publisher(encode_root(before), encode_root(after))
-        except AuditWriteError:
-            raise
-        except Exception as exc:
-            raise AuditWriteError("the financial publication did not commit") from exc
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""
@@ -1760,7 +1766,6 @@ class MemoryRiskRepository:
                 if candidate is not None:
                     if tapped is not None:
                         self._write_tap(tapped)  # an AuditWriteError aborts the swap
-                    self._publish_financial(base, candidate)
                     self._root = candidate
                 decided = True
             else:
@@ -1796,11 +1801,17 @@ class MemoryRiskRepository:
         key: RequestKey,
         content: bytes,
         expected: AdmissionStamp,
+        *,
+        state_copy: _StateCopy | None = None,
     ) -> tuple[_Root | None, Committed | CashBudgetRejected]:
         book = base.books[key[0]]
         answer = _model(GateAnswer, unit.answer)
         records = _audit(unit.records, request, expected, content, answer, book)
-        states = _states(book, unit.state_updates, records[:-1])
+        states = (
+            _states(book, unit.state_updates, records[:-1])
+            if state_copy is None
+            else _states(book, unit.state_updates, records[:-1], state_copy=state_copy)
+        )
         prior = _supersession(base, request, content, records[-1].at_utc_ns)
         ledger = _reserve_for(unit, prior, answer, request)
         binding = _context(unit.context)
@@ -1821,7 +1832,10 @@ class MemoryRiskRepository:
         )
         # Prepare a distinct public copy BEFORE linearization. Returning it
         # performs no model construction that could fail after publication.
-        returned = Committed(_receipt(receipt), duplicate=False)
+        returned = Committed(
+            _receipt(receipt) if state_copy is None else _receipt(receipt, state_copy=state_copy),
+            duplicate=False,
+        )
         books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
         books[key[0]] = _Book(after.revision, states, ledger, holds, book.virtual)
         receipts[key] = receipt
@@ -1881,7 +1895,6 @@ class MemoryRiskRepository:
             latest = self._root
             published = latest is base
             if published:
-                self._publish_financial(base, candidate)
                 self._root = candidate
         return applied if published else Stale(self._current(latest, book))
 
@@ -1932,7 +1945,6 @@ class MemoryRiskRepository:
             if published:
                 if tapped is not None:
                     self._tap_state_unit(tapped, expected.audit_head)  # a refusal aborts the swap
-                self._publish_financial(base, candidate)
                 self._root = candidate
         return returned if published else Stale(self._current(latest, expected.book))
 
@@ -1974,7 +1986,6 @@ class MemoryRiskRepository:
             with self._publication:
                 swapped = self._root is base
                 if swapped:
-                    self._publish_financial(base, candidate)
                     self._root = candidate
             if swapped:
                 return applied
@@ -1988,8 +1999,8 @@ class OwnedClockController:
     standalone construction, imported sample/history or source replacement API.
     """
 
-    def __init__(self, repository: MemoryRiskRepository, config: OwnedClockConfig) -> None:
-        if type(repository) is not MemoryRiskRepository or hasattr(repository, "_clock_controller"):
+    def __init__(self, repository: NativeRiskRepository, config: OwnedClockConfig) -> None:
+        if not is_native_repository(repository) or hasattr(repository, "_clock_controller"):
             raise TypeError("the repository constructs its one fixed clock controller")
         configured = _copy_clock_config(config)
         self._repository = repository
@@ -2056,3 +2067,11 @@ class OwnedClockController:
                 latest.market,
             )
         return returned
+
+
+def is_native_repository(value: object) -> TypeGuard[NativeRiskRepository]:
+    if type(value) is MemoryRiskRepository:
+        return True
+    from trader.risk.durable_repository import DurableRiskRepository  # noqa: PLC0415 - exact native owner cycle
+
+    return type(value) is DurableRiskRepository

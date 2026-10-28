@@ -33,7 +33,12 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.risk.market_source import OwnedMarketController, _market_blocked
-from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository
+from trader.risk.memory_store import (
+    AdmissionStamp,
+    BookSnapshot,
+    NativeRiskRepository,
+    is_native_repository,
+)
 from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
@@ -1435,7 +1440,7 @@ class RiskCollector:
 
     def __init__(  # noqa: PLR0913 - the injected read ports of one composition root
         self,
-        repository: MemoryRiskRepository,
+        repository: NativeRiskRepository,
         *,
         venues: Mapping[VenueId, VenueSources],
         operating: OperatingReader,
@@ -1454,7 +1459,7 @@ class RiskCollector:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
         ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring)."""
-        if type(repository) is not MemoryRiskRepository:
+        if not is_native_repository(repository):
             raise TypeError("the collector reads one exact memory repository")
         if not all(
             _exact(venue, VenueId) and _exact(sources, VenueSources)
@@ -1988,8 +1993,8 @@ class RepositoryClock:
     account read is stamped with (DECISION D3). None when no stable corrected observation
     exists; uncorrected host time is never an answer."""
 
-    def __init__(self, repository: MemoryRiskRepository) -> None:
-        if type(repository) is not MemoryRiskRepository:
+    def __init__(self, repository: NativeRiskRepository) -> None:
+        if not is_native_repository(repository):
             raise TypeError("the repository's own clock is required")
         self._repository = repository
         self._clock = repository._clock_controller._clock  # noqa: SLF001 - fixed native owner

@@ -11,6 +11,11 @@ import hashlib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from trader.risk.durable_repository import (
+    NativeFinancialStore,
+    _issue_native_financial_store,
+    native_method_matches,
+)
 from trader.risk.durable_state import audit_records, decode_state
 from trader.store.audit_db import AuditContext, AuditLog, now
 from trader.store.migrate import require_full
@@ -55,6 +60,33 @@ class RiskPublicationRepository:
         if type(owner) is not WriterThread or owner.schema.database_name != "core.db":
             raise AuditWriteError("DB_FINANCIAL_OWNER_REFUSED")
         self.owner = owner
+
+    def _verify_native_owner(self) -> None:
+        if type(self) is not RiskPublicationRepository or set(vars(self)) != {"owner"}:
+            raise AuditWriteError("DB_FINANCIAL_NATIVE_REPOSITORY_REFUSED")
+        if type(self.owner) is not WriterThread or self.owner.schema.database_name != "core.db":
+            raise AuditWriteError("DB_FINANCIAL_NATIVE_OWNER_REFUSED")
+        operation = self.owner.call
+        if not native_method_matches(operation, self.owner, WriterThread.call):
+            raise AuditWriteError("DB_FINANCIAL_NATIVE_WRITER_OPERATION_CHANGED")
+        operation(require_full)
+
+    def load_snapshot(self) -> bytes | None:
+        current = self.load()
+        return None if current is None else current.snapshot
+
+    def native_binding(self) -> NativeFinancialStore:
+        self._verify_native_owner()
+        methods = (self.load_snapshot, self.publish, self._verify_native_owner)
+        originals = (
+            RiskPublicationRepository.load_snapshot,
+            RiskPublicationRepository.publish,
+            RiskPublicationRepository._verify_native_owner,
+        )
+        for operation, original in zip(methods, originals, strict=True):
+            if not native_method_matches(operation, self, original):
+                raise AuditWriteError("DB_FINANCIAL_NATIVE_REPOSITORY_OPERATION_CHANGED")
+        return _issue_native_financial_store(*methods)
 
     def _read(self, writer: WriterConnection) -> FinancialPublication | None:
         require_full(writer)

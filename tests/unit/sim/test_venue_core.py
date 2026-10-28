@@ -2,11 +2,14 @@
 
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from typing import Never
 
 import pytest
 
 from tests.unit.sim import NOW, core, frame, order, profile
+from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.venue_core import VenueCore
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
@@ -470,3 +473,103 @@ def test_whole_position_and_adl_keep_exact40digit_quantity_under_ambient_context
         assert result.request.quantity == whole
         assert result.executed_quantity == whole
         assert engine.quantity == 0
+
+
+def _bankruptcy_core() -> tuple[VenueCore, str, str]:
+    p = profile(fee="0")
+    engine = VenueCore(p, ManualClock(NOW), wallet=D(11), isolated_collateral=D(11), leverage=10)
+    engine.observe(frame())
+    engine.accept(order(p, side=Side.SELL))
+    resting = engine.accept(order(p, serial=2, price="98", tif=TimeInForce.GTC, reduce_only=True))
+    base = order(p, serial=3)
+    protective = engine.conditional(
+        AlgoRequest(
+            scope=base.scope,
+            key=p.key,
+            dispatch_key=base.dispatch_key,
+            envelope=None,
+            client_id=base.client_id,
+            side=Side.BUY,
+            stp=StpMode.NONE,
+            resp_type=RespType.RESULT,
+            algo_type=AlgoType.STOP_MARKET,
+            quantity=None,
+            trigger_price=D(110),
+            limit_price=None,
+            tif=None,
+            good_till_date_ms=None,
+            working_type=WorkingType.MARK_PRICE,
+            reduce_only=False,
+            close_position=True,
+            price_protect=False,
+            callback_rate=None,
+            activation_price=None,
+        )
+    )
+    return engine, resting.order_id, protective.algo_id
+
+
+def _funding_core_state(engine: VenueCore) -> tuple[object, ...]:
+    return (
+        engine.quantity,
+        engine.entry_price,
+        engine.wallet,
+        engine.collateral,
+        tuple(engine.orders.items()),
+        tuple(engine.algos.items()),
+        tuple(engine.fills),
+        tuple(engine.income),
+        frozenset(engine._funding_ids),
+        engine._serial,
+        tuple(engine._budget.items()),
+        engine._last_time,
+        engine.frame,
+    )
+
+
+def test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores() -> None:
+    engine, resting, protective = _bankruptcy_core()
+    assert engine.quantity == -1
+    income = engine.funding("synthetic-bankruptcy", D(-2), utc_ns=NOW)
+    closing = engine.fills[-1]
+    assert income.amount == -200
+    assert income.income_type == "FUNDING_FEE"
+    assert closing.price == 100
+    assert closing.quantity == 1
+    assert closing.realized_pnl == -1
+    assert closing.commission == D("1.25")
+    assert closing.liquidation
+    assert closing.liquidation_reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
+    assert closing.liquidation_price_source == "INJECTED_OBSERVED_MARK"
+    assert closing.calibration == "UNCALIBRATED"
+    assert closing.order_id.startswith("autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-")
+    assert engine.wallet == D("-191.25")
+    assert engine.collateral == D("-191.25")
+    assert engine.quantity == 0
+    assert engine.entry_price is None
+    assert engine.orders[resting].status is OrderStatus.CANCELED
+    assert engine.algos[protective].status is AlgoStatus.CANCELED
+    assert len(engine.income) == 1
+    before = _funding_core_state(engine)
+    with pytest.raises(ValueError, match="twice"):
+        engine.funding("synthetic-bankruptcy", D(-2), utc_ns=NOW)
+    assert _funding_core_state(engine) == before
+
+
+def test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    engine, _, _ = _bankruptcy_core()
+    before = _funding_core_state(engine)
+
+    def unavailable(*_args: object, **_kwargs: object) -> Never:
+        raise RuntimeError("native fill record unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("trader_domain.venue_core.CoreFill", unavailable)
+        with pytest.raises(RuntimeError, match="native fill record unavailable"):
+            engine.funding("retry-same-funding", D(-2), utc_ns=NOW)
+    assert _funding_core_state(engine) == before
+    assert engine.funding("retry-same-funding", D(-2), utc_ns=NOW).amount == -200
+    assert engine.quantity == 0
+    assert len(engine.income) == 1

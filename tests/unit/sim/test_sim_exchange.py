@@ -5,6 +5,7 @@ from decimal import ROUND_DOWN, Decimal, localcontext
 from fractions import Fraction
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.sim import NOW, frame, order, profile, simulation
 from trader.adapters.sim.exchange import SimExchange
@@ -15,7 +16,7 @@ from trader_domain.exchange_models import MarginType, Side, TimeInForce
 from trader_domain.exec_ids import Ownership
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_inputs import synthetic_paper_table
-from trader_domain.user_events import AccountEvent, OrderEvent
+from trader_domain.user_events import AccountEvent, OrderEvent, UserEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoType,
@@ -30,6 +31,7 @@ from trader_domain.venue_models import (
     WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken, VenueEvents, VenueReads, VenueWrites
+from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey
 
 D = Decimal
@@ -405,5 +407,144 @@ def test_multiinstrument_unrealized_cancellation_is_ambient_precision_independen
                 value = result.snapshot[0].unrealized_pnl
                 assert value is not None
                 assert Fraction(value) == expected
+
+    asyncio.run(scenario())
+
+
+async def _bankruptcy_exchange() -> tuple[SimExchange, VenueProfile]:
+    p = profile(fee="0")
+    exchange = SimExchange(
+        SimSettings(
+            scope=p.capabilities.scope,
+            profiles=(p,),
+            capital=(SimCapital(key=p.key, wallet=D(11), isolated_collateral=D(11), leverage=10),),
+            dual_side_position=False,
+            multi_assets_margin=False,
+        ),
+        ManualClock(NOW),
+        FaultScript(()),
+    )
+    exchange.observe(p.key, frame())
+    entry = order(p, side=Side.SELL)
+    await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+    pending = order(p, serial=2, price="98", tif=TimeInForce.GTC, reduce_only=True)
+    await exchange.submit_order(DispatchToken(pending.dispatch_key), pending, deadline_ns=DEADLINE)
+    base = order(p, serial=3)
+    stop = AlgoRequest(
+        scope=base.scope,
+        key=p.key,
+        dispatch_key=base.dispatch_key,
+        envelope=None,
+        client_id=base.client_id,
+        side=Side.BUY,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        algo_type=AlgoType.STOP_MARKET,
+        quantity=None,
+        trigger_price=D(110),
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=False,
+        close_position=True,
+        price_protect=False,
+        callback_rate=None,
+        activation_price=None,
+    )
+    await exchange.submit_algo(DispatchToken(stop.dispatch_key), stop, deadline_ns=DEADLINE)
+    return exchange, p
+
+
+def _sim_funding_state(exchange: SimExchange, p: VenueProfile) -> tuple[object, ...]:
+    engine = exchange.cores[p.key]
+    return (
+        engine.quantity,
+        engine.entry_price,
+        engine.wallet,
+        engine.collateral,
+        tuple(engine.orders.items()),
+        tuple(engine.algos.items()),
+        tuple(engine.fills),
+        tuple(engine.income),
+        frozenset(engine._funding_ids),
+        engine._serial,
+        tuple(engine._budget.items()),
+        engine._last_time,
+        engine.frame,
+        tuple(exchange._events),
+        tuple(exchange._seen_orders.items()),
+        tuple(exchange._seen_algos.items()),
+        tuple(exchange._seen_fills.items()),
+        tuple(exchange.log),
+    )
+
+
+def test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation() -> None:
+    async def scenario() -> None:
+        exchange, p = await _bankruptcy_exchange()
+        assert exchange.cores[p.key].quantity == -1
+        result = exchange.funding(p.key, "sim-bankruptcy", D(-2), utc_ns=NOW)
+        assert result.amount == -200
+        assert result.income_type == "FUNDING_FEE"
+        balances = await exchange.balances(deadline_ns=DEADLINE)
+        assert balances.snapshot is not None
+        assert balances.snapshot[0].wallet_balance == D("-191.25")
+        assert balances.snapshot[0].unrealized_pnl == 0
+        events = [event async for event in exchange.events()]
+        liquidations = [
+            event
+            for event in events
+            if isinstance(event, OrderEvent)
+            and event.client_id is not None
+            and event.client_id.startswith("autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-")
+        ]
+        assert len(liquidations) == 2
+        assert liquidations[0].execution_type == "NEW"
+        assert liquidations[1].last_price == 100
+        assert liquidations[1].realized_pnl == -1
+        assert liquidations[1].commission == D("1.25")
+        funding = [
+            event
+            for event in events
+            if isinstance(event, AccountEvent) and event.reason_raw == "FUNDING_FEE"
+        ]
+        assert len(funding) == 1
+        assert funding[0].balances is not None
+        assert funding[0].balances[0].balance_change == -200
+        assert funding[0].balances[0].wallet_balance == D("-191.25")
+        assert exchange.cores[p.key].quantity == 0
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("failure", ["validation", "recording"])
+def test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry(
+    failure: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        exchange, p = await _bankruptcy_exchange()
+        before = _sim_funding_state(exchange, p)
+        original_emit = exchange._emit
+
+        def unavailable(event: UserEvent, *, delay_ns: int = 0) -> None:
+            original_emit(event, delay_ns=delay_ns)
+            if isinstance(event, AccountEvent) and event.reason_raw == "ORDER":
+                raise RuntimeError("native event recording unavailable")
+
+        with monkeypatch.context() as patch:
+            if failure == "recording":
+                patch.setattr(exchange, "_emit", unavailable)
+                with pytest.raises(RuntimeError, match="native event recording unavailable"):
+                    exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+            else:
+                with pytest.raises(ValidationError, match="contains no NUL"):
+                    exchange.funding(p.key, "\x00", D(-2), utc_ns=NOW)
+        assert _sim_funding_state(exchange, p) == before
+        result = exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+        assert result.amount == -200
+        assert exchange.cores[p.key].quantity == 0
+        assert len(exchange.cores[p.key].income) == 1
 
     asyncio.run(scenario())

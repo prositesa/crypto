@@ -1,0 +1,37 @@
+{
+  "status": "CLAIMED_ROOT_DISJOINT_P5_E15_PREREQUISITE_BEFORE_SOURCE",
+  "owner": "ROOT Codex01a18144 / win-naji ONLY5/6",
+  "branch": "codex/p5-e15-paper-venue",
+  "reuse_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO",
+  "coordination_cache_memory": "Original canonical CRYPTO only",
+  "one_goal": "Actual unsigned fapi/dapi fetch_mark_price_klines supplier for P5E15 outage catchup; typed price-only bars, original shared budget/error/clock pipeline",
+  "effective_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "applicable_plan": "P5 E15 lines1607-1608; section8 lines987-994; C07; AMEND4 perVenueId; AMEND5 keyless; FV ownership futureproducts unchanged",
+  "owned_paths": [
+    "src/trader/adapters/binance/market_client.py",
+    "src/trader/adapters/binance/market_endpoints.py",
+    "src/trader/adapters/binance/parse_mark_price_klines.py",
+    "src/trader_domain/mark_price_klines.py",
+    "tests/unit/binance_market/test_mark_price_klines.py",
+    "tests/unit/domain/test_mark_price_klines.py"
+  ],
+  "preimages": {
+    "src/trader/adapters/binance/market_client.py": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+    "src/trader/adapters/binance/market_endpoints.py": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+    "src/trader/adapters/binance/parse_mark_price_klines.py": null,
+    "src/trader_domain/mark_price_klines.py": null,
+    "tests/unit/binance_market/test_mark_price_klines.py": null,
+    "tests/unit/domain/test_mark_price_klines.py": null
+  },
+  "branch_source_at_claim": "dc1ab6c33bd62dbee8d2e95f38913253e3dfbfad",
+  "branch_Git_HANDOFF_owner_until_released": "si2_acceptance_audit; Root changes only exact paths after canonical claim published. Root requests explicit agent Git lease before own source+HANDOFF commit. No shared-file overlap.",
+  "official_sources": [
+    "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Mark-Price-Kline-Candlestick-Data",
+    "https://developers.binance.com/docs/derivatives/coin-margined-futures/market-data/rest-api/Mark-Price-Kline-Candlestick-Data"
+  ],
+  "verified_contract": "UnsignedGET fapi/v1/markPriceKlines and dapi/v1/markPriceKlines, symbol/interval/limit/endTime, max1500, original kline_weight tiers1/2/5/10. Native 12slot response OHLC/times; remaining fields IGNORE so no volume/tradecount fabricated.",
+  "scope_boundary": "Existing contract klines methods/AST/payload/error semantics remain exact. New distinct native price-only models prevent Mark/contract bar mixing; no pinned READ_METHODS/ExchangeAdapter/BinanceAdapter/publicstream change, no orders, credentials or requests to live APIs. No fullgap or Paper financialroot acceptance.",
+  "meaningful_checks": "Literal selectors/reservedparampreflight; original oldAST inverse and native keyless path/weight/ownedtime closed/forming boundary/error/refusal tests; only changed/new and genuinely affected architecture. One integrated batchreview before finalmerged E15 authoritative gates.",
+  "native_tests_launched": 0,
+  "source_edits": 0
+}

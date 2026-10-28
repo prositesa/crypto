@@ -126,11 +126,13 @@ def archive_identity(archive,plan,*,members=False):
     require(sha((archive/'source.zip').read_bytes())==plan['ZIP_sha256']==m['archive_sha256'],'ZIP drift')
     if members:
         with zipfile.ZipFile(archive/'source.zip') as z:
-            entries=z.infolist()
-            require(len(entries)==len(m['files']) and len({x.filename for x in entries})==len(entries) and {x.filename for x in entries}==set(m['files']),'ZIP full inventory')
+            entries=z.infolist();files=[x for x in entries if not x.is_dir()];dirs=[x for x in entries if x.is_dir()]
+            require(len({x.filename for x in entries})==len(entries),'ZIP duplicate member')
+            require(len(files)==len(m['files']) and {x.filename for x in files}==set(m['files']),'ZIP full file inventory')
+            require({x.filename.rstrip('/') for x in dirs}==set(expected_dirs(m['files'])),'ZIP full directory inventory')
             for x in entries:
-                require(not x.is_dir() and not x.flag_bits&1 and stat.S_IFMT(x.external_attr>>16) in (0,stat.S_IFREG),'ZIP member type')
-                require(sha(z.read(x))==m['files'][x.filename],'ZIP member hash')
+                require(not x.flag_bits&1 and stat.S_IFMT(x.external_attr>>16) in (0,stat.S_IFDIR if x.is_dir() else stat.S_IFREG),'ZIP member type')
+                if not x.is_dir():require(sha(z.read(x))==m['files'][x.filename],'ZIP member hash')
     return m
 
 def bundle_identity(root,pins):

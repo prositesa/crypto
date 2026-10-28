@@ -1,0 +1,196 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/paper/test_durable_before_reply.py::test_reply_and_event_observation_follow_actual_full_commit tests/unit/paper/test_durable_before_reply.py::test_sql_effect_failure_rolls_back_complete_state_audit_outbox_and_id tests/unit/paper/test_durable_before_reply.py::test_commit_then_lost_reply_is_indeterminate_and_restart_query_recovers tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails tests/unit/paper/test_durable_before_reply.py::test_triggered_conditional_candidate_rolls_back_then_preserves_child_link tests/unit/paper/test_market.py::test_mark_only_public_observation_runs_actual_liquidation_without_new_book tests/unit/paper/test_market.py::test_mark_only_observation_triggers_real_conditional_on_unchanged_book tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding tests/unit/paper/test_venue.py::test_actual_paper_port_assignment_and_native_queries tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution tests/unit/paper/test_venue.py::test_actual_normal_algo_and_setting_verbs_keep_native_store_identity tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_committed_paper_native_result_has_no_financial_float tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids tests/unit/paper/test_market.py::test_funding_bankruptcy_snapshot_restores_exact_native_close_identity
+...F.........F.                                                          [100%]
+=================================== FAILURES ===================================
+__ test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails __
+
+tmp_path = PosixPath('/scratch/basetemp/test_mark_liquidation_candidat0')
+
+    def test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails(
+        tmp_path: Path,
+    ) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper", collateral="20") as r:
+                req = order(r.settings.profiles[0])
+                await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                r.inputs.publish()
+                await r.venue.refresh()
+                before = r.repo.latest(r.settings.scope)
+                assert before is not None
+                assert before.transition.state.engines[0].quantity == 1
+                r.owner.call(
+                    lambda writer: writer.execute(
+                        "CREATE TRIGGER paper_fill_refusal BEFORE INSERT ON paper_fill "
+                        "BEGIN SELECT RAISE(ABORT,'synthetic liquidation commit failure'); END"
+                    )
+                )
+                r.inputs.mark = Decimal(70)
+                r.inputs.publish()
+                with pytest.raises(
+                    sqlite3.IntegrityError, match="synthetic liquidation commit failure"
+                ):
+                    await r.venue.refresh()
+                assert r.repo.latest(r.settings.scope) == before
+                current = (await r.venue.positions(None, deadline_ns=DEADLINE)).snapshot
+                assert current is not None
+                assert current[0].signed_quantity == 1
+                assert r.owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM paper_fill")) == [
+                    (1,)
+                ]
+                r.owner.call(lambda writer: writer.execute("DROP TRIGGER paper_fill_refusal"))
+                await r.venue.refresh()
+                after = r.repo.latest(r.settings.scope)
+                assert after is not None
+                assert after.transition.state.engines[0].quantity == 0
+                assert len(after.transition.state.engines[0].fills) == 2
+                delivered = [event async for event in r.venue.events()]
+                accounts = [event for event in delivered if isinstance(event, AccountEvent)]
+                assert accounts
+                for event in accounts:
+                    assert event.positions
+                    assert all(
+                        type(position.key) is InstrumentKey and position.key == req.key
+                        for position in event.positions
+                    )
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_durable_before_reply.py:155: in scenario
+    await r.venue.refresh()
+src/trader/adapters/paper/venue.py:560: in refresh
+    return await self._persist(
+src/trader/adapters/paper/venue.py:507: in _persist
+    saved = await self.store.commit(
+src/trader/store/repos/paper.py:330: in commit
+    return await self.owner.run(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:94: in run
+    return await loop.run_in_executor(self._executor, self._work, operation)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:327: in apply
+    return self._commit_pending(writer, proposed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:292: in _commit_pending
+    effects = {effect_key(row): effect_hash(row) for row, _ in orders}
+               ^^^^^^^^^^^^^^^
+src/trader/store/repos/base.py:74: in effect_key
+    values = sql_values(record)
+             ^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/base.py:55: in sql_values
+    canonical_bytes(value)
+src/trader_domain/canonical_json.py:148: in canonical_bytes
+    _plain(value, 0),
+    ^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:136: in _plain
+    return _scalar(value)
+           ^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:109: in _scalar
+    return _decimal(value)
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = Decimal('81.8691919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191...191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919191919192')
+
+    def _decimal(value: Decimal) -> str:
+        if not value.is_finite():
+            raise CanonicalJsonError("NaN and infinity have no canonical form")
+        if value != 0 and (
+            len(value.as_tuple().digits) > DECIMAL_MAX_DIGITS
+            or abs(value.adjusted()) > DECIMAL_MAX_EXPONENT
+        ):
+>           raise CanonicalJsonError("Decimal out of the exchange bounds (GL 0.5 engineering bound)")
+E           trader_domain.canonical_json.CanonicalJsonError: Decimal out of the exchange bounds (GL 0.5 engineering bound)
+
+src/trader_domain/canonical_json.py:96: CanonicalJsonError
+___ test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_equal_content_fill_append0')
+
+    def test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            with rig(tmp_path / "paper") as r:
+                p = r.settings.profiles[0]
+                req = order(p, quantity="2")
+                await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                r.inputs.publish(new_book=True)
+                await r.venue.refresh()
+                # A real second book update replenishes one unit without advancing the clock.
+                r.inputs.publish(new_book=True)
+                saved = await r.venue.refresh()
+                fills = saved.transition.state.engines[0].fills
+                assert len(fills) == 2
+                assert fills[0] == fills[1]
+                native = await r.venue.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+                assert native.snapshot is not None
+                expected = (f"PAPERF-{p.key.text}-1", f"PAPERF-{p.key.text}-2")
+                assert tuple(fill.trade_id for fill in native.snapshot) == expected
+                delivered = [event async for event in r.venue.events()]
+                trade_ids = tuple(
+                    event.trade_id
+                    for event in delivered
+                    if isinstance(event, OrderEvent) and event.trade_id is not None
+                )
+                assert trade_ids == expected
+                assert len(set(trade_ids)) == 2
+                restarted = r.restart()
+                recovered = await restarted.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+                assert recovered.snapshot == native.snapshot
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_durable_before_reply.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            p = r.settings.profiles[0]
+            req = order(p, quantity="2")
+            await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            r.inputs.publish(new_book=True)
+            await r.venue.refresh()
+            # A real second book update replenishes one unit without advancing the clock.
+            r.inputs.publish(new_book=True)
+            saved = await r.venue.refresh()
+            fills = saved.transition.state.engines[0].fills
+>           assert len(fills) == 2
+E           AssertionError: assert 1 == 2
+E            +  where 1 = len((CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('101'), maker=False, commission=Decimal('0.0505'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000020000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),))
+
+tests/unit/paper/test_durable_before_reply.py:279: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails
+FAILED tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids
+2 failed, 13 passed in 5.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T22:16:32.241173+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 104336, "steps": {"snapshot": {"exit": 0, "seconds": 20.2, "tail": "{\"files\": 1611, \"directories\": 161, \"skipped\": 0}", "files": 1611, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 8.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails", "kind": "failed", "fingerprint": "a6c8f460a4d27ff2a0cbb9ad0cd9933fc8a32a949fa802c743d1d860e59029ef", "lines": ["E           trader_domain.canonical_json.CanonicalJsonError: Decimal out of the exchange bounds (GL 0.5 engineering bound)"]}, {"id": "tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids", "kind": "failed", "fingerprint": "6f791a9a0b42278ee36684fb5609907a9dc387cee70a3aeba113139ba42d8253", "lines": ["E           AssertionError: assert 1 == 2", "E            +  where 1 = len((CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('101'), maker=False, commission=Decimal('0.0505'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000020000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),))"]}], "skips": {}}}}}

@@ -1,0 +1,141 @@
+{
+  "status": "READ_ONLY_EFFECTIVE_SI4_NEXT_PRODUCER_PREFLIGHT_NO_SOURCE_BRANCH_OR_NATIVE",
+  "created_utc": "2026-10-28T22:18:10.666358+00:00",
+  "author": "Codex01a18144/si4_acceptance_audit/win-naji",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "987700f6cd500ad622bc5522c22bfdcc8cf448972efdd8b58200e46e71c22aac",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "amendments": [
+    "P5 AMENDMENT5 / SI6.B moves key material and permission checks into SafeBox; no Core writer or credential grant",
+    "Q-SI3-1/A3 keeps distinct actual Core and SafeBox Linux vaults until SI9; reuse SafeBox FileVault/KeyManager without cross-import"
+  ],
+  "observed_refs": {
+    "HEAD": {
+      "head": "00786882a2c9bac0fb8c99fe02174e94b7e80876",
+      "approval_or_backup_product_paths": []
+    },
+    "codex/p5-e2-order-state": {
+      "head": "f86646ce63a95ff46da55149ffb075a272909cd8",
+      "approval_or_backup_product_paths": []
+    },
+    "codex/p5-dispatch-runtime": {
+      "head": "70946cc708fde24c9c201ccc1ae743bcf5edba47",
+      "approval_or_backup_product_paths": []
+    }
+  },
+  "canonical_handoff_sha256": "6acc51e9e12141f8b1a89bcc14ce36d4bd806dbf584e6ffe924c599c0fc5464b",
+  "reused_source_pins": {
+    "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+    "src/trader_safebox/vault/subkeys.py": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+    "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "tests/safebox/vault/conftest.py": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+    "tests/architecture/rules/scope_sb.py": "5a6547936036923ab66928446d13e05315ce9094ee7eaf618bf561ac6b44333a"
+  },
+  "current_pr39": {
+    "source_head": "fe2f633d70b4cdf9f203d0ca3a969d1c109d0cfe",
+    "source_files": 1559,
+    "status": "72mutationobligations Rootaccepted28c1184f; ONEoriginalfullRUNNING78292; frozen untouched",
+    "PR39_product_intake_dependency_for_recommended_goal": false
+  },
+  "remaining_ownership": [
+    {
+      "obligation": "fixed durable Ed25519 approval key producer",
+      "owner": "SI4",
+      "plan_lines": [
+        1854,
+        1859,
+        901,
+        902,
+        906
+      ],
+      "actual_gap": "No approve package/approval-key producer on current main or queuedPR20. Existing generic KeyManager already generates/stores Ed25519, validates native pair and returns only public metadata or opaque signing capability; fixed approval identity/lifecycle binding is absent.",
+      "future_consumers": [
+        "SI6A approval public pin/attest fingerprint",
+        "SI13 INSTALL/rollback/statement authorization",
+        "SI9 explicit first creation/export and repin lifecycle"
+      ],
+      "source_reuse": "vault/keys.py::KeyManager.generate/public_key/signer; SigningKey.sign/close; FileVault.batch; existing public RFC fixture and World conftest",
+      "not_required_to_reimplement": [
+        "native Ed25519 algorithm",
+        "FileVault/CAS/publication",
+        "SI13 token admission/expiry/use-once policy",
+        "supervisor pin/export/deployment"
+      ]
+    },
+    {
+      "obligation": "X25519 backup key derived from tvk1 via HKDF",
+      "owner": "SI4 key producer only; backup.public_key transport SI5; .tbk1 service FN32/P17 and authorized restore/export integration SI9",
+      "plan_lines": [
+        1860,
+        511,
+        3009
+      ],
+      "actual_gap": "No X25519/backup-key code on actual main/queuedPR20. Subkeys.derive derives only existing index/entry/key-id domains; FileVault.backup is vault snapshot recovery, not this X25519 key.",
+      "cryptographic_contract_missing_in_effective_plan": "Current SI plan states HKDF(tvk1) but does not pin backup HKDF digest/salt/info bytes/output serialization or rotation binding. Existing index/entry domains are not a backup agreement; need explicit fixed contract before source/native, no arbitrary borrowed domain."
+    },
+    {
+      "obligation": "candidate key.check, safe-point key.activate and venue/account switch effects",
+      "owner": "SI5 service/checked activation; SI7 durable venue_switch/consent; SI8 paired-device flow and removed MV22 verb tests",
+      "plan_lines": [
+        523,
+        665,
+        1889,
+        2019,
+        2049,
+        2052
+      ],
+      "actual_existing_part": "KeyManager.activate_next already implements genuine one-batch CAS swap (lines473-507); no new SI4 atomic swap debt. PR39 only opaque candidate/one-use decrypt, no check/save/activation authority."
+    },
+    {
+      "obligation": "name-constrained CA and fixed portal/sbweb leaves",
+      "owner": "Root/SI9 actual creation, trust migration and deployment; SI4 inventory lists crypto/profile source",
+      "plan_lines": [
+        1861,
+        1867,
+        1868
+      ],
+      "not_claimed": "No reclassification as immediate SI4 approval/backup goal; CA remains separately owned SI9 prerequisite."
+    }
+  ],
+  "recommended_one_goal": {
+    "goal": "actual fixed durable approval-key custody/public identity producer using accepted KeyManager",
+    "minimal_new_paths": [
+      "src/trader_safebox/approve/__init__.py",
+      "src/trader_safebox/approve/keys.py",
+      "tests/safebox/vault/test_approval_keys.py"
+    ],
+    "metadata_owned_if_claimed": [
+      "src/trader_safebox/data/MANIFEST.toml exact three new FILE rows",
+      "docs/HANDOFF.md own Now/row/summary on task branch"
+    ],
+    "existing_keys_file_must_remain_frozen": true,
+    "no_direct_crypto_import_required_so_no_new_CRED_grant_proposed": true,
+    "concrete_boundary": [
+      "fixed internal label and Ed25519 only; no free label/algorithm/staged activation API",
+      "explicit first creation, separate read-existing; never automatic regeneration on absent/corrupt/wrong key and no repin after restore",
+      "actual FileVault persistence/reopen/generation-race evidence; private SDK remains in vault/keys.py; public PEM/fingerprint only and opaque SigningKey use",
+      "source/protocol policy for INSTALL/rollback/export remains with actual consumers, no invented approval/readiness flag"
+    ],
+    "dependency_order": [
+      "claim/publish exact owner before new branch or edits",
+      "accepted PR37 already available; product has no direct intake dependency",
+      "keep PR39 full/source/receipts immutable",
+      "ordinary-integrate actual verified PR39 main before final authoritative gate/merge of subsequent goal to avoid stale dependency acceptance"
+    ],
+    "necessary_new_evidence_after_claim": [
+      "native public fixture actual Ed25519 verify through fixed producer",
+      "real vault reopen/same public identity and partial/corrupt/RSA refusal without overwrite",
+      "real concurrent FileVault CAS and cleanup/canary/noexport coverage for new producer",
+      "affected FILE/importgraph/SBox registration controls, one integrated review and finite actual applicable faults; authoritative acceptance on final inputs"
+    ]
+  },
+  "native_runs": 0,
+  "source_mutations": 0,
+  "branch_mutations": 0,
+  "next": "ROOT choose/register exact one-goal claim; no branch/source/native until released claim."
+}

@@ -1,0 +1,62 @@
+{
+ "label": "P5-E15-PAPER-STORE-NAMESPACE-A-20261029",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+  "failed: tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids"
+ ],
+ "started_utc": "2026-10-28T22:16:32.241173+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104336,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.2,
+   "tail": "{\"files\": 1611, \"directories\": 161, \"skipped\": 0}",
+   "files": 1611,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 8.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+      "kind": "failed",
+      "fingerprint": "a6c8f460a4d27ff2a0cbb9ad0cd9933fc8a32a949fa802c743d1d860e59029ef",
+      "lines": [
+       "E           trader_domain.canonical_json.CanonicalJsonError: Decimal out of the exchange bounds (GL 0.5 engineering bound)"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_durable_before_reply.py::test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids",
+      "kind": "failed",
+      "fingerprint": "6f791a9a0b42278ee36684fb5609907a9dc387cee70a3aeba113139ba42d8253",
+      "lines": [
+       "E           AssertionError: assert 1 == 2",
+       "E            +  where 1 = len((CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('1'), price=Decimal('101'), maker=False, commission=Decimal('0.0505'), realized_pnl=Decimal('0.0000'), utc_ns=1800000000020000000, liquidation=False, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),))"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -178,6 +178,13 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines submit_order"),
     ("src/trader/adapters/sim/exchange.py", "SCOPE-LATER", "class SimExchange"),
     ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
     ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -396,6 +403,11 @@ def test_nothing_that_trades_is_granted() -> None:
         ("src/trader/adapters/binance/trade_face.py", "defines set_leverage"),
         ("src/trader/adapters/binance/trade_face.py", "defines set_margin_type"),
         ("src/trader/adapters/binance/trade_face.py", "defines submit_order"),
+        ("src/trader/adapters/paper/venue.py", "defines amend_order"),
+        ("src/trader/adapters/paper/venue.py", "defines cancel_order"),
+        ("src/trader/adapters/paper/venue.py", "defines set_leverage"),
+        ("src/trader/adapters/paper/venue.py", "defines set_margin_type"),
+        ("src/trader/adapters/paper/venue.py", "defines submit_order"),
         ("src/trader/adapters/sim/exchange.py", "defines amend_order"),
         ("src/trader/adapters/sim/exchange.py", "defines cancel_order"),
         ("src/trader/adapters/sim/exchange.py", "defines set_leverage"),
@@ -504,7 +516,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 44
+    assert len(PHASE_5_GRANTS) == 51
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -569,6 +581,13 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines submit_order"),
         ("src/trader/adapters/sim/exchange.py", "SCOPE-LATER", "class SimExchange"),
         ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
         ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),

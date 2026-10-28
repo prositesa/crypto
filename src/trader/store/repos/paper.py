@@ -62,7 +62,7 @@ def _order(facts: PaperOrderFacts, revision: int) -> PaperOrderRow:
             intent_id=context.dispatch_key.intent_id,
             order_id=None if normal is None else normal.order_id,
             algo_id=None if algo is None else algo.algo_id,
-            kind="NORMAL" if algo is None else "ALGO",
+            kind="ORDER" if algo is None else "ALGO",
             side=row.side.value,
             order_type=row.order_type.value if isinstance(row, VenueOrder) else row.algo_type.value,
             tif=None if row.tif is None else row.tif.value,
@@ -71,7 +71,7 @@ def _order(facts: PaperOrderFacts, revision: int) -> PaperOrderRow:
             trigger=None if algo is None else algo.trigger_price,
             reduce_only=row.reduce_only is True,
             close_position=None if algo is None else algo.close_position,
-            state=row.status.value,
+            state="ACKED" if row.status.value == "NEW" else row.status.value,
             pending_op="NONE",
             cum_qty=normal.executed_quantity if normal is not None else Decimal(0),
             avg_price=None if normal is None else normal.average_price,
@@ -94,7 +94,7 @@ def _order(facts: PaperOrderFacts, revision: int) -> PaperOrderRow:
             strategy_version_id=context.strategy_version_id,
             decision_id=context.decision_id,
             live_stage=None,
-            journal_source="paper.db",
+            journal_source="DB",
             revision=revision,
             ts_utc_ns=facts.utc_ns,
         )
@@ -202,6 +202,16 @@ class PaperRepository:
             ]
         )
 
+    @staticmethod
+    def _lineage(prior: PaperOrderRow, proposed: PaperOrderRow) -> None:
+        names = ("intent_id", "book", "venue_id", "venue", "symbol", "family", "origin")
+        if any(getattr(prior, name) != getattr(proposed, name) for name in names):
+            raise RepositoryConflictError("PAPER_CLIENT_LINEAGE_CHANGED")
+        if (prior.order_id is not None and prior.order_id != proposed.order_id) or (
+            prior.algo_id is not None and prior.algo_id != proposed.algo_id
+        ):
+            raise RepositoryConflictError("PAPER_NATIVE_IDENTITY_CHANGED")
+
     def _changes(
         self, writer: WriterConnection, proposed: PaperTransition
     ) -> tuple[list[tuple[PaperOrderRow, PaperOrderRow | None]], list[PaperFillRow]]:
@@ -210,6 +220,7 @@ class PaperRepository:
             candidate = _order(facts, 1)
             prior = load_row(writer, PaperOrderRow, (candidate.client_id,), self.owner.clock)
             if prior is not None:
+                self._lineage(prior, candidate)
                 candidate = _order(facts, prior.revision)
                 if candidate == prior:
                     continue

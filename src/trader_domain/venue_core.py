@@ -238,6 +238,25 @@ class CoreSnapshot:
         if any(type(value) is not bool for value in values):
             raise ValueError("snapshot native boolean fields changed")
 
+    def _identity_bounds(self) -> None:
+        numbers: set[int] = set()
+        identities: list[tuple[str, tuple[str, ...]]] = [
+            (row.order_id, ("SIM", "LIQ", "ADL")) for row in self.orders
+        ]
+        identities.extend((row.algo_id, ("ALGO",)) for row in self.algos)
+        for identity, prefixes in identities:
+            if type(identity) is not str:
+                raise ValueError("snapshot identity must be native text")
+            stems = tuple(prefix + "-" + self.profile.key.text + "-" for prefix in prefixes)
+            stem = next((value for value in stems if identity.startswith(value)), None)
+            suffix = "" if stem is None else identity.removeprefix(stem)
+            if not suffix or not suffix.isascii() or not suffix.isdecimal():
+                raise ValueError("snapshot identity namespace changed")
+            number = int(suffix)
+            if str(number) != suffix or not 1 <= number <= self.serial or number in numbers:
+                raise ValueError("snapshot serial cannot precede or alias a recorded identity")
+            numbers.add(number)
+
     def _orders(self) -> None:
         if (
             type(self.orders) is not tuple
@@ -266,6 +285,7 @@ class CoreSnapshot:
                 f.order_id != order.order_id for f in order.fills
             ):
                 raise ValueError("snapshot order fill linkage changed")
+        self._identity_bounds()
         by_order = {r.order_id: r for r in self.orders}
         for algo in self.algos:
             self._request(algo)
@@ -287,6 +307,8 @@ class CoreSnapshot:
         if Counter(f for row in self.orders for f in row.fills) != Counter(self.fills):
             raise ValueError("snapshot order/global fill history differs")
         for fill in self.fills:
+            _time(fill.utc_ns)
+            self._fill_provenance(fill)
             self._native_flags(fill.maker, fill.liquidation, fill.adl)
             self._record_tag(fill.model_version, fill.calibration)
             for value in (fill.quantity, fill.price, fill.commission, fill.realized_pnl):
@@ -296,6 +318,18 @@ class CoreSnapshot:
                 raise ValueError("snapshot fill native facts changed")
             if self.profile.capabilities.scope.book is RiskBook.PAPER and fill.adl:
                 raise ValueError("Paper does not model ADL")
+
+    @staticmethod
+    def _fill_provenance(fill: CoreFill) -> None:
+        if fill.liquidation:
+            allowed = {
+                ("SYNTHETIC_COMPUTED_BOUNDARY", "COMPUTED_BOUNDARY"),
+                ("SYNTHETIC_FUNDING_BANKRUPTCY", "INJECTED_OBSERVED_MARK"),
+            }
+            if fill.adl or (fill.liquidation_reason, fill.liquidation_price_source) not in allowed:
+                raise ValueError("snapshot liquidation provenance changed")
+        elif fill.liquidation_reason is not None or fill.liquidation_price_source is not None:
+            raise ValueError("snapshot non-liquidation carries liquidation metadata")
 
     def _income(self) -> None:
         if (
@@ -310,6 +344,15 @@ class CoreSnapshot:
             or set(self.funding_ids) != {row.transaction_id for row in self.income}
         ):
             raise ValueError("snapshot funding dedupe/history differs")
+        for row in self.income:
+            _time(row.utc_ns)
+            self._record_tag(row.model_version, row.calibration)
+            if (
+                type(row.transaction_id) is not str
+                or not row.transaction_id
+                or row.income_type != "FUNDING_FEE"
+            ):
+                raise ValueError("snapshot funding native identity/type changed")
         if any(
             type(row.amount) is not Decimal
             or not row.amount.is_finite()

@@ -1,0 +1,18 @@
+{
+  "status": "ACTUAL_PURE_NATIVE_SERIALIZATION_LOSS_REPRODUCED",
+  "no_test_imports_or_native": true,
+  "original_type": "ClassifiedWriteOutcome",
+  "roundtrip_type": "ClassifiedOutcome",
+  "original_note_sha256": "13a0406f820103e644f15ac63069395ee61119116ca640ccda25166de24f5d06",
+  "roundtrip_note_sha256": "468fb89f5c7d81bec343be969551bc8d7bd8bd2bbcd72b1ccebc0f2ceddd8577",
+  "lost_native_fields": [
+    "guard_code",
+    "needs_clock_resync",
+    "not_ready",
+    "reason_code",
+    "refusal_kind",
+    "retry_after_ms",
+    "segment"
+  ],
+  "cause": "VenueResult.outcome baseClassifiedOutcome annotation serializes/validates onlybasefields; genericDTO roundtrip loseswrite subtype+7 native metadatafields. Fixedcause mustretain exactnative type/allfields andsamecanonicalnote, never normalizeaway."
+}

@@ -1,0 +1,20 @@
+{
+  "status": "PUBLISHED_BEFORE_CANONICAL_REPAIR_EDIT",
+  "owner": "/root/phase_closure_audit win-naji SAME PR20 successor",
+  "head": "6cb998c0cdf52c26c97092cd09cc16494d37bf9d",
+  "goal": "Enforce unchanged normative canonical outer RPC bytes before innerGateOutcome decode; no wireABI/channel/authority/peer change",
+  "paths": {
+    "src/trader/adapters/base/sbox_client.py": "decode_reply only: compare canonical_bytes(outer) withraw before existinginnerdecode",
+    "tests/unit/transport/test_sbox_client.py": "appendONE parametrized3 whitespace/order/escape negative function; existingpositivegolden used; alloldtestAST/fixtures held"
+  },
+  "before": {
+    "src/trader/adapters/base/sbox_client.py": "f94d1a3418cf056b6689541b7fb42193aefe469f818a331ec7c671bec21b7495",
+    "tests/unit/transport/test_sbox_client.py": "2fbc246e9d6625f8c79db2c886a6839a1004352961ceb60171aa8ceb0a56adf0"
+  },
+  "spec": "SI PLAN3756 canonicalouter+publicunchanged guard_wire canonicalbytes; P5 AMENDMENT5 E7/SI5 keylessCore codec owner",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "root_actual_repro": "b-space +canonicalgolden currentlyaccepted GateOutcome.REFUSED; mustlocalProtocolRefused withoutpayloadecho",
+  "golden_sha256": "93195ab22617563288d03fa168fe68a674ede5391f3a3e324a27c5671b1770c1",
+  "no040_ARM": "Rootexplicit no originalARM040, firstARM56 onlyafter repairedfinalsource; oldA3/B3 preserved",
+  "native": 0
+}

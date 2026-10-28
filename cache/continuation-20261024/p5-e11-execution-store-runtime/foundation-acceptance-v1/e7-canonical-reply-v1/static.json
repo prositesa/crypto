@@ -1,0 +1,37 @@
+[
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/adapters/base/sbox_client.py",
+      "tests\\unit\\transport\\test_sbox_client.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/adapters/base/sbox_client.py",
+      "tests\\unit\\transport\\test_sbox_client.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\e7-canonical-reply-v1\\mypy-cache",
+      "src/trader/adapters/base/sbox_client.py",
+      "tests\\unit\\transport\\test_sbox_client.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

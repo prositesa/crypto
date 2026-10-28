@@ -1,0 +1,120 @@
+{
+  "status": "CLOSED_0_FINDINGS_COMPONENT_SOURCE_REVIEW",
+  "reviewer": "si2_acceptance_audit (independent of PR20 foundation author)",
+  "scope": "E4 original Store/FULL WriterThread/DbJournal and E5 EmergencyJournal/chain/SQL replay/archive/prune; bounded API/identity/FULL/fsync/rollback/restart ledger. No E11 financial/OMS acceptance conclusion.",
+  "source_head": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+  "source_files": 1685,
+  "source_manifest_sha256": "9f94356a146e6eb7610b1c1fb33dd059c10aeb9444b08c44303280771f09ad9f",
+  "source_zip_sha256": "a36e510abea3f03a459ec75876847f7f3f7e91151678b150bf8cc718467fa4c5",
+  "pins": {
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/database_file.py": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+    "src/trader/store/writer_lock.py": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/migrate.py": "e05dbbeda4d8484bf933a26406bf2d29ca8d4c016fb1bd002855c49375fed088",
+    "src/trader/store/audit_db.py": "ce608efaee3c7586cdafcc18aacf19380c8d0288af682fe56c0a9ca7ed69b1c2",
+    "src/trader/store/repos/base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+    "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/store/journal_db.py": "1f203b3ec23c212509bcf61f60a6dd11c6a8201da39fe0550199d91076f6bbeb",
+    "src/trader/execution/ejournal.py": "c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed",
+    "src/trader/admin/audit/replay.py": "018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/store/migrations/0003_risk_publication.sql": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812"
+  },
+  "native_runs": 0,
+  "source_changes": 0,
+  "findings": [],
+  "ledger": [
+    {
+      "obligation": "Original one-writer identity",
+      "source": [
+        "store.py::open_writer154",
+        "database_file.py::resolve_database_file305",
+        "writer_lock.py::acquire277,verify_still_held373",
+        "writer_thread.py::_open,_work,call,run"
+      ],
+      "conclusion": "Original Store validates local disk/path/device/inode/no alias or mounted sidecars, OS writer lock and SQLite pragmas. WriterThread creates and owns Store/SQLite in one worker; no second writer or synthetic handle. Restart bounded dead-holder wait is unconditional; previous_exit_unclean is diagnostic only."
+    },
+    {
+      "obligation": "One FULL audit-before-effect transaction",
+      "source": [
+        "migrate.py::require_full",
+        "connection.py::transaction387",
+        "repos/base.py::insert_pending,outbox_pending,replace_pending",
+        "audit_db.py::append_pending,verify",
+        "journal_db.py::reserve_pending,mark_sent_pending,claim_sent"
+      ],
+      "conclusion": "Every WriterThread operation checks actual FULL setting/PRAGMA/lock/file invariants; BEGIN IMMEDIATE unit refuses nesting, COMMIT precedes return and BaseException rolls back open units. Pending primitives do not independently commit. Audit rows precede native effects; row hashes/closed SQL columns/CAS bind effects. Outbox payload/hash/id are bound to identical audit payload. Standalone Repository insert/replace are distinct commits and cannot be combined into one atomic Paper acceptance by sequencing calls."
+    },
+    {
+      "obligation": "Observed schema identity",
+      "source": [
+        "migrate.py::_MIGRATIONS,observe_schema,migrate",
+        "migrations/0001_core.sql",
+        "migrations/0003_risk_publication.sql",
+        "migrations/0002_paper.sql"
+      ],
+      "conclusion": "Frozen6bf is actual CORE3 (1 then3), PAPER2. Missing or unknown schemas are not version zero; history/checksum/STRICT/FK/schema digest are observed. E15 base Core1 metadata differs from this source; ordinary dependency integration requires exact input qualification, never aliases. PAPER2 script25621 unchanged; no new state table assumed."
+    },
+    {
+      "obligation": "DbJournal deadline and TX stages",
+      "source": [
+        "journal_db.py::_io,reserve_pending,claim_sent,mark_sent_pending,note_pending",
+        "writer_thread.py::call"
+      ],
+      "conclusion": "Caller timeout does not cancel queued write; a late DB commit remains possible and must coalesce by exact dispatch key/request lineage. Reserve/TX2/note use original FULL unit and closed native row linkage. Exclusive claim_sent returns true once from CREATED; idempotent mark_sent is historical replay metadata, never exchange acknowledgement or send approval."
+    },
+    {
+      "obligation": "Emergency durability before send witness",
+      "source": [
+        "ejournal.py::StateDirectory,EmergencyJournal::_open_active,_take_spare,_prepare_spares,_reload,_append,reserve,mark_sent",
+        "ejournal.py::JournalChain"
+      ],
+      "conclusion": "Original Linux dir/file FDs enforce O_NOFOLLOW/nonblocking/native UID/mode/one-link/inode checks and process flock. Real preallocation/spares + file and parent fsync are used. Short writes loop before fsync; logical head/end advances only after successful durable append. Torn/broken reopen refuses append and preserves bytes. Safety-only fallback excludes every AI action/new entry; collisions do not become I/O fallback. Sticky DB timeout and exact safety source lineage do not grant authority."
+    },
+    {
+      "obligation": "Replay never resends or guesses unknown",
+      "source": [
+        "exec_journal.py::ej_chain_verify841,ej_merge940,ej_replay1052",
+        "replay.py::EmergencyReplay.merge170"
+      ],
+      "conclusion": "Only syntactically incomplete final unterminated canonical prefix is torn; complete malformed, wrong hash/sequence or nonzero spare hole breaks verification. All readable native key/client identities remain fenced. Replay merges by immutable(file,seq), preserves original timestamp/hash and late DB identity; only verified compatible recorded stages materialize. Broken facts remain fenced/unresolved, no manufactured NOT_SENT/ACK/native result or exchange send."
+    },
+    {
+      "obligation": "Archive/restart/prune physical sequence",
+      "source": [
+        "replay.py::JournalArchive::_capture,_copy_raw,_original,_prepare,_seal,_move,_finish,_prune_one"
+      ],
+      "conclusion": "Same journal flock prevents live race. Current boot is refused. Full torn raw copy is file+parent-fsynced and audited before incomplete-tail replacement; complete valid prefix stays exact. MERGED marker binds actual SQL prepare/source hash/prefix. Atomic no-replace links, known aliases/inode/read-only mode and directory fsync support interruption resumption without foreign overwrite. Prune only expired previously audited archives after durable exact prune preparation; unexplained absence/tamper/unknown/current files refuse. No readiness/permission is issued."
+    }
+  ],
+  "retained_evidence": {
+    "native_6bf_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\first-repair-v1\\typed-seal-repair-v2\\native-qualified.json",
+    "sha256": "58f4cd08e2b424ddfa9802a53da2ea0ce28a7d7a1f5b51a2deacc5ffcf397a94",
+    "actual_scope": "BOUNDED_NATIVE_ORDER_OUTCOME_TYPED_SEAL_QUALIFIED",
+    "fresh": {
+      "A": 7,
+      "B": 7
+    },
+    "distinct_union": {
+      "A": 38,
+      "B": 16
+    },
+    "interpretation": "Actual OMS typed-seal bounded receipt7A/7B with explicit retained38A/16B union; this is not a fresh E4/E5 cohort or whole foundation gate. Existing E4 repair15/original59PASS6FAIL and E5 evidence remain separate historical receipts; no replay and no count inflation."
+  },
+  "paper_actionable_dependencies": [
+    "Use same actual WriterThread and one writer.transaction for all mirrors+versioned complete state+audit+outbox. Do not compose Repository methods as atomic batch.",
+    "No nativeRisk/PAPER financial RESTORED authority follows from storing paper.db. Existing LIVE-only durability/virtualcash/Guard prerequisites stay open.",
+    "Integrate CORE3 dependency ordinarily and qualify changed metadata/schema consumers before authoritative full gate; PAPER2 bytes alone cannot prove complete foundation acceptance.",
+    "Propagate FULL/identity/fsync/commit failure, and handle cancellation/lost reply as potentially committed until actual journal query/restart resolves; never re-execute a committed operation."
+  ],
+  "limits": [
+    "Source/API independent review only; no native/testing invocation or Foundation source/test modification.",
+    "Full PR20/Phase5/6 gates, mutations, integrated source binding and verified merge remain ROOT acceptance obligations.",
+    "Current later ARM metadata/independent guard/M5-07 test-only deltas were not conflated with frozen6bf product review; ROOT binds their exact delta separately."
+  ]
+}

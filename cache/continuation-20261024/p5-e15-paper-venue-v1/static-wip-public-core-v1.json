@@ -1,0 +1,28 @@
+{
+  "status": "WIP_STATIC_RED_NATIVE0",
+  "native_runs": 0,
+  "source_pins": {
+    "src/trader_domain/paper_ports.py": "84496b21018a4324b7d374e7a4a8da8358da2eb5206c5cc1886e4b6256fe4137",
+    "src/trader_domain/venue_core.py": "20a73a2f93b81b9c86bfbbe4d2638ff84f05be3e53e55eee28cc2e039a444d41",
+    "src/trader/store/repos/paper.py": "6289ba4164d86af6af65cd9d932b7b2666a9e7dff43d77ef6c5bf457e6849e90",
+    "src/trader/adapters/paper/__init__.py": "cb4d58c970401b294bb63f69cb7e453a437c743bdc0a21338793df4e6c96db39",
+    "src/trader/adapters/paper/market.py": "f496e225fc6922c299cf3c8c77a4b239b59315f0786dfc106b162478a68d4c6a",
+    "src/trader/adapters/paper/settings.py": "94386fc099d684eeebb0448b9f101bdb9a89a95bada956241b94cb1c546e0b11",
+    "src/trader/adapters/paper/state.py": "8f182bc865c649cd89109534541a0f419637a80421a92e5df20e2d472dae82da",
+    "src/trader/adapters/paper/venue.py": "5f4f787ce62f85a54026b9ee8cb8eb6f05763715abaaf69609636d9ec3fd23fc",
+    "src/trader/adapters/paper/wire.py": "212376fd21aba62ec54446217780d45cc23a7f920b6f15889663a6166cb81094"
+  },
+  "results": {
+    "ruff": {
+      "exit": 1,
+      "stdout": "src\\trader\\adapters\\paper\\venue.py:548:15: too-many-arguments: Too many arguments in function definition (11 > 7)\nsrc\\trader\\adapters\\paper\\venue.py:645:101: line-too-long: Line too long (110 > 100)\nsrc\\trader\\adapters\\paper\\venue.py:726:15: too-many-return-statements: Too many return statements (8 > 6)\nsrc\\trader\\store\\repos\\paper.py:249:101: line-too-long: Line too long (603 > 100)\nsrc\\trader_domain\\venue_core.py:345:27: undefined-name: Undefined name `CoreSnapshot`\nFound 5 errors.\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 1,
+      "stdout": "src\\trader_domain\\venue_core.py:229: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader_domain\\venue_core.py:253: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader_domain\\venue_core.py:290: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader_domain\\venue_core.py:291: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\adapters\\paper\\venue.py:703: error: Left operand of \"and\" is always true  [redundant-expr]\nsrc\\trader\\adapters\\paper\\venue.py:805: error: Left operand of \"and\" is always true  [redundant-expr]\nFound 6 errors in 2 files (checked 9 source files)\n",
+      "stderr": ""
+    }
+  },
+  "preserved_initial_diagnostics": "Initial first Ruff cache initialization failed; --no-cache inspection37 Ruff/27mypy before Core-public prerequisite; tool outputs retained in this session, not aliased to this later source."
+}

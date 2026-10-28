@@ -175,9 +175,13 @@ def _outcome_bytes(data: OrderOutcomeData) -> bytes:
         ClassifiedWriteOutcome,
     }:
         raise ValueError("exact native read or write outcome required")
-    # The declared VenueResult outcome type is the base class. Full native write
-    # fields must participate in the seal, rather than being projected to base.
-    return TypeAdapter(OrderOutcomeData).dump_json(data, warnings="error", serialize_as_any=True)
+    # Keep every declared native serializer, including exact rational units.
+    # The separately typed write payload binds every subclass field as well.
+    raw = TypeAdapter(OrderOutcomeData).dump_json(data, warnings="error")
+    if observed is not None and type(observed.outcome) is ClassifiedWriteOutcome:
+        native = TypeAdapter(ClassifiedWriteOutcome).dump_json(observed.outcome, warnings="error")
+        return raw + b"\0ClassifiedWriteOutcome\0" + native
+    return raw
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -211,7 +215,10 @@ class PreparedOrderOutcome:
     def data(self) -> OrderOutcomeData:
         self.check(self._writer)
         raw = _outcome_bytes(self._data)
-        copied = TypeAdapter(OrderOutcomeData).validate_json(raw, strict=True)
+        data_adapter = TypeAdapter(OrderOutcomeData)
+        copied = data_adapter.validate_json(
+            data_adapter.dump_json(self._data, warnings="error"), strict=True
+        )
         original = self._data.evidence.result
         if original is not None:
             target = copied.evidence.result

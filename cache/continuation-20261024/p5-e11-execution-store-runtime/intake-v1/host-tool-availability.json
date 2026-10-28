@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "date": "2026-10-28",
+  "scope": "exploratory host checks only; not native acceptance",
+  "python": "C:/Python314/python.exe -I",
+  "results": [
+    {"module": "ruff", "exit": 1, "error": "No module named ruff"},
+    {"module": "pytest", "exit": 1, "error": "No module named pytest"}
+  ],
+  "interpretation": "tooling unavailable in the global host interpreter; no test verdict or gate upgrade",
+  "next": "use the existing project environment for diagnostics, then frozen locked Linux for focused checks"
+}

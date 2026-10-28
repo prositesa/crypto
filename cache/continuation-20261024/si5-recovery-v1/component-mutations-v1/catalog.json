@@ -2,7 +2,7 @@
   "schema": 1,
   "source_head": "b972fca19079a9659a4ee1136a1716cce9f55dd3",
   "source_zip_sha256": "79c3a2e6747307fd3c1bd50167e069a271ef24866beff1174b588e297c8487db",
-  "candidate_count": 18,
+  "candidate_count": 20,
   "rounds": [
     "A",
     "B"
@@ -491,6 +491,58 @@
       "effective_requirement": "SI1 fixed image DATA immutable peer policy",
       "fault": "Expose mutable peer map instead of immutable image-derived policy.",
       "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_UNSUPPORTED_PA_MODE_FALLBACK",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "Admission.__init__",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "cf7a480cc26edb7f8615f083035147e3d63d77337b9ba6f53b26fb757be94a36",
+      "edits": [
+        {
+          "before": "if type(peer_auth) is not str or peer_auth != \"uid\":",
+          "after": "if False:"
+        }
+      ],
+      "mutant_source_sha256": "e8eeb3110260c160d88d92c43679eca323c18fb06e023474298172305b77777c",
+      "selector": "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
+      "failure_predicate": "Failed: DID NOT RAISE",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_unsupported_modes_are_refused_without_a_fallback",
+        "AST_sha256": "c44c0ca8dbd62a8f3fcd3b66520050c6efc687282d79eb5d2929267b8ddee5e2",
+        "line_start": 140,
+        "line_end": 142
+      },
+      "effective_requirement": "claimed SI1-only PA1 admission/refuse unsupported modes and release on cancellation/error",
+      "fault": "Treat unsupported PA-2 constructor mode as UID fallback despite no PA-2 implementation.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
+    },
+    {
+      "id": "NEW_CANCELLATION_LEASE_NOT_CLOSED",
+      "source_path": "src/trader_safebox/gate/admission.py",
+      "function": "AcceptedConnection.__exit__",
+      "source_sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "function_AST_sha256": "9bc4fc8684952b51b2242e6e11688db5fe38590d24e7b485d8da32c0f854a8a1",
+      "edits": [
+        {
+          "before": "self.close()",
+          "after": "if exc_type is None:\n            self.close()"
+        }
+      ],
+      "mutant_source_sha256": "d63f161d8d18d09f6c1d11625ae625103ff2a8c79d7718dcedbad751a67d49aa",
+      "selector": "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
+      "failure_predicate": "AssertionError",
+      "witness": {
+        "path": "tests/safebox/gate/test_admission.py",
+        "function": "test_context_error_releases_exactly_one_slot",
+        "AST_sha256": "0191b877355e876145380753255470986821d40f354356393bcd5033d825de9c",
+        "line_start": 128,
+        "line_end": 136
+      },
+      "effective_requirement": "claimed SI1-only PA1 admission/refuse unsupported modes and release on cancellation/error",
+      "fault": "Only normal context exit releases real admitted lease; cancellation path leaks its quota slot.",
+      "native_status": "NOTRUN_CANDIDATE_NO_KILL_CREDIT"
     }
   ],
   "equivalent_not_counted": [
@@ -508,5 +560,10 @@
     "No complete valid duplicate-key fault kill claimed from malformed-payload fixtures. Existing canonical-byte guard still covered by positive/negative baseline.",
     "Rewinding/exact-boundary fake-clock baseline remains reusable; disabling those guards can exhaust scripted clock before a named assertion, so no generic exception kill claimed.",
     "No fixture/helper mutation kill credit; actual native provider controls and integrated helper review remain separate required evidence."
-  ]
+  ],
+  "draft18_preimage": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\si5-recovery-v1\\component-mutations-v1\\draft18-immutable\\catalog.json",
+    "sha256": "133073230fd0aa9d5b9b7874f322105c6b99a0c0644e6c4495efea326b6acded",
+    "reason": "final bounded scope completeness added unsupported PA fallback and cancellation-specific cleanup; no source/test change/count substitution"
+  }
 }

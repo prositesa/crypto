@@ -1,0 +1,45 @@
+{
+  "authority": "ROOT",
+  "status": "PENDING_NOT_RELEASED",
+  "source_head": "b972fca19079a9659a4ee1136a1716cce9f55dd3",
+  "source_files": 1523,
+  "source_zip_sha256": "79c3a2e6747307fd3c1bd50167e069a271ef24866beff1174b588e297c8487db",
+  "source_manifest_sha256": "ed738bf94f03be1b4a5bef6dcba0a4f1be1899bde25752c9f683ed2c6738d62d",
+  "catalog_sha256": "eca05ecbe4ba7d8978bf43aa526a7ad56429a127783de68bdb0613feff9f07f6",
+  "bundle": {
+    "controller.py": "059b2735115f51ef37de832d4edaa1123c3d35e87ed8b954a300d8318479b435",
+    "common.py": "586d72e319477cb38d9caccfacc976d38168f46f86d3e87632bc89ecc3e64c77",
+    "observer.py": "36b6196978dcc997e2903864dc218e44f2011b326261c4fec64c2dbbe1abeb0b",
+    "catalog.json": "eca05ecbe4ba7d8978bf43aa526a7ad56429a127783de68bdb0613feff9f07f6",
+    "policy.json": "7f7129cc6648c7dd7f2871165aef414c2809504431b4056e8e9854ea96a89e64",
+    "baseline.json": "95a7887092c73dc6f7e34e3a2fddc9b10d7a349460e7da8ef710bfa24f139037"
+  },
+  "bundle_sha256": "8a4dc944d3a9446aa18691403ffb19acc00e1f6c299c29070ae5f3d7d7391b64",
+  "baseline": {
+    "baseline_sha256": "95a7887092c73dc6f7e34e3a2fddc9b10d7a349460e7da8ef710bfa24f139037",
+    "component_metadata_receipt_sha256": "afdb68e431c0109f81e43caa83203f89d4a3c93a0fdcb3eddb8b4f1d749357a0",
+    "retained_input_qualification_sha256": "d29575170ccf9883e32527d161d22267af69f9f2e1c46bcc1b19fec119831e33",
+    "full_current_gate": "PENDING; never inferred from focused passes"
+  },
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd"
+  },
+  "candidate_count": 20,
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "expected_mutant_trials": 40,
+  "expected_union_controls": 4,
+  "expected_pytest_trials": 44,
+  "semantic_exception_allowlist": [],
+  "collection_fixture_error_credit": false,
+  "independent_review": {
+    "path": "ROOT-integrated-review.json exact absolute path required",
+    "sha256": "PENDING"
+  },
+  "scope": "finite component prerequisite only; fullSI5 and current authoritative gate remain OPEN"
+}

@@ -1,0 +1,112 @@
+{
+  "attempt": "r11",
+  "files": {
+    "src/trader_domain/venue_profile.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "0de058fb97c23614f44328d5229cf9045abfcbfdac421e8577ec75cce2f85047"
+    },
+    "src/trader_domain/venue_core.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (131 > 100)\n   --> src\\trader_domain\\venue_core.py:598:101\n    |\n596 |             raise ValueError(\"the specified synthetic trigger is MARK_PRICE\")\n597 |         caps = self.profile.capabilities\n598 |         if not caps.algo_params_verified or (request.close_position and caps.close_position_stop is not CapabilityStatus.VERIFIED):\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n599 |             raise ValueError(\"conditional parameters and close-position capability must be verified\")\n600 |         if request.tif is TimeInForce.GTD and not caps.gtd:\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> src\\trader_domain\\venue_core.py:599:101\n    |\n597 |         caps = self.profile.capabilities\n598 |         if not caps.algo_params_verified or (request.close_position and caps.close_position_stop is not CapabilityStatus.VERIFIED):\n599 |             raise ValueError(\"conditional parameters and close-position capability must be verified\")\n    |                                                                                                     ^\n600 |         if request.tif is TimeInForce.GTD and not caps.gtd:\n601 |             raise ValueError(\"conditional GTD is not supported by the supplied profile\")\n    |\n\nFound 2 errors.\n",
+      "format_exit": 0,
+      "sha256": "32b843bcb92908a92fd259bf43dcfa89d3e563a53ce178e257f783f109589324"
+    },
+    "src/trader/adapters/sim/exchange.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "3391cf4d959ac4ce55264f19b19dd8acfe99a357c5748c2fcaebfebfa7abfeaa"
+    },
+    "src/trader/adapters/sim/scripts.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "e34b0f0065f19f73921ebd4fdfcbd7c640e8c149162e3e96d7fba8f3c8a12a93"
+    },
+    "src/trader/adapters/sim/settings.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "33b322236ed0f5d808f339942d78f97284c8117fa91e533e6138d070d1f0afbe"
+    },
+    "src/trader/adapters/sim/__init__.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "13a0c58d5c92810c8c45828ed591af95597018931abdceb779b92eb645497ea7"
+    },
+    "tests/unit/sim/__init__.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79"
+    },
+    "tests/unit/sim/test_venue_profile.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "29ecd177de8f68a31a88cde9f1711a0d577fb3ff7e83aad855766f94ee10b2c8"
+    },
+    "tests/unit/sim/test_venue_core.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "95dadc9c76df0f22ff0ff483a2c540d7121bd948c07f61f4c9ac6dd77ef71dcf"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "fix_exit": 1,
+      "fix_stderr": "line-too-long: Line too long (110 > 100)\n   --> tests\\unit\\sim\\test_sim_exchange.py:331:101\n    |\n329 |     with pytest.raises(ValueError, match=\"sequence\"):\n330 |         exchange.observe(p.key, frame(sequence=1, now=NOW+10))\n331 |     assert (exchange.clock.now_utc_ns(), exchange.clock.monotonic_ns(), exchange.cores[p.key].frame) == before\n    |                                                                                                     ^^^^^^^^^^\n\nFound 1 error.\n",
+      "format_exit": 0,
+      "sha256": "2b7d85d3dd3eccfbfd8fb7f064b5ef2cd075004b2e6e6c849c82317de127fa55"
+    },
+    "tests/unit/sim/test_sim_faults.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "c25c10cbb34bd3b6b74cdc617f953cbc2403c7332b090f7a427fb085ecb14776"
+    },
+    "tests/contract/venue/test_sim_exchange.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "6f406f3708220a5664c96b1dbffa7bdf01e1be9b611486c254caf5c29653cd4b"
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b"
+    },
+    "tests/architecture/rules/scope.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "716bb86850adc9ce406bd60f2e24da104bd45cf4a1e39d018c62ec53e30a361a"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "d730bbb21151f7033e73802fe050c012fe4c5358e4c70394f2fcc8aa01e23953"
+    },
+    "tests/unit/boundary/test_scope_sim_rule.py": {
+      "fix_exit": 0,
+      "fix_stderr": "All checks passed!\n",
+      "format_exit": 0,
+      "sha256": "61c9c2749f64c6c6156ec0d72eab1386fddea490b35deed29ea08df2e0d2d535"
+    }
+  },
+  "native": 0,
+  "ruff": {
+    "exit": 0,
+    "diagnostics": [],
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 16 source files\n",
+    "stderr": ""
+  }
+}

@@ -4,16 +4,16 @@
   "source_files": 1523,
   "source_zip_sha256": "79c3a2e6747307fd3c1bd50167e069a271ef24866beff1174b588e297c8487db",
   "source_manifest_sha256": "ed738bf94f03be1b4a5bef6dcba0a4f1be1899bde25752c9f683ed2c6738d62d",
-  "catalog_sha256": "133073230fd0aa9d5b9b7874f322105c6b99a0c0644e6c4495efea326b6acded",
+  "catalog_sha256": "eca05ecbe4ba7d8978bf43aa526a7ad56429a127783de68bdb0613feff9f07f6",
   "bundle": {
-    "controller.py": "403d012c3eac40c77ea4860c6342b42263ac7cfd8b5c08563d14b73c68ec25a0",
+    "controller.py": "059b2735115f51ef37de832d4edaa1123c3d35e87ed8b954a300d8318479b435",
     "common.py": "586d72e319477cb38d9caccfacc976d38168f46f86d3e87632bc89ecc3e64c77",
     "observer.py": "36b6196978dcc997e2903864dc218e44f2011b326261c4fec64c2dbbe1abeb0b",
-    "catalog.json": "133073230fd0aa9d5b9b7874f322105c6b99a0c0644e6c4495efea326b6acded",
-    "policy.json": "7e33e8578eb88a1e1a24848be582de1d4c49c00b727d516f66852b3669756463",
+    "catalog.json": "eca05ecbe4ba7d8978bf43aa526a7ad56429a127783de68bdb0613feff9f07f6",
+    "policy.json": "7f7129cc6648c7dd7f2871165aef414c2809504431b4056e8e9854ea96a89e64",
     "baseline.json": "95a7887092c73dc6f7e34e3a2fddc9b10d7a349460e7da8ef710bfa24f139037"
   },
-  "bundle_sha256": "ee6b0bb99fefd0927ec6ba237cf45f80624294cf0620fd7855e27c4fcfc46f8e",
+  "bundle_sha256": "8a4dc944d3a9446aa18691403ffb19acc00e1f6c299c29070ae5f3d7d7391b64",
   "baseline": {
     "baseline_sha256": "95a7887092c73dc6f7e34e3a2fddc9b10d7a349460e7da8ef710bfa24f139037",
     "component_metadata_receipt_sha256": "afdb68e431c0109f81e43caa83203f89d4a3c93a0fdcb3eddb8b4f1d749357a0",
@@ -26,18 +26,20 @@
     "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
     "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "c9238812d4949bc7d6ede9b7ccd8c057bc44be9cd5238317c15a5b46025885cd"
   },
-  "candidate_count": 18,
+  "candidate_count": 20,
   "rounds": [
     "A",
     "B"
   ],
-  "expected_mutant_trials": 36,
+  "expected_mutant_trials": 40,
   "expected_union_controls": 4,
-  "expected_pytest_trials": 40,
+  "expected_pytest_trials": 44,
   "selectors": [
     "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+    "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]",
     "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection",
     "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]",
     "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes",
     "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body",
     "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot",

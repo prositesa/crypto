@@ -260,3 +260,36 @@ def test_triggered_conditional_candidate_rolls_back_then_preserves_child_link(
             assert any(event.child_order_id == triggered.child_order_id for event in algos)
 
     asyncio.run(scenario())
+
+
+def test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            p = r.settings.profiles[0]
+            req = order(p, quantity="2")
+            await r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            r.inputs.publish(new_book=True)
+            await r.venue.refresh()
+            # A real second book update replenishes one unit without advancing the clock.
+            r.inputs.publish(new_book=True)
+            saved = await r.venue.refresh()
+            fills = saved.transition.state.engines[0].fills
+            assert len(fills) == 2
+            assert fills[0] == fills[1]
+            native = await r.venue.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+            assert native.snapshot is not None
+            expected = (f"PAPERF-{p.key.text}-1", f"PAPERF-{p.key.text}-2")
+            assert tuple(fill.trade_id for fill in native.snapshot) == expected
+            delivered = [event async for event in r.venue.events()]
+            trade_ids = tuple(
+                event.trade_id
+                for event in delivered
+                if isinstance(event, OrderEvent) and event.trade_id is not None
+            )
+            assert trade_ids == expected
+            assert len(set(trade_ids)) == 2
+            restarted = r.restart()
+            recovered = await restarted.fills_since(p.key, 0, until_ms=None, deadline_ns=DEADLINE)
+            assert recovered.snapshot == native.snapshot
+
+    asyncio.run(scenario())

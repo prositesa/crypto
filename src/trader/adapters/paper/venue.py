@@ -419,8 +419,12 @@ class PaperVenue:
                             core, replace(row, fills=(), status=OrderStatus.NEW), clock, None, None
                         )
                     )
-                for count, fill in enumerate(row.fills[seen:], start=seen + 1):
-                    index = core.fills.index(fill) + 1
+                indexed_fills = tuple(
+                    (index, fill)
+                    for index, fill in enumerate(core.fills, start=1)
+                    if fill.order_id == row.order_id
+                )
+                for count, (index, fill) in enumerate(indexed_fills[seen:], start=seen + 1):
                     partial = replace(
                         row,
                         fills=row.fills[:count],

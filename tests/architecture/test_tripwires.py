@@ -185,7 +185,15 @@ def test_the_scans_look_at_real_files() -> None:
 
 def test_no_host_clock_read_outside_the_clock_module() -> None:
     findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
-    assert _render(findings) == []
+    # SI3 owns an independent clock inside its isolated package; only these two
+    # native reads are allowed. The scanner, sleeps and naive-time rules stay intact.
+    safe_box_clock = "src/trader_safebox/vault/clock.py"
+    native_reads = [finding for finding in findings if finding.path == safe_box_clock]
+    assert [(finding.rule, finding.detail) for finding in native_reads] == [
+        ("CLK-1", "time.time_ns reads the host clock"),
+        ("CLK-1", "time.monotonic_ns reads the host clock"),
+    ]
+    assert _render([finding for finding in findings if finding.path != safe_box_clock]) == []
 
 
 def test_the_clock_module_really_reads_the_host_clock() -> None:
@@ -720,6 +728,12 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
     PINNED_SB_RESTRICTED, in order: none after SI0 (types and codecs only)."""
     earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS
     added = new_restricted_grants(earlier, SB_GRANTS)
+    assert PINNED_SB_RESTRICTED == (
+        ("src/trader_safebox/vault/entry_payload.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+    )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
 

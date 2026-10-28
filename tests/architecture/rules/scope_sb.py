@@ -51,8 +51,41 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.7; SI6A; brain-design AMD6/B13 negative tool fault",
         "Validate only the transferred session's existing IMAGE AF_UNIX control socket.",
     ),
+    Grant(
+        "src/trader_safebox/vault/entry_payload.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI3; Q-SI3-1/A3 own Linux vault",
+        "Only SI3 per-entry AEAD with recovered fixed envelope; no network/signing key export.",
+    ),
+    Grant(
+        "src/trader_safebox/vault/envelope.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI3; Q-SI3-1/A3 own Linux vault",
+        "Only SI3 outer AEAD framing; no transport, signer or Core capability.",
+    ),
+    Grant(
+        "src/trader_safebox/vault/subkeys.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI3; Q-SI3-1/A3 own Linux vault",
+        "Only SI3 HKDF and fixed derived AEAD identities; no raw master persistence.",
+    ),
+    Grant(
+        "src/trader_safebox/vault/vault.py",
+        "SCOPE-LATER",
+        "class Vault",
+        SB_PLAN + " SI3; Q-SI3-1/A3 own Linux vault",
+        "The existing SI3 vault Protocol; no executable trading or future-phase runtime.",
+    ),
 )
-"""The scope findings the SAFE BOX tasks own, one exact row each. SI6A local transport."""
+"""Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
-PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
-"""The restricted-rule rows of ``SB_GRANTS``, as (path, rule, detail). Empty after task SI0."""
+PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_safebox/vault/entry_payload.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+)
+"""Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""

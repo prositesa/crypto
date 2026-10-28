@@ -1,0 +1,30 @@
+{
+  "authority": "ROOT",
+  "source_head": "4012193be72f10590e6213b9c1270cc8a4b280aa",
+  "source_proof_sha256": "1990ed7cb1ed8bcc15c58e922fe4be39e8a72da662335dc81c24dea101581c0c",
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-DIRECT-CASEFOLD-INTEGRATION-SOURCE-20261028\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-SI4-DEPENDENCY-INPUTS-A-20261028",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+    "tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row",
+    "tests/safebox/frozen/test_boundary.py::test_every_file_of_the_frozen_directory_is_frozen",
+    "tests/safebox/frozen/test_boundary.py::test_every_pin_is_bound_to_a_manifest_data_file",
+    "tests/unit/config/test_deferred_keys.py::test_the_answer_ids_exist_in_the_recorded_answers",
+    "tests/safebox/test_deny_entry_casefold.py::test_permanent_deny_matches_uppercase_path"
+  ],
+  "expected_cases": 9,
+  "reason": "Actual changed MANIFEST/readme/new direct-test inputs only, before expensive updated full gate; no old signer/mutation/ARM replay"
+}

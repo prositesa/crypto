@@ -1,0 +1,67 @@
+{
+  "status": "GREEN_DATA_ONLY",
+  "positive": 1,
+  "negative": 10,
+  "cases": [
+    {
+      "name": "exact478 both actual raw CALLs",
+      "expected_qualified": true,
+      "passed": true
+    },
+    {
+      "name": "reject any terminalline477",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "reject any terminalline479",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "exact478 without releasedsemantic approval",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "wrong exceptionclass",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "wrong exactargs",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "wrong sourcehash",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "missing requiredtestframe",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "foreign CALLid",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "one witness absent",
+      "expected_qualified": false,
+      "passed": true
+    },
+    {
+      "name": "wrong retainedbaseline179 refuses",
+      "expected_qualified": false,
+      "passed": true
+    }
+  ],
+  "actual_raw_X17_already_source_normalized": true,
+  "unchanged_qualifier_observer": true,
+  "baseline_trial_AST_equivalence": "baseline-input-equivalence.json",
+  "native_runs": 0,
+  "native_replays": 0
+}

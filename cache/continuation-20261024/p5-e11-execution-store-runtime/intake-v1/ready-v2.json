@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "head": "f42f7e056692303c5a177de6ede191e9410e8bfc",
+  "archive": ".cache/continuation-20261024/linux-archives/P5-E11-INTAKE-V2",
+  "archive_sha256": "77a30d06163c83ce09f2e92124c35d421f678e4f24377f2da4503046155d9a88",
+  "files": 1575,
+  "pins": {
+    "src/trader/execution/intake.py": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453",
+    "tests/unit/execution/test_intake.py": "49e6f42b1d64ed4d2a0c60d2e6c8092081ebe674a9520830f18527e155dc8ccf"
+  },
+  "selectors": [
+    "tests/unit/execution/test_intake.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "expected_cases": 21,
+  "native_runs": 0,
+  "worktree_clean_at_freeze": true,
+  "host_evidence": ["host-qualified.json", "host-protection-v2.json"],
+  "previous_archive": "P5-E11-INTAKE-V1: 13 intake cases, no native execution, retained unchanged",
+  "coordination": "ROOT timing diagnostic is complete; this is a focused qualification, never a second full gate",
+  "scope": "bounded intake qualification only; no E11 or Phase 5 acceptance"
+}

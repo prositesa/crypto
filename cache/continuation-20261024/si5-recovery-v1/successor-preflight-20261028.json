@@ -1,0 +1,339 @@
+{
+  "schema": 1,
+  "created_utc": "2026-10-28T12:54:42.816141+00:00",
+  "owner": "Codex01a18144 / phase_closure_audit / win-naji",
+  "status": "READONLY successor preflight; first source claim must follow ready dependency merges; no source/acceptance release granted",
+  "write_scope": "Only this JSON under the ROOT-authorized canonical si5-recovery-v1 evidence path. No source/tests/Git/HANDOFF/shared memory/checkout/network/native changes.",
+  "effective_plans": {
+    "pins": {
+      ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      ".cache/p5-design/PLAN.md": "9cc702a05ca84eb65eb941f5ba0f036442ac7399386b93f00f0bc5307e0f4127",
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "docs/spec/readme-answers.md": "97b77d20e86f95b79ff260c82b52a342e5500139b57fa47bc374a809a53918fe"
+    },
+    "sections": [
+      "SI plan4.3/4.4/4.5/4.6",
+      "SI5 lines1879-1938",
+      "SI6 lines1940ff",
+      "P5 AMENDMENT5 E7/E8/E11",
+      "E7/SI5 ENGINEERING ABI v1 SI-plan3745ff/P5-plan2377ff",
+      "Q-SI3-1 readme-answers800-808/A3",
+      "RULES-PRECEDENCE portal-entry2026-10-25 and trusted auto-unlock2026-10-26"
+    ],
+    "superseding_rules": [
+      "Linux-only runtime; Windows is development and sync only.",
+      "Core exchange writes end at keyless SignedVenueClient RPC. Independent SafeBox signs and sends; Core GET transport stays GET-only.",
+      "SafeBox imports no trader/trader_domain/other trader* and Core imports no SafeBox. Reuse the independent safebox.wire codec and existing public domain mirror by bytes, not a cross-import.",
+      "Q-SI3-1/A3 keeps Core own vault until SI9, separate SafeBox vault and common known-answer format; no TMP-SB-L6, LOCKED assertion edit or import exception. This is custody only, never Core signing/write permission.",
+      "Portal credentials may be entered by the human under local HTTPS/access controls/vault protection; no AI-visible secret or premature LIVE/paid call.",
+      "Router-trusted current/NEXT vault master bootstrap is allowed only in the approved root/runtime context; never copy env secrets into source, logs, build artifacts or AI-readable data.",
+      "SI5 follows SI1/SI2/SI4 and P5E6. SI6 follows SI5. P0 is required for SI9/SI14 kits, not for building SI5; unsupported PA2/PA3 remains refused until its actual image/proof exists."
+    ]
+  },
+  "source_snapshots": {
+    "paths": {
+      "main": "C:\\Users\\NSDAA\\CRYPTO",
+      "SI2": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si2-allowlist-recovery\\CRYPTO",
+      "SI4": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si4-signing-keys\\CRYPTO",
+      "PR20": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state"
+    },
+    "heads_observed": {
+      "main": "61855a12f428df585bd5c36f755e3e79392cdda4",
+      "SI2": "60b96cf82046cdd0fd5054ea5da963dc4ce5fec7",
+      "SI4": "ae6eaec0ffac869f3f5c72c0036e62c93478b087",
+      "PR20": "8c270d9d915cd977da535b68a5ceccba68dc2934"
+    },
+    "pins": {
+      "main": {
+        "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+        "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+        "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+        "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+        "src/trader_safebox/data/MANIFEST.toml": "e44cdf35f5adce90ec90f0ed2021dc64fab6f4bd5f8031fc2f2d960574b5b394",
+        "src/trader_safebox/fsio.py": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+        "src/trader_safebox/vault/filevault.py": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+        "src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+        "src/trader_safebox/vault/clock.py": "118a167244a89537d1168e827c5fa8660c98aaa3c085076cfe65ded71ef5a6b3",
+        "src/trader_safebox/attestd/server.py": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84",
+        "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+        "tests/architecture/rules/scope_sb.py": "74a23ebee2af15cbad15140526a76d34cf634037ac7c904798f692e84d7c9f06"
+      },
+      "SI2": {
+        "src/trader_safebox/venues/common.py": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+        "src/trader_safebox/venues/binance.py": "f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5",
+        "src/trader_safebox/venues/bybit.py": "2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727",
+        "src/trader_safebox/venues/okx.py": "70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760",
+        "src/trader_safebox/venues/kraken.py": "8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4",
+        "src/trader_safebox/data/allowlist/binance.json": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+        "src/trader_safebox/data/allowlist/bybit.json": "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49",
+        "src/trader_safebox/data/allowlist/okx.json": "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d",
+        "src/trader_safebox/data/allowlist/kraken.json": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511"
+      },
+      "SI4": {
+        "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+        "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+        "src/trader_safebox/sign/__init__.py": "145d0bbcf3f37a95a5a090edf00c120a4c2b42e8fa79588ccf30f77aa9392eba",
+        "src/trader_safebox/sign/binance.py": "f02b76426fef4bd085de79c0cdb22cac7db96c540e71718810393ffa31b4cb5f",
+        "src/trader_safebox/sign/bybit.py": "d0b4e30a83ac0f3a38c9a156cc71ea84cb5cdc23f214435b3643a2966481276c",
+        "src/trader_safebox/sign/okx.py": "55355b559253847007e0ca007d1fa00a7acc60b37f100ccf95e6664cd7937794",
+        "src/trader_safebox/sign/kraken.py": "8aaead1490284906e8e8f97795b685f67d95439532c8b95c4d5f16da451fcfeb",
+        "src/trader_safebox/sign/wsauth.py": "af28040853f49a6bc3bac36a0f305e1271dadb46489d323c38ecb9f2bc4f8119"
+      },
+      "PR20": {
+        "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+        "src/trader/adapters/base/sbox_client.py": "f94d1a3418cf056b6689541b7fb42193aefe469f818a331ec7c671bec21b7495",
+        "src/trader/adapters/base/license.py": "eeb1749eb9d11c4464004434aabea44ee2114c54437da4d0c1c79424849611b4",
+        "src/trader/adapters/binance/trade_face.py": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c",
+        "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+        "src/trader_domain/outcomes.py": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+        "tests/fixtures/sbox_gate_write_v1.json": "93195ab22617563288d03fa168fe68a674ede5391f3a3e324a27c5671b1770c1",
+        "tests/unit/transport/test_sbox_client.py": "2fbc246e9d6625f8c79db2c886a6839a1004352961ceb60171aa8ceb0a56adf0",
+        "tests/contract/venue/wire_facts.py": "d80ef3edce2e099153d23a41d2548f177f8b79e7c4e33d22b8e82ece34934a49",
+        "tests/contract/venue/fixtures.py": "8972af0105180590e0fd0be79fde96ca51266018a26a23de80a10921c6e8bee1",
+        "tests/contract/venue/suite.py": "c89580304dcffd24e302e8a4160c3de41a9c92a5775bc7b550dea6a8fcc3b935",
+        "tests/contract/venue/venue_server.py": "d8ff0b2df4b1888301af9f46946dd4a482805bdc086d7b869aaaf50d3526a3b7",
+        "tests/contract/venue/test_fake_determinism.py": "267abdcb3fb141b4cf5be528512227ad552e9f19ec7d4b181d995b26d8dd5ec6",
+        "tests/contract/venue/test_fake_loopback.py": "9fbaba9f58a39a9578b93d2ffe4a84606670a6346c32d0a9ed6d63fb7aa48c9d"
+      }
+    },
+    "pin_count": 43,
+    "current_si4_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-BOUNDED-ACCEPTANCE-SOURCE-20261028",
+      "manifest_sha256": "9779623cf0a0ba7ea98cab4eb4e9cebf4fb25ae2116a289fad603fa9d9be0644",
+      "head": "ca7e9f35b5fff86c3af1a383e73a2f24c9516a69",
+      "archive_sha256": "daa8b7f118d347973556406b23c3458587fa468c78c6de86499adfb19b6afd89",
+      "files": 1546
+    },
+    "missing_implementations": {
+      "src/trader_safebox/gate": {
+        "main": false,
+        "SI2": false,
+        "SI4": false,
+        "PR20": false
+      },
+      "src/trader_safebox/sbx.py": {
+        "main": false,
+        "SI2": false,
+        "SI4": false,
+        "PR20": false
+      },
+      "src/trader_safebox/ledger.py": {
+        "main": false,
+        "SI2": false,
+        "SI4": false,
+        "PR20": false
+      },
+      "src/trader_safebox/selftest.py": {
+        "main": false,
+        "SI2": false,
+        "SI4": false,
+        "PR20": false
+      },
+      "src/trader_safebox/approve": {
+        "main": false,
+        "SI2": false,
+        "SI4": false,
+        "PR20": false
+      },
+      "src/trader_safebox/vault/intake.py": {
+        "main": false,
+        "SI2": false,
+        "SI4": false,
+        "PR20": false
+      }
+    },
+    "note": "Read actual branch APIs, not historical readiness JSON as current acceptance. Main includes verified PR32 vault restoration; SI2/SI4 remain independent pending ROOT current gate/mutation/review/merge disposition."
+  },
+  "retained_SI5_candidate": {
+    "identity": null,
+    "status": "NOT_FOUND_IN_INSPECTED_EXISTING_PROJECT_PATHS",
+    "checked": [
+      "canonical .cache/si-impl/SI5 absent; si-impl children only SI1/SI2/SI3/SI11",
+      "rg --files .cache filtered for an SI5 path segment: no retained SI5 candidate/evidence path",
+      "targeted SI caches, SI design and HANDOFF references: only current plan text, no candidate pointer",
+      "local origin/sync-state tree cache/si-impl/SI5: empty; no fetch/network mutation performed"
+    ],
+    "limitations": "This is not a claim that no inaccessible historical archive exists. No candidate bytes, source hash, native passes or previous SI5 work can be credited from the requested absent path. If a specific retained archive is later found, preserve and qualify it before writing replacement code.",
+    "reusable_existing_material": [
+      "SI1 peers.toml and safebox.wire/codes",
+      "accepted PR32 FileVault/SF-1 primitives",
+      "qualified SI2 native allowlist builders and immutable data",
+      "qualified SI4 native key holders/signers/atomic batch",
+      "existing E7 exact gate.write v1 golden and keyless client",
+      "P5 E6 actual FakeBinance/wire-fact/loopback harness (test oracle only)"
+    ]
+  },
+  "current_claims": {
+    "canonical_handoff_sha_observed": "f58ecb12580d2de100956d71ecfb731c364b3c34bd1198b5ad1385032dfee999",
+    "SI5": "ROOT is named owner of independent producer in both current effective plan ABI sections. No active standalone SI5 source claim/branch/PR or existing gate implementation found on the inspected board/source. Publish one narrow exact claim after dependencies are actually ready and merged.",
+    "collisions": [
+      "Kimi owns PR20 OMS/fill/reservation reader and app/service; do not edit or compose there.",
+      "SI2/PR35 current native mutation bundle is immutable and running; do not edit venues/data/tests.",
+      "SI4/PR37 current gates/mutation owner is independent; do not edit signers/key holder/atomic batch or their tools.",
+      "ROOT owns main/merge queue/image authority; any new import grant/MANIFEST FILE rows must be exact, separately claimed and coordinated."
+    ],
+    "no_claim_taken_by_this_preflight": true
+  },
+  "reusable_APIs": [
+    {
+      "owner": "SI1",
+      "paths": [
+        "src/trader_safebox/data/peers.toml",
+        "src/trader_safebox/wire.py"
+      ],
+      "contract": "peers format1 fixes paths, peer UID matrix, quotas, verbs, frame cap/deadline/idle/ping. SafeBox WriteRequest(request_id,venue,segment,endpoint_id,params,client_id,intent_id,envelope) and GateOutcome(request_id,outcome,sent/refusal/not_ready/fault_phase) own independent strict encode/decode; immutable type vocabulary is DATA, not authenticated identity.",
+      "bindings": "sbox.sock /run/trader-sbox/sbox.sock, sbox uid1010. core1001 max6, portal1002 max2, sictl1007 max2, deploy1003 max1, root0 max1; total12. Unknown peers closed at accept before any byte. web/root sockets require own namespace pid!=0; never widen verbs."
+    },
+    {
+      "owner": "PR32 accepted vault",
+      "path": "src/trader_safebox/vault/filevault.py",
+      "contract": "FileVault.open/create/reinitialize(directory,FileKeys,expected_uid,namespace,own Clock); status/generation/CRUD/rotate/backup/restore. Authenticated fd-bound data plus own flock/atomic publication. Does not itself create process startup, exchange clock, admission, LIVE consent or a signing permission. SI4 branch adds actual batch expected_generation CAS used by KeyManager; wait for that dependency merge."
+    },
+    {
+      "owner": "SF-1 existing main",
+      "path": "src/trader_safebox/fsio.py",
+      "contract": "read_verified returns copied bytes the real verifier accepted; write_atomic/WriteOutcome record publication and durability. Trusted root policy/verifier/security-event sink remain composition duties; no path reopen or symlink/FIFO/hardlink shortcut."
+    },
+    {
+      "owner": "SI2",
+      "path": "src/trader_safebox/venues/common.py",
+      "anchors": {
+        "CanonicalRequest": 677,
+        "AllowList.build": 991,
+        "AllowList.build_read": 1033,
+        "AllowList.read_allowed": 1136
+      },
+      "contract": "build(segment,endpoint_id,params,host=None,minter=Minter.CORE)->CanonicalRequest only exact WRITE rows; build_read(segment,target,params,host=None) names READ row or GET path/prefix, never WRITE row, with exact Kraken POST orders/status READ exception. CanonicalRequest(method,host,path,query,body,nonsecret_headers,row_id,segment,kind,pool,weight) remains native rebuilt input. Do not accept caller URL/method/bytes or trust Core planning rows. API is deterministic, no network/signature."
+    },
+    {
+      "owner": "SI4",
+      "paths": [
+        "src/trader_safebox/vault/keys.py",
+        "src/trader_safebox/sign/__init__.py",
+        "src/trader_safebox/sign/{binance,bybit,okx,kraken,wsauth}.py"
+      ],
+      "contract": "KeyManager(FileVault,own Clock): generate/set_api_key_id/signer/activate_next(expected_generation)/hmac_signer. Native SigningKey/HmacSigningKey own Secret; sign(bytes)->bytes in-box. Venue signers snapshot exact SI2 CanonicalRequest plus native key and explicit exchange timestamp/window or Kraken nonce, return redacted SignedRequest(method,host,path,query,body,headers). SignedRequest is secret-bearing in-box send input; never return auth headers/signature/session to Core or logs. Signers do not establish clock/nonce/peer/guard/journal authority."
+    },
+    {
+      "owner": "E7/PR20",
+      "path": "src/trader/adapters/base/sbox_client.py",
+      "anchors": {
+        "request_frame": 120,
+        "decode_reply": 138,
+        "SignedVenueClient": 159
+      },
+      "contract": "Exact v1 outer {v:1,verb:gate.write,payload:existing WriteRequest}; only inner request_id; duplicate/unknown fields/bool version/peer claims refuse. Four-byte big-endian frame, request<=65536, complete<=1000ms from first byte. Native reply GateOutcome exact request ID. Existing client only supports gate.write and only UID PA1 today; real ChannelProfileSource supplies image pin uid1010/explicit limits and SoftwareAdmission.require_open read freshly. Missing profile/admission refuses before I/O. Client channel failures are not remote outcomes and after any transmitted byte remain UNKNOWN, no blind resend."
+    },
+    {
+      "owner": "E8/PR20",
+      "path": "src/trader/adapters/binance/trade_face.py",
+      "contract": "Typed native request -> exact registry/current committed DispatchContext+gate-request SHA+shared RateSource -> keyless GateWriter. Real rows/registry/context/rate/service producers still missing; no gate.read or BinanceReconReads implementation. Core DispatchToken follows actual tx2; neither dataclass nor callback bool proves runtime authority."
+    },
+    {
+      "owner": "E6 retained test oracle",
+      "paths": [
+        "tests/contract/venue/wire_facts.py",
+        "tests/contract/venue/fixtures.py",
+        "tests/contract/venue/venue_server.py"
+      ],
+      "contract": "Actual names are WireRequest/WireReply/RequestLog, not a production class WireTruth. Raw test request verifies closed method/path/params; request log records method/path/client_id/phase/executed/params_sha256. Existing real loopback TLS and deterministic fixtures can witness outbound bytes/outcomes without vendor requests. Do not import test oracle into production SafeBox or treat synthetic signature/refusal fixture as authentication."
+    }
+  ],
+  "required_read_write_boundary": {
+    "gate_write": "Allowlist -> actual guard (SI5 explicit temporary rule refuses every risk-increasing request until SI6) -> SafeBox journal write(2) -> own signer -> fresh single-use exchange connection. No retry on WRITE/READ fault, no reused write connection; only actual pre-send CONNECT is NOT_SENT. Guard refusal sends zero exchange bytes.",
+    "gate_read": "Use SI2 build_read with venue/segment/read_id-or-path/params; GET-only except exact READ row, G18 cost/cap and independent signed-read sender. The current shared wire has no ReadRequest/ReadOutcome type and v1 Core ABI explicitly supports exactly gate.write. A finite coordinated read ABI/mirror/golden is still required; do not reinterpret WriteRequest.endpoint_id as read authority or invent a method/URL escape.",
+    "response_caps": "Endpoint/server response caps need their actual trusted policy. Core64KiB is an allocation guard, not a proof of SI5 full response-cap interoperability.",
+    "write_status": "Journal current kernel boot identity and actual fsync boundary; absent row after boot change UNKNOWN, never NEVER_SENT. Durable and unsynced truth must not be conflated.",
+    "protection_before_listen": "Production sbox/sbgk listener may open only after per-venue restored/unreachable, SENT/UNKNOWN resolved, uncovered own position protected at S*_pos (or safe close), and B2 latched actions run. Pure peer/frame helpers cannot assert this readiness."
+  },
+  "smallest_reviewable_first_goal": {
+    "name": "SI5 Linux PA-1 connection admission and existing gate.write v1 frame codec",
+    "claim_after": "ROOT verifies dependency merges and same-source APIs: SI1 baseline, PR32 accepted vault, SI2/PR35 actual qualification/merge, SI4/PR37 actual qualification/merge, retained P5E6 input compatibility. No need to replay unchanged component gates.",
+    "new_source_paths": [
+      "src/trader_safebox/gate/__init__.py",
+      "src/trader_safebox/gate/peers.py",
+      "src/trader_safebox/gate/admission.py",
+      "src/trader_safebox/gate/conn.py"
+    ],
+    "new_test_paths_candidate": [
+      "tests/safebox/gate/test_peers.py",
+      "tests/safebox/gate/test_admission.py",
+      "tests/safebox/gate/test_conn.py"
+    ],
+    "goal": "Actual AF_UNIX accepted-socket kernel credential capture bound to the connection, exact existing peer-matrix/quota enforcement and release, then bounded length/deadline/strict v1 gate.write decode using SafeBox wire. Reject foreign UID/verb/body identity before request interpretation. No trust in a caller-created peer object or default authorized bool.",
+    "not_yet_claimed": [
+      "gate/server.py live process entrypoint and sbx.py full lifetime/listen-after-protect",
+      "gate.read new public ABI until exact read record/reply mirror is registered",
+      "outbound HTTP/signer/journal/nonce/clock activation",
+      "PA2 keys/PA3 TLS/image/production binding",
+      "Core app/service or Kimi files"
+    ],
+    "why_finite": "This is a real mandatory SI5 boundary directly determined by existing peers.toml and exact E7 v1 ABI, independent of missing exchange sender/Guard facts. It admits a native connection and decodes DATA only; it does not pretend to be a complete signing gate. Gate process/server and dispatcher follow after those real dependencies exist.",
+    "implementation_constraints": [
+      "Check SO_PEERCRED and quota on the raw accepted socket before any payload read or stream transport that may prefetch; callback-level UID check after buffering cannot be credited as zero bytes read.",
+      "No socket listener, file, thread, task or download at import. No new socket/peer/verb/quota data and no broad SCOPE-STREAM/PROC/socket grant.",
+      "No production listener startup using a supplied ready=True/test fake: actual listen-after-protect producer remains a separate source prerequisite.",
+      "PA1 only is bounded delivery, never whole SI5: exact image switch/PA2/PA3 paths remain fail-closed and explicit.",
+      "One boundary module for framing; do not copy Core E7 into SafeBox or share its imports. Request/reply byte identity uses existing golden and independent codecs.",
+      "Register exact new FILE hashes in existing MANIFEST and any required exact socket/import grant rows under ROOT ownership; preserve all PIN/INVARIANT/LOCKED assertions and old grants."
+    ],
+    "meaningful_checks_after_source_claim": [
+      "AST selectors/reserved pytest request names first; no test imports just to check names.",
+      "Actual Linux socket/UID positive and wrong-peer/closed-at-accept/zero-read witnesses, per-peer and total quota exhaustion+release after cancellation/error.",
+      "Frame split length/first-byte deadline/partial/oversize-before-allocation/multiple frames; unknown bool version/verb/duplicate keys/unknown peer fields rejected, exact v1 golden preserved.",
+      "Actual independent SafeBox and domain codec byte parity in tests without production cross-imports; E7 live client interoperability is a separate later source-bound positive proof.",
+      "Changed-source meaningful static/import/SafeBox manifest/grant checks; frozen-source required Linux A/B and ARM/container for actual socket/process scope under ROOT review/release. No native authorized by this preflight."
+    ]
+  },
+  "later_actual_missing_prerequisites": [
+    {
+      "scope": "SI5 process/lifetime",
+      "missing": "sbx.py, server.py, ledger.py, selftest.py; actual bounded resource limits, independent security-event/rate-limited reporting, shutdown/recovery and listen-after-protect. Existing attestd.server is a different service/512KiB call protocol, not an SI5 implementation to relabel."
+    },
+    {
+      "scope": "SI5 own sender and pools",
+      "missing": "gate/http.py,conn.py send side,senders.py fresh write connection + GENERAL/PROTECT pools, actual bounded TLS/caps/outcomes and RSA worker. Core GET-only transport must not be expanded or copied as exchange writer."
+    },
+    {
+      "scope": "SI5 journal/clock/weight/status",
+      "missing": "actual SafeBox durable pre-send journal/write.status/boot-id rule/torn-tail; gate/clock.py exchange estimators and NOT_READY(CLOCK) hold; G13/G18 own pool/lanes/429/418/cancel terminal; persistent Kraken per-key nonce high-water/restart-safe producer. Signer integer argument is not a nonce or exchange-time producer."
+    },
+    {
+      "scope": "SI6",
+      "missing": "actual own exchange Guard view/permissions/facts/snapshot store/backstops/canary/restore/listen-after-protect facts. Pure guard/rules and caller GuardFacts are not real suppliers; RI stub explicitly closed until SI6. Do not use missing SI6 to invent an approval or LIVE default."
+    },
+    {
+      "scope": "remaining SI4",
+      "missing": "sealed intake and HMAC publishing/activation safe-point, approval/backup keys and CA/fixed TLS leaf profiles. Bounded signers/key custody does not close these. PA1 kernel peer primitives do not require inventing them; PA2 PEER_PINS signature/TLS/root human flows do."
+    },
+    {
+      "scope": "SI9/image/admission",
+      "missing": "actual image-owned PEER_AUTH/pins, PA2 key offers/pinning/receipt and approval-key pin, actual P0 cross-container context, CA generation/production TLS where selected, vault migration and container deployment. P0 does not block initial SI5 source, but no production authentication variant is inferred from a loopback pass."
+    },
+    {
+      "scope": "Core E7/E8/E11/E17",
+      "missing": "actual profile/software-phase admission, registry/DispatchContext/shared rate ports, gate.read client+BinanceReconReads and real dispatch/OMS/Guard/Recon/Bus/Timers composition. Kimi app/service ownership must be respected."
+    },
+    {
+      "scope": "human/live approval",
+      "missing": "actual consent/ceilings/current Guard facts and operator activation under existing plan; no development source/golden/phase pass substitutes for authorization and no LIVE/paid/vendor request is authorized here."
+    }
+  ],
+  "verification_state": {
+    "all_source_pins_before_after": true,
+    "native_tests": 0,
+    "docker_runs": 0,
+    "credentials_read": 0,
+    "network_calls": 0,
+    "source_edits": 0,
+    "git_mutations": 0,
+    "memory_handoff_edits": 0,
+    "candidate_acceptance_credit": 0,
+    "full_SI5_P6_P5_acceptance": false
+  },
+  "known_limits": [
+    "The requested historical SI5 candidate path was absent; no recovery candidate identity can be supplied honestly.",
+    "A few exploratory guessed paths were absent and broad output was truncated; actual paths and exact relevant source ranges were subsequently located/read. This does not create execution evidence.",
+    "Current branch API reads prove exact source contracts only. ROOT remains responsible for actual mutation/full-gate results, integrated review and verified dependency merges before source claim."
+  ]
+}

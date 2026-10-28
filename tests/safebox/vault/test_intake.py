@@ -575,3 +575,50 @@ def test_noncanonical_base64url_pad_bits_refuse_before_crypto(
         slot.consume(canonical(packet), device_binding=DEVICE)
     assert calls == []
     assert slot.consumed
+
+
+@pytest.mark.parametrize(
+    ("index", "secret_size", "wire_size"),
+    [(0, 5859, 8192), (0, 5860, 8193), (1, 5900, 8192), (1, 5901, 8193)],
+    ids=["okx-limit", "okx-over-limit", "bybit-limit", "bybit-over-limit"],
+)
+def test_authenticated_valid_envelope_obeys_exact_8192_byte_boundary_before_crypto(
+    monkeypatch: pytest.MonkeyPatch, index: int, secret_size: int, wire_size: int
+) -> None:
+    slot = session(monkeypatch, index)
+    values = {**VECTORS[index]["credentials"], "secret": "S" * secret_size}
+    packet = reference_seal(slot.offer, canonical(values))
+    assert len(packet) == wire_size
+    original = intake._open
+    calls: list[int] = []
+    opened: list[HmacSigningKey] = []
+
+    def observed(
+        private: ec.EllipticCurvePrivateKey,
+        envelope: intake._Envelope,
+        offer: IntakeOffer,
+        masker: Masker,
+    ) -> HmacSigningKey | None:
+        calls.append(1)
+        result = original(private, envelope, offer, masker)
+        if result is not None:
+            opened.append(result)
+        return result
+
+    monkeypatch.setattr(intake, "_open", observed)
+    try:
+        if wire_size == 8192:
+            result = slot.consume(packet, device_binding=DEVICE)
+            assert type(result) is HmacSigningKey
+            assert result.api_key_id == VECTORS[index]["credentials"]["api_key_id"]
+            assert result._secret.byte_length == secret_size
+            assert calls == [1]
+        else:
+            with pytest.raises(IntakeRefusedError, match=r"^sealed intake refused$"):
+                slot.consume(packet, device_binding=DEVICE)
+            assert calls == []
+        assert slot.consumed
+    finally:
+        for owner in opened:
+            owner.close()
+        slot.close()

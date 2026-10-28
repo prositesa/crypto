@@ -1,0 +1,27 @@
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> tests\unit\domain\test_mark_price_klines.py:44:9
+   |
+42 |     assert not hasattr(value.bars[0], "trades")
+43 |     with pytest.raises(FrozenInstanceError):
+44 |         setattr(value.bars[0], "close", Decimal(3))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+   |
+43 |     with pytest.raises(FrozenInstanceError):
+   -         setattr(value.bars[0], "close", Decimal(3))
+44 +         value.bars[0].close = Decimal(3)
+45 |
+   |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\unit\domain\test_mark_price_klines.py:89:24
+   |
+87 | @pytest.mark.parametrize("value", [True, 0, 1501, "499"])
+88 | def test_mark_page_limit_uses_original_kline_policy(value: object) -> None:
+89 |     with pytest.raises(ValueError):
+   |                        ^^^^^^^^^^
+90 |         replace(page(), requested_limit=value)
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

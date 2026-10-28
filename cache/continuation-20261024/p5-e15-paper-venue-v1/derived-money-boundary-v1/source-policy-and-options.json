@@ -1,0 +1,90 @@
+{
+  "status": "SOURCE_POLICY_OPTIONS_ONLY_NO_PRODUCT_CHANGE_NO_NATIVE",
+  "owner": "si2_acceptance_audit; ROOT owns user decision and any source expansion claim",
+  "frozen_source_head": "dc1ab6c33bd62dbee8d2e95f38913253e3dfbfad",
+  "ZIP": "2ae392c2887e9470007b1042fe833ec89b042e6601e02046dc57223df2724194",
+  "source_pins": {
+    "src/trader_domain/venue_core.py": "6757632cd64a30cef79d783a91304237698218af48ba779e3bf40ba2c2c66bf4",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader/store/repos/base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/store/repos/paper.py": "118ffec72dffe341689144de5bfdb89db4acb570c7c6064a6c3be2e4d1657591",
+    "src/trader_domain/paper_ports.py": "fb8bc6575d7bea3cd8c9d172ceaa0567534e3b80ac641f606bfe84ae4a36edcd",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+  },
+  "actual_failure": {
+    "A": {
+      "passed": 13,
+      "failed": 2
+    },
+    "B": "NOTRUN",
+    "summary_sha256": "6b64b91e3ce002da5d8e2b265744aeec0a52e4f3397cd3f00814b323b7c910f8",
+    "raw_sha256": "23d8bdac13e8cdb5a2c2f436b1ca5acc4495641f259b0421774649e6f7815499",
+    "test": "tests/unit/paper/test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails",
+    "exception": "CanonicalJsonError: Decimal out of the exchange bounds (GL 0.5 engineering bound)",
+    "stack": [
+      "PaperVenue.refresh -> _persist",
+      "PaperRepository.commit -> _commit_pending",
+      "effects comprehension -> base.effect_key(record)",
+      "base.sql_values(record) -> canonical_bytes(value)",
+      "canonical_json._plain -> _scalar -> _decimal -> 40digit/30exp refusal"
+    ],
+    "failed_field": "PaperOrderRow.avg_price of computed liquidation; derived fill price/fees/PnL/balances share same representation risk",
+    "transaction_effect": "Fails before injected paper_fill SQL trigger; original committed state is retained, but required close cannot be durably accepted."
+  },
+  "exact_policy_facts": {
+    "Core_internal_context": "venue_core.py: _MATH=Context(prec=400), not80. Original Core31 unchanged.",
+    "incoming_money": "venue_core._money uses exchange_models DECIMAL_MAX_DIGITS=40 / DECIMAL_MAX_EXPONENT=30. No new input range granted.",
+    "common_codec": "base.sql_values49-56 canonical_bytes checks everyDecimal; _decode93-99 checks decodedDecimal again; effect_hash68-69 canonical_json(native(record)) traversesMoney under same global bound; effect_key73-75 calls sql_values.",
+    "SQL_schema": "paper_order/paper_fill canonical numeric TEXT allows existing length<=1024; no slash/scientific form. This width can hold the currently computed400digit text without DDL relaxation.",
+    "complete_component_state": "PaperTransition/PaperState concrete JSON already serializes Decimal as exact strings with roundtrip validation; this does not make generic row hash/reader accept400digits.",
+    "exponents": "Input adjusted exponent30 does not establish derived exponent30. Core Context uses standard broad exponent defaults; do not guess80 or30 derived cap. Existing canonical SQL TEXT<=1024 is an actual enforceable storage bound; any explicit derived exponent policy needs justified contract.",
+    "no_none": "Known derived money must remain known; no omitted column/None substitute."
+  },
+  "source_only_exact_failure_arithmetic": {
+    "entry": "101",
+    "entry_commission": "0.0505",
+    "collateral_after_entry": "19.9495",
+    "synthetic_tier_rate": "0.010",
+    "tier_cum": "0",
+    "linear_formula": "(entry-collateral-cum)/(1-rate)",
+    "exact_boundary_numerator": "162101",
+    "exact_boundary_denominator": "1980",
+    "decimal": "81.869191919... nonterminating; current Core materializes400digits",
+    "limit": "Pure Fraction arithmetic on literal frozenfixture/source operands, no Core/native/test execution and no new performance/acceptance claim."
+  },
+  "options": [
+    {
+      "id": "A_VERSIONED_DERIVED_PAPER_DECIMAL",
+      "recommendation": "Smallest candidate preserving current product calculation semantics; requires explicit accepted derived-value contract, not a hidden bypass.",
+      "representation": "Versioned PAPER-only typed internal-derived Decimal text; preserve current finite400digit result losslessly, canonical numeric TEXT<=existing1024, deterministic normalization/hash domain and explicit synthetic provenance. External40/30 and Core400 unchanged.",
+      "coverage_required": [
+        "Owned Paper encode AND decode, effect key AND effect hash, audit/row/restart/replay verification using same explicit codec",
+        "Book=PAPER/native producer/modelversion/calibration confinement; LIVE/exchange-wire/global base codecs untouched",
+        "No float/nonfinite/unknownversion/noncanonical text; no extra rounding/clamp; no missing money placeholders",
+        "Current complete transition remains audit/outbox linked in the original oneFULL transaction; actual future Paper financialroot reader must use this exact contract before anyRESTORED claim"
+      ],
+      "scope_minimum": [
+        "src/trader/store/repos/paper.py",
+        "src/trader_domain/paper_ports.py",
+        "owned Paper durable/restart/codec tests"
+      ],
+      "additional_boundary_claim_if_needed": "Generic base.load_row/_decode/effect_hash remain40; cannot call them on derived400 rows and expect success. Add an explicit PAPER-only reader/replay adapter contract, or claim any necessary additive shared-reader dispatch before editing. No broad base/canonical rule relaxation.",
+      "truth_label": "Lossless storage of current400digit computed result, not mathematically exact underlying rational."
+    },
+    {
+      "id": "B_EXACT_RATIONAL_OR_SYMBOLIC_RESULT",
+      "representation": "Explicit numerator/denominator (e.g.162101/1980), or typed formula+exact operands+source/context version, separate from external Decimal wire type; keep exact mathematical value and declared rendering policy.",
+      "scope": "Broader Core arithmetic/fill/income/account/API/persistence consumer contract work; requires new claims/acceptance and may change original31 calculation ASTs. A finite computed Decimal cannot be relabelled exact rational boundary without this change.",
+      "schema_fact": "Current decimal TEXT check rejects n/d and symbolic expressions; no fitting slash into an old price field and no silently dropping known values. Dedicated existing JSON typed payload plus explicit row/reader contract or new additive representation schema would be needed.",
+      "limit": "No implementation chosen or product semantics changed."
+    }
+  ],
+  "recommended_decision_boundary": "ROOT can present A as explicit derived-PAPER persistence policy preserving current400 calculation, versus broader exact-rational/symbolic model. Do not request a precision increase or silently lower Core precision to40.",
+  "next_before_native": "Decision + exact claimed codec/replay design; ordinary GTC equality fixture may be corrected independently. Reuse valid13 and earlier18+4 only after concrete input qualification; no exploratory native loops.",
+  "Git_HANDOFF_lease": "Released to ROOT after820023414; source note writes canonical cache only.",
+  "native_runs_after_current_failure": 0,
+  "whole_phase_acceptance": false
+}

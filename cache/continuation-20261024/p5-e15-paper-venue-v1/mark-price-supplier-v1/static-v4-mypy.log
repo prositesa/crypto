@@ -1,0 +1,5 @@
+tests\unit\domain\test_mark_price_klines.py:63: error: Argument "close" to "replace" of "MarkPriceBar" has incompatible type "object"; expected "Decimal"  [arg-type]
+tests\unit\domain\test_mark_price_klines.py:69: error: Argument "open_time_ms" to "replace" of "MarkPriceBar" has incompatible type "object"; expected "int"  [arg-type]
+tests\unit\domain\test_mark_price_klines.py:82: error: Argument "bars" to "replace" of "MarkPriceKlinePage" has incompatible type "tuple[object]"; expected "tuple[MarkPriceBar, ...]"  [arg-type]
+tests\unit\domain\test_mark_price_klines.py:90: error: Argument "requested_limit" to "replace" of "MarkPriceKlinePage" has incompatible type "object"; expected "int"  [arg-type]
+Found 4 errors in 1 file (checked 6 source files)

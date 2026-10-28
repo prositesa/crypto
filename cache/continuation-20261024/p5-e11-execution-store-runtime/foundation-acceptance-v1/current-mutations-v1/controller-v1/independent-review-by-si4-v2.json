@@ -1,0 +1,78 @@
+{
+  "status": "CLOSED0",
+  "findings_count": 0,
+  "findings": [],
+  "reviewer": "Codex01a18144/si4_acceptance_audit/win-naji independent of PR20 author",
+  "reviewed_utc": "2026-10-28T22:28:01.785621+00:00",
+  "scope": "ONE integrated code/payload/witness review with exact narrow R1 delta closure; native acceptance remains OPEN",
+  "prepared_sha256": "f241f8f07d9c06f0cf1751d1f242a23d6218e8095a83ac876848ceea933ac859",
+  "controls": {
+    "controller.py": "341a5bee84257354159d9aef6935fcea5b080c45651f1d0e21f2a56d1e5323eb",
+    "inner.py": "29b85927ec43fe3e0135aa1dfb84903d36f518faf3f9d756b03638f2682b8ef0",
+    "m5_common.py": "b667d1e995fd20e3b41efd5a6f69c2405f97cbb4354c6ce86937a8d508d32d6f",
+    "strict_plugin.py": "d5825afa180645ecc894c6e56669a45be2a664513f8815ba44123cb31421fc61",
+    "payload.json": "7e74464edcf2d77e6b73052a9351d35ff22860f3a7422d96845273c06a386aeb",
+    "contracts.json": "7aefb7d660c2187133b8797a3db370dd3a4e937b4ec125cb0d5a03cc944e4e3b",
+    "plan.json": "3afcd03daab774edf7eae1cc5a02767fb4e3a6f39925985d87893cc206a596be",
+    "proofs.json": "147739c4fb566d8c2ac11a86453b3073724022b018f5a6765e3bb499e2e21c18",
+    "selfcheck.py": "5d2f5d1b7dfc3ab76b4a4b6ade16f1abc4a2996b48befe3aa14b38630183ee39"
+  },
+  "controls_map_bundle_sha256": "51c35b2819a9045a2f00cc80f08eada9a2071b0a90d768d1893cf3e7b89e7163",
+  "source_head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+  "source_files": 1685,
+  "source_manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+  "source_ZIP_sha256": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "original_complete_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\current-mutations-v1\\controller-v1\\independent-review-by-si4-v1.json",
+    "sha256": "e80e0e0a922294ad4ff4d6623017108d035492d742eaddf849bfae6937bd30b3",
+    "prepared_sha256": "57817be2bda546a1eca499a6a0399179cc535937e0e923e434d50c8475fe1eb7",
+    "all14payload_witness_profile_qualifier_review_reused": true
+  },
+  "closed_findings": [
+    {
+      "id": "R1",
+      "file": "m5_common.py",
+      "line": 106,
+      "resolution": "Actual lstat regular-directory, nonsymlink and nonjunction root requirement precedes os.walk; every SOURCE/WORK scan call reuses this exact entry guard. Guard removal restores original common bytes exactly.",
+      "controls": "Actual physical-directory acceptance and regular-file rejection; symlink root is honestly modeled S_IFLNK with actual identical traversable physical backing because Windows creation privilege1314 is unavailable. New guard rejects it before walk; no actual symlink/native test is claimed."
+    }
+  ],
+  "minimal_delta_proofs": {
+    "only_two_of_nine_controls_changed": [
+      "m5_common.py",
+      "selfcheck.py"
+    ],
+    "other_seven_controls_byteexact": true,
+    "common_byte_inverse_after_one_entry_guard_removal": true,
+    "selfcheck_byte_inverse_after_only_tempfile_import_and_rootcontrols_removal": true,
+    "prepared_JSON_inverse_only_control_hashes_and_pure_counts": true,
+    "original3preimages_preserved_byteexact": true,
+    "payload_contract_plan_proofs_observer_controller_inner_unchanged": true
+  },
+  "complete_reviewed_scope": [
+    "complete controller/inner/common/plugin/policy/selfcheck and all14payload diffs/current causal witness bodies",
+    "one B unionpositive +14mutants +14fresh per-mutant restored positives =29 distinct subprocesses; fixed offline UID1000 original gate legB argv/environment/profiles/limits",
+    "complete setup/CALL/teardown and official/observer exit/outcome parity, exact collected source/config namespace bijection; all other13 predicates strict named test AssertionError/DIDNOTRAISE only",
+    "soleM5-85 actual require_prior_audit native SQLite trigger, exact public sqlite3.IntegrityError args audit was late; original named test and mutated base/native connection frames/hashes/lines/terminal frame exact",
+    "pertrial full WORK file/type/directory+source target/consumedcontrols+ZIP/manifest/bundle binding; byteexact finallyrestore and actual fresh restored subprocess required",
+    "SOURCE full/uniqueZIPmembers and source/WORK endpoints retained; source live gate/clock/domain pins before each trial; explicit unused SOURCE transient mirror detection limit",
+    "no generic exception, setup/collection/fixture/infra/nonzero/error/skip/deselection acceptance; no new product authority or fullphase credit"
+  ],
+  "reported_pure_controls": {
+    "positive": 6,
+    "negative": 40,
+    "namespace_positive": 2,
+    "namespace_negative": 9,
+    "native_runs": 0,
+    "root_controls": {
+      "physical_directory": "actual filesystem",
+      "regular_file": "actual filesystem",
+      "symlink": "modeled lstat/link root, actual identical physical backing; Windows creation privilege absent, no actual symlink claim"
+    }
+  },
+  "native_runs_by_reviewer": 0,
+  "source_or_control_mutations_by_reviewer": 0,
+  "root_campaign_release_still_required": true,
+  "acceptance_not_inferred": "This receipt closes code review only. No campaign trial or whole gate acceptance is inferred; ROOT exact final release and actual native29 results remain required."
+}

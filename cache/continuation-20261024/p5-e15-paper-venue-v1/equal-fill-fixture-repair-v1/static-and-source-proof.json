@@ -1,0 +1,31 @@
+{
+  "status": "GREEN_STATIC_FIXTURE_WIP_NATIVE0",
+  "file": "tests/unit/paper/test_durable_before_reply.py",
+  "only_changed_function": "test_equal_content_fill_appends_keep_distinct_persisted_event_trade_ids",
+  "before": "7764b15db7626235652109dd6f14bd9df923796493f43480eca926e4f018279f",
+  "after": "d3234a85b37bf3c4e86f6215f1de74eee6053df1f718f16f22b689907d2224a4",
+  "all_previous_assertions_AST_retained": 62,
+  "new_assertion": "all equal fills makerTrue",
+  "exact_causal_inputs": "LIMIT GTC100; originalbookbid98/ask101; samebook20ms refresh establishesresting; twodistinctnewbooksbid98/ask99qty1 atsameUTC => sameorder/maker100/qty1/fee/realized/UTC equal; actualpersistedglobalordinal distinguishes IDs.",
+  "Core_financial_latency_band_no_touch_budget_code_changed": false,
+  "results": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  },
+  "Root_Git_HANDOFF_lease_respected": true,
+  "native_runs": 0,
+  "remaining_product_blocker": "Derived400digit persistence policy decision; no productserialization edits."
+}

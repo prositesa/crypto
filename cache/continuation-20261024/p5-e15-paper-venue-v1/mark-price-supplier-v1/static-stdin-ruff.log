@@ -1,0 +1,202 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+  --> src\trader\adapters\binance\parse_mark_price_klines.py:21:47
+   |
+20 | def _price(value: object, where: str) -> Decimal:
+21 |     if type(value) is not str or len(value) > 64 or _NUMBER.fullmatch(value) is None:
+   |                                               ^^
+22 |         raise ParseFailure(where, "not_plain_price_text")
+23 |     return Decimal(value)
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `12` with a constant variable
+  --> src\trader\adapters\binance\parse_mark_price_klines.py:41:24
+   |
+39 |         where = f"markPriceKlines[{index}]"
+40 |         row = as_array(raw, where)
+41 |         if len(row) != 12:
+   |                        ^^
+42 |             raise ParseFailure(where, "not_12_slots")
+43 |         try:
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader\adapters\binance\parse_mark_price_klines.py:55:17
+   |
+53 |                 bar.close_time_ms != bar.open_time_ms + frame.milliseconds - 1
+54 |             ):
+55 |                 raise ValueError("unaligned mark bar")
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+56 |         except ValueError:
+57 |             raise ParseFailure(where, "inconsistent_mark_bar") from None
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\binance_market\test_mark_price_klines.py:58:5
+   |
+56 |     value = asyncio.run(rig.client.fetch_mark_price_klines(venue, "BTCUSDT", "1m", limit, 59999))
+57 |     assert type(value) is MarkPriceKlinePage
+58 |     assert value.venue is venue and value.end_ms == 59999
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+59 |     (req,) = rig.scripted.requests
+60 |     assert req.path == path and req.method.value == "GET" and req.headers == ()
+   |
+help: Break down assertion into multiple parts
+   |
+57 |     assert type(value) is MarkPriceKlinePage
+   -     assert value.venue is venue and value.end_ms == 59999
+58 +     assert value.venue is venue
+59 +     assert value.end_ms == 59999
+60 |     (req,) = rig.scripted.requests
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\binance_market\test_mark_price_klines.py:60:5
+   |
+58 |     assert value.venue is venue and value.end_ms == 59999
+59 |     (req,) = rig.scripted.requests
+60 |     assert req.path == path and req.method.value == "GET" and req.headers == ()
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+61 |     assert rig.queries() == [
+62 |         {"symbol": "BTCUSDT", "interval": "1m", "limit": str(limit), "endTime": "59999"}
+   |
+help: Break down assertion into multiple parts
+   |
+59 |     (req,) = rig.scripted.requests
+   -     assert req.path == path and req.method.value == "GET" and req.headers == ()
+60 +     assert req.path == path and req.method.value == "GET"
+61 +     assert req.headers == ()
+62 |     assert rig.queries() == [
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\binance_market\test_mark_price_klines.py:65:5
+   |
+63 |     ]
+64 |     endpoint = mark_price_klines_endpoint(venue, limit)
+65 |     assert endpoint.host is host and endpoint.signed is False
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66 |     assert endpoint.weight(symbol_given=True) == weight
+67 |     assert rig.used() == weight
+   |
+help: Break down assertion into multiple parts
+   |
+64 |     endpoint = mark_price_klines_endpoint(venue, limit)
+   -     assert endpoint.host is host and endpoint.signed is False
+65 +     assert endpoint.host is host
+66 +     assert endpoint.signed is False
+67 |     assert endpoint.weight(symbol_given=True) == weight
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\binance_market\test_mark_price_klines.py:86:5
+   |
+84 |     )
+85 |     assert reads == [1]
+86 |     assert len(value.bars) == closed and value.forming_dropped
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+87 |     assert value.exchange_now_ms == 60000 and value.uncertainty_ms == uncertainty
+88 |     assert value.fetched_utc_ns == rig.clock.now_utc_ns()
+   |
+help: Break down assertion into multiple parts
+   |
+85 |     assert reads == [1]
+   -     assert len(value.bars) == closed and value.forming_dropped
+86 +     assert len(value.bars) == closed
+87 +     assert value.forming_dropped
+88 |     assert value.exchange_now_ms == 60000 and value.uncertainty_ms == uncertainty
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\binance_market\test_mark_price_klines.py:87:5
+   |
+85 |     assert reads == [1]
+86 |     assert len(value.bars) == closed and value.forming_dropped
+87 |     assert value.exchange_now_ms == 60000 and value.uncertainty_ms == uncertainty
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+88 |     assert value.fetched_utc_ns == rig.clock.now_utc_ns()
+89 |     if closed:
+   |
+help: Break down assertion into multiple parts
+   |
+86 |     assert len(value.bars) == closed and value.forming_dropped
+   -     assert value.exchange_now_ms == 60000 and value.uncertainty_ms == uncertainty
+87 +     assert value.exchange_now_ms == 60000
+88 +     assert value.uncertainty_ms == uncertainty
+89 |     assert value.fetched_utc_ns == rig.clock.now_utc_ns()
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\binance_market\test_mark_price_klines.py:102:5
+    |
+100 |             rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", bad, None)
+101 |         )  # type: ignore[arg-type]
+102 |     assert rig.scripted.requests == [] and rig.used() == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+101 |         )  # type: ignore[arg-type]
+    -     assert rig.scripted.requests == [] and rig.used() == 0
+102 +     assert rig.scripted.requests == []
+103 +     assert rig.used() == 0
+104 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\binance_market\test_mark_price_klines.py:114:5
+    |
+112 |             rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, None)
+113 |         )
+114 |     assert rig.scripted.requests == [] and rig.used() == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+113 |         )
+    -     assert rig.scripted.requests == [] and rig.used() == 0
+114 +     assert rig.scripted.requests == []
+115 +     assert rig.used() == 0
+116 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\binance_market\test_mark_price_klines.py:144:5
+    |
+142 |             rig.client.fetch_mark_price_klines(ContractVenue.USD_M, "BTCUSDT", "1m", 499, None)
+143 |         )
+144 |     assert len(rig.scripted.requests) == 1 and rig.used() == 2
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+143 |         )
+    -     assert len(rig.scripted.requests) == 1 and rig.used() == 2
+144 +     assert len(rig.scripted.requests) == 1
+145 +     assert rig.used() == 2
+146 |
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> tests\unit\domain\test_mark_price_klines.py:44:9
+   |
+42 |     assert not hasattr(value.bars[0], "trades")
+43 |     with pytest.raises(FrozenInstanceError):
+44 |         setattr(value.bars[0], "close", Decimal(3))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+   |
+43 |     with pytest.raises(FrozenInstanceError):
+   -         setattr(value.bars[0], "close", Decimal(3))
+44 +         value.bars[0].close = Decimal(3)
+45 |
+   |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\unit\domain\test_mark_price_klines.py:89:24
+   |
+87 | @pytest.mark.parametrize("value", [True, 0, 1501, "499"])
+88 | def test_mark_page_limit_uses_original_kline_policy(value: object) -> None:
+89 |     with pytest.raises(ValueError):
+   |                        ^^^^^^^^^^
+90 |         replace(page(), requested_limit=value)
+   |
+
+Found 13 errors.
+[*] 9 fixable with the `--fix` option.

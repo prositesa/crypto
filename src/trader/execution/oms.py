@@ -2,15 +2,26 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from trader.store.audit_db import AuditContext
-from trader.store.journal_db import DbJournal
-from trader.store.repos.base import effect_hash, load_row, outbox_pending, replace_pending
-from trader.store.repos.models import OrderRow
+from trader.store.audit_db import AuditContext, AuditLog, now
+from trader.store.journal_db import DbJournal, key_text
+from trader.store.repos.base import (
+    effect_hash,
+    insert_pending,
+    load_row,
+    outbox_pending,
+    replace_pending,
+)
+from trader.store.repos.models import FillRow, OrderRow
+from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy
 from trader.store.writer_thread import WriterThread
-from trader_domain.exec_ids import DispatchKey
+from trader_domain.canonical_json import loads_strict
+from trader_domain.exchange_models import PositionDirection, Side
+from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.exec_journal import note_payload
 from trader_domain.exec_machine import (
     OrderEffect,
     OrderEvidence,
@@ -18,7 +29,17 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
-from trader_domain.risk_records import plain_object
+from trader_domain.risk_records import content_hash, plain_object
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationItem,
+    ReservationLedger,
+    apply_fill as apply_reservation_fill,
+    confirm_terminal,
+)
+from trader_domain.user_events import OrderEvent
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
@@ -49,6 +70,22 @@ class OrderTransition:
             raise TypeError("native order effects are required")
         if type(self.duplicate) is not bool:
             raise TypeError("the duplicate marker must be boolean")
+
+
+@dataclass(frozen=True, slots=True)
+class FillTransition:
+    order: OrderRecord
+    effects: tuple[OrderEffect, ...]
+    ledger: ReservationLedger
+    reservation_id: str
+    duplicate: bool = False
+
+    def __post_init__(self) -> None:
+        OrderTransition.__post_init__(self)
+        if type(self.ledger) is not ReservationLedger:
+            raise TypeError("a native reservation ledger is required")
+        if type(self.reservation_id) is not str or not self.reservation_id:
+            raise ValueError("a reservation identity is required")
 
 
 class OMS:

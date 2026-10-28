@@ -1,0 +1,1493 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\oms_algo_inputs.py:3:1
+   |
+ 1 |   """Exact native conditional-order fixture inputs; original field checks and payloads stay intact."""
+ 2 |
+ 3 | / from decimal import Decimal
+ 4 | | from typing import cast
+ 5 | |
+ 6 | | from trader_domain import exec_machine as machine
+ 7 | | from trader_domain import user_events as ue
+ 8 | | from trader_domain import venue_models as vm
+ 9 | | from trader_domain.contract_family import ContractFamily, ContractVenue
+10 | | from trader_domain.exchange_models import AlgoStatus, OrderType, PositionSide, Side, TimeInForce, WorkingType
+11 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+12 | | from trader_domain.outcomes import classify_read_outcome
+13 | | from trader_domain.risk_intent import RiskBook
+14 | | from trader_domain.user_events import AlgoEvent, EventStamp
+15 | | from trader_domain.venue_models import VenueScope
+16 | | from trader_domain.venues import InstrumentKey, venue_of
+   | |________________________________________________________^
+17 |
+18 |   D = Decimal
+   |
+help: Organize imports
+   |
+9  | from trader_domain.contract_family import ContractFamily, ContractVenue
+   - from trader_domain.exchange_models import AlgoStatus, OrderType, PositionSide, Side, TimeInForce, WorkingType
+10 + from trader_domain.exchange_models import (
+11 +     AlgoStatus,
+12 +     OrderType,
+13 +     PositionSide,
+14 +     Side,
+15 +     TimeInForce,
+16 +     WorkingType,
+17 + )
+18 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\execution\oms_algo_inputs.py:10:101
+   |
+ 8 | from trader_domain import venue_models as vm
+ 9 | from trader_domain.contract_family import ContractFamily, ContractVenue
+10 | from trader_domain.exchange_models import AlgoStatus, OrderType, PositionSide, Side, TimeInForce, WorkingType
+   |                                                                                                     ^^^^^^^^^
+11 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+12 | from trader_domain.outcomes import classify_read_outcome
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\oms_property_inputs.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / from tests.unit.execution import oms_normal_inputs as normal
+11 | | from tests.unit.execution import oms_algo_inputs as algo
+12 | | from trader_domain import exec_machine as m
+13 | | from trader_domain.outcomes import classify_read_outcome
+14 | | from trader_domain.venue_models import VenueResult
+15 | |
+16 | | from decimal import Decimal
+17 | | from functools import lru_cache
+18 | | from types import MappingProxyType
+19 | |
+20 | | from trader_domain import exec_machine as machine
+21 | | from trader_domain.clock import NS_PER_S
+22 | | from trader_domain.contract_family import ContractFamily, ContractVenue
+23 | | from trader_domain.exchange_models import MarginType, Side
+24 | | from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+25 | | from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
+26 | | from trader_domain.risk_codes import RiskCode
+27 | | from trader_domain.risk_intent import (
+28 | |     IntentAction,
+29 | |     IntentEffect,
+30 | |     IntentKey,
+31 | |     IntentOrigin,
+32 | |     OrderKind,
+33 | |     RiskBook,
+34 | |     TimeInForce,
+35 | |     WorkingType,
+36 | |     trade_intent_id,
+37 | | )
+38 | | from trader_domain.risk_limits import DrawdownAction, LimitSetStatus, RiskLimitSet
+39 | | from trader_domain.risk_records import content_hash
+40 | | from trader_domain.risk_verdict import (
+41 | |     ApprovalProvenance,
+42 | |     ApprovedOrderIntent,
+43 | |     LimitUse,
+44 | |     RiskVerdict,
+45 | |     SettingPrecondition,
+46 | |     StopPlan,
+47 | |     VerdictDecision,
+48 | | )
+49 | | from trader_domain.venue_models import OrderRequest, RespType, StpMode, Tif, VenueScope
+50 | | from trader_domain.venues import venue_of
+   | |_________________________________________^
+51 |
+52 |   CREATED_UTC_NS = 1_791_619_200 * NS_PER_S
+   |
+help: Organize imports
+   |
+9  |
+   - from tests.unit.execution import oms_normal_inputs as normal
+   - from tests.unit.execution import oms_algo_inputs as algo
+   - from trader_domain import exec_machine as m
+   - from trader_domain.outcomes import classify_read_outcome
+   - from trader_domain.venue_models import VenueResult
+   -
+10 | from decimal import Decimal
+11 | from functools import lru_cache
+12 | from types import MappingProxyType
+13 |
+14 + from tests.unit.execution import oms_algo_inputs as algo
+15 + from tests.unit.execution import oms_normal_inputs as normal
+16 + from trader_domain import exec_machine as m
+17 | from trader_domain import exec_machine as machine
+--------------------------------------------------------------------------------
+22 | from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
+23 + from trader_domain.outcomes import classify_read_outcome
+24 | from trader_domain.risk_codes import RiskCode
+--------------------------------------------------------------------------------
+46 | )
+   - from trader_domain.venue_models import OrderRequest, RespType, StpMode, Tif, VenueScope
+47 + from trader_domain.venue_models import OrderRequest, RespType, StpMode, Tif, VenueResult, VenueScope
+48 | from trader_domain.venues import venue_of
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\test_algo_table.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from tests.unit.execution.oms_algo_inputs import (
+ 9 | |     D as D,
+10 | |     ZERO as ZERO,
+11 | |     TWO as TWO,
+12 | |     TEN as TEN,
+13 | |     S as S,
+14 | |     E as E,
+15 | |     R as R,
+16 | |     NOW as NOW,
+17 | |     DEADLINE as DEADLINE,
+18 | |     STALL as STALL,
+19 | |     CID as CID,
+20 | |     ENTRY as ENTRY,
+21 | |     ALGO_ID as ALGO_ID,
+22 | |     CHILD_ID as CHILD_ID,
+23 | |     record as record,
+24 | |     _record_with as _record_with,
+25 | |     observation as observation,
+26 | | )
+27 | |
+28 | | import ast
+29 | | import sys
+30 | | from dataclasses import replace
+31 | | from decimal import Decimal
+32 | | from pathlib import Path
+33 | | from typing import cast
+34 | |
+35 | | import pytest
+36 | |
+37 | | from tests.unit.execution import test_order_table as normal_cases
+38 | | from tests.unit.execution.test_user_events import algo_values
+39 | | from trader_domain import exec_machine as machine
+40 | | from trader_domain import venue_models as vm
+41 | | from trader_domain.contract_family import ContractFamily, ContractVenue
+42 | | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+43 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+44 | | from trader_domain.outcomes import (
+45 | |     ClassifiedWriteOutcome,
+46 | |     OutcomeClass,
+47 | |     classify_read_outcome,
+48 | |     classify_write_outcome,
+49 | | )
+50 | | from trader_domain.risk_intent import RiskBook
+51 | | from trader_domain.user_events import AlgoEvent, EventStamp
+52 | | from trader_domain.venues import InstrumentKey, venue_of
+   | |________________________________________________________^
+help: Organize imports
+   |
+7  |
+   - from tests.unit.execution.oms_algo_inputs import (
+   -     D as D,
+   -     ZERO as ZERO,
+   -     TWO as TWO,
+   -     TEN as TEN,
+   -     S as S,
+   -     E as E,
+   -     R as R,
+   -     NOW as NOW,
+   -     DEADLINE as DEADLINE,
+   -     STALL as STALL,
+   -     CID as CID,
+   -     ENTRY as ENTRY,
+   -     ALGO_ID as ALGO_ID,
+   -     CHILD_ID as CHILD_ID,
+   -     record as record,
+   -     _record_with as _record_with,
+   -     observation as observation,
+   - )
+   -
+8  | import ast
+--------------------------------------------------------------------------------
+17 | from tests.unit.execution import test_order_table as normal_cases
+18 + from tests.unit.execution.oms_algo_inputs import (
+19 +     ALGO_ID as ALGO_ID,
+20 + )
+21 + from tests.unit.execution.oms_algo_inputs import (
+22 +     CHILD_ID as CHILD_ID,
+23 + )
+24 + from tests.unit.execution.oms_algo_inputs import (
+25 +     CID as CID,
+26 + )
+27 + from tests.unit.execution.oms_algo_inputs import (
+28 +     DEADLINE as DEADLINE,
+29 + )
+30 + from tests.unit.execution.oms_algo_inputs import (
+31 +     ENTRY as ENTRY,
+32 + )
+33 + from tests.unit.execution.oms_algo_inputs import (
+34 +     NOW as NOW,
+35 + )
+36 + from tests.unit.execution.oms_algo_inputs import (
+37 +     STALL as STALL,
+38 + )
+39 + from tests.unit.execution.oms_algo_inputs import (
+40 +     TEN as TEN,
+41 + )
+42 + from tests.unit.execution.oms_algo_inputs import (
+43 +     TWO as TWO,
+44 + )
+45 + from tests.unit.execution.oms_algo_inputs import (
+46 +     ZERO as ZERO,
+47 + )
+48 + from tests.unit.execution.oms_algo_inputs import (
+49 +     D as D,
+50 + )
+51 + from tests.unit.execution.oms_algo_inputs import (
+52 +     E as E,
+53 + )
+54 + from tests.unit.execution.oms_algo_inputs import (
+55 +     R as R,
+56 + )
+57 + from tests.unit.execution.oms_algo_inputs import (
+58 +     S as S,
+59 + )
+60 + from tests.unit.execution.oms_algo_inputs import (
+61 +     _record_with as _record_with,
+62 + )
+63 + from tests.unit.execution.oms_algo_inputs import (
+64 +     observation as observation,
+65 + )
+66 + from tests.unit.execution.oms_algo_inputs import (
+67 +     record as record,
+68 + )
+69 | from tests.unit.execution.test_user_events import algo_values
+--------------------------------------------------------------------------------
+83 | from trader_domain.venues import InstrumentKey, venue_of
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+84 |
+   |
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:9:5
+   |
+ 8 | from tests.unit.execution.oms_algo_inputs import (
+ 9 |     D as D,
+   |     ^^^^^^
+10 |     ZERO as ZERO,
+11 |     TWO as TWO,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:10:5
+   |
+ 8 | from tests.unit.execution.oms_algo_inputs import (
+ 9 |     D as D,
+10 |     ZERO as ZERO,
+   |     ^^^^^^^^^^^^
+11 |     TWO as TWO,
+12 |     TEN as TEN,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:11:5
+   |
+ 9 |     D as D,
+10 |     ZERO as ZERO,
+11 |     TWO as TWO,
+   |     ^^^^^^^^^^
+12 |     TEN as TEN,
+13 |     S as S,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:12:5
+   |
+10 |     ZERO as ZERO,
+11 |     TWO as TWO,
+12 |     TEN as TEN,
+   |     ^^^^^^^^^^
+13 |     S as S,
+14 |     E as E,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:13:5
+   |
+11 |     TWO as TWO,
+12 |     TEN as TEN,
+13 |     S as S,
+   |     ^^^^^^
+14 |     E as E,
+15 |     R as R,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:14:5
+   |
+12 |     TEN as TEN,
+13 |     S as S,
+14 |     E as E,
+   |     ^^^^^^
+15 |     R as R,
+16 |     NOW as NOW,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:15:5
+   |
+13 |     S as S,
+14 |     E as E,
+15 |     R as R,
+   |     ^^^^^^
+16 |     NOW as NOW,
+17 |     DEADLINE as DEADLINE,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:16:5
+   |
+14 |     E as E,
+15 |     R as R,
+16 |     NOW as NOW,
+   |     ^^^^^^^^^^
+17 |     DEADLINE as DEADLINE,
+18 |     STALL as STALL,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:17:5
+   |
+15 |     R as R,
+16 |     NOW as NOW,
+17 |     DEADLINE as DEADLINE,
+   |     ^^^^^^^^^^^^^^^^^^^^
+18 |     STALL as STALL,
+19 |     CID as CID,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:18:5
+   |
+16 |     NOW as NOW,
+17 |     DEADLINE as DEADLINE,
+18 |     STALL as STALL,
+   |     ^^^^^^^^^^^^^^
+19 |     CID as CID,
+20 |     ENTRY as ENTRY,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:19:5
+   |
+17 |     DEADLINE as DEADLINE,
+18 |     STALL as STALL,
+19 |     CID as CID,
+   |     ^^^^^^^^^^
+20 |     ENTRY as ENTRY,
+21 |     ALGO_ID as ALGO_ID,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:20:5
+   |
+18 |     STALL as STALL,
+19 |     CID as CID,
+20 |     ENTRY as ENTRY,
+   |     ^^^^^^^^^^^^^^
+21 |     ALGO_ID as ALGO_ID,
+22 |     CHILD_ID as CHILD_ID,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:21:5
+   |
+19 |     CID as CID,
+20 |     ENTRY as ENTRY,
+21 |     ALGO_ID as ALGO_ID,
+   |     ^^^^^^^^^^^^^^^^^^
+22 |     CHILD_ID as CHILD_ID,
+23 |     record as record,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:22:5
+   |
+20 |     ENTRY as ENTRY,
+21 |     ALGO_ID as ALGO_ID,
+22 |     CHILD_ID as CHILD_ID,
+   |     ^^^^^^^^^^^^^^^^^^^^
+23 |     record as record,
+24 |     _record_with as _record_with,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:23:5
+   |
+21 |     ALGO_ID as ALGO_ID,
+22 |     CHILD_ID as CHILD_ID,
+23 |     record as record,
+   |     ^^^^^^^^^^^^^^^^
+24 |     _record_with as _record_with,
+25 |     observation as observation,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:24:5
+   |
+22 |     CHILD_ID as CHILD_ID,
+23 |     record as record,
+24 |     _record_with as _record_with,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     observation as observation,
+26 | )
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_algo_table.py:25:5
+   |
+23 |     record as record,
+24 |     _record_with as _record_with,
+25 |     observation as observation,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 | )
+   |
+help: Remove import alias
+
+unused-import: [*] `typing.cast` imported but unused
+  --> tests\unit\execution\test_algo_table.py:33:20
+   |
+31 | from decimal import Decimal
+32 | from pathlib import Path
+33 | from typing import cast
+   |                    ^^^^
+34 |
+35 | import pytest
+   |
+help: Remove unused import: `typing.cast`
+   |
+32 | from pathlib import Path
+   - from typing import cast
+33 |
+   |
+
+unused-import: [*] `tests.unit.execution.test_user_events.algo_values` imported but unused
+  --> tests\unit\execution\test_algo_table.py:38:51
+   |
+37 | from tests.unit.execution import test_order_table as normal_cases
+38 | from tests.unit.execution.test_user_events import algo_values
+   |                                                   ^^^^^^^^^^^
+39 | from trader_domain import exec_machine as machine
+40 | from trader_domain import venue_models as vm
+   |
+help: Remove unused import: `tests.unit.execution.test_user_events.algo_values`
+   |
+37 | from tests.unit.execution import test_order_table as normal_cases
+   - from tests.unit.execution.test_user_events import algo_values
+38 | from trader_domain import exec_machine as machine
+   |
+
+unused-import: [*] `trader_domain.exchange_models.WorkingType` imported but unused
+  --> tests\unit\execution\test_algo_table.py:42:74
+   |
+40 | from trader_domain import venue_models as vm
+41 | from trader_domain.contract_family import ContractFamily, ContractVenue
+42 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+   |                                                                          ^^^^^^^^^^^
+43 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+44 | from trader_domain.outcomes import (
+   |
+help: Remove unused import: `trader_domain.exchange_models.WorkingType`
+   |
+41 | from trader_domain.contract_family import ContractFamily, ContractVenue
+   - from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+42 + from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+43 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+   |
+
+unused-import: [*] `trader_domain.exec_ids.DispatchKey` imported but unused
+  --> tests\unit\execution\test_algo_table.py:43:36
+   |
+41 | from trader_domain.contract_family import ContractFamily, ContractVenue
+42 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+43 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+   |                                    ^^^^^^^^^^^
+44 | from trader_domain.outcomes import (
+45 |     ClassifiedWriteOutcome,
+   |
+help: Remove unused import
+   |
+42 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+   - from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+43 + from trader_domain.exec_ids import Ownership
+44 | from trader_domain.outcomes import (
+   |
+
+unused-import: [*] `trader_domain.exec_ids.DispatchPurpose` imported but unused
+  --> tests\unit\execution\test_algo_table.py:43:49
+   |
+41 | from trader_domain.contract_family import ContractFamily, ContractVenue
+42 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+43 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+   |                                                 ^^^^^^^^^^^^^^^
+44 | from trader_domain.outcomes import (
+45 |     ClassifiedWriteOutcome,
+   |
+help: Remove unused import
+   |
+42 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side, WorkingType
+   - from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+43 + from trader_domain.exec_ids import Ownership
+44 | from trader_domain.outcomes import (
+   |
+
+unused-import: [*] `trader_domain.risk_intent.RiskBook` imported but unused
+  --> tests\unit\execution\test_algo_table.py:50:39
+   |
+48 |     classify_write_outcome,
+49 | )
+50 | from trader_domain.risk_intent import RiskBook
+   |                                       ^^^^^^^^
+51 | from trader_domain.user_events import AlgoEvent, EventStamp
+52 | from trader_domain.venues import InstrumentKey, venue_of
+   |
+help: Remove unused import: `trader_domain.risk_intent.RiskBook`
+   |
+49 | )
+   - from trader_domain.risk_intent import RiskBook
+50 | from trader_domain.user_events import AlgoEvent, EventStamp
+   |
+
+unused-import: [*] `trader_domain.user_events.EventStamp` imported but unused
+  --> tests\unit\execution\test_algo_table.py:51:50
+   |
+49 | )
+50 | from trader_domain.risk_intent import RiskBook
+51 | from trader_domain.user_events import AlgoEvent, EventStamp
+   |                                                  ^^^^^^^^^^
+52 | from trader_domain.venues import InstrumentKey, venue_of
+   |
+help: Remove unused import: `trader_domain.user_events.EventStamp`
+   |
+50 | from trader_domain.risk_intent import RiskBook
+   - from trader_domain.user_events import AlgoEvent, EventStamp
+51 + from trader_domain.user_events import AlgoEvent
+52 | from trader_domain.venues import InstrumentKey, venue_of
+   |
+
+unused-import: [*] `trader_domain.venues.InstrumentKey` imported but unused
+  --> tests\unit\execution\test_algo_table.py:52:34
+   |
+50 | from trader_domain.risk_intent import RiskBook
+51 | from trader_domain.user_events import AlgoEvent, EventStamp
+52 | from trader_domain.venues import InstrumentKey, venue_of
+   |                                  ^^^^^^^^^^^^^
+help: Remove unused import
+   |
+51 | from trader_domain.user_events import AlgoEvent, EventStamp
+   - from trader_domain.venues import InstrumentKey, venue_of
+52 |
+   |
+
+unused-import: [*] `trader_domain.venues.venue_of` imported but unused
+  --> tests\unit\execution\test_algo_table.py:52:49
+   |
+50 | from trader_domain.risk_intent import RiskBook
+51 | from trader_domain.user_events import AlgoEvent, EventStamp
+52 | from trader_domain.venues import InstrumentKey, venue_of
+   |                                                 ^^^^^^^^
+help: Remove unused import
+   |
+51 | from trader_domain.user_events import AlgoEvent, EventStamp
+   - from trader_domain.venues import InstrumentKey, venue_of
+52 |
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\test_order_table.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from tests.unit.execution.oms_normal_inputs import (
+ 9 | |     D as D,
+10 | |     ZERO as ZERO,
+11 | |     S as S,
+12 | |     E as E,
+13 | |     R as R,
+14 | |     CID as CID,
+15 | |     OTHER_CID as OTHER_CID,
+16 | |     ORDER_ID as ORDER_ID,
+17 | |     SENT as SENT,
+18 | |     SETTLE as SETTLE,
+19 | |     HORIZON as HORIZON,
+20 | |     READ1 as READ1,
+21 | |     READ2 as READ2,
+22 | |     NOW as NOW,
+23 | |     SIGN_MS as SIGN_MS,
+24 | |     EXCHANGE_MS as EXCHANGE_MS,
+25 | |     scope as scope,
+26 | |     position as position,
+27 | |     order as order,
+28 | |     snapshot as snapshot,
+29 | |     stream_event as stream_event,
+30 | |     native as native,
+31 | | )
+32 | |
+33 | | import ast
+34 | | import sys
+35 | | from dataclasses import replace
+36 | | from decimal import Decimal, localcontext
+37 | | from pathlib import Path
+38 | | from typing import Final, cast
+39 | |
+40 | | import pytest
+41 | |
+42 | | from trader_domain import exec_machine as machine
+43 | | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+44 | | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+45 | | from trader_domain.exec_ids import Ownership
+46 | | from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+47 | | from trader_domain.risk_intent import RiskBook
+48 | | from trader_domain.user_events import EventStamp, OrderEvent
+49 | | from trader_domain.venue_models import (
+50 | |     AckSemantics,
+51 | |     VenueFill,
+52 | |     VenueOrder,
+53 | |     VenuePosition,
+54 | |     VenueResult,
+55 | |     VenueScope,
+56 | | )
+57 | | from trader_domain.venues import InstrumentKey, venue_of
+   | |________________________________________________________^
+help: Organize imports
+   |
+7  |
+8  + import ast
+9  + import sys
+10 + from dataclasses import replace
+11 + from decimal import Decimal, localcontext
+12 + from pathlib import Path
+13 + from typing import Final, cast
+14 +
+15 + import pytest
+16 +
+17 | from tests.unit.execution.oms_normal_inputs import (
+   -     D as D,
+   -     ZERO as ZERO,
+   -     S as S,
+   -     E as E,
+   -     R as R,
+18 |     CID as CID,
+   -     OTHER_CID as OTHER_CID,
+   -     ORDER_ID as ORDER_ID,
+   -     SENT as SENT,
+   -     SETTLE as SETTLE,
+19 + )
+20 + from tests.unit.execution.oms_normal_inputs import (
+21 +     EXCHANGE_MS as EXCHANGE_MS,
+22 + )
+23 + from tests.unit.execution.oms_normal_inputs import (
+24 |     HORIZON as HORIZON,
+25 + )
+26 + from tests.unit.execution.oms_normal_inputs import (
+27 +     NOW as NOW,
+28 + )
+29 + from tests.unit.execution.oms_normal_inputs import (
+30 +     ORDER_ID as ORDER_ID,
+31 + )
+32 + from tests.unit.execution.oms_normal_inputs import (
+33 +     OTHER_CID as OTHER_CID,
+34 + )
+35 + from tests.unit.execution.oms_normal_inputs import (
+36 |     READ1 as READ1,
+37 + )
+38 + from tests.unit.execution.oms_normal_inputs import (
+39 |     READ2 as READ2,
+   -     NOW as NOW,
+40 + )
+41 + from tests.unit.execution.oms_normal_inputs import (
+42 +     SENT as SENT,
+43 + )
+44 + from tests.unit.execution.oms_normal_inputs import (
+45 +     SETTLE as SETTLE,
+46 + )
+47 + from tests.unit.execution.oms_normal_inputs import (
+48 |     SIGN_MS as SIGN_MS,
+   -     EXCHANGE_MS as EXCHANGE_MS,
+   -     scope as scope,
+   -     position as position,
+49 + )
+50 + from tests.unit.execution.oms_normal_inputs import (
+51 +     ZERO as ZERO,
+52 + )
+53 + from tests.unit.execution.oms_normal_inputs import (
+54 +     D as D,
+55 + )
+56 + from tests.unit.execution.oms_normal_inputs import (
+57 +     E as E,
+58 + )
+59 + from tests.unit.execution.oms_normal_inputs import (
+60 +     R as R,
+61 + )
+62 + from tests.unit.execution.oms_normal_inputs import (
+63 +     S as S,
+64 + )
+65 + from tests.unit.execution.oms_normal_inputs import (
+66 +     native as native,
+67 + )
+68 + from tests.unit.execution.oms_normal_inputs import (
+69 |     order as order,
+70 + )
+71 + from tests.unit.execution.oms_normal_inputs import (
+72 +     position as position,
+73 + )
+74 + from tests.unit.execution.oms_normal_inputs import (
+75 +     scope as scope,
+76 + )
+77 + from tests.unit.execution.oms_normal_inputs import (
+78 |     snapshot as snapshot,
+79 + )
+80 + from tests.unit.execution.oms_normal_inputs import (
+81 |     stream_event as stream_event,
+   -     native as native,
+82 | )
+   -
+   - import ast
+   - import sys
+   - from dataclasses import replace
+   - from decimal import Decimal, localcontext
+   - from pathlib import Path
+   - from typing import Final, cast
+   -
+   - import pytest
+   -
+83 | from trader_domain import exec_machine as machine
+--------------------------------------------------------------------------------
+98 | from trader_domain.venues import InstrumentKey, venue_of
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+99 |
+   |
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:9:5
+   |
+ 8 | from tests.unit.execution.oms_normal_inputs import (
+ 9 |     D as D,
+   |     ^^^^^^
+10 |     ZERO as ZERO,
+11 |     S as S,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:10:5
+   |
+ 8 | from tests.unit.execution.oms_normal_inputs import (
+ 9 |     D as D,
+10 |     ZERO as ZERO,
+   |     ^^^^^^^^^^^^
+11 |     S as S,
+12 |     E as E,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:11:5
+   |
+ 9 |     D as D,
+10 |     ZERO as ZERO,
+11 |     S as S,
+   |     ^^^^^^
+12 |     E as E,
+13 |     R as R,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:12:5
+   |
+10 |     ZERO as ZERO,
+11 |     S as S,
+12 |     E as E,
+   |     ^^^^^^
+13 |     R as R,
+14 |     CID as CID,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:13:5
+   |
+11 |     S as S,
+12 |     E as E,
+13 |     R as R,
+   |     ^^^^^^
+14 |     CID as CID,
+15 |     OTHER_CID as OTHER_CID,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:14:5
+   |
+12 |     E as E,
+13 |     R as R,
+14 |     CID as CID,
+   |     ^^^^^^^^^^
+15 |     OTHER_CID as OTHER_CID,
+16 |     ORDER_ID as ORDER_ID,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:15:5
+   |
+13 |     R as R,
+14 |     CID as CID,
+15 |     OTHER_CID as OTHER_CID,
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+16 |     ORDER_ID as ORDER_ID,
+17 |     SENT as SENT,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:16:5
+   |
+14 |     CID as CID,
+15 |     OTHER_CID as OTHER_CID,
+16 |     ORDER_ID as ORDER_ID,
+   |     ^^^^^^^^^^^^^^^^^^^^
+17 |     SENT as SENT,
+18 |     SETTLE as SETTLE,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:17:5
+   |
+15 |     OTHER_CID as OTHER_CID,
+16 |     ORDER_ID as ORDER_ID,
+17 |     SENT as SENT,
+   |     ^^^^^^^^^^^^
+18 |     SETTLE as SETTLE,
+19 |     HORIZON as HORIZON,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:18:5
+   |
+16 |     ORDER_ID as ORDER_ID,
+17 |     SENT as SENT,
+18 |     SETTLE as SETTLE,
+   |     ^^^^^^^^^^^^^^^^
+19 |     HORIZON as HORIZON,
+20 |     READ1 as READ1,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:19:5
+   |
+17 |     SENT as SENT,
+18 |     SETTLE as SETTLE,
+19 |     HORIZON as HORIZON,
+   |     ^^^^^^^^^^^^^^^^^^
+20 |     READ1 as READ1,
+21 |     READ2 as READ2,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:20:5
+   |
+18 |     SETTLE as SETTLE,
+19 |     HORIZON as HORIZON,
+20 |     READ1 as READ1,
+   |     ^^^^^^^^^^^^^^
+21 |     READ2 as READ2,
+22 |     NOW as NOW,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:21:5
+   |
+19 |     HORIZON as HORIZON,
+20 |     READ1 as READ1,
+21 |     READ2 as READ2,
+   |     ^^^^^^^^^^^^^^
+22 |     NOW as NOW,
+23 |     SIGN_MS as SIGN_MS,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:22:5
+   |
+20 |     READ1 as READ1,
+21 |     READ2 as READ2,
+22 |     NOW as NOW,
+   |     ^^^^^^^^^^
+23 |     SIGN_MS as SIGN_MS,
+24 |     EXCHANGE_MS as EXCHANGE_MS,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:23:5
+   |
+21 |     READ2 as READ2,
+22 |     NOW as NOW,
+23 |     SIGN_MS as SIGN_MS,
+   |     ^^^^^^^^^^^^^^^^^^
+24 |     EXCHANGE_MS as EXCHANGE_MS,
+25 |     scope as scope,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:24:5
+   |
+22 |     NOW as NOW,
+23 |     SIGN_MS as SIGN_MS,
+24 |     EXCHANGE_MS as EXCHANGE_MS,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     scope as scope,
+26 |     position as position,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:25:5
+   |
+23 |     SIGN_MS as SIGN_MS,
+24 |     EXCHANGE_MS as EXCHANGE_MS,
+25 |     scope as scope,
+   |     ^^^^^^^^^^^^^^
+26 |     position as position,
+27 |     order as order,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:26:5
+   |
+24 |     EXCHANGE_MS as EXCHANGE_MS,
+25 |     scope as scope,
+26 |     position as position,
+   |     ^^^^^^^^^^^^^^^^^^^^
+27 |     order as order,
+28 |     snapshot as snapshot,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:27:5
+   |
+25 |     scope as scope,
+26 |     position as position,
+27 |     order as order,
+   |     ^^^^^^^^^^^^^^
+28 |     snapshot as snapshot,
+29 |     stream_event as stream_event,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:28:5
+   |
+26 |     position as position,
+27 |     order as order,
+28 |     snapshot as snapshot,
+   |     ^^^^^^^^^^^^^^^^^^^^
+29 |     stream_event as stream_event,
+30 |     native as native,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:29:5
+   |
+27 |     order as order,
+28 |     snapshot as snapshot,
+29 |     stream_event as stream_event,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |     native as native,
+31 | )
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_order_table.py:30:5
+   |
+28 |     snapshot as snapshot,
+29 |     stream_event as stream_event,
+30 |     native as native,
+   |     ^^^^^^^^^^^^^^^^
+31 | )
+   |
+help: Remove import alias
+
+unused-import: [*] `typing.Final` imported but unused
+  --> tests\unit\execution\test_order_table.py:38:20
+   |
+36 | from decimal import Decimal, localcontext
+37 | from pathlib import Path
+38 | from typing import Final, cast
+   |                    ^^^^^
+39 |
+40 | import pytest
+   |
+help: Remove unused import: `typing.Final`
+   |
+37 | from pathlib import Path
+   - from typing import Final, cast
+38 + from typing import cast
+39 |
+   |
+
+unused-import: [*] `trader_domain.contract_family.quantity_unit_of` imported but unused
+  --> tests\unit\execution\test_order_table.py:43:74
+   |
+42 | from trader_domain import exec_machine as machine
+43 | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+   |                                                                          ^^^^^^^^^^^^^^^^
+44 | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+45 | from trader_domain.exec_ids import Ownership
+   |
+help: Remove unused import: `trader_domain.contract_family.quantity_unit_of`
+   |
+42 | from trader_domain import exec_machine as machine
+   - from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+43 + from trader_domain.contract_family import ContractFamily, ContractVenue
+44 | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+   |
+
+unused-import: [*] `trader_domain.exchange_models.MarginType` imported but unused
+  --> tests\unit\execution\test_order_table.py:44:43
+   |
+42 | from trader_domain import exec_machine as machine
+43 | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+44 | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+   |                                           ^^^^^^^^^^
+45 | from trader_domain.exec_ids import Ownership
+46 | from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+   |
+help: Remove unused import
+   |
+43 | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+   - from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+44 + from trader_domain.exchange_models import OrderStatus, Side
+45 | from trader_domain.exec_ids import Ownership
+   |
+
+unused-import: [*] `trader_domain.exchange_models.OrderType` imported but unused
+  --> tests\unit\execution\test_order_table.py:44:68
+   |
+42 | from trader_domain import exec_machine as machine
+43 | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+44 | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+   |                                                                    ^^^^^^^^^
+45 | from trader_domain.exec_ids import Ownership
+46 | from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+   |
+help: Remove unused import
+   |
+43 | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+   - from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+44 + from trader_domain.exchange_models import OrderStatus, Side
+45 | from trader_domain.exec_ids import Ownership
+   |
+
+unused-import: [*] `trader_domain.exchange_models.PositionSide` imported but unused
+  --> tests\unit\execution\test_order_table.py:44:79
+   |
+42 | from trader_domain import exec_machine as machine
+43 | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+44 | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+   |                                                                               ^^^^^^^^^^^^
+45 | from trader_domain.exec_ids import Ownership
+46 | from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+   |
+help: Remove unused import
+   |
+43 | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+   - from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+44 + from trader_domain.exchange_models import OrderStatus, Side
+45 | from trader_domain.exec_ids import Ownership
+   |
+
+unused-import: [*] `trader_domain.risk_intent.RiskBook` imported but unused
+  --> tests\unit\execution\test_order_table.py:47:39
+   |
+45 | from trader_domain.exec_ids import Ownership
+46 | from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+47 | from trader_domain.risk_intent import RiskBook
+   |                                       ^^^^^^^^
+48 | from trader_domain.user_events import EventStamp, OrderEvent
+49 | from trader_domain.venue_models import (
+   |
+help: Remove unused import: `trader_domain.risk_intent.RiskBook`
+   |
+46 | from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+   - from trader_domain.risk_intent import RiskBook
+47 | from trader_domain.user_events import EventStamp, OrderEvent
+   |
+
+unused-import: [*] `trader_domain.user_events.EventStamp` imported but unused
+  --> tests\unit\execution\test_order_table.py:48:39
+   |
+46 | from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+47 | from trader_domain.risk_intent import RiskBook
+48 | from trader_domain.user_events import EventStamp, OrderEvent
+   |                                       ^^^^^^^^^^
+49 | from trader_domain.venue_models import (
+50 |     AckSemantics,
+   |
+help: Remove unused import: `trader_domain.user_events.EventStamp`
+   |
+47 | from trader_domain.risk_intent import RiskBook
+   - from trader_domain.user_events import EventStamp, OrderEvent
+48 + from trader_domain.user_events import OrderEvent
+49 | from trader_domain.venue_models import (
+   |
+
+unused-import: [*] `trader_domain.venue_models.VenueScope` imported but unused
+  --> tests\unit\execution\test_order_table.py:55:5
+   |
+53 |     VenuePosition,
+54 |     VenueResult,
+55 |     VenueScope,
+   |     ^^^^^^^^^^
+56 | )
+57 | from trader_domain.venues import InstrumentKey, venue_of
+   |
+help: Remove unused import: `trader_domain.venue_models.VenueScope`
+   |
+54 |     VenueResult,
+   -     VenueScope,
+55 | )
+   |
+
+unused-import: [*] `trader_domain.venues.venue_of` imported but unused
+  --> tests\unit\execution\test_order_table.py:57:49
+   |
+55 |     VenueScope,
+56 | )
+57 | from trader_domain.venues import InstrumentKey, venue_of
+   |                                                 ^^^^^^^^
+help: Remove unused import: `trader_domain.venues.venue_of`
+   |
+56 | )
+   - from trader_domain.venues import InstrumentKey, venue_of
+57 + from trader_domain.venues import InstrumentKey
+58 |
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\test_trade_table.py:3:1
+   |
+ 1 |   """Literal GL2.11 trade edges using native position/order/algo query observations."""
+ 2 |
+ 3 | / from tests.unit.execution.oms_property_inputs import (
+ 4 | |     D as D,
+ 5 | |     NOW as NOW,
+ 6 | |     DEADLINE as DEADLINE,
+ 7 | |     trade as trade,
+ 8 | |     proof as proof,
+ 9 | |     close_request as close_request,
+10 | | )
+11 | |
+12 | | from dataclasses import replace
+13 | | from decimal import Decimal
+14 | |
+15 | | import pytest
+16 | |
+17 | | from tests.unit.execution import test_algo_table as algo
+18 | | from tests.unit.execution import test_order_table as normal
+19 | | from trader_domain import exec_machine as m
+20 | | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+21 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+22 | | from trader_domain.outcomes import classify_read_outcome
+23 | | from trader_domain.risk_intent import OrderKind, WorkingType
+24 | | from trader_domain.risk_verdict import StopPlan
+25 | | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   | |______________________________________________________________________________________________^
+help: Organize imports
+   |
+2  |
+   - from tests.unit.execution.oms_property_inputs import (
+   -     D as D,
+   -     NOW as NOW,
+   -     DEADLINE as DEADLINE,
+   -     trade as trade,
+   -     proof as proof,
+   -     close_request as close_request,
+   - )
+   -
+3  | from dataclasses import replace
+--------------------------------------------------------------------------------
+9  | from tests.unit.execution import test_order_table as normal
+10 + from tests.unit.execution.oms_property_inputs import (
+11 +     DEADLINE as DEADLINE,
+12 + )
+13 + from tests.unit.execution.oms_property_inputs import (
+14 +     NOW as NOW,
+15 + )
+16 + from tests.unit.execution.oms_property_inputs import (
+17 +     D as D,
+18 + )
+19 + from tests.unit.execution.oms_property_inputs import (
+20 +     close_request as close_request,
+21 + )
+22 + from tests.unit.execution.oms_property_inputs import (
+23 +     proof as proof,
+24 + )
+25 + from tests.unit.execution.oms_property_inputs import (
+26 +     trade as trade,
+27 + )
+28 | from trader_domain import exec_machine as m
+--------------------------------------------------------------------------------
+34 | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   -
+   -
+   -
+   -
+   -
+   -
+   -
+35 |
+   |
+
+useless-import-alias: Import alias does not rename original package
+ --> tests\unit\execution\test_trade_table.py:4:5
+  |
+3 | from tests.unit.execution.oms_property_inputs import (
+4 |     D as D,
+  |     ^^^^^^
+5 |     NOW as NOW,
+6 |     DEADLINE as DEADLINE,
+  |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+ --> tests\unit\execution\test_trade_table.py:5:5
+  |
+3 | from tests.unit.execution.oms_property_inputs import (
+4 |     D as D,
+5 |     NOW as NOW,
+  |     ^^^^^^^^^^
+6 |     DEADLINE as DEADLINE,
+7 |     trade as trade,
+  |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+ --> tests\unit\execution\test_trade_table.py:6:5
+  |
+4 |     D as D,
+5 |     NOW as NOW,
+6 |     DEADLINE as DEADLINE,
+  |     ^^^^^^^^^^^^^^^^^^^^
+7 |     trade as trade,
+8 |     proof as proof,
+  |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+ --> tests\unit\execution\test_trade_table.py:7:5
+  |
+5 |     NOW as NOW,
+6 |     DEADLINE as DEADLINE,
+7 |     trade as trade,
+  |     ^^^^^^^^^^^^^^
+8 |     proof as proof,
+9 |     close_request as close_request,
+  |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_trade_table.py:8:5
+   |
+ 6 |     DEADLINE as DEADLINE,
+ 7 |     trade as trade,
+ 8 |     proof as proof,
+   |     ^^^^^^^^^^^^^^
+ 9 |     close_request as close_request,
+10 | )
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\execution\test_trade_table.py:9:5
+   |
+ 7 |     trade as trade,
+ 8 |     proof as proof,
+ 9 |     close_request as close_request,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 | )
+   |
+help: Remove import alias
+
+unused-import: [*] `decimal.Decimal` imported but unused
+  --> tests\unit\execution\test_trade_table.py:13:21
+   |
+12 | from dataclasses import replace
+13 | from decimal import Decimal
+   |                     ^^^^^^^
+14 |
+15 | import pytest
+   |
+help: Remove unused import: `decimal.Decimal`
+   |
+12 | from dataclasses import replace
+   - from decimal import Decimal
+13 |
+   |
+
+unused-import: [*] `trader_domain.exec_ids.DispatchKey` imported but unused
+  --> tests\unit\execution\test_trade_table.py:21:36
+   |
+19 | from trader_domain import exec_machine as m
+20 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+21 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+   |                                    ^^^^^^^^^^^
+22 | from trader_domain.outcomes import classify_read_outcome
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+   |
+help: Remove unused import
+   |
+20 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+   - from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+21 + from trader_domain.exec_ids import Ownership
+22 | from trader_domain.outcomes import classify_read_outcome
+   |
+
+unused-import: [*] `trader_domain.exec_ids.DispatchPurpose` imported but unused
+  --> tests\unit\execution\test_trade_table.py:21:49
+   |
+19 | from trader_domain import exec_machine as m
+20 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+21 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+   |                                                 ^^^^^^^^^^^^^^^
+22 | from trader_domain.outcomes import classify_read_outcome
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+   |
+help: Remove unused import
+   |
+20 | from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+   - from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+21 + from trader_domain.exec_ids import Ownership
+22 | from trader_domain.outcomes import classify_read_outcome
+   |
+
+unused-import: [*] `trader_domain.risk_intent.OrderKind` imported but unused
+  --> tests\unit\execution\test_trade_table.py:23:39
+   |
+21 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+22 | from trader_domain.outcomes import classify_read_outcome
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+   |                                       ^^^^^^^^^
+24 | from trader_domain.risk_verdict import StopPlan
+25 | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   |
+help: Remove unused import
+   |
+22 | from trader_domain.outcomes import classify_read_outcome
+   - from trader_domain.risk_intent import OrderKind, WorkingType
+23 | from trader_domain.risk_verdict import StopPlan
+   |
+
+unused-import: [*] `trader_domain.risk_intent.WorkingType` imported but unused
+  --> tests\unit\execution\test_trade_table.py:23:50
+   |
+21 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+22 | from trader_domain.outcomes import classify_read_outcome
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+   |                                                  ^^^^^^^^^^^
+24 | from trader_domain.risk_verdict import StopPlan
+25 | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   |
+help: Remove unused import
+   |
+22 | from trader_domain.outcomes import classify_read_outcome
+   - from trader_domain.risk_intent import OrderKind, WorkingType
+23 | from trader_domain.risk_verdict import StopPlan
+   |
+
+unused-import: [*] `trader_domain.risk_verdict.StopPlan` imported but unused
+  --> tests\unit\execution\test_trade_table.py:24:40
+   |
+22 | from trader_domain.outcomes import classify_read_outcome
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+24 | from trader_domain.risk_verdict import StopPlan
+   |                                        ^^^^^^^^
+25 | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   |
+help: Remove unused import: `trader_domain.risk_verdict.StopPlan`
+   |
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+   - from trader_domain.risk_verdict import StopPlan
+24 | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   |
+
+unused-import: [*] `trader_domain.venue_models.RespType` imported but unused
+  --> tests\unit\execution\test_trade_table.py:25:54
+   |
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+24 | from trader_domain.risk_verdict import StopPlan
+25 | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   |                                                      ^^^^^^^^
+help: Remove unused import
+   |
+24 | from trader_domain.risk_verdict import StopPlan
+   - from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+25 + from trader_domain.venue_models import OrderRequest, VenueFill, VenueResult
+26 |
+   |
+
+unused-import: [*] `trader_domain.venue_models.StpMode` imported but unused
+  --> tests\unit\execution\test_trade_table.py:25:64
+   |
+23 | from trader_domain.risk_intent import OrderKind, WorkingType
+24 | from trader_domain.risk_verdict import StopPlan
+25 | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+   |                                                                ^^^^^^^
+help: Remove unused import
+   |
+24 | from trader_domain.risk_verdict import StopPlan
+   - from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
+25 + from trader_domain.venue_models import OrderRequest, VenueFill, VenueResult
+26 |
+   |
+
+Found 77 errors.
+[*] 31 fixable with the `--fix` option (45 hidden fixes can be enabled with the `--unsafe-fixes` option).

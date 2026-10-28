@@ -1,0 +1,55 @@
+{
+  "source_head": "963285a5e2bd86be6ff7e4a7757f041686d5b7f2",
+  "source_manifest_sha256": "19af2af71e61c288ad4b06b6d706a4fb9d5ecaec84e92ad58fa8229d5a302dc0",
+  "bundle": {
+    "controller.py": "167ce0cf5268a6a431101ec879d72b6927a171c9d0860b207d50d668274bf4d3",
+    "inner.py": "30749f088771cca95f0886244d9684c93a7830a2ae64e44d95145785182950cc",
+    "strict_plugin.py": "333a63dee354c97fc755cc5da006965a512071af260caaf312f4bb01793da4de",
+    "si2_common.py": "4a212ea14f72d8ed07a5363c5783c0edb1bef0b7935fedec133113b3963464d3"
+  },
+  "payload_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "expected_runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "platform": "linux",
+    "docker_platform": "linux/amd64"
+  },
+  "source_zip_sha256": "418d66439197d8f6a3dec5e850409a0aeda29221d4fb1d722988f47a1da431c1",
+  "status": "RED_OR_UNQUALIFIED",
+  "acceptance_exit": 1,
+  "container_exit": 1,
+  "timed_out": false,
+  "official_result": {
+    "started_utc": "2026-10-28T10:32:27.900884+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 61520,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.0,
+        "tail": "{\"files\": 1530, \"directories\": 156, \"skipped\": 0}",
+        "files": 1530,
+        "directories": 156,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 181.6,
+        "tail": ""
+      }
+    }
+  },
+  "native_status": "RED_OR_UNQUALIFIED",
+  "failure": "container failed/infra/missing official result",
+  "host_source_and_control_before_after_exact": true,
+  "container_log_sha256": "49830d0b6b8c0dfbb3efc56e0c1e61c33b8f0440cb2a3f84f73df47c482164d7"
+}

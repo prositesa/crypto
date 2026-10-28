@@ -1,0 +1,18 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/safebox/sign/__init__.py",
+      "tests/safebox/vault/test_keys.py",
+      "tests/safebox/sign/test_custody.py",
+      "tests/safebox/sign/test_wsauth.py",
+      "tests/safebox/sign/test_bybit.py",
+      "tests/safebox/sign/test_binance.py"
+    ],
+    "exit": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\n --> tests\\safebox\\sign\\__init__.py:3:29\n  |\n1 | \"\"\"Synthetic SI4 fixtures; no account, transport, clock or admission evidence.\"\"\"\n2 |\n3 | from collections.abc import Callable\n  |                             ^^^^^^^^\n4 | from dataclasses import replace\n5 | from typing import cast\n  |\nhelp: Move into type-checking block\n\nruntime-cast-value: [*] Add quotes to type expression in `typing.cast()`\n   --> tests\\safebox\\sign\\test_custody.py:108:26\n    |\n106 |     other = hmac_key()\n107 |     other.close()\n108 |     other._secret = cast(Secret, Foreign())\n    |                          ^^^^^^\n109 |     with pytest.raises(KeyMismatchError, match=\"HMAC input refused\"):\n110 |         other.sign(b\"message\")\n    |\nhelp: Add quotes\n    |\n107 |     other.close()\n    -     other._secret = cast(Secret, Foreign())\n108 +     other._secret = cast(\"Secret\", Foreign())\n109 |     with pytest.raises(KeyMismatchError, match=\"HMAC input refused\"):\n    |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  }
+]

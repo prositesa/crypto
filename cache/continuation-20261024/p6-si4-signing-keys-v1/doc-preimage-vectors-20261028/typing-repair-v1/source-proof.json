@@ -1,0 +1,103 @@
+{
+  "status": "EXACT_OWN7_TYPING_AND_INDEPENDENT_NEW5_SOURCE_COHERENT",
+  "base_qualified_source": "ba54513426968aab4110aeb83439f4b324127268",
+  "files": {
+    "tests/safebox/sign/__init__.py": {
+      "before_sha256": "e176904a44ac936aa0da6f4627f7878c4bb90e4d16ebc5803523b66529d12e4f",
+      "after_sha256": "9d0f5e7129a610ab70df11b2b290d42c3a398d04531d389644b8a0308ca446af",
+      "exact_owned_definitions": [
+        "changed"
+      ],
+      "inverse_function_AST_exact": [
+        "changed"
+      ],
+      "other_old_definitions_held": 2,
+      "module_inverse_AST_exact_excluding_explicit_imports_and_new_vector_block": true
+    },
+    "tests/safebox/vault/test_keys.py": {
+      "before_sha256": "ac60cd0b6bc0ae27570aa99f5092526667d7eb1b30014c92f4cd8168ada72cd1",
+      "after_sha256": "42df6bc6727fd7c58a966347a6055b988f9072b1d47432f1a279cb6431cc7c8c",
+      "exact_owned_definitions": [
+        "test_real_generation_and_standard_public_verifier",
+        "test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+        "test_generation_race_uses_actual_batch_cas_and_wipes_owned_material"
+      ],
+      "inverse_function_AST_exact": [
+        "test_real_generation_and_standard_public_verifier",
+        "test_next_activation_is_one_real_generation_and_removes_both_next_entries",
+        "test_generation_race_uses_actual_batch_cas_and_wipes_owned_material"
+      ],
+      "other_old_definitions_held": 11,
+      "module_inverse_AST_exact_excluding_explicit_imports_and_new_vector_block": true
+    },
+    "tests/safebox/sign/test_custody.py": {
+      "before_sha256": "546ac315f99c765a8e39cf09d272388813dd382bbaf7e60dbc9038cf2a33bdcb",
+      "after_sha256": "251f0175182c625cbcf1457d49cd86c39db7416856900f8c6ad0f7ae859d1313",
+      "exact_owned_definitions": [
+        "test_native_hmac_holder_rechecks_mutated_key_id_and_secret_without_callback"
+      ],
+      "inverse_function_AST_exact": [
+        "test_native_hmac_holder_rechecks_mutated_key_id_and_secret_without_callback"
+      ],
+      "other_old_definitions_held": 5,
+      "module_inverse_AST_exact_excluding_explicit_imports_and_new_vector_block": true
+    },
+    "tests/safebox/sign/test_wsauth.py": {
+      "before_sha256": "f08f98e4b36999b53198db611e24fa7d307cf02c8c202d185c28516222463f95",
+      "after_sha256": "ee2ce4d359ac8855f2124df500c5a9a6cc35488810913a126e7ce0c990bdbd4d",
+      "exact_owned_definitions": [
+        "test_bybit_websocket_rsa_uses_same_native_vault_key"
+      ],
+      "inverse_function_AST_exact": [
+        "test_bybit_websocket_rsa_uses_same_native_vault_key"
+      ],
+      "other_old_definitions_held": 4,
+      "module_inverse_AST_exact_excluding_explicit_imports_and_new_vector_block": true
+    },
+    "tests/safebox/sign/test_bybit.py": {
+      "before_sha256": "854b67e888591199a75a3abcebf91b98b77402fa650453f887694b5dd665e9eb",
+      "after_sha256": "90d079e825eee75613ffb8024eeedff529df53083a967c2c32758154b16c0a5d",
+      "exact_owned_definitions": [
+        "test_rsa_uses_pkcs1v15_sha256_not_pss"
+      ],
+      "inverse_function_AST_exact": [
+        "test_rsa_uses_pkcs1v15_sha256_not_pss"
+      ],
+      "other_old_definitions_held": 2,
+      "module_inverse_AST_exact_excluding_explicit_imports_and_new_vector_block": true
+    },
+    "tests/safebox/sign/test_binance.py": {
+      "before_sha256": "6e2431148831942bf9cab937ad3eb541f42007dbcea83705d96d43740211a81e",
+      "after_sha256": "ac5bf2f6a6ff27e6a289f2b7a351cac1326646975cfe265287a438c08d7847e8",
+      "exact_owned_definitions": [
+        "test_real_si2_built_read_with_vault_ed25519_key"
+      ],
+      "inverse_function_AST_exact": [
+        "test_real_si2_built_read_with_vault_ed25519_key"
+      ],
+      "other_old_definitions_held": 5,
+      "module_inverse_AST_exact_excluding_explicit_imports_and_new_vector_block": true
+    }
+  },
+  "extra_concrete_public_key_assertions": 6,
+  "changed_old_definitions": 8,
+  "manifest_rows": 130,
+  "manifest_changed_FILEhashes": [
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_custody.py",
+    "tests/safebox/sign/test_wsauth.py",
+    "tests/safebox/sign/__init__.py"
+  ],
+  "manifest_inverse_bytes_exact": true,
+  "nonowned_files_held": 1538,
+  "product_algorithms_all_source_config_grants_scanners_locks_unchanged": true,
+  "original_payloads_and_assertions_restored_exactly_by_only_released_type_transform_inverse": true,
+  "new_vector_reference_audit_sha256": "c0c4ba9ebc4a38ced9b4a251cb100baf9bd0055ded685f8d8435dd7c19ca2ca9",
+  "original100_41_7_RED": "Preserved, not relabeled; actual full required host mypy nowGREEN1139 files",
+  "actual_host_static": "Ruff check/format6 GREEN + mypy --strict fullconfigured src/tests/scripts/tools GREEN1139",
+  "initial_Ruff2": "typing-only import/cast quote RED preserved then exact style fixed, no native/commit fallthrough",
+  "native": "NOTRUN for new13; official Linux fulltools and focused A/B pending",
+  "phase_acceptance": "OPEN"
+}

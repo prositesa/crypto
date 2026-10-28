@@ -1,0 +1,38 @@
+{
+  "leg": "A",
+  "source_head": "54f4fa35d5dafa5e9f3494a11d73a3201a0dfe25",
+  "source_files": 1595,
+  "ZIP": "9ef34a06b984f14f582535f7f6177b085a22d2db4e75174200f7b2bd5dfcf6d3",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 0,
+  "actual_passed": 4,
+  "outcomes": {
+    "passed": 4
+  },
+  "problems": [],
+  "source_archive_controls_before_after_held": true,
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E10-NEGATIVE-CASH-REDUCE-SOURCE-20261028\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E10-NEGATIVE-CASH-REDUCE-A-20261028",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/unit/sim/test_venue_core.py::test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_risk",
+    "tests/unit/sim/test_sim_exchange.py::test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_finances",
+    "tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "summary_sha256": "8bd850c60e1b6b60c0dc1cc9ae38f0877ab48ba0d619204c0f276918e28f3587",
+  "raw_sha256": "166f93a2c918cb84ff7b3376a382b496907284a382a0e92bf5a34f5524d29d45",
+  "whole_E10_or_phase_acceptance": false
+}

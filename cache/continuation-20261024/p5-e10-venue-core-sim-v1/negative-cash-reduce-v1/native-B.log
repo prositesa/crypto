@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/sim/test_venue_core.py::test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_risk tests/unit/sim/test_sim_exchange.py::test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_finances tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+....                                                                     [100%]
+4 passed in 1.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-28T19:34:24.955132+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 105108, "steps": {"snapshot": {"exit": 0, "seconds": 20.8, "tail": "{\"files\": 1595, \"directories\": 160, \"skipped\": 0}", "files": 1595, "directories": 160, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E10-NEGATIVE-CASH-REDUCE-B-20261028: pytest-B

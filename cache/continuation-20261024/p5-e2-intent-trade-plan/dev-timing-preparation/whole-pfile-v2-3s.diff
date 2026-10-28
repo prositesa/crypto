@@ -1,0 +1,58 @@
+--- run_whole_pfile_dev_timing_v1.py
++++ run_whole_pfile_dev_timing_v2.py
+@@ -18,8 +18,8 @@
+ ARCHIVES = ROOT / ".cache/continuation-20261024/linux-archives"
+ PFILE = "tests/unit/execution/test_oms_properties.py"
+ PLAN = ROOT / ".cache/p5-design/PLAN.md"
+-PRIMARY_QUOTE = "Acceptance: P5-E2 GREEN; P-file 1 under 1.5 s at dev."
+-THRESHOLD = Decimal("1.5")
++PRIMARY_QUOTE = "Acceptance: P5-E2 GREEN; P-file 1 under 3 s at dev."
++THRESHOLD = Decimal("3")
+ IMAGE_ALGORITHM_AST = "8c4c609406d660ca0da386293ebb00641c6a55abdf65e5ce62f7ec6b0b6b77e3"
+ SUMMARY_RE = re.compile(
+     r"(?m)^(?P<literal>(?P<passed>\d+) passed(?:, \d+ warnings?)? in "
+@@ -139,7 +139,7 @@
+         "literal": match["literal"],
+         "passed": int(match["passed"]),
+         "seconds_decimal": match["seconds"],
+-        "strictly_under_1_5_seconds": Decimal(match["seconds"]) < THRESHOLD,
++        "strictly_under_3_seconds": Decimal(match["seconds"]) < THRESHOLD,
+     }
+ 
+ 
+@@ -182,7 +182,7 @@
+     gate_dir = source / ".cache/linux-gate" / label
+     if out.exists() or gate_dir.exists():
+         raise FileExistsError("never overwrite evidence or append a timing rerun")
+-    reservation = archive / "E2-whole-P-file-dev-timing-v1-reservation.json"
++    reservation = archive / "E2-whole-P-file-dev-timing-v2-reservation.json"
+     argv = [sys.executable, "-I", str(source / "scripts/linux_gate.py"), "pytest",
+             "--leg", "B", "--label", label, "--", "--hypothesis-profile=dev", "--durations=0", PFILE]
+     selection = {
+@@ -196,7 +196,7 @@
+         "lock_sha256": {n: sha(source / n) for n in gate_values["IMAGE_LOCKS"]},
+         "Dockerfile_sha256": sha(source / "scripts/linux-runner.Dockerfile"),
+         "official_image": identity, "primary_quote": PRIMARY_QUOTE, "primary_sha256": sha(PLAN),
+-        "criterion": "literal pytest whole-file summary seconds strictly <1.5, all native cases pass",
++        "criterion": "literal pytest whole-file summary seconds strictly <3, all native cases pass",
+         "call_durations_role": "diagnostic only, never acceptance metric",
+         "autoretry": False, "warmup_runs": 0, "extra_settings_or_seeds": None,
+         "execution_release": "ROOT runs once on final archive after required thorough trials",
+@@ -224,7 +224,7 @@
+                     if l.startswith("LINUX-GATE-RESULT ")]
+     native = json.loads(marker_lines[0]) if len(marker_lines) == 1 else None
+     summary_path = gate_dir / "run-0001/summary.json"
+-    gate_summary = json.loads(summary_path.read_text()) if summary_path.is_file() else None
++    gate_summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else None
+     report = None if native is None else native.get("steps", {}).get("pytest-B", {}).get("report")
+     literal = parse_literal_summary(raw)
+     expected = len(tests)
+@@ -245,7 +245,7 @@
+     integrity = (after["all_source_files_match"] and after["zip_matches_manifest"]
+                  and before["zip_sha256"] == after["zip_sha256"]
+                  and before["manifest_sha256"] == after["manifest_sha256"])
+-    timing_ok = bool(literal and literal["passed"] == expected and literal["strictly_under_1_5_seconds"])
++    timing_ok = bool(literal and literal["passed"] == expected and literal["strictly_under_3_seconds"])
+     accepted = bool(process_exit == 0 and exception is None and report_ok and gate_ok
+                     and image_ok and integrity and timing_ok)
+     result = {

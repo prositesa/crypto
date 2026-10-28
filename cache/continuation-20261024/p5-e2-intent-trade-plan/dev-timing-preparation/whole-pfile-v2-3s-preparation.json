@@ -1,0 +1,43 @@
+{
+  "status": "ROOT_REVIEWED_USER_3S_HELPER_SUCCESSOR_PREPARED_NOTRUN",
+  "original_helper_sha256": "988ad692789ae13b70e04d53f50a00a5fd9cf9b38e7000f1b719b445131e50c5",
+  "successor_helper_sha256": "93370ffbcdd7b8b264a22fe66360bd6f3c256806f422b9d99412064c7590189d",
+  "exact_declared_replacements": [
+    [
+      "Acceptance: P5-E2 GREEN; P-file 1 under 1.5 s at dev.",
+      "Acceptance: P5-E2 GREEN; P-file 1 under 3 s at dev."
+    ],
+    [
+      "THRESHOLD = Decimal(\"1.5\")",
+      "THRESHOLD = Decimal(\"3\")"
+    ],
+    [
+      "strictly_under_1_5_seconds",
+      "strictly_under_3_seconds"
+    ],
+    [
+      "strictly <1.5, all native cases pass",
+      "strictly <3, all native cases pass"
+    ],
+    [
+      "E2-whole-P-file-dev-timing-v1-reservation.json",
+      "E2-whole-P-file-dev-timing-v2-reservation.json"
+    ],
+    [
+      "json.loads(summary_path.read_text())",
+      "json.loads(summary_path.read_text(encoding=\"utf-8\"))"
+    ]
+  ],
+  "whole_original_helper_inverse_byteexact": true,
+  "original_whole_file_argv_B_dev100_seeds_database_image_limits_and_judge_unchanged": true,
+  "literal_summary_boundary_pure_controls": 6,
+  "expected_current_source_head": "54f4fa35d5dafa5e9f3494a11d73a3201a0dfe25",
+  "expected_current_ZIP": "9ef34a06b984f14f582535f7f6177b085a22d2db4e75174200f7b2bd5dfcf6d3",
+  "all8_Pfile_sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
+  "criterion": "literal original fullpytest summary strictly<3seconds; all8pass0other; same dev100/profile/seeds; no warmup/autoretry",
+  "old_a874_1_5_RED_and_new3s_qualification_unchanged": true,
+  "release": "Root runs once afterfinalintegratedsource andfinite4 acceptance; fullgate/requiredthorough debt remains explicit",
+  "native_runs": 0,
+  "whole_E2_P5_acceptance": false,
+  "preserved_host_preparation_refusal": "FirstexpectedSHA transcribedcfb instead ofcf9b; assertion before anywrite/native, actualoriginal988ad692 unchanged"
+}

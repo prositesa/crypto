@@ -1,0 +1,832 @@
+{
+  "schema": 1,
+  "status": "FIFTEEN_PLUS_AW2_RETAINED_SEMANTIC_KILLS_CAUSALLY_QUALIFIED_NO_NEW_NATIVE",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "source_manifest_sha256": "07c8b1f70faa8d92843734765d3f8f21b24f08f8ff77a23c045a4d576558048a",
+  "source_ZIP_sha256": "c0ef18afdb141165ca7a2cde011d356bc6e09cebe5a588251b674a6d68431260",
+  "source_files": 1513,
+  "prior_raw_audit_sha256": "a72dc108cb8c6231c118d3f32920bb1d3fb189bcbb9c10c93946acc0331de647",
+  "count_erratum_sha256": "3b81f0ed189c5d027539bc2dd6cb54d46559f9e932b7dc87f9a282bb7dbf49eb",
+  "current_baseline_gate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si3-vault-recovery-v1\\gate-repair-v1\\resume-20261028\\summary.json",
+    "sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+    "verdict": "GREEN",
+    "A": 39444,
+    "B": 39444,
+    "source_and_image_before_after_held": true
+  },
+  "rows": [
+    {
+      "id": "file-header-v1/mutation-run0001::H01-endian",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "Valid independent big-endian header golden must parse to the literal fields.",
+      "observed_bad_result_and_cause": "Replacing the Struct with little-endian misreads physical header fields and rejects the same valid golden with FILE_CORRUPT.",
+      "first_reached_oracle_limit": "Positive read_header call failed before later field-equality assertions; no parser crash/format discovery is claimed.",
+      "test": "tests/safebox/vault/test_file_header.py",
+      "selectors": [
+        "test_independent_literal_golden_header_has_every_documented_field"
+      ],
+      "old_test_sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "current_test_sha256": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "current_source_sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "original_payload_sha256": "289f4e54daa98f412b131a94c06a8b1d6f2b4d68beb6cea5a9b3d88c379a88dc",
+      "exact_old_mutant_reconstruction_sha256": "85560416bc58b5fc823942c9183e4b38efc7682419e21a2f83cc2cc1edf6ec6d",
+      "receipt_sha256": "51b1b24e5d896603327b6de4f3050b955cbbe8ae31bb6b639bbf8dbacf07e535",
+      "baseline": {
+        "exit": 0,
+        "cases": 6,
+        "selected_tests_included": true,
+        "stdout_sha256": "00c183793464b0fbb340c007f3228091155c717f5e840ef1d36e1c9090725274"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "c6ccb391ce6e9e4cda9b88fbf9ef3c1b91498656feeafe5cecb28cc6bb541896",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_TARGET_BYTES",
+        "old_helper": null,
+        "current_helper": null,
+        "local_function_AST_raw_exact": false,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": false,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "subkeys-v1/mutation-run0001::S07-caller-owned-master",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "The same caller-owned master supports two derivations and remains usable.",
+      "observed_bad_result_and_cause": "The mutation explicitly wipes key in derive finally; the second derivation raises VaultKeyWipedError.",
+      "first_reached_oracle_limit": "Later not-is_wiped/view assertions are not credited as reached; only reuse of the same master is observed broken.",
+      "test": "tests/safebox/vault/test_subkeys.py",
+      "selectors": [
+        "test_domains_lengths_and_stability_match_independent_hmac_oracle[\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n\\x0b\\x0c\\r\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c\\x1d\\x1e\\x1f]"
+      ],
+      "old_test_sha256": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+      "current_test_sha256": "ca169fa7bf086ac3c68d1d4c0f1b8c58b85ad8faff39eecc95cf341f6ccc2341",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "current_source_sha256": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+      "original_payload_sha256": "b5ec8be147c5712cd0d0da29e1b6b328fe69a4470dcf9b30366ec2f08ad1d587",
+      "exact_old_mutant_reconstruction_sha256": "5459a63f78b7ec0b480ae4fbdaed50a624fbdc10b3431066c24d0ffbb0a19900",
+      "receipt_sha256": "7a18e1a54e59f68b6aeac4f5f1b784e270bfdafdfffe28444cc21a385f41f150",
+      "baseline": {
+        "exit": 0,
+        "cases": 4,
+        "selected_tests_included": true,
+        "stdout_sha256": "5cdabf6b8104ea57bbe69e1c5e728c7b90a33b4d82a8941704ded01f62e83554"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "e77244819301684458804c155117a6663dad5a7492eebeedf6e3384bc4410787",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "DOCUMENTED_LAZY_CRYPTO_INVERSE_AST",
+        "old_helper": "derive",
+        "current_helper": "derive",
+        "local_function_AST_raw_exact": false,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E02-open-AAD",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "An independently assembled literal authenticated file opens and returns its known plaintext.",
+      "observed_bad_result_and_cause": "Dropping one AAD header byte invalidates the existing authentication tag and yields FILE_CORRUPT on the positive open.",
+      "first_reached_oracle_limit": "Later payload/chosen identity assertions were not reached.",
+      "test": "tests/safebox/vault/test_authenticated_payload.py",
+      "selectors": [
+        "test_independent_fixed_offset_header_and_ciphertext_golden"
+      ],
+      "old_test_sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "current_test_sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "current_source_sha256": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "original_payload_sha256": "7d667eab6c64e20d8b4d46dc08010796edc3baab5c8176ddb7c242f91940b6cb",
+      "exact_old_mutant_reconstruction_sha256": "7a2597b4d24199ea11046ea7d89ddffb0ab4e71abc61f72789f0fc3f5b4036c0",
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "baseline": {
+        "exit": 0,
+        "cases": 6,
+        "selected_tests_included": true,
+        "stdout_sha256": "7171769f95f5bcb423306fc78a3281a66e59abb78f7014a7487fe2fdcfe50bec"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "7f545728406bab2e56187fe500b4779553a128120b4f238be63b0a6e47cd3ea6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "DOCUMENTED_LAZY_CRYPTO_INVERSE_AST",
+        "old_helper": "open_payload",
+        "current_helper": "open_payload",
+        "local_function_AST_raw_exact": false,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E06-key-id-routing",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "An unmatched supplied key-id yields KEY_WRONG without claiming authentication failure.",
+      "observed_bad_result_and_cause": "The mutant tries an unmatched candidate and yields FILE_CORRUPT instead of the required KEY_WRONG.",
+      "first_reached_oracle_limit": "Only refusal taxonomy/precedence is credited; no inference about real key validity.",
+      "test": "tests/safebox/vault/test_authenticated_payload.py",
+      "selectors": [
+        "test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause"
+      ],
+      "old_test_sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "current_test_sha256": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "current_source_sha256": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "original_payload_sha256": "7d667eab6c64e20d8b4d46dc08010796edc3baab5c8176ddb7c242f91940b6cb",
+      "exact_old_mutant_reconstruction_sha256": "dbf1e574ef1685af8cbeaf88613c297fde42d6ad521177c175faf056687c962f",
+      "receipt_sha256": "42235c7d5ae42e627794c88482025a5b7322ab89bc38e2549daa81f2dc90429d",
+      "baseline": {
+        "exit": 0,
+        "cases": 6,
+        "selected_tests_included": true,
+        "stdout_sha256": "7171769f95f5bcb423306fc78a3281a66e59abb78f7014a7487fe2fdcfe50bec"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "80b1f73328dd4821a37f8632d997a32e6ec240b74c3367fd9cd451af82ed5256",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "DOCUMENTED_LAZY_CRYPTO_INVERSE_AST",
+        "old_helper": "open_payload",
+        "current_helper": "open_payload",
+        "local_function_AST_raw_exact": false,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "entry-payload-v1/mutation-run0001::V04-predecrypt-cap",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "Oversized65553 ciphertext must refuse FILE_CORRUPT before decrypt.",
+      "observed_bad_result_and_cause": "Removing the cap reaches the deliberately raising AEAD callback; the fixed wrapper emits VaultUnavailableError instead of required corruption refusal.",
+      "first_reached_oracle_limit": "The raw directly shows wrong public exception. Reached private callback is a causal inference from the single removed guard and pinned fake; the later fake.calls==[] assertion is not credited.",
+      "test": "tests/safebox/vault/test_entry_payload.py",
+      "selectors": [
+        "test_ciphertext_limit_precedes_decrypt"
+      ],
+      "old_test_sha256": "0c19665da3776cd47dad046bfaf02059d68eeae6df44154bd284d29b9020179c",
+      "current_test_sha256": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "current_source_sha256": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+      "original_payload_sha256": "6e89e01ef2de80564d64f2a2d0932631e332c65dbf3ff492cd80937dbbdcbd11",
+      "exact_old_mutant_reconstruction_sha256": "52937a5f3dcb0e8e1dcb037ebddde0231dfd1ba32eb93fe73c72c3f9582beaa5",
+      "receipt_sha256": "acf6687ce25f02baadaae221c6ea38638f7ee6b0a3730d4c0a1712152068bb74",
+      "baseline": {
+        "exit": 0,
+        "cases": 6,
+        "selected_tests_included": true,
+        "stdout_sha256": "9975f41d2141f7db44c2dadb7e971b5c899b7c08cc79c1aa0d82854f9b6eca6b"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "564d42f44a0fdbb97121e7e1cf839226258579c59b601e2a4d5947007da6f0f1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "DOCUMENTED_LAZY_CRYPTO_INVERSE_AST",
+        "old_helper": "open_value",
+        "current_helper": "open_value",
+        "local_function_AST_raw_exact": false,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "index-codec-v1/mutation-run0001::I05-array-sort",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "make_index accepts512 valid reverse-ordered records and canonically sorts them.",
+      "observed_bad_result_and_cause": "Deleting sort leaves noncanonical ordered data and the valid builder call is refused as VaultUnavailableError.",
+      "first_reached_oracle_limit": "Only rejection of a valid permutation is directly credited; later sort/count/roundtrip assertions were not reached.",
+      "test": "tests/safebox/vault/test_index_codec.py",
+      "selectors": [
+        "test_name_sorted_tuple_and_entry_count_boundary[512]"
+      ],
+      "old_test_sha256": "34a1dd2faf0edc9404484b5f4a5b00041af59b3caaef2393bfc9c117243929c1",
+      "current_test_sha256": "34a1dd2faf0edc9404484b5f4a5b00041af59b3caaef2393bfc9c117243929c1",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "current_source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "original_payload_sha256": "b7189b91c54ae3ea793eaa805234c7725e9fc2cff6aa35dbdfe4c034f87d9ee4",
+      "exact_old_mutant_reconstruction_sha256": "299c211d0fbdc270d2733f2925660d96aba5bcc45ac2fcebb83fab7b4b0d72c5",
+      "receipt_sha256": "2b0659fa9fd92a017aadb0f3cb3f904604d13b507d2da9b4dbd744d5fb21a04f",
+      "baseline": {
+        "exit": 0,
+        "cases": 13,
+        "selected_tests_included": true,
+        "stdout_sha256": "c81e8b74152a8c89d38135d405c49cc6a478ccd852e9fccf602f3c31e3e5c6aa"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "10eece90116945cb2faa5cfc39d862124745c86079d08d6812f8d082e5651ab2",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_TARGET_BYTES",
+        "old_helper": "_records",
+        "current_helper": "_records",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C03-parser-precedence",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "Malformed short envelope must fail FILE_CORRUPT before namespace validation.",
+      "observed_bad_result_and_cause": "The mutant moves namespace refusal ahead of envelope parse, yielding VaultUnavailableError at the expected-corruption call.",
+      "first_reached_oracle_limit": "Only error precedence is credited; later no-parser-call assertions were not reached.",
+      "test": "tests/safebox/vault/test_composition.py",
+      "selectors": [
+        "test_parser_key_auth_precede_even_invalid_namespace[short-VaultFileCorruptError]"
+      ],
+      "old_test_sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+      "current_test_sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "current_source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "original_payload_sha256": "b5124c7ac5c767fbb41acefedc6083c05c5d09d6aa3efd37b20ab9a6451f047a",
+      "exact_old_mutant_reconstruction_sha256": "79199c918149f9a49ebe33571f9f83820b2bc04ea1c41b17c412614e0508e64e",
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "baseline": {
+        "exit": 0,
+        "cases": 9,
+        "selected_tests_included": true,
+        "stdout_sha256": "f218d04c99211cbbf6314945f7f0da099b26c15c1627e68fce70b8dd4e69ce4e"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "e1c503fef6891cfcc7bb4f11291f44c9577130e20c5f51dd65b03d30dbe6dc64",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_TARGET_BYTES",
+        "old_helper": "open_index_file",
+        "current_helper": "open_index_file",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C07-stored-name-routing",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "An authenticated alpha entry returns a separate Secret with the original public bytes.",
+      "observed_bad_result_and_cause": "The mutant decrypts using beta as AAD name and rejects the valid roundtrip as FILE_CORRUPT.",
+      "first_reached_oracle_limit": "Later Secret identity/value assertions were not reached.",
+      "test": "tests/safebox/vault/test_composition.py",
+      "selectors": [
+        "test_full_index_and_explicit_entry_record_roundtrip"
+      ],
+      "old_test_sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+      "current_test_sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "current_source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "original_payload_sha256": "b5124c7ac5c767fbb41acefedc6083c05c5d09d6aa3efd37b20ab9a6451f047a",
+      "exact_old_mutant_reconstruction_sha256": "2b9022a0c3282fc081a8051a7d693a6fe4b88bb87401383903bbf59b1b746de7",
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "baseline": {
+        "exit": 0,
+        "cases": 9,
+        "selected_tests_included": true,
+        "stdout_sha256": "f218d04c99211cbbf6314945f7f0da099b26c15c1627e68fce70b8dd4e69ce4e"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "0d16b22a735f5ba51e2956d4af153faabf65892e079273da7927b3f655af7317",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_TARGET_BYTES",
+        "old_helper": "open_entry_record",
+        "current_helper": "open_entry_record",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "composition-v1/mutation-run0001::C13-caller-secret-consumption",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "A caller-owned input Secret remains usable after seal_record.",
+      "observed_bad_result_and_cause": "The mutant explicitly wipes value during record construction; the retained caller Secret then raises SecretWipedError during comparison.",
+      "first_reached_oracle_limit": "No secure-erasure or later not-is_wiped assertion credit is inferred.",
+      "test": "tests/safebox/vault/test_composition.py",
+      "selectors": [
+        "test_full_index_and_explicit_entry_record_roundtrip"
+      ],
+      "old_test_sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+      "current_test_sha256": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "current_source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "original_payload_sha256": "b5124c7ac5c767fbb41acefedc6083c05c5d09d6aa3efd37b20ab9a6451f047a",
+      "exact_old_mutant_reconstruction_sha256": "01612666fffd431650b1a64b8ef740baa4b027ea8814aebec8c711ec227b011b",
+      "receipt_sha256": "17db72b840fa93e99782b96b90ccfda83bfbcf72330cbb1a101494287e307beb",
+      "baseline": {
+        "exit": 0,
+        "cases": 9,
+        "selected_tests_included": true,
+        "stdout_sha256": "f218d04c99211cbbf6314945f7f0da099b26c15c1627e68fce70b8dd4e69ce4e"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "207882aa5a89c3b299f5f7fabe28383a326fbfe5e43a2c1d09d1c96abbde56e7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_TARGET_BYTES",
+        "old_helper": "seal_entry_record",
+        "current_helper": "seal_entry_record",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R02-file-mode",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "A real0640 primary must refuse PERMISSIONS before key handling.",
+      "observed_bad_result_and_cause": "Removing exact-mode validation lets the unsafe file reach missing-key refusal KEY_MISSING.",
+      "first_reached_oracle_limit": "Only fail-closed admission/refusal ordering is credited, not successful authentication of the unsafe file.",
+      "test": "tests/safebox/vault/test_file_vault_read.py",
+      "selectors": [
+        "test_real_primary_exact_mode_and_special_bits[416]"
+      ],
+      "old_test_sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de",
+      "current_test_sha256": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de",
+      "current_source_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "original_payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "exact_old_mutant_reconstruction_sha256": "d78b2cf46bca55786888551b9d946e5cfb244c5251de564ec618c685573cfde0",
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "baseline": {
+        "exit": 0,
+        "cases": 11,
+        "selected_tests_included": true,
+        "stdout_sha256": "0038c5e8700bf7409563582d310952f445fdcc31fa26299f6e2083afe58d3910"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "5daa67568b0f186085f3c2c604a21eae0c9721f848acf0645946e570068be45c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_LOCAL_HELPER_AST",
+        "old_helper": "_file_ok",
+        "current_helper": "_file_ok",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R04-read-growth-cap",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "A controlled read growing past the physical cap refuses FILE_CORRUPT before authentication.",
+      "observed_bad_result_and_cause": "Deleting the cap guard allows another invalid-sized callback read; the wrapper returns STORAGE_UNAVAILABLE instead of required corruption.",
+      "first_reached_oracle_limit": "Only the wrong public refusal is directly observed. Current held-FD extraction is qualified by the identical local guard, same injected read/stat seams and current full-suite baseline.",
+      "test": "tests/safebox/vault/test_file_vault_read.py",
+      "selectors": [
+        "test_controlled_read_and_stat_changes_refuse_before_auth[cap_growth]"
+      ],
+      "old_test_sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de",
+      "current_test_sha256": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de",
+      "current_source_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "original_payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "exact_old_mutant_reconstruction_sha256": "9b8be67066a0ee58e29960a5318959ff9fe98b0f08f813c392d7bff57539323f",
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "baseline": {
+        "exit": 0,
+        "cases": 11,
+        "selected_tests_included": true,
+        "stdout_sha256": "0038c5e8700bf7409563582d310952f445fdcc31fa26299f6e2083afe58d3910"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "65fe5ce4f94c135d2c2d1331a3f5b402da262d92adca78fadb8c703904e946f6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "HELD_FD_EXTRACTION_LOCAL_EXPRESSION_AND_SAME_CALLBACK_SEAMS",
+        "old_helper": "_perform",
+        "current_helper": "_read_authenticated_fd",
+        "local_function_AST_raw_exact": false,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": false,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R05-auth-omission",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "Even an empty bounded complete primary reaches the original parser and refuses FILE_CORRUPT.",
+      "observed_bad_result_and_cause": "The mutant replaces authentication with UNAVAILABLE and returns VaultUnavailableError for the pinned empty primary.",
+      "first_reached_oracle_limit": "Later calls==[size] assertion was not reached.",
+      "test": "tests/safebox/vault/test_file_vault_read.py",
+      "selectors": [
+        "test_all_bounded_complete_bad_files_reach_original_parser_once[0]"
+      ],
+      "old_test_sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de",
+      "current_test_sha256": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de",
+      "current_source_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "original_payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "exact_old_mutant_reconstruction_sha256": "cf31765a672e7a06717c99d8b2de128a8889ba73c9df0e7dcfb70df4192b5531",
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "baseline": {
+        "exit": 0,
+        "cases": 11,
+        "selected_tests_included": true,
+        "stdout_sha256": "0038c5e8700bf7409563582d310952f445fdcc31fa26299f6e2083afe58d3910"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "a2c9fa44d4798bf24ddb097d6acaae4017e11bb2e61fc61c0b854f4f191cd7c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "HELD_FD_EXTRACTION_LOCAL_EXPRESSION_AND_SAME_CALLBACK_SEAMS",
+        "old_helper": "_perform",
+        "current_helper": "_read_authenticated_fd",
+        "local_function_AST_raw_exact": false,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": false,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R10-key-holder-alias",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "Before first I/O original caller refs are absent and a detached Subkeys snapshot is held.",
+      "observed_bad_result_and_cause": "Appending original item instead of held clone violates the pinned opened callback's captured[0] is not key guard; that callback exception is sanitized to STORAGE_UNAVAILABLE.",
+      "first_reached_oracle_limit": "The wrong outward positive-read result is observed; the private callback assertion is a source-derived causal explanation, not an exposed raw traceback or later detach assertion credit.",
+      "test": "tests/safebox/vault/test_file_vault_read.py",
+      "selectors": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ],
+      "old_test_sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de",
+      "current_test_sha256": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de",
+      "current_source_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "original_payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "exact_old_mutant_reconstruction_sha256": "3679b9b389490791b7731a373e3456a0cc66bbc3e7129980ab9e4549d3bb2acd",
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "baseline": {
+        "exit": 0,
+        "cases": 11,
+        "selected_tests_included": true,
+        "stdout_sha256": "0038c5e8700bf7409563582d310952f445fdcc31fa26299f6e2083afe58d3910"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "f4b563d58de3b8b47c71aa366429b03f6b733d544d91fe6097db56a5d6bb2c8d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_LOCAL_HELPER_AST",
+        "old_helper": "_capture_keys",
+        "current_helper": "_capture_keys",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R11-original-ref-retained",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "Before first I/O read_index must clear original candidates and expected_namespace locals.",
+      "observed_bad_result_and_cause": "Replacing del with pass leaves the caller fields for the pinned opened callback; its local-ref guard is sanitized to STORAGE_UNAVAILABLE.",
+      "first_reached_oracle_limit": "Only wrong outward positive-read result is directly observed; later chosen-key assertions are not credited.",
+      "test": "tests/safebox/vault/test_file_vault_read.py",
+      "selectors": [
+        "test_all_original_key_and_namespace_refs_deleted_before_first_io_and_selected_is_detached"
+      ],
+      "old_test_sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de",
+      "current_test_sha256": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de",
+      "current_source_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "original_payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "exact_old_mutant_reconstruction_sha256": "10eb410b1b5b729020363e99eeed2111a4e14b9577bcf38582d6244904fc5aa9",
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "baseline": {
+        "exit": 0,
+        "cases": 11,
+        "selected_tests_included": true,
+        "stdout_sha256": "0038c5e8700bf7409563582d310952f445fdcc31fa26299f6e2083afe58d3910"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "1ad610d8ff76979a35b95dc24a0b469a903ec93b202d494dd4bc4329f88c8408",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_LOCAL_HELPER_AST",
+        "old_helper": "read_index",
+        "current_helper": "read_index",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R12-index-name-map-lost",
+      "disposition": "VALID_RETAINED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "expected_contract": "The canary invalid namespace returns InvalidNameError with its fixed message.",
+      "observed_bad_result_and_cause": "Dropping NAME mapping changes the same refusal to VaultUnavailableError.",
+      "first_reached_oracle_limit": "Only required public exception mapping is credited.",
+      "test": "tests/safebox/vault/test_file_vault_read.py",
+      "selectors": [
+        "test_exact_existing_crypto_and_namespace_precedence[invalid_namespace-InvalidNameError-vault name or namespace refused]"
+      ],
+      "old_test_sha256": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de",
+      "current_test_sha256": "bb53af412373b2951e5be047ecd1e6bc82a918ce474323de70b1acdba056f9d2",
+      "selected_function_AST_exact": true,
+      "old_source_sha256": "6f565b048f1b230664037a5da646942ec02ceefb5a970b60236b0486229302de",
+      "current_source_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "original_payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "exact_old_mutant_reconstruction_sha256": "f119c90333d94a772a0b893913246a3e8a6094feaeaac5cdc1b38c2feb249372",
+      "receipt_sha256": "d923d6c7be23a026d7449600495a9d0bdc98824954c4c7e680050edb7467c137",
+      "baseline": {
+        "exit": 0,
+        "cases": 11,
+        "selected_tests_included": true,
+        "stdout_sha256": "0038c5e8700bf7409563582d310952f445fdcc31fa26299f6e2083afe58d3910"
+      },
+      "native_mutant": {
+        "exit": 1,
+        "cases": 1,
+        "failures": 1,
+        "errors": 0,
+        "skips": 0,
+        "stdout_sha256": "fba73c2d086e547786d8af55e203549b027a851b68acb7991a622587e3d11d5d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "runtime": "driver asserts Linux/Python3.14.8/x86_64 uid1000; no account/network mounts"
+      },
+      "current_input_qualification": {
+        "mode": "EXACT_LOCAL_HELPER_AST",
+        "old_helper": "_crypto_reason",
+        "current_helper": "_crypto_reason",
+        "local_function_AST_raw_exact": true,
+        "algorithm_inverse_AST_after_documented_lazy_import_and_type_annotations": true,
+        "current_baseline_full_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+        "current_baseline": "Both complete current legs39444PASS; source1513/imageb04 held; same critical locks/runtime. No failure rerun or new mutation execution.",
+        "remaining_limit": "Reuse is bounded to this contract and single-edit effect, not a freshly observed current-source kill."
+      },
+      "new_native_executed": false
+    }
+  ],
+  "AW_rows": [
+    {
+      "id": "AW06-collision-ownership",
+      "disposition": "VALID_RETAINED_REVIEWED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "exception": "FileNotFoundError",
+      "first_failure": "tests/safebox/vault/test_atomic_file_replace.py:505: in test_exclusive_collision_is_never_owned_even_with_matching_old_inode\n    assert path.stat().st_ino == identity\n           ^^^^^^^^^^^\n/usr/local/lib/python3.14/pathlib/__init__.py:654: in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   FileNotFoundError: [Errno 2] No such file or directory: '/vault-test/test_exclusive_collision_is_ne0/.vault.tv1.0123456789abcdef.prev.tmp'",
+      "cause": "Mutation marks a pre-existing colliding link as owned; cleanup removes it, so the original inode stat oracle raises FileNotFoundError.",
+      "first_reached_oracle_limit": "Later collision-byte/primary/previous assertions were not reached after missing expected collision path.",
+      "test": "tests/safebox/vault/test_atomic_file_replace.py::test_exclusive_collision_is_never_owned_even_with_matching_old_inode[.vault.tv1.0123456789abcdef.prev.tmp-True]",
+      "selected_current_test_AST_exact": true,
+      "current_helper_AST_exact": true,
+      "helper": "_link_write_previous",
+      "original_metadata_payload_sha256": "9a0bc6377b385456978c1c4ab21f68d09203dc1d9869b265aec26c2d4ae1eda1",
+      "raw_receipt_sha256": "93eae67add6f3e04ffb24a39e1feca9c34a3e6d74530983567e132e95833c351",
+      "old_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "independent_first_oracle_audit_sha256": "2f88e381629e9f975e03390f1a0c4e92cb9849295f280b37cf53e266df2607df",
+      "root_audit_sha256": "f5750136f6a66ebe4d418151678234f65c3f1a1059e68754966843625f44c3d9",
+      "current_baseline_fullgate_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+      "new_native_executed": false
+    },
+    {
+      "id": "AW08-control-handler-regression",
+      "disposition": "VALID_RETAINED_REVIEWED_SEMANTIC_CALL_KILL_NOT_INFRA",
+      "exception": "SystemExit",
+      "first_failure": "tests/safebox/vault/test_atomic_file_replace.py:714: in fsync\n    raise ForeignStorageError\nE   tests.safebox.vault.test_atomic_file_replace.test_control_from_errno_handler_survives_a_distinct_cleanup_control.<locals>.ForeignStorageError\n\nDuring handling of the above exception, another exception occurred:\ntests/safebox/vault/test_atomic_file_replace.py:709: in __getattribute__\n    raise original\nE   KeyboardInterrupt: original-errno-control\n\nDuring handling of the above exception, another exception occurred:\ntests/safebox/vault/test_atomic_file_replace.py:729: in test_control_from_errno_handler_survives_a_distinct_cleanup_control\n    world.replace()\ntests/safebox/vault/test_atomic_file_replace.py:51: in replace\n    return kernel._replace_complete_at(**arguments)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader_safebox/vault/filevault.py:558: in _replace_complete_at\n    _cleanup_write_at(parent_fd, attempt, unwinding=unwinding)\nsrc/trader_safebox/vault/filevault.py:510: in _cleanup_write_at\n    raise pending\nsrc/trader_safebox/vault/filevault.py:486: in _cleanup_write_at\n    _w_close(fd)\ntests/safebox/vault/test_atomic_file_replace.py:719: in close\n    raise SystemExit(\"different-cleanup-control\")\nE   SystemExit: different-cleanup-control",
+      "cause": "Mutation collapses nested exception handling and allows cleanup SystemExit to mask the original errno-handler KeyboardInterrupt.",
+      "first_reached_oracle_limit": "Assertions after the raises context were not reached in mutant run; the baseline reached exact-object and cleanup-order assertions.",
+      "test": "tests/safebox/vault/test_atomic_file_replace.py::test_control_from_errno_handler_survives_a_distinct_cleanup_control",
+      "selected_current_test_AST_exact": true,
+      "current_helper_AST_exact": true,
+      "helper": "_replace_complete_at",
+      "original_metadata_payload_sha256": "9a0bc6377b385456978c1c4ab21f68d09203dc1d9869b265aec26c2d4ae1eda1",
+      "raw_receipt_sha256": "a2d8dd6d66d4f81eca819f2b5b0898b6de522024776cc0aafd7f6fc95d4b65ca",
+      "old_baseline": [
+        {
+          "leg": "amd64-A",
+          "receipt_sha256": "3f9124858d4c04271c379a325eb59f87c27cf43975d77575cf53190105a981de",
+          "proof_sha256": "b55e449a80eba74913e9530b59db2dc34c9c4e11f1afeb5be69de6f1b461be54",
+          "status": "ACTUAL_53_PASS_REUSED_THROUGH_CLOSED_ROOT_AND_PEER_METADATA_MAPPING; ORIGINAL_HARNESS92_RETAINED",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "amd64-B",
+          "receipt_sha256": "1181eec676706f8c511eacad1bf0d8fb9f4354f804e2e9c7e099e339fdcb891c",
+          "proof_sha256": "a0395b7abd7195b338cfcc68a817d14b7007517ed19f3654884cd4fe7da04a44",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-A",
+          "receipt_sha256": "f37961b5e9e9219497c7674a23750ee570fb2af030fcad5868d06db9c94cfb9d",
+          "proof_sha256": "20647ed1ecb32a7e783c10e03ac35674b2b0e5a7cadc3d1d4cc6cf5de8fced9d",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        },
+        {
+          "leg": "arm64-B",
+          "receipt_sha256": "d45a0cfeb0aa5f7153525dcc2ae330b5334f29542566f0238b3276066bfbfa2a",
+          "proof_sha256": "7e15c26e4a2f7ff7e69fa8457c72875d370d0bf8b844f8553fb1040bf7e5664a",
+          "status": "FRESH_53_PASS_NEW_HARNESS_EPOCH",
+          "target_observed_passed_in_closed_union": true
+        }
+      ],
+      "independent_first_oracle_audit_sha256": "2f88e381629e9f975e03390f1a0c4e92cb9849295f280b37cf53e266df2607df",
+      "root_audit_sha256": "f5750136f6a66ebe4d418151678234f65c3f1a1059e68754966843625f44c3d9",
+      "current_baseline_fullgate_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+      "new_native_executed": false
+    }
+  ],
+  "qualified_retained_functional_call_witnesses": 17,
+  "fresh_mutation_executions": 0,
+  "limits": [
+    "This corrects a blanket exception-class screening; CALL exception can be a valid semantic oracle when exact single-edit/source/positive baseline/wrong public result are pinned.",
+    "No arbitrary exit1, syntax/name/import/setup/teardown failure or unrelated ID is credited.",
+    "Only the first observed bad result is credited; explicitly listed later assertions remain unreached.",
+    "Current full gates qualify the unchanged baseline/input frontier; they are not a fresh execution of these17 mutants.",
+    "R04/R05 are explicitly mapped across the held-FD reader extraction; no claim of whole enclosing-helper AST equality."
+  ]
+}

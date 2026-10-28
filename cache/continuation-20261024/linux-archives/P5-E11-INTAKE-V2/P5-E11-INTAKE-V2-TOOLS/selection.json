@@ -1,0 +1,29 @@
+{
+  "head": "f42f7e056692303c5a177de6ede191e9410e8bfc",
+  "archive_sha256": "77a30d06163c83ce09f2e92124c35d421f678e4f24377f2da4503046155d9a88",
+  "files": 1575,
+  "leg": "tools",
+  "expected_cases": null,
+  "selectors": [
+    "tests/unit/execution/test_intake.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-INTAKE-V2\\source\\scripts\\linux_gate.py",
+    "tool",
+    "all",
+    "--label",
+    "P5-E11-INTAKE-V2-TOOLS"
+  ],
+  "literal_nodes_preflighted": true,
+  "reserved_request_absent": true,
+  "autoretry": false
+}

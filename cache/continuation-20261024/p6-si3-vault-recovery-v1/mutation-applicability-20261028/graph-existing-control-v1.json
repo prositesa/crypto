@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "EXISTING_ACTUAL_SEEDED_GRAPH_MUTATION_ELIGIBLE_FOR_ROOT_DISPOSITION",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "contract_source_sha256": "c69ccbc8fcb981dd8c10fead7eb33a02135a5454301b17b4d201f18c8f42263d",
+  "test_source_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+  "fixture": {
+    "trader_safebox/leak.py": "import trader.config\n"
+  },
+  "native_test": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-SB-01]",
+  "assertions": [
+    "run.broken()=={spec.name}",
+    "run.returncode==1",
+    "every other contract KEPT",
+    "matching empty mirror/real tree GREEN"
+  ],
+  "actual_gate_summary_sha256": "4b53fae1b1bd76d5d9f404a762e204d165400065504d2fc81fe2f2613b99e78f",
+  "actual_fulllegs": "A39444/B39444 source1513held, no new execution",
+  "scope": "Whole trader_safebox source prefix covers vault descendants; ignore_imports remains forbidden/pinned. This is the plan's bad-import cause in an existing authoritative fixture, not a new production import.",
+  "A3": "No TMPshim/ignoreimport/LOCKED change. Core vault retirement belongs actualSI9; oldTMP mutant is superseded, not a current live shim obligation.",
+  "no_blanket_acceptance": "ROOT must record disposition of reusing this exact existing seeded fixture; no fabricated separate current-source trial is asserted."
+}

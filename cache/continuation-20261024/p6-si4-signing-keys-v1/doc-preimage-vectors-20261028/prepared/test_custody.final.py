@@ -10,8 +10,6 @@ from typing import NamedTuple
 import pytest
 
 from tests.safebox.sign import API_ID, hmac_key, request
-from tests.safebox.vault.test_keys import PRIVATE_DER as RFC8032_PRIVATE_DER
-from tests.safebox.vault.test_keys import PUBLIC_DER as RFC8032_PUBLIC_DER
 from tests.safebox.vault.test_writer_runtime import World, world
 from trader_safebox.sign import SigningRefusedError, binance, bybit, snapshot, wsauth
 from trader_safebox.vault import keys as key_owner
@@ -118,6 +116,14 @@ def test_native_hmac_holder_rechecks_mutated_key_id_and_secret_without_callback(
 # The native valid public API_ID replaces the guide's shorter masked API-key placeholder.
 # Public RSA demo origin: binance/binance-signature-examples python/private_key.pem
 # Git blob c22093af4ea9f387206714b654bc70f031a36a0f. No user/account key is read.
+# Same public RFC8032 test1 bytes already pinned by vault/test_keys.py.
+RFC8032_PRIVATE_DER = bytes.fromhex(
+    "302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
+)
+RFC8032_PUBLIC_DER = bytes.fromhex(
+    "302a300506032b6570032100d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+)
+
 _PUBLIC_DEMO_RSA_PKCS8_B64 = (
     "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDPrfWMr2yqxJgJcIyA5TDFpZBlB9E3RMbbEcPZ"
     "ijmPDiciZjuRiD1Q6oQzi1MFGTZ523HwSXe9XG3RNQaLCjxi+VkLsvCoxzgurkWXoQr0VHJyEDxnyRaCzTyvvHQg"

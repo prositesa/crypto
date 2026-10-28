@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--strict",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\mypy-candidate-final-cache",
+    "--shadow-file",
+    "tests/safebox/sign/test_custody.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-signing-keys-v1\\doc-preimage-vectors-20261028\\prepared\\test_custody.final.py",
+    "tests/safebox/sign/test_custody.py"
+  ],
+  "exit": 1,
+  "stdout": "tests\\safebox\\sign\\__init__.py:27: error: Argument 2 to \"replace\" of \"CanonicalRequest\" has incompatible type \"**dict[str, object]\"; expected \"str\"  [arg-type]\ntests\\safebox\\sign\\__init__.py:27: error: Argument 2 to \"replace\" of \"CanonicalRequest\" has incompatible type \"**dict[str, object]\"; expected \"bytes\"  [arg-type]\ntests\\safebox\\sign\\__init__.py:27: error: Argument 2 to \"replace\" of \"CanonicalRequest\" has incompatible type \"**dict[str, object]\"; expected \"tuple[tuple[str, str], ...]\"  [arg-type]\ntests\\safebox\\sign\\__init__.py:27: error: Argument 2 to \"replace\" of \"CanonicalRequest\" has incompatible type \"**dict[str, object]\"; expected \"str | None\"  [arg-type]\ntests\\safebox\\sign\\__init__.py:27: error: Argument 2 to \"replace\" of \"CanonicalRequest\" has incompatible type \"**dict[str, object]\"; expected \"Kind\"  [arg-type]\ntests\\safebox\\sign\\__init__.py:27: error: Argument 2 to \"replace\" of \"CanonicalRequest\" has incompatible type \"**dict[str, object]\"; expected \"int\"  [arg-type]\ntests\\safebox\\sign\\test_custody.py:107: error: Incompatible types in assignment (expression has type \"Foreign\", variable has type \"Secret\")  [assignment]\nFound 7 errors in 2 files (checked 1 source file)\n",
+  "stderr": ""
+}

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "status": "THREE_STATIC_CURRENT_CANDIDATES_PENDING_ROOT_REVIEW_NO_NATIVE",
+  "source_head": "76df5bd658edba777eaebcc590b0eb8cbaefd2f5",
+  "original_payloads": [
+    {
+      "id": "mutation-run0001::M03-byte-length",
+      "original_payload_sha256": "f6035b5c1925ff746e709a271d9a7e62f29c58d70c44841f00c62a4f3ac3eabf",
+      "old_anchor": "byte_length = value.nbytes if isinstance(value, memoryview) else len(value)",
+      "intent": "Treat a memoryview element count as byte count.",
+      "witness": "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements",
+      "candidate_scope": "Current VaultKey length capture only; preserve original payload byte-for-byte and add a separately pinned current-anchor replacement plus whole inverse source proof. No retarget bytes frozen or trial executed."
+    },
+    {
+      "id": "authenticated-payload-v1/nonce-callback-v2/mutation-run0001::E09-exact-old8d7-callback-donation",
+      "original_payload_sha256": "7d667eab6c64e20d8b4d46dc08010796edc3baab5c8176ddb7c242f91940b6cb",
+      "intent": "Read donated Subkeys fields after an external nonce callback instead of the validated captured id/AEAD.",
+      "witness": "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+      "candidate_scope": "Retarget only seal_payload capture/use/finally mechanics; old payload replaces an entire pre-lazy module and must not overwrite current crypto import factories/quoted annotations. No retarget bytes frozen or trial executed."
+    },
+    {
+      "id": "authenticated-reader-v1/mutation-run0001::R06-prev-as-primary",
+      "original_payload_sha256": "271ca1b3e47faef160f4eb8947060d649cb3af3f2f532626976e8d686131133d",
+      "old_anchor": "_acquire(\"vault.tv1\", _FILE_FLAGS, fds, dir_fd=parent)",
+      "intent": "Read prev as the primary instead of reporting primary absence.",
+      "witness": "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+      "candidate_scope": "Current held-primary open-name site only; retain authenticated FD/ownership capture. No retarget bytes frozen or trial executed."
+    }
+  ],
+  "candidates": [
+    {
+      "id": "M03-byte-length",
+      "status": "STATIC_MINIMAL_CURRENT_PAYLOAD_CANDIDATE_NOT_RELEASED",
+      "file": "src/trader_safebox/vault/vaultkey.py",
+      "source_before_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+      "before": "if window.nbytes != KEY_BYTES:",
+      "after": "if len(window) != KEY_BYTES:",
+      "source_mutated_sha256": "c2171aebc4ed923dcf00d0c97fb7c36c6677b5ce0ee349106bc57c3f03ce0b9a",
+      "whole_inverse_bytes_exact": true,
+      "AST_parses": true,
+      "only_declared_helper": "VaultKey.__init__",
+      "test": "tests/safebox/vault/test_vault_key.py::test_memoryview_length_counts_bytes_instead_of_elements",
+      "old_intent_preserved": "Memoryview elements vsbytes",
+      "execution": false
+    },
+    {
+      "id": "E09-exact-old8d7-callback-donation",
+      "status": "STATIC_MINIMAL_CURRENT_PAYLOAD_CANDIDATE_NOT_RELEASED",
+      "file": "src/trader_safebox/vault/envelope.py",
+      "source_before_sha256": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+      "before": "nonce = nonce_source(_NONCE_BYTES)",
+      "after": "nonce = nonce_source(_NONCE_BYTES)\n            chosen_id, chosen_index = subkeys.key_id, subkeys.index",
+      "source_mutated_sha256": "b8f5545f85e88cb02ffe899024c540bb8be1278cca32bf200eea8e80db006081",
+      "whole_inverse_bytes_exact": true,
+      "AST_parses": true,
+      "only_declared_helper": "seal_payload",
+      "test": "tests/safebox/vault/test_authenticated_payload.py::test_nonce_callback_cannot_replace_validated_id_or_dispatch_payload_to_donor",
+      "old_intent_preserved": "External nonce callback may donate mutable Subkeys; reread validated fields after it",
+      "execution": false
+    },
+    {
+      "id": "R06-prev-as-primary",
+      "status": "STATIC_MINIMAL_CURRENT_PAYLOAD_CANDIDATE_NOT_RELEASED",
+      "file": "src/trader_safebox/vault/filevault.py",
+      "source_before_sha256": "eee0865872bae1cbd0674b6c0126ce6b13d3e030ed02b5c74bf6b156ca551aef",
+      "before": "_acquire(\"vault.tv1\", _FILE_FLAGS, fds, dir_fd=parent_fd)",
+      "after": "_acquire(\"vault.tv1.prev\", _FILE_FLAGS, fds, dir_fd=parent_fd)",
+      "source_mutated_sha256": "0237c852aa84a1922574ad9f2f7021e178ec50cb9bd3df43dd12dfb5bdfc72c6",
+      "whole_inverse_bytes_exact": true,
+      "AST_parses": true,
+      "only_declared_helper": "_perform",
+      "test": "tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+      "old_intent_preserved": "Previous file must not substitute for missing primary",
+      "execution": false
+    }
+  ],
+  "fresh_mutants_executed": 0,
+  "native_release": false
+}

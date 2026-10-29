@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from decimal import Decimal
+from fractions import Fraction
 from typing import cast
 
 import pytest
@@ -651,3 +652,103 @@ def test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_f
     assert result.snapshot.orders[0].expiry_reason == "GTD"
     assert result.snapshot.orders[0].updated_ns == NOW + MINUTE
     assert result.snapshot.last_time_ns == NOW + MINUTE
+
+
+@pytest.mark.parametrize(("stop_price", "liquidates"), [("90", False), ("70", True)])
+def test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped(
+    stop_price: str, liquidates: bool
+) -> None:
+    core, clock = engine(collateral="20")
+    position(core)
+    assert core.profile.brackets.tiers[0].maint_margin_ratio == D("0.010")
+    assert core.collateral == D("19.95")
+    conditional(core, trigger=stop_price)
+    history = bars(core, ohlc=("100", "105", "60", "100"))
+    close_window(clock, history)
+    before = core.export_state()
+    result = core.replay_gap(history)
+    assert len(result.fills) == 1
+    fill = result.fills[0]
+    assert fill.liquidation is liquidates
+    assert fill.gap_replay
+    assert result.snapshot.quantity == 0
+    if liquidates:
+        # Independent literal rational for (100 - 19.95) / (1 - .010).
+        assert len(fill.price.as_tuple().digits) == 400
+        assert abs(Fraction(fill.price) - Fraction(8005, 99)) < Fraction(1, 10**397)
+    else:
+        assert fill.price == 60
+    assert result.snapshot.frame is not None
+    assert result.snapshot.frame.mark_price == 100
+    assert len(result.snapshot.frame.mark_price.as_tuple().digits) <= 40
+    assert core.export_state() == before
+
+
+def test_exact_stop_liquidation_tie_uses_the_declared_native_adverse_fallback() -> None:
+    core, clock = engine(collateral="10.95")
+    position(core)
+    assert core.collateral == D("10.90")
+    assert core.profile.brackets.tiers[0].maint_margin_ratio == D("0.010")
+    stop_id = conditional(core, trigger="90")
+    history = bars(core, ohlc=("100", "101", "89", "100"))
+    close_window(clock, history)
+    result = core.replay_gap(history)
+    assert result.synthetic_policy == "OHLC_ADVERSE_V1"
+    assert result.simultaneous_risk_policy == "NATIVE_LIQUIDATION_BEFORE_TRIGGER"
+    assert result.fills[0].liquidation
+    assert result.fills[0].price == 90
+    assert result.fills[0].gap_replay
+    assert result.snapshot.quantity == 0
+    assert (
+        next(row for row in result.snapshot.algos if row.algo_id == stop_id).status
+        is AlgoStatus.CANCELED
+    )
+
+
+def test_derived_trailing_coordinate_never_becomes_frame_and_precedes_liquidation() -> None:
+    core, clock = engine(collateral="20")
+    extreme = D("100.1234567890123456789012345678901234567")
+    assert len(extreme.as_tuple().digits) == 40
+    coordinate = Fraction(extreme) * Fraction(999, 1000)
+    assert len(str(coordinate.numerator)) == 43
+    assert coordinate.denominator == 10**40
+    assert coordinate > Fraction(8005, 99)
+    core.observe(frame(now=NOW, mark=str(extreme), contract="100", asks=(("100", "1"),)))
+    assert core.accept(order(core.profile)).executed_quantity == 1
+    p = core.profile
+    key = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
+    trailing = AlgoRequest(
+        scope=p.capabilities.scope,
+        key=p.key,
+        dispatch_key=key,
+        envelope=None,
+        client_id=client_id(key, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),
+        side=Side.SELL,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        algo_type=AlgoType.TRAILING_STOP_MARKET,
+        quantity=D(1),
+        trigger_price=None,
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=True,
+        close_position=False,
+        price_protect=False,
+        callback_rate=D("0.1"),
+        activation_price=None,
+    )
+    algo = core.conditional(trailing)
+    history = bars(core, ohlc=("70", "72", "69", "71"))
+    close_window(clock, history)
+    result = core.replay_gap(history)
+    assert len(result.fills) == 1
+    assert not result.fills[0].liquidation
+    assert result.fills[0].price == 70
+    assert result.fills[0].gap_replay
+    assert result.snapshot.quantity == 0
+    assert (
+        next(row for row in result.snapshot.algos if row.algo_id == algo.algo_id).status
+        is AlgoStatus.TRIGGERED
+    )

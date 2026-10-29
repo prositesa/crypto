@@ -60,7 +60,7 @@ def assert_writer_released(settings: Settings, ports: app.ServicePorts) -> None:
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
         )
         assert fact.database_name == "core.db"
-        assert fact.version == 1
+        assert fact.version == migration(SchemaKind.CORE).version
         assert fact.checksum == migration(SchemaKind.CORE).checksum
     finally:
         reopened.close()
@@ -154,7 +154,7 @@ def test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_
         assert asyncio.run(app.run_service(settings, ports, stop=stop)) == 0
     assert len(observed) == 1
     assert observed[0].database_name == "core.db"
-    assert observed[0].version == 1
+    assert observed[0].version == migration(SchemaKind.CORE).version
     assert observed[0].checksum == migration(SchemaKind.CORE).checksum
     logs = [json.loads(line) for line in stream.getvalue().splitlines()]
     preflight = next(item for item in logs if item["event"] == "preflight")

@@ -101,7 +101,10 @@ include = ["trader", "trader.*", "trader_*"]
 "trader_safebox" = [
   "attestd/data/deciders.toml",
   "data/MANIFEST.toml",
+  "data/allowlist/binance.json",
+  "data/allowlist/bybit.json",
   "data/allowlist/kraken.json",
+  "data/allowlist/okx.json",
   "data/ceilings.default.json",
   "data/egress.toml",
   "data/ladders.json",
@@ -175,7 +178,8 @@ known-first-party = [
 ban-relative-imports = "all"
 
 # The clock rule (CODE RULES, GL 0.5): the host clock is read in exactly one module,
-# src/trader_domain/clock.py. Everything else takes a Clock. No sleeps for synchronisation.
+# src/trader_domain/clock.py; SI3 owns the separate SafeBox native clock seam.
+# Every other module takes a Clock. No sleeps for synchronisation.
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "time.time".msg = "Read the host clock only in trader_domain.clock; take a Clock instead."
 "time.time_ns".msg = "Read the host clock only in trader_domain.clock; take a Clock instead."
@@ -189,6 +193,7 @@ ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
 "src/trader_domain/clock.py" = ["TID251"]
+"src/trader_safebox/vault/clock.py" = ["TID251"]
 "tests/**" = [
   "S101",     # assert is the test idiom
   "S105", "S106",  # fake literal values in fixtures (no real secret exists anywhere)

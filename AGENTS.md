@@ -15,6 +15,8 @@ every change on GitHub reaches every place, the router stays in step, and nothin
    `docs/spec/RULES-PRECEDENCE.md`: `docs/spec/master-prompt.md` is the sole product
    specification, the user's later answers in `docs/spec/readme-answers.md` amend it, and the
    amendments listed in RULES-PRECEDENCE win over the quoted master-prompt text.
+   For a short Arabic checklist on avoiding coding errors (scope, gates, merge discipline),
+   also read `docs/spec/dev-error-protection.md`. It does not replace this file or M§84/M§85.
 3. Claim your task on the work board in `docs/HANDOFF.md` (your machine name from
    `sync_state.py status`), commit, and sync, BEFORE you start. Never work on a task another
    machine has claimed; ask the user instead.
@@ -163,6 +165,14 @@ and ask for access to the existing source, rather than claiming automatic contin
   same time; when both need one file, the later one waits or works on a branch/PR. Before starting,
   read the other assistant's latest "Now" entries and last messages (cross-memory rule below).
 
+- Current closure priority (user, 2026-10-27): close Phases 5 and 6 completely first.
+  Preserve later-phase work and existing parallel agents, but assign available capacity to
+  the actual prerequisites and producers blocking 5/6 instead of independent expansion.
+  Keep each PR to one concrete reviewable goal. Fix actual RED immediately under its owner,
+  including Kimi Phase 17; preserve failures and do not replay GREEN without a concrete cause.
+  ROOT owns the explicit priority merge queue in HANDOFF. A queued unfinished PR is not
+  ready for auto-merge; all existing acceptance/review/verified-merge rules still apply.
+
 - Independent review (user, 2026-10-24; readme-answers.md, "Cancel the per-slice
   independent-review blocking rule"): per-slice peer review is NOT a blocking requirement.
   Continue claimed source changes and their meaningful checks without waiting for another
@@ -226,6 +236,7 @@ and ask for access to the existing source, rather than claiming automatic contin
   cannot reach that agent and answers "Permission denied (publickey)". `sync_state.py` picks the
   Windows build itself. Never remove the passphrase, copy, print or move the private key.
 - Development method (M§84, M§85): a phase or task is done only when its gate is green.
+  Practical Arabic summary of the same discipline: `docs/spec/dev-error-protection.md`.
   The authoritative gate is `C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK>`
   on the laptop's Docker. A cloud session has no access to the Debian mirror the gate image
   needs, so it runs the same tools and both pytest legs with the same Python 3.14 and the same
@@ -242,6 +253,12 @@ and ask for access to the existing source, rather than claiming automatic contin
 - Check orchestration must fail fast. PowerShell does not reliably stop after a native process returns nonzero; `$ErrorActionPreference` alone is insufficient. Use checked Python subprocess calls or inspect `$LASTEXITCODE` after every dependent external step. A failed proof, static check or freeze must stop the dependent readiness/commit/push sequence. A deliberate WIP or failure-record commit is allowed only when Now, task row and summary state the failure and exact next step; never let a shell fall-through imply readiness.
 
 - Before a focused native run, validate literal file/class/function selectors against the frozen source AST and check literal parametrize names for reserved `request`. Do not import tests or launch Docker merely to check a spelling. Pytest still validates parameter IDs and dynamic collection. Archive identity must match before AND after the run; a source-identity failure is nonzero/unqualified even when pytest itself passes. Preserve earlier collection/proof failures and run only the uncollected, changed, failed or concretely affected scope.
+
+- UTF-8 on Windows: read and write project text, JSON, plans, evidence and memory with
+  explicit encoding="utf-8" in Python. Never rely on Python 3.14 Windows defaults when
+  comparing ASTs or literals. For PowerShell pipelines containing Arabic or other non-ASCII
+  source, set UTF-8 output before piping to Python. Preserve original bytes before any
+  decoding repair; a display/decoding artifact is not a source change.
 
 - Agent dispatch: send_message communicates only with an already running agent. For an actionable assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and verify its reported running state. Do not count queued messages, pending initialization or completed agents as active progress. Resume the same ownership and reuse existing evidence.
 

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "finding": "P6-R12-CORE-CONTEXT",
+  "status": "OPEN_EXTERNAL_CONTRACT_DEPENDENCY",
+  "owner": "PR31 / Claude (core brain.sock link server and remaining B7)",
+  "evidence": [
+    "trader_domain.brain_wire.BrainCallRequest carries request_id and cycle_id but no call_id, episode_id or attested/run kind",
+    "trader_safebox.attestd.protocol.CallRun requires explicit call_id, episode_id and kind",
+    "attest_client.CallContext deliberately refuses to infer them",
+    "origin/codex/p9-ensemble has no CallContext/AttestCallClient adapter"
+  ],
+  "decision": "Do not map request_id to call_id or cycle_id to episode_id by convention, and do not infer a kind from role/purpose. A production __main__ waits for an explicit trusted invocation-context frame or equivalent B7 contract amendment from PR31.",
+  "implemented_independently": "CallContext, AttestCallClient, _read_reply, ProbeOutput, result_from_output and BrainRunner PreSpawn mapping are implemented and tested without a production composition claim.",
+  "required_from_pr31": "A pinned invocation-context contract carrying call_id, episode_id and kind plus schema bytes, bound to the existing BrainCallRequest without changing account selection or retry rules.",
+  "prohibited": "guessed ids/kinds, synthetic episode ids, production readiness claim, editing PR31 from Kimi"
+}

@@ -1,0 +1,39 @@
+{
+ "label": "P6-PROBES-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-29T21:01:32.969011+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108956,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.0,
+   "tail": "{\"files\": 1580, \"directories\": 161, \"skipped\": 0}",
+   "files": 1580,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 33.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 118
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

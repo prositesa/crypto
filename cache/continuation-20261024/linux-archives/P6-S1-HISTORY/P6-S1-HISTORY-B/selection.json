@@ -1,0 +1,29 @@
+{
+  "head": "5c3b96f82cc376b97db5ee5f3381844e65893d53",
+  "archive_sha256": "d3c6b0cd09c4fd95d78093e62153d1e4382c0a9bf526ea6ab5117078478180c9",
+  "files": 1582,
+  "leg": "B",
+  "selectors": [
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-S1-HISTORY\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-S1-HISTORY-B",
+    "--",
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "literal_nodes_preflighted": true,
+  "reserved_request_absent": true,
+  "autoretry": false,
+  "scope": "PR36 history48 plus two changed-file clock/encoding consumers on PR25; no full gate or phase acceptance"
+}

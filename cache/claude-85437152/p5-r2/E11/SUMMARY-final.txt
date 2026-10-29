@@ -1,0 +1,13 @@
+E11 findings fix, final state pushed to codex/p5-e2-order-state at eba80c0e5
+(commits: da3339378 fixes, 850d9e5d8 survivor tests, 0c313bf80 merge, e8d0f8d61 outbox test fix, eba80c0e5 merge)
+
+Linux, merged tree eba80c0e5, 20 files (paths.txt + test_ejournal.py):
+  leg A: 912 passed, 0 failed  (legA-merged.log)
+  leg B: 912 passed, 0 failed  (legB-merged.log)
+Earlier runs: legA-1.log (763 passed, 2 pre-existing confinement RED later fixed upstream),
+  legA-final.log (853 passed, 1 failed = first version of the M20 test), legB-final.log (854 passed),
+  outbox-legA.log (6 passed), outbox-m20-legB.log (6 passed + M20 killed).
+Windows: ruff check + ruff format clean repo-wide (scratch excluded); mypy --strict 0 errors in changed
+  files; repo-wide mypy has 1 error in tests/unit/ctl/test_risk_command.py:2092 (untouched file, not E11).
+lint-imports (worktree sources): 32 kept, 0 broken.
+Mutation: MUTANTS-SUMMARY.txt (before 16/20 killed, after 20/20 killed).

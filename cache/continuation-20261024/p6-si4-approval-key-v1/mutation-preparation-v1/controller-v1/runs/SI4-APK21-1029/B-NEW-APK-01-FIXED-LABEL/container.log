@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=14041c09c0397c0df30ff697bb867e2cb9bc9c950097e157746d66bf3db49866 tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_public_rfc8032_fixture_re0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x73b1b2a7d940>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73b1b15c0510>
+
+    def test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        producer = ApprovalKeyProducer(known(world, monkeypatch))
+        public = producer.create()
+>       assert public.label == _LABEL
+E       AssertionError: assert 'approval_other' == 'approval'
+E         
+E         - approval
+E         + approval_other
+
+tests/safebox/vault/test_approval_keys.py:91: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export
+1 failed in 1.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:29:49.122201+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86312, "steps": {"snapshot": {"exit": 0, "seconds": 14.4, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export", "kind": "failed", "fingerprint": "0136ee06f8b94f98b1b19e6a5ce213a542829e27de0d616e89e9dcb4caa6f4f5", "lines": ["E       AssertionError: assert 'approval_other' == 'approval'", "E", "E         - approval", "E         + approval_other"]}], "skips": {}}}}}

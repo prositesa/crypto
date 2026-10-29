@@ -1,0 +1,28 @@
+{
+  "utc": "2026-10-29T00:32:41.994005+00:00",
+  "status": "RED_SOURCE_WIP_NATIVE0",
+  "before": {
+    "src/trader_domain/paper_gap.py": "82582e90f073ea3a7c0fbddd5dda4257a96584e10bc03ba237951ee1ba313bbf",
+    "src/trader/adapters/paper/gap_replay.py": "a58fb5e9586df4fe344bdcc69fe1f16b9cfdc794ecd73806a8e0c060d10b652b",
+    "tests/unit/paper/test_gap_replay.py": "c45703f132b2a5870ff79ff95b62a38416f17dd2803fa95286429347f3e6627e"
+  },
+  "steps": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--fix",
+        "src/trader_domain/paper_gap.py",
+        "src/trader/adapters/paper/gap_replay.py",
+        "tests/unit/paper/test_gap_replay.py"
+      ],
+      "exit": 1,
+      "stdout": "complex-structure: `_series` is too complex (14 > 12)\n  --> src\\trader\\adapters\\paper\\gap_replay.py:46:15\n   |\n44 |         )\n45 |\n46 |     async def _series(\n   |               ^^^^^^^\n47 |         self, window: PaperGapRange, *, mark: bool\n48 |     ) -> tuple[KlineBar | MarkPriceBar, ...]:\n   |\n\ntoo-many-branches: Too many branches (14 > 12)\n  --> src\\trader\\adapters\\paper\\gap_replay.py:46:15\n   |\n44 |         )\n45 |\n46 |     async def _series(\n   |               ^^^^^^^\n47 |         self, window: PaperGapRange, *, mark: bool\n48 |     ) -> tuple[KlineBar | MarkPriceBar, ...]:\n   |\n\nerror-suffix-on-exception-name: Exception name `PaperGapHistoryUnavailable` should be named with an Error suffix\n  --> src\\trader_domain\\paper_gap.py:16:7\n   |\n16 | class PaperGapHistoryUnavailable(ValueError):\n   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n17 |     \"\"\"The observed history cannot prove the complete requested closed window.\"\"\"\n   |\n\nFound 3 errors.\n",
+      "stderr": ""
+    }
+  ]
+}

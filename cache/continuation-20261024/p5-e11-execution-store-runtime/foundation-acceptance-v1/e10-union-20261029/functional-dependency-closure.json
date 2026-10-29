@@ -1,0 +1,656 @@
+{
+  "status": "CONSERVATIVE_STATIC_PROJECT_IMPORT_AND_CONFTEXT_CLOSURE_NOT_EXECUTION",
+  "seeds": [
+    "src/trader/adapters/sim/__init__.py",
+    "src/trader/adapters/sim/exchange.py",
+    "src/trader/adapters/sim/scripts.py",
+    "src/trader/adapters/sim/settings.py",
+    "src/trader_domain/venue_core.py",
+    "src/trader_domain/venue_profile.py",
+    "tests/conftest.py",
+    "tests/contract/venue/test_sim_exchange.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/sim/__init__.py",
+    "tests/unit/sim/test_sim_exchange.py",
+    "tests/unit/sim/test_sim_faults.py",
+    "tests/unit/sim/test_venue_core.py",
+    "tests/unit/sim/test_venue_profile.py"
+  ],
+  "closure_files": 54,
+  "changed_dependency_paths": [
+    "tests/contract/venue/binance_venue.py"
+  ],
+  "pins": {
+    "src/trader/__init__.py": {
+      "current_sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+      "E10_sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "src/trader/adapters/__init__.py": {
+      "current_sha256": "3535701bcf0d0e9391ce4128c4c64daeeb08742ec255dc4bc9588d9a89eea477",
+      "E10_sha256": "3535701bcf0d0e9391ce4128c4c64daeeb08742ec255dc4bc9588d9a89eea477"
+    },
+    "src/trader/adapters/sim/__init__.py": {
+      "current_sha256": "13a0c58d5c92810c8c45828ed591af95597018931abdceb779b92eb645497ea7",
+      "E10_sha256": "13a0c58d5c92810c8c45828ed591af95597018931abdceb779b92eb645497ea7"
+    },
+    "src/trader/adapters/sim/exchange.py": {
+      "current_sha256": "df9fbccbc9f7baf62d240add08b3c5af7e56010302d81b396d5b0d60ce6ddc16",
+      "E10_sha256": "df9fbccbc9f7baf62d240add08b3c5af7e56010302d81b396d5b0d60ce6ddc16"
+    },
+    "src/trader/adapters/sim/scripts.py": {
+      "current_sha256": "e34b0f0065f19f73921ebd4fdfcbd7c640e8c149162e3e96d7fba8f3c8a12a93",
+      "E10_sha256": "e34b0f0065f19f73921ebd4fdfcbd7c640e8c149162e3e96d7fba8f3c8a12a93"
+    },
+    "src/trader/adapters/sim/settings.py": {
+      "current_sha256": "33b322236ed0f5d808f339942d78f97284c8117fa91e533e6138d070d1f0afbe",
+      "E10_sha256": "33b322236ed0f5d808f339942d78f97284c8117fa91e533e6138d070d1f0afbe"
+    },
+    "src/trader_domain/__init__.py": {
+      "current_sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "E10_sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "src/trader_domain/candles.py": {
+      "current_sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "E10_sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "src/trader_domain/canonical_json.py": {
+      "current_sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "E10_sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+    },
+    "src/trader_domain/clock.py": {
+      "current_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "E10_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "src/trader_domain/contract_family.py": {
+      "current_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "E10_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "src/trader_domain/exchange_models.py": {
+      "current_sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "E10_sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "src/trader_domain/exec_ids.py": {
+      "current_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "E10_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    "src/trader_domain/exec_machine.py": {
+      "current_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "E10_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0"
+    },
+    "src/trader_domain/guard_wire.py": {
+      "current_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "E10_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "src/trader_domain/market_models.py": {
+      "current_sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "E10_sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "src/trader_domain/market_quality.py": {
+      "current_sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "E10_sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "src/trader_domain/order_book.py": {
+      "current_sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "E10_sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "src/trader_domain/outcomes.py": {
+      "current_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "E10_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    "src/trader_domain/risk_codes.py": {
+      "current_sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "E10_sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "current_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "E10_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    "src/trader_domain/risk_intent.py": {
+      "current_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "E10_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "src/trader_domain/risk_limits.py": {
+      "current_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "E10_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "src/trader_domain/risk_records.py": {
+      "current_sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "E10_sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+    },
+    "src/trader_domain/risk_scope.py": {
+      "current_sha256": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85",
+      "E10_sha256": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85"
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "current_sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+      "E10_sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+    },
+    "src/trader_domain/settlement.py": {
+      "current_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "E10_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "src/trader_domain/stream_seam.py": {
+      "current_sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769",
+      "E10_sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "src/trader_domain/user_events.py": {
+      "current_sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "E10_sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+    },
+    "src/trader_domain/venue_core.py": {
+      "current_sha256": "623fb424c2512660f241bc52b286e4d65d547d779ced3a9c7fcab21359b6d204",
+      "E10_sha256": "623fb424c2512660f241bc52b286e4d65d547d779ced3a9c7fcab21359b6d204"
+    },
+    "src/trader_domain/venue_models.py": {
+      "current_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "E10_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    "src/trader_domain/venue_ports.py": {
+      "current_sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "E10_sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466"
+    },
+    "src/trader_domain/venue_profile.py": {
+      "current_sha256": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+      "E10_sha256": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f"
+    },
+    "src/trader_domain/venues.py": {
+      "current_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "E10_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "tests/__init__.py": {
+      "current_sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "E10_sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests/conftest.py": {
+      "current_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "E10_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests/contract/__init__.py": {
+      "current_sha256": "624407ea812b02526a368ec7680f00652bf569e4d50c0a6be8c6555850b8b259",
+      "E10_sha256": "624407ea812b02526a368ec7680f00652bf569e4d50c0a6be8c6555850b8b259"
+    },
+    "tests/contract/venue/__init__.py": {
+      "current_sha256": "04a02b70d70a341be54a764fcab967b3daf6bb99b4fe80b7db24023c4da9ef19",
+      "E10_sha256": "04a02b70d70a341be54a764fcab967b3daf6bb99b4fe80b7db24023c4da9ef19"
+    },
+    "tests/contract/venue/binance_venue.py": {
+      "current_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef",
+      "E10_sha256": "ed6c903d586e2683d6349c18dc064316de295e6cf4a8a1ddc93198f0ba6bf37b"
+    },
+    "tests/contract/venue/faults.py": {
+      "current_sha256": "6a86caf60bcd442ca65da2b4edc99b9ce4b1accce1087e2f1e0263c9042b7c55",
+      "E10_sha256": "6a86caf60bcd442ca65da2b4edc99b9ce4b1accce1087e2f1e0263c9042b7c55"
+    },
+    "tests/contract/venue/suite.py": {
+      "current_sha256": "c89580304dcffd24e302e8a4160c3de41a9c92a5775bc7b550dea6a8fcc3b935",
+      "E10_sha256": "c89580304dcffd24e302e8a4160c3de41a9c92a5775bc7b550dea6a8fcc3b935"
+    },
+    "tests/contract/venue/test_sim_exchange.py": {
+      "current_sha256": "6f406f3708220a5664c96b1dbffa7bdf01e1be9b611486c254caf5c29653cd4b",
+      "E10_sha256": "6f406f3708220a5664c96b1dbffa7bdf01e1be9b611486c254caf5c29653cd4b"
+    },
+    "tests/contract/venue/wire_facts.py": {
+      "current_sha256": "d80ef3edce2e099153d23a41d2548f177f8b79e7c4e33d22b8e82ece34934a49",
+      "E10_sha256": "d80ef3edce2e099153d23a41d2548f177f8b79e7c4e33d22b8e82ece34934a49"
+    },
+    "tests/unit/__init__.py": {
+      "current_sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+      "E10_sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests/unit/execution/__init__.py": {
+      "current_sha256": "2ea7d6c751784e0fe1b03c643100330022fbd2c8340e8122bf83defff6770582",
+      "E10_sha256": "2ea7d6c751784e0fe1b03c643100330022fbd2c8340e8122bf83defff6770582"
+    },
+    "tests/unit/execution/oms_algo_inputs.py": {
+      "current_sha256": "5bf8f38a37977644f8d68f67d49990882d084f5dee99ea02b572fa77f930c07a",
+      "E10_sha256": "5bf8f38a37977644f8d68f67d49990882d084f5dee99ea02b572fa77f930c07a"
+    },
+    "tests/unit/execution/oms_normal_inputs.py": {
+      "current_sha256": "ec21b0b5c79f3fdbc45277bd302c5623067981f662b9279fa7f155c13f2178e9",
+      "E10_sha256": "ec21b0b5c79f3fdbc45277bd302c5623067981f662b9279fa7f155c13f2178e9"
+    },
+    "tests/unit/execution/oms_property_inputs.py": {
+      "current_sha256": "f178d6277a30f9cf4dff919331bf5a7607bd1b5a62d8e1fe62e4ee0bbb4713e1",
+      "E10_sha256": "f178d6277a30f9cf4dff919331bf5a7607bd1b5a62d8e1fe62e4ee0bbb4713e1"
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "current_sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b",
+      "E10_sha256": "dc4d30c8fe1de33cea4acef6d77052c7495ee5c1505aa6aba016742253b2500b"
+    },
+    "tests/unit/sim/__init__.py": {
+      "current_sha256": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79",
+      "E10_sha256": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79"
+    },
+    "tests/unit/sim/test_sim_exchange.py": {
+      "current_sha256": "d37ceab95639deb6604ad443a6ca6bfc8e060e4ffaedcdfcc12abc67fd9939d1",
+      "E10_sha256": "d37ceab95639deb6604ad443a6ca6bfc8e060e4ffaedcdfcc12abc67fd9939d1"
+    },
+    "tests/unit/sim/test_sim_faults.py": {
+      "current_sha256": "c25c10cbb34bd3b6b74cdc617f953cbc2403c7332b090f7a427fb085ecb14776",
+      "E10_sha256": "c25c10cbb34bd3b6b74cdc617f953cbc2403c7332b090f7a427fb085ecb14776"
+    },
+    "tests/unit/sim/test_venue_core.py": {
+      "current_sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb",
+      "E10_sha256": "d4311d667f46be24c90c96c161f309eed0c206f6d3d2dc51964a7b16d36d9ffb"
+    },
+    "tests/unit/sim/test_venue_profile.py": {
+      "current_sha256": "09d0ac4ff8f23269a878cc4874449b59f37e8a4704b0d5eb8e7e2ce99c5d2765",
+      "E10_sha256": "09d0ac4ff8f23269a878cc4874449b59f37e8a4704b0d5eb8e7e2ce99c5d2765"
+    }
+  },
+  "edges": {
+    "src/trader_domain/venue_profile.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/venue_core.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venue_profile.py"
+    ],
+    "src/trader/adapters/sim/exchange.py": [
+      "src/trader/__init__.py",
+      "src/trader/adapters/__init__.py",
+      "src/trader/adapters/sim/__init__.py",
+      "src/trader/adapters/sim/scripts.py",
+      "src/trader/adapters/sim/settings.py",
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_core.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venue_ports.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader/adapters/sim/scripts.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/venue_core.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader/adapters/sim/settings.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venue_profile.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader/adapters/sim/__init__.py": [
+      "src/trader/__init__.py",
+      "src/trader/adapters/__init__.py",
+      "src/trader/adapters/sim/__init__.py",
+      "src/trader/adapters/sim/exchange.py",
+      "src/trader/adapters/sim/scripts.py",
+      "src/trader/adapters/sim/settings.py"
+    ],
+    "tests/unit/sim/__init__.py": [
+      "src/trader/__init__.py",
+      "src/trader/adapters/__init__.py",
+      "src/trader/adapters/sim/__init__.py",
+      "src/trader/adapters/sim/exchange.py",
+      "src/trader/adapters/sim/scripts.py",
+      "src/trader/adapters/sim/settings.py",
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/venue_core.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venue_profile.py",
+      "src/trader_domain/venues.py"
+    ],
+    "tests/unit/sim/test_venue_profile.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/venue_profile.py",
+      "tests/__init__.py",
+      "tests/unit/__init__.py",
+      "tests/unit/sim/__init__.py"
+    ],
+    "tests/unit/sim/test_venue_core.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/venue_core.py",
+      "src/trader_domain/venue_models.py",
+      "tests/__init__.py",
+      "tests/unit/__init__.py",
+      "tests/unit/sim/__init__.py"
+    ],
+    "tests/unit/sim/test_sim_exchange.py": [
+      "src/trader/__init__.py",
+      "src/trader/adapters/__init__.py",
+      "src/trader/adapters/sim/__init__.py",
+      "src/trader/adapters/sim/exchange.py",
+      "src/trader/adapters/sim/scripts.py",
+      "src/trader/adapters/sim/settings.py",
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venue_ports.py",
+      "src/trader_domain/venue_profile.py",
+      "src/trader_domain/venues.py",
+      "tests/__init__.py",
+      "tests/unit/__init__.py",
+      "tests/unit/sim/__init__.py"
+    ],
+    "tests/unit/sim/test_sim_faults.py": [
+      "src/trader/__init__.py",
+      "src/trader/adapters/__init__.py",
+      "src/trader/adapters/sim/__init__.py",
+      "src/trader/adapters/sim/scripts.py",
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_ports.py",
+      "tests/__init__.py",
+      "tests/unit/__init__.py",
+      "tests/unit/sim/__init__.py"
+    ],
+    "tests/contract/venue/test_sim_exchange.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/venue_ports.py",
+      "tests/__init__.py",
+      "tests/contract/__init__.py",
+      "tests/contract/venue/__init__.py",
+      "tests/contract/venue/suite.py",
+      "tests/unit/__init__.py",
+      "tests/unit/sim/__init__.py"
+    ],
+    "tests/unit/execution/test_oms_properties.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/outcomes.py",
+      "tests/__init__.py",
+      "tests/unit/__init__.py",
+      "tests/unit/execution/__init__.py",
+      "tests/unit/execution/oms_normal_inputs.py",
+      "tests/unit/execution/oms_property_inputs.py",
+      "tests/unit/sim/__init__.py"
+    ],
+    "tests/conftest.py": [],
+    "src/trader_domain/__init__.py": [],
+    "src/trader_domain/contract_family.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/exchange_models.py"
+    ],
+    "src/trader_domain/exchange_models.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py"
+    ],
+    "src/trader_domain/risk_inputs.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/candles.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/market_models.py",
+      "src/trader_domain/market_quality.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_limits.py",
+      "src/trader_domain/risk_records.py",
+      "src/trader_domain/settlement.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/venue_models.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_limits.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/venues.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py"
+    ],
+    "src/trader_domain/clock.py": [],
+    "src/trader_domain/exec_ids.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/contract_family.py"
+    ],
+    "src/trader_domain/risk_intent.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/candles.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader/__init__.py": [],
+    "src/trader/adapters/__init__.py": [],
+    "src/trader_domain/guard_wire.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/outcomes.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/risk_codes.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/market_quality.py"
+    ],
+    "src/trader_domain/user_events.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/stream_seam.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/venue_ports.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venues.py"
+    ],
+    "tests/__init__.py": [],
+    "tests/unit/__init__.py": [],
+    "tests/contract/__init__.py": [],
+    "tests/contract/venue/__init__.py": [],
+    "tests/contract/venue/suite.py": [
+      "tests/__init__.py",
+      "tests/contract/__init__.py",
+      "tests/contract/venue/__init__.py",
+      "tests/contract/venue/binance_venue.py",
+      "tests/contract/venue/wire_facts.py"
+    ],
+    "src/trader_domain/exec_machine.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_verdict.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venues.py"
+    ],
+    "tests/unit/execution/__init__.py": [],
+    "tests/unit/execution/oms_normal_inputs.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venues.py"
+    ],
+    "tests/unit/execution/oms_property_inputs.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_limits.py",
+      "src/trader_domain/risk_records.py",
+      "src/trader_domain/risk_verdict.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venues.py",
+      "tests/__init__.py",
+      "tests/unit/__init__.py",
+      "tests/unit/execution/__init__.py",
+      "tests/unit/execution/oms_algo_inputs.py",
+      "tests/unit/execution/oms_normal_inputs.py"
+    ],
+    "src/trader_domain/candles.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/market_models.py"
+    ],
+    "src/trader_domain/market_models.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/order_book.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/market_quality.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/candles.py",
+      "src/trader_domain/clock.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/market_models.py",
+      "src/trader_domain/order_book.py"
+    ],
+    "src/trader_domain/risk_limits.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/candles.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_records.py",
+      "src/trader_domain/settlement.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/risk_records.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_intent.py"
+    ],
+    "src/trader_domain/settlement.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/market_models.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_records.py"
+    ],
+    "src/trader_domain/canonical_json.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py"
+    ],
+    "src/trader_domain/stream_seam.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py"
+    ],
+    "tests/contract/venue/binance_venue.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/clock.py",
+      "tests/__init__.py",
+      "tests/contract/__init__.py",
+      "tests/contract/venue/__init__.py",
+      "tests/contract/venue/faults.py",
+      "tests/contract/venue/wire_facts.py"
+    ],
+    "tests/contract/venue/wire_facts.py": [],
+    "src/trader_domain/risk_verdict.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/risk_codes.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_limits.py",
+      "src/trader_domain/risk_records.py",
+      "src/trader_domain/risk_scope.py",
+      "src/trader_domain/venues.py"
+    ],
+    "tests/unit/execution/oms_algo_inputs.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/outcomes.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venues.py"
+    ],
+    "src/trader_domain/order_book.py": [
+      "src/trader_domain/__init__.py",
+      "src/trader_domain/exchange_models.py"
+    ],
+    "tests/contract/venue/faults.py": [],
+    "src/trader_domain/risk_scope.py": []
+  },
+  "configs": {
+    "pyproject.toml": {
+      "held": false,
+      "current_sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+    }
+  },
+  "limitations": "ASTincludesTYPE_CHECKING imports; no testimport/execution. Dynamic/plugin/source-scanning inputs covered separately byactualunionarchitecture; native pytestprofiles/args notchanged."
+}

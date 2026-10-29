@@ -1,0 +1,52 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\B-NEW-APK-02-CREATE-ED25519\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:30:13.028538+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86076,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 14.5,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+              "kind": "failed",
+              "fingerprint": "0149cc8bdde8951f3a945feb0592bddd0144395cd612ceb9c8a237efda9f9da0",
+              "lines": [
+                "E       AssertionError: assert <KeyAlgorithm.RSA_2048: 'rsa-2048'> is <KeyAlgorithm.ED25519: 'ed25519'>",
+                "E        +  where <KeyAlgorithm.RSA_2048: 'rsa-2048'> = GeneratedKey(label='approval', algorithm=<KeyAlgorithm.RSA_2048: 'rsa-2048'>, public_key_pem='-----BEGIN PUBLIC KEY-----\\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwGNytjpln7a52bFAV92n\\nFJTMngVfAK8Qi8H+JmNCPz2Ka8aA4+Pre48Ic31zirEcPf7h/C1xVJMgDNXC76w7\\n+cWMOXKc8s0nTYQA5FONJseOi8OWqkwxnbCey3sZYLG0O8WxdrTisDkaXIOQDqNe\\n0jo/Nr9lPW3aiYIDsskexh+p",
+                "E        +  and   <KeyAlgorithm.ED25519: 'ed25519'> = KeyAlgorithm.ED25519"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

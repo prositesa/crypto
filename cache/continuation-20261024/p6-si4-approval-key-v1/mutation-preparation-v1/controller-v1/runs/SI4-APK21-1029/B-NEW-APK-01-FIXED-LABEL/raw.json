@@ -1,0 +1,53 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\B-NEW-APK-01-FIXED-LABEL\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:29:49.122201+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86312,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 14.4,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+              "kind": "failed",
+              "fingerprint": "0136ee06f8b94f98b1b19e6a5ce213a542829e27de0d616e89e9dcb4caa6f4f5",
+              "lines": [
+                "E       AssertionError: assert 'approval_other' == 'approval'",
+                "E",
+                "E         - approval",
+                "E         + approval_other"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=c2c6d688b2b82cb61868a3366e5947b64bd424837650ec6d355880b18c64b4b5 tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_explicit_create_persists_fixed_ed25519_identity_across_reopen ______
+
+world = World(directory=PosixPath('/scratch/basetemp/test_explicit_create_persists_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7ae6dbf4d940>, vault=<FileVault>)
+
+    def test_explicit_create_persists_fixed_ed25519_identity_across_reopen(world: World) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        generation = world.vault.generation()
+        public = producer.create()
+        assert public.label == _LABEL
+>       assert public.algorithm is KeyAlgorithm.ED25519
+E       AssertionError: assert <KeyAlgorithm.RSA_2048: 'rsa-2048'> is <KeyAlgorithm.ED25519: 'ed25519'>
+E        +  where <KeyAlgorithm.RSA_2048: 'rsa-2048'> = GeneratedKey(label='approval', algorithm=<KeyAlgorithm.RSA_2048: 'rsa-2048'>, public_key_pem='-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwGNytjpln7a52bFAV92n\nFJTMngVfAK8Qi8H+JmNCPz2Ka8aA4+Pre48Ic31zirEcPf7h/C1xVJMgDNXC76w7\n+cWMOXKc8s0nTYQA5FONJseOi8OWqkwxnbCey3sZYLG0O8WxdrTisDkaXIOQDqNe\n0jo/Nr9lPW3aiYIDsskexh+pW2yRuP8glWlZIqTYgt05TiGjUAkIgI0bskmdRjfn\nZakWCFUgDIUZbV/GUUbTurT+Wm3vTkvpL0OiEb/W50p5H5AvGzOTUXkTZu05GRGP\nLxmVfmCOURTZmosV5YObSnlBuzjxy/GLbc8Y6WxKC/l8Kgk8XupxarEDCzymHyL7\nCQIDAQAB\n-----END PUBLIC KEY-----\n', fingerprint_sha256='b1e151e499e0adf1e29df57c24edad3279afbf37de3f8ab3987615c8280c3168', generation=2).algorithm
+E        +  and   <KeyAlgorithm.ED25519: 'ed25519'> = KeyAlgorithm.ED25519
+
+tests/safebox/vault/test_approval_keys.py:75: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen
+1 failed in 1.46s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:30:13.028538+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86076, "steps": {"snapshot": {"exit": 0, "seconds": 14.5, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen", "kind": "failed", "fingerprint": "0149cc8bdde8951f3a945feb0592bddd0144395cd612ceb9c8a237efda9f9da0", "lines": ["E       AssertionError: assert <KeyAlgorithm.RSA_2048: 'rsa-2048'> is <KeyAlgorithm.ED25519: 'ed25519'>", "E        +  where <KeyAlgorithm.RSA_2048: 'rsa-2048'> = GeneratedKey(label='approval', algorithm=<KeyAlgorithm.RSA_2048: 'rsa-2048'>, public_key_pem='-----BEGIN PUBLIC KEY-----\\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwGNytjpln7a52bFAV92n\\nFJTMngVfAK8Qi8H+JmNCPz2Ka8aA4+Pre48Ic31zirEcPf7h/C1xVJMgDNXC76w7\\n+cWMOXKc8s0nTYQA5FONJseOi8OWqkwxnbCey3sZYLG0O8WxdrTisDkaXIOQDqNe\\n0jo/Nr9lPW3aiYIDsskexh+p", "E        +  and   <KeyAlgorithm.ED25519: 'ed25519'> = KeyAlgorithm.ED25519"]}], "skips": {}}}}}

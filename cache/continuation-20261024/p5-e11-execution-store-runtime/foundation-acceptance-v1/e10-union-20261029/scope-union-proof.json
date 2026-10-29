@@ -1,0 +1,40 @@
+{
+  "status": "EXACT_FINISHED_E10_GRANT_UNION_PURE_AST_READY_NOT_NATIVE",
+  "old_grants": 38,
+  "E10_grants": 44,
+  "new_exact_Sim_rows": 11,
+  "union_grants": 49,
+  "all_38_PR20_native_grant_AST_exact": true,
+  "all_11_new_E10_grant_AST_exact": true,
+  "PR20_scope_wholebyteinverse_after_removing_only_11_additions": true,
+  "restricted_independent_unique_literalpins": 47,
+  "restricted_pins_equal_actual_union": true,
+  "all_P20_only_SafeBox_OMS_dispatch_helper_and_test_AST_exact": true,
+  "all_E10_only_helper_and_test_AST_exact": true,
+  "tripwires_changed_old_functions": [
+    "test_nothing_that_trades_is_granted",
+    "test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+    "test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+    "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes"
+  ],
+  "tripwires_added_E10_functions": [
+    "_assert_e10_sim_expiry_catalog",
+    "_assert_e10_sim_expiry_data_context",
+    "test_e10_sim_expiry_data_context_is_exact",
+    "test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use"
+  ],
+  "conflict_decisions": [
+    "preservePR20dispatchindependentpins",
+    "preservePR20dispatchindependentpins",
+    "exactactualcount38+11=49",
+    "preservePR20dispatchindependentpins",
+    "retainbothmandatorycontextguards",
+    "retainbothdisjointcompletehelperandtestblocks"
+  ],
+  "source_pins": {
+    "tests/architecture/rules/scope.py": "3da128ada7eb68d2b3bd7a00c7ebdd340bc1c9495acca6b46f80e51b24713060",
+    "tests/architecture/test_tripwires.py": "f8c54dc1543a3de56b3aadaa67ecd7ac3d393fad9659fbe601c8876f4b51febf"
+  },
+  "literal_set_merge_normalization": "Removedsecondidentical5VenuePortsrows from mergedassertset only; everyexactold andnewrow retained, same20uniqueactualtradegrantset; no grant/assert predicate weakened"
+}

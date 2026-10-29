@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "--fix",
+    "src/trader_domain/paper_gap.py",
+    "src/trader/adapters/paper/gap_replay.py",
+    "tests/unit/paper/test_gap_replay.py"
+  ],
+  "exit": 1,
+  "stdout": "complex-structure: `_series` is too complex (14 > 12)\n  --> src\\trader\\adapters\\paper\\gap_replay.py:46:15\n   |\n44 |         )\n45 |\n46 |     async def _series(\n   |               ^^^^^^^\n47 |         self, window: PaperGapRange, *, mark: bool\n48 |     ) -> tuple[KlineBar | MarkPriceBar, ...]:\n   |\n\ntoo-many-branches: Too many branches (14 > 12)\n  --> src\\trader\\adapters\\paper\\gap_replay.py:46:15\n   |\n44 |         )\n45 |\n46 |     async def _series(\n   |               ^^^^^^^\n47 |         self, window: PaperGapRange, *, mark: bool\n48 |     ) -> tuple[KlineBar | MarkPriceBar, ...]:\n   |\n\nerror-suffix-on-exception-name: Exception name `PaperGapHistoryUnavailable` should be named with an Error suffix\n  --> src\\trader_domain\\paper_gap.py:16:7\n   |\n16 | class PaperGapHistoryUnavailable(ValueError):\n   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n17 |     \"\"\"The observed history cannot prove the complete requested closed window.\"\"\"\n   |\n\nFound 3 errors.\n",
+  "stderr": ""
+}

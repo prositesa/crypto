@@ -1,0 +1,23 @@
+{
+  "name": "B-NEW-APK-05-EXISTING-REPLACEMENT",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]"
+  ],
+  "expected_ids": [
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]"
+  ],
+  "outcomes": {
+    "failed": 3
+  },
+  "exit": 1,
+  "raw_sha256": "0f1ec5a46e8f6d04cfa204aa9634116f09adcb17df77d5a766d503abe73bf66c",
+  "log_sha256": "a34886f329282ce979f1f519956bf6b3d7058ca17e8da44f01a27f78b370777d",
+  "observation_sha256": "2fa7ee1ae53353d092395023008ae392bacb479ce833e89306f8181a4163fd04",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

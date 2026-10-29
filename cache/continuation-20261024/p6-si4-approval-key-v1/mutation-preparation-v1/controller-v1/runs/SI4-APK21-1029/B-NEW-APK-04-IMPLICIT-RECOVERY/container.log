@@ -1,0 +1,104 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=f8e6310636b063e520b779a9c94bbd2bb34438914bd71628bd8d09fc24f442ac tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read] tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign] tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private] tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta] tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_missing_identity_read_or_sign_never_generates[read] ___________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_missing_identity_read_or_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x76d96607da90>, vault=<FileVault>)
+operation = 'read'
+
+    @pytest.mark.parametrize("operation", ["read", "sign"])
+    def test_missing_identity_read_or_sign_never_generates(world: World, operation: str) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        before = (world.directory / "vault.tv1").read_bytes()
+        action = producer.public_key if operation == "read" else lambda: producer.sign(b"PUBLIC")
+        error = refusal(action)
+>       assert isinstance(error, KeyNotFoundError)
+E       assert False
+E        +  where False = isinstance(None, KeyNotFoundError)
+
+tests/safebox/vault/test_approval_keys.py:106: AssertionError
+___________ test_missing_identity_read_or_sign_never_generates[sign] ___________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_missing_identity_read_or_1/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x76d966079a90>, vault=<FileVault>)
+operation = 'sign'
+
+    @pytest.mark.parametrize("operation", ["read", "sign"])
+    def test_missing_identity_read_or_sign_never_generates(world: World, operation: str) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        before = (world.directory / "vault.tv1").read_bytes()
+        action = producer.public_key if operation == "read" else lambda: producer.sign(b"PUBLIC")
+        error = refusal(action)
+>       assert isinstance(error, KeyNotFoundError)
+E       assert False
+E        +  where False = isinstance(None, KeyNotFoundError)
+
+tests/safebox/vault/test_approval_keys.py:106: AssertionError
+___ test_partial_identity_read_and_sign_refuse_without_regeneration[private] ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_partial_identity_read_and0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x76d964be6850>, vault=<FileVault>)
+missing = 'private'
+
+    @pytest.mark.parametrize("missing", ["private", "meta"])
+    def test_partial_identity_read_and_sign_refuse_without_regeneration(
+        world: World, missing: str
+    ) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        producer.create()
+        world.vault.delete(_PRIVATE if missing == "private" else _META)
+        before = (world.directory / "vault.tv1").read_bytes()
+        expected = SecretNotFoundError if missing == "private" else KeyNotFoundError
+        for action in (producer.public_key, lambda: producer.sign(b"PUBLIC")):
+            error = refusal(action)
+>           assert isinstance(error, expected)
+E           AssertionError: assert False
+E            +  where False = isinstance(KeyExistsError('key pair already exists'), <class 'trader_safebox.vault.errors.SecretNotFoundError'>)
+
+tests/safebox/vault/test_approval_keys.py:138: AssertionError
+____ test_partial_identity_read_and_sign_refuse_without_regeneration[meta] _____
+
+world = World(directory=PosixPath('/scratch/basetemp/test_partial_identity_read_and1/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x76d964b74e90>, vault=<FileVault>)
+missing = 'meta'
+
+    @pytest.mark.parametrize("missing", ["private", "meta"])
+    def test_partial_identity_read_and_sign_refuse_without_regeneration(
+        world: World, missing: str
+    ) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        producer.create()
+        world.vault.delete(_PRIVATE if missing == "private" else _META)
+        before = (world.directory / "vault.tv1").read_bytes()
+        expected = SecretNotFoundError if missing == "private" else KeyNotFoundError
+        for action in (producer.public_key, lambda: producer.sign(b"PUBLIC")):
+            error = refusal(action)
+>           assert isinstance(error, expected)
+E           AssertionError: assert False
+E            +  where False = isinstance(KeyExistsError('key pair already exists'), <class 'trader_safebox.vault.errors.KeyNotFoundError'>)
+
+tests/safebox/vault/test_approval_keys.py:138: AssertionError
+_______ test_corrupt_identity_is_refused_without_repair_or_regeneration ________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_corrupt_identity_is_refus0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x76d964b75cd0>, vault=<FileVault>)
+
+    def test_corrupt_identity_is_refused_without_repair_or_regeneration(world: World) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        producer.create()
+        world.store(_META, b"SYNTHETIC-MALFORMED-PUBLIC-METADATA")
+        before = (world.directory / "vault.tv1").read_bytes()
+        for action in (producer.public_key, lambda: producer.sign(b"PUBLIC")):
+            error = refusal(action)
+>           assert isinstance(error, KeyRecordCorruptError)
+E           AssertionError: assert False
+E            +  where False = isinstance(KeyExistsError('key pair already exists'), KeyRecordCorruptError)
+
+tests/safebox/vault/test_approval_keys.py:149: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]
+FAILED tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]
+FAILED tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]
+FAILED tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]
+FAILED tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration
+5 failed in 1.69s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:31:00.155812+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86352, "steps": {"snapshot": {"exit": 0, "seconds": 13.7, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]", "kind": "failed", "fingerprint": "d2b8456bd9ebdc66e944bfc07d98cd3c26bb57e5e830c865fc50f0a8c305ded6", "lines": ["E       assert False", "E        +  where False = isinstance(None, KeyNotFoundError)"]}, {"id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]", "kind": "failed", "fingerprint": "d2b8456bd9ebdc66e944bfc07d98cd3c26bb57e5e830c865fc50f0a8c305ded6", "lines": ["E       assert False", "E        +  where False = isinstance(None, KeyNotFoundError)"]}, {"id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]", "kind": "failed", "fingerprint": "debb7e2550a255535fedfd054ffe75dcf053b83f8afe4abc771d393a2ce06706", "lines": ["E           AssertionError: assert False", "E            +  where False = isinstance(KeyExistsError('key pair already exists'), <class 'trader_safebox.vault.errors.SecretNotFoundError'>)"]}, {"id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]", "kind": "failed", "fingerprint": "dbe4eb38de5c32ec5365e945cf82d057a4698e761e0479b40f6a58192818a0b3", "lines": ["E           AssertionError: assert False", "E            +  where False = isinstance(KeyExistsError('key pair already exists'), <class 'trader_safebox.vault.errors.KeyNotFoundError'>)"]}, {"id": "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration", "kind": "failed", "fingerprint": "7aa50de0333da0be124e3d051d29ef9608784ebf994749411c38f37e7fbc79e0", "lines": ["E           AssertionError: assert False", "E            +  where False = isinstance(KeyExistsError('key pair already exists'), KeyRecordCorruptError)"]}], "skips": {}}}}}

@@ -1,0 +1,87 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\B-NEW-APK-04-IMPLICIT-RECOVERY\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:31:00.155812+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86352,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 13.7,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 5
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+              "kind": "failed",
+              "fingerprint": "d2b8456bd9ebdc66e944bfc07d98cd3c26bb57e5e830c865fc50f0a8c305ded6",
+              "lines": [
+                "E       assert False",
+                "E        +  where False = isinstance(None, KeyNotFoundError)"
+              ]
+            },
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+              "kind": "failed",
+              "fingerprint": "d2b8456bd9ebdc66e944bfc07d98cd3c26bb57e5e830c865fc50f0a8c305ded6",
+              "lines": [
+                "E       assert False",
+                "E        +  where False = isinstance(None, KeyNotFoundError)"
+              ]
+            },
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+              "kind": "failed",
+              "fingerprint": "debb7e2550a255535fedfd054ffe75dcf053b83f8afe4abc771d393a2ce06706",
+              "lines": [
+                "E           AssertionError: assert False",
+                "E            +  where False = isinstance(KeyExistsError('key pair already exists'), <class 'trader_safebox.vault.errors.SecretNotFoundError'>)"
+              ]
+            },
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+              "kind": "failed",
+              "fingerprint": "dbe4eb38de5c32ec5365e945cf82d057a4698e761e0479b40f6a58192818a0b3",
+              "lines": [
+                "E           AssertionError: assert False",
+                "E            +  where False = isinstance(KeyExistsError('key pair already exists'), <class 'trader_safebox.vault.errors.KeyNotFoundError'>)"
+              ]
+            },
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+              "kind": "failed",
+              "fingerprint": "7aa50de0333da0be124e3d051d29ef9608784ebf994749411c38f37e7fbc79e0",
+              "lines": [
+                "E           AssertionError: assert False",
+                "E            +  where False = isinstance(KeyExistsError('key pair already exists'), KeyRecordCorruptError)"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

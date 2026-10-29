@@ -1,0 +1,27 @@
+{
+  "name": "B-NEW-APK-04-IMPLICIT-RECOVERY",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration"
+  ],
+  "expected_ids": [
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration"
+  ],
+  "outcomes": {
+    "failed": 5
+  },
+  "exit": 1,
+  "raw_sha256": "f92052f1e7f8f0887b0b5f2600dbf2dfb4e94a35cd9fb21f0d5308a979f5ec32",
+  "log_sha256": "e04e2ebc2868225db0a3bbb2b96e607d3cd27f7a82f9be94841ee7d26e4a9ba6",
+  "observation_sha256": "e6a05d4f3a17b888458f72faad5bb13d056e74373819930a77d3fb745d63c969",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

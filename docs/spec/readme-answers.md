@@ -1418,3 +1418,17 @@ review, verified merge, required deployment, current HANDOFF and memory).
 ### 2026-10-29 — توقف ROOT وتسليم عمله إلى كلاودي
 
 أمر المستخدم ROOT بالتوقف وتسليم كل عمله غير المكتمل إلى كلاودي. يتوقف ROOT ووكلاؤه وفحوصه، ويكون Claude 85437152-55c0-479b-ac80-6607b16cd72c الخلف المعيّن لنفس عمل المرحلتين 5 و6، مع حفظ مصادر الفروع والأدلة والإصلاح الجاهز غير المطبّق في المسارات الحالية. لا يبدأ مسارًا أو ذاكرة بديلة ولا يعيد الناجح المؤهل دون سبب ملموس. تبقى مهام كلاودي القائمة وبقية المساعدين محفوظة، ولا يعد هذا إغلاقًا للمرحلتين أو تغييرًا لحسابات المنتج أو قبولًا لتداول LIVE أو طلبات مدفوعة أو نشر على الراوتر. نقطة الاستئناف الدقيقة في HANDOFF الحالي.
+
+
+## 2026-10-29 — Close the phases one after another: 5, then 6, 7, 8, 9, 10
+
+The user to Claude (session 85437152): «خلص بالتوازي كامل ٥ ثم ٦ ثم ٧ قم ٨ ثم ٩ ثم ١٠», then «مو بالتوازي اقصد ورا
+بعض» and «يعني اول شي خلص ٥ كامل ثم ٦ كامل ثم ٧ كامل ثم ٨ كامل ثم ٩ كامل ثم ١٠ كامل الى الاغلاق التام والنشر
+عالراوتر وكل شي».
+
+Claude finishes Phase 5 completely (full scope, authoritative gates, reviews, verified merges, deployment to the
+router, formal exit) before working on Phase 6, then Phase 6 before 7, and so on up to 10. Work on later phases
+stops meanwhile; their reviewed branches and PRs are kept unchanged and continued when their phase comes. Inside
+the phase being closed, independent slices may still run side by side. This replaces, for the order of work, the
+earlier 2026-10-29 rule that a phase among 7-19 closes as soon as it does not depend on 5/6. The closure contract
+itself is unchanged.

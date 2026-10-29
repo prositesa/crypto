@@ -9,7 +9,7 @@ import asyncio
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TYPE_CHECKING
 
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.settings import PaperSettings
@@ -77,6 +77,7 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
+    from trader_domain.paper_financial import PaperFinancialStore
     from collections.abc import AsyncIterator, Callable, Iterable
 
     from pydantic import BaseModel
@@ -124,6 +125,7 @@ class PaperVenue:
         store: PaperStore,
         intents: PaperIntentSource,
         waiter: Waiter,
+        *, financial_store: PaperFinancialStore | None = None,
     ) -> None:
         if (
             type(settings) is not PaperSettings
@@ -139,6 +141,11 @@ class PaperVenue:
             intents,
             waiter,
         )
+        if (settings.financial_policy_sha256 is None) != (financial_store is None):
+            raise ValueError("explicit financial policy and original Store port required together")
+        if financial_store is not None and id(financial_store) != id(store):
+            raise ValueError("financial and native Paper ports must use the same original Store")
+        self.financial_store = financial_store
         self._lock = asyncio.Lock()
         self._saved = store.latest(self.scope)
         self._state: PaperState | None = None
@@ -1018,6 +1025,17 @@ class PaperVenue:
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
         def fetch(cores: dict[InstrumentKey, VenueCore]) -> tuple[VenueBalance, ...]:
+            if self.financial_store is not None:
+                cut = self.financial_store.financial_cut()
+                if cut is None or cut.policy_sha256 != self.settings.financial_policy_sha256:
+                    raise ValueError("original committed Paper financial policy is unavailable")
+                return tuple(VenueBalance(
+                    scope=self.scope, asset=row.asset, wallet_balance=row.wallet,
+                    available_balance=row.available_cash,
+                    unrealized_pnl=row.unrealized_pnl,
+                    update_time_ms=cut.inputs.utc_ns // 1_000_000,
+                ) for row in cut.pools
+                    if row.venue is self.scope.venue_id and row.segment is self.scope.segment)
             assets = sorted({c.profile.margin_asset for c in cores.values()})
             return tuple(
                 VenueBalance(

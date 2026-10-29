@@ -2749,7 +2749,7 @@ _ACCOUNT_REASONS: Final = frozenset(
 )
 
 
-def _compare_withdrawals(c: _Comparison, v: _ReadView) -> None:
+def _compare_funds_outflow(c: _Comparison, v: _ReadView) -> None:
     """D5/RC-O09/INV-15: a WITHDRAW event halts and voids LIVE whatever the tolerance."""
     if any(e.reason_raw in _WITHDRAW_REASONS for e in v.packet.account_events):
         c.emit(
@@ -2789,7 +2789,7 @@ def _explained_flows(v: _ReadView, asset: str) -> tuple[Decimal, ...]:
 
 
 def _compare_wallet(c: _Comparison, v: _ReadView) -> None:
-    _compare_withdrawals(c, v)
+    _compare_funds_outflow(c, v)
     if v.balances is None:
         c.emit(DriftRule.D5, v.scope, None, ReconKind.UNKNOWN, "RC-O09")
     for pool in (p for p in c.local.expected_pools if p.venue is v.listing):

@@ -304,7 +304,7 @@ def _ownership_history(
     order_sequences: tuple[tuple[str, int], ...],
 ) -> tuple[tuple[OwnershipPositionObservation, ...], tuple[tuple[str, int], ...]]:
     audit = Audit(writer, clock)
-    verified = audit.verify()
+    verified = audit.verify_new()
     observations = []
     projections: dict[str, tuple[OrderRow, int, int]] = {}
     for values in writer.query(

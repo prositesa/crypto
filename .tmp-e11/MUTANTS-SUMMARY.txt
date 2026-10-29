@@ -1,0 +1,51 @@
+E11 mutation review (dispatch / oms / rate / intake / outbox / trade_wiring / production_ports / trade_rates)
+Runner: Linux leg B container, scratch driver test_e11_mutation_driver.py + catalogue e11_mutants.py (copies here).
+Each mutant edits the container's /work snapshot only, byte-exact restore checked by SHA-256 (all 20 true).
+Stages: a targeted test first, then the whole relevant files, --maxfail=1. Pristine control = the leg A/B runs
+of the same tree (control runs inside the driver disabled to save ~1 h; see legA-1.log, legA-final.log, legB-final.log).
+
+BEFORE (tree da3339378 = the 5 finding fixes + their tests): 20 mutants, 16 KILLED, 4 SURVIVED
+  M01 dispatch: handoff exactly at the send cutoff allowed                KILLED
+  M02 dispatch: no cutoff re-check after the tx2 claim                    KILLED
+  M03 dispatch: write deadline runs to the stored horizon                 KILLED
+  M04 dispatch: order quantity binding dropped                            KILLED
+  M05 dispatch: unclassified write failure called NOT_SENT                KILLED
+  M06 oms: UNKNOWN outcome closes the SENT dispatch                       KILLED
+  M07 oms: never-sent fact accepted on a non-CREATED order                KILLED
+  M08 oms: a partial fill closes the dispatch                             KILLED
+  M09 oms: stale-order CAS ignores cum_qty                                SURVIVED
+  M10 rate: CORE_REDUCE refuses at exactly its cap                        KILLED
+  M11 rate: refunded admission keeps its CORE_REDUCE charge               KILLED
+  M12 rate: exchange order counter ignored                                KILLED
+  M13 intake: MANUAL may move the stop of an AI position                  KILLED
+  M14 intake: a stale prior answer can be rechecked                       KILLED
+  M15 ownership: foreign position on the intent's own symbol ignored      KILLED
+  M16 ownership: a REJECTED order still occupies its symbol               KILLED
+  M17 context: a closed dispatch row is still handed to the face          SURVIVED
+  M18 context: SENT data readable until the horizon itself                SURVIVED
+  M19 rates: a READ fault refunded as if zero bytes left                  KILLED
+  M20 outbox: a sequence gap is delivered                                 SURVIVED
+log: mutants-before-legB.log
+
+Tests added for the survivors (commit 850d9e5d8):
+  M09 tests/unit/execution/test_oms_fills.py::test_caller_snapshot_with_another_cumulative_quantity_is_stale
+  M17 tests/unit/execution/test_dispatch.py::test_closed_dispatch_row_is_never_handed_to_the_face[NOT_SENT|OUTCOME]
+  M18 tests/unit/execution/test_dispatch.py::test_stale_signing_window_refuses_before_the_stored_request_is_decoded
+      (M18 is otherwise behaviour-equivalent: the post-read check also refuses; the test pins that a stale
+       row is refused before its request is decoded)
+  M20 tests/unit/bus/test_outbox.py::test_a_sequence_gap_is_never_delivered_or_acknowledged
+
+AFTER (tree 850d9e5d8, survivors re-run): M09, M17, M18, M20 all KILLED, each by its new test.
+=> 20/20 KILLED, 0 SURVIVED.
+log: mutants-after-legB.log
+
+CORRECTION for M20: in the first AFTER run the new outbox test failed on the pristine tree too
+(ExecutionStoreRuntime.outbox returns a fresh Outbox per access, so the patch never reached the Bus;
+seen in legA-final.log), so that kill was not valid. Fixed in e8d0f8d61; re-run outbox-m20-legB.log:
+pristine tests/unit/bus/test_outbox.py 6 passed in the same container, then M20 KILLED by the fixed test.
+M09/M17/M18 tests passed on the pristine tree in legA-final/legB-final, so their kills stand.
+FINAL: 20 mutants, 20 KILLED, 0 SURVIVED (before: 16 killed / 4 survived).
+
+Final Linux runs (merged tree incl. origin a31abf790):
+  legA-final.log: 853 passed, 1 failed (the M20 test before e8d0f8d61); outbox-legA.log after the fix: 6 passed
+  legB-final.log: 854 passed, 0 failed; outbox-m20-legB.log: 6 outbox passed + driver

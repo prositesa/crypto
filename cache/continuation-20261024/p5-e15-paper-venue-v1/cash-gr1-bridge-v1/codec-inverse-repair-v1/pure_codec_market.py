@@ -41,6 +41,7 @@ rigfn=next(n for n in parsed("tests/unit/paper/test_financial_root.py").body if 
 policyassign=next(n for n in ast.walk(rigfn) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="policy" for t in n.targets))
 exec(compile(ast.Module(body=[policyassign],type_ignores=[]),"actual_financial_rig::policy","exec"),ns)
 from trader_domain.paper_financial import encode_financial,decode_financial,derive_financial,FinancialError,PaperFinancialPolicy,PaperFinancialInputs,PaperPoolPrice,PaperFundingForecast,PaperIntentFinancial,PaperCashFlow
+from trader_domain.paper_ports import encode_transition
 from trader_domain.paper_cash import PaperCashPart,PaperCashScalarUnavailableError,asset_dimensions
 policy=ns["policy"];original_maps=(policy.ceilings.values,policy.ceilings.f_v,policy.steps.venues)
 assert any(type(v) is MappingProxyType for v in original_maps)
@@ -75,7 +76,7 @@ term=PaperIntentFinancial(dispatch_key=req.dispatch_key,is_fast=False,declared_s
 flow=PaperCashFlow(flow_id="PUBLIC-PURE-NEGATIVE-VIRTUAL-FLOW",venue=p.capabilities.scope.venue_id,pool_id=policy.pools[0].pool_id,amount=Decimal('-.01'),usd_price=Decimal(20000),utc_ns=clock.now_utc_ns(),source="PUBLIC-EXPLICIT-VIRTUAL-CAPITAL")
 cut=derive_financial(policy,first,secondtransition,inputs((term,),(flow,)))
 encoded=encode_financial(cut);decoded=decode_financial(encoded);assert encode_financial(decoded)==encoded
-assert decoded.transition_sha256==hashlib.sha256(ns["encode_transition"](secondtransition)).hexdigest()
+assert decoded.transition_sha256==hashlib.sha256(encode_transition(secondtransition)).hexdigest()
 assert decoded.previous_sha256==hashlib.sha256(encode_financial(first)).hexdigest()
 assert type(decoded.account_graph.registered_authorities) is MappingProxyType
 assert decoded.account_graph.book is ns["RiskBook"].PAPER

@@ -59,7 +59,10 @@ never carries them, is unchanged. None means "not recorded", never a safe value:
 ``budget_class`` from ``authority_kind`` (K38: an ARMING, and the lab's assumed arming that stands
 for one, draws on the FAST budget; a brain PLAN on the NORMAL one), and the schema refuses a class
 that disagrees with the kind, a size factor without an authority, and a ``not_after_utc_ns`` after
-the authority's valid_until. What a class or a factor does to the size is the engine's
+the authority's valid_until. The class IN FORCE is always the one of the authority kind
+(``TradeIntent.derived_budget_class``), never the record: an ARMING intent that omits the record
+draws on the FAST budget all the same (the engine is the last line of defence and does not trust
+its producer to fill the field). What a class or a factor does to the size is the engine's
 (``risk_evaluate``: the FAST hard limits ``risk.limits.fast.*`` and the clip chain).
 """
 
@@ -918,11 +921,19 @@ class TradeIntent(_Spec):
         return _ENTRY_DIRECTIONS.get(self.action)
 
     @property
+    def derived_budget_class(self) -> BudgetClass:
+        """The budget class in force (OP2, K38): the one Core derives from the authority kind,
+        FAST for an ARMING and for the lab's assumed arming that stands for one, NORMAL for a brain
+        PLAN and for an intent without a brain authority. The recorded ``budget_class`` is only a
+        record of it (the schema refuses one that differs), so omitting it changes nothing."""
+        kind = self.authority_kind
+        return BudgetClass.NORMAL if kind is None else BUDGET_CLASS_OF[kind]
+
+    @property
     def fast_budget(self) -> bool:
-        """True when the recorded budget class is FAST (OP2): the engine then applies the FAST
-        hard limits ``risk.limits.fast.*`` to a risk-increasing intent. The schema has already
-        checked that the class is the one of the authority kind (K38)."""
-        return self.budget_class is BudgetClass.FAST
+        """True when the intent draws on the FAST budget (``derived_budget_class``): the engine
+        then applies the FAST hard limits ``risk.limits.fast.*`` to a risk-increasing intent."""
+        return self.derived_budget_class is BudgetClass.FAST
 
 
 _ENTRY_DIRECTIONS: Final[Mapping[IntentAction, PositionDirection]] = MappingProxyType(

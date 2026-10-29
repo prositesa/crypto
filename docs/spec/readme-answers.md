@@ -1359,3 +1359,33 @@ Asked four questions (Claude 85437152), the user answered:
    longer served) and real calls on his subscription quota for the canary, the acceptance cycle and the
    quota/model captures, and enabling Gemini for the discussion. RouterOS container commands (BR0-BR5)
    and every sign-in remain acts he performs himself when Claude gives them to him.
+
+
+## 2026-10-29 — Phases close as soon as they do not depend on 5/6; every pending PR; Claude also takes 11-19
+
+Three messages from the user to Claude (session 85437152), the same afternoon:
+1. «اذا مافي شي يعتمد على ٥ و ٦ قفلها كامل لاتعتمد عليهم» (in reply to "the formal closure of 7-10
+   comes after 5 and 6 close"). This replaces answer 1 of the previous section. A phase among 7-10, or a
+   part of one, that does not actually depend on phases 5 or 6 (on code, a runtime component or evidence
+   those phases produce) is closed fully now, its formal exit included, without waiting for the formal
+   exit of phases 5 and 6. This amends M§84 ("Do not move to the next phase until the previous phase
+   passes its tests") and the README phase rule for these phases. A part that really needs a phase 5 or
+   6 component waits for that named component only (recorded exactly in HANDOFF), never for the whole
+   phase.
+2. «وشوف معك كل شي معلق بال pull ابدا قفل المعلقات». Claude reviews every open pull request and drives
+   each to a verified merge, or to a recorded close when it only preserved work that now lives in another
+   pull request. Pull requests whose owner is actively working (ROOT Codex on phases 5 and 6: PR20, PR25,
+   PR41) stay with that owner; Claude does not push to them.
+3. «ابدا برضو قفل من ١١ الى ١٩ اقفال تام وانهاء تام لكل اللي مقفل». Claude also takes phases 11 (position
+   management) to 19 (crash recovery) to complete closure, with the independence rule of point 1 (a phase
+   or part that does not depend on a still-open phase closes now; a real dependency waits only for the
+   named component). This takes over Codex's idle claim on phases 11-16 (PR28, no progress since
+   2026-10-27) and Kimi Code's claims on phases 17-19 (PR26, PR27, PR29, PR33, PR36; Kimi idle since
+   2026-10-29 03:03 at its provider's usage limit) under the six-hour rule of AGENTS.md section 3. Their
+   branches and evidence are continued, not discarded. Phase 20 is not part of this request: its pull
+   requests PR30 and PR34 fall under point 2 only (bounded pieces, no phase-20 exit).
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent
+integrated review, verified merge, required deployment, current HANDOFF and memory), and it authorizes
+no LIVE trading. Router commands, sign-ins and paid steps stay his acts as before. The user_approval
+row of each phase exit is still his and is asked when that exit is reached.

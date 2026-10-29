@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,7 @@ from trader_domain.paper_ports import (
     PaperIntentContext,
     PaperState,
     PaperTransition,
+    encode_state,
     native_facts,
 )
 from trader_domain.risk_book import RiskScope
@@ -716,7 +718,7 @@ async def persist_pooled_cores(
             scope=state.scope,
             operation_id=f"PUBLIC-POOLED-EXACT-{revision}",
             operation=operation,
-            input_digest="8" * 64,
+            input_digest=sha256(encode_state(state)).hexdigest(),
             expected_revision=revision,
             utc_ns=f.r.clock.now_utc_ns(),
             state=state,
@@ -763,7 +765,7 @@ def test_actual_pooled_wallet_margin403_original_components_share_full_audit_and
                 )
                 for p in f.r.settings.profiles
             )
-            await persist_pooled_cores(f, cores, "GENESIS", 0, ())
+            await f.r.venue.balances(deadline_ns=DEADLINE)
             contexts = []
             for index, core in enumerate(cores, 1):
                 core.observe(

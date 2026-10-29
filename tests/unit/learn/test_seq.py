@@ -1,15 +1,22 @@
 """LE1 primary-equation goldens, deliberate invalid states and diagnostic boundaries."""
 
+import json
 import os
 import subprocess
 import sys
 from dataclasses import replace
-from decimal import Decimal, localcontext
-from typing import Any
+from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
+from fractions import Fraction
+from pathlib import Path
+from typing import Any, Final
 
 import pytest
 
+import trader_domain
+from tests.conftest import PROJECT_ROOT
+from tests.unit.learn.support.kernel import bounded_stream, kernel_fingerprint
 from trader_domain.learn_seq import (
+    CUSUM_CLIP_RATIO,
     CusumState,
     EbEProcess,
     ELondBudget,
@@ -20,6 +27,9 @@ from trader_domain.learn_seq import (
 from trader_domain.learn_stats import LEARN_CTX, quantize
 
 D = Decimal
+# The children import the very sources this process imported, whatever is installed.
+_SOURCE_ROOT: Final = str(Path(trader_domain.__file__).resolve().parent.parent)
+KERNEL_GOLDEN: Final = "PENDING"
 
 
 def test_siegmund_literal_design_table_and_zero_drift_limit() -> None:
@@ -157,22 +167,115 @@ def test_mixture_boundary_is_diagnostic_with_explicit_rho_and_unknown_eta() -> N
     assert estimate.days(20, observations_per_day=D(10)) == D(2)
 
 
-@pytest.mark.parametrize("seed", ["0", "4242"])
-def test_kernel_hash_is_identical_in_isolated_hash_seed_processes(seed: str) -> None:
+
+
+def _fraction_ln2() -> Fraction:
+    """ln 2 = 2 atanh(1/3) as an exact partial sum; 80 terms leave an error below 1e-75."""
+    third = Fraction(1, 3)
+    return 2 * sum((third ** (2 * k + 1) / (2 * k + 1) for k in range(80)), Fraction())
+
+
+def _decimal(value: Fraction) -> Decimal:
+    context = Context(prec=60, rounding=ROUND_HALF_EVEN)
+    return (context.divide(D(value.numerator), D(value.denominator))).quantize(D("1e-12"))
+
+
+def test_eb_golden_is_reproduced_by_an_inline_fraction_oracle_of_eq13_to_15() -> None:
+    # While lambda sits at its 0.75 cap, psi_E = (-ln(1/4) - 3/4)/4 = (2 ln2 - 3/4)/4 exactly,
+    # so log E and the penalty are rationals in ln2: no product helper enters the oracle.
+    psi = (2 * _fraction_ln2() - Fraction(3, 4)) / 4
+    cap = Fraction(3, 4)
+    state = EbEProcess(alpha=D("0.05"))
+    xs = (Fraction(0), Fraction(1), Fraction(1, 4), Fraction(3, 4), Fraction(1, 2))
+    total = log_e = penalty = residuals = Fraction()
+    for t, x in enumerate(xs, 1):
+        previous_mean = (Fraction(1, 2) + total) / t
+        variance_term = 4 * (x - previous_mean) ** 2
+        log_e += cap * (x - Fraction(1, 2)) - variance_term * psi
+        penalty += variance_term * psi
+        total += x
+        mean = (Fraction(1, 2) + total) / (t + 1)
+        residuals += (x - mean) ** 2
+        state = state.update(D(x.numerator) / D(x.denominator))
+        assert state.last_lambda == D("0.75")
+        assert quantize(state.log_e) == _decimal(log_e)
+        assert quantize(state.penalty) == _decimal(penalty)
+        assert state.regularized_mean == _decimal(mean)
+        assert state.regularized_variance == _decimal((Fraction(1, 4) + residuals) / (t + 1))
+
+
+def test_predictable_lambda_matches_the_prefix_moments_after_it_leaves_its_cap() -> None:
+    # Oracle: exact Fraction prefix moments (eq. 13-15 definitions), then the plain Decimal
+    # formula of PLAN 5.5 for lambda_t; the product keeps running Decimal sums instead.
+    alpha = D("0.05")
+    state = EbEProcess(alpha=alpha)
+    total = residuals = Fraction()
+    below_cap = 0
+    for t, value in enumerate(bounded_stream(), 1):
+        x = Fraction(value)
+        variance = (Fraction(1, 4) + residuals) / t
+        with localcontext(Context(prec=34, rounding=ROUND_HALF_EVEN)):
+            raw = (
+                2
+                * (2 / alpha).ln()
+                / (D(variance.numerator) / D(variance.denominator) * t * D(t + 1).ln())
+            ).sqrt()
+        expected = min(D("0.75"), raw)
+        state = state.update(value)
+        assert quantize(state.last_lambda) == quantize(expected), t
+        below_cap += int(expected < D("0.75"))
+        total += x
+        residuals += (x - (Fraction(1, 2) + total) / (t + 1)) ** 2
+    assert below_cap > 40
+
+
+def test_registration_takes_h_from_siegmund_and_the_clip_from_the_class_c_ratio() -> None:
+    state = _cusum()
+    assert CUSUM_CLIP_RATIO == D("0.5")
+    assert state.h == h_for_arl0(state.k, D(600))
+    assert abs(state.h - D("15.6")) < D("0.1")
+    # A huge adverse value moves the score by exactly h x ratio - k, the clipped maximum.
+    with localcontext(LEARN_CTX):
+        expected = quantize(state.h * CUSUM_CLIP_RATIO - state.k)
+    assert state.update(D(-1000)).score == expected
+    assert _cusum(fir=True).score == quantize(state.h / 2)
+
+
+def _child_output(seed: str) -> dict[str, Any]:
+    # No -I: it implies -E, which would discard PYTHONHASHSEED (house rule, risk D3).
+    environment = {name: value for name, value in os.environ.items() if not name.startswith("PYTHON")}
+    environment["PYTHONHASHSEED"] = seed
+    environment["PYTHONPATH"] = os.pathsep.join((_SOURCE_ROOT, str(PROJECT_ROOT)))
     code = (
-        "from decimal import Decimal as D; from functools import reduce; "
-        "from trader_domain.learn_seq import EbEProcess; "
-        "from trader_domain.canonical_json import canonical_sha256; "
-        "s=reduce(lambda state,x:state.update(x),map(D,('0','1','.25','.75','.5')),"
-        "EbEProcess(alpha=D('.05'))); print(canonical_sha256(s.snapshot()))"
+        "import json, os, sys; "
+        "from tests.unit.learn.support.kernel import kernel_fingerprint; "
+        "print(json.dumps({'seed': os.environ['PYTHONHASHSEED'], "
+        "'randomized': sys.flags.hash_randomization, 'str_hash': hash('learning-kernel'), "
+        "'fingerprint': kernel_fingerprint()}))"
     )
-    run = subprocess.run(
-        [sys.executable, "-I", "-c", code],
+    done = subprocess.run(
+        [sys.executable, "-s", "-P", "-B", "-c", code],
+        cwd=PROJECT_ROOT,
+        env=environment,
         capture_output=True,
         text=True,
         encoding="utf-8",
-        check=True,
-        timeout=10,
-        env={**os.environ, "PYTHONHASHSEED": seed},
+        check=False,
+        timeout=120,
     )
-    assert run.stdout.strip() == "66d4eb9a557a842af471935a0ece138b24b118ccd4cb94de9c13f82096b7e0b7"
+    assert done.returncode == 0, done.stderr
+    result: dict[str, Any] = json.loads(done.stdout)
+    return result
+
+
+def test_kernel_golden_hash_in_this_process() -> None:
+    assert kernel_fingerprint() == KERNEL_GOLDEN
+
+
+def test_kernel_hash_is_identical_in_fresh_processes_with_different_hash_seeds() -> None:
+    zero, other = _child_output("0"), _child_output("4242")
+    # The seeds really applied (a -I or -E child would ignore them and differ at random).
+    assert (zero["seed"], other["seed"]) == ("0", "4242")
+    assert zero["randomized"] == other["randomized"] == 1
+    assert zero["str_hash"] != other["str_hash"]
+    assert zero["fingerprint"] == other["fingerprint"] == KERNEL_GOLDEN

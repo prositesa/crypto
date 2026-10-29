@@ -393,6 +393,60 @@ def test_symbol_throttle_has_a_real_bounded_expiry(until: int) -> None:
         apply_change(manifest(), p)
 
 
+def test_symbol_throttle_is_added_for_an_unlisted_symbol_in_canonical_order() -> None:
+    # PLAN3.1 L7: TIGHTEN "add". The first throttle of a symbol is an addition, old factor one.
+    add = SymbolChange(symbol="ADAUSDT", old=D(1), new=D(0), until_ns=500)
+    result = apply_change(
+        manifest(),
+        proposal(add, LearnLayer.SYMBOL_THROTTLE, Direction.TIGHTEN, freeze=FreezeMode.HOLD),
+    )
+    assert tuple(x.symbol for x in result.manifest.symbol_throttles) == ("ADAUSDT", "BTCUSDT")
+    assert result.manifest.symbol_throttles[0] == SymbolThrottle(symbol="ADAUSDT", m=D(0), until_ns=500)
+    assert m_learn_of(result.manifest, cell(), "ADAUSDT", cell().family, 1, now_ns=499) == 0
+    assert m_learn_of(result.manifest, cell(), "ADAUSDT", cell().family, 1, now_ns=500) == 1
+    with pytest.raises(ValueError, match="stale"):
+        apply_change(
+            manifest(),
+            proposal(
+                changed(add, old=D("0.5")), LearnLayer.SYMBOL_THROTTLE, Direction.TIGHTEN
+            ),
+        )
+    with pytest.raises(ValueError, match="adding a throttle"):
+        apply_change(
+            manifest(),
+            proposal(changed(add, new=D(1)), LearnLayer.SYMBOL_THROTTLE, Direction.NEUTRAL),
+        )
+
+
+def test_an_expired_symbol_throttle_is_factor_one_and_a_new_one_is_a_tighten() -> None:
+    expired = changed(
+        manifest(), symbol_throttles=(SymbolThrottle(symbol="BTCUSDT", m=D("0.5"), until_ns=5),)
+    )
+    # Effect at 10 is after the expiry at 5: the in-force factor is one, not the stored 0.5.
+    stale = SymbolChange(symbol="BTCUSDT", old=D("0.5"), new=D("0.5"), until_ns=20)
+    with pytest.raises(ValueError, match="stale"):
+        apply_change(
+            expired,
+            proposal(
+                stale, LearnLayer.SYMBOL_THROTTLE, Direction.NEUTRAL, before_hash=expired.digest()
+            ),
+        )
+    again = changed(stale, old=D(1))
+    result = apply_change(
+        expired,
+        proposal(
+            again,
+            LearnLayer.SYMBOL_THROTTLE,
+            Direction.TIGHTEN,
+            before_hash=expired.digest(),
+            freeze=FreezeMode.HOLD,
+        ),
+    )
+    assert result.manifest.symbol_throttles == (
+        SymbolThrottle(symbol="BTCUSDT", m=D("0.5"), until_ns=20),
+    )
+
+
 def test_parameter_step_creates_a_distinct_version_and_half_size_probation() -> None:
     p = proposal(param_change(), LearnLayer.RULE_PARAM, Direction.TIGHTEN)
     result = apply_change(manifest(), p, specs=(spec(),), versions=(version(),))
@@ -506,7 +560,8 @@ def test_adapt_view_book_scope_missing_factors_and_expiry() -> None:
         context.prec = 1
         assert view.multiplier(cell(), "BTCUSDT", cell().family, 1, now_ns=999) == D("0.0625")
     assert view.multiplier(cell(), "BTCUSDT", cell().family, 1, now_ns=1000) == D("0.125")
-    assert view.multiplier(cell(), "ETHUSDT", cell().family, 1, now_ns=999) is None
+    # The L7 map lists throttles only: an unlisted symbol carries no throttle, not UNKNOWN.
+    assert view.multiplier(cell(), "ETHUSDT", cell().family, 1, now_ns=999) == D("0.125")
     assert view.version("lineage", RiskBook.LIVE) is None
     assert view.version("lineage", RiskBook.PAPER) == "rv_" + BODY
     assert view.state(cell()) == current.cells[0]

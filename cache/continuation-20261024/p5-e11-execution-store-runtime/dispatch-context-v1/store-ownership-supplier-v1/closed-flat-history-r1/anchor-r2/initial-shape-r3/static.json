@@ -1,0 +1,48 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "1 file reformatted, 1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\initial-shape-r3\\mypy-cache",
+      "src/trader/store/repos/execution.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 1,
+    "stdout": "src\\trader\\store\\repos\\execution.py:291: error: Argument 2 to \"_ownership_order_projection\" has incompatible type \"int | float | str | bytes | None\"; expected \"str\"  [arg-type]\nFound 1 error in 1 file (checked 2 source files)\n",
+    "stderr": ""
+  }
+]

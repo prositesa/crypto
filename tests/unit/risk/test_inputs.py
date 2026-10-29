@@ -1029,9 +1029,13 @@ LEGACY_NONE_FIELDS: Final = frozenset(
         ("RiskInputs", "settlement"),
         ("RiskInputs", "basis"),
         ("RiskInputs", "settlement_history"),
+        ("RiskInputs", "fast_use"),
+        ("LiquidityFacts", "bid_depth"),
+        ("LiquidityFacts", "ask_depth"),
     }
 )
-"""KR1/KR12's exact legacy-byte exceptions: absent is UNKNOWN and omitted, never a safe value."""
+"""KR1/KR12's exact legacy-byte exceptions and the three of Phase 10 task OP2: absent is UNKNOWN
+and omitted, never a safe value."""
 
 
 def test_no_input_field_has_a_default_or_a_float() -> None:

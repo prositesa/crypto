@@ -81,6 +81,10 @@ class GapReplayResult:
     window: PaperGapRange
     actual_processed_cut_ns: int
     history_coverage: Literal["REQUESTED_WHOLE_BARS_ONLY"] = "REQUESTED_WHOLE_BARS_ONLY"
+    synthetic_policy: Literal["OHLC_ADVERSE_V1"] = "OHLC_ADVERSE_V1"
+    simultaneous_risk_policy: Literal["NATIVE_LIQUIDATION_BEFORE_TRIGGER"] = (
+        "NATIVE_LIQUIDATION_BEFORE_TRIGGER"
+    )
     funding_coverage: Literal["SUPPLIED_ALIGNED_PRINTS_ONLY"] = "SUPPLIED_ALIGNED_PRINTS_ONLY"
 
 
@@ -121,6 +125,7 @@ class GapReplayCore(VenueCore):
         self._gap_phase: Phase = "ALL"
         self._gap_current_stop: CoreAlgo | None = None
         self._gap_accepted_stop: OrderRequest | None = None
+        self._gap_selected_algo: str | None = None
         self._gap_provenance: list[GapFillProvenance] = []
 
     def replay_gap(
@@ -271,26 +276,91 @@ class GapReplayCore(VenueCore):
 
     def _move(self, start: Decimal, end: Decimal, contract: Decimal, reference: Reference) -> None:
         self._gap_reference = reference
-        thresholds = {start, end}
-        for row in self.algos.values():
-            trigger = row.request.trigger_price
-            if (
-                row.status is AlgoStatus.NEW
-                and trigger is not None
-                and min(start, end) <= trigger <= max(start, end)
-            ):
-                thresholds.add(trigger)
-        boundary = self.liquidation_price()
-        if boundary is not None and min(start, end) <= boundary <= max(start, end):
-            thresholds.add(boundary)
-        for mark in sorted(thresholds, reverse=end < start):
-            self._frame(mark, contract)
-            self._gap_phase = "ENTRIES"
-            self.advance()
+        self._frame(start, contract)
+        self._gap_phase = "ENTRIES"
+        self.advance()
+        self._gap_phase = "STOPS"
+        self._settle_ready()
+        self._observe_algo_states(start)
+        if self.liquidation_price() is None:
             self._check_liquidation(gap_replay=True)
-            self._gap_phase = "STOPS"
-            self._gap_triggers()
-            self._settle_ready()
+        cursor = start
+        attempted: set[str] = set()
+        while candidates := self._crossings(start, cursor, end, attempted):
+            # Stable secondary ordering is the explicit native adverse fallback:
+            # exact ties liquidate before a stop, then stop before take-profit.
+            candidates.sort(key=lambda token: (token[1], token[2] or ""))
+            candidates.sort(key=lambda token: token[0], reverse=end < start)
+            coordinate, _, identity = candidates[0]
+            # A computed coordinate is an ordering fact, never a market price.
+            # Native risk and price guards receive the source OHLC reference.
+            self._frame(end, contract)
+            if identity is None:
+                quantity = self.quantity
+                risk_mark = min(start, end) if quantity > 0 else max(start, end)
+                self._frame(risk_mark, contract)
+                self._check_liquidation(gap_replay=True)
+                if self.quantity == quantity:
+                    raise PaperGapHistoryUnavailableError(
+                        "native adverse liquidation coordinate did not produce its native close"
+                    )
+            else:
+                attempted.add(identity)
+                self._gap_triggers(identity, coordinate)
+                self._settle_ready()
+            cursor = coordinate
+        self._frame(end, contract)
+        self._observe_algo_states(end)
+        self._gap_triggers()  # Native conditional expiry only; no unselected trigger.
+        if self.liquidation_price() is None:
+            self._check_liquidation(gap_replay=True)
+
+    def _observe_algo_states(self, mark: Decimal) -> None:
+        for identity, row in tuple(self.algos.items()):
+            if row.status is AlgoStatus.NEW:
+                updated, _ = super()._triggered(row, mark)
+                self.algos[identity] = updated
+
+    def _trigger_coordinate(self, row: CoreAlgo, start: Decimal, end: Decimal) -> Decimal | None:
+        first, at_start = super()._triggered(row, start)
+        if at_start:
+            return start
+        last, at_end = super()._triggered(first, end)
+        if not at_end:
+            return None
+        if row.request.trigger_price is not None:
+            return row.request.trigger_price
+        extreme, callback = last.extreme, row.request.callback_rate
+        if extreme is None or callback is None:
+            raise ValueError("native trailing crossing needs its actual extreme and callback")
+        # This is the comparison coordinate of the original native predicate,
+        # not new booking math or an observed market value. It can exceed the
+        # 40-digit input precision and must never enter MarketFrame.
+        with localcontext(_MATH):
+            return extreme * (
+                1 + callback / 100 if row.request.side is Side.BUY else 1 - callback / 100
+            )
+
+    def _crossings(
+        self, start: Decimal, cursor: Decimal, end: Decimal, attempted: set[str]
+    ) -> list[tuple[Decimal, int, str | None]]:
+        tokens: list[tuple[Decimal, int, str | None]] = []
+        # Recomputed after every action: a closed position has no stale boundary.
+        boundary = self.liquidation_price()
+        if boundary is not None:
+            already_crossed = boundary >= cursor if self.quantity > 0 else boundary <= cursor
+            if already_crossed:
+                tokens.append((cursor, 0, None))
+            elif min(cursor, end) <= boundary <= max(cursor, end):
+                tokens.append((boundary, 0, None))
+        for identity, row in self.algos.items():
+            if row.status is not AlgoStatus.NEW or identity in attempted:
+                continue
+            coordinate = self._trigger_coordinate(row, start, end)
+            if coordinate is not None and min(cursor, end) <= coordinate <= max(cursor, end):
+                priority = 1 if row.request.algo_type in _STOP_TYPES else 2
+                tokens.append((coordinate, priority, identity))
+        return tokens
 
     def _release_exits(self) -> None:
         self._gap_phase = "ALL"
@@ -339,7 +409,9 @@ class GapReplayCore(VenueCore):
         finally:
             self._gap_accepted_stop = previous
 
-    def _gap_triggers(self) -> None:
+    def _gap_triggers(
+        self, selected_algo: str | None = None, coordinate: Decimal | None = None
+    ) -> None:
         # Same native trigger/child validation, with explicit stop-before-TP ties.
         self.algos = dict(
             sorted(
@@ -349,7 +421,8 @@ class GapReplayCore(VenueCore):
         original = self.frame
         if original is None:
             return
-        self._gap_trigger_mark = original.mark_price
+        self._gap_selected_algo = selected_algo
+        self._gap_trigger_mark = original.mark_price if coordinate is None else coordinate
         self.frame = replace(original, mark_price=self._reference_mark())
         try:
             # Trigger ordering uses the modeled crossing, while priceProtect
@@ -358,10 +431,14 @@ class GapReplayCore(VenueCore):
         finally:
             self._gap_trigger_mark = None
             self._gap_current_stop = None
+            self._gap_selected_algo = None
             self.frame = original
 
     @override
     def _triggered(self, row: CoreAlgo, mark: Decimal) -> tuple[CoreAlgo, bool]:
+        if self._gap_bar is not None and row.algo_id != self._gap_selected_algo:
+            self._gap_current_stop = None
+            return row, False
         updated, triggered = super()._triggered(
             row, mark if self._gap_trigger_mark is None else self._gap_trigger_mark
         )
@@ -389,7 +466,8 @@ class GapReplayCore(VenueCore):
             if self.frame is not None:
                 self._frame(self.frame.mark_price, self.frame.contract_price)
             self.advance()
-            self._check_liquidation(gap_replay=True)
+            if self._gap_phase == "ALL":
+                self._check_liquidation(gap_replay=True)
 
     @override
     def _initial_refusal(self, row: CoreOrder, best: Decimal | None) -> CoreOrder | None:

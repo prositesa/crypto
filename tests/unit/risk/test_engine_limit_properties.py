@@ -2267,7 +2267,7 @@ def test_op2_the_kept_leverage_never_breaks_the_liquidation_rule_or_exceeds_l_hi
     as without one; its liquidation lies at least the required distance away; and it never
     exceeds L_hi, which is at most the family cap 5 and the guard's line
     floor((1 - 4d) / (4d + m_eff)) for d = (entry - stop) / entry (B = 3, m_eff = 0.010)."""
-    protection = {
+    protection: dict[str, object] = {
         "stop": {"trigger_price": format(stop, "f"), "working_type": "MARK_PRICE"},
         "take_profits": [],
         "trailing": None,

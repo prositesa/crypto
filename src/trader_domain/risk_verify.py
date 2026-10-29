@@ -63,7 +63,6 @@ from trader_domain.risk_inputs import (
     CoinMatch,
     GuardSource,
     InstrumentRiskSpec,
-    LiquidityFacts,
     PoolBalance,
     ReconciliationStatus,
     RiskInputs,
@@ -1583,7 +1582,8 @@ class _Check:
         volume = _f(facts.volume.quote_volume_24h)
         _require(volume >= _f(self.limits.min_quote_volume_24h))
         _require(size <= _f(self.limits.max_notional_share_of_volume_24h) * volume)
-        _require(size <= _f(self.limits.max_notional_share_of_depth) * self._depth(facts))
+        depth = self._depth(self.markets[self.spec.key])
+        _require(size <= _f(self.limits.max_notional_share_of_depth) * depth)
         if facts.impact is not None and self._fresh(
             facts.impact.as_of_utc_ns, self.policy.book_terms.max_price_age_ns
         ):
@@ -1621,11 +1621,11 @@ class _Check:
         if self.policy.swing_price is not None:
             _require(self.side * (_f(self.policy.swing_price) - self.declared) > 0)
 
-    def _depth(self, facts: LiquidityFacts) -> Fraction:
+    def _depth(self, market: MarketFacts) -> Fraction:
         """The depth of the side taken: a fresh ``DepthSample`` (P4), else that side's
         ``DepthFact`` (OP2 item 5) under the price age and its own age (an exact one the
         snapshot's, a lower bound the partial-depth age, unknown when that is)."""
-        age = self.policy.book_terms.max_price_age_ns
+        facts, age = market.liquidity, self.policy.book_terms.max_price_age_ns
         sample = facts.depth
         if sample is not None and self._fresh(sample.as_of_utc_ns, age):
             return _f(sample.ask_notional if self.side > 0 else sample.bid_notional)

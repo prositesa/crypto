@@ -19,7 +19,7 @@ from trader_domain.contract_family import ContractFamily, ContractVenue, Underly
 from trader_domain.risk_evaluate import derive_inputs
 from trader_domain.risk_inputs import SeriesCompleteness
 from trader_domain.risk_limits import RiskMethod
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_stats import BarClock, CoinSeries
 from trader_domain.venues import InstrumentKey
 
@@ -267,9 +267,7 @@ def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors a
         owned_references = _references(instrument_references)
     except AttributeError as exc:
         raise ValueError("the Stage A original graph has missing fields") from exc
-    context = DecisionContextV2.from_bytes(
-        context_bytes, expected_context_hash=expected_context_hash
-    )
+    context = decode_decision_context(context_bytes, expected_context_hash=expected_context_hash)
     context.replay(
         expected_context_hash=expected_context_hash,
         expected_release_sha256=expected_release_sha256,

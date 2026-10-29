@@ -30,7 +30,7 @@ from trader_domain.risk_aggregate import (
     settlement_reading,
 )
 from trader_domain.risk_book import BookTerms, RiskScope
-from trader_domain.risk_inputs import RiskInputs, SettlementPool
+from trader_domain.risk_inputs import RiskInputs, SettlementPool, pool_fraction
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import RecordKind, RiskEventRecord, RiskStateRecord
 from trader_domain.risk_state import (
@@ -401,7 +401,7 @@ class SettlementDriver:
             else:
                 quantity = sum(
                     (
-                        Fraction(pool.wallet_balance)
+                        pool_fraction(pool, "wallet_balance")
                         for pool in account.pools
                         if pool.asset == "USDT"
                     ),

@@ -1,0 +1,17 @@
+﻿.......................................................F................ [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+_________________ test_a_whole_journal_verifies_from_genesis __________________
+
+    def test_a_whole_journal_verifies_from_genesis() -> None:
+        chained = verify_chain(LINES)
+>       assert [entry.record.kind for entry in chained] == list(RecordKind)
+E       AssertionError: assert [<RecordKind....DIDATE'>, ...] == [<RecordKind....DIDATE'>, ...]
+E         
+E         Right contains 2 more items, first extra item: <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>
+E         Use -v to get more diff
+
+tests\unit\brain\test_records.py:400: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis
+1 failed, 92 passed in 4.06s

@@ -1,0 +1,9 @@
+﻿tests\unit\brain\test_calibration_cohort.py:1045: error: Argument 1 to <tuple> has incompatible type "CycleStartedRecordV2"; expected "BrainRecord"  [arg-type]
+tests\unit\brain\test_journal.py:365: error: Argument 2 to "reseal" has incompatible type "list[JournalRecord]"; expected "list[BrainRecord]"  [arg-type]
+tests\unit\brain\test_journal.py:397: error: Argument 2 to "reseal" has incompatible type "list[JournalRecord]"; expected "list[BrainRecord]"  [arg-type]
+tests\unit\brain\test_journal.py:423: error: List item 1 has incompatible type "JournalRecord"; expected "BrainRecord"  [list-item]
+tests\unit\config\test_brain_keys.py:169: error: Item "None" of "NamespaceRule | None" has no attribute "ai_reach"  [union-attr]
+tests\unit\brain\test_admin.py:937: error: Unsupported target for indexed assignment ("Mapping[str, Key[object]]")  [index]
+tests\unit\brain\test_admin.py:939: error: "Mapping[str, Key[object]]" has no attribute "__delitem__"; maybe "__getitem__"?  [attr-defined]
+Found 7 errors in 4 files (checked 1183 source files)
+exit=1

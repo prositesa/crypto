@@ -1,0 +1,28 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE_AFTER_DEPENDENCY_UNION",
+  "owner": "ROOT01a18144 / win-naji",
+  "branch": "same PR41 codex/p5-e15-paper-venue; agent2 retains Git/HANDOFF",
+  "cause": "Actual 622 A39 has30PASS9FAIL; pooled403 funding1ns after previous mark creates synthetic liquidation with order.updated_ns > CoreSnapshot.last_time_ns. funding validates owned current UTC but never advances _last_time. This is a producer time-state bug, not a license to weaken snapshot validation or fixture.",
+  "owned_paths": [
+    "src/trader_domain/venue_core.py",
+    "tests/unit/sim/test_venue_core.py"
+  ],
+  "exact_allowed_delta": "funding only: refuse owned funding UTC before current _last_time, publish actual funding UTC inside existing funding_transaction which already restores _last_time on rollback. Add focused causal original snapshot/reopen and rollback/backwards witnesses; preserve all old tests/assertions/parameters. No advance() call which would execute other matching.",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "d91ee8264a46006f1b4cf7b6c93bce5bde110ecb44ce4a15cfd48d5038f3fab4"
+  },
+  "applicable_scope": "P5 a370 E10 original funding/Capture atomicity and E15 durable native restart, section8. P4 formulae/REAL40/Core400/graph policy unchanged. Existing Root3 venue_core lease was metadata-only; this explicit exception is only funding clock-state update.",
+  "protected": [
+    "CoreSnapshot validation",
+    "funding arithmetic/fee/rate/liquidation formulas",
+    "limits/REAL40/Core400/SQL",
+    "existing source failure/raws/native controls",
+    "other assistant files"
+  ],
+  "native_replay_authorized": "Only genuinely changed/failed funding/snapshot consumers plus first required B, after source freeze/static/pure/source review. No unchanged old whole8 timing or diagnosed cohort replay.",
+  "requires_before_source": "agent2 ordinary dependency union immutable PR20 b544 into PR41 completed, clean scoped lease/claim on branch; no source bridge expansion or main merge implied",
+  "whole_phase_acceptance": false
+}

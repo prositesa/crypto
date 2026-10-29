@@ -1,0 +1,31 @@
+[
+  {
+    "mutant": "BASELINE",
+    "exit": 0,
+    "tail": "1 passed in 1.04s"
+  },
+  {
+    "mutant": "M1 verify_chain drops the last entry",
+    "file": "src/trader_domain/brain_records.py",
+    "exit": 1,
+    "tail": "1 failed in 0.76s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M2 verify_chain returns entries out of journal order",
+    "file": "src/trader_domain/brain_records.py",
+    "exit": 1,
+    "tail": "1 failed in 0.75s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M3 legacy corpus gains the additive AI_DISPATCH record",
+    "file": "tests/unit/brain/test_records.py",
+    "exit": 1,
+    "tail": "1 failed in 0.73s",
+    "killed": true,
+    "restored_byte_exact": true
+  }
+]

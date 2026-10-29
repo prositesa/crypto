@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_calibration_cohort.py tests/unit/brain/test_cycle.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_link_server.py tests/unit/brain/test_pack_builder.py tests/unit/brain/test_pack_store.py tests/unit/brain/test_pool_runtime.py tests/unit/brain/test_provider_book.py tests/unit/brain/test_record_v2.py tests/unit/brain/test_records.py tests/unit/brain/test_runtime.py tests/unit/brain/test_work.py tests/unit/config/test_brain_keys.py tests/unit/config/test_properties.py tests/unit/ctl/test_market_real_wiring.py tests/unit/ctl/test_market_watch.py tests/unit/service/test_app.py -q -p no:cacheprovider
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+.........................F.............................................. [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 56%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 99%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+__________________ test_a_whole_journal_verifies_from_genesis __________________
+
+    def test_a_whole_journal_verifies_from_genesis() -> None:
+        chained = verify_chain(LINES)
+>       assert [entry.record.kind for entry in chained] == list(RecordKind)
+E       AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>] == [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>]
+E         
+E         Right contains 2 more items, first extra item: <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>
+E         
+E         Full diff:
+E           [
+E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,
+E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,
+E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,
+E               <RecordKind.AI_CALL: 'AI_CALL'>,
+E               <RecordKind.POOL: 'POOL'>,
+E               <RecordKind.CANDIDATE: 'CANDIDATE'>,
+E               <RecordKind.DECISION: 'DECISION'>,
+E               <RecordKind.PREDICTION: 'PREDICTION'>,
+E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,
+E               <RecordKind.SCORE: 'SCORE'>,
+E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,
+E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,
+E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,
+E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,
+E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,
+E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,
+E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,
+E         -     <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,
+E         -     <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,
+E           ]
+
+tests/unit/brain/test_records.py:400: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T08:31:10.488527+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 170240, "steps": {"snapshot": {"exit": 0, "seconds": 23.5, "tail": "{\"files\": 1593, \"directories\": 161, \"skipped\": 0}", "files": 1593, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 95.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1012}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis", "kind": "failed", "fingerprint": "88bcca6aa27b207da671dee52621a0e9750d71f51ada41136a6d247b299df9c9", "lines": ["E       AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE", "E", "E         Right contains 2 more items, first extra item: <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>", "E", "E         Full diff:", "E           [", "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,", "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,", "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,", "E               <RecordKind.AI_CALL: 'AI_CALL'>,", "E               <RecordKind.POOL: 'POOL'>,", "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,", "E               <RecordKind.DECISION: 'DECISION'>,", "E               <RecordKind.PREDICTION: 'PREDICTION'>,", "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,", "E               <RecordKind.SCORE: 'SCORE'>,", "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,", "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,", "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,", "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,", "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,", "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,", "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,", "E         -     <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,", "E         -     <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,", "E           ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis
+RED P9-0-merge-focused: pytest-B: 2 finding(s)
+exit=1

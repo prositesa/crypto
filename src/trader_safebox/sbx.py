@@ -87,7 +87,7 @@ def production_layout() -> Layout:
 
 def read_boot_id() -> str:
     """The current kernel boot id (/proc/sys/kernel/random/boot_id)."""
-    value = BOOT_ID_PATH.read_text(encoding="ascii").strip()
+    value = BOOT_ID_PATH.read_text(encoding="utf-8").strip()
     if BOOT_ID.fullmatch(value) is None:
         raise ValueError("unreadable boot id")
     return value

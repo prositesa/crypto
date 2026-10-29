@@ -133,7 +133,7 @@ def test_foreign_entries_symlinks_and_hard_links_are_refused(tmp_path: Path) -> 
     clock = FakeClock()
     Journal(tmp_path, boot_id=BOOT_A, clock=clock).close()
     (path,) = day_files(tmp_path)
-    (tmp_path / "notes.txt").write_text("x", encoding="ascii")
+    (tmp_path / "notes.txt").write_text("x", encoding="utf-8")
     with pytest.raises(JournalError, match="foreign"):
         Journal(tmp_path, boot_id=BOOT_A, clock=clock)
     (tmp_path / "notes.txt").unlink()

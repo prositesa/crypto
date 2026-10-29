@@ -90,7 +90,7 @@ CORE_ROLE: Final = "core"
 ROLE_LENGTH: Final = 3
 ACCEPT_POLL_S: Final = 0.2
 BACKLOG: Final = 16
-STOP_JOIN_S: Final = 5.0
+THREAD_JOIN_S: Final = 5.0
 SECURITY_WINDOW_NS: Final = 60_000_000_000
 _NS_PER_MS: Final = 1_000_000
 _CREDENTIALS: Final = struct.Struct("3i")
@@ -846,12 +846,12 @@ class Listener:
         if self._socket is not None:
             self._socket.close()
         if self._thread is not None:
-            self._thread.join(STOP_JOIN_S)
+            self._thread.join(THREAD_JOIN_S)
         with self._lock:
             live = list(self._live.items())
         for lease, thread in live:
             lease.shutdown()
-            thread.join(STOP_JOIN_S)
+            thread.join(THREAD_JOIN_S)
         self.refusals.flush(force=True)
         if not self._address.startswith("\0"):
             path = Path(self._address)

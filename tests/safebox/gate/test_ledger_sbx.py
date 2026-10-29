@@ -147,7 +147,7 @@ def test_serve_composes_listens_after_protect_and_stops_clean() -> None:
         if status.exists():
             break
         waited.wait(0.01)
-    assert json.loads(status.read_text(encoding="ascii"))["word"] == "KEY_MISSING"
+    assert json.loads(status.read_text(encoding="utf-8"))["word"] == "KEY_MISSING"
     assert oct(status.stat().st_mode & 0o777) == "0o644"
     stop.set()
     runner.join(10)
@@ -218,7 +218,7 @@ def test_a_clean_stop_between_unclean_exits_resets_the_run(tmp_path: Path) -> No
 def test_serve_refuses_to_start_when_the_self_test_fails() -> None:
     root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
     (root / "state" / "journal").mkdir(parents=True)
-    (root / "state" / "journal" / "notes.txt").write_text("x", encoding="ascii")
+    (root / "state" / "journal" / "notes.txt").write_text("x", encoding="utf-8")
     layout = sbx.Layout(
         state=root / "state",
         local_run=root,

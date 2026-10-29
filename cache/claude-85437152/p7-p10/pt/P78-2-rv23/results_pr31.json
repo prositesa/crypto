@@ -1,0 +1,86 @@
+{
+ "P1-repair-of-repair": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [],
+  "desc": "a repair attempt may itself earn a repair message (attempt guard removed)"
+ },
+ "P2-max-repair-ignored": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero]",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero]"
+  ],
+  "desc": "episode.max_repair ignored"
+ },
+ "P3-message-binding": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [],
+  "desc": "recorded check message need not equal the parser message"
+ },
+ "P4-deadline": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]"
+  ],
+  "desc": "repair allowed with no time left"
+ },
+ "P5-outcome-ok": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [],
+  "desc": "provider-side ABSTAIN result no longer excluded by the outcome guard"
+ },
+ "P6-key-range": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/config/brain_keys.py",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2",
+  "evidence": [
+   "FAILED tests/unit/config/test_brain_keys.py::test_published_repair_setting_is_human_only_and_native_zero_or_one",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/config/test_brain_keys.py::test_published_repair_setting_is_human_only_and_native_zero_or_one"
+  ],
+  "desc": "episode.max_repair range widened to 2"
+ },
+ "C1-canary-extra": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader/agent/brain/runtime.py",
+  "restored_sha256": "b047f6bb25b23cb1a76f18ea1b3d9c2238db9c95d69aef384fcdb2d321d40895",
+  "evidence": [],
+  "desc": "core canary accepts extra fields"
+ },
+ "C2-canary-ok1": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader/agent/brain/runtime.py",
+  "restored_sha256": "b047f6bb25b23cb1a76f18ea1b3d9c2238db9c95d69aef384fcdb2d321d40895",
+  "evidence": [],
+  "desc": "core canary accepts ok: 1"
+ },
+ "C3-canary-echo": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader/agent/brain/runtime.py",
+  "restored_sha256": "b047f6bb25b23cb1a76f18ea1b3d9c2238db9c95d69aef384fcdb2d321d40895",
+  "evidence": [],
+  "desc": "core canary accepts a different echo"
+ }
+}

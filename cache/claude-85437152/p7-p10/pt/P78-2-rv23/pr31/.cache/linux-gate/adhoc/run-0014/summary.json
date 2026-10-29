@@ -1,0 +1,53 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]"
+ ],
+ "started_utc": "2026-10-29T11:55:57.218066+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 84008,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.5,
+   "tail": "{\"files\": 1594, \"directories\": 161, \"skipped\": 0}",
+   "files": 1594,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]",
+      "kind": "failed",
+      "fingerprint": "e44436de1008dda6fff8f982b085e0330b4a1da6088fef505856bda915511ebc",
+      "lines": [
+       "E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}",
+       "E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

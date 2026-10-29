@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_needs_the_recorded_check_message"
+ ],
+ "started_utc": "2026-10-29T11:57:03.072929+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77064,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.1,
+   "tail": "{\"files\": 1594, \"directories\": 161, \"skipped\": 0}",
+   "files": 1594,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_needs_the_recorded_check_message",
+      "kind": "failed",
+      "fingerprint": "be8d32481d23cc6611a6bd177b2570f268b98f922a806f4bda534a4bdf73f83c",
+      "lines": [
+       "E       assert 'forecast.direction: field required' is None",
+       "E        +  where 'forecast.direction: field required' = <function BrainCycleEngine._repair_message at 0x?>(Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecast.direction: field required'), AiCallRecord(kind=<RecordKind.AI_CALL: 'AI_CALL'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', ep",
+       "E        +    where <function BrainCycleEngine._repair_message at 0x?> = BrainCycleEngine._repair_message",
+       "E        +    and   AiCallRecord(kind=<RecordKind.AI_CALL: 'AI_CALL'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', episode_id=None, symbol=None, role=<Role.FORECASTER: 'FORECASTER'>, purpose=<CallPurpose.DECISION: 'DECISION'>, round_no=0, attempt=0, output_schema_id='brain.forecast.v1', pack_sha256='53feea3e51435492f78"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

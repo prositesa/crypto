@@ -1,0 +1,47 @@
+{
+  "status": "SOURCE_INVERSE_PASS_FUNCTIONAL_UNRUN",
+  "head_base": "dc8d9b00dc83c8f83e8f9f27405dc8acaa6a564c",
+  "before_sha256": "38544108601767a387108afd5c40c95de44005e8ba911ff610e4ee8318ee9c58",
+  "after_sha256": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa",
+  "changed_methods": [
+    "DecisionContextV3.capture",
+    "DecisionContextV3.to_bytes",
+    "DecisionContextV3.from_bytes"
+  ],
+  "whole_module_exact_outside_these_methods": true,
+  "all_original_25_definitions_held_with_exact_authorized_legacy_validator_inverse": [
+    "_Stored",
+    "_Method",
+    "_Stress",
+    "_stress_rows",
+    "_stress_map",
+    "_BookTerms",
+    "_Gates",
+    "_Policy",
+    "_Volatility",
+    "_Atr",
+    "_Instrument",
+    "_Scenarios",
+    "_Correlation",
+    "_Matrix",
+    "_Derived",
+    "_Payload",
+    "ReplayedDecision",
+    "DecisionContext",
+    "_v2_wire",
+    "_v2_answer_kind",
+    "_PayloadV2",
+    "_v2_references",
+    "_v2_paper_fee_model",
+    "_v2_check_bindings",
+    "DecisionContextV2"
+  ],
+  "protected_checks": [
+    "from_bytes retains loads_strict before JSON validation",
+    "canonical byte equality and external hash unchanged",
+    "expected answer hash/release/record/anchors unchanged",
+    "V1/V2 canonical code unchanged",
+    "PaperCash/model/parser/REAL40/400/Engine reference Decimal unchanged"
+  ],
+  "native": 0
+}

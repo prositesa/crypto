@@ -1,0 +1,80 @@
+{
+ "C1-canary-extra-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/runtime.py",
+  "restored_sha256": "b047f6bb25b23cb1a76f18ea1b3d9c2238db9c95d69aef384fcdb2d321d40895",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[extra-field]",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T11:55:33.668776+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 84000, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 15.2, \"tail\": \"{\\\"files\\\": 1594, \\\"directories\\\": 161, \\\"skipped\\\": 0}\", \"files\": 1594, \"directories\": 161, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 2.5, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 1, \"seconds\": 3.1, \"tail\": \"\", \"report\": {\"exit_status\": 1, \"outcomes\": {\"failed\": 1, \"passed\": 3}, \"deselected\": 0, \"failures\": [{\"id\": \"tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[extra-field]\", \"kind\": \"failed\", \"fingerprint\": \"e44436de1008dda6fff8f982b085e0330b4a1da6088fef505856bda915511ebc\", \"lines\": [\"E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}\", \"E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries\"]}], \"skips\": {}}}}}",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[extra-field]"
+  ],
+  "desc": "core canary accepts extra fields"
+ },
+ "C2-canary-ok1-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/runtime.py",
+  "restored_sha256": "b047f6bb25b23cb1a76f18ea1b3d9c2238db9c95d69aef384fcdb2d321d40895",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T11:55:57.218066+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 84008, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 14.5, \"tail\": \"{\\\"files\\\": 1594, \\\"directories\\\": 161, \\\"skipped\\\": 0}\", \"files\": 1594, \"directories\": 161, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 2.0, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 1, \"seconds\": 2.5, \"tail\": \"\", \"report\": {\"exit_status\": 1, \"outcomes\": {\"failed\": 1, \"passed\": 3}, \"deselected\": 0, \"failures\": [{\"id\": \"tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]\", \"kind\": \"failed\", \"fingerprint\": \"e44436de1008dda6fff8f982b085e0330b4a1da6088fef505856bda915511ebc\", \"lines\": [\"E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}\", \"E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries\"]}], \"skips\": {}}}}}",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]"
+  ],
+  "desc": "core canary accepts ok: 1"
+ },
+ "C3-canary-echo-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/runtime.py",
+  "restored_sha256": "b047f6bb25b23cb1a76f18ea1b3d9c2238db9c95d69aef384fcdb2d321d40895",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[wrong-echo]",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T11:56:18.469592+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 83880, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 16.4, \"tail\": \"{\\\"files\\\": 1594, \\\"directories\\\": 161, \\\"skipped\\\": 0}\", \"files\": 1594, \"directories\": 161, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 2.1, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 1, \"seconds\": 2.5, \"tail\": \"\", \"report\": {\"exit_status\": 1, \"outcomes\": {\"failed\": 1, \"passed\": 3}, \"deselected\": 0, \"failures\": [{\"id\": \"tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[wrong-echo]\", \"kind\": \"failed\", \"fingerprint\": \"e44436de1008dda6fff8f982b085e0330b4a1da6088fef505856bda915511ebc\", \"lines\": [\"E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}\", \"E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries\"]}], \"skips\": {}}}}}",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[wrong-echo]"
+  ],
+  "desc": "core canary accepts a different echo"
+ },
+ "P1-repair-of-repair-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_is_attempt_zero_only",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T11:56:41.808026+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 77432, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 13.9, \"tail\": \"{\\\"files\\\": 1594, \\\"directories\\\": 161, \\\"skipped\\\": 0}\", \"files\": 1594, \"directories\": 161, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 2.3, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 1, \"seconds\": 2.5, \"tail\": \"\", \"report\": {\"exit_status\": 1, \"outcomes\": {\"failed\": 1, \"passed\": 1}, \"deselected\": 0, \"failures\": [{\"id\": \"tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_is_attempt_zero_only\", \"kind\": \"failed\", \"fingerprint\": \"45bd7f5be7bd141c48891c324414c8bf79c10a3a91d8ccbf3caab03887ab52c3\", \"lines\": [\"E       assert 'forecast.direction: field required' is None\", \"E        +  where 'forecast.direction: field required' = <function BrainCycleEngine._repair_message at 0x?>(Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecast.direction: field required'), AiCallRecord(kind=<RecordKind.AI_CALL: 'AI_CALL'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', ep\", \"E        +    where <function BrainCycleEngine._repair_message at 0x?> = BrainCycleEngine._repair_message\", \"E        +    and   AiCallRecord(kind=<RecordKind.AI_CALL: 'AI_CALL'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', episode_id=None, symbol=None, role=<Role.FORECASTER: 'FORECASTER'>, purpose=<CallPurpose.DECISION: 'DECISION'>, round_no=0, attempt=0, output_schema_id='brain.forecast.v1', pack_sha256='53feea3e51435492f78\"]}], \"skips\": {}}}}}",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_is_attempt_zero_only"
+  ],
+  "desc": "a repair attempt may itself earn a repair message (attempt guard removed)"
+ },
+ "P3-message-binding-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_needs_the_recorded_check_message",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T11:57:03.072929+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 77064, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 14.1, \"tail\": \"{\\\"files\\\": 1594, \\\"directories\\\": 161, \\\"skipped\\\": 0}\", \"files\": 1594, \"directories\": 161, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 2.3, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 1, \"seconds\": 2.7, \"tail\": \"\", \"report\": {\"exit_status\": 1, \"outcomes\": {\"failed\": 1, \"passed\": 1}, \"deselected\": 0, \"failures\": [{\"id\": \"tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_needs_the_recorded_check_message\", \"kind\": \"failed\", \"fingerprint\": \"be8d32481d23cc6611a6bd177b2570f268b98f922a806f4bda534a4bdf73f83c\", \"lines\": [\"E       assert 'forecast.direction: field required' is None\", \"E        +  where 'forecast.direction: field required' = <function BrainCycleEngine._repair_message at 0x?>(Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecast.direction: field required'), AiCallRecord(kind=<RecordKind.AI_CALL: 'AI_CALL'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', ep\", \"E        +    where <function BrainCycleEngine._repair_message at 0x?> = BrainCycleEngine._repair_message\", \"E        +    and   AiCallRecord(kind=<RecordKind.AI_CALL: 'AI_CALL'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', episode_id=None, symbol=None, role=<Role.FORECASTER: 'FORECASTER'>, purpose=<CallPurpose.DECISION: 'DECISION'>, round_no=0, attempt=0, output_schema_id='brain.forecast.v1', pack_sha256='53feea3e51435492f78\"]}], \"skips\": {}}}}}",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv23_repair_killers.py::test_repair_permission_needs_the_recorded_check_message"
+  ],
+  "desc": "recorded check message need not equal the parser message"
+ },
+ "P5-outcome-ok-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader/agent/brain/cycle.py",
+  "restored_sha256": "c2dca2b0f210ecfcc254d66ae302ed0b3ec90a778a0a90c40984584a156a8adf",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T11:57:24.450311+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 85888, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 13.1, \"tail\": \"{\\\"files\\\": 1594, \\\"directories\\\": 161, \\\"skipped\\\": 0}\", \"files\": 1594, \"directories\": 161, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 2.1, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 1, \"seconds\": 3.6, \"tail\": \"\", \"report\": {\"exit_status\": 1, \"outcomes\": {\"failed\": 1, \"passed\": 1}, \"deselected\": 0, \"failures\": [{\"id\": \"tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair\", \"kind\": \"failed\", \"fingerprint\": \"b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730\", \"lines\": [\"E               asyncio.exceptions.CancelledError\", \"E                   TimeoutError\"]}], \"skips\": {}}}}}",
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair"
+  ],
+  "desc": "provider-side ABSTAIN result no longer excluded by the outcome guard"
+ }
+}

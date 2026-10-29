@@ -1,0 +1,53 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair"
+ ],
+ "started_utc": "2026-10-29T11:57:24.450311+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 85888,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.1,
+   "tail": "{\"files\": 1594, \"directories\": 161, \"skipped\": 0}",
+   "files": 1594,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

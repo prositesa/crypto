@@ -83,7 +83,7 @@ def main() -> int:
         restored = hashlib.sha256(path.read_bytes()).hexdigest()
         assert restored == digest, m["id"]
         status = "KILLED" if code != 0 else "SURVIVED"
-        tail = [line for line in out.splitlines() if line.startswith(("FAILED", "ERROR")) or " passed" in line or " failed" in line]
+        tail = [line for line in out.splitlines() if line.startswith(("FAILED", "ERROR")) or " passed" in line or " failed" in line or 'outcomes' in line]
         results[m["id"]] = {"status": status, "exit": code, "file": m["file"], "restored_sha256": restored, "evidence": tail[:6], "desc": m.get("desc", "")}
         print(m["id"], status, code, tail[:2], flush=True)
         out_path.write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")

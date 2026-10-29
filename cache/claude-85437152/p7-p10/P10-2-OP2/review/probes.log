@@ -1,0 +1,26 @@
+﻿head 2038f8f6024744d63a9bfa4966e1b775c5ca00e1 (Windows venv python)
+### probe.py
+== Probe A: ARMING intent, budget_class omitted, FAST limits known ==
+ARMING recorded FAST: APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE
+ARMING class omitted: APPROVED_CLIPPED q=0.018 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE
+ARMING omitted, budget exhausted (9 open, loss 10000): APPROVED_CLIPPED q=0.018 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE
+== Probe B: stale DepthSample (6 s, past depth_snapshot 5 s, inside price age 10 s) + fresh lower bound ==
+sample ask_notional 468062.99760 band 0.005
+stale sample alone (P4 reading): REJECTED q=None codes=['RISK.LIQUIDITY_UNKNOWN'] bind=None
+stale sample + fresh lower bound 1000 USD: APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE
+  verifier accepts: True
+fresh lower bound 1000 USD only (expected sizing): APPROVED_CLIPPED q=0.001 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN
+== Probe C: fresh sample with a 2% band (P4 refuses) + fresh facts ==
+wide-band sample alone (P4 reading): REJECTED q=None codes=['RISK.LIQUIDITY_UNKNOWN'] bind=None
+wide-band sample + fresh lower bound 1000 USD: APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE
+== Probe D: max_open_positions 0, ADD on a FAST trade ==
+ADD gate codes with fast max 0: ['RISK.POSITION_CONFLICT']
+
+### probe2.py
+fast max_open_positions=0: gate codes=[] decision=REJECTED q=None codes=['RISK.LIMIT_RISK_PER_TRADE']
+fast max_open_positions=2: gate codes=[] decision=REJECTED q=None codes=['RISK.LIMIT_RISK_PER_TRADE']
+
+### probe3.py
+book_judged=True, DepthFacts only (lower bound 5000 USD): APPROVED_CLIPPED q=0.006 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN']
+book_judged=False, DepthFacts only (lower bound 5000 USD): REJECTED q=None codes=['NTC.MISSING_ORDER_BOOK']
+

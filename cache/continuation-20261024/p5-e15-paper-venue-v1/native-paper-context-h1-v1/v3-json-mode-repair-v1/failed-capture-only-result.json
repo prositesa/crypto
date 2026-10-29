@@ -1,0 +1,28 @@
+{
+  "scope": "ONLY_FAILED_V3_CAPTURE_AND_ORIGINALLY_UNREACHED_TO_BYTES_FROM_BYTES",
+  "retained_success": "RiskInputs JSON roundtrip and evaluate separate controls from e3a24b93 not rerun",
+  "native": 0,
+  "pytest": 0,
+  "checks": [
+    {
+      "name": "actual_DecisionContextV3_capture",
+      "status": "PASS"
+    },
+    {
+      "name": "actual_DecisionContextV3_to_bytes",
+      "status": "PASS"
+    },
+    {
+      "name": "actual_DecisionContextV3_from_bytes",
+      "status": "PASS"
+    }
+  ],
+  "expected_answer_sha256": "375d2e4b5233c0fd765c89c45171726e7006a35f7f83573689d273a421bddfd0",
+  "original_source_sha256": "66ced220eabd446d3c2746d62ef8a0f6a941ca1b394fa171df9bcbdf454509aa",
+  "context_bytes_sha256": "22dd41fd0b14cab958a75ddd32c693d6281d8f1eca373d0150f299b6b204cf5e",
+  "same_complete_context": true,
+  "same_native_graph": true,
+  "source_identity_held": true,
+  "changed_sources": [],
+  "status": "BOUNDED_CAUSAL_PASS_NOT_NATIVE_OR_COHORT_ACCEPTANCE"
+}

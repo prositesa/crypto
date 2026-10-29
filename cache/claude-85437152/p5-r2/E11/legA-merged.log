@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q -p no:cacheprovider tests/unit/execution/test_dispatch.py tests/unit/execution/test_dispatch_runtime.py tests/unit/execution/test_intake.py tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_ownership_supplier.py tests/unit/execution/test_rate_governor.py tests/unit/execution/test_oms.py tests/unit/execution/test_oms_fills.py tests/unit/execution/test_oms_properties.py tests/unit/adapters/binance/test_trade_face.py tests/unit/adapters/binance/test_trade_face_gate_conformance.py tests/unit/adapters/binance/test_parse_trade.py tests/unit/transport/test_ratelimit_headers.py tests/unit/service/test_trade_rates.py tests/unit/bus/test_outbox.py tests/unit/store/test_e4_journal.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/security/test_write_path_confinement.py tests/unit/execution/test_ejournal.py
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 78%]
+........................................................................ [ 86%]
+........................................................................ [ 94%]
+................................................                         [100%]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T19:54:48.276676+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166432, "steps": {"snapshot": {"exit": 0, "seconds": 23.0, "tail": "{\"files\": 1759, \"directories\": 171, \"skipped\": 0}", "files": 1759, "directories": 171, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 1748.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 912}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN e11-merged-legA: pytest-A

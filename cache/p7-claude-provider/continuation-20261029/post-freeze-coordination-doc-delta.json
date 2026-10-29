@@ -1,0 +1,23 @@
+{
+  "frozen_head": "497b58d6d96d0325784f201ed547af3b877543bb",
+  "current_head": "07fdbac37bf61e062635b5469eea69eb9df3fc82",
+  "only_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/report.md"
+  ],
+  "evidence_docs": "No tests read the new phase7 report or HANDOFF content; HANDOFF references occur only in two test docstrings. New report is UTF8 Markdown outside actual CODE_ROOTS and doc-test owner-file list.",
+  "status": "QUALIFIED_DOC_INPUT_PROJECTION_ONLY_WHOLE_GATE_STILL_INFLIGHT",
+  "all_executable_tests_fixtures_config_grants_locks_and_content_parsed_owner_docs_held": true,
+  "changed_tree_path_input_qualification": {
+    "test_file": "tests/unit/scaffold/test_layout.py",
+    "consumers": [
+      "test_git_ignores_no_file_that_the_tree_holds_except_generated_ones",
+      "test_no_env_file_or_key_material_is_present_in_the_tree"
+    ],
+    "new_path": "docs/evidence/phase-7/report.md",
+    "git_check_ignore_verbose_exit": 1,
+    "git_check_ignore_verbose_output": "",
+    "predicate": "New allowed .md path has no ignored or secret-suffix match; extending the walked path set leaves ignored=[] and suspicious=[] unchanged. No test content reader consumes HANDOFF or the new report; config/doc parsers use fixed owner-file lists."
+  },
+  "initial_note_preserved": "post-freeze-doc-delta-initial-identity-note.json; identity-only preliminary note, not test/merge acceptance"
+}

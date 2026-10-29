@@ -50,6 +50,7 @@ from trader_domain.guard_wire import (
     VenueSwitch,
     VenueSwitchState,
 )
+from trader_domain.paper_cash import PaperCashAmount, cash_fraction, cash_scalar, scalar400_exact, USD, nav_dimensions
 from trader_domain.risk_inputs import CanaryOtherVenues, CanarySource, GuardOrigin, GuardSource
 from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_records import content_hash
@@ -532,6 +533,57 @@ def fence_gap(case: FenceGapCase) -> FenceGapResult:
     )
 
 
+PaperNumber = Decimal | PaperCashAmount
+
+
+def _paper_cash_number(value: PaperNumber, name: str, dimensions: tuple[tuple[str, int], ...] | None = None) -> Fraction:
+    if type(value) is PaperCashAmount:
+        checked = PaperCashAmount.model_validate(value, strict=True)
+        if dimensions is not None and checked.dimensions != dimensions:
+            raise ValueError(name+" has a foreign exact PAPER unit")
+        return checked.fraction()
+    return _decimal(value,name)
+
+
+def _paper_cash_positive(value: PaperNumber, name: str, dimensions: tuple[tuple[str,int], ...]) -> Fraction:
+    number = _paper_cash_number(value,name,dimensions)
+    if number<=0:
+        raise ValueError(name+" must be positive")
+    return number
+
+
+def _paper_cash_nonnegative(value: PaperNumber, name: str, dimensions: tuple[tuple[str,int], ...]) -> Fraction:
+    number = _paper_cash_number(value,name,dimensions)
+    if number<0:
+        raise ValueError(name+" must be nonnegative")
+    return number
+
+
+def _paper_cash_fraction(value: PaperNumber) -> Fraction:
+    return cash_fraction(value)
+
+
+def _paper_has_cash(account: "PaperVenueAccount") -> bool:
+    return any(type(value) is PaperCashAmount for value in (
+        account.day_start_equity_usd,account.hwm_nav,account.nav_units,
+        account.reference_capital_usd,account.fast_realized_pnl_usd,
+        *(p.wallet_balance for p in account.pools),*(p.margin_balance for p in account.pools)))
+
+
+def _paper_grid_fraction(value: Fraction, *, up: bool, exact: bool) -> Fraction:
+    if not exact:
+        return Fraction(_money(value,up=up))
+    units = value/Fraction(_MONEY_QUANTUM)
+    count = math.ceil(units) if up else math.floor(units)
+    return count*Fraction(_MONEY_QUANTUM)
+
+
+def _paper_wire_money(value: Fraction, *, up: bool, exact: bool) -> Decimal:
+    if not exact:
+        return _money(value,up=up)
+    return scalar400_exact(_paper_grid_fraction(value,up=up,exact=True))
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PaperPool:
     """A virtual margin pool, in its margin asset, valued at its own USD index.
@@ -541,15 +593,17 @@ class PaperPool:
     """
 
     pool_id: str
-    wallet_balance: Decimal
-    margin_balance: Decimal
+    wallet_balance: PaperNumber
+    margin_balance: PaperNumber
     usd_price: Decimal
     coin_collateral: bool = False
 
     def __post_init__(self) -> None:
         _label(self.pool_id)
-        _decimal(self.wallet_balance, "wallet_balance")
-        _decimal(self.margin_balance, "margin_balance")
+        _paper_cash_number(self.wallet_balance, "wallet_balance")
+        _paper_cash_number(self.margin_balance, "margin_balance")
+        if type(self.wallet_balance) is PaperCashAmount and type(self.margin_balance) is PaperCashAmount and self.wallet_balance.dimensions != self.margin_balance.dimensions:
+            raise ValueError("exact pool wallet/margin units differ")
         _positive(self.usd_price, "usd_price")
         _boolean(self.coin_collateral, "coin_collateral")
 
@@ -652,11 +706,11 @@ class PaperVenueAccount:
     pools: tuple[PaperPool, ...]
     positions: tuple[PaperPosition, ...]
     pending_entries: tuple[PaperPendingEntry, ...]
-    day_start_equity_usd: Decimal
-    hwm_nav: Decimal
-    nav_units: Decimal
-    reference_capital_usd: Decimal
-    fast_realized_pnl_usd: Decimal
+    day_start_equity_usd: PaperNumber
+    hwm_nav: PaperNumber
+    nav_units: PaperNumber
+    reference_capital_usd: PaperNumber
+    fast_realized_pnl_usd: PaperNumber
     daily_latch: bool = False
     fast_latch: bool = False
     drawdown_rest_until_ns: int | None = None
@@ -687,11 +741,11 @@ class PaperVenueAccount:
             )
             if inverse and not pool.coin_collateral:
                 raise ValueError("an inverse leg requires its coin collateral pool")
-        _nonnegative(self.day_start_equity_usd, "day_start_equity_usd")
-        _positive(self.hwm_nav, "hwm_nav")
-        _positive(self.nav_units, "nav_units")
-        _decimal(self.reference_capital_usd, "reference_capital_usd")
-        _decimal(self.fast_realized_pnl_usd, "fast_realized_pnl_usd")
+        _paper_cash_nonnegative(self.day_start_equity_usd, "day_start_equity_usd", USD)
+        _paper_cash_positive(self.hwm_nav, "hwm_nav", tuple(sorted((("USD",1),("nav:"+self.venue.value,-1)))))
+        _paper_cash_positive(self.nav_units, "nav_units", nav_dimensions(self.venue.value))
+        _paper_cash_number(self.reference_capital_usd, "reference_capital_usd", USD)
+        _paper_cash_number(self.fast_realized_pnl_usd, "fast_realized_pnl_usd", USD)
         _boolean(self.daily_latch, "daily_latch")
         _boolean(self.fast_latch, "fast_latch")
         if self.drawdown_rest_until_ns is not None:
@@ -715,6 +769,8 @@ class PaperAccount:
         if self.book is RiskBook.LIVE:
             raise ValueError("paper guard facts require a BACKTEST, SIMULATION or PAPER account")
         _records(self.venues, PaperVenueAccount, "venues")
+        if self.book is not RiskBook.PAPER and any(_paper_has_cash(venue) for venue in self.venues):
+            raise ValueError("exact PAPER cash is refused outside the PAPER book")
         if len({venue.venue for venue in self.venues}) != len(self.venues):
             raise ValueError("a virtual venue repeats")
         _integer(self.as_of_ns, "as_of_ns")
@@ -829,7 +885,7 @@ def _coin_pool_k(pool: PaperPool, account: PaperVenueAccount, slip: Fraction) ->
     if not stops:
         return Fraction(0)
     return (
-        max(Fraction(0), Fraction(pool.wallet_balance))
+        max(Fraction(0), _paper_cash_fraction(pool.wallet_balance))
         * max(Fraction(0), Fraction(pool.usd_price) - min(stops))
         * (1 + slip)
     )
@@ -853,18 +909,19 @@ class _PaperAmounts:
 
 
 def _paper_amounts(account: PaperVenueAccount, ceilings: CeilingView) -> _PaperAmounts:
+    exact_cash = _paper_has_cash(account)
     fee = _share(ceilings.f_v[account.venue], "venue fee ceiling")
     slip = _share(ceilings.slippage_allowance, "slippage_allowance")
     equity = sum(
         (
-            min(Fraction(pool.wallet_balance), Fraction(pool.margin_balance))
+            min(_paper_cash_fraction(pool.wallet_balance), _paper_cash_fraction(pool.margin_balance))
             * Fraction(pool.usd_price)
             for pool in account.pools
         ),
         Fraction(0),
     )
     at_risk, funding, gap = Fraction(0), Fraction(0), Fraction(0)
-    fast_used = max(Fraction(0), -Fraction(account.fast_realized_pnl_usd))
+    fast_used = max(Fraction(0), -_paper_cash_fraction(account.fast_realized_pnl_usd))
     positions: list[PositionFact] = []
     pool_losses = dict.fromkeys((pool.pool_id for pool in account.pools), Fraction(0))
     for position in account.positions:
@@ -875,7 +932,7 @@ def _paper_amounts(account: PaperVenueAccount, ceilings: CeilingView) -> _PaperA
             if position.whole_cover
             else -(Fraction(position.isolated_margin_usd) + _TWO * fee * notional)
         )
-        x_pos = Fraction(_money(x_pos, up=False))
+        x_pos = _paper_grid_fraction(x_pos, up=False, exact=exact_cash)
         loss = max(Fraction(0), -x_pos)
         pool_losses[position.pool_id] += loss
         if position.is_fast:
@@ -883,35 +940,33 @@ def _paper_amounts(account: PaperVenueAccount, ceilings: CeilingView) -> _PaperA
         next_payment = _next_funding(
             position.side, notional, position.predicted_rate, position.last_rate
         )
-        next_payment = Fraction(_money(next_payment, up=True))
+        next_payment = _paper_grid_fraction(next_payment, up=True, exact=exact_cash)
         funding += next_payment
-        gap += Fraction(
-            _money(Fraction(position.isolated_margin_usd) + _TWO * fee * notional, up=True)
-        )
+        gap += _paper_grid_fraction(Fraction(position.isolated_margin_usd) + _TWO * fee * notional, up=True, exact=exact_cash)
         positions.append(
             PositionFact(
                 symbol=position.symbol,
                 s_star=position.s_star,
                 whole_cover=position.whole_cover,
-                x_pos_usd=_money(x_pos, up=False),
-                f_next_usd=_money(next_payment, up=True),
+                x_pos_usd=_paper_wire_money(x_pos, up=False, exact=exact_cash),
+                f_next_usd=_paper_wire_money(next_payment, up=True, exact=exact_cash),
             )
         )
     for pool in account.pools:
-        unrealized = (Fraction(pool.margin_balance) - Fraction(pool.wallet_balance)) * Fraction(
+        unrealized = (_paper_cash_fraction(pool.margin_balance) - _paper_cash_fraction(pool.wallet_balance)) * Fraction(
             pool.usd_price
         )
         at_risk += max(Fraction(0), pool_losses[pool.pool_id] + min(Fraction(0), unrealized))
-        at_risk += Fraction(_money(_coin_pool_k(pool, account, slip), up=True))
+        at_risk += _paper_grid_fraction(_coin_pool_k(pool, account, slip), up=True, exact=exact_cash)
     for entry in account.pending_entries:
         next_payment = _next_funding(
             entry.leg.side, _pending_n(entry, at_mark=True), entry.predicted_rate, entry.last_rate
         )
-        next_payment = Fraction(_money(next_payment, up=True))
-        at_risk += Fraction(_money(_pending_w(entry, fee, slip), up=True)) + next_payment
+        next_payment = _paper_grid_fraction(next_payment, up=True, exact=exact_cash)
+        at_risk += _paper_grid_fraction(_pending_w(entry, fee, slip), up=True, exact=exact_cash) + next_payment
         funding += next_payment
         notional = _pending_n(entry, at_mark=False)
-        gap += Fraction(_money(notional / entry.leverage + _TWO * fee * notional, up=True))
+        gap += _paper_grid_fraction(notional / entry.leverage + _TWO * fee * notional, up=True, exact=exact_cash)
     open_funding = sum((Fraction(position.f_next_usd) for position in positions), Fraction(0))
     # Round adverse amounts once per venue. Individual public funding figures are
     # rounded up, so their sum is the conservative public reservation.
@@ -919,22 +974,33 @@ def _paper_amounts(account: PaperVenueAccount, ceilings: CeilingView) -> _PaperA
     return _PaperAmounts(equity, at_risk, fast_used, gap, funding, tuple(positions))
 
 
-def _paper_venue_facts(
-    account: PaperVenueAccount,
-    amounts: _PaperAmounts,
-    ceilings: CeilingView,
-    steps: PaperSteps,
-    canary: CanaryFacts,
-    now_ns: int,
-) -> VenueGuardFacts:
+@dataclass(frozen=True, slots=True)
+class _PaperVenueCalculation:
+    step: VenueSteps
+    day: Fraction
+    equity: Fraction
+    hwm_equity: Fraction
+    rest_until: int | None
+    daily_budget: Fraction
+    drawdown_budget: Fraction
+    daily_latch: bool
+    fast_headroom: Fraction
+    fast_latch: bool
+    b3: B3Steps
+
+
+def _paper_venue_calculation(
+    account: PaperVenueAccount, amounts: _PaperAmounts, ceilings: CeilingView,
+    steps: PaperSteps, now_ns: int,
+) -> _PaperVenueCalculation:
     step = steps.venues[account.venue]
-    day = Fraction(account.day_start_equity_usd)
+    day = _paper_cash_fraction(account.day_start_equity_usd)
     daily = min(Fraction(step.daily_loss), _ceiling_fraction(ceilings, CeilingKey.DAILY_LOSS))
     drawdown = min(
         Fraction(step.drawdown), _ceiling_fraction(ceilings, CeilingKey.DRAWDOWN_FLATTEN)
     )
-    equity = Fraction(_money(amounts.equity, up=False))
-    hwm_equity = max(Fraction(account.hwm_nav) * Fraction(account.nav_units), equity)
+    equity = _paper_grid_fraction(amounts.equity, up=False, exact=_paper_has_cash(account))
+    hwm_equity = max(_paper_cash_fraction(account.hwm_nav) * _paper_cash_fraction(account.nav_units), equity)
     rest_until = account.drawdown_rest_until_ns
     if rest_until is not None and rest_until <= now_ns:
         hwm_equity, rest_until = equity, None
@@ -952,37 +1018,20 @@ def _paper_venue_facts(
     fast_headroom = fast_step * day - amounts.fast_used
     fast_latch = account.fast_latch or fast_headroom <= 0
     b3 = steps.b3.get(account.venue, B3Steps(daily_loss=step.daily_loss, drawdown=step.drawdown))
-    return VenueGuardFacts(
-        entry_blocked=daily_latch or rest_until is not None,
-        block_reasons=(),
-        unrestored=False,
-        stale=False,
-        equity_guard_usd=_money(equity, up=False),
-        day_start_equity_usd=_money(day, up=False),
-        hwm_nav=_money(hwm_equity / Fraction(account.nav_units), up=True),
-        nav_units=account.nav_units,
-        open_at_risk_usd=_money(amounts.at_risk, up=True),
-        pending_entries=len(account.pending_entries),
-        headroom_daily_usd=_money(daily_budget - amounts.at_risk, up=False),
-        headroom_drawdown_usd=_money(drawdown_budget - amounts.at_risk, up=False),
-        daily_latch=daily_latch,
-        drawdown_rest_until_ns=rest_until,
-        fast_latch=fast_latch,
-        headroom_fast_usd=_money(fast_headroom, up=False),
-        withdrawal_permission=PermissionState.NOT_CONNECTED,
-        permission_read_at_ns=None,
-        venue_switch=VenueSwitch(state=VenueSwitchState.STARTED, reason="virtual account"),
-        steps=step,
-        steps_pending=steps.pending.get(account.venue, StepsPending(daily=None, drawdown=None)),
-        b3_steps=b3,
-        positions=amounts.positions,
-        funding_reserve_usd=_money(amounts.funding, up=True),
-        leverage_in_force=MappingProxyType(
-            {position.symbol: position.leverage for position in account.positions}
-        ),
-        canary=canary,
-        state_age_ms=0,
-    )
+    return _PaperVenueCalculation(step,day,equity,hwm_equity,rest_until,daily_budget,
+                                   drawdown_budget,daily_latch,fast_headroom,fast_latch,b3)
+
+
+def _paper_venue_facts(
+    account: PaperVenueAccount,
+    amounts: _PaperAmounts,
+    ceilings: CeilingView,
+    steps: PaperSteps,
+    canary: CanaryFacts,
+    now_ns: int,
+) -> VenueGuardFacts:
+    calculation = _paper_venue_calculation(account,amounts,ceilings,steps,now_ns)
+    return VenueGuardFacts(entry_blocked=calculation.daily_latch or calculation.rest_until is not None, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=_paper_wire_money(calculation.equity, up=False, exact=_paper_has_cash(account)), day_start_equity_usd=_paper_wire_money(calculation.day, up=False, exact=_paper_has_cash(account)), hwm_nav=_paper_wire_money(calculation.hwm_equity / _paper_cash_fraction(account.nav_units), up=True, exact=_paper_has_cash(account)), nav_units=cash_scalar(account.nav_units), open_at_risk_usd=_paper_wire_money(amounts.at_risk, up=True, exact=_paper_has_cash(account)), pending_entries=len(account.pending_entries), headroom_daily_usd=_paper_wire_money(calculation.daily_budget - amounts.at_risk, up=False, exact=_paper_has_cash(account)), headroom_drawdown_usd=_paper_wire_money(calculation.drawdown_budget - amounts.at_risk, up=False, exact=_paper_has_cash(account)), daily_latch=calculation.daily_latch, drawdown_rest_until_ns=calculation.rest_until, fast_latch=calculation.fast_latch, headroom_fast_usd=_paper_wire_money(calculation.fast_headroom, up=False, exact=_paper_has_cash(account)), withdrawal_permission=PermissionState.NOT_CONNECTED, permission_read_at_ns=None, venue_switch=VenueSwitch(state=VenueSwitchState.STARTED, reason='virtual account'), steps=calculation.step, steps_pending=steps.pending.get(account.venue, StepsPending(daily=None, drawdown=None)), b3_steps=calculation.b3, positions=amounts.positions, funding_reserve_usd=_paper_wire_money(amounts.funding, up=True, exact=_paper_has_cash(account)), leverage_in_force=MappingProxyType({position.symbol: position.leverage for position in account.positions}), canary=canary, state_age_ms=0)
 
 
 def _paper_projection(value: object) -> object:
@@ -992,6 +1041,8 @@ def _paper_projection(value: object) -> object:
     canonical encoder still rejects unsupported objects and nonfinite numbers;
     this projection never falls back to repr or drops an account field.
     """
+    if type(value) is PaperCashAmount:
+        return value.projection()
     if is_dataclass(value) and not isinstance(value, type):
         return {item.name: _paper_projection(getattr(value, item.name)) for item in fields(value)}
     if isinstance(value, Mapping):
@@ -1092,9 +1143,9 @@ def paper_guard_facts(
         )
         total_equity += Fraction(venue_facts[account.venue].equity_guard_usd)
         total_at_risk += Fraction(venue_facts[account.venue].open_at_risk_usd)
-        reference += Fraction(account.reference_capital_usd)
+        reference += _paper_cash_fraction(account.reference_capital_usd)
         gap += Fraction(_money(amounts.gap, up=True))
-        day_equity += Fraction(account.day_start_equity_usd)
+        day_equity += _paper_cash_fraction(account.day_start_equity_usd)
         fast_used += Fraction(_money(amounts.fast_used, up=True))
         pairs.update((account.venue, position.symbol) for position in account.positions)
         pairs.update((account.venue, entry.symbol) for entry in account.pending_entries)

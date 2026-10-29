@@ -1,0 +1,26 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "3 files reformatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\execution\\test_ownership_supplier.py:457:5\n    |\n455 |     )\n456 |     order = repository.get(OrderRow, record.client_id)\n457 |     assert order is not None and order.qty is not None\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n458 |     quantity = order.qty\n459 |     if order.state != \"FILLED\" or order.cum_qty != quantity or fault == \"working\":\n    |\nhelp: Break down assertion into multiple parts\n    |\n456 |     order = repository.get(OrderRow, record.client_id)\n    -     assert order is not None and order.qty is not None\n457 +     assert order is not None\n458 +     assert order.qty is not None\n459 |     quantity = order.qty\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\execution\\test_ownership_supplier.py:547:9\n    |\n545 |         )\n546 |     else:\n547 |         assert prior_leg.client_id == record.client_id and prior_leg.qty == quantity\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n548 |     if fault not in {\"missing-flat\", \"stale-flat\"}:\n549 |         position()\n    |\nhelp: Break down assertion into multiple parts\n    |\n546 |     else:\n    -         assert prior_leg.client_id == record.client_id and prior_leg.qty == quantity\n547 +         assert prior_leg.client_id == record.client_id\n548 +         assert prior_leg.qty == quantity\n549 |     if fault not in {\"missing-flat\", \"stale-flat\"}:\n    |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

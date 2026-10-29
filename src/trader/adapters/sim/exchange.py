@@ -8,15 +8,35 @@ from collections import deque
 from collections.abc import AsyncIterator, Callable, Iterable
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
+from enum import StrEnum
+from types import MappingProxyType
 from typing import Final
 
 from trader.adapters.sim.scripts import AFTER_EXECUTION, Fault, FaultKind, FaultScript
 from trader.adapters.sim.settings import SimSettings
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.exchange_models import ApiTradingStatus, MarginType, PositionSide, WorkingType
 from trader_domain.exec_ids import Ownership
-from trader_domain.guard_wire import NotReadyReason, kind_of
-from trader_domain.outcomes import ClassifiedOutcome, ClassifiedWriteOutcome, OutcomeClass
+from trader_domain.guard_wire import (
+    FaultPhase,
+    GateOutcome,
+    GateOutcomeKind,
+    GateRefusal,
+    NotReadyReason,
+    RefusalKind,
+    SentAnswer,
+    kind_of,
+)
+from trader_domain.outcomes import (
+    HTTP_OK,
+    ClassifiedOutcome,
+    ClassifiedWriteOutcome,
+    OutcomeClass,
+    TransportPhase,
+    classify_read_outcome,
+    classify_write_outcome,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import BracketTable
 from trader_domain.user_events import (
@@ -31,7 +51,14 @@ from trader_domain.user_events import (
     StreamStateCause,
     UserEvent,
 )
-from trader_domain.venue_core import CoreAlgo, CoreFill, CoreOrder, MarketFrame, VenueCore
+from trader_domain.venue_core import (
+    CoreAlgo,
+    CoreFill,
+    CoreOrder,
+    MarketFrame,
+    VenueCore,
+    VenueRefusal,
+)
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
@@ -60,6 +87,54 @@ from trader_domain.venues import InstrumentKey
 _ZERO: Final = Decimal(0)
 _WORKING: Final = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
 _SUM: Final = Context(prec=400)
+_NOT_FOUND: Final = -2013
+_INVALID: Final = -2010
+# The venue answer of each scheduled venue-side fault: (HTTP status, native code, message),
+# the same statuses and codes as the FakeBinance fault plan. A plain 503 "Service
+# Unavailable." without a code is the retryable refusal; every answer is classified by E1.
+_WIRE_ANSWERS: Final = MappingProxyType(
+    {
+        FaultKind.REFUSE_503: (503, None, "Service Unavailable."),
+        FaultKind.REFUSE_1008: (503, -1008, "Request throttled by system-level protection."),
+        FaultKind.REFUSE_1001: (500, -1001, "Internal error; unable to process your request."),
+        FaultKind.RATE_429: (429, -1003, "Synthetic rate limit"),
+        FaultKind.BAN_418: (418, -1003, "Synthetic auto-ban"),
+        FaultKind.PERMISSION_FLIP: (401, -2015, "Permissions changed"),
+        FaultKind.SYMBOL_RESTRICT: (400, -5024, "Symbol not trading"),
+        FaultKind.CLOCK_SKEW: (400, -1021, "Timestamp outside recvWindow"),
+        FaultKind.QUERY_LAG: (400, _NOT_FOUND, "Order does not exist"),
+        FaultKind.HTTP_503_UNKNOWN: (
+            503,
+            -1000,
+            "Unknown error, please check your request or try again later.",
+        ),
+        FaultKind.HTTP_408: (408, -1007, "Timeout waiting for response from backend server."),
+        FaultKind.ERROR_1006: (500, -1006, "Unexpected response. Execution status unknown."),
+        FaultKind.ERROR_1007: (
+            500,
+            -1007,
+            "Timeout waiting for response from backend server. Execution status unknown.",
+        ),
+    }
+)
+_RETRY_AFTER: Final = frozenset({FaultKind.RATE_429, FaultKind.BAN_418})
+# Faults answered before any byte reaches the venue: write.status stays NEVER_SENT.
+_UNSENT: Final = frozenset(
+    {
+        FaultKind.GATE_REFUSED,
+        FaultKind.GATE_DOWN,
+        FaultKind.NOT_READY_CLOCK,
+        FaultKind.CONNECT_FAIL,
+    }
+)
+
+
+class SimWriteStatus(StrEnum):
+    """The gate's write.status answer for one client id (P5 AMENDMENT 5)."""
+
+    NEVER_SENT = "NEVER_SENT"
+    SENT = "SENT"
+    UNKNOWN = "UNKNOWN"
 
 
 def _total(values: Iterable[Decimal]) -> Decimal:
@@ -104,6 +179,7 @@ class SimExchange:
                 wallet=capital[profile.key].wallet,
                 isolated_collateral=capital[profile.key].isolated_collateral,
                 leverage=capital[profile.key].leverage,
+                closed_client_id_reusable=settings.closed_client_id_reusable,
             )
             for profile in settings.profiles
         }
@@ -112,6 +188,9 @@ class SimExchange:
         self._seen_orders: dict[tuple[InstrumentKey, str], CoreOrder] = {}
         self._seen_algos: dict[tuple[InstrumentKey, str], CoreAlgo] = {}
         self._seen_fills: dict[InstrumentKey, int] = dict.fromkeys(self.cores, 0)
+        # write.status: True once a write with this client id left for the venue.
+        self._sent: dict[str, bool] = {}
+        self._requests = 0
 
     @property
     def scope(self) -> VenueScope:
@@ -128,9 +207,31 @@ class SimExchange:
     def _keys(self, key: InstrumentKey | None) -> tuple[InstrumentKey, ...]:
         return tuple(self.cores) if key is None else (self._core(key).profile.key,)
 
+    def _step_before(self, utc_ns: int) -> None:
+        """Match every order that becomes ready strictly before ``utc_ns`` at its own ready time.
+
+        Section 8 walks the book at t + latency: an order ready before the next instant meets
+        the book that is current then, never a later one.
+        """
+        while True:
+            now = self.clock.now_utc_ns()
+            pending = [
+                row.ready_ns
+                for core in self.cores.values()
+                for row in core.orders.values()
+                if row.status in _WORKING and now < row.ready_ns < utc_ns
+            ]
+            if not pending:
+                return
+            self.clock.advance_ns(min(pending) - now)
+            for core in self.cores.values():
+                core.advance()
+                self._capture(core)
+
     def advance_to(self, utc_ns: int) -> None:
         if type(utc_ns) is not int or utc_ns < self.clock.now_utc_ns():
             raise ValueError("virtual time never moves backwards")
+        self._step_before(utc_ns)
         self.clock.advance_ns(utc_ns - self.clock.now_utc_ns())
         for core in self.cores.values():
             core.advance()
@@ -142,8 +243,9 @@ class SimExchange:
             raise ValueError("script observations have native nondecreasing virtual time")
         if core.frame is not None and frame.sequence <= core.frame.sequence:
             raise ValueError("script frame sequence must advance before changing virtual time")
-        # Publish the supplied current book before matching latency-ready orders.
-        # PriceScript must not execute them against the previous frame first.
+        # Orders ready before the frame meet the book current at their ready time first; an
+        # order ready exactly at the frame's instant meets the supplied current book.
+        self._step_before(frame.utc_ns)
         self.clock.advance_ns(frame.utc_ns - self.clock.now_utc_ns())
         core.observe(frame)
         self._capture(core)
@@ -441,90 +543,117 @@ class SimExchange:
             raise ValueError("deadline is native nonnegative monotonic nanoseconds")
         return deadline_ns > self.clock.monotonic_ns()
 
-    def _fault(self, fault: Fault, *, write: bool) -> ClassifiedOutcome:
+    def _gate(
+        self,
+        kind: GateOutcomeKind,
+        *,
+        sent: SentAnswer | None = None,
+        refusal: GateRefusal | None = None,
+        not_ready: NotReadyReason | None = None,
+        fault_phase: FaultPhase | None = None,
+    ) -> ClassifiedWriteOutcome:
+        """Classify one gate.write answer with E1 classify_write_outcome, never a local table."""
+        self._requests += 1
+        answer = GateOutcome(
+            request_id=f"sim-{self._requests}",
+            outcome=kind,
+            sent=sent,
+            refusal=refusal,
+            not_ready=not_ready,
+            fault_phase=fault_phase,
+        )
+        return classify_write_outcome(segment=self.scope.segment, gate_outcome=answer)
+
+    def _venue_answer(self, status: int, code: int | None, message: str) -> ClassifiedWriteOutcome:
+        body: dict[str, object] = {} if code is None else {"code": code}
+        if status != HTTP_OK:
+            body["msg"] = message
+        sent = SentAnswer(
+            status=status,
+            rate_headers={},
+            body=canonical_bytes(body).decode("ascii"),
+            sign_ts=self.clock.now_utc_ns() // NS_PER_MS,
+        )
+        return self._gate(GateOutcomeKind.SENT, sent=sent)
+
+    def _write_fault(self, fault: Fault) -> ClassifiedWriteOutcome:
+        """AMEND5 gate fault switches and RC9.1 venue faults, each through E1."""
         kind = fault.kind
-        outcome, reason, status, code = OutcomeClass.RETRYABLE_FAILURE, None, None, None
-        if kind in AFTER_EXECUTION:
-            outcome, reason = OutcomeClass.INDETERMINATE, RiskCode.INDETERMINATE
-            status = (
-                503
-                if kind is FaultKind.HTTP_503_UNKNOWN
-                else 408
-                if kind is FaultKind.HTTP_408
-                else None
+        if kind is FaultKind.GATE_REFUSED and fault.guard_code is not None:
+            refusal_kind = kind_of(fault.guard_code)
+            return self._gate(
+                GateOutcomeKind.REFUSED,
+                refusal=GateRefusal(
+                    code=fault.guard_code,
+                    kind=refusal_kind,
+                    retry_after_ms=fault.value if refusal_kind is RefusalKind.RACE else None,
+                ),
             )
-            code = (
-                -1006
-                if kind is FaultKind.ERROR_1006
-                else -1007
-                if kind is FaultKind.ERROR_1007
-                else None
+        if kind is FaultKind.NOT_READY_CLOCK:
+            return self._gate(GateOutcomeKind.NOT_READY, not_ready=NotReadyReason.CLOCK)
+        phase = {
+            FaultKind.CONNECT_FAIL: FaultPhase.CONNECT,
+            FaultKind.WRITE_UNKNOWN: FaultPhase.WRITE,
+            FaultKind.DROP_RESPONSE: FaultPhase.READ,
+        }.get(kind)
+        if phase is not None:
+            return self._gate(GateOutcomeKind.FAULT, fault_phase=phase)
+        if kind is FaultKind.GATE_DOWN:
+            # sbox.sock unavailable before a frame was written: provably NOT_SENT (AMEND5).
+            return replace(
+                classify_write_outcome(segment=self.scope.segment, local_refused=True),
+                reason_code=RiskCode.GATE_DOWN,
             )
-        elif kind is FaultKind.CLOCK_SKEW:
-            outcome, reason, code = OutcomeClass.AUTH_OR_CLOCK, RiskCode.AUTH_OR_CLOCK, -1021
-        elif kind is FaultKind.NOT_READY_CLOCK:
-            outcome, reason = OutcomeClass.NOT_SENT, None
-        elif kind is FaultKind.GATE_DOWN:
-            outcome, reason = OutcomeClass.NOT_SENT, RiskCode.GATE_DOWN
-        elif kind is FaultKind.GATE_REFUSED:
-            outcome, reason = OutcomeClass.NOT_SENT, RiskCode.GATE_REFUSED
-        elif kind in {FaultKind.RATE_429, FaultKind.BAN_418}:
-            outcome, reason, status = (
-                OutcomeClass.RATE_LIMITED,
-                RiskCode.RATE_LIMITED,
-                429 if kind is FaultKind.RATE_429 else 418,
-            )
-        elif kind in {FaultKind.SYMBOL_RESTRICT, FaultKind.ALGO_REJECT}:
-            outcome, reason, code = (
-                OutcomeClass.REJECTED,
-                RiskCode.REJECTED_OTHER,
-                -2010 if kind is FaultKind.SYMBOL_RESTRICT else -2021,
-            )
-        elif kind is FaultKind.PERMISSION_FLIP:
-            outcome, reason, code = OutcomeClass.AUTH_OR_CLOCK, RiskCode.AUTH_OR_CLOCK, -2015
-        elif kind is FaultKind.QUERY_LAG:
-            outcome, code = OutcomeClass.REJECTED, -2013
-        else:
-            reason = RiskCode.RETRYABLE_FAILURE
-            code = (
-                -1008
-                if kind is FaultKind.REFUSE_1008
-                else -1001
-                if kind is FaultKind.REFUSE_1001
-                else None
-            )
-            status = 503 if kind is FaultKind.REFUSE_503 else None
-        if write:
-            return ClassifiedWriteOutcome(
-                outcome,
-                f"sim:{kind.value}",
-                status,
-                code,
-                segment=self.scope.segment,
-                reason_code=reason,
-                needs_clock_resync=kind is FaultKind.CLOCK_SKEW,
-                guard_code=fault.guard_code,
-                refusal_kind=None if fault.guard_code is None else kind_of(fault.guard_code),
-                not_ready=NotReadyReason.CLOCK if kind is FaultKind.NOT_READY_CLOCK else None,
-                retry_after_ms=fault.value
-                if kind in {FaultKind.RATE_429, FaultKind.BAN_418}
-                else None,
-            )
-        return ClassifiedOutcome(outcome, f"sim:{kind.value}", status, code)
+        status, code, message = _WIRE_ANSWERS[kind]
+        outcome = self._venue_answer(status, code, message)
+        if kind in _RETRY_AFTER:
+            # The layer that reads the headers carries Retry-After as seconds (BX-RL-03).
+            outcome = replace(outcome, retry_after_s=fault.value)
+        return outcome
+
+    def _read_fault(self, fault: Fault) -> ClassifiedOutcome:
+        kind = fault.kind
+        if kind in {FaultKind.GATE_REFUSED, FaultKind.GATE_DOWN, FaultKind.NOT_READY_CLOCK}:
+            return ClassifiedOutcome(OutcomeClass.NOT_SENT, f"sim:{kind.value}")
+        phase = {
+            FaultKind.CONNECT_FAIL: TransportPhase.CONNECT,
+            FaultKind.WRITE_UNKNOWN: TransportPhase.WRITE,
+            FaultKind.DROP_RESPONSE: TransportPhase.READ,
+        }.get(kind)
+        if phase is not None:
+            return classify_read_outcome(fault_phase=phase)
+        status, code, message = _WIRE_ANSWERS[kind]
+        outcome = classify_read_outcome(http_status=status, exchange_code=code, message=message)
+        if kind in _RETRY_AFTER:
+            outcome = replace(outcome, retry_after_s=fault.value)
+        return outcome
 
     def _read[T](self, operation: str, deadline_ns: int, fetch: Callable[[], T]) -> VenueResult[T]:
         if not self._deadline(deadline_ns):
             return VenueResult(ClassifiedOutcome(OutcomeClass.NOT_SENT, "sim:deadline"), None)
         fault = self.faults.take(operation)
         if fault is not None:
-            return VenueResult(self._fault(fault, write=False), None)
+            return VenueResult(self._read_fault(fault), None)
         try:
             snapshot = fetch()
         except KeyError:
+            # Binance -2013 "Order does not exist": E1 STATE_CONFLICT, the only form the E2
+            # absence rule and the E3 recon rule accept as a not-found observation.
             return VenueResult(
-                ClassifiedOutcome(OutcomeClass.REJECTED, "sim:not_found", exchange_code=-2013), None
+                classify_read_outcome(http_status=400, exchange_code=_NOT_FOUND), None
             )
         return VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, "sim:read"), snapshot)
+
+    def write_status(self, client_id: str) -> SimWriteStatus:
+        """The gate's write.status for ``client_id``: SENT once any write with it left for the
+        venue, NEVER_SENT otherwise; a scheduled WRITE_UNKNOWN fault answers UNKNOWN."""
+        if type(client_id) is not str or not client_id:
+            raise ValueError("write.status names one native client id")
+        if self.faults.take("write_status") is not None:
+            return SimWriteStatus.UNKNOWN
+        return (
+            SimWriteStatus.SENT if self._sent.get(client_id, False) else SimWriteStatus.NEVER_SENT
+        )
 
     def _write[T](
         self,
@@ -553,75 +682,85 @@ class SimExchange:
         ):
             raise ValueError("write needs its matching dispatcher token and exact Sim scope")
         core = self._core(request.key)
+        client_id: str | None = getattr(request, "client_id", None)
+        placed = client_id if operation in {"submit_order", "submit_algo"} else None
         fault = self.faults.take(operation)
-        outcome: ClassifiedOutcome | None = None
-        if not self._deadline(deadline_ns):
-            outcome = ClassifiedWriteOutcome(
-                OutcomeClass.NOT_SENT, "sim:deadline", segment=self.scope.segment
+        outcome: ClassifiedWriteOutcome | None = None
+        if not self._deadline(deadline_ns) or core.frame is None:
+            # Refused locally before any byte left: provably NOT_SENT.
+            outcome = replace(
+                classify_write_outcome(segment=self.scope.segment, local_refused=True),
+                rule="sim:deadline" if core.frame is not None else "sim:no_market_observation",
             )
-        elif core.frame is None:
-            outcome = ClassifiedWriteOutcome(
-                OutcomeClass.NOT_SENT, "sim:no_market_observation", segment=self.scope.segment
-            )
-        elif fault is not None and fault.kind not in AFTER_EXECUTION:
-            outcome = self._fault(fault, write=True)
+            self._record_sent(placed, sent=False)
+        elif (
+            fault is not None
+            and fault.kind not in AFTER_EXECUTION
+            and fault.kind is not FaultKind.ALGO_REJECT
+        ):
+            outcome = self._write_fault(fault)
+            self._record_sent(placed, sent=fault.kind not in _UNSENT)
         if outcome is not None:
-            self.log.append(
-                SimCall(
-                    operation,
-                    request.dispatch_key,
-                    getattr(request, "client_id", None),
-                    executed=False,
-                    outcome=outcome.outcome_class,
-                )
-            )
-            return VenueResult(outcome, None)
+            return self._unexecuted(operation, request, client_id, outcome)
+        self._record_sent(placed, sent=True)
         try:
             snapshot = action(core)
+            if fault is not None and fault.kind is FaultKind.ALGO_REJECT:
+                # FakeBinance ALGO_REJECT: the conditional is accepted and REJECTED at trigger.
+                if not isinstance(snapshot, VenueAlgo):
+                    raise TypeError("ALGO_REJECT belongs only to a conditional submission")
+                core.refuse_when_triggered(snapshot.algo_id)
+        except VenueRefusal as refusal:
+            answer = self._venue_answer(400, refusal.code, str(refusal))
+            return self._unexecuted(operation, request, client_id, answer)
         except (ValueError, KeyError):
-            outcome = ClassifiedWriteOutcome(
-                OutcomeClass.REJECTED,
-                "sim:invalid_request_or_state",
-                exchange_code=-2010,
-                segment=self.scope.segment,
-                reason_code=RiskCode.REJECTED_OTHER,
-            )
-            self.log.append(
-                SimCall(
-                    operation,
-                    request.dispatch_key,
-                    getattr(request, "client_id", None),
-                    executed=False,
-                    outcome=outcome.outcome_class,
-                )
-            )
-            return VenueResult(outcome, None)
+            answer = self._venue_answer(400, _INVALID, "sim:invalid_request_or_state")
+            return self._unexecuted(operation, request, client_id, answer)
         self._capture(core)
-        if isinstance(snapshot, VenueOrder) and snapshot.status is OrderStatus.REJECTED:
-            code = core.orders[snapshot.order_id].rejection_code
-            outcome = ClassifiedWriteOutcome(
-                OutcomeClass.REJECTED,
-                "sim:matching_refusal",
-                exchange_code=code,
-                segment=self.scope.segment,
-                reason_code=RiskCode.REJECTED_OTHER,
-            )
-        else:
-            outcome = ClassifiedWriteOutcome(
-                OutcomeClass.ACCEPTED, "sim:accepted", segment=self.scope.segment
-            )
+        rejection = (
+            core.orders[snapshot.order_id].rejection_code
+            if isinstance(snapshot, VenueOrder) and snapshot.status is OrderStatus.REJECTED
+            else None
+        )
+        outcome = (
+            self._venue_answer(HTTP_OK, None, "")
+            if rejection is None
+            else self._venue_answer(400, rejection, "sim:matching_refusal")
+        )
         self.log.append(
             SimCall(
                 operation,
                 request.dispatch_key,
-                getattr(request, "client_id", None),
+                client_id,
                 outcome.data_trustworthy,
                 outcome.outcome_class,
             )
         )
         if fault is not None and fault.kind in AFTER_EXECUTION:
-            return VenueResult(self._fault(fault, write=True), None)
+            return VenueResult(self._write_fault(fault), None)
         return VenueResult(outcome, snapshot if outcome.data_trustworthy else None)
+
+    def _unexecuted[T](
+        self,
+        operation: str,
+        request: WriteRequest,
+        client_id: str | None,
+        outcome: ClassifiedWriteOutcome,
+    ) -> VenueResult[T]:
+        self.log.append(
+            SimCall(
+                operation,
+                request.dispatch_key,
+                client_id,
+                executed=False,
+                outcome=outcome.outcome_class,
+            )
+        )
+        return VenueResult(outcome, None)
+
+    def _record_sent(self, client_id: str | None, *, sent: bool) -> None:
+        if client_id is not None:
+            self._sent[client_id] = self._sent.get(client_id, False) or sent
 
     async def submit_order(
         self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
@@ -645,19 +784,28 @@ class SimExchange:
             lambda core: self._algo(core, core.conditional(request)),
         )
 
+    @staticmethod
+    def _client_id(row: CoreOrder | CoreAlgo) -> str:
+        """The client id the venue reports: an exchange liquidation/ADL row answers only to its
+        own native id, never to the own client id of the order its typed template came from."""
+        if isinstance(row, CoreOrder) and row.ownership is not Ownership.OWN:
+            return row.order_id
+        return row.request.client_id
+
     def _target(
         self, core: VenueCore, client_id: str | None, order_id: str | None, *, algo: bool
     ) -> str:
-        rows = core.algos if algo else core.orders
+        # A reused client id targets its latest row (FakeBinance _find_order).
+        rows: dict[str, CoreOrder] | dict[str, CoreAlgo] = core.algos if algo else core.orders
         matches = [
             identity
             for identity, row in rows.items()
-            if (client_id is None or row.request.client_id == client_id)
+            if (client_id is None or self._client_id(row) == client_id)
             and (order_id is None or identity == order_id)
         ]
-        if len(matches) != 1:
-            raise ValueError("target must identify exactly one configured native order")
-        return matches[0]
+        if not matches:
+            raise VenueRefusal(_NOT_FOUND, "the target does not exist")
+        return matches[-1]
 
     async def cancel_order(
         self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
@@ -665,12 +813,11 @@ class SimExchange:
         def action(core: VenueCore) -> VenueOrder:
             if request.store is not OrderStore.ORDER:
                 raise ValueError("normal cancel cannot target the conditional store")
-            return self._order(
-                core,
-                core.cancel(
-                    self._target(core, request.client_id, request.venue_order_id, algo=False)
-                ),
-            )
+            identity = self._target(core, request.client_id, request.venue_order_id, algo=False)
+            if core.orders[identity].status not in _WORKING:
+                # Binance -2011 "Unknown order sent": a terminal order is never re-cancelled.
+                raise VenueRefusal(-2011, "only a working order can be cancelled")
+            return self._order(core, core.cancel(identity))
 
         return self._write("cancel_order", token, request, deadline_ns, action)
 
@@ -680,12 +827,10 @@ class SimExchange:
         def action(core: VenueCore) -> VenueAlgo:
             if request.store is not OrderStore.ALGO:
                 raise ValueError("conditional cancel cannot target the normal store")
-            return self._algo(
-                core,
-                core.cancel_conditional(
-                    self._target(core, request.client_id, request.venue_order_id, algo=True)
-                ),
-            )
+            identity = self._target(core, request.client_id, request.venue_order_id, algo=True)
+            if core.algos[identity].status is not AlgoStatus.NEW:
+                raise VenueRefusal(-2011, "only a working conditional can be cancelled")
+            return self._algo(core, core.cancel_conditional(identity))
 
         return self._write("cancel_algo", token, request, deadline_ns, action)
 
@@ -738,7 +883,12 @@ class SimExchange:
         def fetch() -> VenueOrder:
             core = self._core(key)
             row = next(
-                (row for row in core.orders.values() if row.request.client_id == client_id), None
+                (
+                    row
+                    for row in reversed(tuple(core.orders.values()))
+                    if self._client_id(row) == client_id
+                ),
+                None,
             )
             if row is None:
                 raise KeyError(client_id)
@@ -752,7 +902,12 @@ class SimExchange:
         def fetch() -> VenueAlgo:
             core = self._core(key)
             row = next(
-                (row for row in core.algos.values() if row.request.client_id == client_id), None
+                (
+                    row
+                    for row in reversed(tuple(core.algos.values()))
+                    if row.request.client_id == client_id
+                ),
+                None,
             )
             if row is None:
                 raise KeyError(client_id)

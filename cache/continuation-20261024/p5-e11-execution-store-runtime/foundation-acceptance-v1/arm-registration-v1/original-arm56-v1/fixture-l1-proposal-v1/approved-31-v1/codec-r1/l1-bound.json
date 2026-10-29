@@ -1,0 +1,28 @@
+{
+  "status": "READONLY_SOURCE_BOUND_AUDIT_NO_RUNTIME_OR_EXPERIMENT",
+  "source_head": "c5f0d85056785a041187049593e925782f71f5ab",
+  "pins": {
+    "src/trader_domain/risk_evaluate.py": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+    "src/trader_domain/risk_verify.py": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741"
+  },
+  "intent_request_forwarding_source_sites": {
+    "risk_evaluate.minimum": 3641,
+    "risk_evaluate.search": 3670,
+    "risk_verify.leverage_bound": 2196
+  },
+  "verified_contract": "top=min(global,family,guard,intent.leverage_request or global,50); exactnative1 truthy soatmost1 andexactlyonepositivelevelwhenallallowedbounds>=1. Verifieralsoenforcesrequestcap; lowestotherlevel range(1,target1) isempty.",
+  "global_leverage_limits_changed": false,
+  "quantity_binary_search_source": {
+    "method": "risk_evaluate._sized_at",
+    "line": 3694,
+    "progress_variant": "high-low; underlow<high, midpoint>low and<=high; successraiseslow, refusalsets high=midpoint-1, strictdecrease. Thisdoesnotboundcostof_caps/_fences/_liquidation/subcalls."
+  },
+  "not_proven": [
+    "actualrunningpytestnodeorstack",
+    "whichsubfunctionconsumesCPU",
+    "sufficientgainorfixfromL1",
+    "absenceofinternalunboundedcost"
+  ],
+  "runtime_observation_reference": "runtime-observe-1.json c2709df7 activepytest98percent; noRootdiagnostic/signal/execperformed",
+  "native_tests_profile_math_edits": 0
+}

@@ -1,0 +1,20 @@
+{
+  "status": "PURE_ARITHMETIC_POLICY_BOUNDARY_NATIVE0",
+  "input": {
+    "contracts": 1,
+    "USD_face": 100,
+    "mark": 20000,
+    "take_bound": "0.05",
+    "low_endpoint": 19000,
+    "leverage": 10,
+    "wallet": "1"
+  },
+  "native_context_pending_margin": "0.0005263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263157894736842105263",
+  "pending_coefficient_digits": 400,
+  "pending_scale": 403,
+  "exact_available_cash_coefficient_digits": 403,
+  "exact_available_cash_scale": 403,
+  "exact_available_cash_trailing_zero": false,
+  "approved_paper_coefficient_limit": 400,
+  "source_consequence": "_exact(wallet - pending) cannot represent this 403-significant-digit exact finite result in approved400 scalar; no native/source global relaxation or rounding performed."
+}

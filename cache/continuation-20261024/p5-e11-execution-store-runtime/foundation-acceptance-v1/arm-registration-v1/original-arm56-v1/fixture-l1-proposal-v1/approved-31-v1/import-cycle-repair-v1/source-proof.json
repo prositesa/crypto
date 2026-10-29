@@ -1,0 +1,52 @@
+{
+  "status": "NARROW_IMPORT_CYCLE_REPAIR_STATIC_READY_NATIVE_NOT_RUN",
+  "before_sha256": "2857f61afa6b15e3ef22b5113a38752879752d3f9b102860d97ae2fa4a4c9c13",
+  "after_sha256": "4fcf4266ff9713b78feec503474ad482ab7953c5149e3d982e7808bbf5d0ae70",
+  "old_actual_collection_result_sha256": "8c2af4eae2daa4faeb9e3bf504f782623a72ecf3ce8642a7f7e3e856d61ff81e",
+  "old_raw_sha256": "df8aa27aa73cb8e8a130466a645308fa3f969216098912ba647563bb33b69f9a",
+  "old_attempt_elapsed_s": 152.08447380003054,
+  "old_attempt_timed_out": false,
+  "old_tests_ran": 0,
+  "cycle_before": "risk_publication top-imports execution.IntentRepository; newexecution top-imported partiallyinitializedFinancialPublication",
+  "cycle_after": "execution FinancialPublication TYPE_CHECKING only; actualnative RiskPublicationRepository imported insideownership_snapshot aftermodulesinitialize",
+  "same_FULL_owner_verify_actual_read_and_SQL_transaction_AST_held": true,
+  "ownership_snapshot_inverse_minus_only_local_import_AST_exact": true,
+  "all_other_source_functions_AST_held": true,
+  "old10_preexisting_execution_functions_held": true,
+  "fixtures_and_user_approval_product_math_limits_assertions_held": true,
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/store/repos/execution.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/store/repos/execution.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "src/trader/store/repos/execution.py",
+        "src/trader/sys/service/trade_wiring.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "replacement_attempt": "Rootexactrelease required uniqueONEARM180 samefunctionexpected2, noauto-retry/profiler/whole57"
+}

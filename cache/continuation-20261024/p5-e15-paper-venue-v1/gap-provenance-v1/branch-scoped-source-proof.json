@@ -1,0 +1,188 @@
+{
+  "status": "ROOT_GAP5_PLUS_EXACT_METADATA_SOURCE_STATIC_NATIVE0",
+  "source_pins": {
+    "src/trader_domain/venue_core.py": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+    "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+    "tests/unit/paper/test_gap_provenance.py": "9ed60537c0aea2a06b955d208ba0b464be79c6cea33dff48bb2ed057cba36a69",
+    "src/trader_domain/venue_gap.py": "c1a68a2eb282d67de0339604cc9f0d35ec28b9240559e76ed59ffd268e89644e",
+    "tests/unit/paper/test_gap_matching.py": "1817bd2ab4ba739399c4e0d9d286a4ae18d082dc5eda1b3c5d28cc21697c40f1"
+  },
+  "metadata_pins": {
+    "tests/architecture/rules/exec_static.py": "0015e74685d2a06a5b1e45ed1e4c74dbfd1f42bd82c799afbaed08b5ea4ab372",
+    "tests/architecture/test_exec_static.py": "b37066ee0fabe0700ac56315002dce78381a87ab1c5e1bf62814b5f1b6a35276"
+  },
+  "metadata_inverse_ast": "exact whole-modules after only new venue_gap literal/label removal; alloldgrants/guards/testbodies held",
+  "metadata_static_sha256": "d7f6c4ee49b712c9f43f888d1f1fb28f2bac051dcaac1d33f7f434a92d665ccf",
+  "root3_static_sha256": "f1697c49ab331a3f08a32c7059793cdff9d206cbfcf5c740b68210669a8011cc",
+  "matching2_static_sha256": "509f995a209abe69b03545d7473575b2e1421743053d70411350ccf3da92a405",
+  "cases": {
+    "tests/unit/paper/test_gap_matching.py": 32,
+    "tests/unit/paper/test_gap_provenance.py": 20
+  },
+  "literal_functions": [
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_original_order_readiness_is_respected_inside_the_source_bar",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_child_latency_is_not_collapsed_to_bar_open",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_unclosed_future_history_cannot_be_used_as_observed_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_nonpaper_book_is_refused_before_gap_matching",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_detached_result_preserves_the_original_fill_type_and_native_provenance",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_price_protect_still_refuses_an_actual_mark_contract_divergence",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_short_position_takes_its_adverse_high_stop_before_the_favorable_low",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_market_minimum_notional_uses_actual_ohlc_reference_including_equality",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_existing_reduce_only_profit_limit_cannot_beat_a_stop_crossed_at_gap_open",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_deferred_profit_readiness_does_not_move_stop_child_past_its_original_latency",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_matching.py::test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_original_published_v1_bytes_and_money_remain_exact",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_v2_keeps_gap_marker_in_global_order_and_projected_fill_facts",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_v1_refuses_injected_false_field_instead_of_discarding_it",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_v2_refuses_missing_gap_fields_even_when_all_mirrors_match",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_unsupported_or_coerced_format_version_refuses",
+      "literal_cases": 6
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_true_gap_cannot_be_downgraded_to_old_unlabelled_state",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_state_and_transition_format_must_match",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_non_native_gap_flag_refuses_before_funding_mutates_state",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_gap_funding_liquidation_propagates_native_fill_provenance",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_simulation_cannot_carry_paper_outage_flag",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_provenance.py::test_gap_v2_survives_actual_full_store_audit_and_restart",
+      "literal_cases": 1
+    }
+  ],
+  "financial_wip_excluded": {
+    "src/trader_domain/paper_financial.py": "4dadd58e28185708fd62c7160dfa5d2e70bbfc3c970ea95533c4e8fcd4203c37",
+    "tests/unit/paper/test_financial_root.py": "fecf1d5e998585a81881a0aedff65b82217c5688b64127c78709519cb9aa2df8",
+    "tests/unit/paper/test_financial_guard.py": "1b898fa1ad76f9c0f3c84855545df984519c93cae6b7988467731ca5bec6ea52"
+  },
+  "historical_financial_consumer_still_open": true,
+  "AST_preflight_initial_refusal_sha256": "607fba78a6d1888b76fe177d6dfccff7eff45919a2849b221e260f7eac5672c8",
+  "AST_refusal_correction": "Accept native pytest literal tuple-of-name syntax as well as comma-string; both strictly inspected for reserved request, no test/source changes or collection run."
+}

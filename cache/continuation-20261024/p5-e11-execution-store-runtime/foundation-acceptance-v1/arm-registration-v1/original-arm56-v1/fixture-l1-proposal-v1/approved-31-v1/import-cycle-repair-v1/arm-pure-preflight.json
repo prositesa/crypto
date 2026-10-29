@@ -1,0 +1,29 @@
+{
+  "status": "PREPARED_ONLY_NATIVE0",
+  "supported_original_broker_command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "--leg=B",
+    "pytest",
+    "--",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors"
+  ],
+  "validator_AST_sha256": "4cc815fb5d25bb639544c4eca25b3b291beddae9f025aeeb237ffec26aa59cba",
+  "expected_nodes": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]",
+    "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]"
+  ],
+  "reserved_request": false,
+  "original_Gate_UID_argv_profile_env_limits_no_source_changes": true,
+  "external_budget": "Parent180s includes worker spawn/import/slot admission/stock snapshot/offlineinstall/pytest; original run_container also180s. On deadline kill only exactlabel+image-verified owncontainer; cleanup/log/identity may finish aftercap, no CPU trial extends.",
+  "no_plugin_profiling": true,
+  "actual_TOPLEVEL_cycle_removed_AST_proof": {
+    "risk_publication_to_execution": "existingtopimportheld",
+    "execution_to_risk_publication_top": false,
+    "FinancialPublication_annotation": "futureannotations TYPE_CHECKING only",
+    "native_repository_lookup": "onlyownership_snapshot functionlocal aftermoduleinitialization",
+    "allrootvalidation_SQLtransaction_ast": "unchangedexceptthislocalimport"
+  }
+}

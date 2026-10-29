@@ -21,7 +21,7 @@ from tests.unit.execution.test_native_oms_outcome import native_fill_rig
 from tests.unit.execution.test_oms_fills import fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.execution.test_reservations_handoff import clock_config, live_world
-from tests.unit.risk.support import TRADE_ID, make_intent
+from tests.unit.risk.support import TRADE_ID, ULID_B, make_intent
 from trader.execution.intake import _ownership_refusal
 from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted
 from trader.store import core_database_settings
@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from tests.unit.risk.test_engine_evaluate import World
+    from trader.store.repos.execution import IntentRepository
     from trader_domain.exec_journal import DispatchRecord
 
 
@@ -61,6 +62,7 @@ class OwnershipRig:
     clock: ManualClock
     world: World
     source: StoreOccupiedInstruments
+    intents: IntentRepository
 
 
 def balance(runtime: ExecutionStoreRuntime, intent: TradeIntent) -> None:
@@ -120,10 +122,9 @@ def ownership_rig(
             asyncio.run(financial.repository.clock_source().probe_once())
         if observe:
             balance(runtime, world.intents[0])
-        source = StoreOccupiedInstruments(
-            runtime.intents, financial, book_terms=world.policy.book_terms
-        )
-        yield OwnershipRig(runtime, financial, clock, world, source)
+        intents = runtime.intents
+        source = StoreOccupiedInstruments(intents, financial, book_terms=world.policy.book_terms)
+        yield OwnershipRig(runtime, financial, clock, world, source, intents)
     finally:
         runtime.close()
 
@@ -359,13 +360,13 @@ def test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts(tmp_path: Pat
         paper = make_intent(book=RiskBook.PAPER)
         with pytest.raises(OwnershipUnavailableError):
             one.source.occupied(paper)
-        original = one.runtime.intents.owner
+        original = one.intents.owner
         try:
-            one.runtime.intents.owner = two.runtime.intents.owner
+            one.intents.owner = two.intents.owner
             with pytest.raises(OwnershipUnavailableError):
                 one.source.occupied(one.world.intents[0])
         finally:
-            one.runtime.intents.owner = original
+            one.intents.owner = original
 
 
 def test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order(tmp_path: Path) -> None:
@@ -617,7 +618,12 @@ def test_consecutive_origins_preserve_prior_flat_proof_after_current_position_re
     with ownership_rig(tmp_path) as rig:
         first = working(rig, origin=IntentOrigin.MANUAL)
         _project_history(rig.runtime, first, TRADE_ID)
-        candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+        candidate = make_intent(
+            book=RiskBook.LIVE,
+            origin=IntentOrigin.AI,
+            opportunity_id=f"opp_{ULID_B}",
+            trigger_ref=f"opp_{ULID_B}",
+        )
         assert rig.source.occupied(candidate).owner(candidate.instrument_key) is None
         rig.runtime.intents.receive(candidate)
         second = descriptor(candidate, seed=2)

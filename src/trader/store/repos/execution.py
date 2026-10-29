@@ -489,6 +489,7 @@ class IntentRepository:
             record.side,
             record.quantity,
             record.client_id,
+            record.origin.value,
         ) != (
             intent.intent_id,
             approval.book,
@@ -497,6 +498,7 @@ class IntentRepository:
             approval.side,
             approval.quantity,
             copied_event.binding.client_order_id,
+            intent.origin.value,
         ):
             raise ValueError("dispatch approval binding refused")
         if copied.book is not approval.book or copied_event.binding.key != approval.key:
@@ -774,6 +776,7 @@ class IntentRepository:
             record.side,
             record.quantity,
             record.client_id,
+            record.origin.value,
         ) != (
             intent.intent_id,
             approval.book,
@@ -782,6 +785,7 @@ class IntentRepository:
             approval.side,
             approval.quantity,
             copied_event.binding.client_order_id,
+            intent.origin.value,
         ):
             raise ValueError("dispatch approval binding refused")
         if copied.book is not approval.book or copied_event.binding.key != approval.key:

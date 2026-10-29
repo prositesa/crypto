@@ -36,7 +36,7 @@ from trader_domain.contract_family import decimal_text
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import _envelope
-from trader_domain.guard_wire import WriteRequest, decode, encode
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode, encode
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_reservations import ReservationPhase, empty_ledger
@@ -78,6 +78,7 @@ def dispatch_data(prepared: PreparedEntry) -> DispatchRecord:
     return replace(
         base,
         key=key,
+        origin=GateOrigin(prepared.intent.origin.value),
         scope=VenueScope(
             book=approval.book, venue_id=venue_of(approval.venue), segment=approval.venue
         ),
@@ -400,4 +401,31 @@ def test_original_fee_operations_are_held_before_the_actual_source_callback(
 
         result = asyncio.run(run())
         assert result.ledger.items[0].phase is ReservationPhase.DISPATCHED
+        assert current.durable.is_durable() is True
+
+
+def test_actual_mismatched_dispatch_origin_rolls_back_native_tx1(tmp_path: Path) -> None:
+    with handoff_rig(tmp_path) as current:
+        service = publication(current)
+        before = current.durable.repository.financial_snapshot()
+        initial = counts(current)
+        owner = current.runtime.journal.owner
+        head = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
+
+        async def run() -> None:
+            async with current.engine.prepare_entry(current.world.intents[0]) as prepared:
+                record = dispatch_data(prepared)
+                assert record.origin is GateOrigin.MANUAL
+                changed = replace(record, origin=GateOrigin.AI)
+                with pytest.raises(
+                    AuditWriteError, match="native FULL entry Store did not commit"
+                ) as raised:
+                    service.commit(prepared, changed)
+                assert type(raised.value.__cause__) is ValueError
+                assert raised.value.__cause__.args == ("dispatch approval binding refused",)
+
+        asyncio.run(run())
+        assert counts(current) == initial
+        assert current.durable.repository.financial_snapshot() == before
+        assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == head
         assert current.durable.is_durable() is True

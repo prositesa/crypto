@@ -525,6 +525,17 @@ def _codec_data(value: object, annotation: object | None = None) -> bytes:
     return canonical_bytes(_codec_typed(value, type(value) if annotation is None else annotation))
 
 
+def copy_financial_inputs(value: PaperFinancialInputs) -> PaperFinancialInputs:
+    """Detach native capture data using its complete declared field schema."""
+    if type(value) is not PaperFinancialInputs:
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_INPUT_ROOT_REQUIRED")
+    data = _codec_data(value)
+    copied = PaperFinancialInputs.model_validate_json(data, strict=True)
+    if _codec_data(copied) != data:
+        raise FinancialError("PAPER_FINANCIAL_INPUT_NORMALIZED")
+    return copied
+
+
 def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
     if type(value) not in (PaperFinancialCut, PaperFinancialPolicy):
         raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
@@ -1760,9 +1771,7 @@ def derive_financial(
     inputs: PaperFinancialInputs,
 ) -> PaperFinancialCut:
     policy = PaperFinancialPolicy.model_validate_json(encode_financial(policy), strict=True)
-    if type(inputs) is not PaperFinancialInputs:
-        raise FinancialError("PAPER_FINANCIAL_NATIVE_INPUT_ROOT_REQUIRED")
-    inputs = PaperFinancialInputs.model_validate_json(_codec_data(inputs), strict=True)
+    inputs = copy_financial_inputs(inputs)
     transition = decode_transition(encode_transition(transition))
     _numbers(inputs)
     _genesis_exact(policy, transition)

@@ -8,8 +8,6 @@ is re-derived from the audited original Paper transitions and captured inputs.
 from collections.abc import Mapping
 from hashlib import sha256
 
-from pydantic import TypeAdapter
-
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import require_full
@@ -21,6 +19,7 @@ from trader_domain.paper_financial import (
     PaperFinancialInputs,
     PaperFinancialPolicy,
     PaperFinancialSource,
+    copy_financial_inputs,
     decode_financial,
     derive_financial,
     encode_financial,
@@ -73,9 +72,7 @@ class PaperFinancialRepository:
     def capture(self, transition: PaperTransition) -> PaperFinancialInputs:
         """Read before acquiring the writer transaction; never publish here."""
         value = self.source.capture(transition)
-        return PaperFinancialInputs.model_validate_json(
-            TypeAdapter(PaperFinancialInputs).dump_json(value, warnings="error"), strict=True
-        )
+        return copy_financial_inputs(value)
 
     def _payload(self, saved: PaperSaved, cut: PaperFinancialCut) -> dict[str, object]:
         encoded = encode_financial(cut)

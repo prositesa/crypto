@@ -1008,7 +1008,11 @@ class Skip:
 
 
 def name_reason(name: str, *, memory: bool = False) -> str | None:
-    """Why a file name is not taken (secret name, suffix, transcript), or None."""
+    """Why a file name is not taken (unsafe, secret name, suffix, transcript), or None."""
+    # A copied worktree holds a regular FILE named ".git" (its gitdir pointer). Taken, its state
+    # path would fail ``Folder.local`` and stop the whole state round, so it is skipped here.
+    if UNSAFE_PART.search(name):
+        return "unsafe name"
     lower = name.lower()
     if any(fnmatch.fnmatchcase(lower, pattern) for pattern in SECRET_NAMES):
         return "secret name"
@@ -1046,12 +1050,15 @@ def content_reason(data: bytes, *, assignments: bool = False) -> str | None:
 
 
 def dir_reason(name: str, *, top_of_cache: bool) -> str | None:
-    """Why a directory is never mirrored (a secret directory, an excluded one), or None."""
+    """Why a directory is never mirrored (a secret directory, an excluded one, an unsafe name), or
+    None."""
     lower = name.lower()
     if lower in SECRET_DIRS:
         return "secret directory"
     if lower in EXCLUDED_DIRS or (top_of_cache and CACHE_TOP_EXCLUDED.match(lower) is not None):
         return "excluded directory"
+    if UNSAFE_PART.search(name):
+        return "unsafe name"
     return None
 
 

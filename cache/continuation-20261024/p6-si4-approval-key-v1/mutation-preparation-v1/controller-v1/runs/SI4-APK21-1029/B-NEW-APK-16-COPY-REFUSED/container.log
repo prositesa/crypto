@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=c94c94426e43ebae00169fd7e564f9cbaa13900f1aae7ee0a28f3d1c0cd5bda9 tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_rendering_copy_and_pickle_never_export_public_fixture_material ______
+
+world = World(directory=PosixPath('/scratch/basetemp/test_rendering_copy_and_pickle0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7fb0dccad940>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb0dc968510>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7fb0db7330e0>
+
+    def test_rendering_copy_and_pickle_never_export_public_fixture_material(
+        world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        producer = ApprovalKeyProducer(known(world, monkeypatch))
+        producer.create()
+        assert repr(producer) == str(producer) == format(producer) == "***"
+        logging.getLogger("approval.public.fixture").warning("%r %s %s", producer, producer, producer)
+        rendered = "\n".join(record.getMessage() for record in caplog.records)
+        assert PRIVATE_DER.hex() not in rendered
+        assert base64.b64encode(PRIVATE_DER).decode("ascii") not in rendered
+        for action in (
+            lambda: copy.copy(producer),
+            lambda: copy.deepcopy(producer),
+            lambda: pickle.dumps(producer),
+        ):
+            error = None
+            try:
+                action()
+            except TypeError as observed:
+                error = observed
+>           assert error is not None
+E           assert None is not None
+
+tests/safebox/vault/test_approval_keys.py:316: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  approval.public.fixture:test_approval_keys.py:302 *** *** ***
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material
+1 failed in 1.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:36:00.922623+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85964, "steps": {"snapshot": {"exit": 0, "seconds": 14.0, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}], "skips": {}}}}}

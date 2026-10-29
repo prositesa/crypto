@@ -1,0 +1,51 @@
+{
+  "name": "B-restored",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+  ],
+  "expected_ids": [
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+  ],
+  "outcomes": {
+    "passed": 17
+  },
+  "exit": 0,
+  "raw_sha256": "a0ffe753e29059d224aa14221a01d33e3341bd60d7e5e559b470e4983ca431a3",
+  "log_sha256": "f34974e5256e6df35ef1aa95ea5a26706cad1cdfb0e156a83928a3217bbafd0b",
+  "observation_sha256": "eccbba067f610f7f1d18dec992bf9a127a5085e26c1edd684f0c282726c7f655",
+  "native_WORK_pristine_restored": true,
+  "source_ZIP_controls_release_before_after_exact": true
+}

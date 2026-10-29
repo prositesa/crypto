@@ -1,0 +1,575 @@
+{
+  "collected": [
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+  ],
+  "node_origins": {
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    },
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material",
+      "phase": "call",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    }
+  ],
+  "actual_worker_uid_gid_groups": {
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "gid": [
+      1000,
+      1000,
+      1000
+    ],
+    "groups": []
+  },
+  "WORK_before_collection_exact": true,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "WORK_expected_before_and_after_tests": true,
+  "source_ZIP_controls_release_exact": true,
+  "WORK_final_pristine_restored": true,
+  "exit_status": 0
+}

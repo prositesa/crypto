@@ -1,0 +1,41 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=de6e3b1efa5f3934271b9358487687356ba166347623f0a966a3a70430f03bfc tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder ________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_non_ed25519_role_refuses_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7f2682359940>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2680ef0510>
+
+    def test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        manager = KeyManager(world.vault, world.clock)
+        manager.generate(_LABEL, KeyAlgorithm.RSA_2048)
+        producer = ApprovalKeyProducer(manager)
+        observed = observe_signers(monkeypatch)
+        before = (world.directory / "vault.tv1").read_bytes()
+        try:
+            for action in (producer.public_key, lambda: producer.sign(b"PUBLIC")):
+                assert isinstance(refusal(action), KeyMismatchError)
+            assert len(observed) == 2
+>           assert_wiped(observed)
+
+tests/safebox/vault/test_approval_keys.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+keys = [***, ***]
+
+    def assert_wiped(keys: list[SigningKey]) -> None:
+        assert keys
+>       assert all(key._private.is_wiped for key in keys)
+E       assert False
+E        +  where False = all(<generator object assert_wiped.<locals>.<genexpr> at 0x7f2682627e00>)
+
+tests/safebox/vault/test_approval_keys.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder
+1 failed in 1.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:35:37.511014+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86000, "steps": {"snapshot": {"exit": 0, "seconds": 14.1, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder", "kind": "failed", "fingerprint": "c3b11ec5ea7fed2657d28d9e7ce83d0250e91d7191c20f34982fb9c6c2bdd284", "lines": ["E       assert False", "E        +  where False = all(<generator object assert_wiped.<locals>.<genexpr> at 0x?>)"]}], "skips": {}}}}}

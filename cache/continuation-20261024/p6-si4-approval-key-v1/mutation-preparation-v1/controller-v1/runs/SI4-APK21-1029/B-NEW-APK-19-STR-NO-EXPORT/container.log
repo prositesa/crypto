@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=d14905a26ae25af2b361e42f0dbc51247c3371ab13b425564f5b522156e26764 tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_rendering_copy_and_pickle_never_export_public_fixture_material ______
+
+world = World(directory=PosixPath('/scratch/basetemp/test_rendering_copy_and_pickle0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7a3fbaa9d940>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3fb9900510>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7a3fb95ff0e0>
+
+    def test_rendering_copy_and_pickle_never_export_public_fixture_material(
+        world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        producer = ApprovalKeyProducer(known(world, monkeypatch))
+        producer.create()
+>       assert repr(producer) == str(producer) == format(producer) == "***"
+E       AssertionError: assert '***' == '302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60'
+E         
+E         - 302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60
+E         + ***
+
+tests/safebox/vault/test_approval_keys.py:301: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material
+1 failed in 1.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:37:12.281606+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86512, "steps": {"snapshot": {"exit": 0, "seconds": 15.1, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material", "kind": "failed", "fingerprint": "b5a1d3d4aad577060132383ed841cf7ced3963a6fdb6efed0cfb7e292742b419", "lines": ["E       AssertionError: assert '***' == '302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60'", "E", "E         - 302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60", "E         + ***"]}], "skips": {}}}}}

@@ -1,0 +1,24 @@
+{
+  "status": "RUFF_AND_FORMAT_GREEN",
+  "changed_tripwire_checks": [
+    {
+      "args": [
+        "check"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "format",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "unchanged_scope_previous_check_and_format0_retained": "static-initial-format-refusal.json",
+  "entire_AST_unchanged_by_whitespace_repair": true
+}

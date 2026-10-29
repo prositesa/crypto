@@ -202,6 +202,7 @@ def pending_native_source(
     if partial:
         core.observe(
             frame(
+                sequence=2,
                 now=clock.now_utc_ns(),
                 mark="100",
                 contract="100",

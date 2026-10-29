@@ -1,0 +1,202 @@
+"""Native PAPER calculation originals; none of these values grants runtime custody.
+
+The shared factory uses the real domain financial derivation and original risk
+calculation fixtures, with no Store import or host runtime. SQL capture is a
+separate Linux-only test using the existing financial rig.
+"""
+
+from dataclasses import replace
+from decimal import Decimal
+from fractions import Fraction
+import json
+
+import pytest
+
+from trader_domain.clock import ManualClock
+from trader_domain.contract_family import ContractVenue, QuantityUnit
+from trader_domain.paper_financial import (
+    PaperFinancialInputs, PaperFinancialPolicy, PaperFundingForecast,
+    PaperInstrumentGenesis, PaperPoolGenesis, PaperPoolPrice,
+    derive_financial, encode_financial, native_paper_projection,
+)
+from trader_domain.paper_ports import PaperEngineRecord, PaperState, PaperTransition
+from trader_domain.risk_book import _down
+from trader_domain.risk_ceilings import (
+    PaperSteps, guard_snapshot_hash, native_guard_from_record,
+    native_guard_record, native_paper_guard_facts,
+)
+from trader_domain.risk_evaluate import evaluate
+from trader_domain.risk_inputs import (
+    CanarySource, GuardOrigin, GuardSource, NativePaperSource, RiskInputs,
+)
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_reservations import ReservationLedger, reservation_views
+from trader_domain.risk_state import RiskState
+from trader_domain.risk_verify import verify_approval
+from trader_domain.venue_core import VenueCore
+from trader_domain.venue_profile import VenueProfile
+from trader_domain.venues import VenueId
+from tests.unit.risk.engine_support import EngineCase, entry_case
+from tests.unit.risk.family_support import family_case
+from tests.unit.risk.gate_support import retimed_entry_case
+from tests.unit.risk.input_support import make_spec, make_coin_m_spec
+from tests.unit.sim import profile
+from tests.unit.risk.support import ULID_A, ULID_B
+
+D = Decimal
+
+
+def native_source() -> NativePaperSource:
+    """A complete pure native GENESIS; not an audited SQL or RESTORED claim."""
+    _, template, _, _, _, policy = entry_case()
+    assert policy.guard is not None and policy.ceiling is not None
+    p = profile()
+    p = VenueProfile.model_validate({
+        **{name: getattr(p, name) for name in type(p).model_fields}, "capabilities": p.capabilities.model_copy(update={
+            "scope": p.capabilities.scope.model_copy(update={"book": RiskBook.PAPER})
+        }),
+    }, strict=True)
+    utc = template.now_utc_ns
+    engine = VenueCore(p, ManualClock(utc), wallet=D(10000), isolated_collateral=D(20), leverage=10)
+    snapshot = engine.export_state()
+    record = PaperEngineRecord(
+        profile=p, wallet=snapshot.wallet, collateral=snapshot.collateral,
+        leverage=snapshot.leverage, quantity=snapshot.quantity, entry_price=snapshot.entry_price,
+        frame=snapshot.frame, orders=snapshot.orders, algos=snapshot.algos,
+        fills=snapshot.fills, income=snapshot.income, budget=(), funding_ids=snapshot.funding_ids,
+        serial=snapshot.serial, last_time_ns=snapshot.last_time_ns, captured_utc_ns=utc,
+        book_update_id=None, mark_event_ms=None, contract_event_ms=None,
+    )
+    state = PaperState(format_version=1, fill_model_version=1, calibration="UNCALIBRATED",
+                       scope=p.capabilities.scope, engines=(record,), contexts=(), wire_counter=0)
+    transition = PaperTransition(
+        format_version=1, scope=state.scope, operation_id="PUBLIC-NATIVE-PAPER-GENESIS",
+        operation="GENESIS", input_digest="0"*64, expected_revision=0, utc_ns=utc,
+        state=state, orders=(), fills=(), events=(), wire_fault="NONE",
+        reply_kind="NONE", reply_json="null",
+    )
+    financial = PaperFinancialPolicy(
+        version=1, policy_id="PUBLIC-NATIVE-PAPER-CALCULATION",
+        pools=(PaperPoolGenesis(venue=VenueId.BINANCE, segment=ContractVenue.USD_M,
+                               asset="USDT", seed_id="PUBLIC-NATIVE-SEED",
+                               wallet=D(10000), usd_price=D(1)),),
+        instruments=(PaperInstrumentGenesis(profile=p, initial_wallet=D(10000),
+                                             isolated_collateral=D(20), leverage=10),),
+        ceilings=policy.ceiling,
+        steps=PaperSteps(venues={VenueId.BINANCE: policy.guard.venues[VenueId.BINANCE].steps},
+                         fast=policy.guard.steps),
+    )
+    inputs = PaperFinancialInputs(
+        utc_ns=utc, source="PUBLIC-NATIVE-PAPER-CALCULATION",
+        prices=(PaperPoolPrice(venue=VenueId.BINANCE, pool_id=financial.pools[0].pool_id, usd_price=D(1),
+                               utc_ns=utc, source="PUBLIC-NATIVE-USD-PAR"),),
+        funding=(PaperFundingForecast(key=p.key, predicted_rate=D(0), last_rate=D(0),
+                                      utc_ns=utc, source="PUBLIC-NATIVE-ZERO-FUNDING"),),
+        intents=(), reservation_ledger=ReservationLedger(RiskBook.PAPER), flows=(),
+        day_openings=(), registered_authorities={},
+    )
+    cut = derive_financial(financial, None, transition, inputs)
+    return NativePaperSource(version=1, cut_json=encode_financial(cut).decode("utf-8"),
+                             policy_json=encode_financial(financial).decode("utf-8"))
+
+
+def native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> EngineCase:
+    """Original risk fixture over native accounts/GR1; no native owner or ENTRY.
+
+    The declared synthetic market price is independent of the flat GENESIS
+    account (which has no position mark), exactly as the original family fixture.
+    Financial balances, UTC, policy, guard and reservation cut stay original.
+    """
+    source = native_source() if source is None else source
+    projection = native_paper_projection(source)
+    instruments = tuple(row.profile for row in projection.policy.instruments)
+    if not instruments or len(instruments) > 2 or any(
+        p.capabilities.scope.venue_id is not VenueId.BINANCE
+        or p.key.segment not in {ContractVenue.USD_M, ContractVenue.COIN_M}
+        for p in instruments
+    ):
+        raise ValueError("the native calculation fixture declares original Binance profiles")
+    records = {row.profile.key: row for state in projection.cut.states for row in state.engines}
+    prices = {
+        p.key: D(100) if records[p.key].frame is None else records[p.key].frame.mark_price
+        for p in instruments
+    }
+    specs = []
+    for instrument in instruments:
+        factory = make_coin_m_spec if instrument.qty_unit is QuantityUnit.CONTRACT_INVERSE else make_spec
+        fields = {
+            "symbol": instrument.key.symbol, "venue": instrument.key.segment,
+            "tick": instrument.price_tick, "step": instrument.quantity_step,
+            "min_qty": instrument.minimum_quantity, "max_qty": instrument.maximum_quantity,
+            "market_step": instrument.quantity_step, "market_min_qty": instrument.minimum_quantity,
+            "market_max_qty": instrument.maximum_quantity,
+            "min_notional": None if instrument.qty_unit is QuantityUnit.CONTRACT_INVERSE else instrument.minimum_notional,
+            "family": instrument.family, "margin_asset": instrument.margin_asset,
+        }
+        if instrument.qty_unit is QuantityUnit.CONTRACT_INVERSE:
+            fields["contract_size"] = instrument.contract_value
+        specs.append(factory(**fields))
+    original = family_case(specs[0], price=prices[instruments[0].key], extra_specs=tuple(specs[1:]),
+                           prices={spec.base_asset: prices[p.key] for spec, p in zip(specs, instruments, strict=True)})
+    intent, inputs, limits, state, derived, policy = retimed_entry_case(
+        original, now_utc_ns=projection.cut.inputs.utc_ns
+    )
+    if serial not in {1, 2, 3}:
+        raise ValueError("the fixed public fixture declares three distinct intent identities")
+    if serial != 1:
+        identity = "opp_" + (ULID_B if serial == 2 else ULID_A)
+        data = json.loads(intent.model_dump_json())
+        data.update(opportunity_id=identity, trigger_ref=identity)
+        intent = TradeIntent.model_validate_json(json.dumps(data), strict=True)
+    fields = inputs.model_dump()
+    fields.update(native_paper=source, accounts=projection.accounts,
+                  reservations=reservation_views(projection.cut.inputs.reservation_ledger).views)
+    inputs = RiskInputs.model_validate(fields)
+    guard = native_paper_guard_facts(source, None)
+    origin = GuardOrigin(book=RiskBook.PAPER, source=GuardSource.VIRTUAL_ACCOUNT,
+                         virtual_account_hash=guard.virtual_account_hash,
+                         canary_source=CanarySource.UNAVAILABLE, canary_other_venues=None)
+    state = RiskState.start(book=RiskBook.PAPER, scope=state.scope,
+                           equity=_down(sum((Fraction(row.wallet) * Fraction(row.usd_price)
+                                            for row in projection.policy.pools), Fraction(0))),
+                           durable=False, now_ns=inputs.now_utc_ns)
+    policy = replace(policy, ceiling=projection.policy.ceilings, guard=guard, guard_origin=origin)
+    return intent, inputs, limits, state, derived, policy
+
+
+
+def paper_native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> EngineCase:
+    """The same source-aware factory used by the Root decoder witness."""
+    return native_case(source, serial=serial)
+
+
+def test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy() -> None:
+    case = native_case()
+    _, inputs, _, _, _, policy = case
+    assert inputs.native_paper is not None
+    assert RiskInputs.model_validate_json(inputs.model_dump_json(), strict=True) == inputs
+    assert inputs.canonical_snapshot() == inputs
+    assert policy.guard is not None
+    record = native_guard_record(policy.guard)
+    assert native_guard_from_record(record) == policy.guard
+    assert guard_snapshot_hash(native_guard_from_record(record)) == guard_snapshot_hash(policy.guard)
+    assert policy.guard.venues[VenueId.BINANCE].nav_units == Fraction(10000)
+
+
+def test_original_calculation_and_independent_verify_use_native_originals() -> None:
+    case = native_case()
+    answer = evaluate(*case)
+    assert answer.approval is not None
+    assert verify_approval(*case, answer)
+
+
+def test_native_source_and_other_book_or_changed_account_are_refused() -> None:
+    _, inputs, _, _, _, _ = native_case()
+    fields = inputs.model_dump()
+    fields["book"] = RiskBook.LIVE
+    with pytest.raises(ValueError):
+        RiskInputs.model_validate(fields)
+    fields = inputs.model_dump()
+    fields["accounts"][0]["as_of_utc_ns"] += 1
+    with pytest.raises(ValueError):
+        RiskInputs.model_validate(fields)

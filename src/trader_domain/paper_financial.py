@@ -31,6 +31,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import (
     DECIMAL_MAX_DIGITS,
     AlgoStatus,
+    MarginType,
     OrderStatus,
     PositionDirection,
     Side,
@@ -69,6 +70,15 @@ from trader_domain.risk_ceilings import (
     PaperVenueAccount,
     paper_financial_latches,
     paper_guard_facts,
+)
+from trader_domain.risk_inputs import (
+    AccountModes,
+    NativePaperSource,
+    PaperAccountState,
+    PaperHeldPosition,
+    PaperPoolBalance,
+    PaperWorkingEntry,
+    WorkingEntryState,
 )
 from trader_domain.risk_inputs import Number as NativeNumber
 from trader_domain.risk_inputs import Positive as NativePositive
@@ -1907,3 +1917,152 @@ def financial_guard(
     if checked.policy_sha256 != policy_hash(policy) or checked.unpublished_scopes:
         raise FinancialError("PAPER_FINANCIAL_COMPLETE_COMMITTED_SCOPE_REQUIRED")
     return paper_guard_facts(checked.account_graph, policy.ceilings, policy.steps, canary)
+
+
+@dataclass(frozen=True, slots=True)
+class PaperNativeProjection:
+    """One checked original cut for native calculation, never a runtime issuer."""
+
+    source: NativePaperSource
+    cut: PaperFinancialCut
+    policy: PaperFinancialPolicy
+    accounts: tuple[PaperAccountState, ...]
+    reference_equity: Fraction
+
+
+def _native_paper_instrument(
+    core: VenueCore, cut: PaperFinancialCut
+) -> tuple[list[PaperHeldPosition], list[PaperWorkingEntry]]:
+    positions: list[PaperHeldPosition] = []
+    working: list[PaperWorkingEntry] = []
+    key = core.profile.key
+    pool = next(
+        row
+        for row in cut.pools
+        if (row.venue, row.segment, row.asset)
+        == (key.venue, key.segment, core.profile.margin_asset)
+    )
+    if core.quantity:
+        if core.entry_price is None:
+            raise FinancialError("NATIVE_PAPER_POSITION_ENTRY_REQUIRED")
+        stop, whole = _cover(core)
+        positions.append(
+            PaperHeldPosition(
+                symbol=key.symbol,
+                venue=key.segment,
+                direction=PositionDirection.LONG if core.quantity > 0 else PositionDirection.SHORT,
+                quantity=core.quantity.copy_abs(),
+                entry_price=core.entry_price,
+                liquidation_price=core.liquidation_price(),
+                margin_type=MarginType.ISOLATED,
+                leverage=core.leverage,
+                isolated_wallet=core.collateral,
+                margin_asset=pool.asset,
+                stop_price=stop if whole else None,
+                trade_ref=None,
+            )
+        )
+    for row in core.orders.values():
+        request = row.request
+        if request.reduce_only or row.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+            continue
+        remaining = _exact(Fraction(request.quantity) - Fraction(row.executed_quantity))
+        if remaining <= 0:
+            continue
+        if request.price is None:
+            raise FinancialError("NATIVE_PAPER_PENDING_PRICED_ORDER_REQUIRED")
+        context = next(
+            item
+            for state in cut.states
+            for item in state.contexts
+            if item.dispatch_key == request.dispatch_key
+        )
+        reservation = next(
+            (
+                item.spec.original
+                for item in cut.inputs.reservation_ledger.items
+                if item.spec.original.reservation_id == context.reservation_id
+            ),
+            None,
+        )
+        term = next(
+            item for item in cut.inputs.intents if item.dispatch_key == request.dispatch_key
+        )
+        working.append(
+            PaperWorkingEntry(
+                symbol=key.symbol,
+                venue=key.segment,
+                direction=request.side,
+                quantity=remaining,
+                price=request.price,
+                stop_price=term.declared_stop,
+                client_order_id=request.client_id,
+                trade_ref=None if reservation is None else reservation.trade_ref,
+                state=WorkingEntryState.WORKING,
+            )
+        )
+    return positions, working
+
+
+def native_paper_projection(source: NativePaperSource) -> PaperNativeProjection:
+    """Project the original native PAPER state without a scalar money fallback.
+
+    The financial cut's complete committed scope is a data/reconciliation fact,
+    not native RiskState RESTORED, a Guard registration or an executable ENTRY.
+    """
+    if type(source) is not NativePaperSource:
+        raise FinancialError("NATIVE_PAPER_EXACT_SOURCE_REQUIRED")
+    checked = NativePaperSource.model_validate_json(source.model_dump_json(), strict=True)
+    cut = decode_financial(checked.cut_json.encode("utf-8"))
+    policy = PaperFinancialPolicy.model_validate_json(checked.policy_json, strict=True)
+    cores = _engines(policy, cut.states, cut.inputs.utc_ns)
+    expected = {row.profile.key for row in policy.instruments}
+    if set(cores) != expected or cut.account_graph.book is not RiskBook.PAPER:
+        raise FinancialError("NATIVE_PAPER_COMPLETE_DECLARED_SCOPE_REQUIRED")
+    accounts = []
+    for venue in sorted({pool.venue for pool in cut.pools}, key=lambda value: value.value):
+        owned = tuple(core for key, core in sorted(cores.items()) if key.venue is venue)
+        positions, working = [], []
+        for core in owned:
+            native_positions, native_working = _native_paper_instrument(core, cut)
+            positions.extend(native_positions)
+            working.extend(native_working)
+        segments = {row.segment for row in policy.pools if row.venue is venue}
+        native = tuple(row for row in cut.pools if row.venue is venue)
+        # VenueCore's native state is one signed position and explicitly isolated
+        # collateral per instrument; no exchange API/multi-asset wallet is involved.
+        if any(core.profile.liquidation_model != "SYNTHETIC_PAPER_ISOLATED" for core in owned):
+            raise FinancialError("NATIVE_PAPER_ISOLATED_MODE_REQUIRED")
+        if venue is VenueId.KRAKEN:
+            raise FinancialError("NATIVE_PAPER_KRAKEN_SETTLEMENT_EVIDENCE_REQUIRED")
+        accounts.append(
+            PaperAccountState(
+                native_version=1,
+                source_sha256=checked.sha256,
+                as_of_utc_ns=cut.inputs.utc_ns,
+                venue_id=venue,
+                durable=True,
+                reconciled=True,
+                pools=tuple(
+                    PaperPoolBalance(
+                        venue=row.segment,
+                        asset=row.asset,
+                        wallet_balance=row.wallet_terms,
+                        margin_balance=row.margin_terms,
+                        available_balance=row.available_cash_terms,
+                    )
+                    for row in sorted(native, key=lambda item: (item.segment.value, item.asset))
+                ),
+                positions=tuple(
+                    sorted(positions, key=lambda item: (item.venue.value, item.symbol))
+                ),
+                working_entries=tuple(sorted(working, key=lambda item: item.client_order_id)),
+                modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False),
+            )
+        )
+        if segments != {row.venue for row in accounts[-1].pools}:
+            raise FinancialError("NATIVE_PAPER_POOL_SCOPE_CHANGED")
+    reference = sum(
+        (_native_cash(row.reference_capital_usd).fraction() for row in cut.account_graph.venues), Fraction(0)
+    )
+    return PaperNativeProjection(checked, cut, policy, tuple(accounts), reference)

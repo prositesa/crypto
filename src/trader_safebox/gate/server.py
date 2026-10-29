@@ -39,6 +39,7 @@ from trader_safebox.gate.admission import AcceptedConnection, Admission, Admissi
 from trader_safebox.gate.clock import CLOCK_HOLD_MS, ClockError, ClockVerdict, ExchangeClocks
 from trader_safebox.gate.conn import FrameError, read_write, send_reply
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.peerauth import PinTable
 from trader_safebox.gate.weight import (
     Bucket,
     Drawer,
@@ -92,6 +93,8 @@ ACCEPT_POLL_S: Final = 0.2
 BACKLOG: Final = 16
 THREAD_JOIN_S: Final = 5.0
 SECURITY_WINDOW_NS: Final = 60_000_000_000
+HANDSHAKE_SLOTS: Final = 4
+"""PA-2: signed hellos read at once; more pending connections are closed at accept."""
 _NS_PER_MS: Final = 1_000_000
 _CREDENTIALS: Final = struct.Struct("3i")
 
@@ -380,7 +383,13 @@ class GateWrite:
             (symbol,) = symbols
         return WriteKey(request.venue.value, request.segment, symbol or "", client_id)
 
-    def _plan(self, request: wire.WriteRequest, role: str) -> _Planned | GuardCode:
+    def _plan(
+        self,
+        request: wire.WriteRequest,
+        role: str,
+        *,
+        moved: GateEffect | None = None,
+    ) -> _Planned | GuardCode:
         if role != CORE_ROLE:
             return GuardCode.ALLOWLIST
         try:
@@ -397,20 +406,27 @@ class GateWrite:
         key = self._key(request, canonical, action)
         if isinstance(key, GuardCode):
             return key
-        effect, code = self._guard.decide(request, canonical)
-        if code is not None:
-            return code
+        if moved is None:
+            effect, code = self._guard.decide(request, canonical)
+            if code is not None:
+                return code
+        else:
+            effect = moved  # the guard decided the whole move once (G14 (6), gate.replace_stop)
         row_id = canonical.row_id or ""
         reducing = effect is GateEffect.RISK_REDUCING
         weight_free = reducing and (
             (row_id in PLACEMENT_ROWS and _reduce_only(request)) or row_id in AMEND_ROWS
         )
+        if moved is not None:
+            lane = Lane.BACKSTOP  # sbox's own place and cancel inside gate.replace_stop (G18)
+        else:
+            lane = Lane.CORE_REDUCE if action is WriteAction.CANCEL else Lane.CORE
         return _Planned(
             canonical=canonical,
             key=key,
             effect=effect,
             action=action,
-            lane=Lane.CORE_REDUCE if action is WriteAction.CANCEL else Lane.CORE,
+            lane=lane,
             weight_free=weight_free,
             g13_cost=canonical.weight if request.venue is Venue.KRAKEN else 1,
             g13_pool=g13_pool(row_id, request.params),
@@ -493,7 +509,20 @@ class GateWrite:
 
     def handle(self, request: wire.WriteRequest, *, role: str) -> wire.GateOutcome:
         """One gate.write of the kernel peer ``role``; see the module text for the order."""
-        planned = self._plan(request, role)
+        return self._handle(request, role, None)
+
+    def handle_move(
+        self, request: wire.WriteRequest, *, role: str, effect: GateEffect
+    ) -> wire.GateOutcome:
+        """One step (the new stop, or the old stop's cancel) of a gate.replace_stop the guard
+        has already decided as a whole (G14 (6)): the same order without a second guard call,
+        costed on the BACKSTOP lane of G18. Only gate/verbs.py ReplaceStop calls it."""
+        return self._handle(request, role, effect)
+
+    def _handle(
+        self, request: wire.WriteRequest, role: str, moved: GateEffect | None
+    ) -> wire.GateOutcome:
+        planned = self._plan(request, role, moved=moved)
         if isinstance(planned, GuardCode):
             return refused(request.request_id, planned)
         plan = planned
@@ -760,7 +789,7 @@ def _bind(address: str, mode: int | None) -> socket.socket:
 class Listener:
     """One AF_UNIX listener of the matrix: admission at accept, one thread per connection."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - the matrix socket, its address and each seam explicit
         self,
         socket_name: str,
         address: str,
@@ -769,8 +798,11 @@ class Listener:
         events: Events,
         clock: Clock,
         mode: int | None = None,
+        peer_auth: str = "uid",
+        pins: PinTable | None = None,
     ) -> None:
-        self._admission = Admission(socket_name, peer_auth="uid")
+        self._admission = Admission(socket_name, peer_auth=peer_auth, pins=pins, address=address)
+        self._handshakes = threading.BoundedSemaphore(HANDSHAKE_SLOTS)
         self._name = socket_name
         self._address = address
         self._handler = handler
@@ -812,6 +844,9 @@ class Listener:
                 if self._stopping.is_set():
                     return
                 continue
+            if self._admission.mode == "key":
+                self._handshake(raw)
+                continue
             uid = _peer_uid(raw)
             try:
                 lease = self._admission.accept(raw)
@@ -819,6 +854,27 @@ class Listener:
                 self.refusals.note(uid)
                 continue
             self._spawn(lease)
+
+    def _handshake(self, raw: socket.socket) -> None:
+        """PA-2: the signed hello is read on its own thread, at most HANDSHAKE_SLOTS at once, so
+        a slow or silent peer never holds the accept loop; with no slot free it is closed now."""
+        if not self._handshakes.acquire(blocking=False):
+            uid = _peer_uid(raw)
+            raw.close()
+            self.refusals.note(uid)
+            return
+
+        def run() -> None:
+            try:
+                lease = self._admission.accept(raw)
+            except AdmissionError:
+                self.refusals.note(-1)
+                return
+            finally:
+                self._handshakes.release()
+            self._spawn(lease)
+
+        threading.Thread(target=run, name=f"sbox-hello-{self._name}", daemon=True).start()
 
     def _spawn(self, lease: AcceptedConnection) -> None:
         thread = threading.Thread(

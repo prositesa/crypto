@@ -1,0 +1,38 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "timed_out": false,
+  "result": {
+    "started_utc": "2026-10-29T04:41:34.112463+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 125256,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.3,
+        "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}",
+        "files": 1702,
+        "directories": 167,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 3,
+        "seconds": 3.7,
+        "tail": "",
+        "report": {
+          "exit_status": 3,
+          "outcomes": {},
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  }
+}

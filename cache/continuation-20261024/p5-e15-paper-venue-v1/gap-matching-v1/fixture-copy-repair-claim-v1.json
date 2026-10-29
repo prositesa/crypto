@@ -1,0 +1,70 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE_EXACT_TYPED_COPY_FIX",
+  "owner": "ROOT01a18144/si4_acceptance_audit/win-naji",
+  "branch_Git_Handoff_owner": "si2_acceptance_audit",
+  "original_claim_sha256": "911a8595045454a5623b999a9fcec3a37aea8759095f17368235e817646c329b",
+  "source_preimage_sha256": "95a20f3e9682908d49e3ea8103f906a288997686c69dfaaf1b7bb0289ecf007d",
+  "owned_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\paper\\test_gap_matching.py",
+  "allowed_exact_eight_expressions": [
+    {
+      "function": "engine",
+      "line": 45,
+      "old": "profile().model_dump(mode=\"python\")",
+      "replacement": "dict(profile())",
+      "old_call_AST_sha256": "f827a0e88ec603a80e20605415ab93157349bd288a13fb6d42871cd044ddd092"
+    },
+    {
+      "function": "test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order",
+      "line": 272,
+      "old": "original.model_dump(mode=\"python\")",
+      "replacement": "dict(original)",
+      "old_call_AST_sha256": "f071ab32c83dbc9044fcb2c0f468aabba8be70a724b2cbb4e2b27187a7d3859c"
+    },
+    {
+      "function": "test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill",
+      "line": 293,
+      "old": "original.model_dump(mode=\"python\")",
+      "replacement": "dict(original)",
+      "old_call_AST_sha256": "f071ab32c83dbc9044fcb2c0f468aabba8be70a724b2cbb4e2b27187a7d3859c"
+    },
+    {
+      "function": "test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume",
+      "line": 517,
+      "old": "base.capabilities.model_dump(mode=\"python\")",
+      "replacement": "dict(base.capabilities)",
+      "old_call_AST_sha256": "44c8c065df97b441e5eab1070fcb874ad5f4374e491b8c7166dcfb8a7c1c57ae"
+    },
+    {
+      "function": "test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume",
+      "line": 520,
+      "old": "base.model_dump(mode=\"python\")",
+      "replacement": "dict(base)",
+      "old_call_AST_sha256": "904cac5ade845a4376218263cba1ceebcbd4c7d81215535065e3f7d4cb6419f9"
+    },
+    {
+      "function": "test_market_minimum_notional_uses_actual_ohlc_reference_including_equality",
+      "line": 560,
+      "old": "profile().model_dump(mode=\"python\")",
+      "replacement": "dict(profile())",
+      "old_call_AST_sha256": "f827a0e88ec603a80e20605415ab93157349bd288a13fb6d42871cd044ddd092"
+    },
+    {
+      "function": "traced_stop_and_profit",
+      "line": 581,
+      "old": "profile().model_dump(mode=\"python\")",
+      "replacement": "dict(profile())",
+      "old_call_AST_sha256": "f827a0e88ec603a80e20605415ab93157349bd288a13fb6d42871cd044ddd092"
+    },
+    {
+      "function": "test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill",
+      "line": 640,
+      "old": "original.model_dump(mode=\"python\")",
+      "replacement": "dict(original)",
+      "old_call_AST_sha256": "f071ab32c83dbc9044fcb2c0f468aabba8be70a724b2cbb4e2b27187a7d3859c"
+    }
+  ],
+  "inverse_requirement": "Replacing only these eight rawtyped dict(receiver) expressions back with exact old calls must restore entire source AST; allpayloads/assertions/parametrize/timing and product/source files remain held.",
+  "reason": "Actual first A30PASS/34FAIL profile.model_dump demotes nativeInstrumentKey; other samecopy sites would mask subsequentcases; repair entire samecause in oneboundedchange.",
+  "no_capability_or_limit_or_assertion_waiver": true,
+  "next": "actual pure native typed profile/capabilities/OrderRequest cloneparity, static, then scopedGitcommit BEFORE failedA34/firstB56 exactRootrelease."
+}

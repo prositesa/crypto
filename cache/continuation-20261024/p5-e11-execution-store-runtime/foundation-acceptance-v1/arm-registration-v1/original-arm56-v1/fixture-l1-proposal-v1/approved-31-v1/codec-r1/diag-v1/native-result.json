@@ -1,0 +1,72 @@
+{
+  "status": "DIAGNOSTIC_INCOMPLETE_NOT_ACCEPTANCE",
+  "source_head": "c5f0d85056785a041187049593e925782f71f5ab",
+  "files": 1702,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "selector": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+  "expected_passed": 2,
+  "external_timeout_s": 180,
+  "wholeARM_or_phase_acceptance": false,
+  "all31_credit": false,
+  "profile_plugin": "current-node/code-frame sampler only",
+  "diagnostic_not_acceptance": true,
+  "acceptance_credit": false,
+  "exit_code": 1,
+  "external_timed_out": false,
+  "worker_elapsed_s": 25.917109900037758,
+  "stock_outcome": {
+    "name": "trader-linux-slot-0",
+    "exit_code": 1,
+    "timed_out": false,
+    "result": {
+      "started_utc": "2026-10-29T04:41:34.112463+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 125256,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 18.3,
+          "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}",
+          "files": 1702,
+          "directories": 167,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 1.7,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 3,
+          "seconds": 3.7,
+          "tail": "",
+          "report": {
+            "exit_status": 3,
+            "outcomes": {},
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    }
+  },
+  "issues": [
+    "failed/timeout/no terminal stock result"
+  ],
+  "source_ZIP_manifest_image_controls_before_after_exact": true,
+  "release_prepared_controlpins_before_after_exact": true,
+  "artifact_sha256": {
+    "native-DIAG.log": "fe3714da60ee5cd4318ac741bee556116518df3ec10e72c9197457f3545aaae0",
+    "worker-driver.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "worker-outcome.json": "8d124067a5c3be4e37f6cc2dee244752a87c802f1c9b6845ca08bb52406b8dcb"
+  },
+  "diagnostic_output_sha256": {
+    "finish.json": "1cb042f167630db9ae198a68379e3a435f4d4ce45b0cddcc0ac26f4414f8e040",
+    "frames.jsonl": "f62bfb7b3cf0bc0b7ecc45e02e526efa2999e23fc197dddee094b70738efcafb",
+    "header.json": "5e815b123d0cdff64c39b3f92b2e6eb470d616ccd8471299e23d91975ff43ae3"
+  }
+}

@@ -51,9 +51,17 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   42.45s, raw SHA256 `57ad758f…`. These are the new real selection regression, the unchanged
   planted-failing-property negative and the two affected CLK/ENC scans. All1632 tracked files,
   ZIP `f30765d3…` and image identity held before/after; the added existing report accounts for
-  the file-count increase from the earlier497b archive. Actual full property replay under both
-  original seeds is **RUNNING**, `P7-SEEDS-1afc`, on the same frozen source. The original whole
-  gate remains INFRA and no whole-gate/phase/merge acceptance is asserted.
+  the file-count increase from the earlier497b archive. Both actual fixed-seed cases are
+  **QUALIFIED: 2 passed**, no other outcomes, 285.87s, `P7-SEEDS-1afc`, raw `8b113492…`;
+  every property/stateful remains under both seeds and dev100, with identity held before/after.
+  Corrected dependency projection `3ad2d61d…` qualifies retained architecture inputs;
+  an initial traversal-order proof assertion is preserved UNQUALIFIED and was corrected to
+  actual call counters before any new gate.
+- New authoritative combined foundation gate: **RUNNING**, `P7-FOUNDATION-1afc`, on frozen
+  `1afc31585666d576a4ca342a287f08d7b030d2cb`,1632 files, ZIP `f30765d384e1a7cf75be2f0f5866604f4f78cabaff1532becd891587ca2c189a`,
+  image `b04f0459…`, original7200s budget. It follows a concrete reviewed replay correction
+  and qualified focused checks. Consume actual tools/A/B results before any merge decision;
+  the earlier497b run stays INFRA and whole Phase7 acceptance stays OPEN.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

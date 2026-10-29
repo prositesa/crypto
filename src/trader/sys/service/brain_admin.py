@@ -4,7 +4,11 @@ The core.sock listener owns native portal identity. This owner never accepts a
 caller UID, actor, authenticated flag, provider credential or authority DTO.
 BRAIN_ADMIN is durable before the file and in-memory effect. A missing, stale,
 tampered or uncertain materialization refuses rather than inventing a replay.
-Accounts/sign-in/enable/CLI activation remain separate unavailable capabilities.
+B7 account/sign-in actions follow the same order: every check is pure and runs
+first, then the fsynced BRAIN_ADMIN record, then the effect (journal state, relay).
+Only brain.provider.enable writes true, after the terms/account/model checks.
+brain.test (canary contract absent from L0/runner), brain.cli.activate (B10
+release owner) and the B8/B11 read views remain explicit unavailable capabilities.
 """
 
 from __future__ import annotations
@@ -18,6 +22,12 @@ from typing import TYPE_CHECKING, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from trader.agent.brain.accounts import (
+    SWITCH_MIN_NS,
+    AccountBook,
+    account_id_of,
+    signin_session_id_of,
+)
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
@@ -43,9 +53,16 @@ from trader.config.registry import DefaultKind
 from trader.config.settings import Settings
 from trader.config.vocab import AiReach, KeyClass
 from trader_domain import brain_adminwire as aw
-from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
-from trader_domain.brain_records import GENESIS_HASH, AdminVerb, BrainAdminRecord, read_entry
+from trader_domain.brain_records import (
+    GENESIS_HASH,
+    AdminVerb,
+    BrainAdminRecord,
+    ProviderBookState,
+    SwitchReason,
+    read_entry,
+)
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 
 if TYPE_CHECKING:
@@ -61,7 +78,44 @@ _FILE_MODE = 0o600
 _PARENT_MODE = 0o700
 _MAX_BYTES = 64 * 1024
 _NAME = "settings.json"
-_SUPPORTED = frozenset({AdminVerb.CYCLE_SET, AdminVerb.ROLES_SET, AdminVerb.PROVIDER_DISABLE})
+_SUPPORTED = frozenset(
+    {
+        AdminVerb.CYCLE_SET,
+        AdminVerb.ROLES_SET,
+        AdminVerb.PROVIDER_DISABLE,
+        AdminVerb.PROVIDER_ENABLE,
+    }
+)
+# ACCOUNT_ACTIVATE is deliberately absent: only BrainAdmin._activate writes it.
+_GENERIC_ACTIONS = frozenset(
+    {
+        AdminVerb.ACCOUNT_ADD,
+        AdminVerb.ACCOUNT_REMOVE,
+        AdminVerb.ACCOUNT_SIGNOUT,
+        AdminVerb.SIGNIN_START,
+        AdminVerb.SIGNIN_CANCEL,
+    }
+)
+_SWITCH_TARGET_STATES = frozenset({ProviderBookState.OK, ProviderBookState.OK_WARN})
+_UNUSABLE_STATES = frozenset(
+    {ProviderBookState.DISABLED, ProviderBookState.NOT_INSTALLED, ProviderBookState.UNAVAILABLE}
+)
+_V1_CODES = frozenset(
+    {
+        "CAPABILITY_UNAVAILABLE",
+        "STALE_SETTINGS",
+        "SETTINGS_REFUSED",
+        "PENDING_OR_BROKEN",
+        "CALLS_BUSY",
+    }
+)
+_RUNTIME_CODES: MappingProxyType[str, aw.RefusalCodeV2] = MappingProxyType(
+    {
+        "CONFIGURATION_CALLS_BUSY": "CALLS_BUSY",
+        "RUNNER_UNAVAILABLE": "RUNNER_UNAVAILABLE",
+        "SIGNIN_REFUSED": "SIGNIN_REFUSED",
+    }
+)
 _LEGACY_CYCLE_KEYS = (
     AI_EARLY_ENABLED,
     AI_EARLY_CADENCE_S,
@@ -93,6 +147,14 @@ _write = os.write
 class SettingsRefusedError(RuntimeError):
     def __init__(self) -> None:
         super().__init__("BRAIN_SETTINGS_REFUSED")
+
+
+class ActionRefusedError(ValueError):
+    """A pure precheck refusal: nothing was journaled and no effect happened."""
+
+    def __init__(self, code: aw.RefusalCodeV2) -> None:
+        super().__init__(code)
+        self.code: aw.RefusalCodeV2 = code
 
 
 class _DocumentV1(BaseModel):
@@ -232,8 +294,9 @@ def _overrides(
         else:
             native = registry.parse_value(key, json.dumps(row.value))
             aw.SettingChangeV2.model_validate({"key": row.key, "value": native}, strict=True)
-        # This file is not an enable/account authority path.
-        if key in PROVIDER_ENABLED_KEYS and row.value is not False:
+        # Enable rows are booleans only; the registry check keeps never-true providers
+        # false, and BrainAdmin._changes lets only brain.provider.enable write true.
+        if key in PROVIDER_ENABLED_KEYS and type(row.value) is not bool:
             raise SettingsRefusedError
         result[row.key] = row.value
     return result
@@ -621,11 +684,11 @@ class BrainAdmin:
         self, request: aw.AdminWrite | aw.AdminWriteV2
     ) -> tuple[aw.SettingChange | aw.SettingChangeV2, ...]:
         current = {row.key: row.value for row in self._files.values}
-        if request.verb is AdminVerb.PROVIDER_DISABLE:
+        if request.verb in {AdminVerb.PROVIDER_DISABLE, AdminVerb.PROVIDER_ENABLE}:
             if request.provider_id is None or request.changes:
                 raise ValueError("SETTINGS_INPUT_REFUSED")
             key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(request.provider_id)]
-            current[key.name] = False
+            current[key.name] = request.verb is AdminVerb.PROVIDER_ENABLE
         else:
             if not request.changes:
                 raise ValueError("SETTINGS_INPUT_REFUSED")
@@ -669,16 +732,21 @@ class BrainAdmin:
             return self._state(native.request_id, version=native.v)
         policy, models = self._files.preview(values)
         self._runtime.check_configuration(policy, models)
+        account, terms = None, None
+        if native.verb is AdminVerb.PROVIDER_ENABLE and native.provider_id is not None:
+            account, terms = self._enable_terms(native.provider_id)
+            if (native.provider_id, "forecaster") not in models:
+                raise ActionRefusedError("MODEL_REQUIRED")
         record = BrainAdminRecord(
             at_utc_ns=self._runtime.clock.now_utc_ns(),
             verb=native.verb,
             actor="HUMAN",
             device_id=native.device_id,
             provider_id=native.provider_id,
-            account_id=None,
+            account_id=account,
             before_sha256=self._files.digest,
             after_sha256=after,
-            terms_status=None,
+            terms_status=terms,
             switch_reason=None,
             code_chars=None,
         )
@@ -689,21 +757,246 @@ class BrainAdmin:
             self._cycle_wake()
         return self._state(native.request_id, version=native.v, applied=True)
 
+    def _enable_terms(self, provider: ProviderId) -> tuple[str, TermsStatus]:
+        """The terms chip of the active account's plan, as shown when it was added.
+
+        A provider whose active account has no register row recorded (no account,
+        a legacy activation without brain.account.add, a removed account) cannot be
+        enabled (brain plan B7). The chip is shown, never a gate on its value (AP-40).
+        """
+        book = AccountBook.of(self._runtime.journal)
+        active = book.current(provider, self._runtime.clock.now_utc_ns())
+        row = None if active is None else book.account(provider, active.account_id)
+        if row is None or row.removed_utc_ns is not None or row.terms_status is None:
+            raise ActionRefusedError("TERMS_RECORD_REQUIRED")
+        return row.account_id, row.terms_status
+
+    def _action_reply(
+        self,
+        native: aw.AdminActionV2 | aw.AdminSignInCodeV2,
+        action: AdminVerb,
+        entry_hash: str,
+        *,
+        account: str | None,
+        session_id: str | None,
+        effective: int | None,
+        deferred: bool = False,
+    ) -> aw.AdminActionStateV2:
+        return aw.AdminActionStateV2(
+            v=2,
+            request_id=native.request_id,
+            verb="brain.action",
+            action=action,
+            state="DEFERRED" if deferred else "APPLIED",
+            journal_hash=entry_hash,
+            accounts_sha256=AccountBook.of(self._runtime.journal).digest(),
+            provider_id=native.provider_id,
+            account_id=account,
+            session_id=session_id,
+            effective_utc_ns=effective,
+        )
+
+    def _action_target(
+        self, native: aw.AdminActionV2, book: AccountBook, now: int
+    ) -> tuple[str, TermsStatus | None, str | None]:
+        """Pure prechecks of a generic action: (account, terms shown, sign-in session)."""
+        runtime, provider = self._runtime, native.provider_id
+        if native.verb is AdminVerb.ACCOUNT_ADD:
+            register = None if native.plan is None else terms_of(provider, native.plan)
+            if provider in API_KEY_PROVIDERS or register is None:
+                raise ActionRefusedError("TERMS_RECORD_REQUIRED")
+            return account_id_of(provider, runtime.journal.tip), register.status, None
+        session_id = native.session_id
+        if native.verb is AdminVerb.SIGNIN_CANCEL and session_id is not None:
+            account = runtime.signin_account(provider, session_id)
+        elif native.account_id is not None:
+            account = native.account_id
+        else:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        row = book.account(provider, account)
+        if row is None or row.removed_utc_ns is not None:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        if native.verb is AdminVerb.ACCOUNT_REMOVE:
+            # The history stays forever; an account in effect or waiting cannot leave.
+            bound = (book.current(provider, now), book.waiting(provider, now))
+            if account in {row.account_id for row in bound if row is not None}:
+                raise ActionRefusedError("ACCOUNT_REFUSED")
+        elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:
+            runtime.runner_session(provider)
+        elif native.verb is AdminVerb.SIGNIN_START:
+            runtime.check_signin_start(provider)
+            session_id = signin_session_id_of(provider, account, runtime.journal.tip)
+        return account, None, session_id
+
+    def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:
+        if native.verb is AdminVerb.ACCOUNT_ACTIVATE:
+            return self._activate(native)
+        if native.verb not in _GENERIC_ACTIONS:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        self._files.check()
+        runtime, provider = self._runtime, native.provider_id
+        now = runtime.clock.now_utc_ns()
+        book = AccountBook.of(runtime.journal)
+        account, terms, session_id = self._action_target(native, book, now)
+        candidate = BrainAdminRecord(
+            at_utc_ns=now,
+            verb=native.verb,
+            actor="HUMAN",
+            device_id=native.device_id,
+            provider_id=provider,
+            account_id=account,
+            before_sha256=GENESIS_HASH,
+            after_sha256=GENESIS_HASH,
+            terms_status=terms,
+            switch_reason=None,
+            code_chars=None,
+        )
+        record = candidate.model_copy(
+            update={
+                "before_sha256": book.digest(),
+                "after_sha256": book.with_record(candidate).digest(),
+            }
+        )
+        entry = runtime.journal.append(BrainAdminRecord.model_validate(record.body(), strict=True))
+        # Effects only after the durable record; each is synchronous on this event loop.
+        if native.verb is AdminVerb.ACCOUNT_ADD:
+            runtime.set_account_state(provider, account, ProviderBookState.NEW)
+        elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:
+            runtime.signout(provider, account)
+        elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:
+            runtime.signin_start(session_id, provider, account)
+        elif native.verb is AdminVerb.SIGNIN_CANCEL and session_id is not None:
+            runtime.signin_cancel(provider, session_id)
+        return self._action_reply(
+            native,
+            native.verb,
+            entry.record_hash,
+            account=account,
+            session_id=session_id,
+            effective=now,
+        )
+
+    def _activate(self, native: aw.AdminActionV2) -> aw.AdminReply:
+        """The ONLY writer of ACCOUNT_ACTIVATE; C13 rules, never a ledger reset."""
+        self._files.check()
+        runtime, provider = self._runtime, native.provider_id
+        account, reason = native.account_id, native.switch_reason
+        if account is None or reason is None:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        now = runtime.clock.now_utc_ns()
+        book = AccountBook.of(runtime.journal)
+        row = book.account(provider, account)
+        current, waiting = book.current(provider, now), book.waiting(provider, now)
+        last = book.last_recorded(provider)
+        if row is None or row.removed_utc_ns is not None:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        if waiting is None and current is not None and current.account_id == account:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        if (
+            last is not None
+            and reason is not SwitchReason.BLOCKED
+            and now - last.recorded_utc_ns < SWITCH_MIN_NS
+        ):
+            raise ActionRefusedError("SWITCH_TOO_SOON")
+        runtime.book.rebuild()
+        state = runtime.book.state_record(provider, account)
+        if last is None:
+            # The first activation switches away from nothing (C13 governs switches).
+            if state is not None and state.state in _UNUSABLE_STATES:
+                raise ActionRefusedError("ACCOUNT_REFUSED")
+        elif state is None or state.state not in _SWITCH_TARGET_STATES:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        candidate = BrainAdminRecord(
+            at_utc_ns=now,
+            verb=AdminVerb.ACCOUNT_ACTIVATE,
+            actor="HUMAN",
+            device_id=native.device_id,
+            provider_id=provider,
+            account_id=account,
+            before_sha256=GENESIS_HASH,
+            after_sha256=GENESIS_HASH,
+            terms_status=row.terms_status,
+            switch_reason=reason,
+            code_chars=None,
+        )
+        after = book.with_record(candidate)
+        recorded = after.last_recorded(provider)
+        if recorded is None:
+            raise JournalBrokenError
+        record = candidate.model_copy(
+            update={"before_sha256": book.digest(), "after_sha256": after.digest()}
+        )
+        entry = runtime.journal.append(BrainAdminRecord.model_validate(record.body(), strict=True))
+        runtime.account_switched(provider)
+        effective = recorded.effective_utc_ns
+        return self._action_reply(
+            native,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            entry.record_hash,
+            account=account,
+            session_id=None,
+            effective=effective,
+            deferred=effective != now,
+        )
+
+    def _signin_code(self, native: aw.AdminSignInCodeV2) -> aw.AdminReply:
+        """The code reaches the runner PTY from memory; the journal keeps its length only."""
+        self._files.check()
+        runtime, provider = self._runtime, native.provider_id
+        account = runtime.check_signin_code(provider, native.session_id, native.code)
+        digest = AccountBook.of(runtime.journal).digest()
+        entry = runtime.journal.append(
+            BrainAdminRecord(
+                at_utc_ns=runtime.clock.now_utc_ns(),
+                verb=AdminVerb.SIGNIN_CODE,
+                actor="HUMAN",
+                device_id=native.device_id,
+                provider_id=provider,
+                account_id=account,
+                before_sha256=digest,
+                after_sha256=digest,
+                terms_status=None,
+                switch_reason=None,
+                code_chars=len(native.code),
+            )
+        )
+        runtime.signin_code(provider, native.session_id, native.code)
+        return self._action_reply(
+            native,
+            AdminVerb.SIGNIN_CODE,
+            entry.record_hash,
+            account=account,
+            session_id=native.session_id,
+            effective=entry.record.at_utc_ns,
+        )
+
+    def _dispatch(self, native: aw.AdminRequest) -> aw.AdminReply:
+        if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):
+            if native.verb != "brain.status":
+                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+            return self._state(native.request_id, version=native.v)
+        if isinstance(native, aw.AdminActionV2):
+            return self._action(native)
+        if isinstance(native, aw.AdminSignInCodeV2):
+            return self._signin_code(native)
+        return self._write_request(native)
+
     def handle(self, request: aw.AdminRequest) -> aw.AdminReply:
         # Fresh native codec re-enters all nested validators; no existing-instance shortcut.
         native = aw.decode_request(aw.encode_request(request))
         try:
-            if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):
-                if native.verb != "brain.status":
-                    return self._refused(
-                        native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v
-                    )
-                return self._state(native.request_id, version=native.v)
-            return self._write_request(native)
+            return self._dispatch(native)
+        except ActionRefusedError as error:
+            return self._refused(native.request_id, error.code, version=native.v)
         except RuntimeRefusedError as error:
             return self._refused(
                 native.request_id,
-                "CALLS_BUSY" if error.code == "CONFIGURATION_CALLS_BUSY" else "SETTINGS_REFUSED",
+                _RUNTIME_CODES.get(
+                    error.code,
+                    "SETTINGS_REFUSED"
+                    if isinstance(native, (aw.AdminWrite, aw.AdminWriteV2))
+                    else "ACCOUNT_REFUSED",
+                ),
                 version=native.v,
             )
         except (ConfigError, ValueError, TypeError):
@@ -714,19 +1007,12 @@ class BrainAdmin:
 
     @staticmethod
     def _refused(
-        request_id: str,
-        code: Literal[
-            "CAPABILITY_UNAVAILABLE",
-            "STALE_SETTINGS",
-            "SETTINGS_REFUSED",
-            "PENDING_OR_BROKEN",
-            "CALLS_BUSY",
-        ],
-        *,
-        version: int,
+        request_id: str, code: aw.RefusalCodeV2, *, version: int
     ) -> aw.AdminRefused | aw.AdminRefusedV2:
         if version == 1:
-            return aw.AdminRefused(v=1, request_id=request_id, verb="brain.refused", code=code)
+            # A private version1 reader knows only its five codes.
+            legacy = cast("aw.RefusalCodeV1", code if code in _V1_CODES else "SETTINGS_REFUSED")
+            return aw.AdminRefused(v=1, request_id=request_id, verb="brain.refused", code=legacy)
         return aw.AdminRefusedV2(v=2, request_id=request_id, verb="brain.refused", code=code)
 
     def close(self) -> None:

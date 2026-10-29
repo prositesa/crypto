@@ -15,8 +15,8 @@ from pathlib import Path
 import pytest
 
 from tests.unit.brain import record_builders as old
-from tests.unit.brain.test_budget import P, debit, enabled
-from tests.unit.brain.test_runtime import TREE, Channel, activation, answer, connect, probe
+from tests.unit.brain.test_budget import P, debit
+from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.marketdata.hubrig import make_hub
 from tests.unit.service.test_app import make_ports, settings_at
@@ -33,8 +33,8 @@ from trader.sys.service import app, brain, server
 from trader.sys.service import brain_admin as admin
 from trader.sys.service.brain_cycle import cycle_policy
 from trader_domain import brain_adminwire as aw
-from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb, BrainAdminRecord
+from trader_domain.brain_catalog import ProviderId, VendorPlan
+from trader_domain.brain_records import AdminVerb, BrainAdminRecord, SwitchReason
 from trader_domain.brain_specs import CLAUDE_SPEC, SPECS
 from trader_domain.brain_wire import BrainReason
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
@@ -105,6 +105,51 @@ def rows(journal: BrainJournal) -> tuple[BrainAdminRecord, ...]:
 
 def status(controller: admin.BrainAdmin) -> aw.AdminReply:
     return controller.handle(aw.AdminReadV2(v=2, request_id="status", verb="brain.status"))
+
+
+def action(
+    verb: AdminVerb,
+    *,
+    provider: ProviderId = P,
+    account: str | None = None,
+    plan: VendorPlan | None = None,
+    reason: SwitchReason | None = None,
+    session: str | None = None,
+) -> aw.AdminActionV2:
+    return aw.AdminActionV2(
+        v=2,
+        request_id="synthetic-action",
+        verb=verb,
+        device_id="synthetic-portal-device",
+        provider_id=provider,
+        account_id=account,
+        plan=plan,
+        switch_reason=reason,
+        session_id=session,
+    )
+
+
+def enable_through_admin(
+    controller: admin.BrainAdmin,
+    files: admin.SettingsFile,
+    plan: VendorPlan = VendorPlan.CLAUDE_TEAM,
+) -> str:
+    """Synthetic account; the three replies are the actual B7 HUMAN verbs, journal first."""
+    added = controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=plan))
+    assert type(added) is aw.AdminActionStateV2
+    assert added.account_id is not None
+    account = added.account_id
+    first = controller.handle(
+        action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+    )
+    assert type(first) is aw.AdminActionStateV2
+    assert first.state == "APPLIED"
+    enabled_reply = controller.handle(
+        request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+    )
+    assert type(enabled_reply) is aw.AdminStateV2, enabled_reply
+    assert enabled_reply.state == "APPLIED"
+    return account
 
 
 def test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens(
@@ -277,11 +322,16 @@ def test_stale_portal_hash_never_overwrites_a_new_human_write_and_idempotent_val
 @pytest.mark.parametrize(
     "verb",
     [
-        AdminVerb.PROVIDER_ENABLE,
+        # Account/sign-in verbs have their own private messages; never a settings write.
         AdminVerb.ACCOUNT_ADD,
         AdminVerb.ACCOUNT_ACTIVATE,
+        AdminVerb.ACCOUNT_REMOVE,
+        AdminVerb.ACCOUNT_SIGNOUT,
         AdminVerb.SIGNIN_START,
         AdminVerb.SIGNIN_CODE,
+        AdminVerb.SIGNIN_CANCEL,
+        # No canary contract (brain.test) or release owner (cli.activate) exists yet.
+        AdminVerb.TEST,
         AdminVerb.CLI_ACTIVATE,
     ],
 )
@@ -610,22 +660,19 @@ def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_with
     tmp_path: Path,
 ) -> None:
     async def run() -> None:
-        key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
         base = build_settings(
             valid_bootstrap(),
-            (
-                row(key, "true", actor=HUMAN),
-                row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),
-            ),
+            (row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),),
         )
         with owners(tmp_path, base) as (_base, clock, journal, runtime, files, controller):
-            enabled(journal, clock)
-            activation(journal, clock)
+            # The real B7 HUMAN path: add, first activation, enable with the terms shown.
+            account = enable_through_admin(controller, files)
+            assert P in runtime.settings.enabled
             channel = Channel(journal)
-            session = connect(runtime, channel)
+            session = connect(runtime, channel, account)
             await runtime.start()
             try:
-                job = probe(clock)
+                job = probe(clock, account=account)
                 done = runtime.submit(job)
                 async with asyncio.timeout(2):
                     sent = await channel.sent.get()
@@ -638,7 +685,7 @@ def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_with
                 )
                 assert type(reply) is aw.AdminStateV2
                 assert reply.state == "APPLIED"
-                refused = runtime.submit(probe(clock, 1))
+                refused = runtime.submit(probe(clock, 1, account))
                 with pytest.raises(RuntimeRefusedError, match="DISABLED"):
                     async with asyncio.timeout(2):
                         await refused

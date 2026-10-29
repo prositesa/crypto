@@ -1,8 +1,17 @@
 """Pure display arithmetic and freshness contracts for the Phase 17 portal (FN0).
 
-Owner document: .cache/p17-design/PLAN.md FN0. Signed quantities and contracts are
-positive for LONG and negative for SHORT. Linear PnL is in the quote asset; inverse
-PnL is in coin and ``coin_value_usd`` converts it at an explicitly supplied index.
+Owner document: .cache/p17-design/PLAN.md FN0, with P17 AMENDMENT 2 and AMENDMENT FV
+(the portal is multi-venue). Signed quantities and contracts are positive for LONG and
+negative for SHORT. Linear PnL is in the quote asset; inverse PnL is in coin and
+``coin_value_usd`` converts it at an explicitly supplied index.
+
+A venue-native position quantity is not always a base-coin amount
+(``trader_domain.contract_family.QuantityUnit``): BASE on Binance USD-M, Bybit linear and
+Kraken PF; CONTRACT_LINEAR on OKX swaps (contracts of ``contract_value`` coin, ``ctVal x
+ctMult``); CONTRACT_INVERSE on Binance COIN-M (contracts of ``contract_size`` USD). ``upnl``
+takes the unit and returns the amount together with its denomination, and refuses a missing,
+stray or unknown size; ``upnl_linear`` and ``upnl_inverse`` are its kernels and take a
+base-coin quantity and a contract count respectively.
 
 Money enters and leaves as finite ``Decimal`` values. Calculations use exact rational
 intermediates, never binary floats or the ambient Decimal context. Terminating results
@@ -18,7 +27,9 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
 from fractions import Fraction
-from typing import Final, Literal, Self
+from typing import Final, Literal, Self, assert_never
+
+from trader_domain.contract_family import QuantityUnit
 
 CALCULATION_PRECISION: Final = 80
 """Engineering display bound, not a financial rounding or exchange-precision rule."""
@@ -63,12 +74,19 @@ def _decimal(value: Fraction) -> Decimal:
     return context.divide(Decimal(value.numerator), Decimal(value.denominator))
 
 
-def upnl_linear(qty: Decimal, entry: Decimal, mark: Decimal) -> Decimal:
-    """Signed ``qty * (mark - entry)`` in the quote asset, exactly when representable."""
-    quantity = Fraction(_finite(qty, "qty"))
+def _linear(quantity: Fraction, entry: Decimal, mark: Decimal) -> Decimal:
     entry_price = _positive(entry, "entry")
     mark_price = _positive(mark, "mark")
     return _decimal(quantity * (mark_price - entry_price))
+
+
+def upnl_linear(qty: Decimal, entry: Decimal, mark: Decimal) -> Decimal:
+    """Signed ``qty * (mark - entry)`` in the quote asset, exactly when representable.
+
+    ``qty`` is in the BASE coin. A venue-native contract count (an OKX swap position) goes
+    through ``upnl`` with its ``QuantityUnit`` and ``contract_value`` instead.
+    """
+    return _linear(Fraction(_finite(qty, "qty")), entry, mark)
 
 
 def upnl_inverse(
@@ -80,6 +98,81 @@ def upnl_inverse(
     entry_price = _positive(entry, "entry")
     mark_price = _positive(mark, "mark")
     return _decimal(count * size * (1 / entry_price - 1 / mark_price))
+
+
+class PnlDenomination(StrEnum):
+    """The asset an unrealized PnL amount is counted in.
+
+    QUOTE: the quote and settlement asset of a linear contract (USDT, USDC or USD).
+    COIN: the margin coin of an inverse contract; ``coin_value_usd`` converts it.
+    """
+
+    QUOTE = "QUOTE"
+    COIN = "COIN"
+
+
+@dataclass(frozen=True, slots=True)
+class UnrealizedPnl:
+    """A signed unrealized PnL amount with the asset it is counted in."""
+
+    amount: Decimal
+    denomination: PnlDenomination
+
+    def __post_init__(self) -> None:
+        _finite(self.amount, "amount")
+        if type(self.denomination) is not PnlDenomination:
+            raise TypeError("a native PnlDenomination is required")
+
+
+def _no_size(value: object, what: str, unit: QuantityUnit) -> None:
+    if value is not None:
+        raise ValueError(f"a {unit.value} quantity takes no {what}")
+
+
+def upnl(
+    unit: QuantityUnit,
+    qty: Decimal,
+    entry: Decimal,
+    mark: Decimal,
+    *,
+    contract_size: Decimal | None = None,
+    contract_value: Decimal | None = None,
+) -> UnrealizedPnl:
+    """Signed unrealized PnL of a venue-native quantity ``qty`` in ``unit``.
+
+    BASE: ``qty`` base coin, linear, in QUOTE; no size argument.
+    CONTRACT_LINEAR: ``qty`` contracts of ``contract_value`` coin each (OKX swap), linear on
+        ``qty * contract_value``, in QUOTE; ``contract_value`` is required.
+    CONTRACT_INVERSE: ``qty`` contracts of ``contract_size`` USD each (COIN-M), inverse, in
+        COIN; ``contract_size`` is required.
+
+    Raises:
+        TypeError: ``unit`` is not a native ``QuantityUnit``.
+        ValueError: the size the unit needs is missing or invalid, a size the unit does not
+            take is supplied, or a money value is outside its domain.
+    """
+    value: object = unit
+    if type(value) is not QuantityUnit:
+        raise TypeError("a native QuantityUnit is required")
+    match unit:
+        case QuantityUnit.BASE:
+            _no_size(contract_size, "contract_size", unit)
+            _no_size(contract_value, "contract_value", unit)
+            return UnrealizedPnl(upnl_linear(qty, entry, mark), PnlDenomination.QUOTE)
+        case QuantityUnit.CONTRACT_LINEAR:
+            _no_size(contract_size, "contract_size", unit)
+            if contract_value is None:
+                raise ValueError("a CONTRACT_LINEAR quantity requires contract_value")
+            coins = Fraction(_finite(qty, "qty")) * _positive(contract_value, "contract_value")
+            return UnrealizedPnl(_linear(coins, entry, mark), PnlDenomination.QUOTE)
+        case QuantityUnit.CONTRACT_INVERSE:
+            _no_size(contract_value, "contract_value", unit)
+            if contract_size is None:
+                raise ValueError("a CONTRACT_INVERSE quantity requires contract_size")
+            amount = upnl_inverse(qty, contract_size, entry, mark)
+            return UnrealizedPnl(amount, PnlDenomination.COIN)
+        case _:
+            assert_never(unit)
 
 
 def coin_value_usd(coin_amount: Decimal, index_price: Decimal) -> Decimal:

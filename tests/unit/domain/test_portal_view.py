@@ -11,18 +11,22 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from tests.conftest import PROJECT_ROOT
+from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
 from trader_domain.portal_view import (
     DAY_MS,
     AgeState,
     AgeStatus,
     FormattedNumber,
     NetPnl,
+    PnlDenomination,
+    UnrealizedPnl,
     coin_value_usd,
     fmt_signed,
     margin_ratio,
     r_multiple,
     roe,
     trading_day_bounds,
+    upnl,
     upnl_inverse,
     upnl_linear,
 )
@@ -74,6 +78,101 @@ def test_inverse_matches_fraction_sign_symmetry_and_rounding_bound(
         assert (actual > 0) == (expected > 0)
 
 
+def test_okx_contract_value_golden_is_not_the_base_coin_formula() -> None:
+    # BTC-USDT-SWAP: ctVal 0.01 BTC, ctMult 1 (contract_family, LIVE 2026-10-15).
+    unit = quantity_unit_of(ContractVenue.OKX_SWAP)
+    assert unit is QuantityUnit.CONTRACT_LINEAR
+    long = upnl(unit, D("100"), D("60000"), D("61000"), contract_value=D("0.01"))
+    short = upnl(unit, D("-100"), D("60000"), D("61000"), contract_value=D("0.01"))
+    assert long == UnrealizedPnl(D("1000"), PnlDenomination.QUOTE)
+    assert short == UnrealizedPnl(D("-1000"), PnlDenomination.QUOTE)
+    # The base-coin kernel fed the native contract count is wrong by 1 / ctVal (100x).
+    assert upnl_linear(D("100"), D("60000"), D("61000")) == D("100000")
+
+
+def test_unit_aware_upnl_matches_each_segment_golden() -> None:
+    usd_m = quantity_unit_of(ContractVenue.USD_M)
+    coin_m = quantity_unit_of(ContractVenue.COIN_M)
+    assert upnl(usd_m, D("2"), D("100"), D("125")) == UnrealizedPnl(D("50"), PnlDenomination.QUOTE)
+    assert upnl(coin_m, D("2"), D("100"), D("125"), contract_size=D("100")) == UnrealizedPnl(
+        D("0.4"), PnlDenomination.COIN
+    )
+    for segment in (ContractVenue.BYBIT_LINEAR, ContractVenue.KRAKEN_PF):
+        result = upnl(quantity_unit_of(segment), D("-3"), D("10"), D("8"))
+        assert result == UnrealizedPnl(D("6"), PnlDenomination.QUOTE)
+
+
+@pytest.mark.parametrize(
+    ("unit", "sizes", "message"),
+    [
+        (QuantityUnit.CONTRACT_LINEAR, {}, "requires contract_value"),
+        (QuantityUnit.CONTRACT_INVERSE, {}, "requires contract_size"),
+        (QuantityUnit.BASE, {"contract_value": D("0.01")}, "takes no contract_value"),
+        (QuantityUnit.BASE, {"contract_size": D("100")}, "takes no contract_size"),
+        (
+            QuantityUnit.CONTRACT_LINEAR,
+            {"contract_value": D("0.01"), "contract_size": D("100")},
+            "takes no contract_size",
+        ),
+        (
+            QuantityUnit.CONTRACT_INVERSE,
+            {"contract_size": D("100"), "contract_value": D("0.01")},
+            "takes no contract_value",
+        ),
+        (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D(0)}, "above zero"),
+        (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("-0.01")}, "above zero"),
+        (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("NaN")}, "native finite Decimal"),
+        (QuantityUnit.CONTRACT_INVERSE, {"contract_size": D(0)}, "above zero"),
+    ],
+)
+def test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size(
+    unit: QuantityUnit, sizes: dict[str, Decimal], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        upnl(unit, D("1"), D("100"), D("125"), **sizes)
+
+
+@pytest.mark.parametrize("bad", ["BASE", None, ContractVenue.USD_M, 0])
+def test_unit_aware_upnl_refuses_an_unknown_unit(bad: object) -> None:
+    with pytest.raises(TypeError, match="native QuantityUnit"):
+        upnl(cast("Any", bad), D("1"), D("100"), D("125"))
+
+
+def test_unit_aware_upnl_covers_every_quantity_unit() -> None:
+    sizes: dict[QuantityUnit, dict[str, Decimal]] = {
+        QuantityUnit.BASE: {},
+        QuantityUnit.CONTRACT_LINEAR: {"contract_value": D("0.01")},
+        QuantityUnit.CONTRACT_INVERSE: {"contract_size": D("100")},
+    }
+    assert set(sizes) == set(QuantityUnit)
+    for unit, size in sizes.items():
+        assert upnl(unit, D("1"), D("100"), D("100"), **size).amount == 0
+
+
+@given(
+    contracts=SIGNED_DECIMALS,
+    contract_value=POSITIVE_DECIMALS,
+    entry=POSITIVE_DECIMALS,
+    mark=POSITIVE_DECIMALS,
+)
+def test_contract_linear_matches_fraction_oracle(
+    contracts: Decimal, contract_value: Decimal, entry: Decimal, mark: Decimal
+) -> None:
+    expected = Fraction(contracts) * Fraction(contract_value) * (Fraction(mark) - Fraction(entry))
+    actual = upnl(
+        QuantityUnit.CONTRACT_LINEAR, contracts, entry, mark, contract_value=contract_value
+    )
+    assert actual.denomination is PnlDenomination.QUOTE
+    assert Fraction(actual.amount) == expected
+
+
+def test_unrealized_pnl_requires_native_amount_and_denomination() -> None:
+    with pytest.raises(ValueError, match="native finite Decimal"):
+        UnrealizedPnl(cast("Any", 1.0), PnlDenomination.QUOTE)
+    with pytest.raises(TypeError, match="native PnlDenomination"):
+        UnrealizedPnl(D("1"), cast("Any", "QUOTE"))
+
+
 def test_zero_at_entry_and_zero_size() -> None:
     assert upnl_linear(D("2"), D("100"), D("100")) == 0
     assert upnl_inverse(D("2"), D("100"), D("100"), D("100")) == 0
@@ -95,7 +194,13 @@ def test_roe_margin_ratio_and_r_multiple_goldens() -> None:
         (margin_ratio, (D("-1"), D("10"))),
         (r_multiple, (D("1"), D(0))),
         (upnl_linear, (D("1"), D(0), D("100"))),
+        (upnl_linear, (D("1"), D("100"), D(0))),
+        (upnl_linear, (D("1"), D("100"), D("-1"))),
         (upnl_inverse, (D("1"), D(0), D("100"), D("100"))),
+        (upnl_inverse, (D("1"), D("1"), D(0), D("100"))),
+        (upnl_inverse, (D("1"), D("1"), D("-1"), D("100"))),
+        (upnl_inverse, (D("1"), D("1"), D("100"), D(0))),
+        (upnl_inverse, (D("1"), D("1"), D("100"), D("-1"))),
         (coin_value_usd, (D("1"), D(0))),
     ],
 )
@@ -132,9 +237,30 @@ def test_net_pnl_refuses_negative_costs(field: str) -> None:
         NetPnl(**cast("Any", values))
 
 
-def test_net_pnl_refuses_non_native_values() -> None:
+@pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+@pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+    values: dict[str, object] = {
+        "gross": D("1"),
+        "commission": D(0),
+        "funding": D(0),
+        "slippage": D(0),
+    }
+    values[field] = bad
     with pytest.raises(ValueError, match="native finite Decimal"):
-        NetPnl(gross=cast("Any", 1.0), commission=D(0), funding=D(0), slippage=D(0))
+        NetPnl(**cast("Any", values))
+
+
+def test_zero_costs_and_zero_maintenance_margin_are_valid() -> None:
+    assert NetPnl(gross=D("1"), commission=D(0), funding=D(0), slippage=D(0)).net == D("1")
+    assert margin_ratio(D(0), D("10")) == 0
+
+
+def test_non_terminating_result_has_80_significant_digits_rounded_half_even() -> None:
+    # 1 * 1 * (1/1 - 1/3) = 2/3: 79 sixes, then the 80th digit rounded up to 7.
+    assert upnl_inverse(D("1"), D("1"), D("1"), D("3")) == D("0." + "6" * 79 + "7")
+    # 1/3 rounds down at the 80th digit.
+    assert roe(D("1"), D("3")) == D("0." + "3" * 80)
 
 
 def test_trading_day_is_half_open_on_utc_milliseconds() -> None:
@@ -159,6 +285,11 @@ def test_age_boundaries_and_future_data_are_not_current() -> None:
     assert (fresh.age_ms, fresh.status, fresh.is_current) == (999, AgeStatus.FRESH, True)
     assert (stale.age_ms, stale.status, stale.is_current) == (1_000, AgeStatus.STALE, False)
     assert (future.age_ms, future.status, future.is_current) == (-1, AgeStatus.FUTURE, False)
+
+
+def test_zero_age_is_fresh_and_current() -> None:
+    state = AgeState.of(1_000, 1_000, 1_000)
+    assert (state.age_ms, state.status, state.is_current) == (0, AgeStatus.FRESH, True)
 
 
 def test_age_record_cannot_claim_a_contradictory_status() -> None:
@@ -197,24 +328,42 @@ def test_fmt_signed_refuses_invalid_places(bad: object) -> None:
         fmt_signed(D("1"), cast("Any", bad))
 
 
-def test_formatted_number_requires_printable_ascii_and_isolation() -> None:
+def test_fmt_signed_widens_precision_for_long_values() -> None:
+    assert fmt_signed(D("1E+100"), 2).text == "+1" + "0" * 100 + ".00"
+
+
+@pytest.mark.parametrize("text", ["\u0661", "1\n", "\x00", "1\t", ""])
+def test_formatted_number_requires_printable_ascii(text: str) -> None:
     with pytest.raises(ValueError, match="printable ASCII"):
-        FormattedNumber(text="\u0661")
+        FormattedNumber(text=text)
+
+
+def test_formatted_number_requires_isolation() -> None:
     not_isolated: Any = False
     with pytest.raises(ValueError, match="isolate must remain True"):
         FormattedNumber(text="1", isolate=not_isolated)
 
 
-def test_module_is_pure_stdlib_l0_without_io_clock_or_float() -> None:
+def test_module_is_l0_without_io_clock_or_float() -> None:
     path = PROJECT_ROOT / "src" / "trader_domain" / "portal_view.py"
     tree = ast.parse(path.read_bytes(), filename=str(path))
     imported: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            imported.update(alias.name.split(".", 1)[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            imported.add(node.module.split(".", 1)[0])
-    assert imported <= {"dataclasses", "decimal", "enum", "fractions", "typing"}
+            imported.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            assert node.level == 0
+            assert node.module
+            imported.add(node.module)
+    # Standard library, plus the L0 unit vocabulary of the venues (no I/O, no clock).
+    assert imported <= {
+        "dataclasses",
+        "decimal",
+        "enum",
+        "fractions",
+        "typing",
+        "trader_domain.contract_family",
+    }
     assert not any(
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)

@@ -1,0 +1,45 @@
+{
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/paper/test_gap_matching.py",
+      "tests/unit/paper/test_gap_provenance.py",
+      "tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered[src/trader_domain/venue_gap.py]",
+      "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "B": [
+      "tests/unit/paper/test_gap_matching.py",
+      "tests/unit/paper/test_gap_provenance.py"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 64,
+    "B": 56
+  },
+  "labels": {
+    "A": "P5-E15-GAP56-FIRST-A-20261029",
+    "B": "P5-E15-GAP56-FIRST-B-20261029"
+  },
+  "first_execution_only": true,
+  "no_replay": [
+    "Root12 history",
+    "142 mark",
+    "53 codec",
+    "31 OMS",
+    "A31",
+    "whole P-file8"
+  ],
+  "broader_open": [
+    "partial-minute replay",
+    "full actual funding history unavailable",
+    "historical financial FX/graph integration",
+    "whole E15",
+    "whole P5/P6"
+  ],
+  "fail_fast": true
+}

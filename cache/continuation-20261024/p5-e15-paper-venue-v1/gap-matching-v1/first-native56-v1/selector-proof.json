@@ -1,0 +1,388 @@
+{
+  "status": "PURE_AST_LITERAL_SELECTORS_VALID",
+  "new_cases": 56,
+  "new_defs": 42,
+  "reserved_request_names": false,
+  "test_imports": 0,
+  "source_imports": 0,
+  "rows": [
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "31a74496c7a83a82d20b3f6dd85296fcce9bd36214d891acee58040f4fa5dc54"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "d3e499084888c694ece57e3f2c3a583fe2958a00270e4395dbe95cbd33f37779"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "710c4ccfd50c38268a75e518fafda7951c9fbf1666ffc3962c8fce3ae0baf360"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "2993941e39c12f73286238fee031bfd3607b272154e3984d75d8dc79dee50ff6"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first",
+      "cases": 2,
+      "parametrize_names": [
+        [
+          "stop_price",
+          "liquidates"
+        ]
+      ],
+      "function_AST_sha256": "1012399c61a0097ea43069f26a04d5bd5a3d85baaaa042d374f9656f90164fba"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "f15db3dec0c78a7883cd168409e9b69492646e92fd7db0169375bd45034aa039"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "ded61d7c6521a9854ccc2ac54b298eac5ae94deca60cfe2e35de6630ea2ef5ef"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "77aec51f26ec408b2973399415150f0255caf1091dbc9efd8c7c49ffad98708e"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "9a177f9e57fb312b444f8dda9ff3ad280c4dbb8262fb8e45c8662812b54d4152"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_original_order_readiness_is_respected_inside_the_source_bar",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "ac006f4acdc1d02726efc166621a422c3640138bd0b89bf1fdb50e9493c009d3"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_child_latency_is_not_collapsed_to_bar_open",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "cc413bb21c8f52045d99ebe11c19be22f2188606e999547209797050d8fb5458"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "f0db3680400dfc7220ad75ff9543fa0a09024086731810513604405648ab0bec"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "2ca2227075dfbd58b0f173b0b314d26a724956b35b3d91d252c9c44a4097c0fe"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable",
+      "cases": 2,
+      "parametrize_names": [
+        [
+          "offset_ns",
+          "mark"
+        ]
+      ],
+      "function_AST_sha256": "c601f84f9357a02456320093c693eeda764eee34ad0f48f4bbe92faf933c7268"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "e94b5adb58e4c1dd081694612da96a305bf61ea3370fd161e21236c8f451450a"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "ac75f557a69d6a85f1db34ea832b327bba9e8d2bfb8223a1cf5fd27fdfb870ce"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_unclosed_future_history_cannot_be_used_as_observed_source",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "8dc1d89c5846ce61fd5f4667d68ac340cc6a7f0765bbb7d1a759fc8f2d012b87"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_nonpaper_book_is_refused_before_gap_matching",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "352ab1471f8be82ebcda56a84b67d1e827cb414f0643746d24b1aa6cf6b98438"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark",
+      "cases": 2,
+      "parametrize_names": [
+        [
+          "contract_price",
+          "status",
+          "code"
+        ]
+      ],
+      "function_AST_sha256": "b79140484046dced83338182e66674ef3421fdf92e8eb790db188c78c7515133"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_detached_result_preserves_the_original_fill_type_and_native_provenance",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "6489fd6f6087c2fb8b705215db09dd1da480f4c19148e6882752134fe85cfbfa"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "41670f46ad4e3e0afc19549a90cee3bd7ee4dbd2d42cd85876e7da09a9663f7b"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_price_protect_still_refuses_an_actual_mark_contract_divergence",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "f71763597ea0116a2b692c98bca4054dbb73f278bf4ea21a8b74916de8def637"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "3d7ddc27c54298a9423ef7f7594253f595c2b4d26ad32870f558a7caf28f7a7b"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_short_position_takes_its_adverse_high_stop_before_the_favorable_low",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "5089b9a3936d65a75e3e5e74dd59e2d51a6efdf9b657899ddc5456c452ea8e00"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_market_minimum_notional_uses_actual_ohlc_reference_including_equality",
+      "cases": 2,
+      "parametrize_names": [
+        [
+          "quantity",
+          "status",
+          "code",
+          "executed"
+        ]
+      ],
+      "function_AST_sha256": "deeeeb5a98a65327617786b1d325b51983c93c95d7bf48b8ad39416f4a3cd9a7"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_existing_reduce_only_profit_limit_cannot_beat_a_stop_crossed_at_gap_open",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "dd562cbcaa6aa49e8255eeef99c7235f5cb5f01ab27e70ca48cef54f56929a24"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_deferred_profit_readiness_does_not_move_stop_child_past_its_original_latency",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "9f55a3c3b44e1a1ed3b09565be9671a2de023e6279663e43c4040f225347b192"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "799a003f77032f4912710ecff909044677c00f9f3c12df838b87b402142c3b1d"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped",
+      "cases": 2,
+      "parametrize_names": [
+        [
+          "stop_price",
+          "liquidates"
+        ]
+      ],
+      "function_AST_sha256": "655ef1da9c8d9510836f5d0678ce6a8e646dc91743ab48be354c6d2efe168116"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_exact_stop_liquidation_tie_uses_the_declared_native_adverse_fallback",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "edaeb4df48c11dc40c101d996890bcaf08bc190a3573c83f15ced298ba73449c"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_matching.py",
+      "function": "test_derived_trailing_coordinate_never_becomes_frame_and_precedes_liquidation",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "41114f0afb9d96eba9653b316d097995940f2d679c9cded39b9f59ade3ab5b9a"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_original_published_v1_bytes_and_money_remain_exact",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "0f140b627f5e78619d68bed2119739c5db9c2dde44082d6b159393bd2d849cac"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_v2_keeps_gap_marker_in_global_order_and_projected_fill_facts",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "fb24266745dc120a0cbe4c50f98ab25484fa68da8c31c4a42d803538b86525d5"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_v1_refuses_injected_false_field_instead_of_discarding_it",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "d1e6fc71099b0c3695f562e557f9e5464c0d06b617b6f1302e096130bce02a8a"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_v2_refuses_missing_gap_fields_even_when_all_mirrors_match",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "ad03dd9869835d45ab6875cea3b62df5fff4a388aafda4a2df21b862c0313b32"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_unsupported_or_coerced_format_version_refuses",
+      "cases": 6,
+      "parametrize_names": [
+        [
+          "version"
+        ]
+      ],
+      "function_AST_sha256": "03d59c6f1deeeec63efb43230dd5a4d8c45c5509d7c3f756573b435d4f7dfa51"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_true_gap_cannot_be_downgraded_to_old_unlabelled_state",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "9023f7c1b302c19ccd05aca0f7667479f59bf55dcd70c485e0db479c5d890396"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_state_and_transition_format_must_match",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "e5c22419734e1cda00f25007eb97423009395b92d1abc98f6f6919ba7ecd10e5"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_non_native_gap_flag_refuses_before_funding_mutates_state",
+      "cases": 4,
+      "parametrize_names": [
+        [
+          "flag"
+        ]
+      ],
+      "function_AST_sha256": "c1b34174fa2bbb989f8777cb64fe0b463af64ddece3360eaae35c525dfbedbf3"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_gap_funding_liquidation_propagates_native_fill_provenance",
+      "cases": 2,
+      "parametrize_names": [
+        [
+          "short",
+          "rate",
+          "reason"
+        ]
+      ],
+      "function_AST_sha256": "23936c7f261eaeb2c947c870f873a42c71390e3c23c6e5b888b22dcc1ca1a0cf"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_simulation_cannot_carry_paper_outage_flag",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "fc1eccdcec5fc9c89c93588920bf0d82e3237ef5ff798b62b181f9e0206094fc"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "function": "test_gap_v2_survives_actual_full_store_audit_and_restart",
+      "cases": 1,
+      "parametrize_names": [],
+      "function_AST_sha256": "fb90598f4d16ce67ecaa538e87f24a661e507380ff43fd0be5e0ed3f90983c78"
+    }
+  ],
+  "affected_A_only": [
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered[src/trader_domain/venue_gap.py]",
+      "cause": "New EXECUTION_L0 entry must be recognized independently",
+      "file_sha256": "b37066ee0fabe0700ac56315002dce78381a87ab1c5e1bf62814b5f1b6a35276"
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "cause": "New module plus changed Core/codec are actual tree inputs",
+      "file_sha256": "b37066ee0fabe0700ac56315002dce78381a87ab1c5e1bf62814b5f1b6a35276"
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "cause": "New execution module now selected by E0 source table",
+      "file_sha256": "b37066ee0fabe0700ac56315002dce78381a87ab1c5e1bf62814b5f1b6a35276"
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "cause": "New domain module and additive AR-SB-03 config alter actual native linter graph",
+      "file_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "cause": "New source must appear in actual native linter coverage",
+      "file_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "cause": "New replay class and pure data declarations are actual scope inputs",
+      "file_sha256": "f4c64671644f7f2f45efba451f050f5e6c7c679af10dcd3ef11146a82fcfeb3e"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "cause": "New module uses private ManualClock; actual source scan",
+      "file_sha256": "f4c64671644f7f2f45efba451f050f5e6c7c679af10dcd3ef11146a82fcfeb3e"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "cause": "New declarations must remain inert and immutable",
+      "file_sha256": "f4c64671644f7f2f45efba451f050f5e6c7c679af10dcd3ef11146a82fcfeb3e"
+    }
+  ]
+}

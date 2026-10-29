@@ -1,0 +1,14 @@
+{
+  "status": "PRE_NATIVE_REVIEW_CHANGES_REQUIRED_NATIVE0",
+  "reviewer": "ROOT01a18144",
+  "prepared_sha256": "37e64f1255f62b22dd688715de5600d238aef64a6d850f2785f3dd893ff536b4",
+  "source_head": "c5f0d85056785a041187049593e925782f71f5ab",
+  "inspected_full": [
+    "run_diag.py",
+    "p5_diag_c5.py"
+  ],
+  "finding": "Post-run 8MiB check is not an in-loop output cap; 150*16*64 bounded frames can exceed declared cap. Require UTF8 byte budget enforced before each NDJSON write and synthetic oversize control.",
+  "native_attempts": 0,
+  "release_issued": false,
+  "next": "Agent1 repairs cache-only plugin/control/prepared pins; Root reviews before one bounded diagnostic."
+}

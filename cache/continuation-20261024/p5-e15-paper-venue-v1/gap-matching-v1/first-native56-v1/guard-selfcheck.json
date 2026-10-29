@@ -1,0 +1,170 @@
+{
+  "status": "PURE_HOST_GUARDS_GREEN",
+  "positive": 3,
+  "negative": 26,
+  "rows": [
+    {
+      "name": "actual_complete_frozen_preflight",
+      "expected_accept": true,
+      "PASS": true
+    },
+    {
+      "name": "modeled_exact_release_schema",
+      "expected_accept": true,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_status",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_prepared_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_bundle_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_helper_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_spec_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_source_proof_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_input_qualification_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_source_head",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_source_files",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_source_zip_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_source_manifest_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_image_tag",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_image_full_id",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_expected_passed_by_leg",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_release_field_review_path",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_wrong_review_hash",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_review_field_status",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_review_field_prepared_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_review_field_bundle_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_review_field_source_head",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_review_field_source_zip_sha256",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_canonical_append_drift",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_claimed_prefix_drift",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "refuse_frozen_branch_answers_drift",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "actual_directory_root",
+      "expected_accept": true,
+      "PASS": true
+    },
+    {
+      "name": "actual_file_root_refused",
+      "expected_accept": false,
+      "PASS": true
+    },
+    {
+      "name": "modeled_lstat_symlink_root_refused",
+      "expected_accept": false,
+      "PASS": true
+    }
+  ],
+  "actual_frozen_preflight": {
+    "status": "PURE_HOST_PREFLIGHT_GREEN_NATIVE0",
+    "source_head": "003116e4d2f031b374612935f7b39b7c4a017e1a",
+    "source_files": 1714,
+    "ZIP": "1dc8e63e01f0e7b35b7c377a33833ca95d4aa868df71a6c7691cf6ab2027d2da",
+    "manifest_sha256": "185ac0103d911c11e443b7bb41ce1acdcfd2765f4780f1ad58e895bcae638412",
+    "expected": {
+      "A": 64,
+      "B": 56
+    },
+    "test_or_source_imports": 0,
+    "Docker_calls": 0
+  },
+  "modeled_release_is_not_Root_authorization": true,
+  "root_symlink_control": "Modeled lstat S_IFLNK only; actual directory/file roots checked. No OS symlink/native/privilege operation.",
+  "native_runs": 0,
+  "Docker_calls": 0,
+  "source_or_test_imports": 0
+}

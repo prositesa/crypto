@@ -1,0 +1,41 @@
+{
+  "status": "STATIC_SOURCE_MATH_RETENTION_NATIVE0",
+  "source_sha256": "3a53a8292cc891c4fc30232dd18ad3030d3ee1713cee4f1f24245ad3a2eba384",
+  "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+  "normalization": "Only exact PAPER cash\u2192Fraction and exact same 8-decimal grid adapters; legacy branch uses original _money. Removes exact_cash dispatch local.",
+  "_paper_amounts": {
+    "normalized_AST_exact": true
+  },
+  "_coin_pool_k": {
+    "normalized_AST_exact": true
+  },
+  "venue_daily_drawdown_fast_rest_formulas": {
+    "normalized_AST_exact": true
+  },
+  "native_VenueGuardFacts_all_keyword_projection_inverse": {
+    "normalized_AST_exact": true
+  },
+  "native_GlobalGuardFacts_all_keyword_projection_inverse": {
+    "normalized_AST_exact": true
+  },
+  "global_formulas_assignments_exact": {
+    "total_budget": true,
+    "fast_step": true,
+    "fast_headroom": true,
+    "open_max": true
+  },
+  "global_loop_accumulation_exact_with_bound_projection_substitution": {
+    "total_equity": true,
+    "total_at_risk": true,
+    "reference": true,
+    "gap": true,
+    "day_equity": true,
+    "fast_used": true
+  },
+  "substitution_provenance": {
+    "total_equity": "old public equity_guard_usd=_money(equity,down) with equity already grid-down8 from identical prefix; grid projection is idempotent. New uses same equity Fraction.",
+    "total_at_risk": "old public open_at_risk_usd=_money(amounts.at_risk,up), same8 grid adapter.",
+    "open_max": "original denominator==1 rejection held; _PaperEvaluation stores int only after it; public int(int(v)) is same original int(v)."
+  },
+  "grid_idempotence_pure_controls": 12
+}

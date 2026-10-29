@@ -53,6 +53,7 @@ from trader_domain.risk_inputs import (
     InstrumentRiskSpec,
     NativeAccountState,
     PaperPoolBalance,
+    PaperWorkingEntry,
     PoolBalance,
     ReconciliationStatus,
     RiskInputs,
@@ -1246,6 +1247,15 @@ class _Check:
         """The rows of ``venues`` (default: the venues of the decision's scope); the positions
         and working entries of a ``stale`` venue are unverified (``_RawRow.unverified``)."""
         scope = self.state.scope.venues if venues is None else venues
+        if any(
+            type(entry) is PaperWorkingEntry and entry.native_order_kind == "MARKET"
+            for account in self.inputs.accounts
+            if account.venue_id in scope
+            for entry in account.working_entries
+        ):
+            raise ValueError(
+                "native PAPER MARKET has no original price for risk-increasing calculation"
+            )
         skip_entries, skip_reservations = self._duplicates()
         rows: list[_Row] = []
         collateral: dict[str, Fraction] = {}

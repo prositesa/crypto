@@ -1,0 +1,243 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+....F........F.......F............                                       [100%]
+=================================== FAILURES ===================================
+_ test_second_connection_from_the_same_runner_uid_is_refused_while_the_first_holds _
+
+tmp_path = PosixPath('/scratch/basetemp/test_second_connection_from_th0')
+
+    def test_second_connection_from_the_same_runner_uid_is_refused_while_the_first_holds(
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with core(tmp_path) as c, kernel_runner(c.server, RUNNER_UID_OF[P], HELLO):
+                await until(lambda: P in c.runtime._sessions)
+                first = c.runtime._sessions[P]
+                assert first.peer_uid == RUNNER_UID_OF[P] == 1131
+                async with kernel_runner(c.server, 1131, HELLO):
+                    await until(lambda: bool(security(c.journal)))
+                    assert security(c.journal) == [(REFUSED, 1131, None)]
+                    assert c.runtime._sessions[P] is first
+    
+>       asyncio.run(run())
+
+tests/integration/brain/test_core_runner_loopback.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/brain/test_core_runner_loopback.py:194: in run
+    await until(lambda: bool(security(c.journal)))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+predicate = <function test_second_connection_from_the_same_runner_uid_is_refused_while_the_first_holds.<locals>.run.<locals>.<lambda> at 0x76297d6c4b40>
+polls = 500
+
+    async def until(predicate: Callable[[], bool], polls: int = 500) -> None:
+        """Bounded 10 ms polls of Core-owned state; no event exists for a journal append."""
+        for _ in range(polls):
+            if predicate():
+                return
+            await asyncio.sleep(0.01)
+>       raise AssertionError("the expected Core state was not reached")
+E       AssertionError: the expected Core state was not reached
+
+tests/integration/brain/test_core_runner_loopback.py:116: AssertionError
+_ test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket _
+
+reader = <StreamReader eof transport=<_SelectorSocketTransport fd=18>>
+
+    async def closed(reader: asyncio.StreamReader) -> None:
+        try:
+            async with asyncio.timeout(1):
+>               assert await reader.read() == b""
+                       ^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_link_server.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/streams.py:740: in read
+    block = await self.read(self._limit)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/streams.py:747: in read
+    await self._wait_for_data('read')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <StreamReader eof transport=<_SelectorSocketTransport fd=18>>
+func_name = 'read'
+
+    async def _wait_for_data(self, func_name):
+        """Wait until feed_data() or feed_eof() is called.
+    
+        If stream was paused, automatically resume it.
+        """
+        # StreamReader uses a future to link the protocol feed_data() method
+        # to a read coroutine. Running two read coroutines at the same time
+        # would have an unexpected behaviour. It would not possible to know
+        # which coroutine would get the next data.
+        if self._waiter is not None:
+            raise RuntimeError(
+                f'{func_name}() called while another coroutine is '
+                f'already waiting for incoming data')
+    
+        assert not self._eof, '_wait_for_data after EOF'
+    
+        # Waiting for data while paused will make deadlock, so prevent it.
+        # This is essential for readexactly(n) for case when n > self._limit.
+        if self._paused:
+            self._paused = False
+            self._transport.resume_reading()
+    
+        self._waiter = self._loop.create_future()
+        try:
+>           await self._waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/streams.py:556: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_exact_hello_echo_duplicat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76297d51da30>
+
+    def test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            path, directory = directories(tmp_path)
+            clock = ManualClock(old.AT_NS)
+            # Policy-only seam: real bytes/lifetime, no claim kernel supplied UID1131.
+            monkeypatch.setattr(native, "_brain_peer", lambda _writer: (0, 1131, 77, 1, 2))
+            with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                listener = native.BrainServer(runtime, path=path, socket_gid=os.getegid())
+                await listener.start()
+                try:
+                    reader, writer = await asyncio.open_unix_connection(path)
+                    raw = encode_frame(LinkFrame(LinkVerb.HELLO, hello()))
+                    writer.write(raw)
+                    await writer.drain()
+                    assert await read_frame(reader) == raw
+                    extra, extra_writer = await asyncio.open_unix_connection(path)
+                    extra_writer.write(raw)
+                    await extra_writer.drain()
+                    await closed(extra)
+                    extra_writer.close()
+                    with suppress(ConnectionResetError):
+                        await extra_writer.wait_closed()
+                    report = ProviderStatusReport(
+                        provider_id=P,
+                        account_id=ACCOUNT,
+                        installed=True,
+                        cli_version="2.1.292",
+                        tree_sha256=TREE,
+                        version_ok=True,
+                        signed_in=None,
+                        auth_method=None,
+                        reason=None,
+                        observed_utc_ns=clock.now_utc_ns(),
+                    )
+                    writer.write(encode_frame(LinkFrame(LinkVerb.STATUS_REPORT, report)))
+                    await writer.drain()
+                    # A forbidden second HELLO is not accepted as status or health.
+                    writer.write(raw)
+                    await writer.drain()
+                    await closed(reader)
+                    writer.close()
+                    with suppress(ConnectionResetError):
+                        await writer.wait_closed()
+                    assert any(
+                        type(e.record) is SecurityEventRecord
+                        and e.record.event is SecurityEventKind.FRAME_REFUSED
+                        for e in journal.replay()
+                    )
+                finally:
+                    await listener.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_link_server.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_link_server.py:109: in run
+    await closed(extra)
+tests/unit/brain/test_link_server.py:45: in closed
+    async with asyncio.timeout(1):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x76297d671140>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner _
+
+tmp_path = PosixPath('/scratch/basetemp/test_production_missing_tree_r0')
+
+    def test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner(
+        tmp_path: Path,
+    ) -> None:
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            runtime = BrainRuntime(
+                journal,
+                clock,
+                policy(),
+                {P: CLAUDE_SPEC},
+                {},
+                prompt_guard=lambda _t: False,
+                charter_hash=None,
+            )
+            with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                runtime.attach(1131, hello(), Channel(journal))
+            runtime = owner(journal, clock)
+            channel = Channel(journal)
+            first = runtime.attach(1131, hello(), channel)
+>           with pytest.raises(RuntimeRefusedError, match="PEER_REFUSED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeRefusedError
+
+tests/unit/brain/test_runtime.py:209: Failed
+=========================== short test summary info ============================
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_second_connection_from_the_same_runner_uid_is_refused_while_the_first_holds
+FAILED tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket
+FAILED tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:47:12.670819+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 130904, "steps": {"snapshot": {"exit": 0, "seconds": 26.8, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/integration/brain/test_core_runner_loopback.py::test_second_connection_from_the_same_runner_uid_is_refused_while_the_first_holds", "kind": "failed", "fingerprint": "023b1407d2fb5fbdfbb4c2d777c232fdc25bda9a68a2bc55ba11efc55049ac3a", "lines": ["E       AssertionError: the expected Core state was not reached"]}, {"id": "tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner", "kind": "failed", "fingerprint": "6bb7fb2336bc741995451399c5cd9996bcf6436dd80ef7b6ce369e1f5037879e", "lines": ["E           Failed: DID NOT RAISE RuntimeRefusedError"]}], "skips": {}}}}}

@@ -1,0 +1,34 @@
+mutant S14-sort-by-priority-before-start (finding F12)
+target src/trader/obs/sink_scanner.py at ffd2eccc4 (scratch copy)
+--- old
+candidates.sort(key=lambda row: (row.start, row.priority, -row.end, row.kind.value))
++++ new
+candidates.sort(key=lambda row: (row.priority, row.start, -row.end, row.kind.value))
+
+pytest tests/security/test_secret_sinks.py
+rc=1 (3.7s) -> KILLED
+
+........................................................................ [ 70%]
+.......................F......                                           [100%]
+================================== FAILURES ===================================
+______ test_an_earlier_lower_priority_secret_is_kept_beside_a_later_one _______
+
+    def test_an_earlier_lower_priority_secret_is_kept_beside_a_later_one() -> None:
+        """Findings are ordered by position first: a later, stronger match never hides an earlier."""
+        text = "A" * 40 + " " + _GITHUB
+        findings = scan_text(text)
+>       assert [finding.kind for finding in findings] == [
+            SecretKind.ENCODED_SECRET,
+            SecretKind.GITHUB_TOKEN,
+        ]
+E       AssertionError: assert [<SecretKind....ITHUB_TOKEN'>] == [<SecretKind....ITHUB_TOKEN'>]
+E         
+E         At index 0 diff: <SecretKind.GITHUB_TOKEN: 'GITHUB_TOKEN'> != <SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>
+E         Right contains one more item: <SecretKind.GITHUB_TOKEN: 'GITHUB_TOKEN'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:342: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_an_earlier_lower_priority_secret_is_kept_beside_a_later_one
+1 failed, 101 passed in 1.64s
+

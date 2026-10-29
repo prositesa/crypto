@@ -1,0 +1,43 @@
+﻿module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-27\.tmp-p27v\tip\src\trader\obs\sink_scanner.py
+F2 len=55 dots=2 kinds=['TVK1'] redacted_exactly=True
+F2 random documented keys in 'prefix <key> suffix.': 5000 tried, 0 not exactly redacted
+F2 VaultKey.generate().render_text() inside 'k=<key>' -> exact True
+OK  F3 OK-ACCESS-KEY: <uuid>                                   kinds=['KEY_HEADER'] secret_survives=False
+OK  F3 OK-ACCESS-PASSPHRASE: <24 chars>                        kinds=['KEY_HEADER'] secret_survives=False
+OK  F3 passphrase=<24 chars>                                   kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F3 X-BAPI-API-KEY: <18>                                    kinds=['KEY_HEADER'] secret_survives=False
+OK  F3 X-BAPI-SIGN: <64 hex>                                   kinds=['KEY_HEADER'] secret_survives=False
+OK  F3 'OK-ACCESS-SIGN': '<44 b64>' (repr pair)                kinds=['KEY_HEADER'] secret_survives=False
+OK  F3 PEM RSA PRIVATE KEY                                     kinds=['PRIVATE_KEY'] secret_survives=False
+OK  F3 PEM PRIVATE KEY                                         kinds=['PRIVATE_KEY'] secret_survives=False
+OK  F3 bare 32-hex secret (documented later work)              kinds=[] secret_survives=True
+OK  F3 bare 36-char secret (documented later work)             kinds=[] secret_survives=True
+OK  F4 client_secret=<18>                                      kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 access_token=<18>                                       kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 db_password=<18>                                        kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 {"api_key": "<18>"}                                     kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 {"secret": "<18>"}                                      kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 venue_okx_secret=<18>                                   kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 venue_okx_passphrase=<18>                               kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 hmac_bybit_secret=<18>                                  kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+OK  F4 smtp_password=Abc123!xyz                                kinds=['SECRET_ASSIGNMENT'] secret_survives=False
+RESULT F2: PASS (3/3)
+RESULT F3: PASS (10/10)
+RESULT F4: PASS (9/9)
+RESULT F5: PASS (1/1)
+RESULT F6: PASS (1/1)
+RESULT F7: PASS (1/1)
+RESULT F8: PASS (5/5)
+RESULT F9: PASS (2/2)
+RESULT F10: PASS (1/1)
+RESULT F11: PASS (1/1)
+RESULT F12: PASS (1/1)
+--- observations
+BAD OBS camelCase apiSecret                                    kinds=[] secret_survives=True
+BAD OBS camelCase clientSecret=                                kinds=[] secret_survives=True
+BAD OBS camelCase accessToken=                                 kinds=[] secret_survives=True
+BAD OBS kraken original_challenge (uuid)                       kinds=[] secret_survives=True
+BAD OBS spaced passphrase in a raw header line                 kinds=['KEY_HEADER'] secret_survives=True
+OBS safe neighbour X-BAPI-SIGN-TYPE: 2 -> 'X-BAPI-SIGN-TYPE: 2'
+OBS safe neighbour OK-ACCESS-TIMESTAMP -> 'OK-ACCESS-TIMESTAMP: 2020-12-08T09:08:57.715Z'
+OBS max_tokens=4096 -> 'max_tokens=4096'

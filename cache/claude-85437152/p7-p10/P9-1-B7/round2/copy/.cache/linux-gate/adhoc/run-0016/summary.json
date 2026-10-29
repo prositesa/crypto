@@ -1,0 +1,67 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[none]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[legacy_activation]"
+ ],
+ "started_utc": "2026-10-29T16:49:32.193534+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142556,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.9,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 50.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 55
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[none]",
+      "kind": "failed",
+      "fingerprint": "8a0e6ca7586e531b3ab75a7bd80b717a1be32567e3922ce707c640fb7560f7c8",
+      "lines": [
+       "E       AssertionError: AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=1, settings_sha256='f68cf6255d0fd4f956095b75c21fcd4230f57ca167687f6fe6e6d057d63fccdf', journal_hash='26288bcca18297fd77c19004990bdd76de4c1ba103caa4074a8200ffb3124cc2', values=(SettingChangeV2(key='ai.early.cadence_s', value=900), SettingChangeV2(key='ai.early.cycle_offset_s', val",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminStateV2'> = type(AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=1, settings_sha256='f68cf6255d0fd4f956095b75c21fcd4230f57ca167687f6fe6e6d057d63fccdf', journal_hash='26288bcca18297fd77c19004990bdd76de4c1ba103caa4074a8200ffb3124cc2', values=(SettingChangeV2(key='ai.early.cadence_s', value=90",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[legacy_activation]",
+      "kind": "failed",
+      "fingerprint": "ddd5f563fb860d65b7a16f37952dbf783383c570aebd25d62b7f246c3f14d747",
+      "lines": [
+       "E       AssertionError: AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=1, settings_sha256='f68cf6255d0fd4f956095b75c21fcd4230f57ca167687f6fe6e6d057d63fccdf', journal_hash='dc4bd6d189cbaf4853be5c4b70257abbdf8a75fb480b9d9b8609ade460742fd7', values=(SettingChangeV2(key='ai.early.cadence_s', value=900), SettingChangeV2(key='ai.early.cycle_offset_s', val",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminStateV2'> = type(AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=1, settings_sha256='f68cf6255d0fd4f956095b75c21fcd4230f57ca167687f6fe6e6d057d63fccdf', journal_hash='dc4bd6d189cbaf4853be5c4b70257abbdf8a75fb480b9d9b8609ade460742fd7', values=(SettingChangeV2(key='ai.early.cadence_s', value=90",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

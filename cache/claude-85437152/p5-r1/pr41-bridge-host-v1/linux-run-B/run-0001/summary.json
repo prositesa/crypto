@@ -1,0 +1,54 @@
+{
+ "label": "pr41-bridge37-c85-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish"
+ ],
+ "started_utc": "2026-10-29T16:20:23.921472+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 158444,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 91.7,
+   "tail": "{\"files\": 1746, \"directories\": 169, \"skipped\": 0}",
+   "files": 1746,
+   "directories": 169,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1508.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 36
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish",
+      "kind": "failed",
+      "fingerprint": "1c67414322fc496576aadd7f5fdc77c09f8154cb7d7fafe16b6b8bdc59ab6f66",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'native PAPER publication owner is not installed'",
+       "E         Actual message: 'unresolved H1 commitments block a new risk increase'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+................................................F........                [100%]
+=================================== FAILURES ===================================
+________________ test_a_removed_account_cannot_start_a_sign_in _________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_removed_account_cannot_1')
+
+    def test_a_removed_account_cannot_start_a_sign_in(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            first, spare = add(controller), add(controller)
+            applied(activate(controller, first))
+            applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+            runtime.attach(1131, hello(), Channel(journal))
+            count = len(journal.replay())
+            start = action(AdminVerb.SIGNIN_START, account=spare)
+>           refused(controller.handle(start), "ACCOUNT_REFUSED")
+
+tests/unit/brain/test_admin_account_rules.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.sig...id='acc_BP6QQ92QV05TCP317WW1G744FC', session_id='sgn_J4Z0M0V109DXWF5NE9FPW5Y9QJ', effective_utc_ns=1792001200000000000)
+code = 'ACCOUNT_REFUSED'
+
+    def refused(reply: aw.AdminReply, code: str) -> None:
+>       assert type(reply) is aw.AdminRefusedV2, reply
+E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='2ba134a56ef697fa2381accf53aedc708f63d20980e4d291c6fe1a647b6b719b', accounts_sha256='a487b01eb32124c0ccc19f759cf604a00b62622f503498bebd418ab980f2ad51', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_BP6QQ92QV05TCP317WW1G744FC', session_id='sgn_J4Z0M0V109DXWF5NE9FPW5Y9QJ', effective_utc_ns=1792001200000000000)
+E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='2ba134a56ef697fa2381accf53aedc708f63d20980e4d291c6fe1a647b6b719b', accounts_sha256='a487b01eb32124c0ccc19f759cf604a00b62622f503498bebd418ab980f2ad51', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_BP6QQ92QV05TCP317WW1G744FC', session_id='sgn_J4Z0M0V109DXWF5NE9FPW5Y9QJ', effective_utc_ns=1792001200000000000))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2
+
+tests/unit/brain/test_admin_accounts.py:86: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:55:00.286795+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142328, "steps": {"snapshot": {"exit": 0, "seconds": 28.0, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 52.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in", "kind": "failed", "fingerprint": "19c4577b72666326f048a755b58f96a21dbf82f51b096746e8e9a6613bc6368f", "lines": ["E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='2ba134a56ef697fa2381accf53aedc708f63d20980e4d291c6fe1a647b6b719b', accounts_sha256='a487b01eb32124c0ccc19f759cf604a00b62622f503498bebd418ab980f2ad51', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='", "E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='2ba134a56ef697fa2381accf53aedc708f63d20980e4d291c6fe1a647b6b719b', accounts_sha256='a487b01eb32124c0ccc19f759cf604a00b62622f503498bebd418ab980f2ad51', pro", "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"]}], "skips": {}}}}}

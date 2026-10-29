@@ -1,0 +1,17 @@
+            (record,),
+            bound,
+            spec,
+            installed,
+        )
+>       with pytest.raises(InvalidCommit, match="native PAPER publication owner is not installed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native PAPER publication owner is not installed'
+E         Actual message: 'unresolved H1 commitments block a new risk increase'
+
+tests\unit\risk\test_paper_native_context.py:825: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish
+1 failed in 119.01s (0:01:59)
+
+[exited with code 0]

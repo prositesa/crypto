@@ -1,0 +1,27 @@
+scratch source sha256 94b12416c487720ea0ed1a9f19ef2865646557dabb38bc3ff0e7603bea01d524
+import path C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-28\.tmp-v29\head\src\trader_domain\outage_model.py
+BASELINE rc=0 97 passed in 0.96s
+M01 KILLED _ms: drop negative guard :: rc=1 1 failed, 9 passed in 1.04s
+M03 KILLED entry_price: accept zero (old _positive <= to <) :: rc=1 1 failed, 45 passed in 1.18s
+M03b KILLED entry_price: drop the outage_model check entirely :: rc=1 1 failed, 45 passed in 1.21s
+M05 KILLED OutageWindow: accept zero-length window :: rc=1 1 failed, 8 passed in 1.26s
+M07 KILLED mark_price now checked by VenuePosition: drop the revalidation of the snapshot :: rc=1 1 failed, 50 passed in 1.09s
+M08 KILLED PositionState: drop protection type check :: rc=1 1 failed, 57 passed in 1.44s
+M09a KILLED drop window containment of container_start_ms :: rc=1 1 failed, 18 passed in 1.17s
+M09b KILLED drop the process-start lower bound of protected_ms/recovered_ms :: rc=1 1 failed, 21 passed in 1.27s
+M10 KILLED protected/recovered bound: < end_ms relaxed to < start_ms (old container bound) :: rc=1 1 failed, 21 passed in 1.19s
+M17 KILLED after evidence: continue -> return :: rc=1 1 failed, 31 passed in 1.28s
+M18 KILLED all_protected: always True for a known set :: rc=1 1 failed, 33 passed in 1.18s
+M19 KILLED all_protected: only MISSING blocks :: rc=1 1 failed, 33 passed in 1.03s
+M19b KILLED protected_in: only MISSING blocks :: rc=1 1 failed, 33 passed in 0.93s
+X01 KILLED stale after-evidence check dropped :: rc=1 1 failed, 30 passed in 1.18s
+X02 KILLED stale bound relaxed to window.start_ms (old P4 behaviour) :: rc=1 1 failed, 30 passed in 1.12s
+X03 KILLED position duplicate refusal dropped :: rc=1 1 failed, 37 passed in 1.13s
+X04 KILLED position identity: key only (no scope) :: rc=1 1 failed, 36 passed in 1.21s
+X05 KILLED event duplicate refusal dropped :: rc=1 1 failed, 85 passed in 1.29s
+X06 KILLED events: refuse before window start (old behaviour) :: rc=1 1 failed, 16 passed in 1.20s
+X07 SURVIVED EXTERNAL_CLOSE may be a liquidation fill :: rc=0 97 passed in 1.19s
+X08 SURVIVED ADL may be an OWN fill :: rc=0 97 passed in 1.27s
+X09 KILLED protected_in ignores the book :: rc=1 1 failed, 36 passed in 1.27s
+X10 KILLED event identity drops the trade id :: rc=1 1 failed, 16 passed in 1.19s
+scratch restored byte-exact sha256 94b12416c487720ea0ed1a9f19ef2865646557dabb38bc3ff0e7603bea01d524

@@ -1,0 +1,130 @@
+mutant C1-obs-dropped-from-AR-R-01-SQL (finding F1)
+target pyproject.toml at ffd2eccc4 (scratch copy)
+--- old
+"trader.admin", "trader.plans", "trader.obs"]
+forbidden_modules = ["sqlite3"
++++ new
+"trader.admin", "trader.plans"]
+forbidden_modules = ["sqlite3"
+
+pytest tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py -k P18 or phase_18 or risk_contract_forbids or primitive_contract_has_exact or observability or contract_options_match
+rc=1 (24.5s) -> KILLED
+
+......F............................F.......F..                           [100%]
+================================== FAILURES ===================================
+____ test_contract_options_match_the_documented_module_lists[AR-R-01-SQL] _____
+
+spec = ContractSpec(contract_id='AR-R-01-SQL', name='AR-R-01: SQL lives in the store package only', kind='forbidden', documen...lite3', 'sqlalchemy'})}, fixture={'trader/risk/leak.py': 'import sqlite3\n'}, scalars={'allow_indirect_imports': True})
+
+    @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)
+    def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:
+        configured = _configured_contracts()[spec.contract_id]
+        for option, expected in spec.options.items():
+>           assert set(configured[option]) == expected, option
+E           AssertionError: source_modules
+E           assert {'trader.adap...ecution', ...} == frozenset({'t...cution', ...})
+E             
+E             Extra items in the right set:
+E             'trader.obs'
+E             Use -v to get more diff
+
+tests\architecture\test_import_contracts.py:146: AssertionError
+_ test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P18 obs to SQL] _
+
+path = 'trader/obs/leak.py', source = 'import sqlite3\n'
+contract_id = 'AR-R-01-SQL'
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3')
+
+    @pytest.mark.parametrize(
+        ("path", "source", "contract_id"),
+        [case[1:] for case in EXTRA_BREAKS],
+        ids=[case[0] for case in EXTRA_BREAKS],
+    )
+    def test_the_market_data_contracts_close_the_doors_their_first_lists_left_open(
+        path: str, source: str, contract_id: str, tmp_path: Path
+    ) -> None:
+        spec = next(spec for spec in CONTRACTS if spec.contract_id == contract_id)
+        files = {path: source}
+        if contract_id == "AR-P-05-TRADEFACE":
+            files["trader/adapters/binance/trade_face.py"] = ""
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+        expected = {spec.name}
+        # B7 adds a second boundary to this exact retained P5 witness only. Every other
+        # EXTRA_BREAKS row still requires its original single contract to be broken.
+        if (path, source, contract_id) == (
+            "trader/agent/leak.py",
+            "import trader.execution\n",
+            "AR-P-05-INV03",
+        ):
+            expected.add(_contract_name("AR-B-10-AGENT"))
+>       assert run.broken() == expected, run.output
+E       AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\tests\\architecture\\rules\\vault_crypto.py", "trader": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader\\__init__.py", "trader_ctl": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader_ctl\\__init__.py", "trader_dash": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader_dash\\__init__.py", "trader_domain": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader_domain\\__init__.py", "trader_harness": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader_harness\\__init__.py", "trader_lab": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader_lab\\__init__.py", "trader_safebox": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader_safebox\\__init__.py", "trader_shim": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader_shim\\__init__.py"}
+E         IMPORT_LINTER_SOURCES {"trader.obs.leak": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src\\trader\\obs\\leak.py"}
+E         
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 61 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: credential backends stay within the admin package KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-B-01: cipher and KDF primitives stay in admin KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         AR-B-10: the Core brain stays within its declared import boundary KEPT
+E         AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E         AR-P-10: plans import only their own package and L0 ports KEPT
+E         AR-P-10: only the service composes intelligence and plans KEPT
+E         
+E         Contracts: 32 kept, 0 broken.
+E         LINTER-PROVENANCE {"plugin": {"path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/architecture/rules/exec_static.py", "sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c"}, "pythonpath": ["C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip\\pytest-of-NSDAA\\pytest-1\\test_the_market_data_contracts3\\src", "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27\\.tmp-p27v\\tip"], "roots": {"trader": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_ctl": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_ctl"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_ctl/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_dash": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_dash"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_dash/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_domain": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_domain"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_domain/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_harness": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_harness"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_harness/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_lab": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_lab"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_lab/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_safebox": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_safebox"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_safebox/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "trader_shim": {"locations": ["C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_shim"], "origin": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-27/.tmp-p27v/tip/pytest-of-NSDAA/pytest-1/test_the_market_data_contracts3/src/trader_shim/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}}}
+E         
+E       assert set() == {'AR-R-01: SQ...package only'}
+E         
+E         Extra items in the right set:
+E         'AR-R-01: SQL lives in the store package only'
+E         Use -v to get more diff
+
+tests\architecture\test_import_contracts.py:610: AssertionError
+________ test_phase_18_obs_is_bound_by_every_contract_of_the_core_list ________
+
+    def test_phase_18_obs_is_bound_by_every_contract_of_the_core_list() -> None:
+        assert "trader.obs" in CORE_PACKAGES
+        configured = _configured_contracts()
+        for contract_id in P18_OBS_AS_SOURCE:
+>           assert "trader.obs" in configured[contract_id]["source_modules"], contract_id
+E           AssertionError: AR-R-01-SQL
+E           assert 'trader.obs' in ['trader.config', 'trader.bus', 'trader.sys', 'trader.marketdata', 'trader.intel', 'trader.risk', ...]
+
+tests\architecture\test_import_contracts.py:1044: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-R-01-SQL]
+FAILED tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P18 obs to SQL]
+FAILED tests/architecture/test_import_contracts.py::test_phase_18_obs_is_bound_by_every_contract_of_the_core_list
+3 failed, 43 passed, 203 deselected in 22.74s
+

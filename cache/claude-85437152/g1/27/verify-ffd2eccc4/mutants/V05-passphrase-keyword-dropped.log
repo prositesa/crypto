@@ -1,0 +1,81 @@
+mutant V05-passphrase-keyword-dropped (finding F3)
+target src/trader/obs/sink_scanner.py at ffd2eccc4 (scratch copy)
+--- old
+(?:api[_-]?key|secret(?:[_-]?key)?|passw(?:or)?d|passphrase|token)
++++ new
+(?:api[_-]?key|secret(?:[_-]?key)?|passw(?:or)?d|token)
+
+pytest tests/security/test_secret_sinks.py
+rc=1 (4.2s) -> KILLED
+
+.....................................................F.................. [ 70%]
+.....FF.......................                                           [100%]
+================================== FAILURES ===================================
+______ test_every_assignment_keyword_redacts_a_short_value[passphrase=] _______
+
+name = 'passphrase='
+
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "token=",
+            "secret=",
+            "password=",
+            "passwd: ",
+            "api-key=",
+            "apikey=",
+            "api_key: ",
+            "passphrase=",
+            "secret_key=",
+        ],
+    )
+    def test_every_assignment_keyword_redacts_a_short_value(name: str) -> None:
+        """A value under 40 characters is not an encoded run; only its name finds it."""
+        text = name + _SHORT
+>       assert [finding.kind for finding in scan_text(text)] == [SecretKind.SECRET_ASSIGNMENT]
+E       AssertionError: assert [] == [<SecretKind...._ASSIGNMENT'>]
+E         
+E         Right contains one more item: <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:210: AssertionError
+_ test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-venue_okx_passphrase=Tr4derPass!-Tr4derPass!] _
+
+kind = <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'>
+text = 'venue_okx_passphrase=Tr4derPass!', secret = 'Tr4derPass!'
+
+    @pytest.mark.parametrize(("kind", "text", "secret"), VENUE_SECRETS)
+    def test_every_venue_secret_shape_is_found_and_fully_redacted(
+        kind: SecretKind, text: str, secret: str
+    ) -> None:
+        findings = scan_text(text)
+>       assert [finding.kind for finding in findings] == [kind]
+E       AssertionError: assert [] == [<SecretKind...._ASSIGNMENT'>]
+E         
+E         Right contains one more item: <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:280: AssertionError
+_ test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{"passphrase": "Tr4der pass phrase"}-Tr4der pass phrase] _
+
+kind = <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'>
+text = '{"passphrase": "Tr4der pass phrase"}', secret = 'Tr4der pass phrase'
+
+    @pytest.mark.parametrize(("kind", "text", "secret"), VENUE_SECRETS)
+    def test_every_venue_secret_shape_is_found_and_fully_redacted(
+        kind: SecretKind, text: str, secret: str
+    ) -> None:
+        findings = scan_text(text)
+>       assert [finding.kind for finding in findings] == [kind]
+E       AssertionError: assert [] == [<SecretKind...._ASSIGNMENT'>]
+E         
+E         Right contains one more item: <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:280: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_assignment_keyword_redacts_a_short_value[passphrase=]
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-venue_okx_passphrase=Tr4derPass!-Tr4derPass!]
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{"passphrase": "Tr4der pass phrase"}-Tr4der pass phrase]
+3 failed, 99 passed in 1.84s
+

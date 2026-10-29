@@ -1,0 +1,13 @@
+﻿Independent read-only verification of the PR #27 review findings at origin/kimi/p18-secret-sinks
+ffd2eccc4c56595b67da74caa5e1b613f69bb5b9 (Claude 85437152 helper, worktree wf_3c971b1f-27b-27, 2026-10-29).
+Tree: git archive of ffd2eccc4 into <worktree>/.tmp-p27v/tip (scratch, removed afterwards); no commit, no push.
+Python: C:/Users/NSDAA/CRYPTO/.venv; pytest -o "pythonpath=src ." (checked: trader resolves to the scratch src).
+
+Baselines on the unmutated scratch tip (Windows):
+- tests/security/test_secret_sinks.py: 102 passed in 1.26s
+- tests/architecture/test_import_contracts.py + test_import_contracts_sb.py
+  -k "P18 or phase_18 or risk_contract_forbids or primitive_contract_has_exact or observability
+      or contract_options_match": 46 passed, 203 deselected in 24.39s
+Mutants (verify_mutants.py): 21 of 21 KILLED, mutants/summary-20261029T195258.json.
+Probes (probe_findings.py): F2-F12 all PASS, probes-ffd2eccc4.log; observations at its end.
+Contracts naming trader.obs: 10 of 32, contracts-naming-obs-ffd2eccc4.log.

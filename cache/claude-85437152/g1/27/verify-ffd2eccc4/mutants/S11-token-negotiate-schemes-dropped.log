@@ -1,0 +1,75 @@
+mutant S11-token-negotiate-schemes-dropped (finding F9)
+target src/trader/obs/sink_scanner.py at ffd2eccc4 (scratch copy)
+--- old
+(?:bearer|basic|digest|token|negotiate)
++++ new
+(?:bearer|basic|digest)
+
+pytest tests/security/test_secret_sinks.py
+rc=1 (4.1s) -> KILLED
+
+...........................................FF........................... [ 70%]
+..............................                                           [100%]
+================================== FAILURES ===================================
+_ test_no_part_of_a_detected_secret_survives_redaction[Authorization: Token aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1] _
+
+text = 'Authorization: Token aB1aB1aB1aB1aB1aB1', secret = 'aB1aB1aB1aB1aB1aB1'
+
+    @pytest.mark.parametrize(
+        ("text", "secret"),
+        [
+            # The credential after an Authorization scheme word is the header value.
+            ("Authorization: Bearer " + _SHORT, _SHORT),
+            ("authorization=" + '"' + "Basic " + _BASIC + '"', _BASIC),
+            ("Authorization: Digest " + _SHORT, _SHORT),
+            ("Authorization: Token " + _SHORT, _SHORT),
+            ("Authorization: Negotiate " + _SHORT, _SHORT),
+            # A 64-character key id that continues as a longer encoded run is merged, not cut.
+            (_KEY_ID + "+" + _TAIL, _TAIL),
+        ],
+    )
+    def test_no_part_of_a_detected_secret_survives_redaction(text: str, secret: str) -> None:
+        findings = scan_text(text)
+        assert len(findings) == 1
+        begin = text.index(secret)
+        assert findings[0].start <= begin
+>       assert findings[0].end >= begin + len(secret)
+E       AssertionError: assert 20 >= (21 + 18)
+E        +  where 20 = SecretFinding(kind=<SecretKind.KEY_HEADER: 'KEY_HEADER'>, start=0, end=20).end
+E        +  and   18 = len('aB1aB1aB1aB1aB1aB1')
+
+tests\security\test_secret_sinks.py:188: AssertionError
+_ test_no_part_of_a_detected_secret_survives_redaction[Authorization: Negotiate aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1] _
+
+text = 'Authorization: Negotiate aB1aB1aB1aB1aB1aB1'
+secret = 'aB1aB1aB1aB1aB1aB1'
+
+    @pytest.mark.parametrize(
+        ("text", "secret"),
+        [
+            # The credential after an Authorization scheme word is the header value.
+            ("Authorization: Bearer " + _SHORT, _SHORT),
+            ("authorization=" + '"' + "Basic " + _BASIC + '"', _BASIC),
+            ("Authorization: Digest " + _SHORT, _SHORT),
+            ("Authorization: Token " + _SHORT, _SHORT),
+            ("Authorization: Negotiate " + _SHORT, _SHORT),
+            # A 64-character key id that continues as a longer encoded run is merged, not cut.
+            (_KEY_ID + "+" + _TAIL, _TAIL),
+        ],
+    )
+    def test_no_part_of_a_detected_secret_survives_redaction(text: str, secret: str) -> None:
+        findings = scan_text(text)
+        assert len(findings) == 1
+        begin = text.index(secret)
+        assert findings[0].start <= begin
+>       assert findings[0].end >= begin + len(secret)
+E       AssertionError: assert 24 >= (25 + 18)
+E        +  where 24 = SecretFinding(kind=<SecretKind.KEY_HEADER: 'KEY_HEADER'>, start=0, end=24).end
+E        +  and   18 = len('aB1aB1aB1aB1aB1aB1')
+
+tests\security\test_secret_sinks.py:188: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Token aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]
+FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Negotiate aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]
+2 failed, 100 passed in 2.04s
+

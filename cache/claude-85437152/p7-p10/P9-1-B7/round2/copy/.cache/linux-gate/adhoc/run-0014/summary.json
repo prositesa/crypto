@@ -1,0 +1,71 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_second_connection_from_the_same_runner_uid_is_refused_while_the_first_holds",
+  "failed: tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket",
+  "failed: tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner"
+ ],
+ "started_utc": "2026-10-29T16:47:12.670819+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 130904,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.8,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 31
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_second_connection_from_the_same_runner_uid_is_refused_while_the_first_holds",
+      "kind": "failed",
+      "fingerprint": "023b1407d2fb5fbdfbb4c2d777c232fdc25bda9a68a2bc55ba11efc55049ac3a",
+      "lines": [
+       "E       AssertionError: the expected Core state was not reached"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+      "kind": "failed",
+      "fingerprint": "6bb7fb2336bc741995451399c5cd9996bcf6436dd80ef7b6ce369e1f5037879e",
+      "lines": [
+       "E           Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

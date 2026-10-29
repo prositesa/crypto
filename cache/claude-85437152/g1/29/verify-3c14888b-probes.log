@@ -1,0 +1,58 @@
+module C:\Users/NSDAA/CRYPTO/.claude/worktrees/wf_3c971b1f-27b-28/.tmp-v29/head/src\trader_domain\outage_model.py
+F1/P7 Binance + Bybit BTCUSDT after-rows: ACCEPTED -> [(VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')), (VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'))]
+F1 LIVE + PAPER BTCUSDT on Binance after-rows: ACCEPTED -> True
+F1 duplicate (scope,key) in positions_after: REFUSED (ValueError) -> positions_after must not repeat one book, segment and instrument
+F1 duplicate (scope,key) in positions_before: REFUSED (ValueError) -> positions_before must not repeat one book, segment and instrument
+F1 qty_unit carried: ACCEPTED -> CONTRACT_INVERSE
+F1 PAPER MISSING does not block LIVE predicate; all_protected: ACCEPTED -> (True, False)
+F2/P8 non-ASCII Binance symbol: ACCEPTED -> b'\\u5e01\\u5b89\\u4eba\\u751fUSDT'
+F2 symbol containing ':': ACCEPTED -> BTC:USDT
+F3/P4 PROCESS_RESTART, no container_start, after-row verified at alive+5s: REFUSED (ValueError) -> positions_after verified_at_ms cannot precede this process start (stale)
+F3 PROCESS_RESTART, after-row verified at now-1: REFUSED (ValueError) -> positions_after verified_at_ms cannot precede this process start (stale)
+F3 PROCESS_RESTART, after-row verified at now (this process): ACCEPTED -> True
+F4/P1 window [alive,now] + container + later protected/recovered: ACCEPTED -> 510000
+F4/P2 after-row verified at S7 (after now): ACCEPTED -> True
+F4 protected before now: REFUSED (ValueError) -> protected_ms cannot precede this process start (window end_ms)
+F4 container after now: REFUSED (ValueError) -> container_start_ms must be inside the outage window
+F4 recovered before protected: REFUSED (ValueError) -> recovered_ms cannot precede protected_ms
+F5/P3 FILL 3 s before alive.ts: ACCEPTED -> ()
+F5 FILL 60 s before alive.ts (backlog): ACCEPTED -> 1
+F5 FILL at recovered + 500 ms skew: ACCEPTED -> True
+F5 FILL at recovered + 501 ms: REFUSED (ValueError) -> a gap event cannot postdate recovered_ms beyond the clock skew
+F5 out of order events: REFUSED (ValueError) -> gap events must be chronologically ordered
+F5 field name at_exch_ms: ACCEPTED -> 123
+F6 ADL with EXCHANGE_ADL fill: ACCEPTED -> ADL
+F6 DELIVERY_SETTLEMENT with EXCHANGE_SETTLEMENT fill: ACCEPTED -> DELIVERY_SETTLEMENT
+F6 EXTERNAL_CLOSE with FOREIGN fill: ACCEPTED -> EXTERNAL_CLOSE
+F6 DELIVERY_SETTLEMENT income row: ACCEPTED -> DELIVERY_SETTLEMENT
+F6 EXTERNAL_CLOSE carrying a liquidation fill: REFUSED (ValueError) -> a EXTERNAL_CLOSE event cannot be a fill owned EXCHANGE_LIQUIDATION
+F6 LIQUIDATION carrying an ADL fill: REFUSED (ValueError) -> a LIQUIDATION event cannot be a fill owned EXCHANGE_ADL
+F6 ADL carrying an OWN fill: REFUSED (ValueError) -> a ADL event cannot be a fill owned OWN
+F7 event carries scope/key/ids/qty/price: ACCEPTED -> (<VenueId.BINANCE: 'BINANCE'>, InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), '77', '9', Decimal('0.5'), Decimal('39000'), ('TRADE', VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), '77'))
+F7 same trade from two endpoints (FILL and STOP_HIT): REFUSED (ValueError) -> gap events must not repeat one exchange fact
+F7 same trade id on Binance and Bybit: ACCEPTED -> 2
+F7 duplicate funding income: REFUSED (ValueError) -> gap events must not repeat one exchange fact
+F7 funding amount kept: ACCEPTED -> -1.25
+M17 killer: UNKNOWN row then stale VERIFIED row: REFUSED (ValueError) -> positions_after verified_at_ms cannot precede this process start (stale)
+M18/M19 VERIFIED + PENDING: (all_protected, protected_in LIVE): ACCEPTED -> (False, False)
+M18/M19 VERIFIED + UNKNOWN: (all_protected, protected_in LIVE): ACCEPTED -> (False, False)
+M18/M19 VERIFIED + MISSING: (all_protected, protected_in LIVE): ACCEPTED -> (False, False)
+M09 protected_ms before window end: REFUSED (ValueError) -> protected_ms cannot precede this process start (window end_ms)
+M09 protected_ms = alive-1: REFUSED (ValueError) -> protected_ms cannot precede this process start (window end_ms)
+M09 recovered_ms before window end: REFUSED (ValueError) -> recovered_ms cannot precede this process start (window end_ms)
+M09 recovered_ms = alive-1: REFUSED (ValueError) -> recovered_ms cannot precede this process start (window end_ms)
+M09 container_start = alive-1: REFUSED (ValueError) -> container_start_ms must be inside the outage window
+M09 container_start = now+1: REFUSED (ValueError) -> container_start_ms must be inside the outage window
+M10 killer: container 1_500_000, recovered 1_400_000: REFUSED (ValueError) -> recovered_ms cannot precede this process start (window end_ms)
+M10 killer: container 1_500_000, protected 1_400_000: REFUSED (ValueError) -> protected_ms cannot precede this process start (window end_ms)
+M05 zero-length window: REFUSED (ValueError) -> end_ms must be after start_ms
+M01 negative window start: REFUSED (ValueError) -> start_ms must be a non-negative native integer
+M01 negative verified_at_ms: REFUSED (ValueError) -> verified_at_ms must be a non-negative native integer
+M01 negative recovered_ms: REFUSED (ValueError) -> recovered_ms must be a non-negative native integer
+M01 negative event time (VenueFill): REFUSED (ValidationError) -> 1 validation error for VenueFill
+M03 entry_price 0: REFUSED (ValueError) -> an open position's entry_price must be above zero when known
+M07 mark_price 0: REFUSED (ValidationError) -> 1 validation error for VenuePosition
+M07 mark_price -1: REFUSED (ValidationError) -> 1 validation error for VenuePosition
+M07 forged (model_construct) mark_price -1 into PositionState: REFUSED (ValidationError) -> 1 validation error for VenuePosition
+M08 protection='VERIFIED' str, verified_at_ms None: REFUSED (ValueError) -> protection must be a ProtectionState
+M08 protection='VERIFIED' str, verified_at_ms set: REFUSED (ValueError) -> protection must be a ProtectionState

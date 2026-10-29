@@ -1,0 +1,6 @@
+Read-only probe at da9d1e90136da6e6573a9a9947be4a711e3292b7 (Windows .venv, worktree src first).
+pooled same-symbol (BTC pending MARKET): codes=(POSITION_CONFLICT,) approval=None; book_exposures refused CALC_FAILURE "native PAPER MARKET has no original price for risk-increasing calculation"
+pooled other-symbol (ETH, no order):     codes=(CALC_FAILURE,) approval=None; book_exposures refused CALC_FAILURE (same message)
+after cancel, other-symbol (ETH):        codes=(LIMIT_COIN_COLLATERAL,) approval=None; book_exposures no refusal
+after cancel, same-symbol (BTC):         codes=(LIMIT_COIN_COLLATERAL,) approval=None; book_exposures no refusal
+Static on the 3 changed test files: ruff check passed; ruff format --check: 3 files already formatted; mypy strict: no issues in 3 source files.

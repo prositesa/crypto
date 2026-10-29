@@ -1,0 +1,33 @@
+mutant S08-smtp-unspaced-16-letters-dropped (finding F10)
+target src/trader/obs/sink_scanner.py at ffd2eccc4 (scratch copy)
+--- old
+r"\s*[:=]\s*(?:[a-z]{16}|[a-z]{4}(?:[ -][a-z]{4}){3})(?![a-z])"
++++ new
+r"\s*[:=]\s*(?:[a-z]{4}(?:[ -][a-z]{4}){3})(?![a-z])"
+
+pytest tests/security/test_secret_sinks.py
+rc=1 (3.6s) -> KILLED
+
+..................F..................................................... [ 70%]
+..............................                                           [100%]
+================================== FAILURES ===================================
+_ test_every_fn15_canary_is_found_once_and_fully_redacted[SMTP_APP_PASSWORD-smtp_password=abcdefghijklmnop] _
+
+kind = <SecretKind.SMTP_APP_PASSWORD: 'SMTP_APP_PASSWORD'>
+canary = 'smtp_password=abcdefghijklmnop'
+
+    @pytest.mark.parametrize(("kind", "canary"), CANARIES)
+    def test_every_fn15_canary_is_found_once_and_fully_redacted(kind: SecretKind, canary: str) -> None:
+        text = f"prefix {canary} suffix"
+        findings = scan_text(text)
+        assert len(findings) == 1
+        finding = findings[0]
+>       assert finding.kind is kind
+E       AssertionError: assert <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'> is <SecretKind.SMTP_APP_PASSWORD: 'SMTP_APP_PASSWORD'>
+E        +  where <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'> = SecretFinding(kind=<SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'>, start=12, end=37).kind
+
+tests\security\test_secret_sinks.py:94: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_fn15_canary_is_found_once_and_fully_redacted[SMTP_APP_PASSWORD-smtp_password=abcdefghijklmnop]
+1 failed, 101 passed in 1.43s
+

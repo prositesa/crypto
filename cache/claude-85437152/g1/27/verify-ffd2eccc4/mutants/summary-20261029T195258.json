@@ -1,0 +1,339 @@
+[
+  {
+    "id": "C1-obs-dropped-from-AR-R-01-SQL",
+    "finding": "F1",
+    "target": "pyproject.toml",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 24.5,
+    "summary": "3 failed, 43 passed, 203 deselected in 22.74s",
+    "failed": [
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-R-01-SQL]",
+      "FAILED tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P18 obs to SQL]",
+      "FAILED tests/architecture/test_import_contracts.py::test_phase_18_obs_is_bound_by_every_contract_of_the_core_list"
+    ],
+    "restored_sha256": "6bf457d100949c1a27d7b118ca541e087c906b289dca94926865ba2f2bd862f3"
+  },
+  {
+    "id": "C2-obs-dropped-from-CORE_PACKAGES",
+    "finding": "F1",
+    "target": "tests/architecture/rules/contracts.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 25.4,
+    "summary": "12 failed, 34 passed, 203 deselected in 23.39s",
+    "failed": [
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-R-01-SQL]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-B-01-VAULT]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-08-MD]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-SB-03]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-B-01-VAULT-PRIMITIVES]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-TRADEFACE]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-10-INTEL]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-10-PLANS]",
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-10-ROOT-ONLY]",
+      "FAILED tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout",
+      "FAILED tests/architecture/test_import_contracts.py::test_phase_18_obs_is_bound_by_every_contract_of_the_core_list"
+    ],
+    "restored_sha256": "0299488ee2823e24c0e29d01c74a94898beed8fa2c2d599530c9d2ae00dc6f24"
+  },
+  {
+    "id": "C3-obs-dropped-from-AR-P-04-RISK",
+    "finding": "F1",
+    "target": "pyproject.toml",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 23.3,
+    "summary": "3 failed, 43 passed, 203 deselected in 21.58s",
+    "failed": [
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+      "FAILED tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P18 risk to obs]",
+      "FAILED tests/architecture/test_import_contracts.py::test_phase_18_obs_is_bound_by_every_contract_of_the_core_list"
+    ],
+    "restored_sha256": "6bf457d100949c1a27d7b118ca541e087c906b289dca94926865ba2f2bd862f3"
+  },
+  {
+    "id": "C4-obs-dropped-from-AR-P-10-PLANS",
+    "finding": "F1",
+    "target": "pyproject.toml",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 23.4,
+    "summary": "3 failed, 43 passed, 203 deselected in 21.86s",
+    "failed": [
+      "FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-10-PLANS]",
+      "FAILED tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P18 plans to obs]",
+      "FAILED tests/architecture/test_import_contracts.py::test_phase_18_obs_is_bound_by_every_contract_of_the_core_list"
+    ],
+    "restored_sha256": "6bf457d100949c1a27d7b118ca541e087c906b289dca94926865ba2f2bd862f3"
+  },
+  {
+    "id": "V01-tvk1-check-suffix-not-redacted",
+    "finding": "F2",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.4,
+    "summary": "1 failed, 101 passed in 1.45s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_fn15_canary_is_found_once_and_fully_redacted[TVK1-tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V04-okx-passphrase-header-dropped",
+    "finding": "F3",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.5,
+    "summary": "2 failed, 100 passed in 1.37s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-OK-ACCESS-PASSPHRASE: Tr4derPass!-Tr4derPass!]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V05-passphrase-keyword-dropped",
+    "finding": "F3",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 4.2,
+    "summary": "3 failed, 99 passed in 1.84s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_assignment_keyword_redacts_a_short_value[passphrase=]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-venue_okx_passphrase=Tr4derPass!-Tr4derPass!]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"passphrase\": \"Tr4der pass phrase\"}-Tr4der pass phrase]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V06-okx-key-header-dropped",
+    "finding": "F3",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.3,
+    "summary": "2 failed, 100 passed in 1.57s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-OK-ACCESS-KEY: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d-a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-key]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V07-bybit-key-header-dropped",
+    "finding": "F3",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.7,
+    "summary": "3 failed, 99 passed in 1.58s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-X-BAPI-API-KEY: XyZ12abCDe34fGh56J-XyZ12abCDe34fGh56J]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-('X-BAPI-API-KEY', 'XyZ12abCDe34fGh56J')-XyZ12abCDe34fGh56J]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-api-key]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V09-repr-pair-comma-form-dropped",
+    "finding": "F3",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.7,
+    "summary": "1 failed, 101 passed in 1.58s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-('X-BAPI-API-KEY', 'XyZ12abCDe34fGh56J')-XyZ12abCDe34fGh56J]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V02-name-start-back-to-word-boundary",
+    "finding": "F4",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.8,
+    "summary": "9 failed, 93 passed in 1.62s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[client_secret=aB1aB1aB1aB1aB1aB1-client_***]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[access_token=aB1aB1aB1aB1aB1aB1-access_***]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[db_password=aB1aB1aB1aB1aB1aB1-db_***]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[smtp_password=Abc123!xyz-smtp_***]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-hmac_bybit_secret=aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2-aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"hmac_bybit_secret\": \"aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2\"}-aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-venue_okx_api_key=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d-a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-venue_okx_secret=0123456789ABCDEF0123456789ABCDEF-0123456789ABCDEF0123456789ABCDEF]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-venue_okx_passphrase=Tr4derPass!-Tr4derPass!]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V03-name-end-closing-quote-dropped",
+    "finding": "F4",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.5,
+    "summary": "11 failed, 91 passed in 1.51s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{\"api_key\": \"aB1aB1aB1aB1aB1aB1\"}-{\"***}]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{\"secret\": \"aB1aB1aB1aB1aB1aB1\"}-{\"***}]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{'token': 'aB1aB1aB1aB1aB1aB1'}-{'***}]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{\\\\\"secret\\\\\": \\\\\"aB1aB1aB1aB1aB1aB1\\\\\"}-{\\\\\"***\"}]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"api_key\": \"XyZ12abCDe34fGh56J\"}-XyZ12abCDe34fGh56J]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"hmac_bybit_secret\": \"aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2\"}-aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2aB1cD2]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"apiKey\": \"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d\"}-a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"secret\": \"0123456789ABCDEF0123456789ABCDEF\"}-0123456789ABCDEF0123456789ABCDEF]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"passphrase\": \"Tr4der pass phrase\"}-Tr4der pass phrase]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[apikey]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[api_key]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "V08-quoted-value-alternatives-dropped",
+    "finding": "F4",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.2,
+    "summary": "14 failed, 88 passed in 1.46s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{\"api_key\": \"aB1aB1aB1aB1aB1aB1\"}-{\"***}]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{\"secret\": \"aB1aB1aB1aB1aB1aB1\"}-{\"***}]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{'token': 'aB1aB1aB1aB1aB1aB1'}-{'***}]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[password=\"two words\"-***]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{\"passphrase\": \"Tr4der pass phrase\"}-Tr4der pass phrase]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-mbx-apikey]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-api-key]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-sign]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-key]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-sign]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[apikey]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[authent]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[api_key]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S04-truncated-pem-not-redacted",
+    "finding": "F11",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.3,
+    "summary": "4 failed, 98 passed in 1.54s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[PRIVATE KEY]",
+      "FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[RSA PRIVATE KEY]",
+      "FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[OPENSSH PRIVATE KEY]",
+      "FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[ENCRYPTED PRIVATE KEY]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S08-smtp-unspaced-16-letters-dropped",
+    "finding": "F10",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.6,
+    "summary": "1 failed, 101 passed in 1.43s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_fn15_canary_is_found_once_and_fully_redacted[SMTP_APP_PASSWORD-smtp_password=abcdefghijklmnop]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S09-token-keyword-dropped",
+    "finding": "F7",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.5,
+    "summary": "3 failed, 99 passed in 1.59s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_assignment_keyword_redacts_a_short_value[token=]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[access_token=aB1aB1aB1aB1aB1aB1-access_***]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{'token': 'aB1aB1aB1aB1aB1aB1'}-{'***}]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S10-password-keyword-dropped",
+    "finding": "F8",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.7,
+    "summary": "5 failed, 97 passed in 1.76s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_every_assignment_keyword_redacts_a_short_value[password=]",
+      "FAILED tests/security/test_secret_sinks.py::test_every_assignment_keyword_redacts_a_short_value[passwd: ]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[db_password=aB1aB1aB1aB1aB1aB1-db_***]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[smtp_password=Abc123!xyz-smtp_***]",
+      "FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[password=\"two words\"-***]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S11-token-negotiate-schemes-dropped",
+    "finding": "F9",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 4.1,
+    "summary": "2 failed, 100 passed in 2.04s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Token aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]",
+      "FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Negotiate aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S12-bearer-span-cut-to-8-chars",
+    "finding": "F5",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.6,
+    "summary": "1 failed, 101 passed in 1.69s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_named_bearer_signature_and_header_shapes"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S13-signature-span-cut-to-16-chars",
+    "finding": "F6",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.8,
+    "summary": "1 failed, 101 passed in 1.79s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_named_bearer_signature_and_header_shapes"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  },
+  {
+    "id": "S14-sort-by-priority-before-start",
+    "finding": "F12",
+    "target": "src/trader/obs/sink_scanner.py",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 3.7,
+    "summary": "1 failed, 101 passed in 1.64s",
+    "failed": [
+      "FAILED tests/security/test_secret_sinks.py::test_an_earlier_lower_priority_secret_is_kept_beside_a_later_one"
+    ],
+    "restored_sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+  }
+]

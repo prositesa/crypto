@@ -1,0 +1,72 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time"
+ ],
+ "started_utc": "2026-10-29T16:56:30.528168+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142568,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.4,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 45.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 55
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state",
+      "kind": "failed",
+      "fingerprint": "b28729ae795dc9cc28afdbe1e8b5c9dfad1b5cdbb2c35fa3e798c57c4e1483b1",
+      "lines": [
+       "E           AssertionError: assert <class 'trader_domain.brain_records.BrainAdminRecord'> is BrainAdminRecordV2",
+       "E            +  where <class 'trader_domain.brain_records.BrainAdminRecord'> = type(BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='e9c"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time",
+      "kind": "failed",
+      "fingerprint": "dabfb1ff4ba956847d25fb9de3d3764f568a0a8dc49703138d6debf554bca75a",
+      "lines": [
+       "E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.UNCLEAR: 'UNCLEAR'>)",
+       "E",
+       "E             At index 2 diff: <TermsStatus.ALLOWED: 'ALLOWED'> != <TermsStatus.UNCLEAR: 'UNCLEAR'>",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,",
+       "E                   'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',",
+       "E             -     <TermsStatus.UNCLEAR: 'UNCLEAR'>,",
+       "E             +     <TermsStatus.ALLOWED: 'ALLOWED'>,",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

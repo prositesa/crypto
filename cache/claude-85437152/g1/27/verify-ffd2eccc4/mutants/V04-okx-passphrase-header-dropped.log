@@ -1,0 +1,59 @@
+mutant V04-okx-passphrase-header-dropped (finding F3)
+target src/trader/obs/sink_scanner.py at ffd2eccc4 (scratch copy)
+--- old
+    "ok-access-passphrase",
+
++++ new
+
+
+pytest tests/security/test_secret_sinks.py
+rc=1 (3.5s) -> KILLED
+
+........................................................................ [ 70%]
+....F........F................                                           [100%]
+================================== FAILURES ===================================
+_ test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-OK-ACCESS-PASSPHRASE: Tr4derPass!-Tr4derPass!] _
+
+kind = <SecretKind.KEY_HEADER: 'KEY_HEADER'>
+text = 'OK-ACCESS-PASSPHRASE: Tr4derPass!', secret = 'Tr4derPass!'
+
+    @pytest.mark.parametrize(("kind", "text", "secret"), VENUE_SECRETS)
+    def test_every_venue_secret_shape_is_found_and_fully_redacted(
+        kind: SecretKind, text: str, secret: str
+    ) -> None:
+        findings = scan_text(text)
+>       assert [finding.kind for finding in findings] == [kind]
+E       AssertionError: assert [<SecretKind...._ASSIGNMENT'>] == [<SecretKind....'KEY_HEADER'>]
+E         
+E         At index 0 diff: <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'> != <SecretKind.KEY_HEADER: 'KEY_HEADER'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:280: AssertionError
+_ test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase] _
+
+name = 'ok-access-passphrase'
+
+    @pytest.mark.parametrize("name", _TRANSPORT_SECRET_NAMES)
+    def test_every_secret_name_of_the_transport_scrubber_is_found(name: str) -> None:
+        """The scanner is no narrower than the transport PatternScrubber it complements."""
+        assert "nonce" in SECRET_HEADER_NAMES
+        assert len(_KRAKEN_CHALLENGE_FIELDS) == 2
+        for text, redacted in (
+            (name + ": " + _SHORT, REDACTED),
+            (name.upper() + "=" + _SHORT, REDACTED),
+            ('{"' + name + '": "' + _SHORT + '"}', '{"' + REDACTED + "}"),
+        ):
+            assert len(scan_text(text)) == 1, text
+>           assert redact_text(text) == redacted, text
+E           AssertionError: ok-access-passphrase: aB1aB1aB1aB1aB1aB1
+E           assert 'ok-access-***' == '***'
+E             
+E             - ***
+E             + ok-access-***
+
+tests\security\test_secret_sinks.py:312: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-OK-ACCESS-PASSPHRASE: Tr4derPass!-Tr4derPass!]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase]
+2 failed, 100 passed in 1.37s
+

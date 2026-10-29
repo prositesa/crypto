@@ -1,0 +1,63 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_provider_wide_quota_defers_a_switch_to_the_latest_published_reset"
+ ],
+ "started_utc": "2026-10-29T16:56:46.068542+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142692,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 44.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_provider_wide_quota_defers_a_switch_to_the_latest_published_reset",
+      "kind": "failed",
+      "fingerprint": "f642cd470550a819f1616b47bfd04ced7c4bf2e30be675a433bbd3d87aa1a658",
+      "lines": [
+       "E           AssertionError: assert ('DEFERRED', 1792087700000000000) == ('DEFERRED', 1792088100000000000)",
+       "E",
+       "E             At index 1 diff: 1792087700000000000 != 1792088100000000000",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E                   'DEFERRED',",
+       "E             -     1792088100000000000,",
+       "E             ?           ^^",
+       "E             +     1792087700000000000,",
+       "E             ?           ^^",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,77 @@
+mutant V07-bybit-key-header-dropped (finding F3)
+target src/trader/obs/sink_scanner.py at ffd2eccc4 (scratch copy)
+--- old
+    "x-bapi-api-key",
+
++++ new
+
+
+pytest tests/security/test_secret_sinks.py
+rc=1 (3.7s) -> KILLED
+
+................................................................F..F.... [ 70%]
+.........F....................                                           [100%]
+================================== FAILURES ===================================
+_ test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-X-BAPI-API-KEY: XyZ12abCDe34fGh56J-XyZ12abCDe34fGh56J] _
+
+kind = <SecretKind.KEY_HEADER: 'KEY_HEADER'>
+text = 'X-BAPI-API-KEY: XyZ12abCDe34fGh56J', secret = 'XyZ12abCDe34fGh56J'
+
+    @pytest.mark.parametrize(("kind", "text", "secret"), VENUE_SECRETS)
+    def test_every_venue_secret_shape_is_found_and_fully_redacted(
+        kind: SecretKind, text: str, secret: str
+    ) -> None:
+        findings = scan_text(text)
+>       assert [finding.kind for finding in findings] == [kind]
+E       AssertionError: assert [<SecretKind...._ASSIGNMENT'>] == [<SecretKind....'KEY_HEADER'>]
+E         
+E         At index 0 diff: <SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'> != <SecretKind.KEY_HEADER: 'KEY_HEADER'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:280: AssertionError
+_ test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-('X-BAPI-API-KEY', 'XyZ12abCDe34fGh56J')-XyZ12abCDe34fGh56J] _
+
+kind = <SecretKind.KEY_HEADER: 'KEY_HEADER'>
+text = "('X-BAPI-API-KEY', 'XyZ12abCDe34fGh56J')", secret = 'XyZ12abCDe34fGh56J'
+
+    @pytest.mark.parametrize(("kind", "text", "secret"), VENUE_SECRETS)
+    def test_every_venue_secret_shape_is_found_and_fully_redacted(
+        kind: SecretKind, text: str, secret: str
+    ) -> None:
+        findings = scan_text(text)
+>       assert [finding.kind for finding in findings] == [kind]
+E       AssertionError: assert [] == [<SecretKind....'KEY_HEADER'>]
+E         
+E         Right contains one more item: <SecretKind.KEY_HEADER: 'KEY_HEADER'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:280: AssertionError
+__ test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-api-key] __
+
+name = 'x-bapi-api-key'
+
+    @pytest.mark.parametrize("name", _TRANSPORT_SECRET_NAMES)
+    def test_every_secret_name_of_the_transport_scrubber_is_found(name: str) -> None:
+        """The scanner is no narrower than the transport PatternScrubber it complements."""
+        assert "nonce" in SECRET_HEADER_NAMES
+        assert len(_KRAKEN_CHALLENGE_FIELDS) == 2
+        for text, redacted in (
+            (name + ": " + _SHORT, REDACTED),
+            (name.upper() + "=" + _SHORT, REDACTED),
+            ('{"' + name + '": "' + _SHORT + '"}', '{"' + REDACTED + "}"),
+        ):
+            assert len(scan_text(text)) == 1, text
+>           assert redact_text(text) == redacted, text
+E           AssertionError: x-bapi-api-key: aB1aB1aB1aB1aB1aB1
+E           assert 'x-bapi-***' == '***'
+E             
+E             - ***
+E             + x-bapi-***
+
+tests\security\test_secret_sinks.py:312: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-X-BAPI-API-KEY: XyZ12abCDe34fGh56J-XyZ12abCDe34fGh56J]
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-('X-BAPI-API-KEY', 'XyZ12abCDe34fGh56J')-XyZ12abCDe34fGh56J]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-api-key]
+3 failed, 99 passed in 1.58s
+

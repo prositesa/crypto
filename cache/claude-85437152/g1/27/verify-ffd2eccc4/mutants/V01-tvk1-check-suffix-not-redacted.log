@@ -1,0 +1,37 @@
+mutant V01-tvk1-check-suffix-not-redacted (finding F2)
+target src/trader/obs/sink_scanner.py at ffd2eccc4 (scratch copy)
+--- old
+r"(?:\.[A-Za-z0-9_=-]+)*(?![A-Za-z0-9_=-])"
++++ new
+r"(?![A-Za-z0-9_=-])"
+
+pytest tests/security/test_secret_sinks.py
+rc=1 (3.4s) -> KILLED
+
+.F...................................................................... [ 70%]
+..............................                                           [100%]
+================================== FAILURES ===================================
+_ test_every_fn15_canary_is_found_once_and_fully_redacted[TVK1-tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw] _
+
+kind = <SecretKind.TVK1: 'TVK1'>
+canary = 'tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw'
+
+    @pytest.mark.parametrize(("kind", "canary"), CANARIES)
+    def test_every_fn15_canary_is_found_once_and_fully_redacted(kind: SecretKind, canary: str) -> None:
+        text = f"prefix {canary} suffix"
+        findings = scan_text(text)
+        assert len(findings) == 1
+        finding = findings[0]
+        assert finding.kind is kind
+        assert finding.start == len("prefix ")
+>       assert finding.end == finding.start + len(canary)
+E       AssertionError: assert 55 == (7 + 55)
+E        +  where 55 = SecretFinding(kind=<SecretKind.TVK1: 'TVK1'>, start=7, end=55).end
+E        +  and   7 = SecretFinding(kind=<SecretKind.TVK1: 'TVK1'>, start=7, end=55).start
+E        +  and   55 = len('tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw')
+
+tests\security\test_secret_sinks.py:96: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_fn15_canary_is_found_once_and_fully_redacted[TVK1-tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw]
+1 failed, 101 passed in 1.45s
+

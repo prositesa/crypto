@@ -1,0 +1,52 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+..............................................F..........                [100%]
+=================================== FAILURES ===================================
+____ test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_enable_shows_the_terms_of0')
+
+    def test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path, model_base()) as (_base, clock, journal, _runtime, files, controller):
+            first = add(controller, VendorPlan.CLAUDE_TEAM)
+            second = add(controller, VendorPlan.CLAUDE_PRO)
+            applied(activate(controller, first))
+            clock.advance_ns(DAY)
+            state(journal, clock, second, ProviderBookState.OK)
+            state(journal, clock, first, ProviderBookState.QUOTA)
+            assert applied(activate(controller, second)).state == "DEFERRED"
+            enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+            reply = controller.handle(enable)
+            assert type(reply) is aw.AdminStateV2, reply
+            record = rows(journal)[-1]
+>           assert (record.verb, record.account_id, record.terms_status) == (
+                AdminVerb.PROVIDER_ENABLE,
+                first,
+                TermsStatus.ALLOWED,
+            )
+E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_BP6QQ92QV05TCP317WW1G744FC', <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>)
+E             
+E             At index 1 diff: 'acc_BP6QQ92QV05TCP317WW1G744FC' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'
+E             
+E             Full diff:
+E               (
+E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,
+E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',
+E             +     'acc_BP6QQ92QV05TCP317WW1G744FC',
+E             -     <TermsStatus.ALLOWED: 'ALLOWED'>,
+E             +     <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             ?                  ++++          ++++
+E               )
+
+tests/unit/brain/test_admin_account_rules.py:268: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:48:07.584933+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142272, "steps": {"snapshot": {"exit": 0, "seconds": 29.2, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 56.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one", "kind": "failed", "fingerprint": "3592c42da92455c7e7e524c1e1fa748678f00f94c65835cd104ce73f73d994ac", "lines": ["E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_BP6QQ92QV05TCP317WW1G744FC', <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>)", "E", "E             At index 1 diff: 'acc_BP6QQ92QV05TCP317WW1G744FC' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'", "E", "E             Full diff:", "E               (", "E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,", "E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',", "E             +     'acc_BP6QQ92QV05TCP317WW1G744FC',", "E             -     <TermsStatus.ALLOWED: 'ALLOWED'>,", "E             +     <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             ?                  ++++          ++++", "E               )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one
+RED adhoc: pytest-B: 2 finding(s)

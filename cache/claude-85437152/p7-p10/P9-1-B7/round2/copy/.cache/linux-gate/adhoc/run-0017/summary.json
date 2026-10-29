@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]"
+ ],
+ "started_utc": "2026-10-29T16:50:49.582642+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142984,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 48.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]",
+      "kind": "failed",
+      "fingerprint": "b6f3a8623b26a6a6f1bfa920d3d49dca15233f5846cc9ae117b7dde40dcf1d64",
+      "lines": [
+       "E       AssertionError: assert 'SETTINGS_REFUSED' == 'TERMS_RECORD_REQUIRED'",
+       "E",
+       "E         - TERMS_RECORD_REQUIRED",
+       "E         + SETTINGS_REFUSED"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

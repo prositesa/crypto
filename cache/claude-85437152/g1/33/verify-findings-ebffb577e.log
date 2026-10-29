@@ -1,0 +1,276 @@
+BASELINE rc=0 :: 118 passed in 0.70s
+--- probes on ORIGINAL ebffb577e
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F1a KILLED rc=1 :: crash loop no longer names ENGINE_FAULT
+    summary: 1 failed, 21 passed in 0.62s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_predicate_truth_table
+--- probes on F1a
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>,), urgent=True, human_trips=())
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F1b KILLED rc=1 :: crash loop drops its CRASH_LOOP cause
+    summary: 1 failed, 21 passed in 0.63s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_predicate_truth_table
+F1c KILLED rc=1 :: CRASH_LOOP resumed by SYSTEM: pending ENGINE_FAULT ignored once count falls
+    summary: 1 failed, 24 passed in 0.58s
+    FAILED tests/unit/domain/test_resume_model.py::test_each_human_only_stop_blocks_and_is_named[ENGINE_FAULT]
+--- probes on F1c
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=True, reasons=(), urgent=False, human_trips=())
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F2a KILLED rc=1 :: ResumeFacts accepts positional facts (kw_only removed)
+    summary: 1 failed, 9 passed in 0.52s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+--- probes on F2a
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required positional arguments: 'human_trips' and 'crashes
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required positional argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required positional argument: 'crashes_in_hour'
+F2 positional -> ResumeFacts(reconciliation_clean=True, positions_verified=True, clock_usable=True, quick_check_ok=True, emergency_journal_merged=True, same_limit_set=True, same_account=True, same_key=True, human_trips=frozenset(), crashes_in_hour=0)
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required positional argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required positional arguments: 'reconciliation_clean', '
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F2b KILLED rc=1 :: human_trips defaults to frozenset()
+    summary: 1 failed, 9 passed in 0.62s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+--- probes on F2b
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 human_trips left out -> ResumeDecision(allowed=True, reasons=(), urgent=False, human_trips=())
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 9 required keyword-only arguments: 'reconciliation_clean', 
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F2c KILLED rc=1 :: crashes_in_hour defaults to 0
+    summary: 1 failed, 9 passed in 0.49s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+--- probes on F2c
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> ResumeDecision(allowed=True, reasons=(), urgent=False, human_trips=())
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 9 required keyword-only arguments: 'reconciliation_clean', 
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F3-reconciliation_clean KILLED rc=1 :: ResumeFacts gains a default reconciliation_clean = True (M04 family)
+    summary: 1 failed, 9 passed in 0.53s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+--- probes on F3-reconciliation_clean
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> ResumeDecision(allowed=True, reasons=(), urgent=False, human_trips=())
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 9 required keyword-only arguments: 'positions_verified', 'c
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F3-positions_verified KILLED rc=1 :: ResumeFacts gains a default positions_verified = True (M04 family)
+    summary: 1 failed, 9 passed in 0.50s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+F3-clock_usable KILLED rc=1 :: ResumeFacts gains a default clock_usable = True (M04 family)
+    summary: 1 failed, 9 passed in 0.57s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+F3-quick_check_ok KILLED rc=1 :: ResumeFacts gains a default quick_check_ok = True (M04 family)
+    summary: 1 failed, 9 passed in 0.70s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+F3-emergency_journal_merged KILLED rc=1 :: ResumeFacts gains a default emergency_journal_merged = True (M04 family)
+    summary: 1 failed, 9 passed in 0.48s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+F3-same_limit_set KILLED rc=1 :: ResumeFacts gains a default same_limit_set = True (M04 family)
+    summary: 1 failed, 9 passed in 0.49s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+F3-same_account KILLED rc=1 :: ResumeFacts gains a default same_account = True (M04 family)
+    summary: 1 failed, 9 passed in 0.46s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+F3-same_key KILLED rc=1 :: ResumeFacts gains a default same_key = True (M04 family)
+    summary: 1 failed, 9 passed in 0.55s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_facts_have_no_default_and_are_keyword_only
+F4-last KILLED rc=1 :: native-bool check skips the last fact same_key (M05)
+    summary: 1 failed, 76 passed in 0.78s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[same_key-1]
+--- probes on F4-last
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> ResumeDecision(allowed=True, reasons=(), urgent=False, human_trips=())
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F4-reconciliation_clean KILLED rc=1 :: native-bool check skips reconciliation_clean
+    summary: 1 failed, 41 passed in 0.68s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[reconciliation_clean-1]
+F4-positions_verified KILLED rc=1 :: native-bool check skips positions_verified
+    summary: 1 failed, 46 passed in 0.61s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[positions_verified-1]
+F4-clock_usable KILLED rc=1 :: native-bool check skips clock_usable
+    summary: 1 failed, 40 passed in 0.58s
+    FAILED tests/unit/domain/test_resume_model.py::test_invalid_native_values_are_refused
+F4-quick_check_ok KILLED rc=1 :: native-bool check skips quick_check_ok
+    summary: 1 failed, 56 passed in 0.61s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[quick_check_ok-1]
+F4-emergency_journal_merged KILLED rc=1 :: native-bool check skips emergency_journal_merged
+    summary: 1 failed, 61 passed in 0.71s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[emergency_journal_merged-1]
+F4-same_limit_set KILLED rc=1 :: native-bool check skips same_limit_set
+    summary: 1 failed, 66 passed in 0.70s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[same_limit_set-1]
+F4-same_account KILLED rc=1 :: native-bool check skips same_account
+    summary: 1 failed, 71 passed in 0.69s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[same_account-1]
+F4-same_key KILLED rc=1 :: native-bool check skips same_key
+    summary: 1 failed, 76 passed in 0.60s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_fact_must_be_a_native_bool[same_key-1]
+F5 KILLED rc=1 :: evaluate_arming drops _nonnegative(gap_s) (M07)
+    summary: 1 failed, 87 passed in 0.67s
+    FAILED tests/unit/domain/test_resume_model.py::test_arming_refuses_an_invalid_gap[-1]
+--- probes on F5
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> <ArmingDecision.KEEP: 'KEEP'>
+F5 evaluate_arming(1.5) -> <ArmingDecision.KEEP: 'KEEP'>
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F6 KILLED rc=1 :: evaluate_plan_gap drops _nonnegative(gap_s) (M08)
+    summary: 1 failed, 93 passed in 0.82s
+    FAILED tests/unit/domain/test_resume_model.py::test_plan_gap_refuses_an_invalid_gap[-1]
+--- probes on F6
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> <PlanGapDecision.RELOADABLE: 'RELOADABLE'>
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F7 KILLED rc=1 :: ResumeDecision drops the allowed/urgent check (M14)
+    summary: 1 failed, 109 passed in 0.76s
+    FAILED tests/unit/domain/test_resume_model.py::test_decision_cannot_be_inconsistent
+--- probes on F7
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.KEY: 'KEY'>,), urgent=False, human_trips=())
+F8 fresh_transition(False, 1) -> RAISES TypeError current must be a native bool
+F8 KILLED rc=1 :: fresh_transition drops _bool(current) (M18)
+    summary: 1 failed, 102 passed in 0.64s
+    FAILED tests/unit/domain/test_resume_model.py::test_fresh_transition_refuses_a_non_bool_current[1]
+--- probes on F8
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-26\.tmp-verify33\base\src\trader_domain\resume_model.py
+F1 crashes=11 -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.CRASH_LOOP: 'CRASH_LOOP'>, <ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F1 crashes=0 + ENGINE_FAULT pending -> ResumeDecision(allowed=False, reasons=(<ResumeBlock.HUMAN_TRIP: 'HUMAN_TRIP'>,), urgent=True, human_trips=(<HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>,))
+F2 human_trips+crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 2 required keyword-only arguments: 'human_trips' and 'crash
+F2 human_trips left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'human_trips'
+F2 crashes left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'crashes_in_hour'
+F2 positional -> RAISES TypeError ResumeFacts.__init__() takes 1 positional argument but 11 were given
+F3 reconciliation_clean left out -> RAISES TypeError ResumeFacts.__init__() missing 1 required keyword-only argument: 'reconciliation_clean'
+F3 ResumeFacts() -> RAISES TypeError ResumeFacts.__init__() missing 10 required keyword-only arguments: 'reconciliation_clean',
+F4 same_key='False' -> RAISES TypeError same_key must be a native bool
+F5 evaluate_arming(-5) -> RAISES ValueError gap_s must be a non-negative native integer
+F5 evaluate_arming(1.5) -> RAISES ValueError gap_s must be a non-negative native integer
+F6 evaluate_plan_gap(-5, NOT_CROSSED) -> RAISES ValueError gap_s must be a non-negative native integer
+F7 ResumeDecision(False,(KEY,),urgent=False) -> RAISES ValueError allowed and urgent are inconsistent
+F8 fresh_transition(False, 1) -> 1
+RESTORED rc=0 :: 118 passed in 0.67s
+SURVIVORS: none

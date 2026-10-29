@@ -1,0 +1,64 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one"
+ ],
+ "started_utc": "2026-10-29T16:48:07.584933+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142272,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.2,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 56.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one",
+      "kind": "failed",
+      "fingerprint": "3592c42da92455c7e7e524c1e1fa748678f00f94c65835cd104ce73f73d994ac",
+      "lines": [
+       "E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_BP6QQ92QV05TCP317WW1G744FC', <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>)",
+       "E",
+       "E             At index 1 diff: 'acc_BP6QQ92QV05TCP317WW1G744FC' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,",
+       "E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',",
+       "E             +     'acc_BP6QQ92QV05TCP317WW1G744FC',",
+       "E             -     <TermsStatus.ALLOWED: 'ALLOWED'>,",
+       "E             +     <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E             ?                  ++++          ++++",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

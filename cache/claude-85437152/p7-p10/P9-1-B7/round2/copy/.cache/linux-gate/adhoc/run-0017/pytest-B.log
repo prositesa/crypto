@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+.F.......................................................                [100%]
+=================================== FAILURES ===================================
+_ test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_add_without_a_register_ro0')
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+plan = <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>
+
+    @pytest.mark.parametrize(
+        ("provider", "plan"),
+        [(P, VendorPlan.GEMINI_FREE), (ProviderId.ANTHROPIC_API, VendorPlan.API_KEY)],
+    )
+    def test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal(
+        tmp_path: Path, provider: ProviderId, plan: VendorPlan
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+>           refused(
+                controller.handle(action(AdminVerb.ACCOUNT_ADD, provider=provider, plan=plan)),
+                "TERMS_RECORD_REQUIRED",
+            )
+
+tests/unit/brain/test_admin_accounts.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='SETTINGS_REFUSED')
+code = 'TERMS_RECORD_REQUIRED'
+
+    def refused(reply: aw.AdminReply, code: str) -> None:
+        assert type(reply) is aw.AdminRefusedV2, reply
+>       assert reply.code == code
+E       AssertionError: assert 'SETTINGS_REFUSED' == 'TERMS_RECORD_REQUIRED'
+E         
+E         - TERMS_RECORD_REQUIRED
+E         + SETTINGS_REFUSED
+
+tests/unit/brain/test_admin_accounts.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:50:49.582642+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142984, "steps": {"snapshot": {"exit": 0, "seconds": 27.1, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 48.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]", "kind": "failed", "fingerprint": "b6f3a8623b26a6a6f1bfa920d3d49dca15233f5846cc9ae117b7dde40dcf1d64", "lines": ["E       AssertionError: assert 'SETTINGS_REFUSED' == 'TERMS_RECORD_REQUIRED'", "E", "E         - TERMS_RECORD_REQUIRED", "E         + SETTINGS_REFUSED"]}], "skips": {}}}}}

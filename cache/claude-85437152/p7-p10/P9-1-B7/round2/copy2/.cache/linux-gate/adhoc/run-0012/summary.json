@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in"
+ ],
+ "started_utc": "2026-10-29T16:55:00.286795+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142328,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.0,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 52.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in",
+      "kind": "failed",
+      "fingerprint": "19c4577b72666326f048a755b58f96a21dbf82f51b096746e8e9a6613bc6368f",
+      "lines": [
+       "E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='2ba134a56ef697fa2381accf53aedc708f63d20980e4d291c6fe1a647b6b719b', accounts_sha256='a487b01eb32124c0ccc19f759cf604a00b62622f503498bebd418ab980f2ad51', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='2ba134a56ef697fa2381accf53aedc708f63d20980e4d291c6fe1a647b6b719b', accounts_sha256='a487b01eb32124c0ccc19f759cf604a00b62622f503498bebd418ab980f2ad51', pro",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,114 @@
+{
+  "status": "OWNED_AVAILABLE_PARTS_Q1_SOURCE_STATIC_GREEN_NATIVE0_NOT_FULL_FINANCIAL_ACCEPTANCE",
+  "source_pins": {
+    "src/trader_domain/paper_financial.py": "26dd320ed4ecaf98f564b10a8b0171baf265a2bf8a65e495d5c3736a427919b5",
+    "tests/unit/paper/test_financial_root.py": "002599fe74f9907a3377029940b654a7a6e998b24bc4f699629979135d9fe528",
+    "tests/unit/paper/test_financial_guard.py": "e24c3f0b73bcf21eef2bb043f234f4e74be3d8dd09c6c881143a02e67d42e209"
+  },
+  "static_receipt_sha256": "efff6be0d2b1cc5ba978e160009fe0f327195a25c9cbd1e9e58653ec1d1ccddb",
+  "native_cases": [
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_derived400_storage_does_not_widen_external_price40_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+      "cases": 1
+    }
+  ],
+  "literal_total": 31,
+  "original_assertions_held": [
+    "tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+    "tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+    "tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+    "tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+    "tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+    "tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+    "tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+    "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen",
+    "tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+    "tests/unit/paper/test_financial_guard.py::test_derived400_storage_does_not_widen_external_price40_inputs",
+    "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version",
+    "tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income"
+  ],
+  "representation": "Typed400rawparts/exactFraction only; explicitknown403scalar projection refusal beforeconstructingDecimal. Originalsource/unit/UTC/prefixroot bound; sameactualFULLfinancial/native audit/outbox transaction. NoNone/drop/global40/30/Core400/schema/H1issuer change.",
+  "additional_complete_graph_debt": "General pooledwallet/margin403, day/ref/NAVratio exactconsumer requires separatelypublishedpaper_cash/risk_ceilingslease; explicitUNRESTORED, no fullproducer/phaseclaim",
+  "preserved_original_candidate": "017a/1711/ZIPda433d/prepared9e6e/helper07ef neverrun superseded",
+  "previous_static_refusal_sha256": "8af68e41a5e30407a73173b4287674405f3f3437b7725b75f50ddab1276d5374"
+}

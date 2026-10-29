@@ -1,0 +1,55 @@
+{
+  "status": "OWNED_Q1_CASH_PARTS_STATIC_ONLY_NATIVE0",
+  "pins": {
+    "src/trader_domain/paper_financial.py": "26dd320ed4ecaf98f564b10a8b0171baf265a2bf8a65e495d5c3736a427919b5",
+    "tests/unit/paper/test_financial_root.py": "002599fe74f9907a3377029940b654a7a6e998b24bc4f699629979135d9fe528",
+    "tests/unit/paper/test_financial_guard.py": "e24c3f0b73bcf21eef2bb043f234f4e74be3d8dd09c6c881143a02e67d42e209"
+  },
+  "results": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\financial-root-source-v1\\pending-bound-repair-v1\\mypy-cash-parts-final",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "explicit_open": "general pooledwallet/margin403 and exact-ratio GR1 reader require further sharedlease; no fullfinancial/phaseacceptance"
+}

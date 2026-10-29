@@ -7,8 +7,9 @@ import sys
 from dataclasses import replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
+from functools import cache
 from pathlib import Path
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 import pytest
 
@@ -25,6 +26,9 @@ from trader_domain.learn_seq import (
     siegmund_arl,
 )
 from trader_domain.learn_stats import LEARN_CTX, quantize
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 D = Decimal
 # The children import the very sources this process imported, whatever is installed.
@@ -49,20 +53,76 @@ def _cusum(*, fir: bool = False) -> CusumState:
     )
 
 
-@pytest.mark.parametrize("value", [D("-1e1000000"), D("1e1000000"), D(-100), D(100)])
-def test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal(
-    value: Decimal,
+# PLAN 5.3 design detectors at sigma 1.3R and mu_ref +0.10R: (mu_bad, ARL0).
+DESIGN_DETECTORS: Final = {
+    "slow-throttle": (D("-0.05"), D(600)),
+    "slow-off": (D("-0.05"), D(2000)),
+    "fast-off": (D("-0.5"), D(2000)),
+}
+
+
+@cache
+def _design(name: str, *, upper: bool, fir: bool) -> CusumState:
+    mu_bad, arl0 = DESIGN_DETECTORS[name]
+    return CusumState.register(
+        mu_ref=D("0.1"), mu_bad=mu_bad, sigma_ref=D("1.3"), arl0=arl0, upper=upper, fir=fir
+    )
+
+
+@pytest.mark.parametrize("detector", tuple(DESIGN_DETECTORS))
+@pytest.mark.parametrize("value", [D("-1e1000000"), D("1e1000000"), D(-1000), D(1000)])
+def test_one_observation_cannot_cross_any_design_cusum_even_for_fir_or_extreme_native_decimal(
+    detector: str, value: Decimal
 ) -> None:
+    # The fast OFF detector has the smallest h (about 10.5): the clip must hold there too.
     for fir in (False, True):
-        state = _cusum(fir=fir).update(value)
-        assert state.alarm is False
-        assert state.score <= state.h
+        for upper in (False, True):
+            state = _design(detector, upper=upper, fir=fir).update(value)
+            assert state.alarm is False
+            assert state.score <= state.h
 
 
 def test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm() -> None:
     state = _cusum()
     with pytest.raises(ValueError, match="state"):
         replace(state, score=state.h * 2)
+    # After observations the zero-start rule no longer answers: the clipped bound must.
+    observed = state.update(D(0))
+    with pytest.raises(ValueError, match="clipped-increment bound"):
+        replace(observed, score=state.h * 2)
+    with pytest.raises(ValueError, match="invalid native CUSUM state"):
+        replace(state, sigma_ref=D("0.4"))
+
+
+def test_the_cusum_alarms_only_strictly_above_h() -> None:
+    # PLAN 5.4: THROTTLE when "slow S > h".
+    state = _cusum()
+    assert replace(state, score=state.h, observations=10).alarm is False
+    with localcontext(LEARN_CTX):
+        above = state.h + D("1e-12")
+    assert replace(state, score=above, observations=10).alarm is True
+
+
+def test_registration_floors_sigma_ref_at_half_r() -> None:
+    # PLAN 5.3: sigma_ref "floored at 0.5R"; k then uses the floored sigma.
+    state = CusumState.register(mu_ref=D("0.1"), mu_bad=D("-0.05"), sigma_ref=D("0.3"), arl0=D(600))
+    assert state.sigma_ref == D("0.5")
+    assert state.k == D("0.15")
+    with pytest.raises(ValueError, match="real adverse shift"):
+        CusumState.register(mu_ref=D("0.1"), mu_bad=D("0.1"), sigma_ref=D(1), arl0=D(600))
+
+
+def test_an_infeasible_arl0_target_or_reference_is_refused() -> None:
+    with localcontext(LEARN_CTX):
+        k = D("0.15") / D("2.6")
+    # The ARL at h = 0 is about 1.4 observations: a target of 1 cannot be met by any h >= 0.
+    with pytest.raises(ValueError, match="feasible"):
+        h_for_arl0(k, D(1))
+    with pytest.raises(ValueError, match="feasible"):
+        h_for_arl0(D(0), D(600))
+    with pytest.raises(ValueError, match="negative"):
+        siegmund_arl(-k, D(-1))
+    assert h_for_arl0(k, D(2)) > 0
 
 
 def test_cusum_real_adverse_stream_alarms_and_upper_recovery_is_distinct() -> None:
@@ -117,6 +177,47 @@ def test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence() -
         EbEProcess(alpha=D("0.05"), log_e=D(100))
 
 
+def test_tampered_eb_state_after_observations_is_refused() -> None:
+    state = EbEProcess(alpha=D("0.05")).update(D("0.5"))
+    # A forged log E would be a forged discovery: it must match its accumulated equation.
+    with pytest.raises(ValueError, match="accumulated equation"):
+        replace(state, log_e=D(100))
+    tampers: tuple[Callable[[], EbEProcess], ...] = (
+        lambda: replace(state, last_lambda=D("0.9")),
+        lambda: replace(state, residual_square_sum=D(5)),
+        lambda: replace(state, weight_sum=D(10)),
+        lambda: replace(state, weighted_x=D("0.8")),
+    )
+    for tamper in tampers:
+        with pytest.raises(ValueError, match="bounded-observation sums"):
+            tamper()
+    with pytest.raises(ValueError, match="observation state is inconsistent"):
+        replace(state, sum_x=D(2))
+
+
+def test_log_e_exactly_at_ln_one_over_alpha_crosses() -> None:
+    # Ville: discovery when E >= 1/alpha, so log E = ln(1/alpha) is a crossing.
+    with localcontext(LEARN_CTX):
+        level = quantize((1 / D("0.05")).ln())
+        state = EbEProcess(
+            alpha=D("0.05"),
+            observations=10,
+            sum_x=D(5),
+            residual_square_sum=D(1),
+            weighted_x=D("3.75") + level,
+            weight_sum=D("7.5"),
+            log_e=level,
+            last_lambda=D("0.75"),
+        )
+        below = replace(state, weighted_x=state.weighted_x - D("1e-12"), log_e=level - D("1e-12"))
+    assert state.crossed() is True
+    assert below.crossed() is False
+    assert state.crossed(alpha=D("0.1")) is True
+    assert state.crossed(alpha=D("0.01")) is False
+    with pytest.raises(ValueError, match="between0and1"):
+        state.crossed(alpha=D(1))
+
+
 def test_large_evidence_keeps_log_value_when_display_number_is_unrepresentable() -> None:
     state = EbEProcess(alpha=D("0.05"))
     for _ in range(200):
@@ -165,6 +266,17 @@ def test_mixture_boundary_is_diagnostic_with_explicit_rho_and_unknown_eta() -> N
     assert estimate.n_needed(mu=D(0), sd=D(1), observed=0, maximum=100_000) is None
     assert estimate.days(needed, observations_per_day=D(0)) is None
     assert estimate.days(20, observations_per_day=D(10)) == D(2)
+
+
+def test_mixture_need_is_unknown_without_variance_edge_or_search_room() -> None:
+    estimate = MixtureEta(alpha=D("0.05"), rho=D(1))
+    assert estimate.n_needed(mu=D("0.2"), sd=D(0), observed=0, maximum=1000) is None
+    assert estimate.n_needed(mu=D("-0.1"), sd=D(1), observed=0, maximum=1000) is None
+    assert estimate.n_needed(mu=D("0.01"), sd=D("1.3"), observed=0, maximum=10) is None
+    with pytest.raises(ValueError, match="search bound/sd"):
+        estimate.n_needed(mu=D("0.2"), sd=D(-1), observed=0, maximum=1000)
+    with pytest.raises(ValueError, match="search bound/sd"):
+        estimate.n_needed(mu=D("0.2"), sd=D(1), observed=0, maximum=0)
 
 
 def _fraction_ln2() -> Fraction:

@@ -118,13 +118,36 @@ def test_anything_else_is_refused_with_its_fault(text: str, fault: CanaryFault) 
     assert parse_canary(text, NONCE) is fault
 
 
+def test_ok_is_judged_before_echo() -> None:
+    """An answer wrong in both fields reports its ``ok`` first."""
+    assert parse_canary('{"ok":1,"echo":"other"}', NONCE) is CanaryFault.OK_NOT_TRUE
+
+
 @pytest.mark.parametrize(
     "nonce",
-    ["", "a" * (CANARY_NONCE_MAX_CHARS + 1), "two words", "tab\tinside", "nüance", 7, None],
+    [
+        "",
+        "a" * (CANARY_NONCE_MAX_CHARS + 1),
+        "two words",
+        "tab\tinside",
+        "nüance",
+        "a\x7f",  # DEL, the control character just above "~"
+        7,
+        None,
+    ],
 )
 def test_a_nonce_core_could_not_have_drawn_is_the_callers_error(nonce: object) -> None:
     with pytest.raises(ValueError, match="canary nonce"):
         parse_canary('{"ok":true,"echo":"x"}', nonce)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "nonce",
+    ["!", "~", "a", "!" + "~" * (CANARY_NONCE_MAX_CHARS - 1), '"\\'],
+    ids=["first-printable", "last-printable", "one-char", "longest-edges", "json-escaped"],
+)
+def test_every_printable_ascii_nonce_from_one_character_passes(nonce: str) -> None:
+    assert parse_canary(json.dumps({"ok": True, "echo": nonce}), nonce) is None
 
 
 def test_the_longest_nonce_passes() -> None:

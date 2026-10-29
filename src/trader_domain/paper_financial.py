@@ -6,7 +6,7 @@ Inputs are explicit observations. Native AccountState/Engine wiring is separate.
 """
 
 from collections.abc import Mapping
-from dataclasses import fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, localcontext
 from fractions import Fraction
@@ -37,6 +37,17 @@ from trader_domain.exchange_models import (
 )
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.guard_wire import CanaryFacts, RegisteredAuthority
+from trader_domain.paper_cash import (
+    USD,
+    Dimensions,
+    PaperCashAmount,
+    PaperCashPart,
+    asset_dimensions,
+    nav_dimensions,
+)
+from trader_domain.paper_cash import (
+    PaperCashScalarUnavailableError as _CashScalarUnavailableError,
+)
 from trader_domain.paper_money import paper_decimal_text
 from trader_domain.paper_ports import (
     PaperEngineRecord,
@@ -55,6 +66,7 @@ from trader_domain.risk_ceilings import (
     PaperPosition,
     PaperSteps,
     PaperVenueAccount,
+    paper_financial_latches,
     paper_guard_facts,
 )
 from trader_domain.risk_inputs import Number as NativeNumber
@@ -68,6 +80,9 @@ from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from trader_domain.clock import Clock
+
+PaperCashScalarUnavailableError = _CashScalarUnavailableError
+
 
 _DAY_NS = 86_400_000_000_000
 _MATH = Context(prec=10 * DECIMAL_MAX_DIGITS)
@@ -236,86 +251,95 @@ class PaperFinancialSource(Protocol):
         ...
 
 
-class PaperCashScalarUnavailableError(FinancialError):
-    """Known exact cash needs the explicit component reader, never a rounded scalar."""
-
-
-class PaperCashPart(_Frozen):
-    component_id: Text
-    native_amount: Money
-    sign: Literal[-1, 1]
-    unit: Text
-    source_id: Text
-    source_utc_ns: StrictInt = Field(ge=0)
-
-    @field_validator("sign", mode="before")
-    @classmethod
-    def native_sign(cls, value: object) -> object:
-        if type(value) is not int:
-            raise FinancialError("PAPER_CASH_NATIVE_SIGN_REQUIRED")
-        return value
-
-
-class PaperCashAmount(_Frozen):
-    """Original finite400 pieces; the aggregate is evaluated only as exact Fraction."""
-
-    version: Literal[1]
-    book: Literal[RiskBook.PAPER]
-    unit: Text
-    root_sha256: Digest
-    utc_ns: StrictInt = Field(ge=0)
-    parts: tuple[PaperCashPart, ...] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def original_parts(self) -> Self:
-        if type(self.version) is not int or len({p.component_id for p in self.parts}) != len(
-            self.parts
-        ):
-            raise FinancialError("PAPER_CASH_COMPONENT_IDENTITY_CHANGED")
-        if any(p.unit != self.unit or p.source_utc_ns > self.utc_ns for p in self.parts):
-            raise FinancialError("PAPER_CASH_COMPONENT_UNIT_OR_TIME_CHANGED")
-        return self
-
-    def fraction(self) -> Fraction:
-        return sum((p.sign * Fraction(p.native_amount) for p in self.parts), Fraction(0))
-
-    def as_integer_ratio(self) -> tuple[int, int]:
-        total = self.fraction()
-        return total.numerator, total.denominator
-
-    def scalar400_exact(self) -> Decimal:
-        try:
-            return _exact(self.fraction())
-        except ValueError as error:
-            raise PaperCashScalarUnavailableError(
-                "PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
-            ) from error
-
-
 class PaperPoolLedger(_Frozen):
     venue: VenueId
     pool_id: Text
     segment: ContractVenue
     asset: Text
-    seed: Money
-    external_flows: Money
-    realized_pnl: Money
-    commissions: Money
-    funding: Money
-    posted_margin: Money = Field(ge=0)
-    pending_margin: Money = Field(ge=0)
-    undispatched_reservation_margin: Money = Field(ge=0)
-    isolated_debt: Money = Field(ge=0)
+    seed_terms: PaperCashAmount
+    external_flows_terms: PaperCashAmount
+    realized_pnl_terms: PaperCashAmount
+    commissions_terms: PaperCashAmount
+    funding_terms: PaperCashAmount
+    posted_margin_terms: PaperCashAmount
+    pending_margin_terms: PaperCashAmount
+    undispatched_reservation_margin_terms: PaperCashAmount
+    isolated_debt_terms: PaperCashAmount
     available_cash_terms: PaperCashAmount
+    unrealized_pnl_terms: PaperCashAmount
+    wallet_terms: PaperCashAmount
+    margin_terms: PaperCashAmount
+    usd_price: Positive
+
+    @model_validator(mode="after")
+    def original_units(self) -> Self:
+        for name in type(self).model_fields:
+            value = getattr(self, name)
+            if type(value) is PaperCashAmount and (
+                value.unit != self.asset or value.dimensions != asset_dimensions(self.asset)
+            ):
+                raise FinancialError("PAPER_POOL_CASH_UNIT_CHANGED")
+        for name in (
+            "posted_margin",
+            "pending_margin",
+            "undispatched_reservation_margin",
+            "isolated_debt",
+        ):
+            if getattr(self, name + "_terms").fraction() < 0:
+                raise FinancialError("PAPER_POOL_NONNEGATIVE_COMPONENT_CHANGED")
+        return self
+
+    @property
+    def seed(self) -> Decimal:
+        return self.seed_terms.scalar400_exact()
+
+    @property
+    def external_flows(self) -> Decimal:
+        return self.external_flows_terms.scalar400_exact()
+
+    @property
+    def realized_pnl(self) -> Decimal:
+        return self.realized_pnl_terms.scalar400_exact()
+
+    @property
+    def commissions(self) -> Decimal:
+        return self.commissions_terms.scalar400_exact()
+
+    @property
+    def funding(self) -> Decimal:
+        return self.funding_terms.scalar400_exact()
+
+    @property
+    def posted_margin(self) -> Decimal:
+        return self.posted_margin_terms.scalar400_exact()
+
+    @property
+    def pending_margin(self) -> Decimal:
+        return self.pending_margin_terms.scalar400_exact()
+
+    @property
+    def undispatched_reservation_margin(self) -> Decimal:
+        return self.undispatched_reservation_margin_terms.scalar400_exact()
+
+    @property
+    def isolated_debt(self) -> Decimal:
+        return self.isolated_debt_terms.scalar400_exact()
 
     @property
     def available_cash(self) -> Decimal:
         return self.available_cash_terms.scalar400_exact()
 
-    unrealized_pnl: Money
-    wallet: Money
-    margin: Money
-    usd_price: Positive
+    @property
+    def unrealized_pnl(self) -> Decimal:
+        return self.unrealized_pnl_terms.scalar400_exact()
+
+    @property
+    def wallet(self) -> Decimal:
+        return self.wallet_terms.scalar400_exact()
+
+    @property
+    def margin(self) -> Decimal:
+        return self.margin_terms.scalar400_exact()
 
 
 class PaperReservationSettlement(_Frozen):
@@ -342,7 +366,8 @@ class PaperFinancialCut(_Frozen):
     transition_sha256: Digest
     inputs: PaperFinancialInputs
     states: tuple[PaperState, ...]
-    account: PaperAccount
+    account_graph: PaperAccount
+    genesis_utc_ns: StrictInt = Field(ge=0)
     pools: tuple[PaperPoolLedger, ...]
     instruments: tuple[PaperInstrumentLedger, ...]
     settlements: tuple[PaperReservationSettlement, ...]
@@ -353,18 +378,73 @@ class PaperFinancialCut(_Frozen):
 
     @model_validator(mode="after")
     def identity(self) -> Self:
-        if type(self.version) is not int or self.account.facts_seq != self.revision:
+        if (
+            type(self.version) is not int
+            or self.account_graph.facts_seq != self.revision
+            or self.account_graph.as_of_ns != self.inputs.utc_ns
+        ):
             raise FinancialError("PAPER_FINANCIAL_CUT_IDENTITY_CHANGED")
         if self.day_start_utc_ns != self.inputs.utc_ns // _DAY_NS * _DAY_NS:
             raise FinancialError("PAPER_FINANCIAL_CUT_DAY_CHANGED")
-        if any(
-            p.available_cash_terms.root_sha256 != self.transition_sha256
-            or p.available_cash_terms.utc_ns != self.inputs.utc_ns
-            or p.available_cash_terms.unit != p.asset
-            for p in self.pools
+        amounts = [
+            getattr(p, n) for p in self.pools for n in type(p).model_fields if n.endswith("_terms")
+        ]
+        amounts.extend(
+            value
+            for venue in self.account_graph.venues
+            for value in (
+                venue.day_start_equity_usd,
+                venue.hwm_nav,
+                venue.nav_units,
+                venue.reference_capital_usd,
+                venue.fast_realized_pnl_usd,
+                *(p.wallet_balance for p in venue.pools),
+                *(p.margin_balance for p in venue.pools),
+            )
+        )
+        if self.genesis_utc_ns > self.inputs.utc_ns or any(
+            type(value) is not PaperCashAmount
+            or value.root_sha256 != self.transition_sha256
+            or value.utc_ns != self.inputs.utc_ns
+            for value in amounts
         ):
             raise FinancialError("PAPER_CASH_COMPONENT_CUT_BINDING_CHANGED")
         return self
+
+    @property
+    def account(self) -> PaperAccount:
+        """Detached compatibility view; unavailable scalars remain explicit exact carriers."""
+
+        def scalar(value: Decimal | PaperCashAmount) -> Decimal | PaperCashAmount:
+            if type(value) is not PaperCashAmount:
+                return value
+            try:
+                return value.scalar400_exact()
+            except PaperCashScalarUnavailableError:
+                return value
+
+        venues = tuple(
+            replace(
+                v,
+                pools=tuple(
+                    replace(
+                        p,
+                        wallet_balance=scalar(p.wallet_balance),
+                        margin_balance=scalar(p.margin_balance),
+                    )
+                    for p in v.pools
+                ),
+                day_start_equity_usd=v.day_start_equity_usd
+                if _native_cash(v.day_start_equity_usd).fraction() < 0
+                else scalar(v.day_start_equity_usd),
+                hwm_nav=scalar(v.hwm_nav),
+                nav_units=scalar(v.nav_units),
+                reference_capital_usd=scalar(v.reference_capital_usd),
+                fast_realized_pnl_usd=scalar(v.fast_realized_pnl_usd),
+            )
+            for v in self.account_graph.venues
+        )
+        return replace(self.account_graph, venues=venues)
 
 
 class PaperFinancialStore(Protocol):
@@ -620,48 +700,180 @@ def _pool_for_core(pool: PaperPoolGenesis, core: VenueCore) -> bool:
     )
 
 
-def _available_parts(
+@dataclass(frozen=True, slots=True)
+class _CashContext:
+    root: str
+    now: int
+    unit: str
+    dimensions: Dimensions
+
+
+def _cash_value(
+    amount: Decimal,
+    identity: str,
+    source: str,
+    source_utc: int,
+    prefix: str,
+    context: _CashContext,
+    *,
+    sign: Literal[-1, 1] = 1,
+) -> PaperCashAmount:
+    return PaperCashAmount.original(
+        PaperCashPart(
+            component_id=identity,
+            native_amount=amount,
+            sign=sign,
+            unit=context.unit,
+            dimensions=context.dimensions,
+            source_id=source,
+            source_utc_ns=source_utc,
+            prefix_sha256=prefix,
+        ),
+        root=context.root,
+        utc=context.now,
+    )
+
+
+def _cash_zero(unit: str, dimensions: Dimensions, root: str, now: int) -> PaperCashAmount:
+    return PaperCashAmount.identity(one=False, unit=unit, dimensions=dimensions, root=root, utc=now)
+
+
+def _cash_sum(values: list[PaperCashAmount], zero: PaperCashAmount) -> PaperCashAmount:
+    if not values:
+        return zero
+    result = values[0]
+    for value in values[1:]:
+        result = result.combine(
+            value, "ADD", unit=zero.unit, root=zero.root_sha256, utc=zero.utc_ns
+        )
+    return result
+
+
+def _cash_op(
+    left: PaperCashAmount,
+    right: PaperCashAmount,
+    kind: Literal["ADD", "SUB", "MUL", "DIV"],
+    *,
+    unit: str | None = None,
+) -> PaperCashAmount:
+    return left.combine(
+        right,
+        kind,
+        unit=left.unit if unit is None else unit,
+        root=left.root_sha256,
+        utc=left.utc_ns,
+    )
+
+
+def _pool_terms(
     pool: PaperPoolGenesis,
     members: list[tuple[InstrumentKey, VenueCore]],
     initial: Mapping[InstrumentKey, Decimal],
     inputs: PaperFinancialInputs,
-    pending: tuple[tuple[InstrumentKey, str, int, Decimal], ...],
     root: str,
-) -> PaperCashAmount:
-    parts = []
+    genesis: int,
+    policy_sha: str,
+) -> dict[str, PaperCashAmount]:
+    dims, now = asset_dimensions(pool.asset), inputs.utc_ns
+    zero = _cash_zero(pool.asset, dims, root, now)
 
-    def add(identity: str, amount: Decimal, sign: Literal[-1, 1], source: str, utc: int) -> None:
-        parts.append(
-            PaperCashPart(
-                component_id=identity,
-                native_amount=amount,
-                sign=sign,
-                unit=pool.asset,
-                source_id=source,
-                source_utc_ns=utc,
-            )
+    def value(
+        amount: Decimal,
+        identity: str,
+        source: str,
+        utc: int,
+        *,
+        original: bool = False,
+        sign: Literal[-1, 1] = 1,
+    ) -> PaperCashAmount:
+        return _cash_value(
+            amount,
+            identity,
+            source,
+            utc,
+            policy_sha if original else root,
+            _CashContext(root, now, pool.asset, dims),
+            sign=sign,
         )
 
-    add("SEED:" + pool.seed_id, pool.wallet, 1, pool.seed_id, inputs.utc_ns)
+    seed = value(pool.wallet, "SEED:" + pool.seed_id, pool.seed_id, genesis, original=True)
+    flows = [
+        value(f.amount, "FLOW:" + f.flow_id, f.source, f.utc_ns)
+        for f in inputs.flows
+        if (f.venue, f.pool_id) == (pool.venue, pool.pool_id)
+    ]
+    wallet_parts, posted, debt, pnl, realized, commissions, funding = (
+        [seed, *flows],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+    )
     for key, core in members:
         utc = core.export_state().last_time_ns
-        add("WALLET:" + key.text, core.wallet, 1, key.text, utc)
-        add("GENESIS:" + key.text, initial[key], -1, key.text, inputs.utc_ns)
+        wallet_parts.extend(
+            (
+                value(core.wallet, "WALLET:" + key.text, key.text, utc),
+                value(
+                    initial[key], "GENESIS:" + key.text, key.text, genesis, original=True, sign=-1
+                ),
+            )
+        )
         if core.quantity and core.collateral > 0:
-            add("POSTED:" + key.text, core.collateral, -1, key.text, utc)
-    for flow in inputs.flows:
-        if (flow.venue, flow.pool_id) == (pool.venue, pool.pool_id):
-            add("FLOW:" + flow.flow_id, flow.amount, 1, flow.flow_id, flow.utc_ns)
-    for key, identity, utc, amount in pending:
-        add("PENDING:" + key.text + ":" + identity, amount, -1, identity, utc)
-    return PaperCashAmount(
-        version=1,
-        book=RiskBook.PAPER,
-        unit=pool.asset,
-        root_sha256=root,
-        utc_ns=inputs.utc_ns,
-        parts=tuple(parts),
+            posted.append(value(core.collateral, "POSTED:" + key.text, key.text, utc))
+        if core.collateral < 0:
+            debt.append(value(core.collateral, "DEBT:" + key.text, key.text, utc, sign=-1))
+        if core.frame is not None:
+            pnl.append(
+                value(
+                    core.unrealized(core.frame.mark_price), "UNREALIZED:" + key.text, key.text, utc
+                )
+            )
+        for index, fill in enumerate(core.fills, 1):
+            identity = "PAPERF-" + key.text + "-" + str(index)
+            realized.append(value(fill.realized_pnl, "REALIZED:" + identity, identity, fill.utc_ns))
+            commissions.append(
+                value(fill.commission, "COMMISSION:" + identity, identity, fill.utc_ns)
+            )
+        for income in core.income:
+            identity = key.text + ":" + str(income.transaction_id)
+            funding.append(value(income.amount, "FUNDING:" + identity, identity, income.utc_ns))
+    pending = [
+        value(amount, "PENDING:" + key.text + ":" + identity, identity, utc)
+        for key, identity, utc, amount in _pending_margin_rows(tuple(c for _, c in members))
+    ]
+    undispatched = [
+        value(view.margin, "RESERVED:" + view.reservation_id, view.reservation_id, now)
+        for view in reservation_views(inputs.reservation_ledger).views
+        if not view.dispatched
+        and view.key.segment is pool.segment
+        and view.key.venue is pool.venue
+        and view.margin_asset == pool.asset
+    ]
+    result = {
+        name: _cash_sum(items, zero)
+        for name, items in (
+            ("external_flows", flows),
+            ("wallet", wallet_parts),
+            ("posted_margin", posted),
+            ("isolated_debt", debt),
+            ("unrealized_pnl", pnl),
+            ("realized_pnl", realized),
+            ("commissions", commissions),
+            ("funding", funding),
+            ("pending_margin", pending),
+            ("undispatched_reservation_margin", undispatched),
+        )
+    }
+    result["seed"] = seed
+    result["margin"] = _cash_op(result["wallet"], result["unrealized_pnl"], "ADD")
+    # Pending native orders already represent the H1-backed commitment: never debit H1 twice.
+    result["available_cash"] = _cash_op(
+        _cash_op(result["wallet"], result["posted_margin"], "SUB"), result["pending_margin"], "SUB"
     )
+    return result
 
 
 def _ledger(
@@ -669,62 +881,24 @@ def _ledger(
     cores: dict[InstrumentKey, VenueCore],
     inputs: PaperFinancialInputs,
     root: str,
+    genesis: int,
 ) -> tuple[PaperPoolLedger, ...]:
     rows = []
     initial = {r.profile.key: r.initial_wallet for r in policy.instruments}
     for pool in policy.pools:
         members = [(key, core) for key, core in cores.items() if _pool_for_core(pool, core)]
-        deltas = [_exact(Fraction(core.wallet) - Fraction(initial[key])) for key, core in members]
-        flows = _sum(
-            [f.amount for f in inputs.flows if (f.venue, f.pool_id) == (pool.venue, pool.pool_id)]
-        )
-        wallet = _sum([pool.wallet, flows, *deltas])
-        unrealized = _sum(
-            [
-                core.unrealized(core.frame.mark_price)
-                for _, core in members
-                if core.frame is not None
-            ]
-        )
+        terms = _pool_terms(pool, members, initial, inputs, root, genesis, policy_hash(policy))
         price = next(
             p.usd_price for p in inputs.prices if (p.venue, p.pool_id) == (pool.venue, pool.pool_id)
         )
-        posted = _sum([c.collateral for _, c in members if c.quantity and c.collateral > 0])
-        pending_rows = _pending_margin_rows(tuple(c for _, c in members))
-        pending = _sum([amount for _, _, _, amount in pending_rows])
-        undispatched = _sum(
-            [
-                view.margin
-                for view in reservation_views(inputs.reservation_ledger).views
-                if not view.dispatched
-                and view.key.segment is pool.segment
-                and view.key.venue is pool.venue
-                and view.margin_asset == pool.asset
-            ]
-        )
-        debt = _sum([c.collateral.copy_negate() for _, c in members if c.collateral < 0])
         rows.append(
             PaperPoolLedger(
                 venue=pool.venue,
                 pool_id=pool.pool_id,
                 segment=pool.segment,
                 asset=pool.asset,
-                seed=pool.wallet,
-                external_flows=flows,
-                realized_pnl=_sum([f.realized_pnl for _, c in members for f in c.fills]),
-                commissions=_sum([f.commission for _, c in members for f in c.fills]),
-                funding=_sum([r.amount for _, c in members for r in c.income]),
-                posted_margin=posted,
-                pending_margin=pending,
-                undispatched_reservation_margin=undispatched,
-                isolated_debt=debt,
-                available_cash_terms=_available_parts(
-                    pool, members, initial, inputs, pending_rows, root
-                ),
-                unrealized_pnl=unrealized,
-                wallet=wallet,
-                margin=_sum([wallet, unrealized]),
                 usd_price=price,
+                **{name + "_terms": amount for name, amount in terms.items()},
             )
         )
     return tuple(rows)
@@ -951,16 +1125,46 @@ def _settlements(
     return tuple(result)
 
 
-def _equity(pools: tuple[PaperPool, ...]) -> Decimal:
-    return _exact(
-        sum(
-            (
-                min(Fraction(p.wallet_balance), Fraction(p.margin_balance)) * Fraction(p.usd_price)
-                for p in pools
-            ),
-            Fraction(0),
-        )
+def _native_cash(value: Decimal | PaperCashAmount) -> PaperCashAmount:
+    if type(value) is not PaperCashAmount:
+        raise FinancialError("PAPER_FINANCIAL_ORIGINAL_CASH_GRAPH_REQUIRED")
+    return value
+
+
+def _fx(
+    amount: PaperCashAmount, price: Decimal, source: str, utc: int, prefix: str, *, identity: str
+) -> PaperCashAmount:
+    dims = tuple(sorted((*USD, *((name, -power) for name, power in amount.dimensions))))
+    quote = _cash_value(
+        price,
+        "USD_INDEX:" + identity,
+        source,
+        utc,
+        prefix,
+        _CashContext(amount.root_sha256, amount.utc_ns, "USD/" + amount.unit, dims),
     )
+    return _cash_op(amount, quote, "MUL", unit="USD")
+
+
+def _equity(
+    pools: tuple[PaperPool, ...], inputs: PaperFinancialInputs, root: str, venue: VenueId
+) -> PaperCashAmount:
+    values = []
+    for pool in pools:
+        wallet, margin = _native_cash(pool.wallet_balance), _native_cash(pool.margin_balance)
+        evidence = next(p for p in inputs.prices if p.pool_id == pool.pool_id and p.venue is venue)
+        amount = wallet if wallet.fraction() <= margin.fraction() else margin
+        values.append(
+            _fx(
+                amount,
+                evidence.usd_price,
+                evidence.source,
+                evidence.utc_ns,
+                root,
+                identity="CUT:" + evidence.venue.value + ":" + evidence.pool_id,
+            )
+        )
+    return _cash_sum(values, _cash_zero("USD", USD, root, inputs.utc_ns))
 
 
 def _opening_prefix(
@@ -978,13 +1182,89 @@ def _opening_prefix(
             raise FinancialError("PAPER_DAY_START_PRECEDES_MIDNIGHT_ECONOMIC_EVENTS")
 
 
+def _opening_pool(
+    pool: PaperPoolGenesis,
+    policy: PaperFinancialPolicy,
+    opening: dict[InstrumentKey, VenueCore],
+    inputs: PaperFinancialInputs,
+    evidence: PaperDayOpening,
+    root: str,
+    genesis: int,
+) -> PaperCashAmount:
+    day = evidence.day_start_utc_ns
+    initial = {r.profile.key: r.initial_wallet for r in policy.instruments}
+    marks = dict(evidence.marks)
+    price = next(
+        (p for p in evidence.pools if (p.venue, p.pool_id) == (pool.venue, pool.pool_id)), None
+    )
+    if price is None or price.utc_ns != day:
+        raise FinancialError("PAPER_MIDNIGHT_POOL_OBSERVATION_MISSING")
+    dims, now = asset_dimensions(pool.asset), inputs.utc_ns
+    zero = _cash_zero(pool.asset, dims, root, now)
+
+    def value(
+        amount: Decimal, identity: str, source: str, utc: int, *, sign: Literal[-1, 1] = 1
+    ) -> PaperCashAmount:
+        return _cash_value(
+            amount,
+            identity,
+            source,
+            utc,
+            evidence.window_sha256,
+            _CashContext(root, now, pool.asset, dims),
+            sign=sign,
+        )
+
+    wallet_parts = [value(pool.wallet, "OPENING_SEED:" + pool.seed_id, pool.seed_id, genesis)]
+    wallet_parts.extend(
+        value(f.amount, "OPENING_FLOW:" + f.flow_id, f.source, f.utc_ns)
+        for f in inputs.flows
+        if (f.venue, f.pool_id) == (pool.venue, pool.pool_id) and f.utc_ns < day
+    )
+    pnl = []
+    for key, core in opening.items():
+        if not _pool_for_core(pool, core):
+            continue
+        utc = core.export_state().last_time_ns
+        wallet_parts.extend(
+            (
+                value(core.wallet, "OPENING_WALLET:" + key.text, key.text, utc),
+                value(initial[key], "OPENING_GENESIS:" + key.text, key.text, genesis, sign=-1),
+            )
+        )
+        if core.quantity:
+            if key not in marks:
+                raise FinancialError("PAPER_MIDNIGHT_POSITION_MARK_MISSING")
+            pnl.append(
+                value(
+                    core.unrealized(marks[key]),
+                    "OPENING_UNREALIZED:" + key.text,
+                    evidence.source,
+                    day,
+                )
+            )
+    wallet = _cash_sum(wallet_parts, zero)
+    margin = _cash_op(wallet, _cash_sum(pnl, zero), "ADD")
+    amount = wallet if wallet.fraction() <= margin.fraction() else margin
+    return _fx(
+        amount,
+        price.usd_price,
+        price.source,
+        price.utc_ns,
+        evidence.window_sha256,
+        identity="OPENING:" + pool.venue.value + ":" + pool.pool_id,
+    )
+
+
 def _day_opening(
     venue: VenueId,
     inputs: PaperFinancialInputs,
     policy: PaperFinancialPolicy,
     day: int,
     current: dict[InstrumentKey, VenueCore],
-) -> Decimal:
+    root: str,
+    genesis: int,
+) -> PaperCashAmount:
     evidence = next(
         (r for r in inputs.day_openings if r.venue is venue and r.day_start_utc_ns == day), None
     )
@@ -1005,43 +1285,27 @@ def _day_opening(
     marks = dict(evidence.marks)
     if len(prices) != len(evidence.pools) or len(marks) != len(evidence.marks):
         raise FinancialError("PAPER_MIDNIGHT_DUPLICATE_OBSERVATION")
-    rows = []
-    initial = {r.profile.key: r.initial_wallet for r in policy.instruments}
-    for pool in policy.pools:
-        if pool.venue is not venue:
-            continue
-        price = prices.get((venue, pool.pool_id))
-        if price is None or price.utc_ns != day:
-            raise FinancialError("PAPER_MIDNIGHT_POOL_OBSERVATION_MISSING")
-        members = [(key, core) for key, core in opening.items() if _pool_for_core(pool, core)]
-        flows = [
-            f.amount
-            for f in inputs.flows
-            if (f.venue, f.pool_id) == (venue, pool.pool_id) and f.utc_ns < day
-        ]
-        wallet = _sum(
-            [
-                pool.wallet,
-                *flows,
-                *[_exact(Fraction(core.wallet) - Fraction(initial[key])) for key, core in members],
-            ]
-        )
-        pnl = []
-        for key, core in members:
-            if core.quantity:
-                if key not in marks:
-                    raise FinancialError("PAPER_MIDNIGHT_POSITION_MARK_MISSING")
-                pnl.append(core.unrealized(marks[key]))
-        rows.append(
-            PaperPool(
-                pool_id=pool.pool_id,
-                wallet_balance=wallet,
-                margin_balance=_sum([wallet, *pnl]),
-                usd_price=price.usd_price,
-                coin_collateral=pool.segment is ContractVenue.COIN_M,
-            )
-        )
-    return _equity(tuple(rows))
+    return _cash_sum(
+        [
+            _opening_pool(pool, policy, opening, inputs, evidence, root, genesis)
+            for pool in policy.pools
+            if pool.venue is venue
+        ],
+        _cash_zero("USD", USD, root, inputs.utc_ns),
+    )
+
+
+def _fast_after(
+    quantity: Decimal, amount: Decimal, *, fast: bool, entered: bool
+) -> tuple[Decimal, bool]:
+    after = _sum([quantity, amount])
+    if not after:
+        return after, False
+    if not quantity or (after > 0) != (quantity > 0):
+        return after, entered
+    if (quantity > 0) == (amount > 0):
+        return after, fast or entered
+    return after, fast
 
 
 def _fast_cash(
@@ -1050,21 +1314,28 @@ def _fast_cash(
     inputs: PaperFinancialInputs,
     previous: PaperFinancialCut | None,
     day: int,
-) -> Decimal:
+    root: str,
+) -> PaperCashAmount:
     terms = {r.dispatch_key: r for r in inputs.intents}
     old = {} if previous is None else {r.profile.key: r for s in previous.states for r in s.engines}
     values = []
     if previous is not None and previous.day_start_utc_ns == day:
         values.append(
-            next(v.fast_realized_pnl_usd for v in previous.account.venues if v.venue is venue)
+            _native_cash(
+                next(
+                    v.fast_realized_pnl_usd
+                    for v in previous.account_graph.venues
+                    if v.venue is venue
+                )
+            ).at(root=root, utc=inputs.utc_ns)
         )
     for key, core in cores.items():
         if core.profile.capabilities.scope.venue_id is not venue:
             continue
         prior = old.get(key)
         count = 0 if prior is None else len(prior.fills)
-        price = next(
-            p.usd_price
+        quote = next(
+            p
             for p in inputs.prices
             if p.venue is venue and p.pool_id == f"{key.segment.value}:{core.profile.margin_asset}"
         )
@@ -1079,31 +1350,78 @@ def _fast_cash(
             if index >= count and fill.liquidation and any(r.amount != 0 for r in new_income):
                 funding_fast = fast
             if index >= count and fill.utc_ns >= day and (fast or entered_fast):
+                identity = "PAPERF-" + key.text + "-" + str(index + 1)
+                realized = _cash_value(
+                    fill.realized_pnl,
+                    "FAST_REALIZED:" + identity,
+                    identity,
+                    fill.utc_ns,
+                    root,
+                    _CashContext(
+                        root,
+                        inputs.utc_ns,
+                        core.profile.margin_asset,
+                        asset_dimensions(core.profile.margin_asset),
+                    ),
+                )
+                commission = _cash_value(
+                    fill.commission,
+                    "FAST_COMMISSION:" + identity,
+                    identity,
+                    fill.utc_ns,
+                    root,
+                    _CashContext(
+                        root,
+                        inputs.utc_ns,
+                        core.profile.margin_asset,
+                        asset_dimensions(core.profile.margin_asset),
+                    ),
+                )
                 values.append(
-                    _exact(
-                        (Fraction(fill.realized_pnl) - Fraction(fill.commission)) * Fraction(price)
+                    _fx(
+                        _cash_op(realized, commission, "SUB"),
+                        quote.usd_price,
+                        quote.source,
+                        quote.utc_ns,
+                        root,
+                        identity="CUT:" + quote.venue.value + ":" + quote.pool_id,
                     )
                 )
             amount = (
                 fill.quantity if order.request.side is Side.BUY else fill.quantity.copy_negate()
             )
-            after = _sum([quantity, amount])
-            if not after:
-                fast = False
-            elif not quantity or (after > 0) != (quantity > 0):
-                fast = entered_fast
-            elif (quantity > 0) == (amount > 0):
-                fast = fast or entered_fast
-            quantity = after
+            quantity, fast = _fast_after(quantity, amount, fast=fast, entered=entered_fast)
         if funding_fast is None:
             funding_fast = fast
         if funding_fast:
-            values.extend(
-                _exact(Fraction(r.amount) * Fraction(price))
-                for r in core.income[income_count:]
-                if r.utc_ns >= day
-            )
-    return _sum(values)
+            for income in core.income[income_count:]:
+                if income.utc_ns < day:
+                    continue
+                identity = key.text + ":" + str(income.transaction_id)
+                income_amount = _cash_value(
+                    income.amount,
+                    "FAST_FUNDING:" + identity,
+                    identity,
+                    income.utc_ns,
+                    root,
+                    _CashContext(
+                        root,
+                        inputs.utc_ns,
+                        core.profile.margin_asset,
+                        asset_dimensions(core.profile.margin_asset),
+                    ),
+                )
+                values.append(
+                    _fx(
+                        income_amount,
+                        quote.usd_price,
+                        quote.source,
+                        quote.utc_ns,
+                        root,
+                        identity="CUT:" + quote.venue.value + ":" + quote.pool_id,
+                    )
+                )
+    return _cash_sum(values, _cash_zero("USD", USD, root, inputs.utc_ns))
 
 
 def _venue_account(
@@ -1113,54 +1431,129 @@ def _venue_account(
     cores: dict[InstrumentKey, VenueCore],
     ledgers: tuple[PaperPoolLedger, ...],
     previous: PaperFinancialCut | None,
-    day: int,
+    binding: tuple[str, int],
 ) -> PaperVenueAccount:
+    root, genesis = binding
+    day = inputs.utc_ns // _DAY_NS * _DAY_NS
     pools = tuple(
         PaperPool(
             pool_id=r.pool_id,
-            wallet_balance=r.wallet,
-            margin_balance=r.margin,
+            wallet_balance=r.wallet_terms,
+            margin_balance=r.margin_terms,
             usd_price=r.usd_price,
-            coin_collateral=next(
-                p for p in policy.pools if (p.venue, p.pool_id) == (venue, r.pool_id)
-            ).segment
-            is ContractVenue.COIN_M,
+            coin_collateral=r.segment is ContractVenue.COIN_M,
         )
         for r in ledgers
         if r.venue is venue
     )
-    equity = _equity(pools)
+    equity = _equity(pools, inputs, root, venue)
     prior = (
-        None if previous is None else next(r for r in previous.account.venues if r.venue is venue)
+        None
+        if previous is None
+        else next(r for r in previous.account_graph.venues if r.venue is venue)
     )
-    seed = _exact(
-        sum(
-            (Fraction(p.wallet) * Fraction(p.usd_price) for p in policy.pools if p.venue is venue),
-            Fraction(0),
+    zero = _cash_zero("USD", USD, root, inputs.utc_ns)
+    seeds = []
+    for pool in policy.pools:
+        if pool.venue is not venue:
+            continue
+        amount = _cash_value(
+            pool.wallet,
+            "SEED_USD:" + pool.seed_id,
+            pool.seed_id,
+            genesis,
+            policy_hash(policy),
+            _CashContext(root, inputs.utc_ns, pool.asset, asset_dimensions(pool.asset)),
         )
-    )
+        seeds.append(
+            _fx(
+                amount,
+                pool.usd_price,
+                "GENESIS:" + pool.seed_id,
+                genesis,
+                policy_hash(policy),
+                identity="GENESIS:" + pool.seed_id,
+            )
+        )
+    seed = _cash_sum(seeds, zero)
     old_ids = set() if previous is None else {f.flow_id for f in previous.inputs.flows}
     fresh_flows = [f for f in inputs.flows if f.venue is venue and f.flow_id not in old_ids]
-    flow_usd = _exact(
-        sum((Fraction(f.amount) * Fraction(f.usd_price) for f in fresh_flows), Fraction(0))
+    flow_values = [
+        _fx(
+            _cash_value(
+                f.amount,
+                "NAV_FLOW:" + f.flow_id,
+                f.source,
+                f.utc_ns,
+                root,
+                _CashContext(
+                    root,
+                    inputs.utc_ns,
+                    next(
+                        p.asset for p in policy.pools if (p.venue, p.pool_id) == (venue, f.pool_id)
+                    ),
+                    asset_dimensions(
+                        next(
+                            p.asset
+                            for p in policy.pools
+                            if (p.venue, p.pool_id) == (venue, f.pool_id)
+                        )
+                    ),
+                ),
+            ),
+            f.usd_price,
+            f.source,
+            f.utc_ns,
+            root,
+            identity="FLOW:" + f.flow_id,
+        )
+        for f in fresh_flows
+    ]
+    flow_usd = _cash_sum(flow_values, zero)
+    nav_dims = nav_dimensions(venue.value)
+    rate_dims = tuple(sorted((*USD, *((name, -power) for name, power in nav_dims))))
+    one = PaperCashAmount.identity(
+        one=True, unit="USD/NAV:" + venue.value, dimensions=rate_dims, root=root, utc=inputs.utc_ns
     )
-    units = seed if prior is None else prior.nav_units
+    units = (
+        _cash_op(seed, one, "DIV", unit="NAV:" + venue.value)
+        if prior is None
+        else _native_cash(prior.nav_units).at(root=root, utc=inputs.utc_ns)
+    )
     if fresh_flows:
-        before_flow = _exact(Fraction(equity) - Fraction(flow_usd))
-        if before_flow <= 0:
+        before = _cash_op(equity, flow_usd, "SUB")
+        if before.fraction() <= 0:
             raise FinancialError("PAPER_INSOLVENT_FLOW_NEEDS_EXPLICIT_NAV_REBASE")
-        with localcontext(_MATH):
-            units += flow_usd / (before_flow / units)
-    if units <= 0:
+        nav_before = _cash_op(before, units, "DIV", unit=one.unit)
+        units = _cash_op(units, _cash_op(flow_usd, nav_before, "DIV", unit=units.unit), "ADD")
+    if units.fraction() <= 0:
         raise FinancialError("PAPER_NAV_UNITS_MUST_REMAIN_POSITIVE")
-    with localcontext(_MATH):
-        nav = equity / units
-    hwm = max(Decimal(1) if prior is None else prior.hwm_nav, nav)
-    start = seed if prior is None else prior.day_start_equity_usd
+    nav = _cash_op(equity, units, "DIV", unit=one.unit)
+    old_hwm = one if prior is None else _native_cash(prior.hwm_nav).at(root=root, utc=inputs.utc_ns)
+    hwm = old_hwm if old_hwm.fraction() >= nav.fraction() else nav
+    # Match GR1 rest-expiry HWM reset; nonpositive NAV cannot replace its positive basis.
+    if (
+        prior is not None
+        and prior.drawdown_rest_until_ns is not None
+        and prior.drawdown_rest_until_ns <= inputs.utc_ns
+        and nav.fraction() > 0
+    ):
+        hwm = nav
+    start = (
+        seed
+        if prior is None
+        else _native_cash(prior.day_start_equity_usd).at(root=root, utc=inputs.utc_ns)
+    )
     if previous is not None and day != previous.day_start_utc_ns:
-        start = _day_opening(venue, inputs, policy, day, cores)
-    start = _sum([start, flow_usd])
-    reference = _sum([seed if prior is None else prior.reference_capital_usd, flow_usd])
+        start = _day_opening(venue, inputs, policy, day, cores, root, genesis)
+    start = _cash_op(start, flow_usd, "ADD")
+    reference = _cash_op(
+        seed
+        if prior is None
+        else _native_cash(prior.reference_capital_usd).at(root=root, utc=inputs.utc_ns),
+        flow_usd,
+        "ADD",
+    )
     terms = {r.dispatch_key: r for r in inputs.intents}
     forecasts = {r.key: r for r in inputs.funding}
     positions: list[PaperPosition] = []
@@ -1185,7 +1578,7 @@ def _venue_account(
         hwm_nav=hwm,
         nav_units=units,
         reference_capital_usd=reference,
-        fast_realized_pnl_usd=_fast_cash(venue, cores, inputs, previous, day),
+        fast_realized_pnl_usd=_fast_cash(venue, cores, inputs, previous, day, root),
         daily_latch=False if prior is None or new_day else prior.daily_latch,
         fast_latch=False if prior is None or new_day else prior.fast_latch,
         drawdown_rest_until_ns=None if prior is None else prior.drawdown_rest_until_ns,
@@ -1293,10 +1686,12 @@ def derive_financial(
     _validate_inputs(policy, states, inputs)
     _economic_cut(previous, states, transition)
     cores = _engines(policy, states, inputs.utc_ns)
-    ledgers = _ledger(policy, cores, inputs, sha256(encode_transition(transition)).hexdigest())
+    root = sha256(encode_transition(transition)).hexdigest()
+    genesis = inputs.utc_ns if previous is None else previous.genesis_utc_ns
+    ledgers = _ledger(policy, cores, inputs, root, genesis)
     day = inputs.utc_ns // _DAY_NS * _DAY_NS
     venues = tuple(
-        _venue_account(v, policy, inputs, cores, ledgers, previous, day)
+        _venue_account(v, policy, inputs, cores, ledgers, previous, (root, genesis))
         for v in sorted({p.venue for p in policy.pools}, key=lambda x: x.value)
     )
     account = PaperAccount(
@@ -1305,12 +1700,12 @@ def derive_financial(
         as_of_ns=inputs.utc_ns,
         facts_seq=1 if previous is None else previous.revision + 1,
         registered_authorities=inputs.registered_authorities,
-        total_latch=False if previous is None else previous.account.total_latch,
+        total_latch=False if previous is None else previous.account_graph.total_latch,
         fast_latch_total=False
         if previous is None or day != previous.day_start_utc_ns
-        else previous.account.fast_latch_total,
+        else previous.account_graph.fast_latch_total,
     )
-    facts = paper_guard_facts(account, policy.ceilings, policy.steps, None)
+    facts = paper_financial_latches(account, policy.ceilings, policy.steps)
     venues = tuple(
         PaperVenueAccount(
             **{
@@ -1343,7 +1738,8 @@ def derive_financial(
         transition_sha256=sha256(encode_transition(transition)).hexdigest(),
         inputs=inputs,
         states=states,
-        account=account,
+        account_graph=account,
+        genesis_utc_ns=genesis,
         pools=ledgers,
         instruments=tuple(
             PaperInstrumentLedger(
@@ -1388,4 +1784,4 @@ def financial_guard(
     checked = decode_financial(encode_financial(cut))
     if checked.policy_sha256 != policy_hash(policy) or checked.unpublished_scopes:
         raise FinancialError("PAPER_FINANCIAL_COMPLETE_COMMITTED_SCOPE_REQUIRED")
-    return paper_guard_facts(checked.account, policy.ceilings, policy.steps, canary)
+    return paper_guard_facts(checked.account_graph, policy.ceilings, policy.steps, canary)

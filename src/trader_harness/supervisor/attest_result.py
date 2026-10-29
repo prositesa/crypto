@@ -1,9 +1,20 @@
 """Build a runner result only from an authenticated CallOutput and verified bytes."""
 
+from dataclasses import dataclass
+
 from pydantic import ValidationError
 
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_cli import RunnerStop, classify, parse_stdout
+from trader_domain.brain_cli import (
+    AuthStatus,
+    RunnerStop,
+    classify,
+    parse_status,
+    parse_stdout,
+    version_of,
+    version_reason,
+)
+from trader_domain.brain_specs import StatusParser, spec_of
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
 from trader_domain.clock import Clock
 from trader_harness.supervisor.attest_output import (
@@ -15,6 +26,79 @@ from trader_harness.supervisor.attest_output import (
 )
 
 _NS_PER_MS = 1_000_000
+
+
+@dataclass(frozen=True, slots=True)
+class ProbeOutput:
+    """Verified bytes of a STATUS/VERSION probe, never a fabricated decision result."""
+
+    output: CallOutput
+    stdout: bytes
+    stderr: bytes
+
+    def __post_init__(self) -> None:
+        if type(self.output) is not CallOutput or type(self.output.kind) is not RunKind:
+            raise AttestOutputError("a native STATUS/VERSION output is required")
+        if self.output.kind not in (RunKind.STATUS, RunKind.VERSION):
+            raise AttestOutputError("a native STATUS/VERSION output is required")
+        if self.output.attested or digest(self.stdout) != self.output.stdout_sha256:
+            raise AttestOutputError("invalid probe output or stdout digest")
+        if digest(self.stderr) != self.output.stderr_sha256:
+            raise AttestOutputError("invalid probe stderr digest")
+        if (
+            len(self.stdout) != self.output.stdout_bytes
+            or len(self.stderr) != self.output.stderr_bytes
+        ):
+            raise AttestOutputError("probe section sizes differ from the output")
+
+    @property
+    def provider(self) -> ProviderId:
+        return ProviderId(self.output.provider_id)
+
+    def auth_status(self) -> AuthStatus:
+        if self.output.kind is not RunKind.STATUS:
+            raise AttestOutputError("auth status requires a STATUS output")
+        spec = spec_of(self.provider)
+        try:
+            data = (
+                self.stderr
+                if spec.status_parser is StatusParser.CODEX_LOGIN_STATUS
+                else self.stdout
+            )
+            text = data.decode("utf-8")
+        except UnicodeError:
+            return AuthStatus(
+                signed_in=None,
+                auth_method=None,
+                api_provider=None,
+                plan=None,
+                reason=BrainReason.CLI_ERROR,
+            )
+        return parse_status(self.provider, text)
+
+    def version(self) -> str | None:
+        if self.output.kind is not RunKind.VERSION:
+            raise AttestOutputError("a version requires a VERSION output")
+        try:
+            text = self.stdout.decode("utf-8")
+        except UnicodeError:
+            return None
+        return version_of(spec_of(self.provider), text)
+
+    def version_reason(self) -> BrainReason | None:
+        if (
+            self.output.exit_code != 0
+            or self.output.signal is not None
+            or self.output.stop is not None
+        ):
+            return BrainReason.CLI_ERROR
+        if self.output.kind is not RunKind.VERSION:
+            raise AttestOutputError("a version reason requires a VERSION output")
+        try:
+            text = self.stdout.decode("utf-8")
+        except UnicodeError:
+            return BrainReason.CLI_ERROR
+        return version_reason(spec_of(self.provider), text)
 
 
 def result_from_output(

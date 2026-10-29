@@ -62,7 +62,7 @@ def test_probe_run_kind_is_explicit_but_status_and_version_stay_unmapped() -> No
     )
     assert probe.kind is RunKind.PROBE
     for kind in (RunKind.STATUS, RunKind.VERSION):
-        with pytest.raises(ClientHeldError, match="mapping is not installed"):
+        with pytest.raises(ClientHeldError, match="probe_only"):
             CallContext(
                 ProviderId.CLAUDE_CLI,
                 1131,
@@ -71,6 +71,30 @@ def test_probe_run_kind_is_explicit_but_status_and_version_stay_unmapped() -> No
                 kind,
                 probe_request(),
             )
+
+
+def test_status_and_version_require_the_explicit_probe_only_boundary() -> None:
+    for kind in (RunKind.STATUS, RunKind.VERSION):
+        context = CallContext(
+            ProviderId.CODEX_CLI,
+            1133,
+            "probe1",
+            "episode1",
+            kind,
+            probe_request(model_id="gpt-5.2"),
+            probe_only=True,
+        )
+        assert context.probe_only
+    with pytest.raises(ClientHeldError, match="requires STATUS/VERSION"):
+        CallContext(
+            ProviderId.CODEX_CLI,
+            1133,
+            "call1",
+            "episode1",
+            RunKind.FORECASTER,
+            call_request(model_id="gpt-5.2"),
+            probe_only=True,
+        )
 
 
 def test_prespawn_refusal_maps_to_a_typed_runner_admission_refusal() -> None:

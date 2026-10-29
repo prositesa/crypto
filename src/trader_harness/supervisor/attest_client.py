@@ -29,7 +29,7 @@ from trader_domain.brain_ids import AccountId
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, CallPurpose
 from trader_domain.clock import Clock
 from trader_harness.supervisor import attest_output
-from trader_harness.supervisor.attest_result import result_from_output
+from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
 
 CallKind = attest_output.CallKind
 RunKind = attest_output.RunKind
@@ -221,6 +221,7 @@ class CallContext:
     kind: CallKind | RunKind
     request: BrainCallRequest = field(repr=False)
     schema_json: str | None = field(default=None, repr=False)
+    probe_only: bool = False
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -235,10 +236,13 @@ class CallContext:
     def _check_invocation(self) -> None:
         if type(self.provider_id) is not ProviderId or type(self.kind) not in (CallKind, RunKind):
             raise ClientHeldError("invalid explicit invocation context")
-        if _uid(self.runner_uid) not in _RUNNER_UIDS:
+        if _uid(self.runner_uid) not in _RUNNER_UIDS or type(self.probe_only) is not bool:
             raise ClientHeldError("invalid explicit invocation context")
-        if type(self.kind) is RunKind and self.kind in (RunKind.STATUS, RunKind.VERSION):
-            raise ClientHeldError("STATUS/VERSION result mapping is not installed")
+        probe_kind = type(self.kind) is RunKind and self.kind in (RunKind.STATUS, RunKind.VERSION)
+        if probe_kind and (not self.probe_only or self.request.purpose is not CallPurpose.PROBE):
+            raise ClientHeldError("STATUS/VERSION requires explicit probe_only")
+        if self.probe_only and not probe_kind:
+            raise ClientHeldError("probe_only requires STATUS/VERSION")
         decision_kind = type(self.kind) is CallKind or self.kind in (
             RunKind.FORECASTER,
             RunKind.ADVISOR,
@@ -267,6 +271,7 @@ class CallContext:
             self.episode_id,
             self.kind,
             self.schema_json,
+            self.probe_only,
         )
 
     def require(self, request: BrainCallRequest) -> None:
@@ -498,7 +503,7 @@ class AttestFaultClient:
 
     async def execute(
         self, request: BrainCallRequest
-    ) -> AuthenticatedCallFault | BrainCallResult | attest_output.PreSpawnFault:
+    ) -> AuthenticatedCallFault | BrainCallResult | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         context.require(request)
         if self._used:
@@ -699,7 +704,7 @@ class AttestCallClient(AttestFaultClient):
 
     async def execute(
         self, request: BrainCallRequest
-    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault:
+    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         context.require(request)
         if self._used:
@@ -713,9 +718,19 @@ class AttestCallClient(AttestFaultClient):
         self._used = True
         return await self._exchange(request, payload, seconds)
 
+    async def execute_probe(
+        self, request: BrainCallRequest
+    ) -> ProbeOutput | AuthenticatedCallFault | attest_output.PreSpawnFault:
+        if not self._context.probe_only:
+            raise ClientHeldError("explicit STATUS/VERSION probe context required")
+        value = await self.execute(request)
+        if isinstance(value, ProbeOutput | AuthenticatedCallFault | attest_output.PreSpawnFault):
+            return value
+        raise ClientHeldError("probe did not return a probe output")
+
     async def _exchange(
         self, request: BrainCallRequest, payload: bytes, seconds: float
-    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault:
+    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         writer: asyncio.StreamWriter | None = None
         descriptors: list[int] = []
@@ -742,6 +757,8 @@ class AttestCallClient(AttestFaultClient):
                     finally:
                         os.close(descriptors[0])
                     descriptors.clear()
+                    if context.probe_only:
+                        return ProbeOutput(output, stdout, stderr)
                     return result_from_output(request, output, stdout, stderr, self._clock)
                 if descriptors:
                     raise ClientHeldError("this reply must not carry a descriptor")

@@ -8,7 +8,7 @@ from tests.unit.brain.test_cli_parsers_codex import ANSWER, _ok_stream
 from tests.unit.brain.test_wire import STARTED_NS, call_request
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import CODEX_SPEC
-from trader_domain.brain_wire import BrainCallResult, CallOutcome
+from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
 from trader_domain.clock import ManualClock
 from trader_harness.supervisor.attest_output import (
     AttestOutputError,
@@ -17,7 +17,7 @@ from trader_harness.supervisor.attest_output import (
     RunKind,
     digest,
 )
-from trader_harness.supervisor.attest_result import result_from_output
+from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
 
 
 def output(kind: CallKind | RunKind = RunKind.FORECASTER) -> CallOutput:
@@ -103,3 +103,42 @@ def test_status_and_version_have_no_fabricated_call_result(kind: RunKind) -> Non
             b"",
             ManualClock(STARTED_NS + 4_000_000_000),
         )
+
+
+def probe_output(kind: RunKind, stdout: bytes, stderr: bytes) -> ProbeOutput:
+    base = output(kind)
+    checked = dataclasses.replace(
+        base,
+        stdout_bytes=len(stdout),
+        stdout_sha256=digest(stdout),
+        stderr_bytes=len(stderr),
+        stderr_sha256=digest(stderr),
+    )
+    return ProbeOutput(checked, stdout, stderr)
+
+
+def test_version_probe_uses_the_pinned_version_and_rejects_another() -> None:
+    value = probe_output(RunKind.VERSION, b"codex-cli 0.162.1\n", b"")
+    assert value.version() == "0.162.1"
+    assert value.version_reason() is None
+    other = probe_output(RunKind.VERSION, b"codex-cli 9.9.9\n", b"")
+    assert other.version_reason() is BrainReason.VERSION_MISMATCH
+
+
+def test_codex_auth_status_is_read_from_stderr() -> None:
+    value = probe_output(RunKind.STATUS, b"", b"Logged in using ChatGPT\n")
+    status = value.auth_status()
+    assert status.signed_in is True
+    assert status.reason is None
+
+
+def test_a_failed_version_process_is_not_a_version_pass() -> None:
+    base = output(RunKind.VERSION)
+    failed = dataclasses.replace(
+        base,
+        exit_code=1,
+        stdout_bytes=len(b"codex-cli 0.162.1\n"),
+        stdout_sha256=digest(b"codex-cli 0.162.1\n"),
+    )
+    value = ProbeOutput(failed, b"codex-cli 0.162.1\n", b"")
+    assert value.version_reason() is BrainReason.CLI_ERROR

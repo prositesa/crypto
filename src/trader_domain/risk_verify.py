@@ -19,7 +19,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal
 from fractions import Fraction
-from hashlib import sha256
 from math import ceil, floor, gcd
 from typing import TYPE_CHECKING, Protocol
 
@@ -37,11 +36,11 @@ from trader_domain.guard_wire import (
     CeilingKey,
     PermissionState,
     VenueSwitchState,
-    encode,
 )
 from trader_domain.market_models import SessionType
 from trader_domain.market_quality import DataState, GlobalState
 from trader_domain.paper_config import PaperConfigKeyOrigin, PaperFeeSelection
+from trader_domain.risk_ceilings import guard_snapshot_hash
 from trader_domain.risk_inputs import (
     AccountState,
     BracketBasis,
@@ -59,6 +58,7 @@ from trader_domain.risk_inputs import (
     SettlementPool,
     TradeOutcome,
     VenueStateName,
+    pool_fraction,
 )
 from trader_domain.risk_intent import (
     IntentAction,
@@ -311,7 +311,7 @@ def _settlement_plain_equity(
             indexes[mapping.coin] = (at, price)
     equity = _ZERO
     for pool in account.pools:
-        amount = min(_f(pool.wallet_balance), _f(pool.margin_balance))
+        amount = min(pool_fraction(pool, "wallet_balance"), pool_fraction(pool, "margin_balance"))
         if pool.asset not in _STABLE:
             at, index = indexes[pool.asset]
             _require(0 <= inputs.now_utc_ns - at <= policy.book_terms.max_price_age_ns)
@@ -942,7 +942,12 @@ class _Check:
                 (
                     _down(
                         self._usd(
-                            p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue
+                            p.asset,
+                            min(
+                                pool_fraction(p, "wallet_balance"),
+                                pool_fraction(p, "margin_balance"),
+                            ),
+                            venue=p.venue,
                         )
                     )
                     for p in own.pools
@@ -953,7 +958,9 @@ class _Check:
             (
                 _down(
                     self._usd(
-                        p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue
+                        p.asset,
+                        min(pool_fraction(p, "wallet_balance"), pool_fraction(p, "margin_balance")),
+                        venue=p.venue,
                     )
                 )
                 for p in account.pools
@@ -1195,7 +1202,7 @@ class _Check:
                 continue
             if pool.asset in _STABLE:
                 continue
-            coin = _f(pool.wallet_balance)
+            coin = pool_fraction(pool, "wallet_balance")
             for position in account.positions:
                 spec = self.specs[position.key]
                 if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE and (
@@ -1824,7 +1831,10 @@ class _Check:
                         _down(
                             self._usd(
                                 p.asset,
-                                min(_f(p.wallet_balance), _f(p.margin_balance)),
+                                min(
+                                    pool_fraction(p, "wallet_balance"),
+                                    pool_fraction(p, "margin_balance"),
+                                ),
                                 venue=p.venue,
                             )
                         )
@@ -1876,7 +1886,9 @@ class _Check:
             for p in account.pools
             if p.venue is self.spec.venue and p.asset == self.spec.margin_asset
         )
-        available = self._usd(pool.asset, _f(pool.available_balance), venue=pool.venue)
+        available = self._usd(
+            pool.asset, pool_fraction(pool, "available_balance"), venue=pool.venue
+        )
         for reserve in self.inputs.reservations:
             if (
                 not reserve.dispatched
@@ -2315,7 +2327,7 @@ class _Check:
                 index = self._usd(pool.asset, Fraction(1), venue=pool.venue)
                 old = max(_ZERO, index - min(before)) if before else _ZERO
                 after = max(_ZERO, index - min([*before, *pending]))
-                wallet = _f(pool.wallet_balance)
+                wallet = pool_fraction(pool, "wallet_balance")
                 _require(wallet >= 0)
                 result += _up(wallet * max(_ZERO, after - old) * (1 + allowance))
         return result
@@ -2351,7 +2363,7 @@ class _Check:
             and provenance.reference_symbol == self.intent.reference_symbol
         )
         _require(provenance.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256)
-        _require(provenance.guard_snapshot_sha256 == sha256(encode(guard)).hexdigest())
+        _require(provenance.guard_snapshot_sha256 == guard_snapshot_hash(guard))
         _require(
             provenance.guard_facts_seq == guard.facts_seq
             and provenance.bracket_sha256 == bound.bracket_sha256

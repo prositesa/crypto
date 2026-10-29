@@ -88,12 +88,14 @@ from trader_domain.risk_ceilings import (
     FenceLeg,
     FenceLeverageCase,
     FenceRiskCase,
+    PaperNativeGuardFacts,
     fence_form,
     fence_funding,
     fence_gap,
     fence_headroom,
     fence_leverage,
     fence_risk,
+    guard_snapshot_hash,
 )
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_inputs import (
@@ -110,6 +112,7 @@ from trader_domain.risk_inputs import (
     authority_admissible,
     best_bracket_table,
     liquidity_input_admissible,
+    pool_fraction,
     venue_binding_code,
 )
 from trader_domain.risk_intent import (
@@ -356,7 +359,7 @@ class EvaluationPolicy:
     gate_codes: tuple[RiskCode, ...]
     downward_multipliers: tuple[Decimal, ...]
     ceiling: CeilingView | None
-    guard: GuardFacts | None
+    guard: GuardFacts | PaperNativeGuardFacts | None
     guard_leverage: GuardLeverageBound | None
     fence_margin: Decimal
     fast: bool
@@ -402,9 +405,7 @@ class EvaluationPolicy:
             "ceiling_snapshot_hash": None
             if self.ceiling is None
             else sha256(encode(self.ceiling)).hexdigest(),
-            "guard_snapshot_hash": None
-            if self.guard is None
-            else sha256(encode(self.guard)).hexdigest(),
+            "guard_snapshot_hash": None if self.guard is None else guard_snapshot_hash(self.guard),
             "guard_leverage": self.guard_leverage,
             "fence_margin": self.fence_margin,
             "fast": self.fast,
@@ -2974,10 +2975,10 @@ class _EntryCase:
                 index = Fraction(self._usd(pool.asset, _ONE, venue=pool.venue))
                 before = max(Fraction(0), index - min(existing, default=index))
                 after = max(Fraction(0), index - min([*existing, *extras], default=index))
-                _require(pool.wallet_balance >= 0)
+                _require(pool_fraction(pool, "wallet_balance") >= 0)
                 result += Fraction(
                     _up(
-                        Fraction(pool.wallet_balance)
+                        pool_fraction(pool, "wallet_balance")
                         * max(Fraction(0), after - before)
                         * (1 + allowance)
                     )
@@ -3894,7 +3895,7 @@ class _EntryCase:
                 declared_stop=self.raw_stop,
                 worst_entry_price=self.price,
                 ceiling_set_sha256=self.ceiling.sha256,
-                guard_snapshot_sha256=sha256(encode(self.guard)).hexdigest(),
+                guard_snapshot_sha256=guard_snapshot_hash(self.guard),
                 guard_facts_seq=self.guard.facts_seq,
                 mark_event_ms=self.market.mark.as_of_utc_ns // 1_000_000,
                 bracket_sha256=self.bound.bracket_sha256,
@@ -3982,7 +3983,7 @@ class _EntryCase:
             declared_stop=self.raw_stop,
             worst_entry_price=self.mark,
             ceiling_set_sha256=self.ceiling.sha256,
-            guard_snapshot_sha256=sha256(encode(self.guard)).hexdigest(),
+            guard_snapshot_sha256=guard_snapshot_hash(self.guard),
             guard_facts_seq=self.guard.facts_seq,
             mark_event_ms=mark.as_of_utc_ns // 1_000_000,
             bracket_sha256=self.bound.bracket_sha256,

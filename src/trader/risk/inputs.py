@@ -63,9 +63,19 @@ from trader_domain.paper_config import (
     PaperConfigView,
     PaperFeeSelection,
 )
+
+from trader_domain.paper_financial import PaperNativeProjection
+
 from trader_domain.risk_aggregate import AggregatePolicy, CoinHolding, FastBudget
 from trader_domain.risk_book import BookTerms, RiskScope
-from trader_domain.risk_ceilings import PaperAccount, PaperSteps, paper_guard_snapshot
+from trader_domain.risk_ceilings import (
+    PaperAccount,
+    PaperNativeGuardFacts,
+    PaperSteps,
+    native_guard_record,
+    native_paper_guard_facts,
+    paper_guard_snapshot,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import (
     AggregateContext,
@@ -94,6 +104,7 @@ from trader_domain.risk_inputs import (
     LiveAuthorization,
     MarketFacts,
     MarkSample,
+    NativePaperSource,
     OperatingFacts,
     PriceImpact,
     ReservationView,
@@ -130,6 +141,7 @@ from trader_domain.risk_ports import (
     GuardUnavailable,
     InstrumentSource,
     IntegritySource,
+    NativePaperReader,
     OutcomeReader,
     SessionCalendar,
 )
@@ -274,7 +286,7 @@ class GuardSelection:
 
     book: RiskBook
     ceiling: CeilingView | None
-    guard: GuardFacts | None
+    guard: GuardFacts | PaperNativeGuardFacts | None
     origin: GuardOrigin | None
     leverage: LeverageBoundSource | None
     note: str
@@ -287,7 +299,10 @@ class GuardSelection:
         if (self.guard is None) != (self.origin is None):
             raise ValueError("guard facts and their origin are selected together")
         if self.guard is not None and (
-            type(self.guard) is not GuardFacts
+            (
+                type(self.guard) is not GuardFacts
+                and not (type(self.guard) is PaperNativeGuardFacts and self.book is RiskBook.PAPER)
+            )
             or type(self.origin) is not GuardOrigin
             or self.origin.book is not self.book
             or self.ceiling is None
@@ -377,7 +392,7 @@ class GuardRead:
 
     book: RiskBook
     ceiling: CeilingView | None
-    facts: GuardFacts | None
+    facts: GuardFacts | PaperNativeGuardFacts | None
     origin: GuardOrigin | None
     leverage: LeverageBoundSource | None
     note: str
@@ -1221,7 +1236,7 @@ class PolicyTerms:
         reference_equity: Decimal | None,
         gate_codes: tuple[RiskCode, ...],
         ceiling: CeilingView | None,
-        guard: GuardFacts | None,
+        guard: GuardFacts | PaperNativeGuardFacts | None,
         guard_origin: GuardOrigin | None,
         guard_leverage: GuardLeverageBound | None,
         paper_fee_selection: PaperFeeSelection | None = None,
@@ -1319,6 +1334,7 @@ def _inputs(
     reservations: tuple[ReservationView, ...],
     read: _Read,
     mappings: tuple[CoinMappingFacts, ...],
+    native_paper: NativePaperSource | None = None,
 ) -> RiskInputs:
     """The RiskInputs of one collection; a global fact that was not read is UNKNOWN at the
     moment (L0 reads None as failing), never a favorable default."""
@@ -1360,6 +1376,7 @@ def _inputs(
         book=book,
         now_utc_ns=now_utc_ns,
         accounts=accounts,
+        native_paper=native_paper,
         operating=operating,
         venue_operating=read.venue_operating,
         venue_authorizations=read.authorizations,
@@ -1455,6 +1472,7 @@ class RiskCollector:
         aggregate: AggregatePolicy | None = None,
         aggregate_facts: AggregateFactsReader | None = None,
         settlement: SettlementReader | None = None,
+        native_paper: NativePaperReader | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
@@ -1479,6 +1497,7 @@ class RiskCollector:
             and _optional(aggregate, AggregatePolicy)
             and (aggregate_facts is None or _serves(aggregate_facts, AggregateFactsReader))
             and (settlement is None or _serves(settlement, SettlementReader))
+            and (native_paper is None or _serves(native_paper, NativePaperReader))
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1498,6 +1517,7 @@ class RiskCollector:
         self._aggregate = aggregate
         self._aggregate_facts = aggregate_facts
         self._settlement = settlement
+        self._native_paper_reader = native_paper
 
     def settlement_view(self, book: RiskBook) -> SettlementSourceView | None:
         """Original FX view for KR12 notices even without a USD account; never an input grant."""
@@ -1533,9 +1553,21 @@ class RiskCollector:
         book = intent.book
         # The intent's own venue first: classify_effect and a reduction read nothing else.
         venue = venue_of(intent.venue)
-        own = {venue: self._account(book, venue)}
+        projection = self._capture_native_paper(book)
+        native = None if projection is None else projection.source
+        native_accounts = None if projection is None else projection.accounts
+        native_reservations = (
+            ()
+            if projection is None
+            else reservation_views(projection.cut.inputs.reservation_ledger).views
+        )
+        own = (
+            {venue: self._account(book, venue)}
+            if native_accounts is None
+            else {row.venue_id: row for row in native_accounts}
+        )
         known = tuple(account for account in own.values() if account is not None)
-        view = _inputs(book, _UNREAD_MOMENT, known, (), _Read(), ())
+        view = _inputs(book, _UNREAD_MOMENT, known, native_reservations, _Read(), (), native)
         if classify_effect(intent, view) is IntentEffect.RISK_REDUCING:
             # INV-20 (P4:268): the position and reduce-only validity only. No stored state,
             # ledger, entry source or other venue is read (the engine checks its stamp itself:
@@ -1543,7 +1575,9 @@ class RiskCollector:
             return PreviewPacket(
                 intent=intent,
                 expected=expected,
-                inputs=_inputs(book, self._reduction_moment(), known, (), _Read(), ()),
+                inputs=_inputs(
+                    book, self._reduction_moment(), known, native_reservations, _Read(), (), native
+                ),
                 limits=None,
                 policy=None,
                 derived=None,
@@ -1554,7 +1588,11 @@ class RiskCollector:
             None if offline_guard is None else _offline_preview_read(offline_guard, book)
         )
         reservations = reservation_views(snapshot.ledger).views
-        accounts = self._accounts(book, own)
+        _require(
+            native is None or reservations == native_reservations,
+            "native PAPER financial and risk reservation cuts differ",
+        )
+        accounts = self._accounts(book, own) if native_accounts is None else native_accounts
         terms, guards = self._terms, self._guards
         read = await self._read(
             book, _book_keys(accounts, reservations, intent.instrument_key), accounts
@@ -1566,6 +1604,8 @@ class RiskCollector:
         guard = (
             preview_guard
             if preview_guard is not None
+            else self._native_paper_guard(native, guards, terms, bounds)
+            if native is not None
             else read_guard(
                 book,
                 live_ceilings=guards.live_ceilings,
@@ -1612,7 +1652,7 @@ class RiskCollector:
         return PreviewPacket(
             intent=intent,
             expected=expected,
-            inputs=_inputs(book, now, accounts, reservations, read, mappings),
+            inputs=_inputs(book, now, accounts, reservations, read, mappings, native),
             limits=limits,
             policy=policy,
             derived=None,
@@ -1701,6 +1741,53 @@ class RiskCollector:
         )
         inputs = _inputs(book, stage_a.now_utc_ns, accounts, reservations, read, stage_a.mappings)
         return inputs, _collected_book_terms(self._terms, stage_a)
+
+    def _capture_native_paper(self, book: RiskBook) -> PaperNativeProjection | None:
+        if book is not RiskBook.PAPER or self._native_paper_reader is None:
+            return None
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late source dependency
+            native_paper_projection,
+        )
+
+        projection = native_paper_projection(self._native_paper_reader.capture_source())
+        _require(
+            {row.venue_id for row in projection.accounts} <= set(self._venues),
+            "native PAPER source lacks configured venue read ports",
+        )
+        return projection
+
+    @staticmethod
+    def _native_paper_guard(
+        native: NativePaperSource,
+        guards: GuardSources,
+        terms: PolicyTerms,
+        bounds: Mapping[RiskBook, LeverageBoundSource],
+    ) -> GuardRead:
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late source dependency
+            native_paper_projection,
+        )
+
+        projection = native_paper_projection(native)
+        canary = None if guards.live_facts is None else _last_canary(guards.live_facts)
+        native_facts = native_paper_guard_facts(native, canary)
+        native_guard_record(native_facts)
+        return GuardRead(
+            book=RiskBook.PAPER,
+            ceiling=projection.policy.ceilings,
+            facts=native_facts,
+            origin=GuardOrigin(
+                book=RiskBook.PAPER,
+                source=GuardSource.VIRTUAL_ACCOUNT,
+                virtual_account_hash=native_facts.virtual_account_hash,
+                canary_source=CanarySource.UNAVAILABLE
+                if canary is None
+                else CanarySource.SBOX_LAST,
+                canary_other_venues=None if canary is None else terms.canary_other_venues,
+            ),
+            leverage=bounds.get(RiskBook.PAPER),
+            note="native PAPER same-cut GR1",
+            reason="",
+        )
 
     def _snapshot(self, book: RiskBook, expected: AdmissionStamp) -> BookSnapshot:
         snapshot = self._repository.read(book)

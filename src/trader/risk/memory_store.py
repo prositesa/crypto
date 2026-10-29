@@ -40,8 +40,10 @@ from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeGuard
 from pydantic import BaseModel, TypeAdapter
 
 from trader.risk.cash import (
+    NativePendingOverlap,
     OpeningCashRequirement,
     PayingPool,
+    native_paper_pending_overlap,
     opening_cash_requirement_from_context,
     rederived_native_amount,
 )
@@ -84,9 +86,16 @@ from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, Offse
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.paper_config import PaperFeeSelection
+from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import Count, FeeRates, ReservationView
+from trader_domain.risk_inputs import (
+    Count,
+    FeeRates,
+    PaperPoolBalance,
+    ReservationView,
+    pool_fraction,
+)
 from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import (
     AuditSink,
@@ -107,7 +116,11 @@ from trader_domain.risk_records import (
     plain_object,
     verify_chain,
 )
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import (
+    DecisionContextV2,
+    DecisionContextV3,
+    decode_decision_context,
+)
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationConflict,
@@ -262,6 +275,24 @@ class CashPublication:
 
 
 @dataclass(frozen=True, slots=True)
+class PaperCashPublication:
+    """Native PAPER exact cash calculation evidence, never publication authority.
+
+    Raw available cash remains intact. Credits cite uniquely matched pending IM;
+    comparing total against raw plus credits charges max(IM,H) exactly once.
+    """
+
+    before: AdmissionStamp
+    baseline_record_hash: str
+    requirement: OpeningCashRequirement
+    prior_holds: tuple[CashHoldView, ...]
+    available_native: Fraction
+    held_native: Fraction
+    total_native: Fraction
+    pending_overlaps: tuple[NativePendingOverlap, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class DecisionReceipt:
     """The original committed result. Retry never renews its TTL or coordinates."""
 
@@ -274,7 +305,7 @@ class DecisionReceipt:
     context: ContextBinding | None
     states_after: tuple[RiskState, ...]
     ledger_after: ReservationLedger
-    cash: CashPublication | None
+    cash: CashPublication | PaperCashPublication | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -355,7 +386,7 @@ class CashBudgetRejected:
     reason: RiskCode | Literal["SOURCE_CHANGED"]
     detail: str
     paying_pool: PayingPool | None
-    available_native: Decimal | None
+    available_native: Decimal | Fraction | None
     held_native: Fraction | None
     new_native: Decimal | None
     baseline_record_hash: str
@@ -757,7 +788,9 @@ def _cash_views(book: _Book) -> tuple[CashHoldView, ...]:
     )
 
 
-def _cash_copy(value: CashPublication | None) -> CashPublication | None:
+def _cash_copy(
+    value: CashPublication | PaperCashPublication | None,
+) -> CashPublication | PaperCashPublication | None:
     if value is None:
         return None
     original = value.requirement
@@ -779,6 +812,66 @@ def _cash_copy(value: CashPublication | None) -> CashPublication | None:
     held, total = _fraction(value.held_native), _fraction(value.total_native)
     if held is None or total is None:
         raise InvalidCommit("cash publication requires exact nonnegative amounts")
+    if type(value) is PaperCashPublication:
+        available = _fraction(value.available_native)
+        if available is None or requirement.paying_pool.book is not RiskBook.PAPER:
+            raise InvalidCommit("native cash requires exact nonnegative PAPER cash")
+        context = decode_decision_context(
+            requirement.context_bytes, expected_context_hash=requirement.expected_context_hash
+        )
+        if type(context) is not DecisionContextV3:
+            raise InvalidCommit("native cash requires its original v3 evidence")
+        cut = native_paper_projection(context.payload.native_paper).cut
+        if available != _available_native(
+            context, requirement.paying_pool
+        ) or total != held + Fraction(requirement.native_amount):
+            raise InvalidCommit("native cash budget changed its exact captured operands")
+        identities = [row.reservation_id for row in value.pending_overlaps]
+        if len(set(identities)) != len(identities):
+            raise InvalidCommit("native pending margin cannot be credited twice")
+        copied = []
+        for overlap in value.pending_overlaps:
+            charged = tuple(
+                hold.native_amount
+                for hold in value.prior_holds
+                if hold.reservation_id == overlap.reservation_id
+                and hold.paying_pool == requirement.paying_pool
+            )
+            if charged != (overlap.charged_hold,):
+                raise InvalidCommit("native cash overlap changed its independently proved hold")
+            items = tuple(
+                item
+                for item in cut.inputs.reservation_ledger.items
+                if item.spec.original.reservation_id == overlap.reservation_id
+            )
+            if len(items) != 1:
+                raise InvalidCommit("native cash credit lost its original reservation")
+            credit = native_paper_pending_overlap(
+                context, requirement.paying_pool, items[0], overlap.charged_hold
+            )
+            if credit is None or credit != overlap:
+                raise InvalidCommit("native cash credit changed its original source")
+            copied.append(credit)
+        return PaperCashPublication(
+            _stamp(value.before),
+            value.baseline_record_hash,
+            requirement,
+            tuple(
+                CashHoldView(
+                    hold.reservation_id,
+                    hold.record_hash,
+                    hold.context_hash,
+                    hold.release_sha256,
+                    _pool(hold.paying_pool),
+                    hold.native_amount,
+                )
+                for hold in value.prior_holds
+            ),
+            available,
+            held,
+            total,
+            tuple(copied),
+        )
     return CashPublication(
         _stamp(value.before),
         value.baseline_record_hash,
@@ -1101,7 +1194,7 @@ def _check_context(
     if binding.record_hash != final.record_hash:
         raise InvalidCommit("context association names another final record")
     try:
-        context = DecisionContextV2.from_bytes(
+        context = decode_decision_context(
             binding.context_bytes, expected_context_hash=binding.context_hash
         )
         replayed = context.replay(
@@ -1194,7 +1287,9 @@ def _owned_requirement(
     return actual
 
 
-def _available_native(context: DecisionContextV2, pool: PayingPool) -> Decimal:
+def _available_native(
+    context: DecisionContextV2 | DecisionContextV3, pool: PayingPool
+) -> Decimal | Fraction:
     account = context.payload.decision.inputs.account(pool.venue)
     if account is None:
         raise InvalidCommit("cash evidence has no original account")
@@ -1203,7 +1298,14 @@ def _available_native(context: DecisionContextV2, pool: PayingPool) -> Decimal:
     )
     if len(pools) != 1:
         raise InvalidCommit("cash evidence has no unique original paying pool")
-    return pools[0].available_balance
+    selected = pools[0]
+    if isinstance(context, DecisionContextV3):
+        if type(selected) is not PaperPoolBalance or pool.book is not RiskBook.PAPER:
+            raise InvalidCommit("native PAPER cash requires its exact original pool graph")
+        return pool_fraction(selected, "available_balance")
+    if type(selected.available_balance) is not Decimal:
+        raise InvalidCommit("legacy cash requires original native Decimal balance")
+    return selected.available_balance
 
 
 def _cash_for(
@@ -1215,7 +1317,7 @@ def _cash_for(
     installed: ReservationLedger,
     *,
     prior: ReservationLedger | None = None,
-) -> CashPublication | CashBudgetRejected:
+) -> CashPublication | PaperCashPublication | CashBudgetRejected:
     """Mandatory supplemental budget at captured facts; final freshness is NOT proved.
 
     The retained holds are those of ``prior``, the ledger the decision builds on (the stored
@@ -1229,7 +1331,7 @@ def _cash_for(
             expected_release_sha256=binding.release_sha256,
             expected_record_bytes=final.to_json().encode("ascii"),
         )
-        context = DecisionContextV2.from_bytes(
+        context = decode_decision_context(
             binding.context_bytes, expected_context_hash=binding.context_hash
         )
     except (ValueError, TypeError) as exc:
@@ -1258,38 +1360,13 @@ def _cash_for(
 
     book = base.books[expected.book]
     retained = book.ledger if prior is None else prior
-    proven: list[CashHoldView] = []
-    held = Fraction(0)
-    for item in retained.items:
-        if item.retained_units == 0:
-            continue
-        holds = tuple(
-            hold
-            for hold in book.cash_holds
-            if hold.requirement.reservation_spec.original.reservation_id
-            == item.spec.original.reservation_id
-        )
-        if len(holds) != 1:
-            return incompatible("positive reservation lacks unique actual owner cash history")
-        actual = _owned_requirement(base, holds[0], item)
-        if actual is None:
-            return incompatible("positive reservation lacks its full independently bound originals")
-        charged = actual.native_amount
-        if actual.financial_projection != requirement.financial_projection:
-            # Every later read is another epoch (D3). The hold is derived again
-            # at this decision's sources and charged the larger amount, once: a
-            # new read never lowers it. The stored hold itself never changes.
-            try:
-                charged = max(charged, rederived_native_amount(actual, requirement))
-            except (ValueError, TypeError) as exc:
-                return incompatible(f"retained hold cannot be re-derived at this epoch: {exc}")
-        proven.append(replace(_hold_view(holds[0]), native_amount=charged))
-        if actual.paying_pool == pool:
-            # H stays whole while ANY retained native units remain. Native IM
-            # is a separate baseline check and is never charged again here.
-            held += Fraction(charged)
+    try:
+        proven, held, overlaps = _proved_cash_holds(base, retained, requirement, context)
+    except (ValueError, TypeError) as exc:
+        return incompatible(str(exc))
     total = held + Fraction(requirement.native_amount)
-    if total > Fraction(available):
+    credited = sum((row.credited_native for row in overlaps), Fraction(0))
+    if total > Fraction(available) + credited:
         return CashBudgetRejected(
             request,
             expected,
@@ -1302,9 +1379,73 @@ def _cash_for(
             requirement.native_amount,
             final.record_hash,
         )
+    if isinstance(context, DecisionContextV3):
+        return PaperCashPublication(
+            expected,
+            final.record_hash,
+            requirement,
+            tuple(proven),
+            Fraction(available),
+            held,
+            total,
+            tuple(overlaps),
+        )
+    if type(available) is not Decimal:
+        raise InvalidCommit("legacy cash balance type changed")
     return CashPublication(
         expected, final.record_hash, requirement, tuple(proven), available, held, total
     )
+
+
+def _proved_cash_holds(
+    base: _Root,
+    retained: ReservationLedger,
+    requirement: OpeningCashRequirement,
+    context: DecisionContextV2 | DecisionContextV3,
+) -> tuple[tuple[CashHoldView, ...], Fraction, tuple[NativePendingOverlap, ...]]:
+    book = base.books[requirement.paying_pool.book]
+    pool = requirement.paying_pool
+    proven: list[CashHoldView] = []
+    overlaps: list[NativePendingOverlap] = []
+    held = Fraction(0)
+    for item in retained.items:
+        if item.retained_units == 0:
+            continue
+        holds = tuple(
+            hold
+            for hold in book.cash_holds
+            if hold.requirement.reservation_spec.original.reservation_id
+            == item.spec.original.reservation_id
+        )
+        if len(holds) != 1:
+            raise ValueError("positive reservation lacks unique actual owner cash history")
+        actual = _owned_requirement(base, holds[0], item)
+        if actual is None:
+            raise ValueError("positive reservation lacks its full independently bound originals")
+        charged = actual.native_amount
+        if actual.financial_projection != requirement.financial_projection:
+            # Every later read is another epoch (D3). The hold is derived again
+            # at this decision's sources and charged the larger amount, once: a
+            # new read never lowers it. The stored hold itself never changes.
+            try:
+                charged = max(charged, rederived_native_amount(actual, requirement))
+            except (ValueError, TypeError) as exc:
+                raise ValueError(
+                    f"retained hold cannot be re-derived at this epoch: {exc}"
+                ) from exc
+        proven.append(replace(_hold_view(holds[0]), native_amount=charged))
+        if actual.paying_pool == pool:
+            # H stays whole while ANY retained native units remain. Native IM
+            # is a separate baseline check and is never charged again here.
+            held += Fraction(charged)
+            if isinstance(context, DecisionContextV3):
+                try:
+                    overlap = native_paper_pending_overlap(context, pool, item, charged)
+                except (ValueError, TypeError) as exc:
+                    raise ValueError(f"native pending cash overlap refused: {exc}") from exc
+                if overlap is not None:
+                    overlaps.append(overlap)
+    return tuple(proven), held, tuple(overlaps)
 
 
 type _GuardAssociation = tuple[_GuardActive, _GuardCommitCutset, _GuardCommitSlots]
@@ -1431,9 +1572,11 @@ def _fee_association(
     binding = receipt.context
     if binding is None:
         raise InvalidCommit("executable source binding requires its checked v2 context")
-    context = DecisionContextV2.from_bytes(
+    context = decode_decision_context(
         binding.context_bytes, expected_context_hash=binding.context_hash
     )
+    if isinstance(context, DecisionContextV3):
+        raise InvalidCommit("native PAPER publication owner is not installed")
     policy = context.evaluation_policy()
     selection, effective = policy.paper_fee_selection, policy.paper_fee_effective_at_utc_ns
     book = base.books[key[0]]

@@ -19,7 +19,7 @@ from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import InstrumentRiskSpec, ReservationView
 from trader_domain.risk_intent import ENTRY_ACTIONS, NEW_TRADE, IntentEffect
 from trader_domain.risk_money import contract_linear_notional, initial_margin
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationInputError,
@@ -144,9 +144,7 @@ def reservation_spec_from_context(
     """
     if type(context_bytes) is not bytes:
         raise ReservationInputError("reservation factory requires canonical context bytes")
-    context = DecisionContextV2.from_bytes(
-        context_bytes, expected_context_hash=expected_context_hash
-    )
+    context = decode_decision_context(context_bytes, expected_context_hash=expected_context_hash)
     result = context.replay(
         expected_context_hash=expected_context_hash,
         expected_release_sha256=expected_release_sha256,

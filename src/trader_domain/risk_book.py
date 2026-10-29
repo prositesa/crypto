@@ -106,10 +106,12 @@ from trader_domain.risk_inputs import (
     CoinMatch,
     HeldPosition,
     InstrumentRiskSpec,
+    PaperPoolBalance,
     PoolBalance,
     ReservationView,
     RiskInputs,
     WorkingEntry,
+    pool_fraction,
 )
 from trader_domain.risk_intent import LiveStage, OrderKind, RiskBook
 from trader_domain.risk_limits import RiskLimitSet
@@ -472,6 +474,16 @@ def _scope_accounts(
     return fresh, stale
 
 
+def _paper_pool_usd(
+    inputs: RiskInputs, pool: PaperPoolBalance, amount: Fraction, terms: BookTerms
+) -> Fraction:
+    if inputs.book is not RiskBook.PAPER or inputs.native_paper is None:
+        raise _failure("native PAPER pool requires its complete same-cut source")
+    if pool.asset in STABLE_USD_ASSETS:
+        return amount
+    return amount * _coin_price(inputs, pool.asset, terms)
+
+
 def _pools_usd(
     inputs: RiskInputs,
     accounts: Iterable[AccountState],
@@ -482,9 +494,20 @@ def _pools_usd(
     total = _ZERO
     for account in accounts:
         for pool in account.pools:
-            total += Fraction(
-                _down(_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue))
-            )
+            if type(pool) is PaperPoolBalance:
+                if amount_of is _sizing_amount:
+                    amount = min(
+                        pool_fraction(pool, "wallet_balance"), pool_fraction(pool, "margin_balance")
+                    )
+                elif amount_of is _marked_amount:
+                    amount = pool_fraction(pool, "margin_balance")
+                else:
+                    raise _failure("unknown native PAPER pool projection")
+                total += Fraction(_down(_paper_pool_usd(inputs, pool, amount, terms)))
+            else:
+                total += Fraction(
+                    _down(_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue))
+                )
     return total
 
 
@@ -878,7 +901,11 @@ def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> 
             continue  # native cash, never a USD coin exposure or a synthetic index
         if asset in STABLE_USD_ASSETS:
             continue
-        coins = Fraction(pool.wallet_balance)
+        coins = (
+            pool_fraction(pool, "wallet_balance")
+            if type(pool) is PaperPoolBalance
+            else Fraction(pool.wallet_balance)
+        )
         for position in inverse:
             if position.venue is segment and position.margin_asset == asset:
                 spec = _spec_of(inputs, position.key)
@@ -1058,6 +1085,8 @@ def pool_available_usd(
     pool = account.pool(spec.venue, spec.margin_asset)
     if pool is None:
         return None
+    if type(pool) is PaperPoolBalance:
+        return _down(_paper_pool_usd(inputs, pool, pool_fraction(pool, "available_balance"), terms))
     return _down(_asset_usd(inputs, pool.asset, pool.available_balance, terms, venue=pool.venue))
 
 

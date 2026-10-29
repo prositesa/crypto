@@ -1,0 +1,9 @@
+[
+  {
+    "path": "src/trader/risk/engine.py",
+    "exit": 1,
+    "stdout": "typing-only-first-party-import: Move application import `trader_domain.guard_wire.VenueGuardFacts` into a type-checking block\n  --> src\\trader\\risk\\engine.py:53:38\n   |\n51 | from trader.risk.reservations import reservation_spec_from_context\n52 | from trader_domain.candles import parse_timeframe\n53 | from trader_domain.guard_wire import VenueGuardFacts\n   |                                      ^^^^^^^^^^^^^^^\n54 | from trader_domain.risk_book import RiskScope\n55 | from trader_domain.risk_ceilings import PaperNativeVenueFacts, guard_snapshot_hash\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": "",
+    "sha256": "f6d6680ba2713fe29cc1e59cbbc32c31ad262bad00533ebfc6ad0c3b24e48062"
+  }
+]

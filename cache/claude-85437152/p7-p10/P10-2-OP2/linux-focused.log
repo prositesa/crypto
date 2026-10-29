@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_op2_fast_budget.py tests/unit/risk/test_reason_codes.py tests/unit/risk/test_inputs.py tests/unit/risk/test_intent_schema.py tests/unit/risk/test_r10_replay_context.py tests/unit/risk/test_r11_context_v2.py tests/unit/risk/test_limit_set.py tests/unit/risk/test_r10_record_golden.py tests/unit/risk/test_engine_limit_properties.py -k op2 or not test_engine_limit_properties -q -p no:cacheprovider
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+...............................................                          [100%]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T10:51:13.951434+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 144480, "steps": {"snapshot": {"exit": 0, "seconds": 40.4, "tail": "{\"files\": 1568, \"directories\": 161, \"skipped\": 0}", "files": 1568, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 31.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 983}, "deselected": 40, "failures": [], "skips": {}}}}}
+GREEN P10-2-OP2-focused: pytest-B

@@ -1,0 +1,506 @@
+[
+ {
+  "id": "baseline",
+  "finding": "-",
+  "result": "PASS",
+  "summary": "416 passed in 31.11s",
+  "seconds": 32.4
+ },
+ {
+  "id": "F1-env",
+  "finding": "F1",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors | 1 failed, 415 passed in 39.08s",
+  "seconds": 40.4
+ },
+ {
+  "id": "F1-off",
+  "finding": "F1",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_worlds.py::test_gate_and_thorough_sizes_are_the_planned_ones[thorough] | 1 failed, 412 passed in 36.81s",
+  "seconds": 38.4
+ },
+ {
+  "id": "F2-old-guard",
+  "finding": "F2",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[THROTTLED-ACTIVE-LOOSEN] | 1 failed, 33 passed in 5.00s",
+  "seconds": 6.4
+ },
+ {
+  "id": "F2-no-T2A",
+  "finding": "F2",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[THROTTLED-ACTIVE-LOOSEN] | 1 failed, 33 passed in 2.10s",
+  "seconds": 3.5
+ },
+ {
+  "id": "F2-add-O2T",
+  "finding": "F2",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[OFF-THROTTLED] | 1 failed, 46 passed in 1.60s",
+  "seconds": 3.3
+ },
+ {
+  "id": "F2-T2A-tighten",
+  "finding": "F2",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[THROTTLED-ACTIVE-LOOSEN] | 1 failed, 33 passed in 1.82s",
+  "seconds": 3.2
+ },
+ {
+  "id": "F2-retired-free",
+  "finding": "F2",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[RETIRED-ACTIVE] | 1 failed, 50 passed in 1.50s",
+  "seconds": 2.9
+ },
+ {
+  "id": "R-A2",
+  "finding": "F3",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_regime_preference_moves_up_at_most_one_level | 1 failed, 99 passed in 1.80s",
+  "seconds": 3.2
+ },
+ {
+  "id": "R-A4",
+  "finding": "F3",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[CODE-UNDO-False] | 1 failed, 91 passed in 1.82s",
+  "seconds": 3.2
+ },
+ {
+  "id": "R-A9",
+  "finding": "F3",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_stale_or_absent_execution_factor_is_refused | 1 failed, 101 passed in 1.86s",
+  "seconds": 3.4
+ },
+ {
+  "id": "R-A10",
+  "finding": "F3",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_reference_slots_bind_their_exact_old_value[WEIGHTS-brain_weights_ref] | 1 failed, 102 passed in 1.87s",
+  "seconds": 3.4
+ },
+ {
+  "id": "R-A11",
+  "finding": "F3",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[THROTTLED-THROTTLED] | 1 failed, 43 passed in 1.68s",
+  "seconds": 3.4
+ },
+ {
+  "id": "R-A8-set",
+  "finding": "F3",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[repeated-change-id] | 1 failed, 142 passed in 1.92s",
+  "seconds": 3.8
+ },
+ {
+  "id": "R-R1",
+  "finding": "F4",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_the_recorded_shortfall_binds_its_execution_inputs | 1 failed, 306 passed in 10.93s",
+  "seconds": 12.4
+ },
+ {
+  "id": "R-R2",
+  "finding": "F4",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[dq-fail] | 1 failed, 320 passed in 10.90s",
+  "seconds": 12.3
+ },
+ {
+  "id": "R-R3",
+  "finding": "F4",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_brain_probability_vector_is_complete_and_sums_to_one_hundred[sum-110] | 1 failed, 316 passed in 14.32s",
+  "seconds": 16.3
+ },
+ {
+  "id": "R-R4",
+  "finding": "F4",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_the_multiplier_chain_records_m_learn_once[no-m_learn] | 1 failed, 314 passed in 14.80s",
+  "seconds": 16.3
+ },
+ {
+  "id": "R-R5",
+  "finding": "F4",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_the_frozen_plan_entry_and_stop_bind_the_shortfall_risk[planned_entry-value0] | 1 failed, 307 passed in 15.62s",
+  "seconds": 17.3
+ },
+ {
+  "id": "A01-code",
+  "finding": "F5",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[CODE-UNDO-False] | 1 failed, 91 passed in 3.12s",
+  "seconds": 4.9
+ },
+ {
+  "id": "A01-ai",
+  "finding": "F5",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[AI-UNDO-False] | 1 failed, 93 passed in 2.46s",
+  "seconds": 4.4
+ },
+ {
+  "id": "A02",
+  "finding": "F5",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[HUMAN-EFFECT-False] | 1 failed, 89 passed in 3.43s",
+  "seconds": 5.4
+ },
+ {
+  "id": "A02-effect",
+  "finding": "F5",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[HUMAN-EFFECT-False] | 1 failed, 89 passed in 3.96s",
+  "seconds": 5.6
+ },
+ {
+  "id": "G-human-noconf",
+  "finding": "F5",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_human_undo_exception_requires_explicit_confirmation_but_is_only_a_candidate | 1 failed, 14 passed in 3.16s",
+  "seconds": 5.3
+ },
+ {
+  "id": "A12",
+  "finding": "F6",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_parameter_old_value_and_new_identity_bind_exactly[stale-old-value] | 1 failed, 110 passed in 3.83s",
+  "seconds": 5.9
+ },
+ {
+  "id": "A33",
+  "finding": "F6",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_stale_neutral_regime_proposal_cannot_raise_the_stored_factor | 1 failed, 100 passed in 3.95s",
+  "seconds": 6.0
+ },
+ {
+  "id": "A35-ref",
+  "finding": "F6",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_reference_slots_bind_their_exact_old_value[WEIGHTS-brain_weights_ref] | 1 failed, 102 passed in 3.52s",
+  "seconds": 5.5
+ },
+ {
+  "id": "A36",
+  "finding": "F6",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage | 1 failed, 147 passed in 3.16s",
+  "seconds": 5.3
+ },
+ {
+  "id": "A18",
+  "finding": "F7",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_parameter_direction_follows_its_registered_raise_direction[TIGHTEN-new1-LOOSEN] | 1 failed, 117 passed in 4.09s",
+  "seconds": 6.2
+ },
+ {
+  "id": "A19",
+  "finding": "F7",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_parameter_direction_follows_its_registered_raise_direction[NEUTRAL-new5-NEUTRAL] | 1 failed, 121 passed in 3.98s",
+  "seconds": 6.3
+ },
+ {
+  "id": "A23-row",
+  "finding": "F7",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[OFF-RETIRED-TIGHTEN] | 1 failed, 37 passed in 3.49s",
+  "seconds": 5.6
+ },
+ {
+  "id": "A23-factor",
+  "finding": "F7",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[OFF-RETIRED-TIGHTEN] | 1 failed, 37 passed in 3.68s",
+  "seconds": 5.9
+ },
+ {
+  "id": "A03",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[effect-before-manifest] | 1 failed, 96 passed in 3.38s",
+  "seconds": 5.1
+ },
+ {
+  "id": "A04",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[cooldown-before-effect] | 1 failed, 97 passed in 3.25s",
+  "seconds": 4.9
+ },
+ {
+  "id": "A05",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[probation-before-effect] | 1 failed, 98 passed in 3.53s",
+  "seconds": 5.4
+ },
+ {
+  "id": "A07",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_symbol_throttle_has_a_real_bounded_expiry[10] | 1 failed, 17 passed in 2.98s",
+  "seconds": 4.9
+ },
+ {
+  "id": "A08",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_symbol_throttle_of_exactly_fourteen_days_is_allowed | 1 failed, 19 passed in 2.34s",
+  "seconds": 3.8
+ },
+ {
+  "id": "A09",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore | 1 failed, 15 passed in 2.37s",
+  "seconds": 3.9
+ },
+ {
+  "id": "A10",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_exact_twenty_percent_step_and_exact_fifty_percent_frequency_rise_are_allowed | 1 failed, 109 passed in 2.71s",
+  "seconds": 4.7
+ },
+ {
+  "id": "A11",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_exact_twenty_percent_step_and_exact_fifty_percent_frequency_rise_are_allowed | 1 failed, 109 passed in 3.00s",
+  "seconds": 5.1
+ },
+ {
+  "id": "A11-step",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps[updates2] | 1 failed, 25 passed in 3.36s",
+  "seconds": 5.7
+ },
+ {
+  "id": "A16",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage | 1 failed, 147 passed in 4.01s",
+  "seconds": 6.2
+ },
+ {
+  "id": "A17",
+  "finding": "F8",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_multiplier_query_cannot_borrow_another_familys_execution_factor | 1 failed, 157 passed in 3.03s",
+  "seconds": 4.9
+ },
+ {
+  "id": "A20",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_param_spec_refuses_mixed_direction_and_off_grid_values[updates0-single registered direction] | 1 failed, 124 passed in 2.89s",
+  "seconds": 5.0
+ },
+ {
+  "id": "A21",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_param_spec_refuses_mixed_direction_and_off_grid_values[updates1-grid] | 1 failed, 125 passed in 2.80s",
+  "seconds": 4.3
+ },
+ {
+  "id": "A25",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-symbols] | 1 failed, 133 passed in 2.68s",
+  "seconds": 4.4
+ },
+ {
+  "id": "A27",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[duplicate-symbol] | 1 failed, 138 passed in 2.55s",
+  "seconds": 4.3
+ },
+ {
+  "id": "A28",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[own-parent] | 1 failed, 141 passed in 2.14s",
+  "seconds": 4.0
+ },
+ {
+  "id": "A29",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[repeated-change-id] | 1 failed, 142 passed in 2.34s",
+  "seconds": 3.8
+ },
+ {
+  "id": "A31",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_evidence_snapshot_refuses_disordered_windows_bounds_and_reasons[updates0-window is ordered] | 1 failed, 148 passed in 2.78s",
+  "seconds": 4.9
+ },
+ {
+  "id": "A32",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_proposer_provenance_is_complete_for_ai_and_absent_otherwise[AI-updates0-provenance] | 1 failed, 152 passed in 2.76s",
+  "seconds": 4.7
+ },
+ {
+  "id": "A37",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_only_a_state_change_carries_both_states[REGIME-ACTIVE-ACTIVE] | 1 failed, 59 passed in 1.81s",
+  "seconds": 3.6
+ },
+ {
+  "id": "A38-sorted",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_challenger_lists_are_non_empty_sorted_and_distinct[versions1] | 1 failed, 144 passed in 2.26s",
+  "seconds": 4.0
+ },
+ {
+  "id": "A38-dup",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_challenger_lists_are_non_empty_sorted_and_distinct[versions2] | 1 failed, 145 passed in 2.39s",
+  "seconds": 3.9
+ },
+ {
+  "id": "V01",
+  "finding": "F9",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_adapt.py::test_manifest_view_needs_a_native_book_and_native_lookups | 1 failed, 158 passed in 2.40s",
+  "seconds": 4.0
+ },
+ {
+  "id": "R06",
+  "finding": "F10",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[quality-flag] | 1 failed, 319 passed in 11.93s",
+  "seconds": 13.6
+ },
+ {
+  "id": "R07-unknown",
+  "finding": "F10",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[dq-unknown] | 1 failed, 321 passed in 11.72s",
+  "seconds": 13.5
+ },
+ {
+  "id": "R07-fail",
+  "finding": "F10",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[dq-fail] | 1 failed, 320 passed in 11.88s",
+  "seconds": 13.5
+ },
+ {
+  "id": "R08-fees",
+  "finding": "F10",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[no-fees] | 1 failed, 322 passed in 11.96s",
+  "seconds": 13.5
+ },
+ {
+  "id": "R08-funding",
+  "finding": "F10",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[no-funding] | 1 failed, 323 passed in 12.55s",
+  "seconds": 14.2
+ },
+ {
+  "id": "R09",
+  "finding": "F10",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[no-ledger] | 1 failed, 324 passed in 12.45s",
+  "seconds": 13.9
+ },
+ {
+  "id": "R14-entry",
+  "finding": "F11",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_the_frozen_plan_entry_and_stop_bind_the_shortfall_risk[planned_entry-value0] | 1 failed, 307 passed in 12.25s",
+  "seconds": 13.9
+ },
+ {
+  "id": "R14-stop",
+  "finding": "F11",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_the_frozen_plan_entry_and_stop_bind_the_shortfall_risk[planned_stop-value1] | 1 failed, 308 passed in 11.71s",
+  "seconds": 13.8
+ },
+ {
+  "id": "R16-side",
+  "finding": "F11",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution | 1 failed, 309 passed in 10.81s",
+  "seconds": 12.1
+ },
+ {
+  "id": "R16-margin",
+  "finding": "F11",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution | 1 failed, 309 passed in 10.95s",
+  "seconds": 12.7
+ },
+ {
+  "id": "Q02",
+  "finding": "F12",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm | 1 failed, 338 passed in 11.20s",
+  "seconds": 12.8
+ },
+ {
+  "id": "Q03",
+  "finding": "F12",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused | 1 failed, 346 passed in 11.29s",
+  "seconds": 13.1
+ },
+ {
+  "id": "Q07-res",
+  "finding": "F12",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused | 1 failed, 346 passed in 11.10s",
+  "seconds": 12.8
+ },
+ {
+  "id": "Q07-lam",
+  "finding": "F12",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused | 1 failed, 346 passed in 11.95s",
+  "seconds": 13.3
+ },
+ {
+  "id": "Q07-wx",
+  "finding": "F12",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused | 1 failed, 346 passed in 12.11s",
+  "seconds": 13.5
+ },
+ {
+  "id": "Q11",
+  "finding": "F13",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum | 1 failed, 169 passed in 10.05s",
+  "seconds": 11.5
+ },
+ {
+  "id": "Q11-wide",
+  "finding": "F13",
+  "result": "KILLED",
+  "summary": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum | 1 failed, 169 passed in 9.22s",
+  "seconds": 10.9
+ }
+]

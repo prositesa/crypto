@@ -1,0 +1,223 @@
+[
+  {
+    "id": "M0",
+    "plan": "CONTROL: no edit; the tests every mutant names must pass on the copy",
+    "verdict": "SURVIVED",
+    "returncode": 0,
+    "summary": "95 passed in 14.64s",
+    "killed_by": [],
+    "seconds": 16.6
+  },
+  {
+    "id": "M1",
+    "plan": "the fast factor skipped (engine and verifier)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 2.02s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item3_a_fast_entry_takes_the_fast_share_of_the_normal_risk"
+    ],
+    "seconds": 4.0
+  },
+  {
+    "id": "M2",
+    "plan": "the count gate off by one (> against >=)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed, 3 passed in 2.32s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_a_new_fast_trade_needs_room_under_the_open_trade_limit[2-True]"
+    ],
+    "seconds": 4.4
+  },
+  {
+    "id": "M3",
+    "plan": "the daily cap on the host clock (the intent's creation stamp)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 1.77s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_the_fast_day_ends_at_utc_midnight_on_the_exchange_clock"
+    ],
+    "seconds": 3.5
+  },
+  {
+    "id": "M3b",
+    "plan": "the daily cap on the read's own day (never released at midnight)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 2.43s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_the_fast_day_ends_at_utc_midnight_on_the_exchange_clock"
+    ],
+    "seconds": 5.0
+  },
+  {
+    "id": "M4",
+    "plan": "a lower bound treated as exact-and-larger (extrapolated to the band)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "3 failed, 1 passed in 3.74s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item5_a_lower_bound_feeds_the_depth_cap_unchanged[ask_usd0-expected0]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item5_a_lower_bound_feeds_the_depth_cap_unchanged[ask_usd1-expected1]",
+      "FAILED tests/unit/risk/test_engine_limit_properties.py::test_op2_lower_bound_metamorphic_more_true_depth_never_shrinks_an_approval"
+    ],
+    "seconds": 5.5
+  },
+  {
+    "id": "M5",
+    "plan": "L_cur accepted above L_hi",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 1.45s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item6_a_leverage_above_l_hi_is_never_kept"
+    ],
+    "seconds": 3.0
+  },
+  {
+    "id": "M6",
+    "plan": "authority_size_factor > 1 accepted",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "2 failed, 12 passed in 1.46s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item1_a_malformed_or_disagreeing_recorded_field_is_refused[changes0-authority_size_factor]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item1_a_malformed_or_disagreeing_recorded_field_is_refused[changes1-authority_size_factor]"
+    ],
+    "seconds": 2.9
+  },
+  {
+    "id": "M7",
+    "plan": "FAST budget applied to a REDUCE",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "3 failed in 1.36s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_inverse_every_reduction_close_and_tightening_passes_an_exhausted_fast_budget[REDUCE]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_inverse_every_reduction_close_and_tightening_passes_an_exhausted_fast_budget[CLOSE]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_inverse_every_reduction_close_and_tightening_passes_an_exhausted_fast_budget[MOVE_PROTECTION]"
+    ],
+    "seconds": 2.9
+  },
+  {
+    "id": "M8",
+    "plan": "the recorded size factor ignored (registered factor only)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "2 failed, 4 passed in 1.56s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item3_the_size_factor_is_the_smaller_of_the_registered_and_the_recorded[registered2-0.5-expected2]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item3_the_size_factor_is_the_smaller_of_the_registered_and_the_recorded[registered5-0.25-expected5]"
+    ],
+    "seconds": 2.9
+  },
+  {
+    "id": "M8b",
+    "plan": "the recorded size factor raises the registered one (max)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "3 failed, 3 passed in 1.70s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item3_the_size_factor_is_the_smaller_of_the_registered_and_the_recorded[registered2-0.5-expected2]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item3_the_size_factor_is_the_smaller_of_the_registered_and_the_recorded[registered4-1-expected4]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item3_the_size_factor_is_the_smaller_of_the_registered_and_the_recorded[registered5-0.25-expected5]"
+    ],
+    "seconds": 2.9
+  },
+  {
+    "id": "M9",
+    "plan": "the fast cap reads only the fast key (working limit and ceiling dropped)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 1.41s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_the_fast_cap_is_the_smallest_of_the_key_the_working_limit_and_his_ceiling"
+    ],
+    "seconds": 3.0
+  },
+  {
+    "id": "M10",
+    "plan": "a lower bound aged as a depth snapshot (partial-depth age ignored)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "2 failed, 4 passed in 1.63s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item5_a_depth_fact_counts_while_fresh_by_its_own_age[1000000001-1000000000-False-False]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item5_a_depth_fact_counts_while_fresh_by_its_own_age[0-None-False-False]"
+    ],
+    "seconds": 3.3
+  },
+  {
+    "id": "M11",
+    "plan": "the budget class not checked against the authority kind",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "3 failed in 1.66s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item1_core_derives_the_budget_class_from_the_authority_kind[PLAN-NORMAL]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item1_core_derives_the_budget_class_from_the_authority_kind[ARMING-FAST]",
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item1_core_derives_the_budget_class_from_the_authority_kind[LAB_ASSUMED_ARMED-FAST]"
+    ],
+    "seconds": 3.2
+  },
+  {
+    "id": "M12",
+    "plan": "a recorded field made an input of the ti_ id",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 1.33s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item1_the_recorded_fields_are_not_inputs_of_the_intent_id"
+    ],
+    "seconds": 3.1
+  },
+  {
+    "id": "M13",
+    "plan": "an absent recorded field written into the dump (P4 bytes change)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "4 failed, 2 passed in 1.18s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item1_an_intent_without_the_block_dumps_exactly_its_phase_4_members",
+      "FAILED tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+      "FAILED tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict[v1-legacy-quantity-report]",
+      "FAILED tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict[v2-distinct-instrument-count]"
+    ],
+    "seconds": 2.4
+  },
+  {
+    "id": "M14",
+    "plan": "the open-trade limit applied to an ADD",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 1.12s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_only_a_new_trade_is_counted"
+    ],
+    "seconds": 2.4
+  },
+  {
+    "id": "M15",
+    "plan": "unknown fast limits read as no limit (fail open)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 1.27s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_unknown_fast_limits_or_ceiling_refuse_a_fast_entry"
+    ],
+    "seconds": 2.5
+  },
+  {
+    "id": "M16",
+    "plan": "the aggregate FAST budget read looser than the fast limits (no tightening)",
+    "verdict": "KILLED",
+    "returncode": 1,
+    "summary": "1 failed in 1.38s",
+    "killed_by": [
+      "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_the_aggregate_fast_budget_is_never_looser_than_the_fast_limits"
+    ],
+    "seconds": 3.1
+  }
+]

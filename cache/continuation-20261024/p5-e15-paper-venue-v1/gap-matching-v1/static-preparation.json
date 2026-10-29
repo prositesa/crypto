@@ -1,0 +1,71 @@
+{
+  "status": "STATIC_PARTIAL_DEPENDENCY_RED",
+  "native": 0,
+  "source_imports": 0,
+  "scope": [
+    "src/trader_domain/venue_gap.py",
+    "tests/unit/paper/test_gap_matching.py"
+  ],
+  "ruff_check": "ACTUAL_GREEN_BOTH_STDIN_NO_CACHE",
+  "ruff_format": "ACTUAL_GREEN_BOTH_STDIN_NO_CACHE",
+  "mypy": {
+    "actual_exit": 1,
+    "owned_path_findings": 0,
+    "dependency_findings": [
+      "venue_core.py:733 redundant-expr",
+      "venue_core.py:1239 redundant-expr",
+      "paper_ports.py:145 unreachable",
+      "paper_ports.py:227 unreachable",
+      "paper_ports.py:231 unreachable"
+    ],
+    "owner": "ROOT notified; untouched by child"
+  },
+  "earlier_history": [
+    "directruffformat EXIT2 source/cachewriteaccessdenied; no-cache stdinformat applied through authorizedPython writes",
+    "own Ruff imports/SLF/override/PT018/PT006 findings repaired without suppression",
+    "own mypy kw-onlyKline/Mark/tuplecomparison/type-onlyboolcast repaired; no ownfindings latest run",
+    "initial AST paramvaluecounter rejected enumAttribute literal_eval; corrected to count AST tuple/list elements without executing or importing tests"
+  ],
+  "paths": {
+    "src/trader_domain/venue_gap.py": {
+      "sha256": "499ba3e1084aa33b52b3d492f2d40eee6edcbbc14da5d1cd45065f440896f084",
+      "lines": 413,
+      "test_definitions": [],
+      "cases": 0,
+      "AST": "PASS",
+      "reserved_request": "ABSENT"
+    },
+    "tests/unit/paper/test_gap_matching.py": {
+      "sha256": "f3117dce00ffe3afa84b75decec43819eb51343980254010773c5426bf617cae",
+      "lines": 526,
+      "test_definitions": [
+        "test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book",
+        "test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first",
+        "test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar",
+        "test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book",
+        "test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first",
+        "test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases",
+        "test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book",
+        "test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order",
+        "test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill",
+        "test_original_order_readiness_is_respected_inside_the_source_bar",
+        "test_child_latency_is_not_collapsed_to_bar_open",
+        "test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes",
+        "test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math",
+        "test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable",
+        "test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot",
+        "test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock",
+        "test_unclosed_future_history_cannot_be_used_as_observed_source",
+        "test_nonpaper_book_is_refused_before_gap_matching",
+        "test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark",
+        "test_detached_result_preserves_the_original_fill_type_and_native_provenance",
+        "test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing",
+        "test_price_protect_still_refuses_an_actual_mark_contract_divergence",
+        "test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume"
+      ],
+      "cases": 26,
+      "AST": "PASS",
+      "reserved_request": "ABSENT"
+    }
+  }
+}

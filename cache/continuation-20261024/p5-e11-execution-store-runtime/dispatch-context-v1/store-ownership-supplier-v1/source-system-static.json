@@ -1,0 +1,66 @@
+{
+  "ruff": {
+    "exit": 1,
+    "diagnostics": [
+      {
+        "cell": null,
+        "code": "RUF021",
+        "end_location": {
+          "column": 97,
+          "row": 124
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "(type(close) is str and close == \"true\")",
+              "end_location": {
+                "column": 97,
+                "row": 124
+              },
+              "location": {
+                "column": 59,
+                "row": 124
+              }
+            }
+          ],
+          "message": "Parenthesize the `and` subexpression"
+        },
+        "location": {
+          "column": 59,
+          "row": 124
+        },
+        "message": "Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear",
+        "name": "parenthesize-chained-operators",
+        "noqa_row": 124,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/parenthesize-chained-operators"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 12,
+          "row": 198
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 198
+        },
+        "message": "`_owners` is too complex (14 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 198,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      }
+    ]
+  },
+  "mypy": {
+    "exit": 1,
+    "stdout": "src\\trader\\sys\\service\\trade_wiring.py:124: error: Non-overlapping identity check (left operand type: \"str | None\", right operand type: \"Literal[True]\")  [comparison-overlap]\nsrc\\trader\\sys\\service\\trade_wiring.py:124: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\sys\\service\\trade_wiring.py:223: error: Argument 1 to \"get\" of \"dict\" has incompatible type \"str | None\"; expected \"str\"  [arg-type]\nFound 3 errors in 1 file (checked 2 source files)\n",
+    "stderr": ""
+  }
+}

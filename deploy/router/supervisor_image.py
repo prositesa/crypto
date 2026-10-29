@@ -2,10 +2,14 @@
 # Standalone IMAGE source; Docker COPY supplies executable mode for ForceCommand.
 """L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.
 
-The default is real SSH supervision with Core/portal HELD. L10 has not supplied
-a service declaration/verified release or watchdog registry delivery. No new
-manifest/environment knob is invented. Root-only APIs below accept that future
-trusted caller's explicit declarations; CLI wrappers refuse until it exists.
+Without an activated L10 release (``/data/releases/current``) the image runs
+supervised SSH with Core/portal HELD. With one, Core is declared from that
+release only after its installed receipt (INSTALLED/VERIFIED, manifest digest,
+version) is consistent, and the watchdog polls at the release's own registry
+heartbeat interval, read exactly as Core reads it. The selector checks
+consistency of deploy-written records; it does not authenticate the producer,
+activate a release or grant authority. Portal is never declared here: no portal
+listener exists. No new manifest/environment knob is invented.
 """
 
 from __future__ import annotations
@@ -39,6 +43,30 @@ STATE: Final = Path("/data/state")
 LOGS: Final = Path("/data/logs")
 PORTAL: Final = Path("/data/portal")
 RELEASES: Final = Path("/data/releases")
+# L10 activation's atomic symlink flip (linux-design PLAN L10); never created here.
+CURRENT: Final = "current"
+BOOTSTRAP: Final = Path("/etc/trader/bootstrap.toml")
+RECEIPT: Final = "receipt.json"
+MANIFEST: Final = "manifest.json"
+# trader_release.Directory.write default; the receiver's records are deploy:coresock 0640.
+RELEASE_FILE_MODE: Final = 0o640
+# release_manifest.release_version and flat_name (MAX_NAME 100), plus FORMAT and epochs.
+_RELEASE_VERSION: Final = re.compile(r"[0-9][A-Za-z0-9.!+_]{0,99}")
+_RELEASE_DIGEST: Final = re.compile(r"[0-9a-f]{64}")
+MANIFEST_FORMAT: Final = 1
+MIN_EPOCH: Final = 315532800
+MAX_EPOCH: Final = 4102444800
+NS: Final = 1_000_000_000
+PROBE_SECONDS: Final = 60
+# Core's own L8 read (app.main): load_settings(bootstrap, ()) then the registry key.
+_HEARTBEAT_PROBE: Final = (
+    "import sys\n"
+    "from pathlib import Path\n"
+    "from trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S as key\n"
+    "from trader.config.settings import load_settings\n"
+    "sys.stdout.write(str(load_settings(Path(sys.argv[1]), ()).get(key)) + '\\n')\n"
+)
+_PROBE_OUTPUT: Final = re.compile(rb"[1-9][0-9]{0,5}\n")
 MAX_ENV: Final = 1024 * 1024
 MAX_META: Final = 65536
 KEY_TEXT_BOUND: Final = 55
@@ -50,6 +78,11 @@ CORESOCK_GID: Final = 1004
 SUPCTL_GID: Final = 1005
 FD3: Final = 3
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
+_HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
+_WRAPPERS: Final[dict[str, Literal["vault", "ctl"]]] = {
+    "--wrapper-vault": "vault",
+    "--wrapper-ctl": "ctl",
+}
 _FINGERPRINT: Final = re.compile(
     r"sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})", re.IGNORECASE
 )
@@ -75,6 +108,8 @@ class Kernel(Protocol):
     NativeClock: type[kernel_types.NativeClock]
     take_root_key: Callable[[int], kernel_types.KeyPayload]
     harden_root: Callable[[], None]
+    core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
+    WATCHDOG_AGE: int
 
 
 def require_root() -> None:
@@ -409,16 +444,187 @@ def ensure_tls(k: Kernel) -> str:
 
 
 @dataclass(frozen=True, slots=True)
+class ActiveRelease:
+    """The activated, receipt-consistent release; a selection, not an authority."""
+
+    path: Path
+    built_utc_ns: int
+
+
+def release_declared() -> bool:
+    """Cheap no-follow presence check; absence means HELD before any key or kernel load."""
+    try:
+        (RELEASES / CURRENT).lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _held_group(descriptor: int) -> None:
+    if os.fstat(descriptor).st_gid != CORESOCK_GID:
+        raise ImageError("IMAGE release group refused")
+
+
+def _release_tree(release: Path) -> None:
+    for path in (release / "venv", release / "venv/bin"):
+        info = path.lstat()
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or info.st_uid not in {0, DEPLOY_UID}
+            or info.st_mode & 0o022
+        ):
+            raise ImageError("IMAGE release tree refused")
+    python = (release / "venv/bin/python").lstat()
+    if (
+        not stat.S_ISREG(python.st_mode)
+        or python.st_uid != DEPLOY_UID
+        or python.st_mode & 0o022
+        or not python.st_mode & stat.S_IXUSR
+    ):
+        raise ImageError("IMAGE release interpreter refused")
+
+
+def _release_record(directory: kernel_types.SafeDirectory, name: str) -> bytes:
+    data = directory.read(name, MAX_META, mode=RELEASE_FILE_MODE)
+    if data is None:
+        raise ImageError("IMAGE release record absent")
+    return data
+
+
+def active_release(k: Kernel) -> ActiveRelease | None:
+    """Select ``current`` only when it names an INSTALLED/VERIFIED receiver record.
+
+    The deploy receiver wrote these records; this checks their consistency (receipt
+    fields, manifest digest, version, ownership) and never repairs, activates or
+    authenticates them. Absence of ``current`` is HELD (None); anything else wrong
+    is a closed refusal.
+    """
+    require_root()
+    if not release_declared():
+        return None
+    releases = k.SafeDirectory(RELEASES, DEPLOY_UID)
+    try:
+        _held_group(releases.fd)
+        link = os.stat(CURRENT, dir_fd=releases.fd, follow_symlinks=False)
+        if not stat.S_ISLNK(link.st_mode) or link.st_uid != DEPLOY_UID:
+            raise ImageError("IMAGE current release refused")
+        version = os.readlink(CURRENT, dir_fd=releases.fd)
+        if _RELEASE_VERSION.fullmatch(version) is None:
+            raise ImageError("IMAGE current release refused")
+        releases.check()
+    finally:
+        releases.close()
+    path = RELEASES / version
+    directory = k.SafeDirectory(path, DEPLOY_UID)
+    try:
+        _held_group(directory.fd)
+        receipt = _object(_release_record(directory, RECEIPT))
+        manifest_bytes = _release_record(directory, MANIFEST)
+        if (
+            set(receipt) != {"v", "state", "version", "bundle_sha256", "manifest_sha256", "reason"}
+            or type(receipt["v"]) is not int
+            or receipt["v"] != 1
+            or receipt["state"] != "INSTALLED"
+            or receipt["reason"] != "VERIFIED"
+            or receipt["version"] != version
+            or type(receipt["bundle_sha256"]) is not str
+            or _RELEASE_DIGEST.fullmatch(receipt["bundle_sha256"]) is None
+            or receipt["manifest_sha256"] != hashlib.sha256(manifest_bytes).hexdigest()
+        ):
+            raise ImageError("IMAGE release receipt refused")
+        manifest = _object(manifest_bytes)
+        epoch = manifest.get("source_date_epoch")
+        if (
+            type(manifest.get("format")) is not int
+            or manifest["format"] != MANIFEST_FORMAT
+            or manifest.get("version") != version
+            or type(epoch) is not int
+            or not MIN_EPOCH <= epoch <= MAX_EPOCH
+        ):
+            raise ImageError("IMAGE release manifest refused")
+        _release_tree(path)
+        directory.check()
+        return ActiveRelease(path, epoch * NS)
+    finally:
+        directory.close()
+
+
+def watchdog_poll(k: Kernel, release: ActiveRelease) -> int:
+    """Deliver the release's own registry heartbeat interval as the watchdog poll.
+
+    L8 registered ``runtime.heartbeat.interval_s`` and moved no watchdog key; the stale
+    age stays the kernel's plan literal (60 s). The value is read by the selected
+    release under the Core identity exactly as Core's entry reads it, never assumed.
+    An interval that leaves fewer than two heartbeats per watchdog window would make
+    the watchdog kill a healthy Core, so it is refused (engineering bound, not a default).
+    """
+    spec = k.ServiceSpec(
+        "core",
+        (
+            str(release.path / "venv/bin/python"),
+            "-I",
+            "-B",
+            "-c",
+            _HEARTBEAT_PROBE,
+            str(BOOTSTRAP),
+        ),
+        release.path,
+    )
+    result = subprocess.run(  # noqa: S603 -- Fixed probe through declared uid/cap drop.
+        spec.command(),
+        cwd=release.path,
+        env=spec.environment(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=PROBE_SECONDS,
+        check=False,
+    )
+    if result.returncode or _PROBE_OUTPUT.fullmatch(result.stdout) is None:
+        raise ImageError("IMAGE watchdog registry refused")
+    interval = int(result.stdout)
+    if interval * 2 > k.WATCHDOG_AGE:
+        raise ImageError("IMAGE watchdog interval refused")
+    return interval
+
+
+@dataclass(frozen=True, slots=True)
 class Services:
-    """Future trusted caller API data, not a file schema or activation proof."""
+    """Trusted caller API data, not a file schema or activation proof."""
 
     specs: tuple[kernel_types.ServiceSpec, ...]
     built_utc_ns: int
     watchdog_poll_s: int | None
 
 
-def run_services(k: Kernel, declarations: Services | None, *, strict_modes_no: bool) -> None:
+def _ssh_argv(*, strict_modes_no: bool) -> tuple[str, ...]:
+    return ("/usr/sbin/sshd", "-D", "-e") + (("-o", "StrictModes=no") if strict_modes_no else ())
+
+
+def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
+    """SSH plus Core from the selected release; None (HELD) without an activation."""
+    release = active_release(k)
+    if release is None:
+        return None
+    return Services(
+        (
+            k.ServiceSpec("sshd", _ssh_argv(strict_modes_no=strict_modes_no), Path("/")),
+            k.core_service(release.path, BOOTSTRAP, (CORESOCK_GID,)),
+        ),
+        release.built_utc_ns,
+        watchdog_poll(k, release),
+    )
+
+
+def run_services(
+    k: Kernel,
+    declarations: Services | None,
+    *,
+    strict_modes_no: bool,
+    held: str = _HELD,
+) -> None:
     require_root()
+    if held not in {_HELD, _HELD_REFUSED}:
+        raise ImageError("IMAGE held state refused")
     keys = k.take_root_key(FD3)
     handles: list[kernel_types.SafeDirectory] = []
     instance: kernel_types.Supervisor | None = None
@@ -426,9 +632,7 @@ def run_services(k: Kernel, declarations: Services | None, *, strict_modes_no: b
         for path, uid in ((RUN, 0), (LOGS, 0), (STATE, CORE_UID), (CORE_RUN, CORE_UID)):
             handles.append(k.SafeDirectory(path, uid))
         run, logs, state, heartbeat = handles
-        argv = ("/usr/sbin/sshd", "-D", "-e") + (
-            ("-o", "StrictModes=no") if strict_modes_no else ()
-        )
+        argv = _ssh_argv(strict_modes_no=strict_modes_no)
         specs: tuple[kernel_types.ServiceSpec, ...] = (k.ServiceSpec("sshd", argv, Path("/")),)
         build, poll = (0, None)
         if declarations is not None:
@@ -440,7 +644,7 @@ def run_services(k: Kernel, declarations: Services | None, *, strict_modes_no: b
             if specs[0].name != "sshd" or specs[0].argv != argv:
                 raise ImageError("IMAGE SSH declaration refused")
         else:
-            sys.stdout.write('{"event":"image","state":"HELD_RELEASE_DECLARATION_UNAVAILABLE"}\n')
+            sys.stdout.write('{"event":"image","state":"' + held + '"}\n')
             sys.stdout.flush()
         try:
             fingerprint = ensure_tls(k)
@@ -473,6 +677,19 @@ def run_services(k: Kernel, declarations: Services | None, *, strict_modes_no: b
                 handle.close()
 
 
+def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
+    """Root wrapper coupling: only the activated, receipt-consistent release is executed."""
+    # Without an activation, never read PID1 credentials or load the kernel.
+    k = load_kernel() if release_declared() else None
+    release = None if k is None else active_release(k)
+    if k is None or release is None:
+        sys.stderr.write("verified release declaration unavailable; wrapper held\n")
+        return 78
+    # Replaces this process; a refusal raises before any key leaves the root.
+    execute_wrapper(k, kind, release.path, arguments)
+    raise ImageError("IMAGE wrapper exec refused")
+
+
 def main(arguments: Sequence[str]) -> int:
     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.
     if Path(sys.argv[0]).name == "trader-release":
@@ -481,12 +698,8 @@ def main(arguments: Sequence[str]) -> int:
     words = tuple(arguments)
     try:
         require_root()
-        if words in {("--wrapper-vault",), ("--wrapper-ctl",)} or (
-            words and words[0] in {"--wrapper-vault", "--wrapper-ctl"}
-        ):
-            # No verified release producer exists. Do not read PID1 credentials or exec it.
-            sys.stderr.write("verified release declaration unavailable; wrapper held\n")
-            return 78
+        if words and words[0] in _WRAPPERS:
+            return _wrapper(_WRAPPERS[words[0]], words[1:])
         k = load_kernel()
         if words == ("--health",):
             liveness(k)
@@ -497,7 +710,14 @@ def main(arguments: Sequence[str]) -> int:
             return 0
         if words not in {("--serve",), ("--serve", "--strict-modes-no")}:
             raise ImageError("IMAGE arguments refused")  # noqa: TRY301 -- Closed CLI boundary.
-        run_services(k, None, strict_modes_no=words[-1] == "--strict-modes-no")
+        strict = words[-1] == "--strict-modes-no"
+        try:
+            declared = release_services(k, strict_modes_no=strict)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            # A refused release never stops SSH; Core stays HELD with a distinct state.
+            run_services(k, None, strict_modes_no=strict, held=_HELD_REFUSED)
+        else:
+            run_services(k, declared, strict_modes_no=strict)
     except Exception:  # noqa: BLE001 -- Never echo native errors, argv, child output or keys.
         sys.stderr.write("IMAGE operation refused\n")
         return 78

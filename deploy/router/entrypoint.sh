@@ -556,7 +556,7 @@ done
 unset candidate
 supervisor_option=
 [ -z "$SSHD_OPTS" ] || supervisor_option=--strict-modes-no
-info "starting supervised SSH; Core/portal release declaration remains HELD"
+info "starting supervised SSH; Core only from an activated release, portal HELD"
 # The payload is <128bytes. Debian dash supplies this here-document as a pipe.
 # No secret is an environment value, argv element or disk file of the child.
 # shellcheck disable=SC2086  # One fixed, non-secret option or empty.

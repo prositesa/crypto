@@ -1,5 +1,5 @@
 # No secrets. The release sentinel is schema data, not an installed release.
-# The IMAGE caller currently keeps Core/portal HELD pending L10 declarations.
+# The IMAGE caller declares Core only from an activated L10 release; portal stays HELD.
 [paths]
 data_dir = "/data/state/core"
 backups_dir = "/data/backups"

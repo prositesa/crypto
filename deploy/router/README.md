@@ -6,11 +6,20 @@ Build context is ONLY deploy/router. No project cache, home, secret or credentia
 belongs in that context. No new image build, router transfer or C1-C7 acceptance
 is claimed by this source packet.
 
-The default is supervised SSH with state HELD_RELEASE_DECLARATION_UNAVAILABLE.
-Core and portal are not auto-discovered from a made-up manifest. L10's exact
-service declaration/verified release and the watchdog registry delivery remain
-OPEN. The root-only wrappers refuse until that producer is available; their
-stdlib FD3/setpriv API is provided for the later trusted integration.
+Without an activated release the image runs supervised SSH with state
+HELD_RELEASE_DECLARATION_UNAVAILABLE. Activation is L10's /data/releases/current
+symlink flip and stays HELD (it needs the PR20 store schema ranges); nothing here
+creates or repairs current. Core and portal are not auto-discovered from a made-up
+manifest. When current exists, Core is declared from that release only if the
+receiver's own records are consistent: receipt INSTALLED/VERIFIED, manifest digest,
+format and version, deploy:coresock 0640 records, a deploy-owned venv interpreter.
+A refused release keeps SSH up with state HELD_RELEASE_DECLARATION_REFUSED. Portal
+is never declared: no portal listener exists. The watchdog polls at the selected
+release's registry heartbeat interval (runtime.heartbeat.interval_s), read under
+the Core identity exactly as Core reads it; the stale age stays the plan's 60 s and
+an interval above 30 s is refused. The root-only wrappers execute only that selected
+release through the stdlib FD3/setpriv API and stay held without it. These selectors
+check consistency of deploy-written records; they do not authenticate the producer.
 
 UIDs: trader1000, core1001, portal1002, deploy1003; groups coresock1004 and
 supctl1005. Core belongs to coresock because its actual native server must chgrp

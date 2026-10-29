@@ -57,7 +57,12 @@ def test_documentation_keeps_c3_and_unimplemented_runtime_explicit() -> None:
         "C3 remains OPEN",
         "Config.Env",
         "HELD_RELEASE_DECLARATION_UNAVAILABLE",
-        "watchdog registry delivery remain",
+        # P6-S1 delivered the watchdog poll; activation itself stays explicitly HELD.
+        "symlink flip and stays HELD",
+        "HELD_RELEASE_DECLARATION_REFUSED",
+        "never declared: no portal listener exists",
+        "runtime.heartbeat.interval_s",
+        "do not authenticate the producer",
         "No new image build",
         "Retained0.1.2 historical source",
         "Q-SI3-1/A3",

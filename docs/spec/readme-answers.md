@@ -1272,10 +1272,149 @@ User chose «وسّع نموذج التصفية لمعالجتها» when asked 
 Expand P5 E10's synthetic model instead of rejecting that whole class or guessing a funding-rate cap. Normal positive computed-boundary liquidation stays. For funding-caused insolvency with no positive boundary, execute the synthetic close at the injected current observed mark, with explicit SYNTHETIC_FUNDING_BANKRUPTCY/UNCALIBRATED provenance. Preserve funding, realizedPnL, liquidation commissions and any negative virtual balance/debt; do not fabricate insurance credit or exchange-verified facts. Orders/algos/position, income/deduplication/identity and emitted projections change atomically, with full rollback on validation or recording failure. This grants no LIVE/paid request or financial/risk-limit change. The source owner implements only new/affected cases, followed by one integrated source/finite-catalogue review and the required acceptance.
 
 
-## 2026-10-29 — Kimi resumes only Phase 17 to full closure
+### User decision 2026-10-29: reject the ARM fixture leverage1 proposal
 
-User explicitly assigns Kimi Code the whole Phase 17 portal to final closure, while ROOT and the Codex team continue Phases 5 and 6 independently. Reuse the existing `kimi/p17-portal-view` and `kimi/p17-history-boundary` worktrees, PR26 and PR36, all source and evidence. Do not resume PR20 or edit execution, Paper, SafeBox or other team files. PR35 is a different merged SI2 task and does not include the PR36 fixture.
+رد المستخدم على اقتراح طلب رافعة1 في بيانات شاهدي التعبئة والإرسال لفحص ARM:
+«لا قليله الرافعه ١x». الاقتراح مرفوض ولم يُطبق؛ تبقى بيانات الشاهدين وطلب
+الرافعة الأصلي وحسابات المخاطر وحدود المنتج والتأكيدات كما هي. تُحفظ نتيجة
+المهلة الأصلية90دقيقة/exit137 دون تحويلها إلى نجاح أو عدّ النقاط اختبارات ناجحة.
+أي تشخيص لاحق يحافظ على الرافعة الأصلية، ويُعرض العائق الفعلي قبل دورة تنفيذ
+استكشافية أخرى؛ لا إعادة للفحص الكامل نفسه ولا تخفيض ضمني للرافعة.
 
-Implement the actual portal, required producers, UI and bindings, original authoritative gates, applicable ARM/container and mutation checks, integrated independent review, verified merges and required Linux release/deployment. A kernel, fixture, bounded component or draft PR is never phase acceptance. Record missing upstream producers/contracts with their owners and coordinate shared files through HANDOFF instead of inventing readiness. ROOT coordinates main and the merge queue.
 
-The Phase 17 full gate waits for a ROOT-coordinated window while PR39 and foundation ARM run; do not run two full gates in parallel. Independent work and changed/failed/affected checks may continue on an exact frozen source. No new automation, purchase, LIVE or paid calls, real secret access or gate waiver is authorized. Update the Arabic summary, Now, the Phase 17 board row and the existing shared memory with each meaningful result in the same commit.
+### User decision 2026-10-29: exact derived PAPER money persistence (P5 E15)
+
+قال المستخدم: «اعتمد الحفظ الدقيق المخصص».
+
+يُعتمد ترميز صريح ذو إصدار للقيم المالية المشتقة داخل PAPER فقط: تُحفظ قيمة
+Decimal الحالية المحسوبة بدقة Core البالغة 400 رقم معامل قياسي بعد إزالة الأصفار
+النهائية دون تغيير القيمة أو استعمال تقريب أو normalize معتمد على السياق، ضمن
+حد الحقل النصي القياسي الحالي البالغ 1024 محرفًا. هذا حفظ دقيق للقيمة العشرية
+المحسوبة الحالية، وليس ادعاء أنها الكسر التحليلي الدقيق للصيغة. تبقى حدود مدخلات
+البورصة والحسابات الحقيقية والعقد العام 40 رقمًا/أسّ معدل30، ودقة Core400،
+وقواعد السعر والهامش والتصفية ومخطط SQL كما هي. لا يوضع حد مشتق افتراضي للأس30؛
+يُطبق حد طول النص الحالي بعد التحقق من الحجم قبل التخصيص. تُرفض القيم غير المنتهية
+والأنواع الأجنبية والتجاوزات والصيغ غير القياسية، ولا تُحذف أموال معلومة ولا تُستبدل
+بـNone ولا يُلغى دين أو يُختلق رصيد تأمين.
+
+يشمل التنفيذ الكتابة والقراءة ومفتاح الأثر وبصمته وربط إصدار الترميز ببيانات التدقيق
+والـoutbox، والتحقق عبر قارئ Store العام وإعادة تشغيل السجل والاسترجاع. المسار
+الافتراضي والسجلات القديمة تظل على عقدها الأصلي، ولا يُسمح بالترميز الجديد
+لسجلات LIVE أو SIMULATION أو BACKTEST أو لأنواع صفوف غير معلنة. قبول مكوّن التخزين
+لا يصدر موافقة تداول أو PAPER financial RESTORED؛ تبقى مورّدات البيانات والاعتماد
+المالي والمراجعة والبوابات والدمج الكامل واجبة.
+
+This is an additive, explicitly versioned derived-PAPER persistence contract. The
+original exchange/global Decimal codec and existing SQL schema are not widened.
+Only the current native PAPER order/fill row kinds are selected by the first
+implementation. Verified legacy unmarked rows retain their original codec and
+canonical effect hashes; an unknown version cannot receive fallback credit.
+
+
+## User 2026-10-29: approve 1x only for two shared synthetic OMS fixtures (31 cases)
+
+قال المستخدم بعد توضيح الأثر: «اعتمد الإعدادين للـ٣١ حالة (الموصى به)».
+يعتمد هذا القرار طلب رافعة١× فقط في الإعدادين الاصطناعيين المشتركين
+`native_fill_rig` و`native_sent_rig` في اختبارات OMS المالية، عبر الوسيط
+الاختياري `requested_leverage=1` في `handoff_rig`؛ يشمل ذلك٣١حالة
+من٢١تعريف اختبار موجود، مع بقاء كل التأكيدات والمعاملات كما هي.
+يبقى المسار الافتراضي `None` لبقية المستخدمين كما هو. لا يغيّر القرار
+أي إعداد إنتاجي أو حد رافعة أو كمية تداول أو حساب Risk أو متحقق أو صلاحية.
+هذا اعتماد لاحق يحل محل الرفض السابق لهذا النطاق المحدد فقط؛ تبقى نتيجة
+مهلة ARM الأصلية٥٤٠٠ثانية والرفض والمقترح الأصلي محفوظة، ولا تصبح ناجحة.
+المطلوب أولًا محاولة واحدة للعقدة الفاشلة على ARM بحد خارجي١٨٠ثانية
+يشمل التجهيز والتثبيت، ثم تأهيل المدخلات المتغيرة المطلوبة دون إعادة
+الحزم السليمة غير المتأثرة. لا قبول لمرحلة كاملة أو إعادة ARM57 من هذا القرار.
+
+
+## 2026-10-29 — Claude takes phases 7, 8, 9 and 10 to complete closure
+
+The user asked Claude (session 85437152): «شوف مرحله ٧ و ٨ وش انجز وايش باقي وكملها للنهايه الى الاغلاق
+التام بدون مشاكل», then «وخلص كمان مرحله ٩ و ١٠ بشكل كامل». This reactivates phases 7 (Claude provider),
+8 (Gemini provider), 9 (multi-AI routing and ensemble) and 10 (AI opportunity detection) for Claude,
+amending the 2026-10-28 row "Stop all work, then resume only Phases 5 and 6" for these four phases only;
+phases 5 and 6 stay with their current owner. Claude continues Codex's earlier work on these phases (main,
+codex/p9-ensemble = PR #31, the sync-wip snapshots), never discarding it. Nothing here waives the
+closure contract (full scope, authoritative gates, independent integrated review, verified merge,
+required deployment, current HANDOFF and memory), and it authorizes no LIVE trading. Real calls on his
+Claude or Google subscriptions, CLI downloads, sign-ins, RouterOS container steps and enabling Gemini
+stay his own acts, asked when they are reached.
+
+
+## 2026-10-29 — Phases 7-10: order, PR28 learning code, Phase 9 scope, his router steps
+
+Asked four questions (Claude 85437152), the user answered:
+1. Order: «أبني الحين، والإقفال الرسمي بعدين». Claude builds, gates, reviews and merges every part of
+   phases 7-10 that does not need phases 5/6 now; the formal phase exit of 7-10 waits until phases 5
+   and 6 close (M§84 order kept, no exception).
+2. PR #28 (Codex, phases 11-16, frozen since 2026-10-27): «أنقله في PR صغير منفصل». Claude takes the
+   learning foundations LE1/LE2 that phases 9 and 10 need (learn_stats, learn_records, learn_adapt and
+   their tests) into a small separate PR off main, without deleting or rewriting Codex's branch.
+3. Phase 9 scope: «كل المزودات». Phase 9 closes only with every provider of the brain plan wired into
+   routing and the ensemble: Codex, Claude, Gemini and also the B13/B14 waves (Grok, Copilot, Kimi and
+   the local model), each needing his sign-in. Codex's Phase 6 slice and any Grok work in the Phase 6
+   lane stay with their owner and are reused, not duplicated.
+4. His router and account steps: «موافق عليها كلها مقدماً». Approved in advance: downloading the
+   official CLI bundles (Claude about 251 MB; agy at its current release, about 59 MB, since 1.3.5 is no
+   longer served) and real calls on his subscription quota for the canary, the acceptance cycle and the
+   quota/model captures, and enabling Gemini for the discussion. RouterOS container commands (BR0-BR5)
+   and every sign-in remain acts he performs himself when Claude gives them to him.
+
+
+## 2026-10-29 — Phases close as soon as they do not depend on 5/6; every pending PR; Claude also takes 11-19
+
+Three messages from the user to Claude (session 85437152), the same afternoon:
+1. «اذا مافي شي يعتمد على ٥ و ٦ قفلها كامل لاتعتمد عليهم» (in reply to "the formal closure of 7-10
+   comes after 5 and 6 close"). This replaces answer 1 of the previous section. A phase among 7-10, or a
+   part of one, that does not actually depend on phases 5 or 6 (on code, a runtime component or evidence
+   those phases produce) is closed fully now, its formal exit included, without waiting for the formal
+   exit of phases 5 and 6. This amends M§84 ("Do not move to the next phase until the previous phase
+   passes its tests") and the README phase rule for these phases. A part that really needs a phase 5 or
+   6 component waits for that named component only (recorded exactly in HANDOFF), never for the whole
+   phase.
+2. «وشوف معك كل شي معلق بال pull ابدا قفل المعلقات». Claude reviews every open pull request and drives
+   each to a verified merge, or to a recorded close when it only preserved work that now lives in another
+   pull request. Pull requests whose owner is actively working (ROOT Codex on phases 5 and 6: PR20, PR25,
+   PR41) stay with that owner; Claude does not push to them.
+3. «ابدا برضو قفل من ١١ الى ١٩ اقفال تام وانهاء تام لكل اللي مقفل». Claude also takes phases 11 (position
+   management) to 19 (crash recovery) to complete closure, with the independence rule of point 1 (a phase
+   or part that does not depend on a still-open phase closes now; a real dependency waits only for the
+   named component). This takes over Codex's idle claim on phases 11-16 (PR28, no progress since
+   2026-10-27) and Kimi Code's claims on phases 17-19 (PR26, PR27, PR29, PR33, PR36; Kimi idle since
+   2026-10-29 03:03 at its provider's usage limit) under the six-hour rule of AGENTS.md section 3. Their
+   branches and evidence are continued, not discarded. Phase 20 is not part of this request: its pull
+   requests PR30 and PR34 fall under point 2 only (bounded pieces, no phase-20 exit).
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent
+integrated review, verified merge, required deployment, current HANDOFF and memory), and it authorizes
+no LIVE trading. Router commands, sign-ins and paid steps stay his acts as before. The user_approval
+row of each phase exit is still his and is asked when that exit is reached.
+
+
+## 2026-10-29 — Claude takes every phase from 5 to 20 and finishes the project
+
+The user to Claude (session 85437152), the same afternoon: «لا اتسلم كل شي من ٥ الى ٢٠ وابدا قفل كل شي وانهي
+المشروع بشكل كامل بدون ماترجعلي استلم من كوديكس لان واضح انه يواجه صعوبه بالاغلاق كوديكس سجل انه سلمك»,
+and «تاخرنا بالمشروع مره مو قادرين نخلص المراحل مبي نخلص كل شي ونقفله ونرفعه على الراوتر ونبدا نتداول».
+He told Codex the same in Codex's session at about 16:54 («ارتاح شوي وسلم كل شي لكلاودي»), and Codex stopped
+its agents to hand over.
+
+1. Claude owns phases 5 to 20 from now on: ROOT Codex's phases 5 and 6 (PR20, PR25, PR41 and every Codex
+   branch, worktree and sync-wip snapshot), Codex's idle phases 11-16 (PR28) and Kimi Code's phases 17-20
+   (PR26, PR27, PR29, PR30, PR33, PR34, PR36). This replaces the 2026-10-28/29 rows that kept phases 5/6
+   with ROOT and phases 17-20 with Kimi, and the "phase 20 is not taken" line of the previous section.
+   Their work is continued, never discarded or rewritten.
+2. «بدون ماترجعلي»: Claude works through to the end without hand-over or routine questions. Claude asks only
+   for acts that are his by the safety rules: router commands, sign-ins, entering his exchange keys, paid
+   steps not yet approved, and the GO LIVE decision itself.
+3. The goal is the finished product: every phase closed, the product deployed to the router through
+   `scripts/sync_state.py deploy`, then trading. Phases close as soon as they do not depend on an open
+   phase (previous section). The software live lock stays (RD-Q-03: phases 1 to 19 passed before GO LIVE),
+   and arming LIVE stays the user's own act; PAPER comes first as the plans require.
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent integrated
+review, verified merge, required deployment, current HANDOFF and memory).
+
+### 2026-10-29 — توقف ROOT وتسليم عمله إلى كلاودي
+
+أمر المستخدم ROOT بالتوقف وتسليم كل عمله غير المكتمل إلى كلاودي. يتوقف ROOT ووكلاؤه وفحوصه، ويكون Claude 85437152-55c0-479b-ac80-6607b16cd72c الخلف المعيّن لنفس عمل المرحلتين 5 و6، مع حفظ مصادر الفروع والأدلة والإصلاح الجاهز غير المطبّق في المسارات الحالية. لا يبدأ مسارًا أو ذاكرة بديلة ولا يعيد الناجح المؤهل دون سبب ملموس. تبقى مهام كلاودي القائمة وبقية المساعدين محفوظة، ولا يعد هذا إغلاقًا للمرحلتين أو تغييرًا لحسابات المنتج أو قبولًا لتداول LIVE أو طلبات مدفوعة أو نشر على الراوتر. نقطة الاستئناف الدقيقة في HANDOFF الحالي.

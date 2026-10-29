@@ -455,12 +455,72 @@ def test_liveness_refusal_never_disappears_behind_other_control_passes(
 
 
 def test_embedded_probes_parse_and_lower_uid_program_has_no_master_input() -> None:
-    for program in (checks.ROOT_PROBE, checks.SSH_PROBE, checks.GROUP_PROBE):
+    for program in (checks.ROOT_PROBE, checks.SSH_PROBE, checks.GROUP_PROBE, checks.CORE_PROBE):
         ast.parse(program)
     assert "TRADER_VAULT_KEY" not in checks.SSH_PROBE
     assert "fingerprints" in checks.SSH_PROBE
     assert "os.getgroups()" in checks.GROUP_PROBE
     assert "NoNewPrivs" in checks.GROUP_PROBE
+
+
+def test_core_probe_drives_the_baked_watchdog_probe_on_a_receiver_shaped_stub() -> None:
+    program = checks.CORE_PROBE
+    # The baked supervisor's own probe and kernel, never a re-implemented argv.
+    assert "image.watchdog_poll(k,image.ActiveRelease(release,0))==5" in program
+    assert "k=image.load_kernel()" in program
+    # Receiver layout: deploy:coresock 0750 directories and interpreter.
+    assert program.count("os.chown(") == 2
+    assert "image.DEPLOY_UID,image.CORESOCK_GID" in program
+    assert program.count("0o750") == 4
+    # Control: the same Core identity with cleared groups must be refused by the directory.
+    assert "k.ServiceSpec('core',(str(stub),),release)" in program
+    assert "returncode!=0" in program
+    # L10 activation stays HELD: no symlink, no `current`, no key material, no bytecode.
+    for absent in ("symlink", "CURRENT", "'current'", "VAULT_KEY", "/proc/1"):
+        assert absent not in program
+    assert "sys.dont_write_bytecode=True" in program
+    assert "not os.path.lexists(release)" in program
+    assert checks.CASE_FIELDS["L9_CORE_PROBE"] == checks.CORE_FACTS
+    assert "L9_CORE_PROBE" in checks.REQUESTED
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    [
+        (b'{"complete":true,"core_probe_delivered":true,"outsider_denied":true}', "PASS"),
+        (b'{"complete":true,"core_probe_delivered":false,"outsider_denied":true}', "FAIL"),
+        (b'{"complete":true,"core_probe_delivered":true,"outsider_denied":false}', "FAIL"),
+        (b'{"complete":false,"core_probe_delivered":true,"outsider_denied":true}', "UNQUALIFIED"),
+        (b'{"complete":false}', "UNQUALIFIED"),
+        (b'{"complete":true,"core_probe_delivered":true}', "UNQUALIFIED"),
+    ],
+)
+def test_core_probe_case_is_judged_from_the_root_program_reply(reply: bytes, expected: str) -> None:
+    sent: list[tuple[tuple[str, ...], bytes | None]] = []
+
+    class ProbeDocker(checks.Docker):
+        def call(
+            self, words: tuple[str, ...], *, payload: bytes | None = None, timeout: int = 45
+        ) -> bytes:
+            del timeout
+            sent.append((words, payload))
+            return reply
+
+    docker = ProbeDocker()
+    try:
+        session = checks.RunState(
+            docker, IMAGE, [], RUN, SOURCE, "cc-fixture-" + RUN, KEYS, (), {}, ()
+        )
+        cases: dict[str, checks.Case] = {}
+        checks._core_probe(session, resource("container", "server"), cases)
+    finally:
+        docker.timer.cancel()
+    assert cases["L9_CORE_PROBE"].outcome.value == expected
+    [(words, payload)] = sent
+    assert words[:5] == ("exec", "-i", "--user", "0", "cc-fixture-" + RUN + "-server")
+    assert words[-1] == checks.CORE_PROBE
+    assert payload == b'{"name":"0.0.0+cc' + RUN.encode() + b'"}'
+    assert KEYS[0].encode() not in payload
 
 
 @pytest.mark.parametrize(

@@ -580,6 +580,56 @@ except BaseException:
     print('{"complete":false}')
 """
 
+# L9 Core declaration: the baked supervisor's own watchdog probe against a stub-core release
+# laid out exactly as the receiver installs one (deploy:coresock 0750 directories and a
+# 0750 interpreter). ``current`` is never created: L10 activation stays HELD. The control
+# runs the same Core identity with cleared groups, which the release directory must refuse.
+CORE_PROBE = r"""
+import json,os,subprocess,sys
+sys.dont_write_bytecode=True
+def run():
+    request=json.load(sys.stdin)
+    sys.path.insert(0,'/usr/local/lib/trader-vps')
+    import supervisor_image as image
+    k=image.load_kernel()
+    name=request['name']
+    if type(name) is not str or image._RELEASE_VERSION.fullmatch(name) is None:
+        return {'complete':False}
+    release=image.RELEASES/name
+    stub=release/'venv/bin/python'
+    made=[]
+    complete=False
+    try:
+        for path in (release,release/'venv',release/'venv/bin'):
+            os.mkdir(path,0o750); made.append(path)
+            os.chown(path,image.DEPLOY_UID,image.CORESOCK_GID); os.chmod(path,0o750)
+        flags=os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW
+        descriptor=os.open(stub,flags,0o750); made.append(stub)
+        with os.fdopen(descriptor,'wb') as stream: stream.write(b'#!/bin/sh\necho 5\n')
+        os.chown(stub,image.DEPLOY_UID,image.CORESOCK_GID); os.chmod(stub,0o750)
+        try:
+            delivered=image.watchdog_poll(k,image.ActiveRelease(release,0))==5
+        except image.ImageError:
+            delivered=False
+        outsider=k.ServiceSpec('core',(str(stub),),release)
+        denied=subprocess.run(outsider.command(),cwd='/',env=outsider.environment(),
+            stdin=subprocess.DEVNULL,capture_output=True,timeout=30,check=False).returncode!=0
+        complete=True
+    finally:
+        for path in reversed(made):
+            try:
+                if path==stub: os.unlink(path)
+                else: os.rmdir(path)
+            except OSError:
+                complete=False
+    return {'complete':complete and not os.path.lexists(release),
+        'core_probe_delivered':delivered,'outsider_denied':denied}
+try:
+    print(json.dumps(run(),separators=(',',':')))
+except BaseException:
+    print('{"complete":false}')
+"""
+
 ROOT_FACTS: Final = frozenset(
     {
         "root_uid",
@@ -623,6 +673,7 @@ GROUP_FACTS: Final = frozenset(
         "pid1_env_denied",
     }
 )
+CORE_FACTS: Final = frozenset({"core_probe_delivered", "outsider_denied"})
 
 
 def runtime_metadata(document: object, image: str, keys: tuple[str, str]) -> dict[str, bool]:
@@ -1195,6 +1246,7 @@ REQUESTED: Final = frozenset(
         "C3_ARTIFACTS",
         "C4",
         "C4_ROLES",
+        "L9_CORE_PROBE",
         "CLEANUP",
         "ISOLATION",
         "HEALTH",
@@ -1248,6 +1300,7 @@ CASE_FIELDS: Final = {
     "C4": (SSH_FACTS - {"no_key_env", "proc1_denied", "no_canary_visible", "trader_groups"})
     | {"no_setuid", "no_file_capabilities"},
     "C4_ROLES": GROUP_FACTS,
+    "L9_CORE_PROBE": CORE_FACTS,
     "CLEANUP": frozenset({"owned_resources_removed"}),
     "ISOLATION": frozenset({"internal_bridge", "only_owned_peers", "containers_isolated"}),
     "HEALTH": frozenset({"liveness"}),
@@ -1858,6 +1911,12 @@ def _role_groups(session: RunState, server: Resource, cases: dict[str, Case]) ->
     )
 
 
+def _core_probe(session: RunState, server: Resource, cases: dict[str, Case]) -> None:
+    # Root program only; the stub release is created and removed inside the owned server.
+    observed = root_exec(session.docker, server, CORE_PROBE, {"name": "0.0.0+cc" + session.run_id})
+    cases["L9_CORE_PROBE"] = judge("L9_CORE_PROBE", observed, CORE_FACTS)
+
+
 def _complete_log_profile(rows: object) -> bool:
     if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
         return False
@@ -1937,6 +1996,7 @@ def run(image: str, label: str, source_manifest: Path, output: Path, context: st
         cases["HEALTH"] = health(docker, server)
         _observe_fixture(session, server, ssh, cases)
         _role_groups(session, server, cases)
+        _core_probe(session, server, cases)
         # Close the measured log lifetime before retrieval; mutate only our observed identity.
         if not owned(docker.inspect(server), server, run_id, source_hash):
             raise ControlError("CREATE_OWNERSHIP")

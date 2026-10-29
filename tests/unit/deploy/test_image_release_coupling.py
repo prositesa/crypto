@@ -173,8 +173,13 @@ def test_watchdog_poll_runs_the_fixed_registry_probe_as_core_without_keys(
     assert image.watchdog_poll(K, selected) == 5
     [(argv, kwargs)] = calls
     assert argv[:3] == ("/usr/bin/setpriv", "--reuid=1001", "--regid=1001")
-    for option in ("--clear-groups", "--no-new-privs", "--bounding-set=-all", "--inh-caps=-all"):
+    # Core's coresock group, as core_service: the receiver's release dirs are deploy:1004 0750.
+    for option in ("--groups=1004", "--no-new-privs", "--bounding-set=-all", "--inh-caps=-all"):
         assert option in argv
+    assert "--clear-groups" not in argv
+    assert argv[3] == "--groups=1004"
+    core = kernel.core_service(tmp_path, image.BOOTSTRAP, (image.CORESOCK_GID,)).command()
+    assert argv[: argv.index("--")] == core[: core.index("--")]
     assert argv[-6:] == (
         str(tmp_path / "venv/bin/python"),
         "-I",
@@ -298,6 +303,76 @@ def test_serve_keeps_ssh_and_names_the_held_state(
         "declared": (declared, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE"),
     }[outcome]
     assert recorder.calls == [expected]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        OSError("synthetic"),
+        kernel.SupervisorError("synthetic"),
+        subprocess.TimeoutExpired(("probe",), 60),
+        RecursionError("synthetic"),
+        MemoryError(),
+        RuntimeError("synthetic"),
+    ],
+    ids=["os", "supervisor", "timeout", "recursion", "memory", "runtime"],
+)
+def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
+) -> None:
+    calls: list[tuple[object, bool, str]] = []
+
+    def release_services(_k: object, *, strict_modes_no: bool) -> image.Services | None:
+        assert strict_modes_no is False
+        raise error
+
+    def run_services(
+        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+    ) -> None:
+        calls.append((declarations, strict_modes_no, held))
+
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", lambda: K)
+    monkeypatch.setattr(image, "release_services", release_services)
+    monkeypatch.setattr(image, "run_services", run_services)
+    assert image.main(("--serve",)) == 0
+    assert calls == [(None, False, "HELD_RELEASE_DECLARATION_REFUSED")]
+    assert capsys.readouterr().err == ""
+
+
+def test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves(
+    installed: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    receipt = installed / image.RECEIPT
+    nested = b"[" * 60000
+    assert len(nested) < image.MAX_META
+    receipt.chmod(0o600)
+    receipt.write_bytes(nested)
+    receipt.chmod(image.RELEASE_FILE_MODE)
+    _activate(installed)
+    with pytest.raises(image.ImageError, match="metadata refused"):
+        image.active_release(K)
+    calls: list[tuple[object, bool, str]] = []
+
+    def run_services(
+        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+    ) -> None:
+        calls.append((declarations, strict_modes_no, held))
+
+    monkeypatch.setattr(image, "load_kernel", lambda: K)
+    monkeypatch.setattr(image, "run_services", run_services)
+    assert image.main(("--serve", "--strict-modes-no")) == 0
+    assert calls == [(None, True, "HELD_RELEASE_DECLARATION_REFUSED")]
+
+
+def test_metadata_parser_turns_deep_nesting_into_a_closed_refusal() -> None:
+    with pytest.raises(RecursionError):  # The path under test: the parser itself recurses out.
+        json.loads(b"[" * 70000)
+    for data in (b"[" * 70000, b'{"a":' * 70000):
+        with pytest.raises(image.ImageError, match="metadata refused") as caught:
+            image._object(data)
+        assert caught.value.__cause__ is None
+        assert caught.value.__suppress_context__
 
 
 def test_run_services_rejects_an_unknown_held_state(monkeypatch: pytest.MonkeyPatch) -> None:

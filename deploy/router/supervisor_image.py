@@ -177,7 +177,8 @@ def _object(data: bytes) -> dict[str, object]:
 
     try:
         value: object = json.loads(data, object_pairs_hook=pairs)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
+        # Deep nesting under MAX_META is a malformed record, never an image crash.
         raise ImageError("IMAGE metadata refused") from None
     if type(value) is not dict:
         raise ImageError("IMAGE metadata object required")
@@ -557,6 +558,8 @@ def watchdog_poll(k: Kernel, release: ActiveRelease) -> int:
     release under the Core identity exactly as Core's entry reads it, never assumed.
     An interval that leaves fewer than two heartbeats per watchdog window would make
     the watchdog kill a healthy Core, so it is refused (engineering bound, not a default).
+    The probe carries Core's own supplementary group: the receiver's release directories
+    are deploy:coresock 0750, so a Core identity with cleared groups could not enter them.
     """
     spec = k.ServiceSpec(
         "core",
@@ -569,6 +572,7 @@ def watchdog_poll(k: Kernel, release: ActiveRelease) -> int:
             str(BOOTSTRAP),
         ),
         release.path,
+        (CORESOCK_GID,),
     )
     result = subprocess.run(  # noqa: S603 -- Fixed probe through declared uid/cap drop.
         spec.command(),
@@ -713,7 +717,7 @@ def main(arguments: Sequence[str]) -> int:
         strict = words[-1] == "--strict-modes-no"
         try:
             declared = release_services(k, strict_modes_no=strict)
-        except (OSError, ValueError, subprocess.SubprocessError):
+        except Exception:  # noqa: BLE001 -- Any release refusal; no key is taken yet.
             # A refused release never stops SSH; Core stays HELD with a distinct state.
             run_services(k, None, strict_modes_no=strict, held=_HELD_REFUSED)
         else:

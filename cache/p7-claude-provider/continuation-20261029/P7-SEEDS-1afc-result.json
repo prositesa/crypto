@@ -8,7 +8,7 @@
   ],
   "leg": "B",
   "before": [],
-  "state": "RUNNING",
+  "state": "QUALIFIED_FOCUSED_ONLY",
   "command": [
     "C:/Python314/python.exe",
     "-I",
@@ -22,5 +22,50 @@
     "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed"
   ],
   "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
-  "expected_passed": 2
+  "expected_passed": 2,
+  "exit": 0,
+  "seconds": 285.8681331999833,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P7-SEEDS-1afc",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-29T21:58:14.863544+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 204976,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.2,
+        "tail": "{\"files\": 1632, \"directories\": 165, \"skipped\": 0}",
+        "files": 1632,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 265.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "8b1134922c6bfd664dfef7d41683de01ff83d98949c34cdffcf974b5886e450d"
 }

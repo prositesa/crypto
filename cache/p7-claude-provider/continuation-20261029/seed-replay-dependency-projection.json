@@ -1,0 +1,33 @@
+{
+  "state": "QUALIFIED_INPUT_PROJECTION_NOT_NATIVE_GATE",
+  "frozen": "1afc31585666d576a4ca342a287f08d7b030d2cb",
+  "current_metadata_head": "46e426fe42115919e82a0ab5f966b9d0dbe10fce",
+  "changed_paths_from_497b": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/report.md",
+    "tests/unit/scaffold/test_hypothesis.py"
+  ],
+  "post_freeze_docs_only": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/report.md"
+  ],
+  "all_production_architecture_owner_doc_config_grant_lock_inputs": "HELD",
+  "architecture_input_exception": "test_hypothesis.py is an ALL_CODE input; both affected CLK/ENC nodes freshly passed in P7-SELECTION-1afc on all1632 files",
+  "retained_predicates": {
+    "path_membership": "same Python path set; no added/deleted Python paths",
+    "positive_open_scan": "all preexisting recognized read/write calls held, new UTF8 write_text calls only increase positive count; >0 remains true",
+    "call_counters_before": {
+      "write_text": 1,
+      "read_text": 1
+    },
+    "call_counters_after": {
+      "write_text": 3,
+      "read_text": 1
+    }
+  },
+  "hypothesis_test_imports_by_architecture": "none; only unchanged scaffold.test_layout EXPECTED_PACKAGES import and ALL_CODE path membership",
+  "prior1303": "retain original cf392 receipt with explicit changed-input projections; no relabel as a current-source fresh1303 run",
+  "new_report_path": "existing post-freeze-layout projection qualified .md path under docs/evidence; no secret suffix/ignore match; no current-file-set changes after1af",
+  "whole_gate": "prior497b INFRA, mandatory current-source gate stillOPEN",
+  "initial_projection_failure": "AST traversal-order assertion preserved UNQUALIFIED; corrected to actual counters, no dependent gate launched"
+}

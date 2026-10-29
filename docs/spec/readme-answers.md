@@ -1389,3 +1389,28 @@ Nothing here waives the closure contract (full scope, authoritative gates, mutat
 integrated review, verified merge, required deployment, current HANDOFF and memory), and it authorizes
 no LIVE trading. Router commands, sign-ins and paid steps stay his acts as before. The user_approval
 row of each phase exit is still his and is asked when that exit is reached.
+
+
+## 2026-10-29 — Claude takes every phase from 5 to 20 and finishes the project
+
+The user to Claude (session 85437152), the same afternoon: «لا اتسلم كل شي من ٥ الى ٢٠ وابدا قفل كل شي وانهي
+المشروع بشكل كامل بدون ماترجعلي استلم من كوديكس لان واضح انه يواجه صعوبه بالاغلاق كوديكس سجل انه سلمك»,
+and «تاخرنا بالمشروع مره مو قادرين نخلص المراحل مبي نخلص كل شي ونقفله ونرفعه على الراوتر ونبدا نتداول».
+He told Codex the same in Codex's session at about 16:54 («ارتاح شوي وسلم كل شي لكلاودي»), and Codex stopped
+its agents to hand over.
+
+1. Claude owns phases 5 to 20 from now on: ROOT Codex's phases 5 and 6 (PR20, PR25, PR41 and every Codex
+   branch, worktree and sync-wip snapshot), Codex's idle phases 11-16 (PR28) and Kimi Code's phases 17-20
+   (PR26, PR27, PR29, PR30, PR33, PR34, PR36). This replaces the 2026-10-28/29 rows that kept phases 5/6
+   with ROOT and phases 17-20 with Kimi, and the "phase 20 is not taken" line of the previous section.
+   Their work is continued, never discarded or rewritten.
+2. «بدون ماترجعلي»: Claude works through to the end without hand-over or routine questions. Claude asks only
+   for acts that are his by the safety rules: router commands, sign-ins, entering his exchange keys, paid
+   steps not yet approved, and the GO LIVE decision itself.
+3. The goal is the finished product: every phase closed, the product deployed to the router through
+   `scripts/sync_state.py deploy`, then trading. Phases close as soon as they do not depend on an open
+   phase (previous section). The software live lock stays (RD-Q-03: phases 1 to 19 passed before GO LIVE),
+   and arming LIVE stays the user's own act; PAPER comes first as the plans require.
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent integrated
+review, verified merge, required deployment, current HANDOFF and memory).

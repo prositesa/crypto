@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.unit.execution.test_journal_model import make_record
-from tests.unit.execution.test_native_oms_outcome import native_fill_rig
+from tests.unit.execution.test_native_oms_outcome import native_created_rig, native_fill_rig
 from tests.unit.execution.test_oms_fills import fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.execution.test_reservations_handoff import clock_config, live_world
@@ -36,7 +36,7 @@ from trader.sys.service.trade_wiring import OwnershipUnavailableError, StoreOccu
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import OrderState
+from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
 from trader_domain.guard_wire import GateOrigin, WriteRequest
 from trader_domain.guard_wire import decode as decode_write
 from trader_domain.guard_wire import encode as encode_write
@@ -289,6 +289,22 @@ def test_native_financial_full_fill_retains_ownership_without_working_remainder(
         assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
 
 
+def test_never_sent_outcome_frees_the_symbol_and_the_reserved_money(tmp_path: Path) -> None:
+    """O2: before the NOT_SENT outcome the CREATED order and its held reservation occupy the
+    symbol; after it nothing does, with no restart recovery needed."""
+    with native_created_rig(tmp_path) as rig:
+        intent = rig.risk.world.intents[0]
+        balance(rig.risk.runtime, intent)
+        source = StoreOccupiedInstruments(
+            rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+        )
+        assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
+        fact = LocalEvidence(LocalAction.NOT_SENT, 11_000_000_000)
+        result = rig.publisher.outcome(rig.fill.dispatch.key, rig.fill.order, fact)
+        assert result.order.state is OrderState.REJECTED
+        assert source.occupied(intent).owner(intent.instrument_key) is None
+
+
 @pytest.mark.parametrize("owner_origin", [IntentOrigin.AI, IntentOrigin.MANUAL])
 def test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner(
     tmp_path: Path, owner_origin: IntentOrigin
@@ -411,6 +427,48 @@ def test_nonflat_position_without_explicit_entry_lineage_is_not_assumed_manual(
             event_kind=None,
         )
         with pytest.raises(OwnershipUnavailableError):
+            rig.source.occupied(intent)
+
+
+def _foreign_position(rig: OwnershipRig, intent: TradeIntent, symbol: str) -> None:
+    repository = Repository(
+        rig.runtime.journal.owner, AuditContext("SYSTEM", "ownership.fixture", RiskBook.LIVE)
+    )
+    repository.insert(
+        PositionRow(
+            book=RiskBook.LIVE,
+            venue_id=intent.instrument_key.venue,
+            venue=intent.venue,
+            symbol=symbol,
+            family=ContractFamily.CRYPTO_PERPETUAL,
+            signed_qty=Decimal(-2),
+            qty_unit="BASE",
+            entry_price=None,
+            mark_price=None,
+            liquidation_price=None,
+            leverage=None,
+            margin_type="ISOLATED",
+            margin_asset="USDT",
+            unrealized_pnl=None,
+            update_time_ms=None,
+            owned_trade_id=None,
+            ts_utc_ns=rig.clock.now_utc_ns(),
+        ),
+        event_kind=None,
+    )
+
+
+def test_foreign_position_on_another_symbol_never_blocks_this_intent(tmp_path: Path) -> None:
+    """D3: a foreign position elsewhere is record-only; only its own symbol is frozen."""
+    with ownership_rig(tmp_path) as rig:
+        intent = rig.world.intents[0]
+        assert intent.symbol != "ETHUSDT"
+        _foreign_position(rig, intent, "ETHUSDT")
+        occupied = rig.source.occupied(intent)
+        assert occupied.owner(intent.instrument_key) is None
+        assert dict(occupied.owners) == {}
+        _foreign_position(rig, intent, intent.symbol)
+        with pytest.raises(OwnershipUnavailableError, match="OWNERSHIP_POSITION_ORIGIN_MISSING"):
             rig.source.occupied(intent)
 
 

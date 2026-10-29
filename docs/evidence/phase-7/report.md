@@ -24,17 +24,21 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   no other outcomes, all source/archive controls held. The original 1303-case receipt remains
   bound to its original source; the other scanner inputs are explicitly qualified in
   `gate-dependency-audit.json`.
-- First combined authoritative foundation gate: **INFLIGHT**, label `P7-FOUNDATION-497b`,
-  frozen `497b58d6d96d0325784f201ed547af3b877543bb`, 1631 tracked files,
-  ZIP SHA256 `d7a0ce2546acbc3a8bb94473c643ac9f8d1404d4fb83218aee62ec1df87a7318`.
-  Tools completed with exit0 (Ruff, format1193, mypy1167, import contracts and locks);
-  the two whole pytest legs remain INFLIGHT. Consume their actual results before any readiness or merge decision.
-  The exported-source runner has no Git checkout. Its real commit binding is the ZIP
-  commit comment and all 1631 Git blob identities plus SHA256 before/after controls
-  (`git-archive-source-binding.json`); an unknown runner head is not silently relabelled.
-  On 2026-10-30 the same live run was confirmed after a UI-turn interruption. A pytest
-  120-second slow-test stack in risk replay/evaluation was preserved as an in-flight
-  diagnostic, not a failure or acceptance result; the original gate timeout stays unchanged.
+- First combined authoritative foundation gate: **INFRA / NOT_READY**, label
+  `P7-FOUNDATION-497b`, frozen `497b58d6d96d0325784f201ed547af3b877543bb`,
+  1631 files, ZIP SHA256 `d7a0ce2546acbc3a8bb94473c643ac9f8d1404d4fb83218aee62ec1df87a7318`.
+  Both whole pytest legs exceeded the unchanged 7200-second limit and were killed;
+  native CLI exit3 after 7205.69 seconds. There is no completed pytest report or
+  qualified A/B passing-test count. This is not whole-gate acceptance or merge readiness.
+  Tools alone completed exit0 (Ruff, format1193, mypy1167, import contracts and locks).
+  All frozen source/archive/image identities held before and after. The exported runner's
+  unknown Git head is independently bound by the ZIP commit comment and every Git blob
+  (`git-archive-source-binding.json`), without fabricated Git metadata.
+  Original timeout summary/logs remain in `foundation-gate-result.json` and its run folder.
+  Sampled 120-second stack dumps in risk replay and nested property seed runs are retained
+  diagnostics; final A output reached 94%, so those samples do not prove the sole cause.
+  NEXT: diagnose the actual runtime and nested replay selection before any new gate;
+  keep every required property, both fixed seeds, example budgets and gate limits.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

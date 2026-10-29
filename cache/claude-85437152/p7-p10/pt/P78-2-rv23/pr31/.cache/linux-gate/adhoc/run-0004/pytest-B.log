@@ -1,0 +1,240 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle.py tests/unit/brain/test_runtime.py tests/unit/brain/test_admin.py tests/unit/brain/test_pool_runtime.py tests/unit/config/test_brain_keys.py -q -p no:cacheprovider
+........F............................................................... [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero] _
+
+fut = <Task cancelled name='Task-51' coro=<BrainCycleEngine.run_boundary() done, defined at /work/src/trader/agent/brain/cycle.py:597>>
+timeout = 1
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/agent/brain/cycle.py:659: in run_boundary
+    results = await asyncio.gather(*tasks)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/cycle.py:554: in _one
+    repaired = await self._attempt(route, cycle_id, pack, deadline, 1, first[3])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.cycle.BrainCycleEngine object at 0x7d849aa2b250>
+route = ForecastRoute(provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model_id...a256='6ff996748c2d0e34865cfcbc1b08c6497dc6f0fcaed1c35f54b6c65dad2ac730', context_generation=1, effective_cadence_s=900)
+cycle_id = 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'
+pack = EvidencePack(schema_id='brain.pack.v1', as_of_exch_ms=1792000820000, pack_ref='pk_c6c99fce8fb12734', symbols=(SymbolFa...SDT.book', 'ETHUSDT.funding', 'ETHUSDT.mark', 'ETHUSDT.quality', 'ETHUSDT.regime', 'ETHUSDT.session', 'ETHUSDT.stats'))
+deadline = 1792001500000000000, attempt = 1
+repair_message = 'not: Extra inputs are not permitted; you answered "a forecast" (and 3 more)'
+
+    async def _attempt(
+        self,
+        route: ForecastRoute,
+        cycle_id: str,
+        pack: EvidencePack,
+        deadline: int,
+        attempt: int,
+        repair_message: str | None,
+    ) -> _AttemptOutcome:
+        route = replace(route)
+        request_id = request_id_of(cycle_id, Role.FORECASTER, route.provider_id, attempt)
+        self._attempts[request_id] = (route, attempt)
+        predictions: list[str] = []
+        try:
+            context = self._prepared_context(
+                route, cycle_id, pack, deadline, attempt, repair_message
+            )
+            request = self._original_request(
+                context, route, cycle_id, pack, deadline, attempt, repair_message
+            )
+            self._requests.add(request_id)
+            future = self.runtime.submit(
+                BrainJob(route.provider_id, request, None, None, 0, attempt, pack, None)
+            )
+            remaining = self._remaining_ns(deadline)
+            async with asyncio.timeout(remaining / NS_PER_S):
+>               receipt = await future
+                          ^^^^^^^^^^^^
+E               asyncio.exceptions.CancelledError
+
+src/trader/agent/brain/cycle.py:467: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_only_one_core_invalid_rep8')
+mode = 'max_repair_zero'
+
+    @pytest.mark.parametrize(
+        "mode",
+        [
+            "repair_valid",
+            "repair_invalid",
+            "stale",
+            "quota",
+            "deadline",
+            "disabled",
+            "missing_message",
+            "wrong_id",
+            "max_repair_zero",
+        ],
+    )
+    def test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message(
+        tmp_path: Path, mode: str
+    ) -> None:
+        async def run() -> None:
+            async with rig(tmp_path, mode) as r:
+                task = asyncio.create_task(r.engine.run_boundary(packs.AS_OF_MS))
+                first = await asyncio.wait_for(r.channel.sent.get(), 1)
+                raw = json.dumps({"not": "a forecast"})
+                if mode == "stale":
+                    stale = packs.forecast_answer(r.pack)
+                    stale["pack_hash"] = "pk_" + "f" * 16
+                    raw = json.dumps(stale)
+                elif mode == "deadline":
+                    r.clock.advance_ns(300 * NS_PER_S)
+                elif mode == "disabled":
+                    r.policies[0] = replace(policy(), enabled=False)
+                elif mode == "max_repair_zero":
+                    r.policies[0] = replace(policy(), max_repair=0)
+                reply(r, first, raw, quota=mode == "quota")
+                if mode in {"repair_valid", "repair_invalid"}:
+                    second = await asyncio.wait_for(r.channel.sent.get(), 1)
+                    assert type(first.body) is BrainCallRequest
+                    assert type(second.body) is BrainCallRequest
+                    assert second.body.request_id == request_id_of(packs.CYCLE, Role.FORECASTER, P, 1)
+                    assert second.body.deadline_utc_ns == first.body.deadline_utc_ns
+                    assert second.body.pack_sha256 == first.body.pack_sha256
+                    assert second.body.account_id == first.body.account_id
+                    assert second.body.model_id == first.body.model_id
+                    reply(
+                        r,
+                        second,
+                        json.dumps(packs.forecast_answer(r.pack)) if mode == "repair_valid" else raw,
+                    )
+                result = await asyncio.wait_for(task, 1)
+                records, calls, debits, terminal = observed(r)
+                actual_repair = mode in {"repair_valid", "repair_invalid"}
+                assert len(calls) == (2 if actual_repair else 1)
+                assert len(debits) == (2 if actual_repair else 1)
+                assert r.runtime.budget.view(P).hour == (3 if actual_repair else 2)
+                assert not r.channel.sent.qsize()
+                assert len(r.builds) == 1
+                assert set(r.preparer.pack_shas) == {r.pack.content_sha256()}
+                assert all(row.attempt <= 1 for row in terminal.requests)
+                if actual_repair or mode in {"missing_message", "wrong_id"}:
+                    assert calls[0].check is CheckStatus.ABSTAIN
+                    assert calls[0].check_reason is BrainReason.INVALID_OUTPUT
+                    assert r.preparer.messages == [None, calls[0].check_message]
+                else:
+                    assert r.preparer.messages == [None]
+                if mode in {"missing_message", "wrong_id"}:
+                    refused = next(row for row in terminal.requests if row.attempt == 1)
+                    assert refused.state is CycleRequestState.LOCAL_REFUSAL
+                    assert refused.result_record_hash is None
+                assert len(result.prediction_ids) == (2 if mode == "repair_valid" else 0)
+                assert sum(type(row) is PredictionRecord for row in records) == len(
+                    result.prediction_ids
+                )
+                r.engine.recover()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_cycle_repair.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_cycle_repair.py:235: in run
+    result = await asyncio.wait_for(task, 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7d849e33c600>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T11:46:06.166655+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 136800, "steps": {"snapshot": {"exit": 0, "seconds": 17.3, "tail": "{\"files\": 1591, \"directories\": 161, \"skipped\": 0}", "files": 1591, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 43.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 149}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero]", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}}}}}

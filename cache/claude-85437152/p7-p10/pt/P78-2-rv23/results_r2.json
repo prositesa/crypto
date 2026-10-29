@@ -1,0 +1,41 @@
+{
+ "T6-M03": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_empty_blank_and_resultless_streams",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_empty_output_is_never_an_answer",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s03-empty-stdout]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s22-not-executable]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s23-crash-signal]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s24-invalid-flag]"
+  ],
+  "desc": "M03 empty claude output becomes a HOLD answer"
+ },
+ "R06-token-classes-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_killers.py::test_a_long_run_without_a_digit_is_not_token_shaped",
+   "1 failed, 3 passed in 0.40s"
+  ],
+  "desc": "survivor R06 against the reviewer killer test"
+ },
+ "R09-anc-special-vs-killer": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_rv23_killers.py::test_an_ancestor_with_a_special_mode_bit_is_refused[1005]",
+   "FAILED tests/unit/brain/test_rv23_killers.py::test_an_ancestor_with_a_special_mode_bit_is_refused[1517]",
+   "FAILED tests/unit/brain/test_rv23_killers.py::test_an_ancestor_with_a_special_mode_bit_is_refused[2541]",
+   "3 failed, 1 passed in 0.50s"
+  ],
+  "desc": "survivor R09 against the reviewer killer test"
+ }
+}

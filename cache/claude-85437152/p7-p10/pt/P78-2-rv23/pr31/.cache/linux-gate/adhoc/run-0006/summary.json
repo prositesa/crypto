@@ -1,0 +1,53 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]"
+ ],
+ "started_utc": "2026-10-29T11:48:16.858058+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 134504,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.8,
+   "tail": "{\"files\": 1591, \"directories\": 161, \"skipped\": 0}",
+   "files": 1591,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 36.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 149
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]",
+      "kind": "failed",
+      "fingerprint": "0f2898cdb094af6f849846c8f39894d734371e58f1cf2b195fe2d8a10c0282fc",
+      "lines": [
+       "E           AssertionError: assert 2 == 1",
+       "E            +  where 2 = len((AiDispatchRecord(kind=<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', episode_id=None, symbol=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model_id='claude-sonnet-4-5', role=<Role.FORECASTER: 'FO"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

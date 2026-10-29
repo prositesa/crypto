@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_brain_keys.py::test_published_repair_setting_is_human_only_and_native_zero_or_one"
+ ],
+ "started_utc": "2026-10-29T11:50:10.667180+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132384,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.4,
+   "tail": "{\"files\": 1591, \"directories\": 161, \"skipped\": 0}",
+   "files": 1591,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 37.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 149
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_brain_keys.py::test_published_repair_setting_is_human_only_and_native_zero_or_one",
+      "kind": "failed",
+      "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32",
+      "lines": [
+       "E           Failed: DID NOT RAISE ConfigError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

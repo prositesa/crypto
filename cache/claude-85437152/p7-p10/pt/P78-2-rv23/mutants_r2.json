@@ -1,0 +1,38 @@
+[
+ {
+  "id": "T6-M03",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if not seen:\n        reading.refuse(ParseFault.EMPTY, None)\n    elif reading.finals == 0:\n        reading.refuse(ParseFault.NO_FINAL, None)\n    return reading.frozen()\n\n\n# --- agy JSON envelope",
+  "new": "    if not seen:\n        reading.finals = 1\n        reading.final_ok = True\n        reading.init_seen = True\n        reading.structured_output_json = '{\"decision\":\"HOLD\"}'\n    elif reading.finals == 0:\n        reading.refuse(ParseFault.NO_FINAL, None)\n    return reading.frozen()\n\n\n# --- agy JSON envelope",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M03 empty claude output becomes a HOLD answer"
+ },
+ {
+  "id": "R06-token-classes-vs-killer",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "_DIGIT.search(run) and _LOWER.search(run) and _UPPER.search(run)",
+  "new": "_LOWER.search(run) and _UPPER.search(run)",
+  "tests": [
+   "tests/unit/brain/test_rv23_killers.py"
+  ],
+  "desc": "survivor R06 against the reviewer killer test"
+ },
+ {
+  "id": "R09-anc-special-vs-killer",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "view.mode & (ANCESTOR_WRITABLE | SPECIAL_MODE_BITS)",
+  "new": "view.mode & ANCESTOR_WRITABLE",
+  "tests": [
+   "tests/unit/brain/test_rv23_killers.py"
+  ],
+  "desc": "survivor R09 against the reviewer killer test"
+ }
+]

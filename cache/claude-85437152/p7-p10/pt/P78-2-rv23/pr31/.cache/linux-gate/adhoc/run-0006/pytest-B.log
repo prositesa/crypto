@@ -1,0 +1,143 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle.py tests/unit/brain/test_runtime.py tests/unit/brain/test_admin.py tests/unit/brain/test_pool_runtime.py tests/unit/config/test_brain_keys.py -q -p no:cacheprovider
+....F................................................................... [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_only_one_core_invalid_rep4')
+mode = 'deadline'
+
+    @pytest.mark.parametrize(
+        "mode",
+        [
+            "repair_valid",
+            "repair_invalid",
+            "stale",
+            "quota",
+            "deadline",
+            "disabled",
+            "missing_message",
+            "wrong_id",
+            "max_repair_zero",
+        ],
+    )
+    def test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message(
+        tmp_path: Path, mode: str
+    ) -> None:
+        async def run() -> None:
+            async with rig(tmp_path, mode) as r:
+                task = asyncio.create_task(r.engine.run_boundary(packs.AS_OF_MS))
+                first = await asyncio.wait_for(r.channel.sent.get(), 1)
+                raw = json.dumps({"not": "a forecast"})
+                if mode == "stale":
+                    stale = packs.forecast_answer(r.pack)
+                    stale["pack_hash"] = "pk_" + "f" * 16
+                    raw = json.dumps(stale)
+                elif mode == "deadline":
+                    r.clock.advance_ns(300 * NS_PER_S)
+                elif mode == "disabled":
+                    r.policies[0] = replace(policy(), enabled=False)
+                elif mode == "max_repair_zero":
+                    r.policies[0] = replace(policy(), max_repair=0)
+                reply(r, first, raw, quota=mode == "quota")
+                if mode in {"repair_valid", "repair_invalid"}:
+                    second = await asyncio.wait_for(r.channel.sent.get(), 1)
+                    assert type(first.body) is BrainCallRequest
+                    assert type(second.body) is BrainCallRequest
+                    assert second.body.request_id == request_id_of(packs.CYCLE, Role.FORECASTER, P, 1)
+                    assert second.body.deadline_utc_ns == first.body.deadline_utc_ns
+                    assert second.body.pack_sha256 == first.body.pack_sha256
+                    assert second.body.account_id == first.body.account_id
+                    assert second.body.model_id == first.body.model_id
+                    reply(
+                        r,
+                        second,
+                        json.dumps(packs.forecast_answer(r.pack)) if mode == "repair_valid" else raw,
+                    )
+                result = await asyncio.wait_for(task, 1)
+                records, calls, debits, terminal = observed(r)
+                actual_repair = mode in {"repair_valid", "repair_invalid"}
+                assert len(calls) == (2 if actual_repair else 1)
+                assert len(debits) == (2 if actual_repair else 1)
+                assert r.runtime.budget.view(P).hour == (3 if actual_repair else 2)
+                assert not r.channel.sent.qsize()
+                assert len(r.builds) == 1
+                assert set(r.preparer.pack_shas) == {r.pack.content_sha256()}
+                assert all(row.attempt <= 1 for row in terminal.requests)
+                if actual_repair or mode in {"missing_message", "wrong_id"}:
+                    assert calls[0].check is CheckStatus.ABSTAIN
+                    assert calls[0].check_reason is BrainReason.INVALID_OUTPUT
+                    assert r.preparer.messages == [None, calls[0].check_message]
+                else:
+                    assert r.preparer.messages == [None]
+                if mode in {"missing_message", "wrong_id"}:
+                    refused = next(row for row in terminal.requests if row.attempt == 1)
+                    assert refused.state is CycleRequestState.LOCAL_REFUSAL
+                    assert refused.result_record_hash is None
+                assert len(result.prediction_ids) == (2 if mode == "repair_valid" else 0)
+                assert sum(type(row) is PredictionRecord for row in records) == len(
+                    result.prediction_ids
+                )
+                r.engine.recover()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_cycle_repair.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with rig(tmp_path, mode) as r:
+            task = asyncio.create_task(r.engine.run_boundary(packs.AS_OF_MS))
+            first = await asyncio.wait_for(r.channel.sent.get(), 1)
+            raw = json.dumps({"not": "a forecast"})
+            if mode == "stale":
+                stale = packs.forecast_answer(r.pack)
+                stale["pack_hash"] = "pk_" + "f" * 16
+                raw = json.dumps(stale)
+            elif mode == "deadline":
+                r.clock.advance_ns(300 * NS_PER_S)
+            elif mode == "disabled":
+                r.policies[0] = replace(policy(), enabled=False)
+            elif mode == "max_repair_zero":
+                r.policies[0] = replace(policy(), max_repair=0)
+            reply(r, first, raw, quota=mode == "quota")
+            if mode in {"repair_valid", "repair_invalid"}:
+                second = await asyncio.wait_for(r.channel.sent.get(), 1)
+                assert type(first.body) is BrainCallRequest
+                assert type(second.body) is BrainCallRequest
+                assert second.body.request_id == request_id_of(packs.CYCLE, Role.FORECASTER, P, 1)
+                assert second.body.deadline_utc_ns == first.body.deadline_utc_ns
+                assert second.body.pack_sha256 == first.body.pack_sha256
+                assert second.body.account_id == first.body.account_id
+                assert second.body.model_id == first.body.model_id
+                reply(
+                    r,
+                    second,
+                    json.dumps(packs.forecast_answer(r.pack)) if mode == "repair_valid" else raw,
+                )
+            result = await asyncio.wait_for(task, 1)
+            records, calls, debits, terminal = observed(r)
+            actual_repair = mode in {"repair_valid", "repair_invalid"}
+            assert len(calls) == (2 if actual_repair else 1)
+>           assert len(debits) == (2 if actual_repair else 1)
+E           AssertionError: assert 2 == 1
+E            +  where 2 = len((AiDispatchRecord(kind=<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', episode_id=None, symbol=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model_id='claude-sonnet-4-5', role=<Role.FORECASTER: 'FORECASTER'>, purpose=<CallPurpose.DECISION: 'DECISION'>, round_no=0, attempt=0, output_schema_id='brain.forecast.v1', pack_sha256='c6c99fce8fb12734198cfb40e7d646b7423a8dadc51c622a763023949ab31e99', pack_ref='pk_c6c99fce8fb12734', prompt_sha256='7ed81fbf83b0ec9fc0788a598844da4d9c9cd7d488fa001cdc0eea74bcac2f20', charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', context_ref='core:6ff996748c2d0e34865cfcbc1b08c6497dc6f0fcaed1c35f54b6c65dad2', context_generation=1, context_sha256='0cca9ae0a66709c8558cabca8e3d96479e3c0a51148bad465734d10cfbdd5499', deadline_utc_ns=1792001500000000000), AiDispatchRecord(kind=<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, at_utc_ns=1792001500000000000, v=1, request_id='req_V4EB8D8NEA7CWSWQEAP0J4343A', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', episode_id=None, symbol=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model_id='claude-sonnet-4-5', role=<Role.FORECASTER: 'FORECASTER'>, purpose=<CallPurpose.DECISION: 'DECISION'>, round_no=0, attempt=1, output_schema_id='brain.forecast.v1', pack_sha256='c6c99fce8fb12734198cfb40e7d646b7423a8dadc51c622a763023949ab31e99', pack_ref='pk_c6c99fce8fb12734', prompt_sha256='f47beb5040261e86a2e700ec4f351cc84993603f599a8c7dfd70dbd0cad2153b', charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', context_ref='core:6ff996748c2d0e34865cfcbc1b08c6497dc6f0fcaed1c35f54b6c65dad2', context_generation=1, context_sha256='0cca9ae0a66709c8558cabca8e3d96479e3c0a51148bad465734d10cfbdd5499', deadline_utc_ns=1792001500000000000)))
+
+tests/unit/brain/test_cycle_repair.py:239: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T11:48:16.858058+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 134504, "steps": {"snapshot": {"exit": 0, "seconds": 15.8, "tail": "{\"files\": 1591, \"directories\": 161, \"skipped\": 0}", "files": 1591, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 36.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 149}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]", "kind": "failed", "fingerprint": "0f2898cdb094af6f849846c8f39894d734371e58f1cf2b195fe2d8a10c0282fc", "lines": ["E           AssertionError: assert 2 == 1", "E            +  where 2 = len((AiDispatchRecord(kind=<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, at_utc_ns=1792001200000000000, v=1, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', episode_id=None, symbol=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model_id='claude-sonnet-4-5', role=<Role.FORECASTER: 'FO"]}], "skips": {}}}}}

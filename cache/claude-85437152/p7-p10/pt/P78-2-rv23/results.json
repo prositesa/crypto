@@ -1,0 +1,748 @@
+{
+ "T2-M61": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com/a then https://evil.example/b-HOST-evil.example]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[\\x1b]8;;https://evil.example/\\x1b\\\\https://accounts.google.com/\\x1b]8;;\\x1b\\\\-HOST-evil.example]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls - Asser..."
+  ],
+  "desc": "M61 L0 side: host allow-list removed in check_login_url"
+ },
+ "T2-M68": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\x1b[1mPassword\\x1b[0m:]"
+  ],
+  "desc": "M68 L0 side: every _PASSWORD_PROMPT alternative emptied"
+ },
+ "T2-endswith": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls - Asser...",
+   "2 failed, 1132 passed, 13 deselected in 8.77s"
+  ],
+  "desc": "host equality changed to endswith"
+ },
+ "T2-ar1": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:]",
+   "1 failed, 1133 passed, 13 deselected in 7.53s"
+  ],
+  "desc": "Arabic alternative 1 removed"
+ },
+ "T2-ar2": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631]",
+   "1 failed, 1133 passed, 13 deselected in 7.38s"
+  ],
+  "desc": "Arabic alternative 2 removed"
+ },
+ "T3-claude-bittest": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_account_directories_require_exact_private_mode[449]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_account_directories_require_exact_private_mode[456]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_account_directories_require_exact_private_mode[488]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_account_directories_require_exact_private_mode[493]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_account_directories_require_exact_private_mode[504]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_account_directories_require_exact_private_mode[960]"
+  ],
+  "desc": "account dir mode != changed to a bit test"
+ },
+ "T3-claude-dirowner": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_private_directory_kind_and_known_owner[view5-account_dir_owner]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_private_directory_kind_and_known_owner[view6-account_dir_owner]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[home-16832-0-account_dir_owner]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[config-16832-None-account_dir_owner]",
+   "4 failed, 184 passed in 0.96s"
+  ],
+  "desc": "account dir owner check removed"
+ },
+ "T3-claude-authowner": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_sign_in_entry_kind_and_known_owner[view6-auth_owner]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_sign_in_entry_kind_and_known_owner[view7-auth_owner]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[auth-33152-None-auth_owner]",
+   "3 failed, 185 passed in 0.93s"
+  ],
+  "desc": "auth file owner check removed"
+ },
+ "T3-claude-dirsymlink": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_private_directory_kind_and_known_owner[view2-account_dir_symlink]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[home-41408-1101-account_dir_symlink]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[config-41408-1101-account_dir_symlink]",
+   "3 failed, 185 passed in 0.88s"
+  ],
+  "desc": "account dir symlink check removed"
+ },
+ "T3-claude-authsymlink": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_sign_in_entry_kind_and_known_owner[view3-auth_symlink]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[auth-41344-1101-auth_symlink]",
+   "2 failed, 186 passed in 0.90s"
+  ],
+  "desc": "auth symlink check removed"
+ },
+ "T3-claude-0644": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_reuses_captured_path_and_the_pinned_b5_static_environment",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_sign_in_entry_never_accepts_extra_permissions[420]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[auth-33188-1101-auth_mode]",
+   "3 failed, 185 passed in 0.93s"
+  ],
+  "desc": "0644 auth file accepted"
+ },
+ "T3-gemini-bittest": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_permissions_are_exact[449]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_permissions_are_exact[456]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_permissions_are_exact[488]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_permissions_are_exact[493]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_permissions_are_exact[504]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_permissions_are_exact[960]"
+  ],
+  "desc": "account dir mode != changed to a bit test"
+ },
+ "T3-gemini-dirowner": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_observations_refuse_unproven_privacy[view5-account_dir_owner]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_observations_refuse_unproven_privacy[view6-account_dir_owner]",
+   "2 failed, 186 passed in 1.04s"
+  ],
+  "desc": "account dir owner check removed"
+ },
+ "T3-gemini-authowner": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_oauth_observations_refuse_unproven_privacy[view6-auth_owner]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_oauth_observations_refuse_unproven_privacy[view7-auth_owner]",
+   "2 failed, 186 passed in 0.94s"
+  ],
+  "desc": "auth file owner check removed"
+ },
+ "T3-gemini-dirsymlink": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_directory_observations_refuse_unproven_privacy[view2-account_dir_symlink]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_each_refused_parent_stops_before_any_child[41408-account_dir_symlink-0]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_each_refused_parent_stops_before_any_child[41408-account_dir_symlink-1]",
+   "3 failed, 185 passed in 0.95s"
+  ],
+  "desc": "account dir symlink check removed"
+ },
+ "T3-gemini-authsymlink": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_oauth_observations_refuse_unproven_privacy[view3-auth_symlink]",
+   "1 failed, 187 passed in 0.92s"
+  ],
+  "desc": "auth symlink check removed"
+ },
+ "T3-gemini-0644": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_declared_google_path_and_controls",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_oauth_permissions_refuse_broad_and_special_modes[420]",
+   "2 failed, 186 passed in 0.89s"
+  ],
+  "desc": "0644 auth file accepted"
+ },
+ "T6-M01": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_answer_never_counts_with_a_failing_exit_a_signal_or_a_stop",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s05-nonzero-exit-with-answer]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s05-nonzero-exit-with-answer]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[codex_cli/s05-answer-with-a-failing-exit]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[grok_cli/s05-answer-with-failing-exit]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s05-nonzero-exit-with-answer]"
+  ],
+  "desc": "M01 a non-zero exit with valid JSON is OK"
+ },
+ "T6-M02": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_is_error_true_is_never_an_answer",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your session limit \\xb7 resets 9pm-PROV.QUOTA_EXHAUSTED]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your weekly limit \\xb7 resets Mon 12:00am-PROV.QUOTA_EXHAUSTED]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Not logged in \\xb7 Please run /login-PROV.NOT_SIGNED_IN]"
+  ],
+  "desc": "M02 is_error ignored"
+ },
+ "T6-M03": {
+  "status": "NOT_APPLIED",
+  "count": 2
+ },
+ "T6-M04": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_answer_is_never_read_from_the_result_text",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_agy_envelopes",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s02-schema-unsatisfiable]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s06-answer-only-in-text]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s06-answer-only-in-text]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s02-schema-unsatisfiable]"
+  ],
+  "desc": "M04 the result/response text parsed when structured_output is missing"
+ },
+ "T6-M23a": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]"
+  ],
+  "desc": "M23 init event lockdown fields not reported is ignored"
+ },
+ "T6-M23b": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_tool_an_mcp_server_or_a_tool_call_breaks_the_lockdown",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s09-tool-enabled]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s09-tool-enabled]",
+   "3 failed, 1131 passed, 13 deselected in 7.86s"
+  ],
+  "desc": "M23 init event tools list ignored"
+ },
+ "T6-M27a": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[api_key]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s25-auth-method-refused]",
+   "2 failed, 1132 passed, 13 deselected in 7.16s"
+  ],
+  "desc": "M27 authMethod api_key accepted (status probe)"
+ },
+ "T6-M27b": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_who_answered_comes_before_the_answer",
+   "1 failed, 1133 passed, 13 deselected in 6.47s"
+  ],
+  "desc": "M27 apiKeySource in the init event ignored"
+ },
+ "T6-M31": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+   "FAILED tests/unit/brain/test_specs.py::test_the_anchored_texts_and_their_reasons[claude]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]",
+   "4 failed, 1130 passed, 13 deselected in 6.97s"
+  ],
+  "desc": "M31 server throttle taken as QUOTA"
+ },
+ "T6-M19": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[GH_TOKEN]",
+   "1 failed, 1133 passed, 13 deselected in 7.51s"
+  ],
+  "desc": "M19 GH_TOKEN allowed"
+ },
+ "T6-M22": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set",
+   "FAILED tests/unit/brain/test_specs.py::test_render_argv_replaces_whole_tokens_only",
+   "FAILED tests/unit/brain/test_specs.py::test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile",
+   "FAILED tests/unit/brain/test_specs.py::test_the_canonical_execution_subset_is_pinned_independently",
+   "4 failed, 1130 passed, 13 deselected in 7.62s"
+  ],
+  "desc": "M22 --tools \"\" dropped"
+ },
+ "T6-M24c": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants",
+   "FAILED tests/unit/brain/test_specs.py::test_render_env_gives_the_whole_claude_environment",
+   "FAILED tests/unit/brain/test_specs.py::test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile",
+   "FAILED tests/unit/brain/test_specs.py::test_the_canonical_execution_subset_is_pinned_independently",
+   "4 failed, 1130 passed, 13 deselected in 6.89s"
+  ],
+  "desc": "M24 claude auto-update env removed"
+ },
+ "T6-M24a": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants",
+   "FAILED tests/unit/brain/test_specs.py::test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile",
+   "FAILED tests/unit/brain/test_specs.py::test_the_canonical_execution_subset_is_pinned_independently",
+   "3 failed, 1131 passed, 13 deselected in 7.48s"
+  ],
+  "desc": "M24 agy auto-update env value flipped"
+ },
+ "T6-M28": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set",
+   "FAILED tests/unit/brain/test_specs.py::test_no_spec_passes_a_forbidden_flag[claude_cli]",
+   "FAILED tests/unit/brain/test_specs.py::test_render_argv_replaces_whole_tokens_only",
+   "FAILED tests/unit/brain/test_specs.py::test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile",
+   "FAILED tests/unit/brain/test_specs.py::test_the_canonical_execution_subset_is_pinned_independently",
+   "5 failed, 1129 passed, 13 deselected in 6.67s"
+  ],
+  "desc": "M28 --bare added"
+ },
+ "T6-M29": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]",
+   "1 failed, 1133 passed, 13 deselected in 7.20s"
+  ],
+  "desc": "M29 CLAUDE_CODE_OAUTH_TOKEN allowed"
+ },
+ "R01-port": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com:8443/-PORT-accounts.google.com]",
+   "1 failed, 1133 passed, 13 deselected in 7.87s"
+  ],
+  "desc": "port 8443 accepted"
+ },
+ "R02-userinfo": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com@evil.example/-USERINFO-evil.example]",
+   "1 failed, 1133 passed, 13 deselected in 6.91s"
+  ],
+  "desc": "userinfo check removed"
+ },
+ "R03-scheme": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit http://accounts.google.com/o/oauth2-SCHEME-accounts.google.com]",
+   "1 failed, 1133 passed, 13 deselected in 7.64s"
+  ],
+  "desc": "http scheme accepted"
+ },
+ "R04-url-when-refused": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com@evil.example/-USERINFO-evil.example]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com:8443/-PORT-accounts.google.com]",
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit http://accounts.google.com/o/oauth2-SCHEME-accounts.google.com]"
+  ],
+  "desc": "URL handed out even when a URL on the screen was refused"
+ },
+ "R05-no-break": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[\\x1b]8;;https://evil.example/\\x1b\\\\https://accounts.google.com/\\x1b]8;;\\x1b\\\\-HOST-evil.example]",
+   "1 failed, 1133 passed, 13 deselected in 7.99s"
+  ],
+  "desc": "later URLs overwrite the first refusal"
+ },
+ "R06-token-classes": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "1134 passed, 13 deselected in 9.91s"
+  ],
+  "desc": "token-shaped run no longer needs a digit"
+ },
+ "R07-urls-in-token": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[https://accounts.google.com/o?state=AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdEFGH-False]",
+   "1 failed, 1133 passed, 13 deselected in 8.37s"
+  ],
+  "desc": "URLs included in the token-shaped check"
+ },
+ "R08-success-anchor": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls - Asser...",
+   "1 failed, 1133 passed, 13 deselected in 7.70s"
+  ],
+  "desc": "success/paste detectors no longer anchored at line start"
+ },
+ "R09-anc-special": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "188 passed in 0.75s"
+  ],
+  "desc": "claude ancestor setuid/sticky bits accepted"
+ },
+ "R10-anc-exec": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[0-488-ancestor_mode]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[0-448-ancestor_mode]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[0-484-ancestor_mode]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[1101-384-ancestor_mode]",
+   "4 failed, 184 passed in 0.89s"
+  ],
+  "desc": "claude ancestor traverse bit not required"
+ },
+ "R11-anc-exec-owner": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[0-488-ancestor_mode]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[0-448-ancestor_mode]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[0-484-ancestor_mode]",
+   "3 failed, 185 passed in 0.84s"
+  ],
+  "desc": "root-owned ancestor checked for owner-execute only"
+ },
+ "R12-cfgdir": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_environment_must_name_the_explicit_account_home[None-CLAUDE_CONFIG_DIR]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_environment_must_name_the_explicit_account_home[-CLAUDE_CONFIG_DIR]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_environment_must_name_the_explicit_account_home[/foreign-home-CLAUDE_CONFIG_DIR]",
+   "3 failed, 185 passed in 0.92s"
+  ],
+  "desc": "CLAUDE_CONFIG_DIR not checked"
+ },
+ "R13-toggles": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC-None]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC-0]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[DISABLE_AUTOUPDATER-None]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[DISABLE_AUTOUPDATER-false]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[ENABLE_CLAUDEAI_MCP_SERVERS-None]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[ENABLE_CLAUDEAI_MCP_SERVERS-true]"
+  ],
+  "desc": "static toggles not checked"
+ },
+ "R14-home-skip": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_only_lstats_in_trusted_path_order_and_never_opens_or_follows[384]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_only_lstats_in_trusted_path_order_and_never_opens_or_follows[256]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[home-41408-1101-account_dir_symlink]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_no_descendant_access_beyond_the_first_refused_entry[home-16832-0-account_dir_owner]",
+   "4 failed, 184 passed in 0.99s"
+  ],
+  "desc": "account home itself not checked"
+ },
+ "R15-uid0": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_invalid_declared_owner_refuses_before_lstat[0]",
+   "1 failed, 187 passed in 0.87s"
+  ],
+  "desc": "claude uid 0 accepted"
+ },
+ "R16-dotdot": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_relative_root_and_traversal_home_refuse_before_lstat[..]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_relative_root_and_traversal_home_refuse_before_lstat[nested/../home]",
+   "2 failed, 186 passed in 0.99s"
+  ],
+  "desc": "home with .. accepted"
+ },
+ "R17-env-order": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC-None]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC-0]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[DISABLE_AUTOUPDATER-None]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[DISABLE_AUTOUPDATER-false]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[ENABLE_CLAUDEAI_MCP_SERVERS-None]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_static_toggle_refuses_before_lstat[ENABLE_CLAUDEAI_MCP_SERVERS-true]"
+  ],
+  "desc": "environment check skipped in call_refusal"
+ },
+ "R18-merge-overwrite": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_settings_merge_preserves_unrelated_values_and_does_not_mutate_input",
+   "1 failed, 187 passed in 0.78s"
+  ],
+  "desc": "user settings win over the overrides"
+ },
+ "R19-settings-type": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_settings_must_contain_the_exact_declared_scalar[enableTelemetry-0-settings_telemetry]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_settings_must_contain_the_exact_declared_scalar[useG1Credits-0-settings_credits]",
+   "2 failed, 186 passed in 0.86s"
+  ],
+  "desc": "integer 0 accepted as boolean false"
+ },
+ "R20-settings-key": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_settings_merge_refuses_non_text_keys_without_echo",
+   "1 failed, 187 passed in 0.82s"
+  ],
+  "desc": "non-string settings key accepted"
+ },
+ "R21-gem-dir2": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_exact_three_lstats_never_open_content[384]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_exact_three_lstats_never_open_content[256]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_each_refused_parent_stops_before_any_child[41408-account_dir_symlink-1]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_each_refused_parent_stops_before_any_child[33216-account_dir_not_dir-1]",
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_each_refused_parent_stops_before_any_child[16877-account_dir_mode-1]",
+   "5 failed, 183 passed in 0.94s"
+  ],
+  "desc": "gemini antigravity-cli dir not checked"
+ },
+ "R22-env-prefix-xdg": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[XDG_CONFIG_HOME]",
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[XDG_RUNTIME_DIR]",
+   "2 failed, 1132 passed, 13 deselected in 7.07s"
+  ],
+  "desc": "XDG_ prefix no longer forbidden (R4 oracle)"
+ },
+ "R23-env-upper": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "restored_sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[http_proxy]",
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[https_proxy]",
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[all_proxy]",
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[anthropic_api_key]",
+   "4 failed, 1130 passed, 13 deselected in 7.53s"
+  ],
+  "desc": "env name compared case-sensitively (R4 oracle)"
+ },
+ "R24-output-limit": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_runner_stops - AssertionErr...",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s21-output-cap]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s21-output-cap]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[codex_cli/s21-over-the-output-cap]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[grok_cli/s21-runner-output-cap]",
+   "5 failed, 1129 passed, 13 deselected in 7.57s"
+  ],
+  "desc": "output cap stop mapped to CLI_ERROR"
+ },
+ "R25-status-api": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_third_party_api_provider_or_a_broken_status_is_refused",
+   "1 failed, 1133 passed, 13 deselected in 7.81s"
+  ],
+  "desc": "third-party apiProvider accepted in status"
+ },
+ "R26-version": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_who_answered_comes_before_the_answer",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s12-version-mismatch]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s12-version-mismatch]",
+   "3 failed, 1131 passed, 13 deselected in 8.35s"
+  ],
+  "desc": "init-event CLI version not compared (M26 L0 side)"
+ },
+ "R27-lockdown-tooluse": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_tool_an_mcp_server_or_a_tool_call_breaks_the_lockdown",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[codex_cli/s09-a-tool-enabled-or-requested]",
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[codex_cli/s09-a-tool-enabled-or-requested]",
+   "3 failed, 1131 passed, 13 deselected in 8.68s"
+  ],
+  "desc": "tool_use during the call ignored"
+ }
+}

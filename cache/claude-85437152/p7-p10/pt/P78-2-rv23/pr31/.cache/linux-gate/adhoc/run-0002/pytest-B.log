@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle.py tests/unit/brain/test_runtime.py tests/unit/brain/test_admin.py tests/unit/brain/test_pool_runtime.py tests/unit/config/test_brain_keys.py -q -p no:cacheprovider
+........................................................................ [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T11:43:21.895839+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132336, "steps": {"snapshot": {"exit": 0, "seconds": 40.1, "tail": "{\"files\": 1591, \"directories\": 161, \"skipped\": 0}", "files": 1591, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 43.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 150}, "deselected": 0, "failures": [], "skips": {}}}}}

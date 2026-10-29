@@ -1,0 +1,27 @@
+{
+  "status": "PROPOSED_UNAPPLIED_V3_ONLY_JSON_MODE_REPAIR",
+  "causal_result_sha256": "e3a24b931843ac54219a4b079507fabb8cb9c0cb9d551075c8c05cf5014f7671",
+  "same_source_sha256": "66ced220eabd446d3c2746d62ef8a0f6a941ca1b394fa171df9bcbdf454509aa",
+  "original_native_amount": "10000",
+  "observations": [
+    "Original canonical RiskInputs JSON-mode roundtrip is equal including exact native graph",
+    "Same plain_object RiskInputs Python-mode rejects strict tuple graph fields before nested Decimal validation",
+    "Actual evaluate succeeds; actual V3.capture rejects in _DecisionV3.model_validate; to_bytes/from_bytes unreached"
+  ],
+  "minimal_correction": {
+    "capture": "_DecisionV3.model_validate_json(canonical_bytes(plain_object(original complete decision operands)))",
+    "to_bytes": "validate existing complete canonical projection with type(self).model_validate_json, then preserve original canonical reserialization",
+    "from_bytes": "retain loads_strict(data) first; validate canonical_bytes(parsed) with cls.model_validate_json; preserve external hash and exact original data equality"
+  },
+  "unchanged": [
+    "V1/V2 definitions and canonical bytes",
+    "PaperCashPart schema/strict Decimal and tuple validation",
+    "loads_strict duplicate/nonfinite refusal",
+    "global REAL40/30 and PAPER400 component bounds",
+    "original Engine reference Decimal and native Guard financial graph",
+    "all canonical/context/source/hash/answer/publication refusal checks"
+  ],
+  "product_edits": 0,
+  "native": 0,
+  "initial_recipe_import_refusal_sha256": "02271319cb95c4751ad0679488a12470b46052e7edf9af68d33c873a85d7990b"
+}

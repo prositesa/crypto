@@ -1,0 +1,341 @@
+{
+  "scope": "ONE_ORIGINAL_CASE_JSON_VS_PYTHON_AND_ACTUAL_V3_CAPTURE_CAUSAL_ONLY",
+  "native": 0,
+  "pytest": 0,
+  "checks": [
+    {
+      "name": "original_RiskInputs_canonical_JSON_mode",
+      "status": "PASS"
+    },
+    {
+      "name": "same_RiskInputs_plain_dict_Python_mode",
+      "status": "REFUSED",
+      "exception": "ValidationError",
+      "message": "11 validation errors for RiskInputs\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.wallet_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 2, 'right': 3}]}, input_type=dict]\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.margin_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 4, 'right': 5}]}, input_type=dict]\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.available_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 6, 'right': 5}]}, input_type=dict]\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].native_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].source_sha256\n  Extra inputs are not permitted [type=extra_forbidden, input_value='66ced220eabd446d3c2746d6...94fa171df9bcbdf454509aa', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 2, 'right': 3}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 4, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 6, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\v3-json-mode-causal-v1\\corrected-import-v2\\probe.py\", line 16, in check\n    value=fn(); item[\"status\"]=\"PASS\"; return value\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\v3-json-mode-causal-v1\\corrected-import-v2\\probe.py\", line 41, in <lambda>\n    check(\"same_RiskInputs_plain_dict_Python_mode\",lambda:RiskInputs.model_validate(plain_object(inputs)))\n                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 732, in model_validate\n    return cls.__pydantic_validator__.validate_python(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        obj,\n        ^^^^\n    ...<5 lines>...\n        by_name=by_name,\n        ^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 11 validation errors for RiskInputs\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.wallet_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 2, 'right': 3}]}, input_type=dict]\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.margin_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 4, 'right': 5}]}, input_type=dict]\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.available_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 6, 'right': 5}]}, input_type=dict]\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].native_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\naccounts.0.function-after[_one_venue_one_of_each(), AccountState].source_sha256\n  Extra inputs are not permitted [type=extra_forbidden, input_value='66ced220eabd446d3c2746d6...94fa171df9bcbdf454509aa', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 2, 'right': 3}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 4, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\naccounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 6, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\n",
+      "errors_without_inputs": [
+        {
+          "type": "exact_decimal",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "pools",
+            0,
+            "wallet_balance"
+          ],
+          "msg": "a Decimal or its text, never a float or an int"
+        },
+        {
+          "type": "exact_decimal",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "pools",
+            0,
+            "margin_balance"
+          ],
+          "msg": "a Decimal or its text, never a float or an int"
+        },
+        {
+          "type": "exact_decimal",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "pools",
+            0,
+            "available_balance"
+          ],
+          "msg": "a Decimal or its text, never a float or an int"
+        },
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "native_version"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+        },
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "source_sha256"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "wallet_balance",
+            "dimensions"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "wallet_balance",
+            "nodes"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "margin_balance",
+            "dimensions"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "margin_balance",
+            "nodes"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "available_balance",
+            "dimensions"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "available_balance",
+            "nodes"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        }
+      ]
+    },
+    {
+      "name": "actual_evaluate_for_capture",
+      "status": "PASS"
+    },
+    {
+      "name": "actual_DecisionContextV3_capture",
+      "status": "REFUSED",
+      "exception": "ValidationError",
+      "message": "11 validation errors for _DecisionV3\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.wallet_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 2, 'right': 3}]}, input_type=dict]\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.margin_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 4, 'right': 5}]}, input_type=dict]\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.available_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 6, 'right': 5}]}, input_type=dict]\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].native_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].source_sha256\n  Extra inputs are not permitted [type=extra_forbidden, input_value='66ced220eabd446d3c2746d6...94fa171df9bcbdf454509aa', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 2, 'right': 3}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 4, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 6, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\v3-json-mode-causal-v1\\corrected-import-v2\\probe.py\", line 16, in check\n    value=fn(); item[\"status\"]=\"PASS\"; return value\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\v3-json-mode-causal-v1\\corrected-import-v2\\probe.py\", line 44, in <lambda>\n    context=check(\"actual_DecisionContextV3_capture\",lambda:DecisionContextV3.capture(*case,original_ceiling=case[5].ceiling,original_guard=case[5].guard,expected_answer=answer,release_sha256=\"c\"*64,record_prev_hash=GENESIS_HASH,record_at_utc_ns=inputs.now_utc_ns))\n                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader_domain\\risk_replay.py\", line 1008, in capture\n    decision = _DecisionV3.model_validate(\n        plain_object(\n    ...<11 lines>...\n        )\n    )\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 732, in model_validate\n    return cls.__pydantic_validator__.validate_python(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        obj,\n        ^^^^\n    ...<5 lines>...\n        by_name=by_name,\n        ^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 11 validation errors for _DecisionV3\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.wallet_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 2, 'right': 3}]}, input_type=dict]\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.margin_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 4, 'right': 5}]}, input_type=dict]\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.available_balance\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 6, 'right': 5}]}, input_type=dict]\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].native_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].source_sha256\n  Extra inputs are not permitted [type=extra_forbidden, input_value='66ced220eabd446d3c2746d6...94fa171df9bcbdf454509aa', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 2, 'right': 3}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 4, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.dimensions\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.nodes\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 6, 'right': 5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\n",
+      "errors_without_inputs": [
+        {
+          "type": "exact_decimal",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "pools",
+            0,
+            "wallet_balance"
+          ],
+          "msg": "a Decimal or its text, never a float or an int"
+        },
+        {
+          "type": "exact_decimal",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "pools",
+            0,
+            "margin_balance"
+          ],
+          "msg": "a Decimal or its text, never a float or an int"
+        },
+        {
+          "type": "exact_decimal",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "pools",
+            0,
+            "available_balance"
+          ],
+          "msg": "a Decimal or its text, never a float or an int"
+        },
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "native_version"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+        },
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), AccountState]",
+            "source_sha256"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "url": "https://errors.pydantic.dev/2.13/v/extra_forbidden"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "wallet_balance",
+            "dimensions"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "wallet_balance",
+            "nodes"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "margin_balance",
+            "dimensions"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "margin_balance",
+            "nodes"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "available_balance",
+            "dimensions"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        },
+        {
+          "type": "tuple_type",
+          "loc": [
+            "inputs",
+            "accounts",
+            0,
+            "function-after[_one_venue_one_of_each(), PaperAccountState]",
+            "pools",
+            0,
+            "available_balance",
+            "nodes"
+          ],
+          "msg": "Input should be a valid tuple",
+          "url": "https://errors.pydantic.dev/2.13/v/tuple_type"
+        }
+      ]
+    }
+  ],
+  "source_sha256": "66ced220eabd446d3c2746d62ef8a0f6a941ca1b394fa171df9bcbdf454509aa",
+  "original_native_amounts": [
+    "10000",
+    "10000",
+    "10000"
+  ],
+  "canonical_inputs_sha256": "00d153f2ab37b17cf235ac755a812983387f6c190338654ffe5b6d54957e8052",
+  "same_original_inputs_after_JSON": true,
+  "same_native_graph_after_JSON": true,
+  "V3_to_bytes_from_bytes": "UNREACHED_AFTER_ACTUAL_CAPTURE_REFUSAL",
+  "source_identity_held": true,
+  "changed_sources": [],
+  "status": "CAUSAL_RESULT_ONLY_NOT_ACCEPTANCE"
+}

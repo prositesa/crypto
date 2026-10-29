@@ -1,0 +1,30 @@
+fix(e11): send cutoff, O2 never-sent outcome, governed write rates, Q17 manual close, D3 foreign scope
+
+Review findings-E11 (5 major):
+
+- dispatch: the stored horizon is no longer the send deadline. AcceptanceBounds
+  (clock uncertainty, acceptance margin, gate timeout) give send_window(): last
+  signing = horizon - recvWindow - uncertainty - margin, last handoff = that -
+  gate timeout. A handoff at or after the cutoff, before or after the tx2 claim,
+  is NOT_SENT with no byte; the write deadline never passes the last signing time.
+  StoreDispatchContexts refuses a SENT row once horizon - recvWindow has passed.
+- oms (O2): prepare/publish_order_outcome accept LocalEvidence NOT_SENT or
+  RESTART_NO_TX2 on a CREATED order only: REJECTED, dispatch CREATED -> NOT_SENT
+  (outcome_class NOT_SENT), whole reservation released, audit and ORDER_REJECTED
+  outbox in the same FULL financial transaction. Terminal outcomes and the final
+  fill move the SENT dispatch row to OUTCOME (outcome_class, exchange_id);
+  UNKNOWN keeps it SENT. DbJournal.close_pending does the CAS.
+- rate: GovernorRateSource (service) puts the face on the one core RateGovernor:
+  lane and DOC weight per WriteRow and declared effect, ticket kept, gate SENT
+  rate headers, 429/418 and Retry-After recorded, zero-byte answers refunded.
+  RateGovernor gains the CORE_REDUCE sub-budget (300 a minute, fapi+dapi one
+  pool) for weight-bearing risk-reducing writes, refused locally and retryable.
+  The face hands every admission back once (release or settle); classify_gate_reply
+  carries Retry-After into retry_after_s.
+- intake: MANUAL on an AI-owned instrument passes to the RiskGate for CLOSE,
+  REDUCE and CANCEL_ENTRY only (readme Q17); entries, ADD, REPLACE_ENTRY and
+  MOVE_PROTECTION stay POSITION_CONFLICT.
+- ownership: a foreign non-flat position refuses only an intent on its own
+  instrument; elsewhere it is Recon's record-only case (D3/N11).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

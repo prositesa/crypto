@@ -1,0 +1,138 @@
+[
+ {
+  "severity": "blocker",
+  "file": "src/trader/adapters/binance/trade_face.py:193",
+  "problem": "The face sends priceProtect as lowercase \"false\" on every algo order. The SafeBox allow-list accepts only \"TRUE\" or \"FALSE\". So the gate refuses every algo the face builds, including every protective stop (VALID_STOP). Once wired, core could never place a stop: positions would rely only on the guard's own backstop.",
+  "evidence": "The SafeBox rows BN-UM-ALGO-NEW and BN-CM-ALGO-NEW in src/trader_safebox/data/allowlist/binance.json allow priceProtect only as an exact-match enum [\"TRUE\",\"FALSE\"]. These values are pinned in tests/safebox/frozen/test_allowlist_pins_binance.py:576 and :1319, and tests/safebox/allowlist_samples.py:33 uses \"FALSE\". The probe ran the face's own literal stop vector (tests/unit/adapters/binance/test_trade_face.py:375) through the gate's ParamSchema.check. Result: \"BN-UM-ALGO-NEW REFUSED PARAM_VALUE: priceProtect\". With \"FALSE\" the same vector is ACCEPTED and valid_stop=True. The face test pins the wrong casing, so the bounded 36-PASS run could not catch this.",
+  "fix": "Send \"FALSE\" (uppercase) in _algo_params and fix the literal vector in test_trade_face.py. Add a test that feeds every face-built WriteRequest through trader_safebox ParamSchema.check and Row.valid_stop. Fix the FakeBinance casing too (see the E6 casing finding).",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "blocker",
+  "file": "tests/security/test_write_path_confinement.py:74",
+  "problem": "E8 added a non-empty WRITE_TABLE made of WriteRow(...) calls but never updated this E0 security test. The test still expects literal (method, path) pairs and an empty table. Two of its tests now fail on the PR20 head, so the authoritative full gate will be RED. The plan's check that WRITE_TABLE equals exactly the 4.4 table (PLAN 4.1(d)) and is a subset of the gate allow-list (AMENDMENT 5 section 3) does not run at all.",
+  "evidence": "Windows-host run on f3e0b7be3 (AST-only test, so not platform dependent): \"2 failed, 36 passed\". Failing: test_the_core_write_builder_table_is_empty_before_e8 and test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets, both with \"ValueError: malformed node or string on line 14: Call(func=Name(id='WriteRow'...\" from ast.literal_eval. Log: C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/review-e6-e7-e8/host-write-path-confinement-f3e0b7be3.log. The E8 native selections (p5-e8-trade-face/*/native-result.json) never selected this file. PR20 does not change tests/security.",
+  "fix": "Rewrite core_builder_pairs to read the WriteRow(...) elements, or import WRITE_TABLE in an isolated way. Replace the 'empty before E8' test with an exact-equality pin to the 14 rows of PLAN 4.4. Keep the subset check against every trader_safebox allow-list file, and keep or strengthen every existing assertion. Then rerun tests/security on both Linux legs.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py:252",
+  "problem": "The amend builder sends orderId and modifyId and omits origClientOrderId. The SafeBox amend row (USD-M) allows only origClientOrderId (required), symbol, side, quantity, price and reduceOnly. So the gate refuses every amend. The plan (4.4, 5.3, and BX-DC-08 'always send modifyId') and the frozen SafeBox row disagree. Changing the allow-list is a SafeBox change, which needs the user's tap (readme-answers row 173).",
+  "evidence": "Probe on the face's own amend vector (test_trade_face.py:644-651): \"BN-UM-ORDER-AMEND REFUSED PARAM_UNKNOWN: modifyId,orderId\". Allow-list row BN-UM-ORDER-AMEND has no modifyId or orderId. FakeBinance _modify (tests/contract/venue/binance_venue.py:672-707) accepts orderId and modifyId, so E6 cannot catch it.",
+  "fix": "Needs a decision. Either (a) ask the user to approve adding modifyId to the SafeBox amend rows (a SafeBox change) and switch core to origClientOrderId, or (b) send origClientOrderId with no orderId and no modifyId, and record the loss of the modifyId idempotency aid against PLAN 5.3. Until decided, refuse amends locally instead of producing categorical gate refusals.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py:153",
+  "problem": "The face builds requests that the gate always refuses, which breaks the exit key categorical_gate_refusals = 0 and the rule that core builders are SUBSETS of the gate (AMENDMENT 5 section 3). Cases: (1) LIVE COIN-M risk-increasing orders go out, against C-11 ('A LIVE COIN-M entry is refused') and si-design Q22. (2) Algo orders with no reduceOnly and no closePosition are allowed. (3) A RISK_REDUCING envelope with reduce_only false is allowed; the guard (src/trader_safebox/guard/rules.py:725-727) treats that order as RISK_INCREASING and refuses it as ENVELOPE_MISMATCH. (4) GTD on an algo sends goodTillDate, which the algo row does not allow. (5) Leverage above 50 is not bounded, but the row allows 1..50.",
+  "evidence": "Probe: \"BN-CM-ORDER-NEW REFUSED PARAM_RULE: 4.6 / Q22: COIN-M risk-increasing writes stay refused...\". _stp (lines 153-157) only stops increasing orders from being reduce-only; it never requires reducing orders to be reduce-only. _order_params (160-182) has no COIN-M entry refusal, although _amend_params refuses COIN-M (line 248-249). No COIN-M LIVE-entry refusal exists anywhere in src (grep). No test runs face output through trader_safebox ParamSchema.",
+  "fix": "In the LIVE face, refuse before RPC: COIN-M risk-increasing orders; RISK_REDUCING envelopes without reduceOnly or closePosition; non-reduce-only, non-closePosition algos; GTD algos; leverage outside 1..50. Add the builder-versus-gate conformance test described in the priceProtect finding.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/base/sbox_client.py:163",
+  "problem": "The keyless gate client is the only real write path, but nothing confines it. Any core module can import SignedVenueClient, construct it with any SoftwareAdmission whose require_open returns True, and call .write. That skips dispatch, DispatchToken, the durable tx2 and LiveLockOpen. In license.py the LiveLockOpen capability is minted and then thrown away; only a bool reaches the client. The plan says 'no write is even requested without them' (AMENDMENT 5, E8) and 'Only trader/execution/dispatch.py calls a VenueWrites method' (4.1(d)). The risk is real because core code can be changed automatically by the self-improvement pipeline (readme-answers row 173).",
+  "evidence": "tests/architecture/rules/exec_static.py:46-57: VENUE_WRITES does not include 'write', and _SERVICE_CONSTRUCTORS lists only BinanceTradeFace, BinanceReconReads and BinanceUserStream. pyproject.toml:628 (AR-P-05-TRADEFACE) forbids importing trade_face, trade_endpoints, user_stream, recon_reads and license, but not trader.adapters.base.sbox_client. src/trader/adapters/binance/license.py:70-73 returns bool. The client accepts any Protocol object (sbox_client.py:168, :237-245).",
+  "fix": "Add static rules: SignedVenueClient is constructed only under trader/sys/service. Its .write is called only from trade_face.py (and the later recon reads). Its live_lock argument is built only by binance license.software_live_lock. Add trader.adapters.base.sbox_client to the AR-P-05-TRADEFACE forbidden set with a breaking fixture. Consider passing the LiveLockOpen value itself rather than a bool.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py:521",
+  "problem": "_run treats every exception from gate.write the same way, so a CONNECT-phase ChannelFailureError becomes INDETERMINATE. At that phase no byte reached sbox.sock. The face ignores ChannelFailureError.may_have_reached_gate. This contradicts the AMENDMENT 5 outcome table ('sbox.sock error before the frame was fully written: NOT_SENT'; 'FAULT CONNECT: NOT_SENT'). The E7 plan lists 'CONNECT classed INDETERMINATE (liveness)' as a mutant that must be killed. The caller also cannot tell that the gate is down, which the E5 'NTC.GATE_DOWN then HALTED' path needs. Pre-I/O ProtocolRefusedError from request_frame (for example an oversize request) also becomes INDETERMINATE.",
+  "evidence": "tests/unit/adapters/binance/test_trade_face.py:343-352 runs over every ChannelPhase, including CONNECT, and asserts OutcomeClass.INDETERMINATE. src/trader_domain/outcomes.py:772-816 has a fault_phase input that the face never uses.",
+  "fix": "Catch ChannelFailureError. When may_have_reached_gate is False (CONNECT), classify NOT_SENT and expose a gate-down signal. Keep WRITE and READ INDETERMINATE. Map ProtocolRefusedError from request_frame to a local refusal. Update the test so CONNECT gives NOT_SENT.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "tests/contract/venue/binance_venue.py:1134",
+  "problem": "The E6 fake reads priceProtect with _flag, which accepts only lowercase \"true\" or \"false\" and answers -1100 to \"TRUE\" or \"FALSE\". So the fake refuses exactly the form the SafeBox allow-list requires and accepts the form the gate refuses. It cannot serve the SafeBox loopback suites (AMENDMENT 5, E6). It also confirmed the face's wrong casing. Separately, the fake answers 405 to every /sapi path, including GET /sapi/v1/account/apiRestrictions, which the plan limits to /sapi writes and which sbox polls for the withdrawal lock.",
+  "evidence": "binance_venue.py:252-256: _flag allows only {\"true\",\"false\"}. binance_venue.py:359-364: any path starting /sapi/ gets 405, whatever the method. Plan E6: 'any /sapi write, transfer or withdraw answers 405'. si-design 4.5 polls apiRestrictions.",
+  "fix": "Accept priceProtect only as \"TRUE\" or \"FALSE\" (refuse lowercase, as the gate does) and add a fidelity row citing the frozen allow-list. Return 405 only for non-GET /sapi requests and transfer or withdraw paths. Model GET apiRestrictions or refuse it with a documented code.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "tests/contract/venue/binance_venue.py:1048",
+  "problem": "_place_algo applies no captured exchangeInfo filters at placement: no tick check on triggerPrice or price, and no lot or step check on quantity. A protective stop with an off-grid trigger or quantity is accepted. It is rejected only when it triggers, because the child goes through _place. Real Binance refuses it at placement. The plan's E6 truth model requires 'filters from the captured exchangeInfo rows'. The gap hides exactly the protection bug class that matters.",
+  "evidence": "_place_algo (lines 1048-1143) never calls rule.check or _placement_filters. _activate (lines 1216-1221) turns a filter failure into algo REJECTED at trigger time.",
+  "fix": "Apply rule.check, the PRICE_FILTER tick check on triggerPrice, price and activatePrice, and LOT_SIZE on quantity in _place_algo. Add fidelity rows for an off-tick trigger and an off-step quantity on algoOrder.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/license.py",
+  "problem": "The named E8 mutation 'licence minted without phase_gate' survives. In the mutant, mint() skips phase_check.require_open and returns LiveLockOpen(True); no existing test fails, on Linux leg B either. test_license.py and test_sbox_client.py always supply phases 1..19. The LG-6 test test_trade_face.py::test_lg6_actual_client_with_only_first_five_phases_never_opens_socket passes profile_source=None, so the write is refused by SBOX_PROFILE_PRODUCER_MISSING whether or not the lock works.",
+  "evidence": "E8-licence-without-phase-gate.json: Linux leg B 169 passed, existing failures 0. Only the witnesses failed: test_w6_licence_is_never_minted_with_only_first_five_phases and test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects.",
+  "fix": "Add to test_license.py a case where phases (1..5) with live_requires=19 make mint() and require_open() raise SoftwareLockRefusedError. Change the LG-6 test to use a real profile (ImagePeerPin(UID, 1010) plus limits), so only the software lock can refuse, then assert NOT_SENT and zero connect attempts. Witnesses W6 and W9 do exactly this.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py",
+  "problem": "Named mutation M5-27 survives: an ACCEPTED place reply's avgPrice/executedQty can become a VenueOrder snapshot. No test sends an accepted (SENT) reply through BinanceTradeFace.submit_order; every GateData reply is REFUSED. test_parse_trade.py checks only the classifier object, not the face's VenueResult.",
+  "evidence": "M5-27-place-avgprice-snapshot.json: Windows 168 passed, existing failures 0. Killed only by witness test_w5_m5_27_accepted_place_reply_never_becomes_a_fill_snapshot (the gate returns SENT 200 with avgPrice 999999; the test asserts outcome ACCEPTED and snapshot None).",
+  "fix": "Add a trade_face test: the gate returns SENT with a body that has avgPrice/executedQty/cumQuote. Assert ACCEPTED, result.snapshot is None, and one gate call. Do the same for amend and cancel.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/base/sbox_client.py",
+  "problem": "The E7 'check after I/O' mutation survives. Moving _check_peer after _roundtrip in _exchange, so the request bytes reach an unverified peer, fails no test. test_actual_unix_kernel_wrong_peer_is_rejected_before_any_bytes calls _check_peer directly. The framing tests enter _roundtrip directly. No test drives write() through _exchange on a real socket. PA1 in ABI v1 requires SO_PEERCRED to be checked before any byte is sent.",
+  "evidence": "S01-peer-check-after-io.json: Linux leg B 170 passed, existing failures 0. Killed only by witness test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte (monkeypatches _SOCKET_PATH to a tmp unix server; expects PEER_REFUSED and server bytes == [b''])",
+  "fix": "Add a full-path test: monkeypatch sbox_client._SOCKET_PATH to a tmp_path unix server that records what it receives. Give a real UID-1010 profile and an open admission. Assert ClientRefusedError 'PEER_REFUSED' and that the server received zero bytes.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/base/sbox_client.py",
+  "problem": "The reply frame time limit is untested. Mutant S08 makes _receive use only the caller deadline instead of min(frame_timeout_ms, remaining) after the first byte, and it survives. In the existing framing test the caller deadline (100 ms) and the frame limit (10 ms) give the same DEADLINE result. ABI v1 requires each frame to finish within 1 s of its first byte.",
+  "evidence": "S08-reply-frame-ceiling-dropped.json: Linux leg B 170 passed, existing failures 0. Killed only by witness test_w8_reply_frame_ceiling_bites_long_before_a_long_caller_deadline (frame limit 10 ms, caller deadline 30 s, wrapped in a 3 s wait_for).",
+  "fix": "Add a framing case where the caller deadline is far longer than frame_timeout_ms (for example 30 s against 10 ms). The server sends 1 byte and then stalls. Assert ChannelFailureError(READ, DEADLINE) within a short bound such as asyncio.wait_for(..., 3). Add the same for _send.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py",
+  "problem": "The amend fact checks are masked. Mutant 'facts = amendment' skips _native(...).checked_for(request, request_id) and survives. In test_amend_refuses_unchecked_or_cross_request_binding_before_rate_or_rpc and test_amend_detaches_and_checks_native_nested_scope_before_any_rpc, the rig is sealed with params {}. The durable-hash check therefore refuses every case first, and the amend validation never decides. The unsafe-entry test avoids this by sealing the unsafe vector.",
+  "evidence": "E8-amend-facts-unchecked.json: Windows 162 passed, existing failures 0. Killed only by witness test_w1_amend_facts_refuse_even_when_the_durable_hash_matches, in all 7 cases: reduce, protect, place-response, unknown, id, hash, client. Its control with valid facts and the same params is sent.",
+  "fix": "Seal the rig in those amend tests with the params the face would build: symbol, side, orderId 123, quantity, price, modifyId 17. Then only the DurableAmendContext checks can refuse.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py",
+  "problem": "The request/context envelope binding in _context is untested. Mutant S-ENV removes 'request.envelope != context.envelope' and survives. The 'envelope' fault in test_missing_or_cross_context_facts_refuse_before_rpc is refused anyway: the durable hash covers the original envelope, and _stp refuses a RISK_REDUCING effect. A durable context whose hash matches its own envelope could therefore send an envelope the request never carried.",
+  "evidence": "E8-envelope-binding-dropped.json: Windows 168 passed, existing failures 0. Killed only by witness test_w2_context_envelope_must_equal_request_envelope_even_with_matching_hash (same effect, different ceiling_set_sha256, hash sealed over the context envelope).",
+  "fix": "Add a case where the context envelope differs from the request's only in a bound field (same effect, so STP passes). Seal gate_request_sha256 over the context's own wire, then assert NOT_SENT and no gate call.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py",
+  "problem": "In _registry, the check that the registry's row equals the local builder row (actual != row) is untested. Removing it survives. The tests cover only a wrong pin hash and a non-native segment type. A registry binding that returns a different but well-typed row (another operation, or another path such as /fapi/v1/batchOrders) is accepted. Impact is limited because the wire still uses the local endpoint_id and the SafeBox allow-list still applies.",
+  "evidence": "E8-registry-row-unbound.json: Windows 167 passed, existing failures 0. Killed only by witness test_w3_registry_row_must_equal_the_local_builder_row[other_operation, other_path].",
+  "fix": "Add registry faults to test_missing_or_cross_context_facts_refuse_before_rpc: the binding returns row_for(USD_M, ORDER_CANCEL), or the row with path='/fapi/v1/batchOrders', under the correct pin. Assert NOT_SENT.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/adapters/binance/trade_face.py",
+  "problem": "The workingType=MARK_PRICE / priceProtect=False pin in _algo_params is untested. Mutant 'if request.working_type is None' survives. The plan for E8 requires an explicit workingType and priceProtect on every request. Because the wire hard-codes priceProtect 'false', this mutant would also silently send 'false' for a request that asked for true.",
+  "evidence": "E8-workingtype-pin-dropped.json: Windows 167 passed, existing failures 0. Killed only by witness test_w4_algo_working_type_and_price_protect_are_pinned[contract_price, price_protect].",
+  "fix": "Add algo cases with working_type=CONTRACT_PRICE and with price_protect=True. Seal the rig over the wire the face would build, then assert NOT_SENT and no gate call.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "tests/security/test_write_path_confinement.py",
+  "problem": "This is a RED test on PR20 itself, not a mutant result. test_the_core_write_builder_table_is_empty_before_e8 and test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets fail. core_builder_pairs() calls ast.literal_eval on WRITE_TABLE, which E8 now builds from WriteRow(...) calls. So the full gate is RED on this branch, and the plan's pin that core builders are a subset of the SafeBox allow-list has no working check. M5-83 is caught only by the exact-table test in test_trade_endpoints.",
+  "evidence": "control-linux.log, Linux leg B: '2 failed, 207 passed'. Both fail with ValueError: malformed node or string ... Call(func=Name(id='WriteRow')...). Same result on Windows. Run dir: worktree .cache/linux-gate/REVIEW-E6E8-CONTROL-LINUX/run-0001.",
+  "fix": "Under E8, update the security test to read the WriteRow table: method/path from each literal WriteRow call, or import trade_endpoints in a reviewed way. Keep the subset-of-allow-list assertion and the batchOrders refusal. Keep the original RED as history.",
+  "source": "rv-tests"
+ }
+]

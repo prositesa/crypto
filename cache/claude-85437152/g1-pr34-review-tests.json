@@ -1,0 +1,23 @@
+[
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "Surviving mutant M10. A rollback across an unsupported schema is tested only through a failed G1. The G8 crash rollback can choose ROLLED_BACK even when the previous schema is unsupported, and every test still passes. This is the spec's own mutation 'a rollback across the schema' (PLAN.md FN31, line 1547).",
+  "evidence": "Line 227 mutated to `ReleaseState.ROLLED_BACK if (previous_schema_supported or passed) else ReleaseState.STUCK_SAFE`: 43 passed. Scenario: pass G1..G7, then apply_gate(G8, passed=True, previous_schema_supported=False, crashes_in_10m=3). The original gives STUCK_SAFE; the mutant gives ROLLED_BACK, a rollback onto a schema the old release cannot read. test_schema_refusal_is_stuck_safe covers only G1 with passed=False.",
+  "fix": "Extend test_schema_refusal_is_stuck_safe, or add a test: pass G1..G7, then apply G8 with passed=True, crashes_in_10m=3, previous_schema_supported=False, and assert state is STUCK_SAFE with live_authorized and update_hold kept. Better still, parametrize the existing failed-gate x schema test (test_update_hold_keeps_lva_through_rollback_and_stuck_safe) over both causes: passed=False and the G8 crash limit."
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "Surviving mutant M15. apply_gate's native-bool guard on `passed` can be removed and nothing fails. A truthy non-bool verdict (for example the string \"false\" from a decoded record) then counts as a passed gate and can carry a failed release to ACTIVE. No test calls apply_gate with any non-native value. By inspection, the guards on previous_schema_supported and crashes_in_10m (lines 224-225) are untested the same way.",
+  "evidence": "Line 223 `_bool(passed, \"passed\")` deleted: 43 passed. Scenario: apply_gate(progress, G1, passed=\"false\", previous_schema_supported=True, crashes_in_10m=0). The original raises TypeError; the mutant advances to HEALTH_WAIT/G2.",
+  "fix": "Add test_apply_gate_refuses_non_native_values. passed=\"false\", passed=1 and previous_schema_supported=0 should each raise TypeError matching \"native bool\". crashes_in_10m=-1 and crashes_in_10m=True should each raise ValueError matching \"crashes_in_10m\"."
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "Surviving mutant M16. Any ReleaseFacts bool field except update_hold can drop out of the native-bool check without a test failing. Dropping positions_verified lets a truthy non-bool such as \"false\" pass as verified, which bypasses the UNPROTECTED refusal (spec precondition 'every position VERIFIED').",
+  "evidence": "Line 106 `\"positions_verified\",` removed from the tuple in ReleaseFacts.__post_init__: 43 passed. Scenario: begin_activation(ReleaseFacts(positions_verified=\"false\")). The original raises TypeError; the mutant returns ACTIVATING/G1. test_invalid_native_values_are_refused only checks update_hold=1.",
+  "fix": "Parametrize test_invalid_native_values_are_refused over all eight bool fields (live_authorized, update_hold, brain_release, brain_disarmed, order_unknown, positions_verified, snapshot_complete, selfcheck_passed), using a truthy non-bool such as \"false\" or 1 and expecting TypeError \"native bool\". Also cover crashes_in_10m=-1."
+ }
+]

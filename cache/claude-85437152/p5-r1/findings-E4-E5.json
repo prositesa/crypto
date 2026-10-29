@@ -1,0 +1,106 @@
+[
+ {
+  "severity": "major",
+  "file": "src/trader/store/repos/base.py:275-380 (Repository.insert/replace); src/trader/store/migrations/0001_core.sql:188-236 (dispatch), 238-315 (order), 871-910 (phase_gate, live_authorization); src/trader/store/journal_db.py:352-389 (claim_sent)",
+  "problem": "The generic Repository.insert/replace accepts every row in ROW_TABLES except the six risk tables, and replace refuses only append-only rows, risk_state and risk_reservation. So DispatchRow, OrderRow and TradeIntentRow can be rewritten with any state, cum_qty or avg_price, and PhaseGateRow, LiveAuthorizationRow and class-H ConfigRow can be inserted. The only authority check is AuditContext.actor == 'HUMAN', a string the caller supplies. No SQL trigger stops a dispatch row from going back to an earlier state or changing its immutable columns. claim_sent is the only duplicate-send fence (CREATED->SENT CAS), so moving a row from SENT back to CREATED re-arms it. This bypasses plan section 5 ('only OMS writes them'). It also lets in-process code forge phase_gate passes and live_authorization history, which future readers would trust.",
+  "evidence": "Code read, not executed: Repository(owner, AuditContext('SYSTEM','x',RiskBook.LIVE)).replace(DispatchRow{state='CREATED', revision=r+1}, expected_revision=r, event_kind=None) passes every check in base.py:327-336. It writes an audit row whose effect_hash matches, so load_row verifies it. claim_sent at journal_db.py:378-387 compares only the non-mutable fields, sees state CREATED and returns True, and dispatch.py:220-232 then calls the venue write again. base.py:289-294 forbids risk tables only by name and checks HUMAN only against context.actor; test_e4_repositories.py:157-176 shows any caller can pass AuditContext('HUMAN', ...). ROW_TABLES (models.py) marks dispatch, order and trade_intent as mutable, and none of them has an update trigger.",
+  "fix": "Turn the generic Repository into an allow-list: positions, account snapshots, fills, income, guard_job, quarantine, exchange_cursor and recon rows. Refuse dispatch, order, order_event, trade_intent, phase_gate, live_authorization and config, which keep their own writers (DbJournal, IntentRepository, OMS, and the future AdminApi). Add SQL guards such as BEFORE UPDATE ON dispatch WHEN NEW.state='CREATED' AND OLD.state<>'CREATED' OR NEW.canonical_request<>OLD.canonical_request OR NEW.client_id IS NOT OLD.client_id OR NEW.gate_request_sha256<>OLD.gate_request_sha256 OR NEW.tx2_boot_id<>OLD.tx2_boot_id -> RAISE, plus a matching state-progression guard on \"order\". Take HUMAN/peer authority from an authenticated producer, never from a string. Add a mutation test that a state regression is refused.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/ejournal.py:424-432, 462-586 (EmergencyJournal.mark_sent, JournalChain); src/trader/execution/volatile.py:42-47; src/trader/store/journal_db.py:153-157, 293-294; src/trader/execution/dispatch.py:43-51, 220-224; src/trader/sys/service/production_ports.py:115-119",
+  "problem": "E5 claims the safety-exit chain DbJournal -> EmergencyJournal -> VolatileJournal (PLAN 1280; C-05 at PLAN 120: 'M§54 safety exits must never be refused because core.db is unwritable'). The only dispatcher, dispatch.py, takes a DispatchJournal that must provide claim_sent, an exclusive CAS where False means 'already handed'. JournalChain, EmergencyJournal and VolatileJournal offer only JournalSink.mark_sent, which is idempotent and returns None whether this call marked the key or it was already marked. DbJournal.reserve also returns silently on an existing row in any state, and DbJournal.mark_sent does nothing on SENT. The production context supplier only serves keys that are SENT rows in core.db. Result: (a) with core.db unwritable or timing out, no safety exit can be dispatched through the composed path, so INV-20 is not met; (b) if someone wires JournalChain in, re-issuing a deterministic DispatchKey that was SENT before a restart passes reserve and mark_sent silently, and the caller sends again.",
+  "evidence": "JournalChain.mark_sent: 'if key in self._sent: return' (ejournal.py:544), and EmergencyJournal.mark_sent skips the append when the key is already sent (430). After a restart, _reload rebuilds _sent from the file (363), and the second call still returns normally. DbJournal.reserve_pending: 'if old is not None: ... return' (154-157); mark_sent_pending: 'if old.state == \"SENT\": return' (293-294). dispatch.py:43-51 says the protocol is 'not the idempotent replay operation'. StoreDispatchContexts.context returns None unless 'row.state == \"SENT\"' in core.db (production_ports.py:115-117), so a key journaled only in the EJ or the volatile sink is never served. test_ejournal.py:320-352 tests the chain only on its own.",
+  "fix": "Give JournalSink (or a separate DispatchJournal used by the chain) a claim_sent(record) -> bool with the same CAS meaning in every sink. The EJ appends DISPATCH only if not already present and returns False otherwise. The volatile sink does the same. JournalChain returns False when any sink has already handed the key. Make the trade face's context supplier accept the chain-selected record (EJ or volatile) when core.db is down. Add a test: re-reserve and claim a key that was SENT before a restart and expect ALREADY_HANDED. Add an RC-FT23 unit test where a real DbJournal fails with SQLITE_FULL and a safety exit still reaches the face through the EJ.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/store/migrations/0003_risk_publication.sql:3-12; src/trader/store/repos/risk_publication.py:106-154, 159-191; src/trader/execution/oms.py:457-459, 676-678; src/trader/store/repos/risk.py:366-380; src/trader/store/repos/execution.py:300-350",
+  "problem": "Each risk_publication row stores the complete NativeFinancialState as snapshot_json. Its records field is cumulative: publish() checks that prior.records is a prefix. Storage therefore grows roughly with the square of the number of decisions. _history() reads every row, SHA-256s every snapshot, loads each row's audit payload and runs AuditLog.verify() over the whole audit chain. Every OMS fill and order-outcome transaction calls it through financial._read inside the single writer thread. SqlRiskStore.save also re-verifies the whole audit chain and re-reads every risk record on each save, and ownership_snapshot rescans every audit row of the book. On the router, with history never deleted (C-18), writer latency grows without bound. DbJournal calls have a 500 ms caller budget, so later claim_sent and reserve calls time out with SinkFailureError. That refuses entries and blocks protective stops on this path, and finding 2 shows there is no working fallback. Plan section 12 budgets 2-3 fsyncs and about 3 KB per order, not this.",
+  "evidence": "durable_state.py:64-71: NativeFinancialState.records is tuple[bytes, ...], and risk_publication.py:162 requires proposed.records[:len(prior.records)] == prior.records, so each snapshot carries all earlier records. risk_publication.py:108-139 loops over all rows with _digest and AuditLog.payload, and line 115 runs AuditLog(writer).verify(). oms.py:458 and 677 call financial._read(writer) inside every fill and outcome transaction. risk.py:368 and 373 run a full verify plus RiskAuditSink.records() and verify_chain on every save. The map's ARM56 timeout last ran test_native_fill_commits_original_effects...; this O(history) work may contribute, which is UNVERIFIED.",
+  "fix": "Store only the delta per publication: new records, receipts and the ledger, keyed by the prior snapshot sha256. Keep the current head in a single row bound by CAS on the previous hash. On the hot path, check only the head row's hash and audit binding. Run the full verify on startup or anchor, or incrementally from the last verified audit sequence held in memory by the writer. Add a scaling test, for example 1,000 publications with fill-path latency bounded and recorded. Do not relax any financial check.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "tests/unit/service/test_execution_store.py",
+  "problem": "Existing RED on the PR20 head, independent of any mutant. 4 tests fail: test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop, test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready, test_service_hub_failure_closes_real_writer_and_other_owned_resources, test_service_startup_audit_failure_never_starts_market_and_releases_actual_store. Lines 63 and 157 assert fact.version == 1. The core schema is version 3 since 0003_risk_publication.sql (a7ddb50e2, 2026-10-28), which came after the test's last change (24f3a6e2b, 2026-10-27). The authoritative full gate would be RED.",
+  "evidence": "Leg B baseline e45-mut-baseline/run-0001: 209 passed, 4 failed, each 'AssertionError: assert 3 == 1 ... version=3, migration_name=0003_risk_publication.sql'. Log: C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e45-mutants/baseline-legB.log",
+  "fix": "Assert fact.version == migration(SchemaKind.CORE).version (the checksum line already uses migration()). Keep the RED record.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/store/audit_db.py",
+  "problem": "M06 SURVIVED. Removing the row_hash check in AuditLog.verify (line 221, AUDIT_ROW_CHANGED) passes every group test. A tampered last audit row (body or row_hash) then verifies. Plan E4 test 'a tamper is detected' is not met for the head row.",
+  "evidence": "campaign-legB.log, M06: group 209 passed, exit 0.",
+  "fix": "Extend tests/unit/store/test_e4_audit.py::test_gap_or_bad_payload_never_verifies, or add a new test. Append a row. On a raw sqlite3 connection, drop audit_log_no_update and change the last row's action (or its row_hash). Assert Audit.verify raises AuditIntegrityError matching AUDIT_ROW_CHANGED.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/admin/audit/anchor.py",
+  "problem": "M11 SURVIVED. Removing os.fsync(descriptor) on the anchor file (line 165) passes. The test test_external_anchor_is_real_fsynced_bytes_bound_to_database_head has 'fsynced' in its name but no fsync spy.",
+  "evidence": "campaign-legB.log, M11: group 209 passed, exit 0.",
+  "fix": "In tests/unit/store/test_e4_audit.py::test_external_anchor_is_real_fsynced_bytes_bound_to_database_head, spy os.fsync the way test_ejournal's witness does. Assert the anchor file inode and the parent directory are both fsynced before the audit_anchor row is written.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/admin/audit/anchor.py",
+  "problem": "M12 SURVIVED. Disabling the check that ties each anchored line to the database's audit row hash (line 139, ANCHOR_DATABASE_HISTORY_CHANGED) passes. The anchor then no longer detects a rewritten or swapped database history, which is its anti-tamper purpose.",
+  "evidence": "campaign-legB.log, M12: group 209 passed, exit 0. No test in the repository references ANCHOR_DATABASE_HISTORY_CHANGED.",
+  "fix": "New test in tests/unit/store/test_e4_audit.py. Two WriterThreads in different data dirs share one anchor directory. A appends a row and runs Anchor.save. B appends a different row and runs Anchor.save. B must raise AuditIntegrityError matching ANCHOR_DATABASE_HISTORY_CHANGED and leave zero audit_anchor rows.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/store/repos/reservations.py",
+  "problem": "M13 SURVIVED. Removing the whole-book ledger CAS (line 309, RESERVATION_LEDGER_CAS_LOST) passes the group and tests/unit/execution/test_reservations_handoff.py (22 passed). A writer with a stale expected_revision is accepted. The test test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones (test_e4_risk.py:98) only reaches the SUCCESSOR_REFUSED branch.",
+  "evidence": "campaign-legB.log, M13: group 209 passed; extra run 22 passed, exit 0.",
+  "fix": "In test_e4_risk.py: keep(empty, None), then keep(ledger at revision 1, expected_revision=0). Then keep a valid revision-2 ledger built from it (for example one more reserve) with stale expected_revision=0. Expect RepositoryConflictError matching RESERVATION_LEDGER_CAS_LOST, and observation()['ledger_revision'] must stay 1.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/store/repos/execution.py",
+  "problem": "M14 SURVIVED. Replacing tx1's DURABLE_RISK_CHECK_REQUIRED raise (line 544) with pass passes the group and tests/unit/execution/test_native_tx1.py (15 passed). The test test_tx1_requires_actual_durable_approval_and_current_ledger (test_e4_tx1.py:155) only covers INTENT_NOT_APPROVED. It also never tests the 'current ledger' fence (RESERVATION_SNAPSHOT_CAS_LOST). Reachability: a caller-supplied verdict whose verdict_hash has no risk_check row. I did not prove such a verdict passes every pure binding check, so this is major unless shown unreachable.",
+  "evidence": "campaign-legB.log, M14: group 209 passed; extra run 15 passed in 383 s, exit 0.",
+  "fix": "Record verdict V1 through record_verdict. Call tx1 with a self-consistent verdict V2 whose hash is not recorded. Expect DURABLE_RISK_CHECK_REQUIRED and zero dispatch rows. Also add a stale-ledger case that expects RESERVATION_SNAPSHOT_CAS_LOST. If V2 cannot be built, record the guard as an unreachable fence.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/ejournal.py",
+  "problem": "M19 SURVIVED. Removing the directory fsync after creating and preallocating the boot .ejl file (_open_active, line 270) passes. The fsync witness only counts fsyncs on the journal file's inode. So the durability of the new journal's directory entry (needed for the core.db-full emergency path) is untested.",
+  "evidence": "campaign-legB.log, M19: group 209 passed, exit 0.",
+  "fix": "Extend tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness, or add a creation test. Spy os.fsync from construction on, and assert the private directory fd is fsynced after posix_fallocate and before the first reserve returns.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/ejournal.py",
+  "problem": "M20 SURVIVED (rerun v2). In safety_record, replacing 'record.reduce_only' (line 91) with True passes. A non-reduce-only EXCESS_CLOSE, KILL_FLATTEN, LIQ_REDUCE, CLEANUP, EMERGENCY or OUTAGE_CLOSE record would then be routed to the EmergencyJournal and VolatileJournal fallback. Plan E5 says the volatile sink is reduce-only and protective only.",
+  "evidence": "rerun-M20-M22-legB.log, M20: group 209 passed, exit 0. The v1 kill was voided: it came from the driver's sun_path artifact.",
+  "fix": "Add a parameter to tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back: a safety_record with reduce_only=False and request params reduceOnly 'false' for a non-protective purpose such as EXCESS_CLOSE. Expect SinkFailureError, emergency.calls == [] and an empty volatile.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/emergency_config.py",
+  "problem": "M21 SURVIVED (rerun v2). Removing os.fsync(self._directory.fd) after os.replace in save (line 320) passes. The atomic A/B slot write is then not durable across power loss. Only the fsync of the pending file is tested, by test_inactive_slot_fsync_failure_preserves_old_snapshot_and_cleans_only_own_temp.",
+  "evidence": "rerun-M20-M22-legB.log, M21: group 209 passed, exit 0.",
+  "fix": "In tests/unit/execution/test_emergency_config.py, spy os.fsync. After save(snapshot(2)), assert the directory fd (S_ISDIR) was fsynced after the rename into the target slot.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/emergency_config.py",
+  "problem": "M22 SURVIVED (rerun v2). Changing 'snapshot.generation <= current[1].generation' (line 299) to '<' passes. A different snapshot with the same generation is then written to the other slot. After that, load() raises CONFIG_GENERATION_CONFLICT, so emergency configuration becomes unreadable instead of the write being refused.",
+  "evidence": "rerun-M20-M22-legB.log, M22: group 209 passed, exit 0.",
+  "fix": "In tests/unit/execution/test_emergency_config.py::test_snapshot_generations_are_idempotent_but_never_regress: after save(snapshot(2)), call save(replace(snapshot(2), ts_utc_ns=2_000_000_000)). Expect EmergencyConfigError matching REGRESSION, and load() must still equal snapshot(2).",
+  "source": "rv-tests"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "severity": "major",
+  "file": "src/trader/execution/dispatch.py:217",
+  "problem": "Dispatch uses the stored acceptance horizon as its send cutoff: deadline = min(deadline_ns, record.horizon_local_ns). StoreDispatchContexts (production_ports.py:121) also returns a SENT row for sending until that same horizon. So the order can be handed to the gate, and signed, until horizon_local_ns. The exchange can then still accept it until about horizon + recvWindow. The stored horizon is therefore not a valid 'never decide ABSENT before this' time.",
+  "evidence": "PLAN.md:816 defines horizon_local = sign_local + exec.recv_window_write_ms + uncertainty + 1000 ms, and ABSENT is never decided before it (test T3). AMENDMENT 5 (PLAN.md:2180) says the horizon is computed from the tx2 time + recvWindow + the clock bound + the gate timeout, and is tightened by the sign_ts that SENT returns. Here the horizon is frozen in the TX1 record: claim_sent compares the whole stored record (journal_db.py:368-383), and nothing recomputes it at tx2 or from sign_ts. test_dispatch_runtime.py:323 treats the horizon as the send deadline.",
+  "fix": "Keep two separate values. Option 1: send cutoff = horizon - (recv_window_ms + clock uncertainty + acceptance margin + gate timeout), refused before claim. Option 2: compute the horizon at tx2 from the tx2 time, store it inside the tx2 CAS, and widen it with the SENT sign_ts. Add tests: a handoff after the cutoff gives NOT_SENT, and the horizon is always at least cutoff + recvWindow.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/oms.py:500",
+  "problem": "No durable writer exists for O2, the 'never sent' result (CREATED order becomes REJECTED with outcome NOT_SENT; reservation released; intent FAILED). OMS.prepare_order_outcome accepts only OrderEvidence (oms.py:500-505). exec_machine refuses OrderEvidence on a CREATED order (exec_machine.py:722). Nothing in src writes dispatch.state NOT_SENT or OUTCOME, although 0001_core.sql:218 allows both. The dispatch row also stays SENT after a terminal OMS outcome.",
+  "evidence": "After any refusal before tx2 (local deadline, binding fault, failed recheck or LiveGate), the order row stays CREATED and its reservation stays held. StoreOccupiedInstruments counts a CREATED order as working (trade_wiring.py:186-199 and 364-366) and the held reservation as occupied (361-362). The symbol stays blocked and the money stays reserved until restart recovery, which is E13 and not started. Plan: PLAN.md:677 (O2) and the E11 rule 'release in the outcome transaction'.",
+  "fix": "Add an OMS publisher for LocalEvidence NOT_SENT and RESTART_NO_TX2 on CREATED rows. In one FULL transaction with the financial CAS it should: write the order as REJECTED(NOT_SENT), set dispatch.state to NOT_SENT, release the reservation through the native release, and write the audit row and an ORDER_REJECTED outbox event. Also move dispatch.state to OUTCOME (with outcome_class and exchange_id) in the existing outcome and fill publishers.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/rate.py:235",
+  "problem": "The write path in this PR cannot feed the RateGovernor, and the governor has no CORE_REDUCE pool. BinanceTradeFace expects RateSource.acquire(row, deadline) -> bool (trade_face.py:105-108 and 494): no lane, no ticket, no response accounting. RateGovernor offers admit() -> ticket, record_response and refund, and no adapter joins the two. The gate's SentAnswer.rate_headers and its Retry-After are dropped: classify_gate_reply (parse_trade.py:14-27) returns a ClassifiedWriteOutcome, which has no header field, and retry_after_s is never set. No caller of RateGovernor.record_response or record_throttle exists in src.",
+  "evidence": "AMENDMENT 5, E11 (PLAN.md:2254): the RateGovernor 'reads the rate headers the gate returns' and stays below the gate's caps: G13 (core's 50% order share), G18 CORE (0.5), and CORE_REDUCE (300 weight a minute for core's weight-bearing cancels, fapi and dapi as one pool). A GUARD.WEIGHT refusal of a cancel is never retried. The PROTECT lane is never capped locally, so protective cancels can overrun CORE_REDUCE and be lost at the gate.",
+  "fix": "Write one RateSource adapter over RateGovernor. It should admit with the lane and weight taken from the WriteRow, keep the ticket, and record the response headers, 429, 418 and Retry-After from the GateOutcome. Carry rate_headers and retry_after into the VenueResult or a side channel. Add a CORE_REDUCE sub-budget (300 a minute, fapi and dapi shared) for weight-bearing cancels that refuses locally, as retryable, before the gate does.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/execution/intake.py:139",
+  "problem": "Intake refuses a MANUAL intent on an AI-owned instrument with RISK.POSITION_CONFLICT for every action, CLOSE and REDUCE included. So the user cannot close or reduce a brain-managed position through the manual intake path.",
+  "evidence": "A Windows probe on f3e0b7be3 (.cache/claude-85437152/p5-r1/e11-review/probe_intake.out.txt) gave 'CLOSE MANUAL on AI-owned instrument -> RISK.POSITION_CONFLICT risk calls: 0', and the same for REDUCE. This contradicts the user's decision Q17 (docs/spec/readme-answers.md:181; p17 PLAN.md:1823 'He may close a brain-managed position from the portal') and p17 PLAN.md:1055 ('a manual ENTRY on an AI-owned symbol is refused (RISK.POSITION_CONFLICT; he may close it)'). The E11 plan line was written on 2026-10-15, before Q17 (2026-10-16), and readme answers amend the plan. test_intake.py:126-148 tests only the ENTER case.",
+  "fix": "Refuse MANUAL-on-AI only for risk-increasing actions: ENTER_*, ADD, REPLACE_ENTRY and a widening MOVE_PROTECTION. Let MANUAL CLOSE and REDUCE reach the RiskGate. Add a parametrised test over every IntentAction and every owner origin.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader/sys/service/trade_wiring.py:390",
+  "problem": "If any non-flat position row in the book has no own trade lineage (owned_trade_id NULL, i.e. a foreign position), occupied() raises OWNERSHIP_POSITION_ORIGIN_MISSING for every intent in the whole book, not only for that symbol.",
+  "evidence": "trade_wiring.py:383-394 raises inside a loop over all positions of the book, with no symbol filter. test_ownership_supplier.py:383-415 pins this, but only with the foreign row on the intent's own symbol. Plan rule D3 (PLAN.md:875) says a foreign position 'on a symbol we trade or hold: FREEZE that symbol ... Elsewhere: record only' (see also N11). If recon stores positions he opens in the Binance app in `position` (the schema allows owned_trade_id NULL), one such position stops all AI and manual intake on LIVE.",
+  "fix": "Raise, or return a FOREIGN occupancy that refuses that symbol, only when the unowned position is on the intent's own instrument. Elsewhere, record it only. Add a test with a foreign position on another symbol.",
+  "source": "rv-plan"
+ }
+]

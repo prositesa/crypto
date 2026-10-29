@@ -1,0 +1,44 @@
+[
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "The precondition facts default to passing values, so a missing fact allows activation (fail-open). Defaults: positions_verified=True, snapshot_complete=True, selfcheck_passed=True, disk_free_gib=10 (the minimum, so the default passes), order_unknown=False. As a result begin_activation(ReleaseFacts()) starts G1 even though the caller supplied no evidence at all.",
+  "evidence": "release_model.py:92-97. Scratch probe: begin_activation(ReleaseFacts()) returns state ACTIVATING. The tests depend on this (test_release_model.py:84, :96, :107, :113 call begin_activation(ReleaseFacts())). The sibling model does the opposite: origin/kimi/p19-resume-model resume_model.py defaults every fact to False and says \"Missing evidence blocks resumption\". FN31 lists each precondition as required (PLAN.md:1522-1528).",
+  "fix": "Make the precondition fields required keyword arguments with no defaults, or default them to the blocking value: positions_verified=False, snapshot_complete=False, selfcheck_passed=False, disk_free_gib=0, and an order-in-flight flag defaulting to True. Add a test that ReleaseFacts() with no arguments either cannot be built or is refused."
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "STUCK_SAFE is handled like a normal outcome that resumes automatically. The module docstring says the lva_ is kept through 'ACTIVE, ROLLED_BACK and STUCK_SAFE alike, so resuming stays with the resume predicate'. But plan C9 says 'STUCK_SAFE means human', and FN31 says STUCK_SAFE is no entries, protection on, urgent e-mail. The model gives no output that marks STUCK_SAFE as human-only. The resume predicate (resume_model.evaluate_resume) has no input for release state. So after STUCK_SAFE, which keeps live_authorized=True and update_hold=True, the predicate alone could let LIVE resume. The plan test 'resumes only through the predicate' is also only implied, never tested.",
+  "evidence": "release_model.py:3-5 (docstring) and :227-228. Scratch probe: G1 failure with previous_schema_supported=False gives STUCK_SAFE with live_authorized=True and update_hold=True. PLAN.md:366-367 (C9: 'A rollback resumes the same way. STUCK_SAFE means human'). PLAN.md:1542. resume_model.py on origin/kimi/p19-resume-model: ResumeFacts has no release-state field.",
+  "fix": "Add a pure mapping, for example resume_path(progress) returning PREDICATE for ACTIVE and ROLLED_BACK and HUMAN for STUCK_SAFE, or a requires_human property. Fix the docstring. Add tests that STUCK_SAFE never maps to an automatic resume and that ACTIVE and ROLLED_BACK map only to the predicate. Record that the FN25 wiring must count STUCK_SAFE as a HUMAN trip."
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "The model has no rollback verification. FN31 says 'any failure means an automatic rollback, then the same gates'. Here ROLLED_BACK is a terminal state that cannot have a next gate. So the previous release can never be re-checked against G1-G8, and a failed rollback has no path to STUCK_SAFE. The PR body lists this as 'Not done', but the current invariant has to be redesigned to add it.",
+  "evidence": "release_model.py:145-149 ('terminal states have no next gate') and :226-228 (failure goes straight to ROLLED_BACK or STUCK_SAFE with next_gate=None). PLAN.md:1542. si-design PLAN.md:1284 ('Switch at once to the parent release, which is already built (FN31)').",
+  "fix": "Model the rollback as its own gated phase, for example a ROLLING_BACK state, or ROLLED_BACK with next_gate, that runs the same G1-G8. Its success ends in ROLLED_BACK. Its failure, or an unsupported schema, ends in STUCK_SAFE. Add tests for a forced failure at each rollback gate."
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "Gate G0 'safe box READY' is missing. P17 AMENDMENT 3 adds it to FN31, but the model hard-codes G1 as the first gate. ReleaseGate starts at G1 = 1. begin_activation returns next_gate=G1. The history check uses next_gate.value == len(history)+1, and ACTIVE requires history == tuple(ReleaseGate). Adding G0 later would break every one of these invariants and tests. The PR body does not mention G0 at all, not even as deferred.",
+  "evidence": "PLAN.md:1941 (P17 AMENDMENT 3: 'FN31: G0 \"safe box READY\"; ...'). The same text is in si-design PLAN.md:3008. release_model.py:27-35, :162, :156, :203. Scratch probe: 'G0' is not in ReleaseGate.__members__.",
+  "fix": "Add G0 with its deadline (taken from the si-design G0 definition) as the first gate, and make the gate arithmetic independent of the enum's numbering. Or record G0 explicitly in the PR and HANDOFF as deferred to SI9/SI22, with a test that pins the current G1-first order so the change cannot be missed. The other AMENDMENT 3 items for FN31 (stage from the sbgk token, the G8 refinement, staged activation at his START, the pending/tries rule) belong to SI11/SI22 (si-design :2198, :2442-2446) and should be recorded as deferred the same way."
+ },
+ {
+  "severity": "major",
+  "file": "tests/unit/domain/test_release_model.py",
+  "problem": "The plan mutation 'a rollback across the schema' is only partly killed. No test covers a G8 crash rollback (passed=True, crashes_in_10m>=3) when the previous schema is unsupported. A mutant that always returns ROLLED_BACK on the crash path survives.",
+  "evidence": "PLAN.md:1547 lists the mutation 'a rollback across the schema'. Mutation log at commit 9eb981346: C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/g1/34/mutation-log.txt shows 'M10 SURVIVED ... G8 crash rollback ignores an unsupported previous schema (ROLLED_BACK, not STUCK_SAFE)'. test_release_model.py:113-122 uses only the default previous_schema_supported=True.",
+  "fix": "Add a test that G8 with crashes_in_10m=3 and previous_schema_supported=False gives STUCK_SAFE. Then re-run the mutation list and record every listed plan mutation as killed."
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/release_model.py",
+  "problem": "ReleaseProgress.live_authorized and update_hold are frozen copies taken when activation starts. There is no way to record that the lva_ was voided during G1-G8: STOP LIVE, a key or account change, an apiRestrictions flip or any other HUMAN-only trip. ACTIVE and ROLLED_BACK still report live_authorized=True. The state 'hold still on, lva_ voided' cannot be expressed: building it raises a plain ValueError instead of a typed refusal. Threat row HX3 names 'UPDATE_HOLD abused to resume after a HUMAN-only stop'. The model also has no fact for an active HUMAN-only stop or HALT at begin_activation (si-design 4.13 / ADV-06: no activation while HALT or a HUMAN-only stop is active). Today only resume_model's human_trip_pending defends against this.",
+  "evidence": "release_model.py:117-120 and :172-182 (_validate_hold), and :226-237 (replace() copies live_authorized forward). Scratch probe: ReleaseFacts(live_authorized=False, update_hold=True) raises ValueError. PLAN.md:1640 (HX3). PLAN.md:1290-1291 (events that void the lva_). si-design PLAN.md:1223 and :1409.",
+  "fix": "Treat the field as a snapshot taken at activation start (rename it, for example lva_at_start) and say in the docstring that resume must re-read the durable lva_. Or add a transition that records a voiding or HUMAN-only event and moves the progress to a human-required outcome. Add a human_stop_active / halt fact to ReleaseFacts that refuses activation with its own ReleaseRefusalCode, and test it."
+ }
+]

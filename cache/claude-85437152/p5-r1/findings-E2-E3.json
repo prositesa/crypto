@@ -1,0 +1,146 @@
+[
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:1417-1439, 1442-1468, 2400-2422, 2683-2689",
+  "problem": "A position that was partly reduced, for example by our own take-profit level, can never be verified or repaired by recon. _attributable_trade requires trade.filled_quantity == |position|. TradeRecord.filled_quantity only ever grows (trade_step refuses opposite-side fills). So protection_join returns UNKNOWN for good. UNKNOWN produces no PROTECT action, keeps the symbol blocked, and after max_resolve the venue is HALTED. RC-P02 says to treat it as P01 at max_resolve, but the code never does. This breaks RC-P01, D9 'protect first' for every multi-level take-profit trade.",
+  "evidence": "Probe probe3.py: trade filled 1 and position 1 gives a valid stop VERIFIED and a missing stop MISSING with a PROTECT action. Trade filled 2 and position 1 gives a valid stop UNKNOWN, a missing stop UNKNOWN with no actions, and compare returns D9 UNKNOWN 'RC-P02' with no PROTECT and BTCUSDT blocked. tests/unit/recon/test_decisions.py:368-393 asserts this non-attribution as intended.",
+  "fix": "Track the open quantity of the trade: add the reduced or closed quantity from our own reduce-only, take-profit and stop fills to TradeRecord, or attribute by net own-fill ledger. Compare that open quantity to |position|. Escalate a lasting protection UNKNOWN to the P01 PROTECT action at max_resolve, as RC-P02 says. Add tests for a partial take-profit followed by a missing stop and by a valid stop.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_machine.py:1677-1690, 1701-1707, 1745-1750",
+  "problem": "Some algo paths end with the position unprotected but emit no PROTECTION_MISSING. (a) A triggered stop whose engine order is CANCELED or EXPIRED, with no fill or only part filled, becomes algo CANCELED/EXPIRED with no effects. Later timers emit nothing. RC-P05 says 'TRIGGERING without progress / LOST' must be handled as P01, and RC-D08 says P0. (b) A protective algo refused locally (NOT_SENT or RESTART_NO_TX2) becomes REJECTED with only RELEASE_RESERVATION. A closePosition stop gets EMERGENCY only at the deadline, never a re-place request. A quantity-cover stop (every non-Binance stop, and Binance after a -4137/-4138 fallback) gets nothing at all. The REST-rejected path, by contrast, emits PROTECTION_MISSING at once.",
+  "evidence": "Probe probe_e2e3.py: engine EXPIRED 2/10 gives EXPIRED with []. Engine CANCELED 0/10 gives CANCELED with [], and a timer long after the deadline still gives []. Probe probe2.py: quantity-cover NOT_SENT gives REJECTED with [RELEASE_RESERVATION], and the timer after the deadline gives []. tests/unit/execution/test_algo_table.py:259-270 checks only the state, not the effects.",
+  "fix": "Emit PROTECTION_MISSING plus VERIFY_POSITION for engine CANCELED/EXPIRED when the engine fill is below the cover. Emit REPLACE_PROTECTION before the deadline and EMERGENCY_REDUCE_ONLY_MARKET after it. Emit PROTECTION_MISSING for a local NOT_SENT or RESTART_NO_TX2 of a protective algo. Make the timer cover REJECTED quantity-cover stops too. Add effect assertions to the A4 and A1 tests.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_machine.py:2291-2298 (vs 2214)",
+  "problem": "A SYSTEM safety intent (emergency close, protection, cancel) can be expired by the TTL timer. _intent_dispatch exempts SYSTEM origin from expiry, but the IntentTimeEvidence branch of intent_step expires any APPROVED intent. System intent ids are deterministic (PLAN section 6, trigger_ref = job kind + outbox event id). So after expiry the same trigger can never dispatch again: N9 returns DUPLICATE_INTENT, and the safety action is lost silently.",
+  "evidence": "Probe probe_e2e3.py: a SYSTEM CancelRequest intent plus IntentTimeEvidence(created+ttl+1) gives EXPIRED with ['RELEASE_RESERVATION']. A later dispatch with the same id gives EXPIRED with ['RISK.DUPLICATE_INTENT']. test_intent_table.py has no SYSTEM-origin test.",
+  "fix": "Skip the TTL expiry for GateOrigin.SYSTEM in the timer branch, the same way _intent_dispatch does. Alternatively, define an explicit retry or new-trigger rule for system intents. Add SYSTEM-origin intent tests for construction, dispatch and timer.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_machine.py:2951-2969 and 3031-3063; tests/unit/execution/test_oms_properties.py:418-425",
+  "problem": "The trade machine contradicts itself in its most dangerous state. In TradeState.UNKNOWN the timer emits PROTECTION_MISSING and EMERGENCY_CLOSE. But TradeCommandEvidence(EMERGENCY_CLOSE) is refused in UNKNOWN with E2_ILLEGAL_TRADE_TRANSITION, so the emergency close it asked for cannot be recorded and the trade cannot reach CLOSING. A trade reaches UNKNOWN from OPEN_UNPROTECTED by any failed read or uncertain command. The OP-1 property oracle accepts this refusal as legal, so the property cannot catch it.",
+  "evidence": "Probe probe_e2e3.py: UNKNOWN timer gives ['PROTECTION_MISSING', 'EMERGENCY_CLOSE']. The EMERGENCY_CLOSE command is refused with E2_ILLEGAL_TRADE_TRANSITION.",
+  "fix": "Accept a reduce-only EMERGENCY_CLOSE command from UNKNOWN (and from OPENING/ADJUSTING when their deadline has passed), moving to CLOSING. Tighten the OP-1 oracle so it no longer treats that refusal as legal.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:2504-2527, 342, 3898-3907",
+  "problem": "The D5 / RC-O09 balance rule is only a tolerance check. Three required parts are missing. (1) Explaining a balance change by ACCOUNT_UPDATE reasons or income: SegmentReads.income is validated but never read. (2) WITHDRAW or ADMIN_WITHDRAW must give HALTED, NTC.WITHDRAWAL_PERMISSION_DETECTED and a void LiveAuthorization. (3) Unexplained drift must give DEGRADED. AccountEvent is kept only as UNSUPPORTED_PROJECTION. D13 covers only key permissions, so an actual withdrawal never halts or voids LIVE. The plan says every drift row is a pure decision in recon_model.py, and this one is not listed as open.",
+  "evidence": "grep finds 'income' only in the field and type lists, and 'WITHDRAW' only at the D13 permission branch (line 2658). There is no test of a WITHDRAW event or of income explanation.",
+  "fix": "Add the D5 decision. Consume income rows and ACCOUNT_UPDATE reason codes over the read window. On WITHDRAW or ADMIN_WITHDRAW set halted, void_live and WITHDRAWAL_PERMISSION_DETECTED. Unexplained drift gives EXCHANGE_INCONSISTENT and the hold. Add tests for each branch.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:903, 2352-2425, 820-857",
+  "problem": "Excess exposure (N12 / RC-O11 / D2 'more than approved for one ti_') is not decided anywhere in compare. RepairKind.REDUCE_EXCESS is declared but never emitted. Nothing detects two working orders for one ti_ or a position larger than approved. quarantine_pre_entry computes excess_quantity but turns it into no repair action and no INV-07 incident. The plan's response is cancel the extra order by id, reduce-only close of exactly the excess, freeze, EXCHANGE_FAULT input.",
+  "evidence": "REDUCE_EXCESS appears only at line 903. tests/unit/recon has no REDUCE_EXCESS or RC-O11 test.",
+  "fix": "Add the RC-O11 decision: group own orders and fills by intent id (from the cid binding) against the approved quantity. Emit CANCEL_BY_ID for the extra order, REDUCE_EXCESS with the exact excess (never beyond the position, never flipping it), an incident and a freeze. Map the Q05 excess to the same action.",
+  "source": "rv-plan"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:2648",
+  "problem": "R03 survived: when funds_access only checks withdraw, a key with transfer=True is no longer treated as funds access. With the transfer case, the original halts, voids LIVE authorization and adds WITHDRAWAL_PERMISSION_DETECTED. The mutant does none of these and returns an empty NTC. No recon test sets transfer=True.",
+  "fix": "In tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does, add a permissions(venue=BINANCE, transfer=True) case. Assert halted, void_live_authorization and WITHDRAWAL_PERMISSION_DETECTED in ntc.",
+  "evidence": "probes-nonequivalence.txt R03: ORIGINAL halted=True void_live=True ntc=[RECONCILIATION_PENDING, WITHDRAWAL_PERMISSION_DETECTED]; MUTANT halted=False void_live=False ntc=[]. win-final: 184 passed.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:2123",
+  "problem": "B09 survived: when _read_view stops emitting the RC-02:required-read UNKNOWN verdict, a missing required read can pass as consistent. On an account with no tracked keys, a missing orders, algos or positions read gives consistent=True under the mutant (fail-open, against RP-4). The existing test only uses a tracked_keys baseline for these three fields, so other paths hide the gap.",
+  "fix": "Extend tests/unit/recon/test_compare.py::test_missing_reads_do_not_claim_consistent_or_place_orders with the plain local() baseline (no tracked keys). Assert not consistent and an UNKNOWN verdict with table_row 'RC-02:required-read' for each of orders, algos and positions.",
+  "evidence": "probes: ORIGINAL orders/algos/positions consistent=False unknown=['RC-02:required-read']; MUTANT consistent=True unknown=[] for all three. win-final: 184 passed.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_machine.py:2248",
+  "problem": "X05 survived: dropping 'recheck.dry_run' from the dispatch-recheck reject condition lets a dry-run recheck verdict authorize dispatch. The original rejects it and releases the reservation; the mutant records the dispatch.",
+  "fix": "Add a 'dry_run' kind to tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases, with recheck=make_verdict(dry_run=True, reservation_id=None). Expect REJECTED plus RELEASE_RESERVATION.",
+  "evidence": "probes: ORIGINAL state=REJECTED effects=[RELEASE_RESERVATION]; MUTANT state=DISPATCHED effects=[DISPATCH_RECORDED]. win-final: 712 passed.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_plan.py:380-387",
+  "problem": "INV-02 stop placement is only tested for a BUY stop strictly beyond liquidation. Three mutants survived:\n- B01: a BUY stop exactly at liquidation is accepted.\n- B02: SELL-side stop-beyond-liquidation check removed.\n- B03: SELL already-crossed check (trigger <= mark) removed.\nIn each case the original refuses and the mutant returns a DispatchPlan whose stop sits at or beyond liquidation, or is already crossed. P03, which removes the whole raise, was killed only by the BUY case.",
+  "fix": "Parametrize tests/unit/execution/test_plan.py::test_stop_cannot_be_looser_or_beyond_actual_liquidation over BUY and SELL. Add liquidation == trigger for both sides. Add a SELL case with mark_price >= trigger and a BUY case with mark_price <= trigger. Each must give a Refusal.",
+  "evidence": "probes: B01 liq=trigger=81518.60 ORIGINAL Refusal(CALC_FAILURE) / MUTANT DispatchPlan; B02 SELL trigger 84000 liq 83500 ORIGINAL Refusal / MUTANT DispatchPlan; B03 SELL mark=trigger ORIGINAL Refusal / MUTANT DispatchPlan. win-final: 54 passed each.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_plan.py:65",
+  "problem": "P01 survived: with _NO_RESTING[COIN_M] set to False, a COIN-M GTC or GTX resting entry is planned instead of refused. The plan's E2 test list requires 'COIN-M GTC/GTX refused', but no test covers it. No test sets resting_allowed=False either.",
+  "fix": "Add a test in tests/unit/execution/test_plan.py using the captured BTCUSD_PERP and BTCUSD_261225 specs. GTC and GTX must each give a Refusal. Add a USD-M case with resting_allowed=False that must also give a Refusal.",
+  "evidence": "probes: COIN_M GTC ORIGINAL Refusal(CALC_FAILURE); MUTANT DispatchPlan tif=GTD price=100000. win-final: 54 passed.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_plan.py:289",
+  "problem": "No test asserts SIZE_BELOW_MINIMUM. Two MIN_NOTIONAL mutants survived:\n- P05 removes the check entirely.\n- B04 flips >= to >.\nThe plan requires MIN_NOTIONAL local validation (plus LOT_SIZE and MARKET_LOT_SIZE, which are also unasserted).",
+  "fix": "Add tests in tests/unit/execution/test_plan.py with spec.min_notional set one unit above the order notional (expect Refusal(SIZE_BELOW_MINIMUM)) and exactly equal to it (expect a DispatchPlan). Add min_qty, max_qty, step and market_step cases.",
+  "evidence": "probes: P05 notional 2482.8 vs min 2483.8 ORIGINAL Refusal(SIZE_BELOW_MINIMUM) / MUTANT DispatchPlan; B04 min == notional ORIGINAL DispatchPlan / MUTANT Refusal. win-final: 54 passed each.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_journal.py:897",
+  "problem": "J01 survived on both legs: when ej_chain_verify stops checking row.prev_hash == previous row_hash, the chain link is gone. A correctly sequenced, individually sealed row spliced from another chain is reported as verified (SC9.2 chain tamper detection).",
+  "fix": "In tests/unit/execution/test_journal_model.py::test_sequence_gap_and_duplicate_are_breaks_even_with_individually_valid_hashes, add a validly sealed seq-2 row whose prev_hash is not row 1's row_hash. Assert not verified and EJ_CHAIN_BREAK.",
+  "evidence": "probes: ORIGINAL verified=False problems=(EJ_CHAIN_BREAK,); MUTANT verified=True problems=(). Windows: 90 passed. Linux leg B in place (journal_model + sink_contract + ejournal + ej_replay): 164 passed (linux-B/J01-EJ-PREV-HASH-UNCHECKED.log).",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/exec_journal.py:1040",
+  "problem": "B12 survived on both legs: when ej_replay/_install_replay no longer flags EJ_CLIENT_ID_CONFLICT, one client id bound to two DispatchKeys (for example a different slice) does not halt replay. That weakens the duplicate-order fence. The sink contract tests cover this rule for the sink only, not for replay.",
+  "fix": "Add a test in tests/unit/execution/test_journal_model.py (next to test_conflicting_late_commit_is_halted_without_losing_the_key_fence). Call ej_replay(b'', (rec, replace(rec, key=<same intent, slice+1>))) and assert halted and EJ_CLIENT_ID_CONFLICT.",
+  "evidence": "probes: ORIGINAL halted=True problems=(EJ_CLIENT_ID_CONFLICT,); MUTANT halted=False problems=(). Windows: 90 passed. Linux leg B: 164 passed (linux-B/B12-EJ-CLIENT-ID-CONFLICT.log).",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:2687",
+  "problem": "No test anywhere sets unresolved_since_mono_ns or max_resolve_ns, so the escalation from unresolved drift to halt plus RECONCILIATION_FAILED is untested. Two mutants survived:\n- R02 removes the halt.\n- B07 changes >= to >.",
+  "fix": "Add tests in tests/unit/recon/test_compare.py with local(unresolved_since_mono_ns=...) and a blocked read. Use elapsed == max_resolve_ns and elapsed > max_resolve_ns (expect halted and RECONCILIATION_FAILED in ntc), and elapsed < max_resolve_ns (expect not halted).",
+  "evidence": "probes: elapsed 120000000001 and exactly 120000000000: ORIGINAL halted=True ntc=[PENDING, FAILED]; MUTANT halted=False ntc=[PENDING]. win-final: 184 passed each.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:2057",
+  "problem": "R04 survived: when _Comparison.emit no longer adds RECONCILIATION_PENDING to the NTC for non-MATCH verdicts, Risk receives no no-trade code. Recon tests only check `consistent`, which also follows blocked keys and account hold, so the missing code goes unnoticed.",
+  "fix": "Assert RiskCode.RECONCILIATION_PENDING in result.ntc in tests/unit/recon/test_compare.py::test_missing_reads_do_not_claim_consistent_or_place_orders and test_a_missing_listing_segment_is_unknown_even_on_an_empty_account.",
+  "evidence": "probes: missing COIN-M segment ORIGINAL consistent=False hold=True ntc=[RECONCILIATION_PENDING]; MUTANT consistent=False hold=True ntc=[]. win-final: 184 passed.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/recon_model.py:1555",
+  "problem": "B11 survived: dropping 'not c[2]' in _verified_join lets core propose CANCEL_BY_ID on a looser Guard backstop stop as a duplicate. The protection_join contract says Guard stops never receive a core cancellation. The existing Guard test only covers a Guard stop that is the tightest one, so it is always kept.",
+  "fix": "Extend tests/unit/recon/test_decisions.py::test_guard_sent_is_fully_scoped_and_tightest_stop_is_kept with a Guard stop looser than the core stop (for example 85, 88 or 89 against core 90). Assert 'guard-stop' is in neither duplicate_ids nor any action target.",
+  "evidence": "probes: guard 85/88/89 vs core 90: ORIGINAL dup=() cancel=[]; MUTANT dup=('guard-stop',) cancel=['guard-stop']. win-final: 184 passed.",
+  "source": "rv-tests"
+ },
+ {
+  "severity": "major",
+  "file": "src/trader_domain/venue_protection.py:601",
+  "problem": "V03 survived: when _native_checks ignores the normalized row.good_till_date_ms, a protective stop that expires is graded FORM_VALID on Bybit, OKX and Kraken. Tests only use the raw goodTillDate and expireTime fields.",
+  "fix": "In tests/unit/venues/test_protection_evidence.py, add a case for B, OX and P with native_row(seg).model_copy(update={'good_till_date_ms': ...}). Assert form INVALID with 'native_expiry' in reasons.",
+  "evidence": "probes: ORIGINAL with_gtd=INVALID for all 3 segments (plain=FORM_VALID); MUTANT with_gtd=FORM_VALID. win-final: 129 passed.",
+  "source": "rv-tests"
+ }
+]

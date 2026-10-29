@@ -1,0 +1,484 @@
+{
+  "status": "READONLY_SOURCE_AUDIT_COMPLETE_NO_EFFECTIVE_PER_EVALUATION_CANDIDATE_MEMO_HITS_PROVEN",
+  "native": 0,
+  "profiling": 0,
+  "source_or_test_edits": 0,
+  "source_head": "c5f0d85056785a041187049593e925782f71f5ab",
+  "source_files": 1702,
+  "source_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-OMS-L1-CODEC-SOURCE-20261029\\source",
+  "source_pins": {
+    "src/trader_domain/risk_book.py": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47",
+    "src/trader_domain/risk_evaluate.py": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/risk_replay.py": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+    "src/trader/risk/inputs.py": "e65bf6ef3f065ed4ac95a9327e6f132524e06bafab24d6b5143dda0f2b5191c9",
+    "src/trader/risk/memory_store.py": "83e6c6818b01e331edb17e30671fb4506d79cc6c3803c2ca5a96a40257c50b1d"
+  },
+  "identity": {
+    "risk_book_has_Book_class": false,
+    "risk_book": "freefunctions+frozenBookTerms/Exposure/BookMetrics/UnitUses/CapCandidate",
+    "evaluation_owner": "risk_evaluate._EntryCase2221-4035 privateonecallobject",
+    "persistent_runtime_record": "trader/risk/memory_store.py::_Book382-388 isfrozenrevision/states/ledger/holds record, notcandidate_unitowner"
+  },
+  "all_EntryCase_self_attribute_writes": [
+    {
+      "method": "__init__",
+      "line": 2238,
+      "attribute": "inputs",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2238,
+      "attribute": "intent",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2238,
+      "attribute": "limits",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2239,
+      "attribute": "derived",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2239,
+      "attribute": "policy",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2239,
+      "attribute": "state",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2240,
+      "attribute": "gates",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2241,
+      "attribute": "aggregate",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2242,
+      "attribute": "management",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2248,
+      "attribute": "fraction",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2248,
+      "attribute": "risk_binding",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2249,
+      "attribute": "risk_quantity",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2253,
+      "attribute": "risk_quantity",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2254,
+      "attribute": "request_quantity",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2256,
+      "attribute": "request_quantity",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2256,
+      "attribute": "risk_quantity",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2264,
+      "attribute": "request_quantity",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2265,
+      "attribute": "reentry",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2271,
+      "attribute": "reserved_gap",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2271,
+      "attribute": "reserved_keys",
+      "operation": "Store"
+    },
+    {
+      "method": "__init__",
+      "line": 2271,
+      "attribute": "reserved_risk",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2280,
+      "attribute": "fees",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2280,
+      "attribute": "market",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2280,
+      "attribute": "spec",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2281,
+      "attribute": "account",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2283,
+      "attribute": "held",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2299,
+      "attribute": "side",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2299,
+      "attribute": "sign",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2301,
+      "attribute": "mark",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2302,
+      "attribute": "raw_stop",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2303,
+      "attribute": "stop",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2309,
+      "attribute": "price",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2311,
+      "attribute": "price",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2317,
+      "attribute": "price",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2321,
+      "attribute": "scale",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2322,
+      "attribute": "step",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2327,
+      "attribute": "unit_notional",
+      "operation": "Store"
+    },
+    {
+      "method": "_instrument_context",
+      "line": 2332,
+      "attribute": "table",
+      "operation": "Store"
+    },
+    {
+      "method": "_statistics_context",
+      "line": 2341,
+      "attribute": "stats",
+      "operation": "Store"
+    },
+    {
+      "method": "_statistics_context",
+      "line": 2345,
+      "attribute": "vol",
+      "operation": "Store"
+    },
+    {
+      "method": "_book_context",
+      "line": 2384,
+      "attribute": "scope_equity",
+      "operation": "Store"
+    },
+    {
+      "method": "_book_context",
+      "line": 2386,
+      "attribute": "base",
+      "operation": "Store"
+    },
+    {
+      "method": "_book_context",
+      "line": 2395,
+      "attribute": "all_exposures",
+      "operation": "Store"
+    },
+    {
+      "method": "_book_context",
+      "line": 2450,
+      "attribute": "previous_position",
+      "operation": "Store"
+    },
+    {
+      "method": "_book_context",
+      "line": 2464,
+      "attribute": "metrics",
+      "operation": "Store"
+    },
+    {
+      "method": "_book_context",
+      "line": 2469,
+      "attribute": "aggregate_metrics",
+      "operation": "Store"
+    },
+    {
+      "method": "_aggregate_context",
+      "line": 2500,
+      "attribute": "aggregate_metrics",
+      "operation": "Store"
+    },
+    {
+      "method": "_cost_context",
+      "line": 2513,
+      "attribute": "funding",
+      "operation": "Store"
+    },
+    {
+      "method": "_cost_context",
+      "line": 2514,
+      "attribute": "phi",
+      "operation": "Store"
+    },
+    {
+      "method": "_cost_context",
+      "line": 2523,
+      "attribute": "phi",
+      "operation": "Store"
+    },
+    {
+      "method": "_cost_context",
+      "line": 2530,
+      "attribute": "carry_rate",
+      "operation": "Store"
+    },
+    {
+      "method": "_cost_context",
+      "line": 2540,
+      "attribute": "costs",
+      "operation": "Store"
+    },
+    {
+      "method": "_cost_context",
+      "line": 2541,
+      "attribute": "loss_unit",
+      "operation": "Store"
+    },
+    {
+      "method": "_cost_context",
+      "line": 2552,
+      "attribute": "loss_unit",
+      "operation": "Store"
+    },
+    {
+      "method": "_guard_inputs",
+      "line": 2658,
+      "attribute": "bound",
+      "operation": "Store"
+    },
+    {
+      "method": "_guard_inputs",
+      "line": 2658,
+      "attribute": "ceiling",
+      "operation": "Store"
+    },
+    {
+      "method": "_guard_inputs",
+      "line": 2658,
+      "attribute": "guard",
+      "operation": "Store"
+    },
+    {
+      "method": "_guard_inputs",
+      "line": 2674,
+      "attribute": "facts",
+      "operation": "Store"
+    },
+    {
+      "method": "_guard_inputs",
+      "line": 2690,
+      "attribute": "authority_factor",
+      "operation": "Store"
+    },
+    {
+      "method": "_guard_inputs",
+      "line": 2729,
+      "attribute": "authority_factor",
+      "operation": "Store"
+    },
+    {
+      "method": "_reservations",
+      "line": 2912,
+      "attribute": "reserved_collateral",
+      "operation": "Store"
+    },
+    {
+      "method": "minimum",
+      "line": 3635,
+      "attribute": "request_quantity",
+      "operation": "Store"
+    }
+  ],
+  "EntryCase_self_container_mutators": [],
+  "write_lifetime": {
+    "constructor_context_writes": "init+_instrument_context+_statistics_context+_book_context+_aggregate_context+_cost_context+_guard_inputs+_reservations are called onlyduringconstructor graph",
+    "only_postconstructor_attribute_write": "minimum():3635 self.request_quantity=quantity",
+    "candidate_arguments_unchanged_after_constructor": [
+      "self.inputs",
+      "self.spec",
+      "self.policy.book_terms",
+      "self.side",
+      "self.intent.order_kind",
+      "self.price",
+      "self.loss_unit",
+      "self.held",
+      "self.previous_position",
+      "self.management"
+    ],
+    "varying_call_argument": "leverage L; point_quantity for_caps isanotherdistinctinput"
+  },
+  "purity": {
+    "unit_stress_and_margin1019_1041": {
+      "readset": [
+        "spec.quantity_unit/contract_size/contract_value/key",
+        "inputs.fee_rates tuplelookup/taker_rate",
+        "inputs.coin_mappings immutableidentityrecords",
+        "BookTerms.stress_moves copiedMappingProxy",
+        "side/priceFraction/margin_type/leverage"
+      ],
+      "output": "immutable tuple[Fraction,Fraction], exactunrounded",
+      "IO_clock_counterwrites": "NONE inactualcallgraph; noDecimalgridcontextcalls",
+      "leverage_dependency": "stress ISOLATED min(size*move,size/L)+taker*size andmargin size/L; cannot omitLkey"
+    },
+    "candidate_unit966_1016": {
+      "extra_reads": [
+        "BookTerms.cluster_of",
+        "specsectors",
+        "inversefreshcoinindex usinginputs.now andterms.max_price_age"
+      ],
+      "output": "frozenExposure, primitiveimmutablefields+tuple sectors",
+      "rounding": "_away usesmodule_EXACTdecimalcontext; roundedoutput isNOTUnitUses.exact"
+    }
+  },
+  "ownership": {
+    "RiskInputs": "risk_inputs260-263 frozenextraForbid; evaluate999/canonical_snapshot2130-2137 revalidatecurrentdump; fields aretuples offrozennestedmodels; getters2171-2203 pureselectors",
+    "BookTerms": "frozen360; stress_moves388 copieddict→MappingProxy; clusters annotation tuple-of-tuples butnotruntimecopied/typedchecked bypostinit",
+    "normal_collector": "trader/risk/inputs1268-1282 buildsfreshBookTerms fromsamecollectionStageA clusters() andcopiedstress",
+    "replay": "risk_replay132-153 _Storedclusters typedtuple-of-tuples; restorecreatesBookTerms; replay527-538 and807-819 evaluatefreshstoredoriginals",
+    "BookMetrics": "book_metrics1193-1218 wrapsoutputmapsMappingProxy/countsetfrozenset",
+    "CapCandidate": "frozen1296-1331; exactUnitUses1258-1293+PoolCost frozen1227 allFractionfields"
+  },
+  "counterexamples": {
+    "shallow_frozen_terms": "Unconditionalfullcandidate memo isnotjustifiedforallacceptedBookTerms: constructoracceptsclusterslist byruntimeannotationonly; clusters=[[BTC]], appendAAA tosameinnerlist changescluster_of(BTC) fromBTCtoAAA. Thisviolatestypedcallercontractbutisnotrejected/canonicalizedthere. Normalcollector/replay usesimmutabletuples; sharedarbitraryterms mustnotbeassumeddeepowned. Unitstresspair doesNOTreadclusters.",
+    "across_evaluations": "samebook/spec/price/L withchangedfees,mapping,stress,index/now/pool/reservations changescandidate orvalidity; eachnewcanonicalinputsnapshot needsfreshlifetime. No global/persistentBookcache authorized.",
+    "rounded_row_reuse": "Exposure.stress _away canroundraw1E-10 to1E-8; UnitUses1259-1269 requiresrawexactFraction. Neverreplace secondexactstress/margin fromroundedExposure."
+  },
+  "actual_callgraph": {
+    "ordinary": "evaluate975→canonical_snapshot999→_evaluate_increasing1196→_entry4072newcase→search3682uniqueL→_sized_at3698→_caps3041→_cap_candidate2989→cap_candidate",
+    "minimum": "evaluate_minimum1025newcanonical→_minimum_increasing1096newMinimumEntryCase→minimum3645uniqueL; returnsfirstfeasible",
+    "management": "search3675→_management_size3755→_caps(held.L) once",
+    "binary_search": "_sized_at3706loop calls_fences3710/_liquidation3711, NOT_caps orcandidate_unit",
+    "aggregate": "_caps3103/3122 passesalreadybuiltcandidate to_aggregate_capped; no secondcap_candidate. Kraken3145-3149 intentionallytransformsunit foraggregate.",
+    "prior_duplicate": "_evaluate_increasing1173-1190 exactinputhash/expiry/state+verify_approval gatesreturnprior; mustnotbypassrecheck",
+    "replay": "newstoredoriginalevaluation percontext; no persistentEntryCase"
+  },
+  "memo_verdict": {
+    "per_EntryCase_capcandidate_by_L": "VALUE_SAFEonlyforfixedownedoperands, butZEROprovablehits innormalroutes eachLonce; notan effectiveoptimizationclaim",
+    "proven_duplicate": "risk_book.cap_candidate1362→candidate_unit994 computes_unit_stress_and_margin; samecap_candidate1380 computesidenticaltuple again withsameobjects/kwargs/Fractionprice. No interveningmutations inactualnativegetters.",
+    "smallest_effective_local_reuse_if_later_claimed": "Preserveoriginalvalidation/errororder andreturnunroundedstress/margin intermediate fromfirstconstruction forUnitUses, orsinglecall-localmemo; twoidenticalexactpaircomputations→one. No quantity/leverage/gates/fences/counter/checkskip, no roundedrow substitution.",
+    "performance_claim": "NO walltimespeedup/bottleneck proven; staticcallcountduplicationonly; no sourceclaimorchange authorizedhere"
+  },
+  "old_duration": {
+    "lookup_owner": "phase_closure_audit; independentboundedlookup, no duplicatecachewalk",
+    "fresh_A15_pytest_seconds": 355.3,
+    "fresh_B15_pytest_seconds": 355.9,
+    "A35_B18_label": "20+15freshA /3+15freshB; not35/18fresh",
+    "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\first-repair-v1\\native-result.json",
+    "source_sha_prefix": "0739a1d3",
+    "qualified_sha_prefix": "ffacc105",
+    "later_typed7_each_seconds": [
+      134.7,
+      134.8
+    ],
+    "later_path": "native-oms-outcome-v1/terminal-unknown-v1/first-repair-v1/typed-seal-repair-v2/native-result.json",
+    "later_sha_prefix": "818935f0",
+    "bounded_lookup_receipt_sha_prefix": "b2467fd9",
+    "interpretation": "Oldfresh15tookabout6min; current8minelapsedalone isnotbottleneckoranomalyproof. Current31node/stack/passcountsUNKNOWN; no linearprojection."
+  },
+  "retention": "ExistingclosedP4math/mutations remainunchanged/reusable; no edits/tests/math/limits/fixtures/profiles/Git/HANDOFF made."
+}

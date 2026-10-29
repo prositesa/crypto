@@ -1,11 +1,18 @@
-"""Typed protection evidence for the portal's router-down view; no runtime I/O."""
+"""Typed protection evidence for the portal's router-down view; no runtime I/O.
+
+Every sequence is a native tuple, so a view stays exactly as validated. A verification
+time (UTC nanoseconds) is never later than the millisecond of its own fact's ``as_of_ms``.
+"""
 
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from typing import Final
 
 from trader_domain.portal_view import AgeState
 from trader_domain.venues import InstrumentKey
+
+_NS_PER_MS: Final = 1_000_000
 
 
 class ProtectionState(StrEnum):
@@ -35,6 +42,17 @@ def _text(value: object, name: str, *, required: bool = False) -> str | None:
     return value
 
 
+def _native_tuple(value: object, name: str) -> None:
+    if type(value) is not tuple:
+        raise TypeError(f"{name} must be a native tuple")
+
+
+def _verification_time(value: object, as_of_ms: int) -> None:
+    verified_at_ns = _time(value, "verified_at_utc_ns")
+    if verified_at_ns // _NS_PER_MS > as_of_ms:
+        raise ValueError("a protection verification is later than its fact")
+
+
 @dataclass(frozen=True, slots=True)
 class ProtectionView:
     instrument: InstrumentKey
@@ -56,10 +74,11 @@ class ProtectionView:
         _text(self.source_version, "source_version", required=True)
         if self.stop_price is not None:
             _positive_decimal(self.stop_price, "stop_price")
+        _native_tuple(self.take_profit_prices, "take_profit_prices")
         for price in self.take_profit_prices:
             _positive_decimal(price, "take_profit_price")
         if self.verified_at_utc_ns is not None:
-            _time(self.verified_at_utc_ns, "verified_at_utc_ns")
+            _verification_time(self.verified_at_utc_ns, self.as_of_ms)
         if self.exchange_order_id is not None:
             _text(self.exchange_order_id, "exchange_order_id")
         if self.reason is not None:
@@ -94,6 +113,7 @@ class RouterDownView:
     def __post_init__(self) -> None:
         _time(self.as_of_ms, "as_of_ms")
         _text(self.source_version, "source_version", required=True)
+        _native_tuple(self.rows, "rows")
         if any(type(row) is not ProtectionView for row in self.rows):
             raise TypeError("every router-down row must be a ProtectionView")
         instruments = [row.instrument for row in self.rows]

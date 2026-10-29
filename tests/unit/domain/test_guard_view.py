@@ -1,6 +1,7 @@
 """Router-down protection evidence remains factual and never grants readiness."""
 
 from decimal import Decimal
+from typing import Any
 
 import pytest
 
@@ -92,6 +93,38 @@ def test_duplicate_instruments_and_future_rows_are_refused() -> None:
         RouterDownView((verified(), verified()), 40, "fixture-v1", 42)
     with pytest.raises(ValueError, match="later than its view"):
         RouterDownView((verified(),), 39, "fixture-v1", 42)
+
+
+def test_mutable_sequences_are_refused_so_a_view_stays_as_validated() -> None:
+    prices: Any = [Decimal("82760.00")]
+    with pytest.raises(TypeError, match="take_profit_prices must be a native tuple"):
+        ProtectionView(
+            instrument(),
+            ProtectionState.PENDING,
+            40,
+            "fixture-v1",
+            take_profit_prices=prices,
+        )
+    rows: Any = [verified()]
+    with pytest.raises(TypeError, match="rows must be a native tuple"):
+        RouterDownView(rows, 40, "fixture-v1", 42)
+
+
+def test_verification_cannot_be_later_than_its_own_fact() -> None:
+    def row(verified_at_utc_ns: int) -> ProtectionView:
+        return ProtectionView(
+            instrument(),
+            ProtectionState.VERIFIED,
+            40,
+            "fixture-v1",
+            stop_price=Decimal("81518.60"),
+            verified_at_utc_ns=verified_at_utc_ns,
+            exchange_order_id="stop-fixture-1",
+        )
+
+    assert row(40_999_999).verified_at_utc_ns == 40_999_999
+    with pytest.raises(ValueError, match="verification is later than its fact"):
+        row(41_000_000)
 
 
 def test_invalid_decimal_time_and_source_values_are_refused() -> None:

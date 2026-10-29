@@ -1325,3 +1325,17 @@ canonical effect hashes; an unknown version cannot receive fallback credit.
 المطلوب أولًا محاولة واحدة للعقدة الفاشلة على ARM بحد خارجي١٨٠ثانية
 يشمل التجهيز والتثبيت، ثم تأهيل المدخلات المتغيرة المطلوبة دون إعادة
 الحزم السليمة غير المتأثرة. لا قبول لمرحلة كاملة أو إعادة ARM57 من هذا القرار.
+
+
+## 2026-10-29 — Claude takes phases 7, 8, 9 and 10 to complete closure
+
+The user asked Claude (session 85437152): «شوف مرحله ٧ و ٨ وش انجز وايش باقي وكملها للنهايه الى الاغلاق
+التام بدون مشاكل», then «وخلص كمان مرحله ٩ و ١٠ بشكل كامل». This reactivates phases 7 (Claude provider),
+8 (Gemini provider), 9 (multi-AI routing and ensemble) and 10 (AI opportunity detection) for Claude,
+amending the 2026-10-28 row "Stop all work, then resume only Phases 5 and 6" for these four phases only;
+phases 5 and 6 stay with their current owner. Claude continues Codex's earlier work on these phases (main,
+codex/p9-ensemble = PR #31, the sync-wip snapshots), never discarding it. Nothing here waives the
+closure contract (full scope, authoritative gates, independent integrated review, verified merge,
+required deployment, current HANDOFF and memory), and it authorizes no LIVE trading. Real calls on his
+Claude or Google subscriptions, CLI downloads, sign-ins, RouterOS container steps and enabling Gemini
+stay his own acts, asked when they are reached.

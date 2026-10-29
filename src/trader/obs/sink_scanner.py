@@ -9,6 +9,15 @@ Recognition is deliberately heuristic and fail-closed for long encoded runs: a p
 redacted/disabled named states are not secrets. Raw binary stores, transformed secrets,
 unknown formats, sink wiring, prompt guards and container checks remain later FN15 work.
 No candidate text is logged, persisted, returned in an exception, or exposed in a repr.
+
+Venue secrets (P17 AMENDMENT 2, .cache/mv-design/PLAN.md section 4.6): a Bybit RSA-2048 PEM
+is a PRIVATE_KEY; a Bybit HMAC key or secret and an OKX key, secret or passphrase are found
+when they are LABELLED: by a secret header (the header names of the transport scrubber except
+the Kraken ``nonce``, a counter), by a secret name in ``name=value``, ``name: value`` or JSON
+form, including a prefixed name such as ``venue_okx_secret`` or ``client_secret``. A bare,
+unlabelled value shorter than 40 characters (a 32-hex OKX secret, an 18-character Bybit key)
+is not secret-shaped text; only the registered-value Masker can find it, and that is
+later FN15 work too.
 """
 
 import re
@@ -89,7 +98,34 @@ _SAFE_PLACEHOLDERS: Final = frozenset(
         "not-set",
     }
 )
-_VALUE: Final = r"\\*[\"']?(?P<value>[^&\s\"',;]+)"
+# A secret NAME starts after any character that is not a letter or digit, so a prefixed name
+# (client_secret, venue_okx_passphrase) matches; ``\b`` never fires after ``_``.
+_NAME_START: Final = r"(?<![A-Za-z0-9])"
+# After the name: an optional closing quote (JSON, a Python repr; backslashes before it when a
+# JSON frame is kept as a string inside another JSON text), then ``:`` or ``=``.
+_NAME_END: Final = r"\\*[\"']?\s*[:=]\s*"
+# The value: a quoted value up to its closing quote (it may hold a space: an OKX passphrase is
+# chosen by the user), else an escaped-quote or bare value up to the next delimiter.
+_VALUE: Final = (
+    r"(?P<value>\"(?:[^\"\\\n]|\\.)*\"?"
+    r"|'(?:[^'\\\n]|\\.)*'?"
+    r"|\\*[\"']?[^&\s\"',;]+)"
+)
+# Headers whose value is a secret: Binance, Bybit and OKX (multi-venue plan MV5) and Kraken
+# (KR4), as SECRET_HEADER_NAMES of the transport scrubber, without the Kraken ``nonce`` (a
+# counter, not a secret). ``apikey`` and ``api_key`` are SECRET_ASSIGNMENT. The two Kraken
+# WebSocket challenge fields stay named by the transport alone (SCOPE-STREAM, KR4 grants); a
+# signed challenge is a long encoded run and ENCODED_SECRET finds it.
+_SECRET_HEADERS: Final = (
+    "authorization",
+    "x-mbx-apikey",
+    "x-bapi-api-key",
+    "x-bapi-sign",
+    "ok-access-key",
+    "ok-access-sign",
+    "ok-access-passphrase",
+    "authent",
+)
 _RULES: Final = (
     _Rule(
         SecretKind.PRIVATE_KEY,
@@ -102,7 +138,12 @@ _RULES: Final = (
     ),
     _Rule(
         SecretKind.TVK1,
-        re.compile(r"(?<![A-Za-z0-9_])tvk1[._:-][A-Za-z0-9_=-]{8,}(?![A-Za-z0-9_=-])"),
+        # The documented key text is tvk1.<43 base64url>.<6-character check>: every
+        # dot-separated part after the first run belongs to the key and is redacted with it.
+        re.compile(
+            r"(?<![A-Za-z0-9_])tvk1[._:-][A-Za-z0-9_=-]{8,}"
+            r"(?:\.[A-Za-z0-9_=-]+)*(?![A-Za-z0-9_=-])"
+        ),
         10,
     ),
     _Rule(
@@ -139,8 +180,8 @@ _RULES: Final = (
     _Rule(
         SecretKind.SMTP_APP_PASSWORD,
         re.compile(
-            r"(?i)\b(?:smtp[_-]?(?:app[_-]?)?password|app[_-]?password)\s*[:=]\s*"
-            r"(?:[a-z]{16}|[a-z]{4}(?:[ -][a-z]{4}){3})(?![a-z])"
+            r"(?i)(?<![A-Za-z0-9])(?:smtp[_-]?(?:app[_-]?)?password|app[_-]?password)"
+            r"\s*[:=]\s*(?:[a-z]{16}|[a-z]{4}(?:[ -][a-z]{4}){3})(?![a-z])"
         ),
         10,
     ),
@@ -149,20 +190,33 @@ _RULES: Final = (
         re.compile(r"(?i)\bbearer\s+[a-z0-9._~+/=-]{8,}"),
         20,
     ),
-    _Rule(SecretKind.SIGNATURE, re.compile(r"(?i)\bsignature=[^&\s\"']*"), 20),
+    _Rule(SecretKind.SIGNATURE, re.compile(r"(?i)" + _NAME_START + r"signature=[^&\s\"']*"), 20),
     _Rule(
         SecretKind.KEY_HEADER,
-        # An Authorization scheme word is consumed so the credential after it is the value.
+        # A comma separates a quoted header name from its value in a Python repr of header
+        # pairs, ('X-BAPI-SIGN', 'value'). An Authorization scheme word is consumed so the
+        # credential after it is the value.
         re.compile(
-            r"(?i)\b(?:x-mbx-apikey|authorization)\s*[:=]\s*"
-            r"(?:\\*[\"']?(?:bearer|basic|digest|token|negotiate)\s+)?" + _VALUE
+            r"(?i)"
+            + _NAME_START
+            + r"(?:"
+            + "|".join(re.escape(name) for name in _SECRET_HEADERS)
+            + r")(?:\\*[\"']?\s*[:=]|\\*[\"']\s*,)\s*"
+            + r"(?:\\*[\"']?(?:bearer|basic|digest|token|negotiate)\s+)?"
+            + _VALUE
         ),
         20,
         safe_placeholders=True,
     ),
     _Rule(
         SecretKind.SECRET_ASSIGNMENT,
-        re.compile(r"(?i)\b(?:api[_-]?key|secret|passw(?:or)?d|token)\s*[=:]\s*" + _VALUE),
+        re.compile(
+            r"(?i)"
+            + _NAME_START
+            + r"(?:api[_-]?key|secret(?:[_-]?key)?|passw(?:or)?d|passphrase|token)"
+            + _NAME_END
+            + _VALUE
+        ),
         30,
         safe_placeholders=True,
     ),
@@ -189,7 +243,8 @@ def _placeholder_safe(match: re.Match[str]) -> bool:
     value = match.groupdict().get("value")
     if value is None:
         return False
-    return value.strip("\\\"' ").lower() in _SAFE_PLACEHOLDERS
+    # A bare value may end with the bracket that closes its JSON object or repr: {"k": null}.
+    return value.strip("\\\"' }])").lower() in _SAFE_PLACEHOLDERS
 
 
 def scan_text(text: str) -> tuple[SecretFinding, ...]:

@@ -102,14 +102,16 @@ from trader_domain.contract_family import ContractFamily, ContractVenue, Quantit
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import (
-    AccountState,
+    NativeAccountState,
     CoinMatch,
     HeldPosition,
     InstrumentRiskSpec,
+    PaperPoolBalance,
     PoolBalance,
     ReservationView,
     RiskInputs,
     WorkingEntry,
+    pool_fraction,
 )
 from trader_domain.risk_intent import LiveStage, OrderKind, RiskBook
 from trader_domain.risk_limits import RiskLimitSet
@@ -410,7 +412,7 @@ class BookTerms:
         raise _unavailable(f"no cluster holds {coin}")
 
 
-def _fresh_account(account: AccountState, now_utc_ns: int, max_age_ns: int) -> bool:
+def _fresh_account(account: NativeAccountState, now_utc_ns: int, max_age_ns: int) -> bool:
     """Reconciled and no older than ``max_age_ns`` (a snapshot from the future is not fresh)."""
     return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns
 
@@ -451,14 +453,14 @@ def _asset_usd(
 
 def _scope_accounts(
     inputs: RiskInputs, scope: RiskScope, terms: BookTerms
-) -> tuple[list[AccountState], list[AccountState]]:
+) -> tuple[list[NativeAccountState], list[NativeAccountState]]:
     """The fresh and the stale accounts of the scope; a VENUE scope needs its account fresh.
 
     Raises:
         BookError: CALC_FAILURE for a VENUE scope whose account is missing or stale.
     """
-    fresh: list[AccountState] = []
-    stale: list[AccountState] = []
+    fresh: list[NativeAccountState] = []
+    stale: list[NativeAccountState] = []
     for venue in scope.venues:
         account = inputs.account(venue)
         if account is not None and _fresh_account(
@@ -472,9 +474,19 @@ def _scope_accounts(
     return fresh, stale
 
 
+def _paper_pool_usd(
+    inputs: RiskInputs, pool: PaperPoolBalance, amount: Fraction, terms: BookTerms
+) -> Fraction:
+    if inputs.book is not RiskBook.PAPER or inputs.native_paper is None:
+        raise _failure("native PAPER pool requires its complete same-cut source")
+    if pool.asset in STABLE_USD_ASSETS:
+        return amount
+    return amount * _coin_price(inputs, pool.asset, terms)
+
+
 def _pools_usd(
     inputs: RiskInputs,
-    accounts: Iterable[AccountState],
+    accounts: Iterable[NativeAccountState],
     terms: BookTerms,
     amount_of: Callable[[PoolBalance], Decimal],
 ) -> Fraction:
@@ -482,9 +494,20 @@ def _pools_usd(
     total = _ZERO
     for account in accounts:
         for pool in account.pools:
-            total += Fraction(
-                _down(_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue))
-            )
+            if type(pool) is PaperPoolBalance:
+                if amount_of is _sizing_amount:
+                    amount = min(
+                        pool_fraction(pool, "wallet_balance"), pool_fraction(pool, "margin_balance")
+                    )
+                elif amount_of is _marked_amount:
+                    amount = pool_fraction(pool, "margin_balance")
+                else:
+                    raise _failure("unknown native PAPER pool projection")
+                total += Fraction(_down(_paper_pool_usd(inputs, pool, amount, terms)))
+            else:
+                total += Fraction(
+                    _down(_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue))
+                )
     return total
 
 
@@ -853,7 +876,7 @@ def _reservation_row(inputs: RiskInputs, item: ReservationView, terms: BookTerms
     )
 
 
-def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> list[Exposure]:
+def _collateral(inputs: RiskInputs, account: NativeAccountState, terms: BookTerms) -> list[Exposure]:
     """The COLLATERAL rows of an account.
 
     Raises:
@@ -878,7 +901,11 @@ def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> 
             continue  # native cash, never a USD coin exposure or a synthetic index
         if asset in STABLE_USD_ASSETS:
             continue
-        coins = Fraction(pool.wallet_balance)
+        coins = (
+            pool_fraction(pool, "wallet_balance")
+            if type(pool) is PaperPoolBalance
+            else Fraction(pool.wallet_balance)
+        )
         for position in inverse:
             if position.venue is segment and position.margin_asset == asset:
                 spec = _spec_of(inputs, position.key)
@@ -1058,6 +1085,8 @@ def pool_available_usd(
     pool = account.pool(spec.venue, spec.margin_asset)
     if pool is None:
         return None
+    if type(pool) is PaperPoolBalance:
+        return _down(_paper_pool_usd(inputs, pool, pool_fraction(pool, "available_balance"), terms))
     return _down(_asset_usd(inputs, pool.asset, pool.available_balance, terms, venue=pool.venue))
 
 

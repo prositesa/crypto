@@ -27,6 +27,7 @@ from dataclasses import dataclass, field, fields, is_dataclass, replace
 from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow
 from enum import StrEnum
 from fractions import Fraction
+from hashlib import sha256
 from types import MappingProxyType
 from typing import Final
 
@@ -37,18 +38,22 @@ from trader_domain.guard_wire import (
     CeilingKey,
     CeilingView,
     GlobalSteps,
+    GuardCode,
     GuardFacts,
+    HumanResume,
     Ladder,
     LadderScope,
     LadderStep,
     PermissionState,
     PositionFact,
     RegisteredAuthority,
+    ReleaseSuspect,
     StepsPending,
     VenueGuardFacts,
     VenueSteps,
     VenueSwitch,
     VenueSwitchState,
+    encode,
 )
 from trader_domain.paper_cash import (
     USD,
@@ -58,9 +63,15 @@ from trader_domain.paper_cash import (
     nav_dimensions,
     scalar400_exact,
 )
-from trader_domain.risk_inputs import CanaryOtherVenues, CanarySource, GuardOrigin, GuardSource
+from trader_domain.risk_inputs import (
+    CanaryOtherVenues,
+    CanarySource,
+    GuardOrigin,
+    GuardSource,
+    NativePaperSource,
+)
 from trader_domain.risk_intent import OrderKind, RiskBook
-from trader_domain.risk_records import content_hash
+from trader_domain.risk_records import JsonObject, content_hash, plain_object
 from trader_domain.venues import VenueId
 
 __all__ = [
@@ -1384,3 +1395,275 @@ def paper_guard_facts(
         facts_seq=virtual_account.facts_seq,
         as_of_ns=virtual_account.as_of_ns,
     )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _PaperNativeVenueFacts:
+    """Native GR1 view: exact NAV operands never enter the SafeBox wire codec."""
+
+    entry_blocked: bool
+    block_reasons: tuple[GuardCode, ...]
+    unrestored: bool
+    stale: bool
+    equity_guard_usd: Decimal
+    day_start_equity_usd: Decimal
+    hwm_nav: Fraction
+    nav_units: Fraction
+    open_at_risk_usd: Decimal
+    pending_entries: int
+    headroom_daily_usd: Decimal
+    headroom_drawdown_usd: Decimal
+    daily_latch: bool
+    drawdown_rest_until_ns: int | None
+    fast_latch: bool
+    headroom_fast_usd: Decimal
+    withdrawal_permission: PermissionState
+    permission_read_at_ns: int | None
+    venue_switch: VenueSwitch
+    steps: VenueSteps
+    steps_pending: StepsPending
+    b3_steps: B3Steps
+    positions: tuple[PositionFact, ...]
+    funding_reserve_usd: Decimal
+    leverage_in_force: Mapping[str, int]
+    canary: CanaryFacts
+    state_age_ms: int
+
+
+type PaperNativeVenueFacts = _PaperNativeVenueFacts
+
+
+def _native_paper_venue_facts(
+    account: PaperVenueAccount,
+    amounts: _PaperAmounts,
+    ceilings: CeilingView,
+    steps: PaperSteps,
+    canary: CanaryFacts,
+    now_ns: int,
+) -> _PaperNativeVenueFacts:
+    calculation = _paper_venue_calculation(account, amounts, ceilings, steps, now_ns)
+    return _PaperNativeVenueFacts(
+        entry_blocked=calculation.daily_latch or calculation.rest_until is not None,
+        block_reasons=(),
+        unrestored=False,
+        stale=False,
+        equity_guard_usd=_paper_wire_money(
+            calculation.equity, up=False, exact=_paper_has_cash(account)
+        ),
+        day_start_equity_usd=_paper_wire_money(
+            calculation.day, up=False, exact=_paper_has_cash(account)
+        ),
+        hwm_nav=calculation.hwm_equity / _paper_cash_fraction(account.nav_units),
+        nav_units=_paper_cash_fraction(account.nav_units),
+        open_at_risk_usd=_paper_wire_money(
+            amounts.at_risk, up=True, exact=_paper_has_cash(account)
+        ),
+        pending_entries=len(account.pending_entries),
+        headroom_daily_usd=_paper_wire_money(
+            calculation.daily_budget - amounts.at_risk, up=False, exact=_paper_has_cash(account)
+        ),
+        headroom_drawdown_usd=_paper_wire_money(
+            calculation.drawdown_budget - amounts.at_risk, up=False, exact=_paper_has_cash(account)
+        ),
+        daily_latch=calculation.daily_latch,
+        drawdown_rest_until_ns=calculation.rest_until,
+        fast_latch=calculation.fast_latch,
+        headroom_fast_usd=_paper_wire_money(
+            calculation.fast_headroom, up=False, exact=_paper_has_cash(account)
+        ),
+        withdrawal_permission=PermissionState.NOT_CONNECTED,
+        permission_read_at_ns=None,
+        venue_switch=VenueSwitch(state=VenueSwitchState.STARTED, reason="virtual account"),
+        steps=calculation.step,
+        steps_pending=steps.pending.get(account.venue, StepsPending(daily=None, drawdown=None)),
+        b3_steps=calculation.b3,
+        positions=amounts.positions,
+        funding_reserve_usd=_paper_wire_money(
+            amounts.funding, up=True, exact=_paper_has_cash(account)
+        ),
+        leverage_in_force=MappingProxyType(
+            {position.symbol: position.leverage for position in account.positions}
+        ),
+        canary=canary,
+        state_age_ms=0,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class PaperNativeGuardFacts:
+    """Source-derived native PAPER GR1 facts, not a source/issuer certificate."""
+
+    source: NativePaperSource
+    canary: Mapping[VenueId, CanaryFacts] | None
+    venues: Mapping[VenueId, _PaperNativeVenueFacts] = field(init=False)
+    live_on: bool = field(init=False)
+    halt: bool = field(init=False)
+    total_latch: bool = field(init=False)
+    headroom_total_usd: Decimal = field(init=False)
+    fast_latch_total: bool = field(init=False)
+    headroom_fast_total_usd: Decimal = field(init=False)
+    sbox_unstable: bool = field(init=False)
+    open_count: int = field(init=False)
+    open_count_max: int = field(init=False)
+    steps: GlobalSteps = field(init=False)
+    human_resumes: tuple[HumanResume, ...] = field(init=False)
+    registered_authorities: Mapping[str, RegisteredAuthority] = field(init=False)
+    gap_exposure_usd: Decimal = field(init=False)
+    headroom_gap_usd: Decimal = field(init=False)
+    gap_budget_on: bool = field(init=False)
+    release_suspect: ReleaseSuspect | None = field(init=False)
+    ceiling_set_sha256: str = field(init=False)
+    consent_id: str | None = field(init=False)
+    facts_seq: int = field(init=False)
+    as_of_ns: int = field(init=False)
+
+    @property
+    def virtual_account_hash(self) -> str:
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure source dependency
+            native_paper_projection,
+        )
+
+        return content_hash(
+            _paper_projection(native_paper_projection(self.source).cut.account_graph)
+        )
+
+    def __post_init__(self) -> None:
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure source dependency
+            native_paper_projection,
+        )
+
+        if type(self.source) is not NativePaperSource:
+            raise TypeError("native PAPER guard requires its exact same-cut source")
+        projection = native_paper_projection(self.source)
+        account, policy = projection.cut.account_graph, projection.policy
+        canary = None if self.canary is None else dict(self.canary)
+        if canary is not None and any(
+            type(key) is not VenueId or type(value) is not CanaryFacts
+            for key, value in canary.items()
+        ):
+            raise TypeError("native PAPER canary requires exact per-venue original facts")
+        object.__setattr__(self, "source", projection.source)
+        object.__setattr__(self, "canary", None if canary is None else MappingProxyType(canary))
+        evaluation = _paper_evaluate(account, policy.ceilings, policy.steps)
+        inactive = CanaryFacts(
+            active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0
+        )
+        venues = {
+            row.venue: _native_paper_venue_facts(
+                row,
+                evaluation.amounts[row.venue],
+                policy.ceilings,
+                policy.steps,
+                inactive if canary is None else canary.get(row.venue, inactive),
+                account.as_of_ns,
+            )
+            for row in account.venues
+        }
+        values = {
+            "venues": MappingProxyType(venues),
+            "live_on": False,
+            "halt": False,
+            "total_latch": account.total_latch or evaluation.total_budget <= 0,
+            "headroom_total_usd": _paper_wire_money(
+                evaluation.total_budget - evaluation.total_at_risk,
+                up=False,
+                exact=evaluation.exact_cash,
+            ),
+            "fast_latch_total": account.fast_latch_total or evaluation.fast_headroom <= 0,
+            "headroom_fast_total_usd": _paper_wire_money(
+                evaluation.fast_headroom, up=False, exact=evaluation.exact_cash
+            ),
+            "sbox_unstable": False,
+            "open_count": len(evaluation.pairs),
+            "open_count_max": evaluation.open_max,
+            "steps": policy.steps.fast,
+            "human_resumes": (),
+            "registered_authorities": account.registered_authorities,
+            "gap_exposure_usd": _paper_wire_money(
+                evaluation.gap, up=True, exact=evaluation.exact_cash
+            ),
+            "headroom_gap_usd": _paper_wire_money(
+                evaluation.total_budget - evaluation.gap, up=False, exact=evaluation.exact_cash
+            ),
+            "gap_budget_on": policy.ceilings.gap_budget_on,
+            "release_suspect": None,
+            "ceiling_set_sha256": policy.ceilings.sha256,
+            "consent_id": None,
+            "facts_seq": account.facts_seq,
+            "as_of_ns": account.as_of_ns,
+        }
+        for name, value in values.items():
+            object.__setattr__(self, name, value)
+
+
+def native_paper_guard_facts(
+    source: NativePaperSource, canary: Mapping[VenueId, CanaryFacts] | None
+) -> PaperNativeGuardFacts:
+    """Recompute GR1 from one native PAPER source with explicit canary availability."""
+    return PaperNativeGuardFacts(source, canary)
+
+
+def native_guard_record(facts: PaperNativeGuardFacts) -> JsonObject:
+    """Canonical source-driven operands; reject reflective mutation of derived facts."""
+    if type(facts) is not PaperNativeGuardFacts:
+        raise TypeError("an exact native PAPER guard is required")
+    fresh = PaperNativeGuardFacts(facts.source, facts.canary)
+    if any(getattr(facts, item.name) != getattr(fresh, item.name) for item in fields(facts)):
+        raise ValueError("native PAPER guard differs from its original derived source")
+    return plain_object(
+        {
+            "version": 1,
+            "source": fresh.source.model_dump(),
+            "canary": None if fresh.canary is None else _paper_projection(fresh.canary),
+        }
+    )
+
+
+def native_guard_from_record(record: JsonObject) -> PaperNativeGuardFacts:
+    """Restore and rederive only the explicit native PAPER record version."""
+    if (
+        set(record) != {"version", "source", "canary"}
+        or type(record["version"]) is not int
+        or record["version"] != 1
+    ):
+        raise ValueError("native PAPER guard record shape/version differs")
+    source = NativePaperSource.model_validate(record["source"], strict=True)
+    raw = record["canary"]
+    canary = None
+    if raw is not None:
+        if type(raw) is not dict:
+            raise ValueError("native PAPER canary record is not a per-venue object")
+        canary = {}
+        for key, value in raw.items():
+            if type(value) is not dict or set(value) != {
+                "active",
+                "evidence_venue",
+                "risk_cap_fraction",
+                "max_positions_per_venue",
+            }:
+                raise ValueError("native PAPER canary shape differs")
+            evidence, risk = value["evidence_venue"], value["risk_cap_fraction"]
+            if risk is not None and type(risk) is not str:
+                raise ValueError("native PAPER canary risk must retain canonical decimal text")
+            active, count = value["active"], value["max_positions_per_venue"]
+            if type(active) is not bool or type(count) is not int or (
+                evidence is not None and type(evidence) is not str
+            ):
+                raise ValueError("native PAPER canary native field types differ")
+            canary[VenueId(key)] = CanaryFacts(
+                active=active,
+                evidence_venue=None if evidence is None else VenueId(evidence),
+                risk_cap_fraction=None if risk is None else Decimal(risk),
+                max_positions_per_venue=count,
+            )
+    facts = native_paper_guard_facts(source, canary)
+    if native_guard_record(facts) != record:
+        raise ValueError("native PAPER guard record is not its canonical original")
+    return facts
+
+
+def guard_snapshot_hash(facts: GuardFacts | PaperNativeGuardFacts) -> str:
+    """Keep the original wire hash; native PAPER uses its explicit source record."""
+    if type(facts) is PaperNativeGuardFacts:
+        return content_hash(native_guard_record(facts))
+    return sha256(encode(facts)).hexdigest()

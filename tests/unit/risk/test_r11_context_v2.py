@@ -125,6 +125,23 @@ def test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline() -> N
             name = node.targets[0].id
         else:
             continue
+        if name == "_Payload":
+            assert isinstance(node, ast.ClassDef)
+            legacy_guards = [
+                item
+                for item in node.body
+                if isinstance(item, ast.FunctionDef) and item.name == "_legacy_inputs_only"
+            ]
+            expected = ast.parse(
+                '@model_validator(mode="after")\n'
+                "def _legacy_inputs_only(self) -> Self:\n"
+                "    if self.inputs.native_paper is not None:\n"
+                '        raise ValueError("native PAPER inputs require decision context v3")\n'
+                "    return self"
+            ).body[0]
+            assert len(legacy_guards) == 1
+            assert ast.dump(legacy_guards[0]) == ast.dump(expected)
+            node.body.remove(legacy_guards[0])
         if name == "DecisionContext":
             assert isinstance(node, ast.ClassDef)
             capture = next(

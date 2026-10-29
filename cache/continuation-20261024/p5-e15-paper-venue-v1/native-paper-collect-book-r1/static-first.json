@@ -1,0 +1,23 @@
+{
+  "status": "STATIC_OPEN",
+  "logs": [
+    {
+      "kind": "ruff_actual2changed",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_actual2changed",
+      "exit": 1,
+      "stdout": "tests\\unit\\risk\\test_paper_native_inputs.py:431: error: Too many arguments for \"is_durable\" of \"MemoryRiskRepository\"  [call-arg]\nFound 1 error in 1 file (checked 2 source files)\n",
+      "stderr": ""
+    }
+  ],
+  "pins": {
+    "src/trader/risk/inputs.py": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb",
+    "tests/unit/risk/test_paper_native_inputs.py": "689d222f825b55bf293b3d2317c9eadd8465f838e012448b069eea3168333039"
+  },
+  "native": false,
+  "functional": false
+}

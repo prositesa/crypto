@@ -1,0 +1,25 @@
+{
+  "status": "STATIC_GREEN_REPAIRED_TEST_ONLY",
+  "fresh": [
+    {
+      "kind": "ruff_failed_test_only",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_failed_test_only",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "retained_inputs_static_green_sha256": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb",
+  "pins": {
+    "src/trader/risk/inputs.py": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb",
+    "tests/unit/risk/test_paper_native_inputs.py": "d4d8e003caeded09c60b764fb30174150140507352f9ff14b9d7941db96d9b28"
+  },
+  "original_raw_refusal_held": true,
+  "native": false,
+  "functional": false
+}

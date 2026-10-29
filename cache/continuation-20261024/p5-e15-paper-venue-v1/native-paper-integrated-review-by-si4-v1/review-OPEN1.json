@@ -1,0 +1,42 @@
+{
+  "status": "OPEN1",
+  "review": "Independent integrated native PAPER bridge source and other-authored contract tests; excludes all self-authored8 paths",
+  "base": "c6532217eb905bbd33faa6f0d84bbc765484a545",
+  "start_pins_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-integrated-review-by-si4-v1\\start-pins.json",
+  "start_pins_sha256": "74b8fc0aa6638bb6efd76b64d94810c7a340aeab4c8558e32dbb152f43367210",
+  "reviewed_product_files": 19,
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "file": "src/trader/risk/inputs.py",
+      "pinned_sha256": "8b758968959ca63e7b643bb490bdfae3515057591a30b6b09637dc68f9aa147a",
+      "lines": [
+        1709,
+        1733,
+        1750
+      ],
+      "cause": "RiskCollector.collect_book ignores an explicitly configured _native_paper_reader. It reads legacy _accounts(book,{}) and builds _inputs with default native_paper=None while intent collect uses the captured native cut.",
+      "counterexample": "One collector configured with a legitimate native PAPER cut and legacy account ports can calculate intent context on native actual accounts, but Portfolio/book metrics on older virtual accounts; actual negative/exact403 cash can be replaced by the unrelated positive legacy data through silent fallback.",
+      "minimal_disposition_accepted_by_Root": "Owner changes only collect_book native path to one capture/source/accounts with exact ledger equality, preserving original stamp/StageA/method checks; add a true reader regression. Ordinary otherbook/no-native paths unchanged."
+    }
+  ],
+  "completed_other_scope": [
+    "Full19 product deltas read: source/typed accounts/native GR1/originalmath/independentverification/V3 hash-canonical-anchors/H1cash/sourceguard routing/engineStageA/durableLIVE guards.",
+    "Root new native engine/actualStageA/typed virtual durable refusal tests read; agent1 shared source/native reader/strictText tests read. Other-authored legacy compatibility changes read. All own8 files excluded from independent disposition.",
+    "H1 cash credit min(native pendingIM, chargedH) plus original rawavailable preserves max(IM,H), with full retainedH and no posted/filled-position credit. Prior requirement actual receipt/context/audit indexes retained. Aggregate position trade_ref=None is honest and not claimed as filled settlement ownership.",
+    "LegacyV1/V2 original APIs/bytes held except explicit _Payload native-data refusal; AST baseline test pins exactly the added refusal then restores its oldhash. No global REAL40 or SQL/LIVE owner widening."
+  ],
+  "expected_post_start_test_delta": {
+    "path": "tests/unit/risk/test_paper_native_context.py",
+    "start": "0940403b5279fa56580d3f6a54937cb6e07d66646459b148dcb0db5c9cdf8c1d",
+    "final": "cd6590dae87c82c468a727f1308ac56b7a48a6aa7383d1afa7aff4892a65f149",
+    "final_style_preimage": "f6bdbc76d89a739d635ee8f81910747eedbaa2d1a666d346c8a11e04b095aa9f",
+    "style_only": "one immutable local alias inline + same regex AST literal; all actual11testdefs20cases read; source/functional acceptance not inferred"
+  },
+  "constraints": {
+    "source_Git_HANDOFF_edits": 0,
+    "static_pure_functional_native_runs": 0
+  },
+  "limits": "All new runtime/functional witnesses remain UNRUN. No phase5/6/fullgate/merge/issuer/S9 acceptance. Root separately reviews self-authored8 paths; final source receipt requires exact R1 delta and final hashes."
+}

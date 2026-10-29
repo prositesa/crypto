@@ -3,9 +3,18 @@
 Owner document: .cache/p17-design/PLAN.md section 3 C1 (the resume predicate), C9 (UPDATE_HOLD
     leaves through the same predicate) and task FN25 (S13 gap rules, S14 resume, CRASH_LOOP).
 
-Every required fact is supplied by its producer. Missing evidence blocks resumption;
-no outage-length bound is invented and >10 crashes in one hour is HUMAN-only ENGINE_FAULT.
-Each pending HUMAN-only stop is named in the decision, so WAITING_FOR_YOU shows its reason.
+Every required fact is supplied by its producer. Missing evidence blocks resumption: every
+ResumeFacts field is a required keyword without a default, so a fact left out is a TypeError
+and never a resume. No outage-length bound is invented. Each pending HUMAN-only stop is named in
+the decision, so WAITING_FOR_YOU shows its reason.
+
+CRASH_LOOP (more than CRASH_LOOP_LIMIT crashes in one hour) is ENGINE_FAULT, a HUMAN-only stop
+(PLAN.md C1 and FN25). evaluate_resume names HumanResumeKind.ENGINE_FAULT itself while the count
+is above the limit. The count falls again an hour later, so the producer must also file a latched
+risk_state TripKind.ENGINE_FAULT when it sees the crash loop and keep passing it in human_trips
+until it is released. risk_state never releases a HUMAN-only trip by itself (_automatic_resumes
+skips them) and only ResumeActor.HUMAN_SAFEBOX may release one (_check_resume), so only his
+safe-box resume clears a crash loop; SYSTEM never resumes LIVE after one.
 """
 
 from dataclasses import dataclass
@@ -65,20 +74,24 @@ def _human_kinds(value: object, container: type[object], what: str) -> None:
         raise TypeError(f"{what} must be a {container.__name__} of HumanResumeKind rows")
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ResumeFacts:
-    """The C1 predicate inputs; human_trips holds every HUMAN-only stop still pending."""
+    """The C1 predicate inputs, every one a required keyword (no default can waive a fact).
 
-    reconciliation_clean: bool = False
-    positions_verified: bool = False
-    clock_usable: bool = False
-    quick_check_ok: bool = False
-    emergency_journal_merged: bool = False
-    same_limit_set: bool = False
-    same_account: bool = False
-    same_key: bool = False
-    human_trips: frozenset[HumanResumeKind] = frozenset()
-    crashes_in_hour: int = 0
+    human_trips holds every HUMAN-only stop still pending, including a latched ENGINE_FAULT
+    filed for an earlier crash loop; crashes_in_hour counts the crashes of the last hour.
+    """
+
+    reconciliation_clean: bool
+    positions_verified: bool
+    clock_usable: bool
+    quick_check_ok: bool
+    emergency_journal_merged: bool
+    same_limit_set: bool
+    same_account: bool
+    same_key: bool
+    human_trips: frozenset[HumanResumeKind]
+    crashes_in_hour: int
 
     def __post_init__(self) -> None:
         for _, field in _FACTS:
@@ -117,14 +130,20 @@ class ResumeDecision:
 
 
 def evaluate_resume(facts: ResumeFacts) -> ResumeDecision:
-    """Apply the full S14 predicate; no time gap or unknown evidence is waived."""
+    """Apply the full S14 predicate; no time gap or unknown evidence is waived.
+
+    A crash loop blocks with CRASH_LOOP as its cause and names ENGINE_FAULT as the pending
+    HUMAN-only stop, so WAITING_FOR_YOU says that his safe-box resume is needed.
+    """
     reasons: list[ResumeBlock] = []
+    trips = set(facts.human_trips)
     if facts.crashes_in_hour > CRASH_LOOP_LIMIT:
         reasons.append(ResumeBlock.CRASH_LOOP)
+        trips.add(HumanResumeKind.ENGINE_FAULT)
     for block, field in _FACTS:
         if not getattr(facts, field):
             reasons.append(block)
-    pending = tuple(kind for kind in HumanResumeKind if kind in facts.human_trips)
+    pending = tuple(kind for kind in HumanResumeKind if kind in trips)
     if pending:
         reasons.append(ResumeBlock.HUMAN_TRIP)
     return ResumeDecision(

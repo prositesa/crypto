@@ -58,7 +58,7 @@ import tempfile
 import threading
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import IO, Any, Final, Protocol
 
@@ -201,6 +201,35 @@ ARM64_SPOT_TESTS: Final = (
     "tests/unit/vault/test_linux_cli.py",
     "tests/unit/transport/test_signing_rsa.py",
     "tests/unit/vault/test_process_guard.py",
+    "tests/safebox/vault/test_atomic_file_replace.py",
+    "tests/safebox/vault/test_authenticated_payload.py",
+    "tests/safebox/vault/test_composition.py",
+    "tests/safebox/vault/test_entry_payload.py",
+    "tests/safebox/vault/test_file_header.py",
+    "tests/safebox/vault/test_file_vault_read.py",
+    "tests/safebox/vault/test_held_index_auth.py",
+    "tests/safebox/vault/test_index_codec.py",
+    "tests/safebox/vault/test_key_intake.py",
+    "tests/safebox/vault/test_masker_floor.py",
+    "tests/safebox/vault/test_names.py",
+    "tests/safebox/vault/test_portable_contract.py",
+    "tests/safebox/vault/test_scrub.py",
+    "tests/safebox/vault/test_secret.py",
+    "tests/safebox/vault/test_secret_scan.py",
+    "tests/safebox/vault/test_shared_kat.py",
+    "tests/safebox/vault/test_subkeys.py",
+    "tests/safebox/vault/test_vault_contract.py",
+    "tests/safebox/vault/test_vault_key.py",
+    "tests/safebox/vault/test_writer_runtime.py",
+    "tests/safebox/vault/test_keys.py",
+    "tests/safebox/sign/test_binance.py",
+    "tests/safebox/sign/test_bybit.py",
+    "tests/safebox/sign/test_custody.py",
+    "tests/safebox/sign/test_kraken.py",
+    "tests/safebox/sign/test_okx.py",
+    "tests/safebox/sign/test_wsauth.py",
+    "tests/safebox/vault/test_atomic_batch.py",
+    "tests/safebox/vault/test_intake.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------
@@ -1189,17 +1218,33 @@ def tools_spec(tag: str, label: str, only: Sequence[str] = ()) -> ContainerSpec:
     )
 
 
+def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
+    """Test-only native UID broker; original inner argv/env runs irrevocably as1000."""
+    command = (
+        VENV_PYTHON,
+        "-I",
+        f"{SOURCE_MOUNT}/scripts/linux_uid_peer_fixture.py",
+        f"--lifetime={timeout_s + 30}",
+        "--",
+        *spec.command,
+    )
+    return replace(spec, command=command, user="0:0")
+
+
 def leg_spec(tag: str, label: str, leg: str, extra: Sequence[str] = ()) -> ContainerSpec:
     """One leg: an anonymous ext4 volume for the basetemp and the leg's Hypothesis volume."""
-    return ContainerSpec(
-        image=tag,
-        command=inner_command("pytest", f"--leg={leg}", rest=extra),
-        mounts=(
-            source_mount(ROOT),
-            Mount(target=SCRATCH),
-            Mount(target=HYPOTHESIS_DIRECTORY, source=f"{HYPOTHESIS_VOLUME_PREFIX}{leg}"),
+    return uid_fixture_spec(
+        ContainerSpec(
+            image=tag,
+            command=inner_command("pytest", f"--leg={leg}", rest=extra),
+            mounts=(
+                source_mount(ROOT),
+                Mount(target=SCRATCH),
+                Mount(target=HYPOTHESIS_DIRECTORY, source=f"{HYPOTHESIS_VOLUME_PREFIX}{leg}"),
+            ),
+            labels=_labels(label, f"pytest-{leg}"),
         ),
-        labels=_labels(label, f"pytest-{leg}"),
+        PYTEST_TIMEOUT_S,
     )
 
 
@@ -1361,7 +1406,7 @@ def arm64_main(label: str) -> int:
         mounts=(source_mount(ROOT), Mount(target=SCRATCH)),
         labels=_labels(label, "arm64"),
     )
-    return _single("arm64", spec, label, ARM64_TIMEOUT_S)
+    return _single("arm64", uid_fixture_spec(spec, ARM64_TIMEOUT_S), label, ARM64_TIMEOUT_S)
 
 
 def resolve_spec(arch: str, cutoff: str) -> ContainerSpec:

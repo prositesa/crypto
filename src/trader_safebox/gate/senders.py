@@ -507,6 +507,9 @@ class SignedReader:
         self._timeout = timeout_s
         self._cap = body_cap
 
+    def ready(self, venue: Venue) -> bool:
+        return self._keys.key(venue) is not None
+
     def read(
         self, venue: Venue, request: CanonicalRequest, *, sign_basis_ms: int
     ) -> Delivered | Undelivered:

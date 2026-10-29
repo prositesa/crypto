@@ -1,7 +1,10 @@
-"""PA-1 admission of a raw accepted socket before any read or stream prefetch.
+"""PA-1 and PA-2 admission of a raw accepted socket before any request byte is read.
 
 One pool belongs to one future listener. It owns each admitted socket until its
 lease closes. This module creates no listener, transport, thread or readiness.
+PA-1 ("uid") checks SO_PEERCRED; PA-2 ("key", si-design 4.4) sends a 32-byte nonce
+and reads only the fixed-size signed hello (peerauth.py) within the frame deadline;
+the connection is then bound to that peer id (the matrix row of that role).
 """
 
 from __future__ import annotations
@@ -15,6 +18,14 @@ from typing import TYPE_CHECKING, Self
 if TYPE_CHECKING:
     from types import TracebackType
 
+from trader_safebox.gate.peerauth import (
+    PEER_AUTH_MODES,
+    PeerAuthError,
+    PinTable,
+    hello_size,
+    new_nonce,
+    verify_hello,
+)
 from trader_safebox.gate.peers import PeerPolicy, SocketPolicy, socket_policy
 
 _CREDENTIALS = struct.Struct("3i")
@@ -74,9 +85,15 @@ class AcceptedConnection:
         return self._owner.policy.idle_close_s
 
     def require_verb(self, verb: str) -> None:
+        """The verb is in the peer's matrix row, as a verb or a forward-only verb (4.4)."""
         self._owner.require_active(self)
-        if verb not in self._peer.verbs:
+        if verb not in self._peer.verbs and verb not in self._peer.forward_only:
             raise AdmissionError("verb unavailable to this kernel peer")
+
+    def forwarding(self, verb: str) -> bool:
+        """True when the peer may use ``verb`` only to forward one of his presses (core's halt
+        and venue.stop, 4.4): its handler then requires the forwarded source verb."""
+        return verb in self._peer.forward_only and verb not in self._peer.verbs
 
     def receive(self, count: int, timeout_s: float) -> bytes:
         self._owner.require_active(self)
@@ -129,16 +146,38 @@ class AcceptedConnection:
 class Admission:
     """Explicit image PA mode and fixed matrix socket; no default authorization."""
 
-    def __init__(self, socket_name: str, *, peer_auth: str) -> None:
-        if type(peer_auth) is not str or peer_auth != "uid":
+    def __init__(
+        self,
+        socket_name: str,
+        *,
+        peer_auth: str,
+        pins: PinTable | None = None,
+        address: str | None = None,
+    ) -> None:
+        if type(peer_auth) is not str or peer_auth not in PEER_AUTH_MODES:
             raise AdmissionError("unsupported peer authentication mode")
+        if peer_auth == "key" and (type(pins) is not PinTable or type(address) is not str):
+            raise AdmissionError("PA-2 needs the pin table and the socket path")
         if not hasattr(socket, "SO_PEERCRED"):
             raise AdmissionError("kernel peer credentials unavailable")
+        self._mode = peer_auth
+        self._pins = pins
+        self._address = address or ""
         self._policy = socket_policy(socket_name)
+        if peer_auth == "key" and any(
+            peer.pid_in_namespace for peer in self._policy.peers.values()
+        ):
+            raise AdmissionError("a local socket stays on SO_PEERCRED")
+        self._roles = {peer.role: peer for peer in self._policy.peers.values()}
         self._seal = object()
         self._lock = threading.Lock()
         self._active: set[AcceptedConnection] = set()
         self._counts: dict[int, int] = {}
+
+    @property
+    def mode(self) -> str:
+        """The image-pinned PA mode of this pool: "uid" or "key"."""
+        return self._mode
 
     @property
     def connection_count(self) -> int:
@@ -163,6 +202,8 @@ class Admission:
         raw.getpeername()
         credentials = raw.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size)
         pid, uid, gid = _CREDENTIALS.unpack(credentials)
+        if self._mode == "key":
+            return self._key_peer(raw), pid
         peer = self._policy.peers.get(uid)
         if (
             uid < 0
@@ -174,6 +215,26 @@ class Admission:
         ):
             raise AdmissionError("kernel peer refused")
         return peer, pid
+
+    def _key_peer(self, raw: socket.socket) -> PeerPolicy:
+        """PA-2: the nonce, then exactly one bounded hello within the frame deadline."""
+        pins = self._pins
+        if pins is None:
+            raise AdmissionError("kernel peer refused")
+        deadline_s = self._policy.frame_deadline_ms / 1000
+        nonce = new_nonce()
+        raw.settimeout(deadline_s)
+        raw.sendall(nonce)
+        try:
+            first = _exact(raw, 1)
+            data = first + _exact(raw, hello_size(first[0]))
+            role = verify_hello(pins, nonce, self._address, data)
+        except PeerAuthError:
+            raise AdmissionError("kernel peer refused") from None
+        peer = self._roles.get(role)
+        if peer is None or not peer.verbs:
+            raise AdmissionError("kernel peer refused")
+        return peer
 
     def _reserve(self, raw: socket.socket, peer: PeerPolicy, pid: int) -> AcceptedConnection:
         with self._lock:
@@ -216,3 +277,13 @@ class Admission:
             if lease in self._active:
                 self._active.remove(lease)
                 self._counts[lease.uid] -= 1
+
+
+def _exact(raw: socket.socket, count: int) -> bytes:
+    data = bytearray()
+    while len(data) < count:
+        part = raw.recv(count - len(data))
+        if not part:
+            raise AdmissionError("kernel peer refused")
+        data.extend(part)
+    return bytes(data)

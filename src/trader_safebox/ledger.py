@@ -56,6 +56,17 @@ class LedgerKind(StrEnum):
     FORBIDDEN_403 = "FORBIDDEN_403"
     BACKSTOP_OVER = "BACKSTOP_OVER"
     RATE_STORM = "RATE_STORM"
+    HALT = "HALT"
+    VENUE_STOP = "VENUE_STOP"
+    HUMAN_FREEZE = "HUMAN_FREEZE"
+    ROLLBACK_R3 = "ROLLBACK_R3"
+    SUSPECT = "SUSPECT"
+    GUARD_DISAGREE = "GUARD_DISAGREE"
+    PORTAL_LEAF = "PORTAL_LEAF"
+    PORTAL_LEAF_DUE = "PORTAL_LEAF_DUE"
+    PEER_PINNED = "PEER_PINNED"
+    PEER_KEY_CHANGED = "PEER_KEY_CHANGED"
+    SI_FREEZE = "SI_FREEZE"
 
 
 URGENT_KINDS: Final = frozenset(
@@ -65,6 +76,10 @@ URGENT_KINDS: Final = frozenset(
         LedgerKind.FORBIDDEN_403,
         LedgerKind.RATE_STORM,
         LedgerKind.BACKSTOP_OVER,
+        LedgerKind.HALT,
+        LedgerKind.GUARD_DISAGREE,
+        LedgerKind.PORTAL_LEAF_DUE,
+        LedgerKind.PEER_KEY_CHANGED,
     }
 )
 """The kinds that carry an URGENT e-mail (the mailer of SI7 reads them from the ledger)."""
@@ -218,8 +233,14 @@ class Ledger:
 
     def unstable(self) -> bool:
         """True while an SBOX_UNSTABLE latch holds (refuse risk-increasing on all venues)."""
+        until = self.unstable_until_ns()
+        return until is not None and self._clock.now_utc_ns() < until
+
+    def unstable_until_ns(self) -> int | None:
+        """The until_ns of the last SBOX_UNSTABLE latch, read once at start (the gate then
+        compares its clock with it per request, never a ledger query per request)."""
         latches = self.rows(LedgerKind.SBOX_UNSTABLE)
         if not latches:
-            return False
+            return None
         until = latches[-1][1].get("until_ns")
-        return type(until) is int and self._clock.now_utc_ns() < until
+        return until if type(until) is int else None

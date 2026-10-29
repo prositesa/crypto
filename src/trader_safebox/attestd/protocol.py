@@ -7,6 +7,12 @@ older BrainCallRequest, which has neither. The existing SAFE_BOX AttestFrame sta
 
 Only syntax/profile binding is implemented here. Peer credentials must come from an actual
 authenticated transport; passing an integer to this pure function is not authentication.
+
+P78-2 R1: ``kind`` is either one of the seven attested ``wire.CallKind`` values (unchanged) or a
+non-attested ``RunKind`` (FORECASTER, ADVISOR, PROBE, STATUS, VERSION). Only an attested kind can
+ever produce an attest frame. P78-2 R3 (G3 placement S2): the body may carry ``schema_id`` and the
+schema bytes as ``schema_json``; ``bind_call`` admits only the ids the trusted table lists for the
+kind, and attestd later binds the sha256 of exactly those bytes into what it attests.
 """
 
 import json
@@ -16,21 +22,92 @@ from enum import StrEnum
 from typing import Final, cast
 
 from trader_safebox import wire
-from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
+from trader_safebox.attestd.spawn_profile import (
+    SCHEMA_ID,
+    LaunchProfile,
+    ProfileTable,
+    RunKind,
+)
 
 MAX_CALL_BYTES: Final = 512 * 1024
 MAX_SYSTEM_BYTES: Final = 32 * 1024
 MAX_USER_BYTES: Final = 96 * 1024
+MAX_SCHEMA_BYTES: Final = 32 * 1024
 MAX_TOKEN_BYTES: Final = 128
 MAX_ROLE_BYTES: Final = 64
 _TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 _ROLE: Final = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 _FIELDS: Final = frozenset({"call_id", "episode_id", "kind", "role", "model", "body"})
 _BODY_FIELDS: Final = frozenset({"system_text", "user_text"})
+_SCHEMA_FIELDS: Final = frozenset({"schema_id", "schema_json"})
+MAX_SCHEMA_DEPTH: Final = 32
+"""The L0 strict-JSON nesting bound (canonical_json.MAX_NESTING); B2 schemas nest at most 9."""
+_JSON_STRING: Final = re.compile(r'"(?:[^"\\]++|\\.)*+"', re.DOTALL)
+_NOT_A_BRACKET: Final = re.compile(r"[^\[\]{}]")
+_RUN_KIND_ROLES: Final = {
+    RunKind.FORECASTER: frozenset({"FORECASTER", "SCREENER"}),
+    RunKind.ADVISOR: frozenset({"PORTFOLIO"}),
+}
+"""Roles a non-attested answer kind may carry: brain.forecast.v1 roles, and the one
+brain.advisor.v1 role that is not an attested kind. An attested role never runs unattested."""
+
+type CallRunKind = wire.CallKind | RunKind
 
 
 class ProtocolError(ValueError):
     """A call has no supported, closed form; error text never echoes its body."""
+
+
+def is_attested(kind: object) -> bool:
+    """True only for a native ``wire.CallKind`` member (SI 4.7: the seven attested kinds)."""
+    return type(kind) is wire.CallKind
+
+
+def _kind(value: object) -> CallRunKind:
+    """Decode a kind name; an attested name always decodes to ``wire.CallKind``."""
+    if type(value) is not str:
+        raise ProtocolError("unknown call kind")
+    for vocabulary in (wire.CallKind, RunKind):
+        try:
+            return vocabulary(value)
+        except ValueError:
+            continue
+    raise ProtocolError("unknown call kind")
+
+
+def _check_kind_role(kind: object, role: str) -> None:
+    if type(kind) is not wire.CallKind and type(kind) is not RunKind:
+        raise ProtocolError("invalid kind or role")
+    if _ROLE.fullmatch(_text(role, MAX_ROLE_BYTES)) is None:
+        raise ProtocolError("invalid kind or role")
+    allowed = _RUN_KIND_ROLES.get(kind) if type(kind) is RunKind else None
+    if allowed is not None and role not in allowed:
+        raise ProtocolError("role is not admitted for this run kind")
+
+
+def _nesting_depth(text: str) -> int:
+    """Deepest bracket nesting outside strings, linear and without recursion (before parsing)."""
+    depth = deepest = 0
+    for char in _NOT_A_BRACKET.sub("", _JSON_STRING.sub("", text)):
+        depth += 1 if char in "[{" else -1
+        deepest = max(deepest, depth)
+    return deepest
+
+
+def _schema_json(value: object) -> str:
+    """One strict JSON object as ASCII text: no duplicate key, no NaN, nothing after it."""
+    text = _text(value, MAX_SCHEMA_BYTES)
+    if not text.isascii():
+        raise ProtocolError("schema text must be ASCII")
+    if _nesting_depth(text) > MAX_SCHEMA_DEPTH:
+        raise ProtocolError("schema nesting exceeds its bound")
+    try:
+        parsed: object = json.loads(text, object_pairs_hook=_pairs, parse_constant=_no_number)
+    except (ValueError, RecursionError):
+        raise ProtocolError("invalid schema JSON") from None
+    if type(parsed) is not dict:
+        raise ProtocolError("schema is not a JSON object")
+    return text
 
 
 def _text(value: object, limit: int, *, empty: bool = False) -> str:
@@ -54,14 +131,27 @@ def _token(value: object) -> str:
 
 @dataclass(frozen=True, slots=True)
 class CallBody:
-    """Core-supplied text only, with the existing B2 text bounds."""
+    """Core-supplied text only, with the existing B2 text bounds and an optional schema.
+
+    ``schema_id`` and ``schema_json`` travel together or not at all (S2). The schema bytes are
+    untrusted data: attestd admits the id only through its own table and never reads authority
+    from the schema (sbox's decoder validates a FINAL answer at registration, BR-AUTH).
+    """
 
     system_text: str
     user_text: str
+    schema_id: str | None = None
+    schema_json: str | None = None
 
     def __post_init__(self) -> None:
         _text(self.system_text, MAX_SYSTEM_BYTES, empty=True)
         _text(self.user_text, MAX_USER_BYTES)
+        if (self.schema_id is None) != (self.schema_json is None):
+            raise ProtocolError("schema id and schema bytes travel together")
+        if self.schema_id is not None:
+            if SCHEMA_ID.fullmatch(_text(self.schema_id, MAX_TOKEN_BYTES)) is None:
+                raise ProtocolError("invalid schema id")
+            _schema_json(self.schema_json)
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,7 +160,7 @@ class CallRun:
 
     call_id: str
     episode_id: str
-    kind: wire.CallKind
+    kind: CallRunKind
     role: str
     model: str
     body: CallBody
@@ -79,14 +169,15 @@ class CallRun:
         _token(self.call_id)
         _token(self.episode_id)
         _token(self.model)
-        if (
-            type(self.kind) is not wire.CallKind
-            or _ROLE.fullmatch(_text(self.role, MAX_ROLE_BYTES)) is None
-        ):
-            raise ProtocolError("invalid kind or role")
+        _check_kind_role(self.kind, self.role)
         if type(self.body) is not CallBody:
             raise ProtocolError("invalid body type")
         self.body.__post_init__()
+
+    @property
+    def attested(self) -> bool:
+        """Whether this call may ever produce an attest frame (never for a ``RunKind``)."""
+        return is_attested(self.kind)
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +207,21 @@ def _fields(value: object, names: frozenset[str]) -> dict[str, object]:
     return cast("dict[str, object]", value)
 
 
+def _body_fields(value: object) -> dict[str, object]:
+    """The two text fields, or the two text fields plus both schema fields; nothing else."""
+    if type(value) is dict and set(value) == _BODY_FIELDS | _SCHEMA_FIELDS:
+        return cast("dict[str, object]", value)
+    return _fields(value, _BODY_FIELDS)
+
+
+def _body_value(body: CallBody) -> dict[str, str]:
+    value = {"system_text": body.system_text, "user_text": body.user_text}
+    if body.schema_id is not None and body.schema_json is not None:
+        value["schema_id"] = body.schema_id
+        value["schema_json"] = body.schema_json
+    return value
+
+
 def encode_call(request: CallRun) -> bytes:
     """Write one canonical call body; revalidate frozen objects before use."""
     if type(request) is not CallRun:
@@ -127,7 +233,7 @@ def encode_call(request: CallRun) -> bytes:
         "kind": request.kind.value,
         "role": request.role,
         "model": request.model,
-        "body": {"system_text": request.body.system_text, "user_text": request.body.user_text},
+        "body": _body_value(request.body),
     }
     encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
@@ -152,11 +258,10 @@ def decode_call(data: bytes) -> CallRun:
     except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise ProtocolError("invalid call JSON") from None
     row = _fields(value, _FIELDS)
-    body = _fields(row["body"], _BODY_FIELDS)
-    try:
-        kind = wire.CallKind(_token(row["kind"]))
-    except ValueError:
-        raise ProtocolError("unknown call kind") from None
+    body = _body_fields(row["body"])
+    kind = _kind(_token(row["kind"]))
+    schema_id = body.get("schema_id")
+    schema_json = body.get("schema_json")
     request = CallRun(
         _token(row["call_id"]),
         _token(row["episode_id"]),
@@ -166,6 +271,8 @@ def decode_call(data: bytes) -> CallRun:
         CallBody(
             _text(body["system_text"], MAX_SYSTEM_BYTES, empty=True),
             _text(body["user_text"], MAX_USER_BYTES),
+            None if schema_id is None else _text(schema_id, MAX_TOKEN_BYTES),
+            None if schema_json is None else _schema_json(schema_json),
         ),
     )
     if encode_call(request) != data:
@@ -174,10 +281,19 @@ def decode_call(data: bytes) -> CallRun:
 
 
 def bind_call(request: CallRun, *, peer_uid: int, profiles: ProfileTable) -> BoundCall:
-    """Bind an admitted profile to an externally authenticated runner identity."""
+    """Bind an admitted profile to an externally authenticated runner identity.
+
+    A schema id must be listed for the call's kind in the trusted table (S2); a STATUS or
+    VERSION call needs the profile's frozen command row, never a caller-supplied argv.
+    """
     encode_call(request)
     profile = profiles.for_peer(peer_uid)
     profile.check_model(request.model)
+    schema_id = request.body.schema_id
+    if schema_id is not None and schema_id not in profiles.allowed_schemas(request.kind.value):
+        raise ProtocolError("schema id is not listed for this call kind")
+    if type(request.kind) is RunKind and request.kind in (RunKind.STATUS, RunKind.VERSION):
+        profile.frozen_command(request.kind.value)
     return BoundCall(profile, request)
 
 
@@ -248,12 +364,15 @@ def fault_for_call(call: BoundCall) -> CallFault:
         raise ProtocolError("invalid bound call")
     encode_call(call.request)
     call.profile.check_model(call.request.model)
+    kind = call.request.kind
+    if not isinstance(kind, wire.CallKind):
+        raise ProtocolError("a tool fault v1 names an attested kind only")
     return CallFault(
         call.profile.provider,
         call.profile.runner_uid,
         call.request.call_id,
         call.request.episode_id,
-        call.request.kind,
+        kind,
         call.request.role,
         call.request.model,
         CallFaultCode.TOOL_EVENT,

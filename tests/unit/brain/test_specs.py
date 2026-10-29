@@ -481,7 +481,7 @@ def _subset_bytes(subset: dict[str, object]) -> bytes:
 
 def test_the_authoritative_decider_profile_bytes_are_pinned() -> None:
     assert DECIDERS_PROFILE_SHA256 == (
-        "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+        "666dc1c9931daf74c1a1c1089ea652761d1a50b38dfd40496d324bf3984c0e71"
     )
     assert hashlib.sha256(DECIDERS_DATA.read_bytes()).hexdigest() == DECIDERS_PROFILE_SHA256
 

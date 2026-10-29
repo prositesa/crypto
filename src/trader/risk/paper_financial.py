@@ -43,7 +43,7 @@ class PaperFinancialAccount:
         return cut
 
     def account(self) -> PaperAccount:
-        return self.capture().account
+        return self.capture().account_graph
 
     def guard(self, canary: Mapping[VenueId, CanaryFacts] | None) -> GuardFacts:
         return financial_guard(self.capture(), self.policy, canary)

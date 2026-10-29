@@ -1,0 +1,38 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: INTERNAL ERROR -- Please try using mypy master on GitHub:\nhttps://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build\nIf this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues\nversion: 2.4.0\nnote: please use --show-traceback to print a traceback when reporting a bug\n"
+  }
+]

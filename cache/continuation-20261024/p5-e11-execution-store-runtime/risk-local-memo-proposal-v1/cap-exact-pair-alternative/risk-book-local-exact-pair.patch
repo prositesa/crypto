@@ -1,0 +1,91 @@
+--- a/src/trader_domain/risk_book.py
++++ b/src/trader_domain/risk_book.py
+@@ -963,7 +963,7 @@
+     return tuple(sorted(rows, key=Exposure.order_key))
+ 
+ 
+-def candidate_unit(  # noqa: PLR0913 - the instrument, the order and how its margin is posted
++def candidate_unit(
+     inputs: RiskInputs,
+     spec: InstrumentRiskSpec,
+     terms: BookTerms,
+@@ -973,7 +973,42 @@
+     unit_loss: Decimal,
+     margin_type: MarginType,
+     leverage: int,
+-) -> Exposure:
++) -> Exposure:  # noqa: PLR0913 - the original public operands are unchanged
++    """The CANDIDATE row of ONE unit of quantity of an entry on ``spec`` (plan task R7).
++
++    ``unit_loss`` is the USD loss of one unit at the stop with every cost (task R4's
++    ``loss_per_unit``, for COIN-M per contract); the stress loss is taken at ``margin_type`` and
++    ``leverage``, the margin is the notional over ``leverage``. Every amount of the row is linear
++    in the quantity, which ``cap_headroom`` relies on; the amounts are exact rationals rounded away
++    from zero, so a cap built on them errs on the small side.
++
++    Raises:
++        BookError: as ``book_exposures``; CALC_FAILURE for a non-positive price or loss, a leverage
++            below 1 or a margin type that is not ISOLATED or CROSSED.
++    """
++    return _candidate_unit_parts(
++        inputs,
++        spec,
++        terms,
++        side=side,
++        entry_price=entry_price,
++        unit_loss=unit_loss,
++        margin_type=margin_type,
++        leverage=leverage,
++    )[0]
++
++
++def _candidate_unit_parts(
++    inputs: RiskInputs,
++    spec: InstrumentRiskSpec,
++    terms: BookTerms,
++    *,
++    side: PositionDirection,
++    entry_price: Decimal,
++    unit_loss: Decimal,
++    margin_type: MarginType,
++    leverage: int,
++) -> tuple[Exposure, Fraction, Fraction]:  # noqa: PLR0913 - the same original operands, returning its exact pair
+     """The CANDIDATE row of ONE unit of quantity of an entry on ``spec`` (plan task R7).
+ 
+     ``unit_loss`` is the USD loss of one unit at the stop with every cost (task R4's
+@@ -997,7 +1032,7 @@
+     delta = size
+     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
+         delta = size * _coin_price(inputs, spec.margin_asset, terms) / price
+-    return Exposure(
++    unit = Exposure(
+         kind=ExposureKind.CANDIDATE,
+         venue=spec.venue_id,
+         segment=spec.venue,
+@@ -1014,6 +1049,7 @@
+         stress=_away(stress),
+         margin=_away(margin),
+     )
++    return (unit, stress, margin)
+ 
+ 
+ def _unit_stress_and_margin(
+@@ -1359,7 +1395,7 @@
+         BookError: as ``candidate_unit`` and ``pool_available_usd``; CALC_FAILURE when a Binance
+             row has no fresh last price or mark.
+     """
+-    unit = candidate_unit(
++    unit, stress, margin = _candidate_unit_parts(
+         inputs,
+         spec,
+         terms,
+@@ -1377,9 +1413,6 @@
+     size = _size_usd(spec, Fraction(1), price)
+     move = min(Fraction(terms.stress_move(unit.underlying, side)), Fraction(1))
+     taker = _taker(inputs, spec.key)
+-    stress, margin = _unit_stress_and_margin(
+-        inputs, spec, terms, side=side, price=price, margin_type=margin_type, leverage=leverage
+-    )
+     delta = size
+     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
+         delta = size * _coin_price(inputs, spec.margin_asset, terms) / price

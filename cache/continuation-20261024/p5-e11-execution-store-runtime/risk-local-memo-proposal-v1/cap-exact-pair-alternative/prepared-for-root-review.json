@@ -1,0 +1,33 @@
+{
+  "status": "CACHE_ONLY_ALTERNATIVE_EXACT_PAIR_2_TO_1_NO_SOURCE_CLAIM_NATIVE0",
+  "source_sha256": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47",
+  "proposal_sha256": "1be66a89b1057019928329313ff64964114d80cf39bf154910025c6dc82bc66c",
+  "patch_sha256": "436f886e86a24ff35190044168c91e94996787d6df9e9efb5f19e65f443b0d2e",
+  "whole_module_AST_inverse": "EXACT; helper originalbody/validation/formulaASTrestoresoriginalcandidate_unit; cap inverse restoresoriginalunitcallandonepairassignment",
+  "public_candidate_unit_signature_docstring": "EXACT",
+  "all_math_formula_expressions": "EXACT originalAST; no arithmetic/rounding/limits change",
+  "duplicate_removed": "exactsecond_unit_stress_and_margin withsameinputs/spec/terms/side/Fractionprice/margin_type/L",
+  "data_retention": "helperreturnsexactFractionstress/marginfromfirstcall; roundedExposurestillbuiltbyoriginal_away calls; UnitUsesconsumesunroundedpair, notroundedrow",
+  "no_global_cache_or_mutable_inputs": "singleinvocationlocaltupleonly; no cache state persists; no exceptionscache",
+  "validation_error_order": "originalcandidate_unit bodyunchanged insidehelper; sameorderedchecks executedoncefirst, secondidenticalpurecallremoved",
+  "scope_delta": [
+    "oneprivatehelperextraction",
+    "publicwrappercallshelper",
+    "cap_candidatecallshelperanddropssecondexactpaircall"
+  ],
+  "noqa_note": "original8-operandpublicinterface keepssame existing PLR0913 note; privatehelper carriesexplicitsame-operand justification, no config/perfile rule change; review canchoose alternative factoring",
+  "not_primary": "outsidequantityloop; percaseLcandidatecachehaszerohits; primaryproposal separatefence-leafmemo hasactualquantityloopidenticalinputs",
+  "source_actual_unchanged": true,
+  "native": 0,
+  "source_imports": 0,
+  "profiling": 0,
+  "tests_edited_or_run": 0,
+  "no_walltime_gain_claim": true,
+  "later_if_claimed": [
+    "preserveoriginalentry/side/leverageinvaliderrorordering",
+    "comparecompletefrozenExposureandCapCandidate+UnitUsesforUSD/CM/linear/inverse/tinypricecases",
+    "independenttinypriceexact1E-10vsrounded1E-8control",
+    "countpureexactstresspair1percap; no quantity/gate/counter skip",
+    "retargetaffectedoldP4mutationpayloads/frames transparentlyifsourceclaimed; oldclosed artifacts immutable"
+  ]
+}

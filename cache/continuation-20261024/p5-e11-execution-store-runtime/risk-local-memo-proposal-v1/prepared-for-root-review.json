@@ -1,0 +1,54 @@
+{
+  "status": "CACHE_ONLY_REVIEWABLE_PROPOSAL_NO_SOURCE_CLAIM_OR_NATIVE",
+  "actual_source_unchanged": true,
+  "source_head": "c5f0d85056785a041187049593e925782f71f5ab",
+  "source_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+  "proposal_sha256": "81766f3675f6b0e184c28b15b57bce0aa5ee270b01c122f45c4dde3d786b3536",
+  "patch_sha256": "abd2821e5b82037091037cb04f0d5fd3e364c57221b013a420ef8c9e88cd0244",
+  "native": 0,
+  "source_imports": 0,
+  "profiling": 0,
+  "tests_edited_or_run": 0,
+  "whole_module_AST_inverse": "EXACT afterremovingoneimportalias+onecacheAnnAssign+replacingthreecacheblocknodesbyoriginalguard_leverageAssign",
+  "Case_constructor_arguments_AST": "EXACT original; rebuilt/revalidatedeverycall",
+  "key_fields": [
+    "entry_price",
+    "declared_stop",
+    "buffer_beyond_stop",
+    "m_eff",
+    "guard_l_max",
+    "ceiling_l_max",
+    "target_leverage"
+  ],
+  "lifetime": "newemptydictafter_EntryCaseconstructor; privatecaseoneevaluation, noglobalorpersistentBookcache",
+  "callgraph_proof": "_sized_at3706quantityloop→_fences3539→_fence_leverage3587; nonADDreference=self.price, all7scalarsfixedwithinL; actual helpercomputedonceperidenticalfullCase; ADDreferencevariesandiskeyed",
+  "purity_helper_path": "src/trader_domain/risk_ceilings.py:381-389",
+  "purity_helper_module_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+  "pure_helper_AST_sha256": "dc8b454075a0171ea35c36f09097aec63e88646a9fade70578c908258b68183b",
+  "Case_AST_sha256": "71a8fcc5d0140a7dec81b847db23ebfac45f55e1763a053127306c653d92a3c4",
+  "Result_AST_sha256": "56fb85e247242102b9ceced3fd04cb71607cf24d5c40be896608ec7bc98dd6ef",
+  "output_retention": "samefrozenFenceLeverageResult(max_leverage:int,allowed:bool); no rounding/formula/limit/mathhelper changes",
+  "validation_and_counter_retention": [
+    "every_fences callstillruns",
+    "every_fence_leverage callstillrunsreference/quantity/tier/m_effchecks",
+    "FenceLeverageCaseconstructor+validationalwaysrunsbeforelookup",
+    "every_require(guard_leverage.allowed)stillruns",
+    "quantitydependentfence_gapandallfunding/risk/headroom/canarychecksunchanged",
+    "exceptionsnotcached; onlysuccessfulpurehelperresultsstored",
+    "target_leverageincludedinkey; allother6caseoperandsincluded",
+    "casekeyholdsimmutableDecimal/intfieldsonly; nonglobal/no cross-evaluationstate"
+  ],
+  "review_limits": [
+    "no walltimespeeduporcurrentA31bottleneckclaim",
+    "frozen c5risk_ceilingshelperASTmustbequalifiedagainstlaterP41ownerchangesbeforeactivation",
+    "riskfilesUNCLAIMED untilRootexplicitclaim; doNOTapplythiscacheproposalautomatically"
+  ],
+  "required_meaningful_tests_if_claimed": [
+    "nativecompletevalidnonADDcase:2differentquantitiessameL produceidenticalwholeanswers; spyconfirmshelper1butvariablefences/gap2",
+    "changedtargetL/m_eff/price/buffer/stoplevelmustmiss/full7fieldkey andretainrefusal",
+    "memo hitdoesnotbypasssecondquantityheadroom/gap/tierrejection",
+    "ADDcombinedreference differsquantity→distinctkeys, exactoutputparity",
+    "twofreshEntryCaseevaluationsneverreusememo; exceptions/invalidCasearenotcached"
+  ],
+  "separate_exact_pair_finding": "cap_candidate1362→candidate_unit994 and1380 identical_unit_stress_and_margin pair2→1 possiblelocalreuse; notimplementedherebecauseoutsidequantityloop; neverreuseExposure-roundedvalues"
+}

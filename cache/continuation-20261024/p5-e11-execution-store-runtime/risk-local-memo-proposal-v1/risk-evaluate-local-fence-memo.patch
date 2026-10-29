@@ -1,0 +1,49 @@
+--- a/src/trader_domain/risk_evaluate.py
++++ b/src/trader_domain/risk_evaluate.py
+@@ -87,6 +87,7 @@
+     FenceHeadroomCase,
+     FenceLeg,
+     FenceLeverageCase,
++    FenceLeverageResult,
+     FenceRiskCase,
+     fence_form,
+     fence_funding,
+@@ -2269,6 +2270,7 @@
+             method=policy.method,
+         )
+         self.reserved_risk, self.reserved_gap, self.reserved_keys = self._reservations()
++        self._leverage_fence_memo: dict[FenceLeverageCase, FenceLeverageResult] = {}
+ 
+     def _instrument_context(self) -> None:
+         intent, inputs, state, policy = self.intent, self.inputs, self.state, self.policy
+@@ -3584,17 +3586,19 @@
+         guard_buffer = self.ceiling.values[CeilingKey.LIQ_BUFFER_MULT]
+         if not isinstance(guard_buffer, Decimal):
+             raise _RefusedError(RiskCode.CALC_FAILURE)
+-        guard_leverage = fence_leverage(
+-            FenceLeverageCase(
+-                entry_price=reference,
+-                declared_stop=self.raw_stop,
+-                buffer_beyond_stop=max(self.limits.min_liq_buffer_ratio, guard_buffer),
+-                m_eff=self.bound.m_eff,
+-                guard_l_max=self.bound.max_leverage,
+-                ceiling_l_max=int(self.ceiling.values[CeilingKey.LEVERAGE]),
+-                target_leverage=leverage,
+-            )
+-        )
++        leverage_case = FenceLeverageCase(
++            entry_price=reference,
++            declared_stop=self.raw_stop,
++            buffer_beyond_stop=max(self.limits.min_liq_buffer_ratio, guard_buffer),
++            m_eff=self.bound.m_eff,
++            guard_l_max=self.bound.max_leverage,
++            ceiling_l_max=int(self.ceiling.values[CeilingKey.LEVERAGE]),
++            target_leverage=leverage,
++        )
++        guard_leverage = self._leverage_fence_memo.get(leverage_case)
++        if guard_leverage is None:
++            guard_leverage = fence_leverage(leverage_case)
++            self._leverage_fence_memo[leverage_case] = guard_leverage
+         _require(guard_leverage.allowed, RiskCode.LIMIT_LIQUIDATION_BUFFER)
+         gap = fence_gap(
+             FenceGapCase(

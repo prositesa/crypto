@@ -1,0 +1,37 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "1 file reformatted, 2 files left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\execution\\test_ownership_supplier.py:46:5\n   |\n45 |   if TYPE_CHECKING:\n46 | /     from collections.abc import Iterator\n47 | |     from pathlib import Path\n48 | |     from tests.unit.risk.test_engine_evaluate import World\n49 | |     from trader_domain.exec_journal import DispatchRecord\n   | |_________________________________________________________^\nhelp: Organize imports\n   |\n47 |     from pathlib import Path\n48 +\n49 |     from tests.unit.risk.test_engine_evaluate import World\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+]

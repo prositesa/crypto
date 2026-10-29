@@ -1,0 +1,37 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "2 files reformatted, 1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block\n  --> tests\\unit\\execution\\test_ownership_supplier.py:12:29\n   |\n10 | import asyncio\n11 | import hashlib\n12 | from collections.abc import Iterator\n   |                             ^^^^^^^^\n13 | from contextlib import contextmanager\n14 | from dataclasses import dataclass, replace\n   |\nhelp: Move into type-checking block\n\ntyping-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> tests\\unit\\execution\\test_ownership_supplier.py:16:21\n   |\n14 | from dataclasses import dataclass, replace\n15 | from decimal import Decimal\n16 | from pathlib import Path\n   |                     ^^^^\n17 | from typing import TYPE_CHECKING\n   |\nhelp: Move into type-checking block\n\nhardcoded-sql-expression: Possible SQL injection vector through string-based query construction\n   --> tests\\unit\\execution\\test_ownership_supplier.py:166:41\n    |\n164 |     def count(table: str) -> int:\n165 |         rows = rig.runtime.journal.owner.call(\n166 |             lambda writer: writer.query(\"SELECT count(*) FROM \" + table)\n    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n167 |         )\n168 |         value = rows[0][0]\n    |\n\nFound 3 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+]

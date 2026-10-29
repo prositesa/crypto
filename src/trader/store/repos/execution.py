@@ -148,6 +148,14 @@ def _duplicate_ledger(
 
 
 @dataclass(frozen=True, slots=True)
+class OwnershipPositionObservation:
+    """A strict position projection retained in the verified immutable audit chain."""
+
+    row: PositionRow
+    audit_sequence: int
+
+
+@dataclass(frozen=True, slots=True)
 class OwnershipSnapshot:
     """One actual FULL Store observation, never admission or exchange authority."""
 
@@ -163,6 +171,9 @@ class OwnershipSnapshot:
     trade_legs: tuple[TradeLegRow, ...]
     accounts: tuple[AccountSnapshotRow, ...]
     dispatches: tuple[DispatchRow, ...]
+    position_history: tuple[OwnershipPositionObservation, ...]
+    order_sequences: tuple[tuple[str, int], ...]
+    trade_sequences: tuple[tuple[str, int], ...]
 
 
 def _ownership_rows[R: Record](
@@ -180,6 +191,51 @@ def _ownership_rows[R: Record](
             raise RepositoryConflictError("OWNERSHIP_ROW_DISAPPEARED_OR_FOREIGN")
         result.append(row)
     return tuple(result)
+
+
+def _ownership_sequences(
+    writer: WriterConnection, sql: str, book: RiskBook
+) -> tuple[tuple[str, int], ...]:
+    result = []
+    for identity, sequence in writer.query(sql, (book.value,)):
+        if type(identity) is not str or type(sequence) is not int or sequence < 1:
+            raise RepositoryConflictError("OWNERSHIP_AUDIT_REFERENCE_REFUSED")
+        result.append((identity, sequence))
+    return tuple(result)
+
+
+def _ownership_position_history(
+    writer: WriterConnection, book: RiskBook, clock: Clock
+) -> tuple[OwnershipPositionObservation, ...]:
+    audit = Audit(writer, clock)
+    verified = audit.verify()
+    observations = []
+    for values in writer.query(
+        "SELECT seq FROM audit_log WHERE book=? AND action IN ('ROW_INSERT','ROW_REPLACE') "
+        "ORDER BY seq",
+        (book.value,),
+    ):
+        sequence = values[0]
+        if type(sequence) is not int or not 1 <= sequence <= verified.sequence:
+            raise RepositoryConflictError("OWNERSHIP_HISTORY_SEQUENCE_REFUSED")
+        payload = audit.payload(sequence)
+        if payload.get("table") != "position":
+            continue
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_POSITION_HISTORY_REFUSED")
+        row = PositionRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key")
+            != [row.book.value, row.venue_id.value, row.venue.value, row.symbol]
+        ):
+            raise RepositoryConflictError("OWNERSHIP_POSITION_HISTORY_EFFECT_CHANGED")
+        if row.signed_qty == 0:
+            observations.append(OwnershipPositionObservation(row, sequence))
+    return tuple(observations)
 
 
 class IntentRepository:
@@ -818,6 +874,17 @@ class IntentRepository:
                     book,
                     clock,
                 )
+                position_history = _ownership_position_history(writer, book, clock)
+                order_sequences = _ownership_sequences(
+                    writer,
+                    'SELECT client_id,audit_seq FROM "order" WHERE book=? ORDER BY client_id',
+                    book,
+                )
+                trade_sequences = _ownership_sequences(
+                    writer,
+                    "SELECT trade_id,audit_seq FROM trade WHERE book=? ORDER BY trade_id",
+                    book,
+                )
                 monotonic = clock.monotonic_ns()
                 observed = now(clock)
                 return OwnershipSnapshot(
@@ -833,6 +900,9 @@ class IntentRepository:
                     legs,
                     accounts,
                     dispatches,
+                    position_history,
+                    order_sequences,
+                    trade_sequences,
                 )
 
         result = owner.call(read)

@@ -2,10 +2,14 @@
 
 Shares core.sock's existing length cap/framing. The listener must authenticate
 actual portal uid1002 before decoding or replying to these private verbs.
-No sign-in code/token/prompt/endpoint has a field. Unsupported owner capabilities
-remain explicit refusals; health_wire and the runner v1 codec stay unchanged.
+No token/prompt/endpoint has a field. B7 account and sign-in actions are separate
+private version2 messages. Only ``AdminSignInCodeV2`` carries the pasted code, out of
+repr and validation errors, for Core's memory-only relay to the runner PTY; the
+journal keeps its length only. Unsupported owner capabilities remain explicit
+refusals; health_wire and the runner v1 codec stay unchanged.
 """
 
+from types import MappingProxyType
 from typing import Annotated, Final, Literal, Self
 
 from pydantic import (
@@ -22,9 +26,10 @@ from pydantic import (
     model_validator,
 )
 
-from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_ids import MAX_INT64, Sha256Hex
-from trader_domain.brain_records import AdminVerb, DeviceId
+from trader_domain.brain_catalog import ProviderId, VendorPlan
+from trader_domain.brain_ids import MAX_INT64, AccountId, Sha256Hex, SignInSessionId
+from trader_domain.brain_records import AdminVerb, DeviceId, SwitchReason
+from trader_domain.brain_wire import PasteCode
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.health_wire import FRAME_HEADER_BYTES, MAX_FRAME_BYTES, WireError, frame_length
 
@@ -54,6 +59,38 @@ SettingValueV2 = (
     | Annotated[tuple[SettingIntV2, ...], Field(max_length=8)]
 )
 PRIVATE_ADMIN_READER_REVISION: Final = 2
+ACTION_VERBS: Final = (
+    AdminVerb.ACCOUNT_ADD,
+    AdminVerb.ACCOUNT_ACTIVATE,
+    AdminVerb.ACCOUNT_REMOVE,
+    AdminVerb.ACCOUNT_SIGNOUT,
+    AdminVerb.SIGNIN_START,
+    AdminVerb.SIGNIN_CANCEL,
+)
+"""B7 account/sign-in actions; ``brain.signin.code`` has its own message, settings verbs theirs."""
+_ACTION_FIELDS: Final = MappingProxyType(
+    {
+        AdminVerb.ACCOUNT_ADD: frozenset({"plan"}),
+        AdminVerb.ACCOUNT_ACTIVATE: frozenset({"account_id", "switch_reason"}),
+        AdminVerb.ACCOUNT_REMOVE: frozenset({"account_id"}),
+        AdminVerb.ACCOUNT_SIGNOUT: frozenset({"account_id"}),
+        AdminVerb.SIGNIN_START: frozenset({"account_id"}),
+        AdminVerb.SIGNIN_CANCEL: frozenset({"session_id"}),
+    }
+)
+RefusalCodeV2 = Literal[
+    "CAPABILITY_UNAVAILABLE",
+    "STALE_SETTINGS",
+    "SETTINGS_REFUSED",
+    "PENDING_OR_BROKEN",
+    "CALLS_BUSY",
+    "TERMS_RECORD_REQUIRED",
+    "MODEL_REQUIRED",
+    "ACCOUNT_REFUSED",
+    "SWITCH_TOO_SOON",
+    "RUNNER_UNAVAILABLE",
+    "SIGNIN_REFUSED",
+]
 
 
 class _Wire(BaseModel):
@@ -205,17 +242,82 @@ class AdminRefusedV2(_Wire):
     v: Literal[2]
     request_id: _RequestId
     verb: Literal["brain.refused"]
-    code: Literal[
-        "CAPABILITY_UNAVAILABLE",
-        "STALE_SETTINGS",
-        "SETTINGS_REFUSED",
-        "PENDING_OR_BROKEN",
-        "CALLS_BUSY",
-    ]
+    code: RefusalCodeV2
 
 
-AdminRequest = AdminRead | AdminWrite | AdminReadV2 | AdminWriteV2
-AdminReply = AdminState | AdminRefused | AdminStateV2 | AdminRefusedV2
+class AdminActionV2(_Wire):
+    """One HUMAN account or sign-in action; Core mints account and sign-in session ids."""
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: AdminVerb
+    device_id: DeviceId
+    provider_id: ProviderId
+    account_id: AccountId | None
+    plan: VendorPlan | None
+    switch_reason: SwitchReason | None
+    session_id: SignInSessionId | None
+
+    @model_validator(mode="after")
+    def fields_of_verb(self) -> Self:
+        given = frozenset(
+            name
+            for name in ("account_id", "plan", "switch_reason", "session_id")
+            if getattr(self, name) is not None
+        )
+        if given != _ACTION_FIELDS.get(self.verb):
+            raise ValueError("action fields do not match the verb")
+        return self
+
+
+class AdminSignInCodeV2(_Wire):
+    """``brain.signin.code``: the pasted code for Core's memory-only relay, never stored."""
+
+    model_config = ConfigDict(
+        frozen=True,
+        strict=True,
+        extra="forbid",
+        revalidate_instances="always",
+        allow_inf_nan=False,
+        hide_input_in_errors=True,
+    )
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.signin.code"]
+    device_id: DeviceId
+    provider_id: ProviderId
+    session_id: SignInSessionId
+    code: PasteCode
+
+
+class AdminActionStateV2(_Wire):
+    """An applied, or C13-deferred, action after its durable BRAIN_ADMIN record."""
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.action"]
+    action: AdminVerb
+    state: Literal["APPLIED", "DEFERRED"]
+    journal_hash: Sha256Hex
+    accounts_sha256: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId | None
+    session_id: SignInSessionId | None
+    effective_utc_ns: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)] | None
+
+    @model_validator(mode="after")
+    def deferred_switch_only(self) -> Self:
+        if self.action not in {*ACTION_VERBS, AdminVerb.SIGNIN_CODE}:
+            raise ValueError("not an account or sign-in action")
+        if self.state == "DEFERRED" and self.action is not AdminVerb.ACCOUNT_ACTIVATE:
+            raise ValueError("only an account switch can be deferred")
+        return self
+
+
+AdminRequest = (
+    AdminRead | AdminWrite | AdminReadV2 | AdminWriteV2 | AdminActionV2 | AdminSignInCodeV2
+)
+AdminReply = AdminState | AdminRefused | AdminStateV2 | AdminRefusedV2 | AdminActionStateV2
 _REQUEST: Final[TypeAdapter[AdminRequest]] = TypeAdapter(AdminRequest)
 _REPLY: Final[TypeAdapter[AdminReply]] = TypeAdapter(AdminReply)
 
@@ -268,7 +370,11 @@ def _decode[T: _Wire](frame: bytes, adapter: TypeAdapter[T]) -> T:
 
 
 def encode_request(value: AdminRequest) -> bytes:
-    return _encode(value, _REQUEST, (AdminRead, AdminWrite, AdminReadV2, AdminWriteV2))
+    return _encode(
+        value,
+        _REQUEST,
+        (AdminRead, AdminWrite, AdminReadV2, AdminWriteV2, AdminActionV2, AdminSignInCodeV2),
+    )
 
 
 def decode_request(frame: bytes) -> AdminRequest:
@@ -276,7 +382,11 @@ def decode_request(frame: bytes) -> AdminRequest:
 
 
 def encode_reply(value: AdminReply) -> bytes:
-    return _encode(value, _REPLY, (AdminState, AdminRefused, AdminStateV2, AdminRefusedV2))
+    return _encode(
+        value,
+        _REPLY,
+        (AdminState, AdminRefused, AdminStateV2, AdminRefusedV2, AdminActionStateV2),
+    )
 
 
 def decode_reply(frame: bytes) -> AdminReply:

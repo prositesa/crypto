@@ -350,6 +350,7 @@ def _management_case() -> tuple[
     assert answer.approval is not None
     assert answer.approval.provenance is not None
     assert policy.guard is not None
+    assert isinstance(policy.guard, GuardFacts)
     spec = inputs.instruments[0]
     held = make_position(
         quantity=D("0.001"), leverage=1, isolated_wallet=D("82.76"), stop_price=D(82000)
@@ -921,6 +922,7 @@ def test_resealed_derived_policy_mismatches_are_independently_refused() -> None:
 def test_management_requires_known_matching_guard_leverage_after_resealing() -> None:
     intent, inputs, limits, current, derived, policy, answer = _management_case()
     assert policy.guard is not None
+    assert isinstance(policy.guard, GuardFacts)
     assert answer.protection_approval is not None
     snapshot = policy.guard
     for levels in ({}, {intent.symbol: 2}):
@@ -1218,6 +1220,7 @@ def test_add_risk_budget_covers_held_and_new_quantity_as_one_trade() -> None:
     assert answer.approval is not None
     assert answer.approval.provenance is not None
     assert policy.guard is not None
+    assert isinstance(policy.guard, GuardFacts)
     market = inputs.markets[0]
     assert market.mark is not None
     market = market.model_copy(

@@ -15,7 +15,9 @@ from tests.unit.paper import DEADLINE, Faults, Inputs, Intents, Rig, order, rig
 from tests.unit.risk.input_support import make_reservation
 from tests.unit.risk.test_ceilings import _ceiling, _steps
 from tests.unit.sim import profile as sim_profile
+from tests.unit.sim import frame
 from trader.adapters.paper.market import PaperMarket
+from trader.adapters.paper.state import capture_engine
 from trader.adapters.paper.settings import PaperCapital, PaperSettings
 from trader.adapters.paper.venue import PaperVenue
 from trader.adapters.paper.wire import PaperWire
@@ -39,7 +41,7 @@ from trader_domain.paper_financial import (
     encode_financial,
     policy_hash,
 )
-from trader_domain.paper_ports import PaperContractPrint, PaperIntentContext, PaperTransition
+from trader_domain.paper_ports import PaperContractPrint, PaperState, native_facts, Operation, PaperIntentContext, PaperTransition
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import (
@@ -54,6 +56,9 @@ from trader_domain.risk_reservations import (
 from trader_domain.venue_models import OrderRequest, VenueCapabilities, VenueScope
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_profile import VenueProfile
+from trader_domain.venue_core import VenueCore
+from trader_domain.contract_family import ContractVenue, QuantityUnit
+from trader_domain.risk_inputs import synthetic_paper_table
 from trader_domain.venues import InstrumentKey, VenueId
 
 D = Decimal
@@ -415,7 +420,7 @@ def test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut(
     async def scenario() -> None:
         with financial_rig(tmp_path / "reservation") as f:
             await f.r.venue.balances(deadline_ns=DEADLINE)
-            req = order(f.r.settings.profiles[0])
+            req = order(f.r.settings.profiles[0], price="101")
             view = make_reservation(
                 quantity=D(1), margin=D(100), entry_price=D(101), stop_price=D(90)
             )
@@ -507,4 +512,94 @@ def test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly(tmp_path: P
             assert balance[0].asset == "BTC"
             assert balance[0].wallet_balance == D("0.9999975")
 
+    asyncio.run(scenario())
+
+
+def bind_original_reservation(
+    f: FinancialRig, req: OrderRequest, *, entry_price: Decimal = D(101)
+) -> None:
+    """Original public test H1 data, never a new approval/issuer or lifecycle release."""
+    view = make_reservation(quantity=D(1), margin=D("10.1"),
+                            entry_price=entry_price, stop_price=D(90))
+    spec = ReservationSpec(view, RiskScope.of_venue(req.key.venue))
+    reserved = reserve(f.source.ledger, spec).ledger
+    binding = OrderBinding(RiskBook.PAPER, req.key, view.trade_ref, req.client_id)
+    event = ReservationEvent(ReservationEventKind.DISPATCH,
+                             "PUBLIC-BOUNDED-H1", binding, None, "6"*64)
+    f.source.ledger = mark_dispatched(reserved, view.reservation_id, event).ledger
+    f.r.venue.intents = ReservationIntents(view.reservation_id)
+
+
+
+def contract_linear_profile() -> VenueProfile:
+    base = sim_profile(latency_ns=20_000_000)
+    key = InstrumentKey(ContractVenue.OKX_SWAP, "BTC-USDT-SWAP")
+    scope = VenueScope(book=RiskBook.PAPER, venue_id=key.venue, segment=key.segment)
+    caps = VenueCapabilities.model_validate(
+        {**{name: getattr(base.capabilities, name) for name in type(base.capabilities).model_fields},
+         "scope": scope, "qty_unit": QuantityUnit.CONTRACT_LINEAR}, strict=True,
+    )
+    brackets = synthetic_paper_table(key, base.family)
+    assert brackets is not None
+    return VenueProfile.model_validate(
+        {**{name: getattr(base, name) for name in type(base).model_fields},
+         "key": key, "profile_id": "PUBLIC-GENERIC-LINEAR-ACCOUNT-UNIT-CONTROL",
+         "qty_unit": QuantityUnit.CONTRACT_LINEAR, "contract_value": D(10),
+         "quantity_step": D(1), "minimum_quantity": D(1),
+         "capabilities": caps, "brackets": brackets}, strict=True,
+    )
+
+
+def test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store(tmp_path: Path) -> None:
+    """Generic pure Core/account conversion; does not extend the Binance PaperMarket scope."""
+    async def scenario() -> None:
+        with rig(tmp_path / "contract-linear") as r:
+            profile = contract_linear_profile()
+            scope = profile.capabilities.scope
+            policy = PaperFinancialPolicy(
+                version=1, policy_id="PUBLIC-CONTRACT-LINEAR-FINANCIAL",
+                pools=(PaperPoolGenesis(venue=scope.venue_id, segment=scope.segment,
+                    asset="USDT", seed_id="PUBLIC-CONTRACT-LINEAR-SEED",
+                    wallet=D(100000), usd_price=D(1)),),
+                instruments=(PaperInstrumentGenesis(profile=profile, initial_wallet=D(100000),
+                    isolated_collateral=D(10000), leverage=10),),
+                ceilings=_ceiling(), steps=_steps(scope.venue_id),
+            )
+            source = FinancialInputs(policy)
+            repo = PaperRepository(r.owner, financial_policy=policy, financial_source=source)
+            source.repo = repo
+            core = VenueCore(profile, r.clock, wallet=D(100000),
+                             isolated_collateral=D(10000), leverage=10)
+            async def persist(operation: Operation, revision: int, contexts: tuple[PaperIntentContext, ...]) -> None:
+                state = PaperState(
+                    format_version=1, fill_model_version=1, calibration="UNCALIBRATED",
+                    scope=scope, contexts=contexts, wire_counter=revision,
+                    engines=(capture_engine(core, book_update_id=None, mark_event_ms=None,
+                                            captured_utc_ns=r.clock.now_utc_ns()),),
+                )
+                orders, fills = native_facts(state)
+                await repo.commit(PaperTransition(
+                    format_version=1, scope=scope, operation_id=f"PUBLIC-LINEAR-{revision}",
+                    operation=operation, input_digest="7"*64, expected_revision=revision,
+                    utc_ns=r.clock.now_utc_ns(), state=state, orders=orders, fills=fills, events=(),
+                    wire_fault="NONE", reply_kind="NONE", reply_json="null",
+                ))
+            await persist("GENESIS", 0, ())
+            core.observe(frame(now=r.clock.now_utc_ns(), asks=(("101", "100"),)))
+            req = order(profile)
+            source.declare(req)
+            assert core.accept(req).executed_quantity==0
+            await persist("SUBMIT_ORDER", 1, (Intents().context(req.dispatch_key),))
+            cut = PaperFinancialAccount(repo, policy).capture()
+            pending = cut.account.venues[0].pending_entries[0]
+            assert core.orders[next(iter(core.orders))].request.quantity==1
+            assert pending.leg.quantity==10
+            assert pending.leg.entry_price==105
+            assert pending.leg.contract_size is None
+            assert cut.pools[0].pending_margin==105
+            facts = PaperFinancialAccount(repo, policy).guard(None).venues[VenueId.OKX]
+            assert facts.open_at_risk_usd==D("152.07")
+            saved = encode_financial(cut)
+            restored = PaperRepository(r.owner, financial_policy=policy, financial_source=source)
+            assert encode_financial(PaperFinancialAccount(restored,policy).capture())==saved
     asyncio.run(scenario())

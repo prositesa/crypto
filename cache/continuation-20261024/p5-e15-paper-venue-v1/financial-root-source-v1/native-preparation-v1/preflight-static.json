@@ -1,0 +1,27 @@
+{
+  "status": "DATA_ONLY_PREFLIGHT_GREEN_NATIVE0_HOLD",
+  "prepared_sha256": "9e6e20f7eff033dc542a52b940b9af71128d57ae6eb7ffd99cac77166955a0b1",
+  "helper_sha256": "07efbbab0247bd84f650fb20e0ddef6193d15310baa6ee7ea5a586e26b4c9114",
+  "source_manifest_sha256": "4f2385b2945cdb25409cd55b382681485e7c47b7d7e961e640f0a85b60a63ec5",
+  "source_zip_sha256": "da433d27997fad0cc4219a2a5b67240d940161bbf1c0ad405192e896521519b8",
+  "source_full_inventory_and_unique_zip_members_exact": true,
+  "image_and_write_functions_inverse_ast_exact": true,
+  "proof_function_inverse_ast_exact_except_added_explicit_head_count_archive_binding": true,
+  "release_positive_controls": 1,
+  "release_negative_controls": [
+    "status",
+    "source_head",
+    "source_zip_sha256",
+    "manifest_sha256",
+    "prepared_sha256",
+    "helper_sha256",
+    "native_spec_sha256",
+    "source_review_sha256"
+  ],
+  "selected_test_module_imports": 0,
+  "docker_native_processes": 0,
+  "prior_native_logs_absent": true,
+  "initial_control_refusal_sha256": "b2d8777ea71b92234975593c434a772dd3afe806e1fa4f8367bdb029dc9199ce",
+  "initial_refusal_correction": "Harness selected only ast.Compare and expected wrong assertion count; omitted two existing BoolOp assertions. Correct exact six release-assertion selection now covers all eight bound fields. All helper/source/prepared bytes unchanged; no native.",
+  "execution": "HOLD_ROOT_REVIEW_RELEASE_REQUIRED"
+}

@@ -1,0 +1,58 @@
+{
+  "status": "RUNNING",
+  "source_head": "ab84768914b0b3120daced38d6c08e8e6b8527da",
+  "source_zip_sha256": "ed90c7c7add8e086b1a71ccb46ce8ee6ed5b895c21ab1ca350a517a669706bbd",
+  "source_manifest_sha256": "dedf766a7f5f82713ef56a57f4a2fb6e18572a93d884dd35128005abef21fe33",
+  "source_files": 1562,
+  "adapter_sha256": "da5b26eecc23366f0ebf276bb6be643740d3738cf46d1c92c79134a63744a570",
+  "selection": [
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+    "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+    "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+    "tests/safebox/frozen/test_boundary.py::test_ar_sb_01_keeps_the_safe_box_off_every_trader_package",
+    "tests/safebox/frozen/test_boundary.py::test_ar_sb_02_keeps_every_trader_package_off_the_safe_box",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan",
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap",
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command",
+    "tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment"
+  ],
+  "native": [
+    {
+      "kind": "A",
+      "passed": 15,
+      "new_component_cases": 0,
+      "affected_registration_cases": 15,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "raw_sha256": "6ac15d795eaa1562c66bb4b67a186ea36e07cfca674302f9d6fa9ee3eeb4ed47",
+      "log_sha256": "ad45cc270bcaf3f284885abd48f99a489a1d31cbd416f3b0b685a41c4ff6ff03",
+      "junit_sha256": "7479e8c9ce996ac3cc89bdf859a91f3534c013ac420402d9cab317dd962fe435",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    },
+    {
+      "kind": "B",
+      "passed": 15,
+      "new_component_cases": 0,
+      "affected_registration_cases": 15,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "raw_sha256": "e8c29f8ec16eccfc9de86a6391c2e41d276c5bdff90a52b067a9d11551fa4009",
+      "log_sha256": "0485e7376598b09cf729f127f9fa2a4b66477096b58980c3dade15682b60024a",
+      "junit_sha256": "3b816da9d9ad5878687e726537bcbe130edc6667d252b1e064c7b80672b5374b",
+      "all_source_ZIP_adapter_image_before_after_exact": true
+    }
+  ],
+  "full_phase_acceptance": false,
+  "acceptance_exit": 1,
+  "ROOT_release_sha256": "6e34f6815fe65a1a6553a6eb73777bff4c17d3b2ec118a8f1abe940e42b95e33",
+  "prepared_sha256": "04417e23fab8ec0c7a933e7eb98906eab61060de819965d5dcc992ae3926b8bb",
+  "append_input_qualification_sha256": "090655fc08bba1b078bec5c87850c7afc2c61541bced64920f1affa5a28fe25a"
+}

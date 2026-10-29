@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from tests.unit.paper import DEADLINE, order
 from tests.unit.paper.test_financial_root import (
     FinancialRig,
+    bind_original_reservation,
     counts,
     financial_rig,
     open_position,
@@ -21,6 +22,7 @@ from trader_domain.exchange_models import Side
 from trader_domain.paper_financial import (
     FinancialError,
     PaperFinancialCut,
+    PaperIntentFinancial,
     PaperPoolPrice,
     decode_financial,
     encode_financial,
@@ -209,5 +211,92 @@ def test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income(
             saved = encode_financial(cut)
             f.restart()
             assert encode_financial(f.account().capture()) == saved
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("inverse", "side", "entry", "risk"),
+    [
+        (False, Side.BUY, "105", "15.207"),
+        (False, Side.SELL, "95", "15.233"),
+        (True, Side.BUY, "21000", "320.84666667"),
+        (True, Side.SELL, "19000", "304.18"),
+    ],
+)
+def test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint(
+    tmp_path: Path, inverse: bool, side: Side, entry: str, risk: str
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "native-pending",
+            inverse=inverse,
+            wallet="1" if inverse else "100000",
+            collateral="0.1" if inverse else "20",
+        ) as f:
+            req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+            f.source.declare(req)
+            if inverse:
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key,
+                    is_fast=False,
+                    declared_stop=D(18000) if side is Side.BUY else D(22000),
+                )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            cut = f.account().capture()
+            assert cut.fill_ids == ()
+            pending = cut.account.venues[0].pending_entries[0]
+            assert pending.leg.entry_price == D(entry)
+            assert pending.mark_price == (D(20000) if inverse else D(100))
+            assert pending.leg.entry_price != pending.mark_price
+            assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+            assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+            facts = f.account().guard(None).venues[VenueId.BINANCE]
+            assert facts.open_at_risk_usd == D(risk)
+            assert facts.pending_entries == 1
+            if not inverse and side is Side.BUY:
+                assert Fraction(facts.open_at_risk_usd) - Fraction("10.204") == Fraction("5.003")
+            assert cut.inputs.reservation_ledger.items == ()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("fault", "reason"),
+    [
+        ("market", "PAPER_RESERVATION_PRICED_LIMIT_REQUIRED"),
+        ("cap", "PAPER_RESERVATION_ORIGINAL_PRICE_CAP_EXCEEDED"),
+        ("stop", "PAPER_RESERVATION_ORIGINAL_STOP_CHANGED"),
+        ("quantity", "PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED"),
+    ],
+)
+def test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units(
+    tmp_path: Path, fault: str, reason: str
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / fault) as f:
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            before, rows = encode_financial(f.account().capture()), counts(f)
+            req = order(
+                f.r.settings.profiles[0],
+                price=None if fault == "market" else "101",
+                quantity="2" if fault == "quantity" else "1",
+            )
+            bind_original_reservation(f, req, entry_price=D(100) if fault == "cap" else D(101))
+            f.source.declare(req)
+            if fault == "stop":
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key,
+                    is_fast=False,
+                    declared_stop=D(89),
+                )
+            with pytest.raises(FinancialError, match=reason):
+                await f.r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+                )
+            assert counts(f) == rows
+            assert encode_financial(f.account().capture()) == before
+            assert len(f.source.ledger.items[0].events) == 1
+            assert f.source.ledger.items[0].events[0].kind.value == "DISPATCH"
 
     asyncio.run(scenario())

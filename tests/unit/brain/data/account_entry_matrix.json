@@ -308,6 +308,57 @@
    }
   },
   {
+   "id": "c-ancestor-account-no-traverse-0600",
+   "provider": "claude_cli",
+   "entry": "ancestor",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0600",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "ancestor_mode",
+    "helper": "ancestor_owner"
+   }
+  },
+  {
+   "id": "c-ancestor-account-no-traverse-0655",
+   "provider": "claude_cli",
+   "entry": "ancestor",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0655",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "ancestor_mode",
+    "helper": "ancestor_owner"
+   }
+  },
+  {
+   "id": "c-ancestor-other-owner-0777",
+   "provider": "claude_cli",
+   "entry": "ancestor",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0777",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "ancestor_owner",
+    "helper": "ancestor_owner"
+   }
+  },
+  {
    "id": "c-home-0700",
    "provider": "claude_cli",
    "entry": "home",
@@ -495,6 +546,40 @@
    }
   },
   {
+   "id": "c-home-file-0644",
+   "provider": "claude_cli",
+   "entry": "home",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "file",
+    "mode": "0644",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "account_dir_not_dir",
+    "helper": "account_dir_not_dir"
+   }
+  },
+  {
+   "id": "c-home-0755-other-owner",
+   "provider": "claude_cli",
+   "entry": "home",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0755",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
+   }
+  },
+  {
    "id": "c-dir1-0700",
    "provider": "claude_cli",
    "entry": "dir1",
@@ -645,6 +730,40 @@
    "expect": {
     "oracle": "account_dir_owner",
     "helper": "account_dir_owner"
+   }
+  },
+  {
+   "id": "c-dir1-0750-root-owner",
+   "provider": "claude_cli",
+   "entry": "dir1",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0750",
+    "owner": "root"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
+   }
+  },
+  {
+   "id": "c-dir1-0755-other-owner",
+   "provider": "claude_cli",
+   "entry": "dir1",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0755",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
    }
   },
   {
@@ -883,6 +1002,57 @@
    "expect": {
     "oracle": "auth_owner",
     "helper": "auth_owner"
+   }
+  },
+  {
+   "id": "c-auth-dir-0755",
+   "provider": "claude_cli",
+   "entry": "auth",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0755",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "auth_not_file",
+    "helper": "auth_not_file"
+   }
+  },
+  {
+   "id": "c-auth-0644-other-owner",
+   "provider": "claude_cli",
+   "entry": "auth",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "file",
+    "mode": "0644",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "auth_mode",
+    "helper": "auth_mode"
+   }
+  },
+  {
+   "id": "c-auth-0644-root-owner",
+   "provider": "claude_cli",
+   "entry": "auth",
+   "owner_uid": 1101,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "file",
+    "mode": "0644",
+    "owner": "root"
+   },
+   "expect": {
+    "oracle": "auth_mode",
+    "helper": "auth_mode"
    }
   },
   {
@@ -1186,6 +1356,57 @@
    }
   },
   {
+   "id": "g-ancestor-account-no-traverse-0600",
+   "provider": "agy_cli",
+   "entry": "ancestor",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0600",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "ancestor_mode",
+    "helper": "ancestor_owner"
+   }
+  },
+  {
+   "id": "g-ancestor-account-no-traverse-0655",
+   "provider": "agy_cli",
+   "entry": "ancestor",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0655",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "ancestor_mode",
+    "helper": "ancestor_owner"
+   }
+  },
+  {
+   "id": "g-ancestor-other-owner-0777",
+   "provider": "agy_cli",
+   "entry": "ancestor",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0777",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "ancestor_owner",
+    "helper": "ancestor_owner"
+   }
+  },
+  {
    "id": "g-home-0700",
    "provider": "agy_cli",
    "entry": "home",
@@ -1373,6 +1594,40 @@
    }
   },
   {
+   "id": "g-home-file-0644",
+   "provider": "agy_cli",
+   "entry": "home",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "file",
+    "mode": "0644",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "account_dir_not_dir",
+    "helper": "account_dir_not_dir"
+   }
+  },
+  {
+   "id": "g-home-0755-other-owner",
+   "provider": "agy_cli",
+   "entry": "home",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0755",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
+   }
+  },
+  {
    "id": "g-dir1-0700",
    "provider": "agy_cli",
    "entry": "dir1",
@@ -1526,6 +1781,40 @@
    }
   },
   {
+   "id": "g-dir1-0750-root-owner",
+   "provider": "agy_cli",
+   "entry": "dir1",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0750",
+    "owner": "root"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
+   }
+  },
+  {
+   "id": "g-dir1-0755-other-owner",
+   "provider": "agy_cli",
+   "entry": "dir1",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0755",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
+   }
+  },
+  {
    "id": "g-dir2-0700",
    "provider": "agy_cli",
    "entry": "dir2",
@@ -1676,6 +1965,40 @@
    "expect": {
     "oracle": "account_dir_owner",
     "helper": "account_dir_owner"
+   }
+  },
+  {
+   "id": "g-dir2-0750-root-owner",
+   "provider": "agy_cli",
+   "entry": "dir2",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0750",
+    "owner": "root"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
+   }
+  },
+  {
+   "id": "g-dir2-0755-other-owner",
+   "provider": "agy_cli",
+   "entry": "dir2",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0755",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "account_dir_mode",
+    "helper": "account_dir_mode"
    }
   },
   {
@@ -1914,6 +2237,57 @@
    "expect": {
     "oracle": "auth_owner",
     "helper": "auth_owner"
+   }
+  },
+  {
+   "id": "g-auth-dir-0755",
+   "provider": "agy_cli",
+   "entry": "auth",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "dir",
+    "mode": "0755",
+    "owner": "account"
+   },
+   "expect": {
+    "oracle": "auth_not_file",
+    "helper": "auth_not_file"
+   }
+  },
+  {
+   "id": "g-auth-0644-other-owner",
+   "provider": "agy_cli",
+   "entry": "auth",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "file",
+    "mode": "0644",
+    "owner": "other"
+   },
+   "expect": {
+    "oracle": "auth_mode",
+    "helper": "auth_mode"
+   }
+  },
+  {
+   "id": "g-auth-0644-root-owner",
+   "provider": "agy_cli",
+   "entry": "auth",
+   "owner_uid": 1102,
+   "state": {
+    "exists": true,
+    "symlink": false,
+    "kind": "file",
+    "mode": "0644",
+    "owner": "root"
+   },
+   "expect": {
+    "oracle": "auth_mode",
+    "helper": "auth_mode"
    }
   },
   {

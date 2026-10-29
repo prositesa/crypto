@@ -165,7 +165,11 @@ def test_every_row_gives_its_oracle_code(row: Row, monkeypatch: pytest.MonkeyPat
 
 
 def test_the_helper_differs_from_the_oracle_only_on_an_account_owned_ancestor() -> None:
-    """Design P78-2 D1 item 1: the union rule; nothing else may differ (P78-4 pins the helper)."""
+    """Design P78-2 D1 item 1: the union rule; nothing else may differ (P78-4 pins the helper).
+
+    The helper refuses every ancestor root does not own by its owner, before any mode: so an
+    account-owned ancestor the oracle accepts, and one the oracle refuses for its mode (no
+    traverse bit for its owner), are both ``ancestor_owner`` for the helper."""
     differing = []
     for row in ROWS:
         expect = row["expect"]
@@ -173,12 +177,18 @@ def test_the_helper_differs_from_the_oracle_only_on_an_account_owned_ancestor() 
         if expect["oracle"] != expect["helper"]:
             differing.append(row)
     assert differing
+    oracles = set()
     for row in differing:
         state = row["state"]
         assert isinstance(state, dict)
         assert row["entry"] == "ancestor"
         assert state["owner"] == "account"
-        assert row["expect"] == {"oracle": None, "helper": "ancestor_owner"}
+        expect = row["expect"]
+        assert isinstance(expect, dict)
+        assert expect["helper"] == "ancestor_owner"
+        assert expect["oracle"] in {None, "ancestor_mode"}
+        oracles.add(expect["oracle"])
+    assert oracles == {None, "ancestor_mode"}
     accounts = [
         row
         for row in ROWS
@@ -243,6 +253,37 @@ def test_the_states_the_design_names_are_rows(provider: ProviderId) -> None:
         row for row in ROWS if row["provider"] == provider.value and row["entry"] == "account_uid"
     ]
     assert [row["owner_uid"] for row in uid_rows] == [0]
+
+
+@pytest.mark.parametrize("provider", list(ACCOUNT_UID))
+def test_rows_with_two_faults_pin_the_order_of_each_judges_checks(provider: ProviderId) -> None:
+    """A row with one fault cannot tell a judge's check order; the helper parity test (P78-4)
+    must also give the same code when an entry has two faults: the kind before the mode, the
+    mode before the owner, an ancestor's owner before its mode, and an account-owned ancestor
+    without its owner's traverse bit (``0655`` gives others one) refused."""
+    dirs = ("dir1",) if provider is ProviderId.CLAUDE_CLI else ("dir1", "dir2")
+    needed = {
+        ("ancestor", "dir", "0777", "other"): "ancestor_owner",
+        ("ancestor", "dir", "0600", "account"): "ancestor_mode",
+        ("ancestor", "dir", "0655", "account"): "ancestor_mode",
+        ("home", "file", "0644", "account"): "account_dir_not_dir",
+        ("home", "dir", "0755", "other"): "account_dir_mode",
+        ("auth", "dir", "0755", "account"): "auth_not_file",
+        ("auth", "file", "0644", "other"): "auth_mode",
+        ("auth", "file", "0644", "root"): "auth_mode",
+    }
+    for entry in dirs:
+        needed[(entry, "dir", "0750", "root")] = "account_dir_mode"
+        needed[(entry, "dir", "0755", "other")] = "account_dir_mode"
+    found = {}
+    for row in ROWS:
+        state, expect = row["state"], row["expect"]
+        if row["provider"] == provider.value and isinstance(state, dict):
+            assert isinstance(expect, dict)
+            key = (row["entry"], state["kind"], state["mode"], state["owner"])
+            found[key] = expect["oracle"]
+    for key, oracle in needed.items():
+        assert found.get(key) == oracle, key
 
 
 # --- the same refusals through real lstat calls (Linux, files owned by the test uid) ---------

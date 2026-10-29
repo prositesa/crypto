@@ -993,6 +993,7 @@ def test_a_version1_add_stays_readable_and_shows_its_add_time_chip(tmp_path: Pat
         assert found is not None
         assert (found.plan, found.terms_status) == (None, TermsStatus.UNCLEAR)
         applied(activate(controller, legacy))
+        assert rows(journal)[-1].terms_status is TermsStatus.UNCLEAR
         enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
         assert type(controller.handle(enable)) is aw.AdminStateV2
         assert rows(journal)[-1].terms_status is TermsStatus.UNCLEAR

@@ -793,12 +793,13 @@ class BrainAdmin:
         row = None if active is None else book.account(provider, active.account_id)
         if row is None or row.removed_utc_ns is not None or row.terms_status is None:
             raise ActionRefusedError("TERMS_RECORD_REQUIRED")
-        if row.plan is not None and terms_of(provider, row.plan) is None:
+        if row.plan is None:
+            # A version1 add journaled no plan: its add-time chip is all that was shown.
+            return row.account_id, row.terms_status
+        register = terms_of(provider, row.plan)
+        if register is None:
             raise ActionRefusedError("TERMS_RECORD_REQUIRED")
-        shown = _shown_terms(row)
-        if shown is None:
-            raise ActionRefusedError("TERMS_RECORD_REQUIRED")
-        return row.account_id, shown
+        return row.account_id, register.status
 
     def _action_reply(
         self,

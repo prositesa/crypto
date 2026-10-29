@@ -48,11 +48,15 @@ WEBSOCKET_LIBRARIES = frozenset(
         "_socket", "_ssl", "anyio", "sniffio", "wsproto", "trio", "selectors", "ctypes",
     }
 )  # fmt: skip
+# trader.obs (Phase 18 FN15, .cache/p17-design/PLAN.md) is a core package like the others: every
+# contract built from this list binds it as a source or forbids it to the pure packages (review of
+# PR #27). A later task that needs a pure package to import it names that opening itself.
 CORE_PACKAGES = frozenset(
     {
         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
         "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
         "trader.plans", "trader.agent", "trader.tools", "trader.learn", "trader.admin",
+        "trader.obs",
     }
 )  # fmt: skip
 # AR-D-08-MD: the market-data hub imports the L0 ports of trader_domain and its own modules, and no
@@ -93,7 +97,7 @@ SB03_SOURCES = (
     | {
         "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
         "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim",
-        "trader.admin.ctl", "trader.obs",
+        "trader.admin.ctl",
     }
 )  # fmt: skip
 
@@ -130,8 +134,6 @@ P5_TRADE_FACE_SOURCES = (
     | frozenset(f"{name}.**" for name in CORE_PACKAGES - {"trader.sys"})
 ) | {
     "trader",
-    "trader.obs",
-    "trader.obs.**",
     "trader.sys",
     "trader.sys.preflight",
     "trader.sys.marketcheck",

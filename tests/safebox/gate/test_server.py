@@ -359,6 +359,21 @@ def test_root_sock_serves_only_root_and_only_registered_verbs() -> None:
     assert [row for row in events.rows if row[1]["uid"] == 1001]
 
 
+def test_a_failing_handler_closes_only_its_connection_and_is_recorded() -> None:
+    def failing(_lease: AcceptedConnection) -> None:
+        raise RuntimeError("handler defect")
+
+    events = Events()
+    watched = Watched(failing)
+    with listening("sbox.sock", watched, events) as (listener, target):
+        with peer(1001, target):
+            assert watched.done.acquire(timeout=10)
+            assert wait_until(lambda: listener.connection_count == 0)
+        with peer(1001, target):
+            assert watched.done.acquire(timeout=10)  # the listener still accepts
+    assert events.rows == [("HANDLER_FAILED", {"socket": "sbox.sock"})] * 2
+
+
 def test_root_handlers_only_for_verbs_of_roots_row() -> None:
     with pytest.raises(ServerError, match="outside"):
         root_handlers({"gate.write": lambda payload: payload})

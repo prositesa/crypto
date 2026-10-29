@@ -19,7 +19,7 @@ from tests.safebox.gate.fakes import (
 )
 from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode, RefusalKind
-from trader_safebox.gate.clock import ExchangeClocks
+from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.conn import decode_write, encode_reply
 from trader_safebox.gate.journal import Journal, StatusKind, WriteKey, WriteState
 from trader_safebox.gate.server import (
@@ -283,6 +283,31 @@ def test_a_429_answer_pauses_cores_weight_bearing_lanes(tmp_path: Path) -> None:
     assert refusal(coin)[0] is GuardCode.WEIGHT  # dapi weight 1, in the one Binance pool
     zero = gate.pipeline.handle(reduce_close(own_id("cls", 3)), role="core")
     assert zero.outcome is GateOutcomeKind.SENT  # weight-0 reduce-only placements continue
+
+
+def test_an_offset_lost_after_the_row_is_not_ready_clock_and_not_sent(tmp_path: Path) -> None:
+    class Racing(ExchangeClocks):
+        def sign_basis_ms(self, venue: Venue) -> int:  # noqa: ARG002
+            raise ClockError("clock offset unknown")
+
+    clock = FakeClock()
+    racing = Racing(clock, lambda _venue: None)
+    for venue in Venue:
+        racing.add_sample(
+            venue,
+            server_ms=clock.utc_ns // 1_000_000,
+            sent_utc_ns=clock.utc_ns,
+            received_utc_ns=clock.utc_ns,
+            sent_mono_ns=clock.mono_ns,
+            received_mono_ns=clock.mono_ns,
+        )
+    gate = make_gate(tmp_path, clock=clock, clocks=racing)
+    request = reduce_close()
+    outcome = gate.pipeline.handle(request, role="core")
+    assert (outcome.outcome, outcome.not_ready) == (GateOutcomeKind.NOT_READY, NotReadyReason.CLOCK)
+    assert gate.dispatcher.sent == []
+    assert states(tmp_path) == ["INTENT", "NOT_SENT"]
+    assert gate.journal.status(request.client_id, BOOT_A).kind is StatusKind.NEVER_SENT
 
 
 def test_journal_failure_aborts_before_anything_is_signed(tmp_path: Path) -> None:

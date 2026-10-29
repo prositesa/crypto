@@ -89,6 +89,25 @@ def test_the_self_test_passes_on_the_image_and_reports_fixed_codes(tmp_path: Pat
     assert selftest.run(ledger_path=ledger_path, clock=clock).failures == ("LEDGER",)
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux /proc")
+@pytest.mark.parametrize(
+    ("check", "code"),
+    [
+        ("_matrix", "PEER_MATRIX"),
+        ("_allowlist", "ALLOWLIST"),
+        ("_ceilings", "CEILINGS"),
+        ("_codec", "CODEC_KAT"),
+        ("_descriptors", "FD_HEADROOM"),
+    ],
+)
+def test_each_failed_check_names_its_fixed_code(
+    check: str, code: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(selftest, check, lambda: False)
+    report = selftest.run()
+    assert (report.ok, report.failures) == (False, (code,))
+
+
 @pytest.mark.parametrize(
     "argv", [[], ["serve", "--state", "elsewhere"], ["bogus"], ["selftest", "x"]]
 )

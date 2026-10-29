@@ -1,0 +1,77 @@
+{
+  "status": "GREEN_EXACT_LEGACY_TYPE_NARROWING_INVERSE_AND_PROTECTED_SOURCE_AST_NOT_FUNCTIONAL_READY",
+  "legacy7": {
+    "tests/unit/risk/test_memory_store.py": {
+      "old_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "current_sha256": "001adebfc0313dd59edde81c8c76ecfe7f19f94e22ca8cfbf24ca9eb28547d01",
+      "entire_module_AST_inverse_exact": true,
+      "all_original_assertions_payloads_params_casecounts_held": true
+    },
+    "tests/unit/risk/test_verify_independence.py": {
+      "old_sha256": "fe0d33401e002e0eb2744b55846ed71f43e37fa704f5c4ec3cf2fc5ebe7a164b",
+      "current_sha256": "719c8075a1e7216e4285c1d9ad5d65b97317d91c17f028eb82d98614ff831dd2",
+      "entire_module_AST_inverse_exact": true,
+      "all_original_assertions_payloads_params_casecounts_held": true
+    },
+    "tests/unit/risk/test_paper_fee_model.py": {
+      "old_sha256": "bc9124765d6abe852899e0fda4f98ac780cf14b923f8f59ceaf189df90b8c332",
+      "current_sha256": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40",
+      "entire_module_AST_inverse_exact": true,
+      "all_original_assertions_payloads_params_casecounts_held": true
+    },
+    "tests/unit/risk/test_reservation_factory.py": {
+      "old_sha256": "57bef714b6ed34f8584639b0d9e9cf02bc32f63c4d79ca75cd160d36d7eb18c7",
+      "current_sha256": "85784f2c3e0857ce29d3aa4d3dddfdf7b3a596c87b6d1f058ae5e7952080d0d3",
+      "entire_module_AST_inverse_exact": true,
+      "all_original_assertions_payloads_params_casecounts_held": true
+    },
+    "tests/unit/risk/test_cash_requirement.py": {
+      "old_sha256": "5cef35a897de2e1f3b04834f2636c6c78313355657b4f1c75a167c29b8c5a38f",
+      "current_sha256": "79827a679614056034eb1bdf71e3b42b0b4053d74d2020847b5b300f7bfeca89",
+      "entire_module_AST_inverse_exact": true,
+      "all_original_assertions_payloads_params_casecounts_held": true
+    },
+    "tests/unit/risk/test_cash_memory.py": {
+      "old_sha256": "e25a5e251cc926205b7347472757ec4b92efd45928f784754223c1f8a376a86b",
+      "current_sha256": "b6978d36946232d45a103f1098c169edac672bea5243420719d91ec68df2eab1",
+      "entire_module_AST_inverse_exact": true,
+      "all_original_assertions_payloads_params_casecounts_held": true
+    },
+    "tests/unit/risk/test_r11_context_v2.py": {
+      "old_sha256": "6d424bb6505ad94f8c718908444003c31744eb3094f09eb4845cd48628719001",
+      "current_sha256": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db",
+      "entire_module_AST_inverse_exact": true,
+      "all_original_assertions_payloads_params_casecounts_held": true
+    }
+  },
+  "all_old_replay_definition_count": 25,
+  "all_old_replay_definitions_inverse_exact": true,
+  "only_old_replay_addition": "_Payload._legacy_inputs_only exact literal, old20-ASTbaseline test extended without changing original baseline",
+  "original_Engine_reference_Decimal_retained_in_Policy": true,
+  "no_new_reference_ratio_or_globalPolicy_numeric_change": true,
+  "protected_original_definition_ASTs": {
+    "src/trader/risk/cash.py": [
+      "PayingPool",
+      "_fraction",
+      "_native_ceiling",
+      "_budget",
+      "OpeningCashRequirement"
+    ],
+    "src/trader/risk/reservations.py": [
+      "_native_margin",
+      "lifecycle_transition"
+    ],
+    "src/trader/risk/memory_store.py": [
+      "MemoryRiskRepository",
+      "NativeRiskRepository",
+      "_Root",
+      "_Book",
+      "_states",
+      "_audit",
+      "_state",
+      "CashPublication"
+    ]
+  },
+  "native": 0,
+  "limitations": "Source/static proof only; complete quiet actualpath preflight and governed Linux affected packet pending."
+}

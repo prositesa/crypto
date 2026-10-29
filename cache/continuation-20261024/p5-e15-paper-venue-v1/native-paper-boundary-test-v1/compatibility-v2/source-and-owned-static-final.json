@@ -1,0 +1,169 @@
+{
+  "status": "OWNED_TESTS_AST_RUFF_AND_PARTIAL_STRICT_TYPES_GREEN_FUNCTIONAL_NATIVE0",
+  "claim": "f91a9f6b97097a9e414df56906862af0c067f97e1b993270ef2341aface085f3",
+  "branch_claim": "1dae27dec9fc738b9fe1e72d7a4d4e94925bb172",
+  "files": {
+    "tests/unit/ctl/test_paper_fee_wiring.py": {
+      "old_sha256": "36cee57a2cf6aca61232894e6ef35702fe0f438d14150bf5ffa47fa85a444bcf",
+      "new_sha256": "d1140ce451ad72005f7dbcfd2e2df8e19ba12b7c628cbcfd44489ff578ce8972",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 194,
+      "original_parametrize_ASTs_held": 8,
+      "only_added_type_assertions": [
+        "type(flat[5].guard) is GuardFacts",
+        "type(original[5].guard) is GuardFacts"
+      ],
+      "added_imports": [
+        [
+          "trader_domain.guard_wire",
+          "GuardFacts",
+          null,
+          0
+        ]
+      ]
+    },
+    "tests/unit/ctl/test_paper_guard_wiring.py": {
+      "old_sha256": "6dea87f761768935fbd9b4018846d2d0560ba72341429165eb972fbe36652563",
+      "new_sha256": "ed93ee122839e7a085732c408bc43359caedeb418c46b2fd5d0c6dd73ce62ddf",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 236,
+      "original_parametrize_ASTs_held": 6,
+      "only_added_type_assertions": [
+        "type(reference) is Decimal"
+      ],
+      "added_imports": []
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "old_sha256": "a535939cbcae90bbec09e391b1e069f4e3baac1dcfc10f4104c52ed78f273975",
+      "new_sha256": "f22efccdda6205dd1f04198ce752232fe17612672ec3686eb4e113589b10ecd2",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 199,
+      "original_parametrize_ASTs_held": 11,
+      "only_added_type_assertions": [
+        "policy.guard is None or type(policy.guard) is GuardFacts"
+      ],
+      "added_imports": [
+        [
+          "trader_domain.guard_wire",
+          "GuardFacts",
+          null,
+          0
+        ]
+      ]
+    },
+    "tests/unit/risk/test_collector.py": {
+      "old_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "new_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 293,
+      "original_parametrize_ASTs_held": 16,
+      "only_added_type_assertions": [
+        "case[5].guard is None or type(case[5].guard) is GuardFacts",
+        "policy.guard is None or type(policy.guard) is GuardFacts",
+        "type(account) is AccountState",
+        "type(case[1].accounts[0]) is AccountState",
+        "type(policy.guard) is GuardFacts"
+      ],
+      "added_imports": [
+        [
+          "trader_domain.guard_wire",
+          "GuardFacts",
+          null,
+          0
+        ]
+      ]
+    },
+    "tests/unit/risk/test_guard_selection.py": {
+      "old_sha256": "2d9a0a5a47214186aa6498b09fee9640e6f4e7fe759620884dae84f550524df9",
+      "new_sha256": "a5eac97940ee070ac0f0877c55c2c9db9f9a6d63830f0661a21ffd513a300bbc",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 198,
+      "original_parametrize_ASTs_held": 19,
+      "only_added_type_assertions": [
+        "policy.guard is None or type(policy.guard) is GuardFacts",
+        "policy.guard is None or type(policy.guard) is GuardFacts",
+        "type(policy.guard) is GuardFacts",
+        "type(policy.guard) is GuardFacts",
+        "type(policy.guard) is GuardFacts",
+        "type(policy.guard) is GuardFacts",
+        "type(snapshot) is GuardFacts",
+        "type(snapshot) is GuardFacts"
+      ],
+      "added_imports": []
+    },
+    "tests/unit/risk/test_paper_native_boundaries.py": {
+      "old_sha256": "f513a8756ec46a7880e1a4478cf65d369d5cdfc680416f0e89f3318a867f5eee",
+      "new_sha256": "eef89a239dfb66192449084e20b1a62a68244d21f30aa98363c1b0b9a0f1f7f2",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 106,
+      "original_parametrize_ASTs_held": 0,
+      "only_added_type_assertions": [
+        "type(restored.payload.decision.inputs.accounts[0]) is PaperAccountState",
+        "type(restored.payload.decision.inputs.accounts[0]) is PaperAccountState"
+      ],
+      "added_imports": []
+    },
+    "tests/unit/risk/test_portfolio.py": {
+      "old_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "new_sha256": "b7d8f68d34869b23ec691b527519212422e7111176b144304c54dcc0c7122ccb",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 37,
+      "original_parametrize_ASTs_held": 1,
+      "only_added_type_assertions": [
+        "type(paper) is AccountState"
+      ],
+      "added_imports": [
+        [
+          "trader_domain.risk_inputs",
+          "AccountState",
+          null,
+          0
+        ]
+      ]
+    },
+    "tests/unit/risk/test_virtual_account.py": {
+      "old_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "new_sha256": "ba2a97bc73c38fc53ada633ec5c4e7524c7cded4af11a921f106fa71c6795134",
+      "whole_AST_inverse": true,
+      "old_assertions_held": 149,
+      "original_parametrize_ASTs_held": 15,
+      "only_added_type_assertions": [
+        "type(pools['USDT'].margin_balance) is Decimal",
+        "type(venue.pools[0].margin_balance) is Decimal",
+        "type(venue.pools[0].wallet_balance) is Decimal"
+      ],
+      "added_imports": []
+    }
+  },
+  "boundary_selectors": [
+    "tests/unit/risk/test_paper_native_boundaries.py::test_priced_inverse_pending_preserves_exact403_available_cash_and_working_identity",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_original_flow_retains_nonterminating_nav_without_scalar_proxy_in_gr1_and_v3",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_original_healthy_negative_collateral_and_complete_position_survive_native_v3",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference"
+  ],
+  "boundary_cases": 6,
+  "all_legacy_values_assertions_seeds_limits_ids_case_parameter_ASTs_preserved": true,
+  "new_boundary_only_2_exact_PaperAccountState_narrowings_and_equivalent_empty_tuple_split": true,
+  "static": {
+    "ruff8_check_and_format_exit": 0,
+    "partial_strict_first8": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-boundary-test-v1\\compatibility-v2\\static-first.json",
+      "sha256": "a208af29375d249541f7ed819f362d309c4822ef5b34c8e501affb345d63c5e8",
+      "result": "7files had no errors; one newly added redundant-expr guard assertion retained as RED"
+    },
+    "only_failed_guard_final": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-boundary-test-v1\\compatibility-v2\\static-guard-final.json",
+      "sha256": "329ed6568b373f61c47f0c6d344fce6289bb60dcd506e2bfadcebe0449fc3e24",
+      "exit": 0
+    },
+    "mode": "strict --follow-imports=silent on exactownedtests only; authoritative full originalscope still Root pending"
+  },
+  "constraints": {
+    "product_Git_HANDOFF_edits": 0,
+    "Any_cast_ignore_or_config_additions": 0,
+    "functional_or_native_runs": 0
+  },
+  "next": "Root reviews own new6 boundary tests, then one coordinated whole-static/pure window; no old cohort/native replay or source acceptance inferred."
+}

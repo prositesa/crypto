@@ -1,0 +1,91 @@
+{
+  "qualification": "STATIC_LITERAL_DELTA_AND_PAYLOAD_CASE_PRESERVATION_ONLY",
+  "claim": "f91a9f6b",
+  "files": {
+    "src/trader/risk/settlement.py": {
+      "before": "89379e8c3bd136344443570b4a94989b74d617b8b0ab58c9356b8f9a44c8c718",
+      "after": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+      "all_old_definition_asts_after_literal_inverse": 8,
+      "old_test_function_count_held": 0,
+      "removed_only_new_exact_typenarrow_assertions": 0
+    },
+    "tests/unit/risk/test_verify_gates.py": {
+      "before": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+      "after": "575727ff2d76c28a90494c4d9e374cc10b76cb7a2beefb4dd7e499b151bca241",
+      "all_old_definition_asts_after_literal_inverse": 23,
+      "old_test_function_count_held": 20,
+      "removed_only_new_exact_typenarrow_assertions": 1
+    },
+    "tests/unit/risk/test_families.py": {
+      "before": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+      "after": "99d4e3a78866414ad36a2fbbf93eea195ed741585b7f5a288ce3173fef744284",
+      "all_old_definition_asts_after_literal_inverse": 20,
+      "old_test_function_count_held": 17,
+      "removed_only_new_exact_typenarrow_assertions": 3
+    },
+    "tests/unit/risk/test_engine_mutation_guards.py": {
+      "before": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "after": "645149f0d87f8db937ba2db7d126d79d92ec803ca6f66ec9920c2d86c45649b7",
+      "all_old_definition_asts_after_literal_inverse": 24,
+      "old_test_function_count_held": 16,
+      "removed_only_new_exact_typenarrow_assertions": 2
+    },
+    "tests/unit/risk/test_engine_final_controls.py": {
+      "before": "6ad6fbd2fc89fcbb95d15b8f99a8c4b5f1013d523792220cf9336eedb08bda0f",
+      "after": "4ec72dfaa02b269e80cd21166476b3b1eb4e406e9c928e3db7513f23a067584e",
+      "all_old_definition_asts_after_literal_inverse": 5,
+      "old_test_function_count_held": 3,
+      "removed_only_new_exact_typenarrow_assertions": 1
+    },
+    "tests/unit/risk/test_engine_budget_controls.py": {
+      "before": "3d2e2c2197c9f11dc52822a359714745ff883438443ad6d5b77b769c8958df24",
+      "after": "d5acb06964172def01f54e248faf9a9f8ffe0ad93f9922b47716953657ea08f8",
+      "all_old_definition_asts_after_literal_inverse": 13,
+      "old_test_function_count_held": 9,
+      "removed_only_new_exact_typenarrow_assertions": 1
+    },
+    "tests/unit/risk/test_engine_boundaries.py": {
+      "before": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186",
+      "after": "a068d9d75ca30c1be9934f06f66049bb1f37b5ea92a39b0d1d51c0cec739916b",
+      "all_old_definition_asts_after_literal_inverse": 19,
+      "old_test_function_count_held": 16,
+      "removed_only_new_exact_typenarrow_assertions": 1
+    },
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "before": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+      "after": "96a67021c44b4197c2838bb135c6dc126d478e6fccf02a90922d7b457f368076",
+      "all_old_definition_asts_after_literal_inverse": 44,
+      "old_test_function_count_held": 18,
+      "removed_only_new_exact_typenarrow_assertions": 6
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py": {
+      "before": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "after": "ecc41d53f69609eec001e6365ae77aa89b7077b8461f540ca5c28b737d6b2d60",
+      "all_old_definition_asts_after_literal_inverse": 21,
+      "old_test_function_count_held": 16,
+      "removed_only_new_exact_typenarrow_assertions": 1
+    },
+    "tests/unit/risk/test_hardening_arithmetic.py": {
+      "before": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "after": "4a2a694e85b83152a72a47c7c4310576fd3746bbab8494121fc73996e62ddc68",
+      "all_old_definition_asts_after_literal_inverse": 21,
+      "old_test_function_count_held": 15,
+      "removed_only_new_exact_typenarrow_assertions": 1
+    },
+    "tests/unit/risk/test_engine_recheck.py": {
+      "before": "89f4416d4303fde76c9fad16e9f4f626b2e388f1362187a91a38acbaba6479d4",
+      "after": "ac7b0fdba7829acdfbde8656348fd0d53f3a09ac83bb5146ce8ed067e32d1e0d",
+      "all_old_definition_asts_after_literal_inverse": 106,
+      "old_test_function_count_held": 40,
+      "removed_only_new_exact_typenarrow_assertions": 4
+    },
+    "tests/unit/ctl/test_risk_command.py": {
+      "before": "55a76692854c47c916753daaec94f5bfc3bcc5161fa4238e04724fbe7268a82c",
+      "after": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+      "all_old_definition_asts_after_literal_inverse": 92,
+      "old_test_function_count_held": 69,
+      "removed_only_new_exact_typenarrow_assertions": 0
+    }
+  },
+  "all_original_math_payloads_assertions_and_parametrize_ASTs_held": true
+}

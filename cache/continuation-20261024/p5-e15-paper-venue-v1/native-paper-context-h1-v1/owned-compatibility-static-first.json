@@ -1,0 +1,72 @@
+{
+  "status": "OWNED_COMPATIBILITY_BATCH_STATIC_AUTHORING_NOT_FROZEN_FUNCTIONAL_ACCEPTANCE",
+  "pins": {
+    "src/trader_domain/risk_replay.py": "38544108601767a387108afd5c40c95de44005e8ba911ff610e4ee8318ee9c58",
+    "src/trader/risk/reservations.py": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7",
+    "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+    "src/trader/risk/memory_store.py": "cbc517c05e336ee65c5b13bf800a17396d913ceace59172c59e14b6ae5c44843",
+    "tests/unit/risk/test_paper_native_context.py": "59cd665a25f03f071b331ca3dce1f0a0b61ed98bdb7d86a82b44b685b3f3b405",
+    "tests/unit/risk/test_r11_context_v2.py": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db",
+    "tests/unit/risk/test_memory_store.py": "001adebfc0313dd59edde81c8c76ecfe7f19f94e22ca8cfbf24ca9eb28547d01",
+    "tests/unit/risk/test_verify_independence.py": "719c8075a1e7216e4285c1d9ad5d65b97317d91c17f028eb82d98614ff831dd2",
+    "tests/unit/risk/test_paper_fee_model.py": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40",
+    "tests/unit/risk/test_reservation_factory.py": "85784f2c3e0857ce29d3aa4d3dddfdf7b3a596c87b6d1f058ae5e7952080d0d3",
+    "tests/unit/risk/test_cash_requirement.py": "79827a679614056034eb1bdf71e3b42b0b4053d74d2020847b5b300f7bfeca89",
+    "tests/unit/risk/test_cash_memory.py": "b6978d36946232d45a103f1098c169edac672bea5243420719d91ec68df2eab1"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/risk_replay.py",
+        "src/trader/risk/reservations.py",
+        "src/trader/risk/cash.py",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_paper_native_context.py",
+        "tests/unit/risk/test_r11_context_v2.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_paper_fee_model.py",
+        "tests/unit/risk/test_reservation_factory.py",
+        "tests/unit/risk/test_cash_requirement.py",
+        "tests/unit/risk/test_cash_memory.py"
+      ],
+      "exit": 1,
+      "stdout": "superfluous-else-return: [*] Unnecessary `else` after `return` statement\n   --> tests\\unit\\risk\\test_paper_native_context.py:319:5\n    |\n317 |             record_at_utc_ns=case[1].now_utc_ns,\n318 |         )\n319 |     else:\n    |     ^^^^\n320 |         return DecisionContextV2.capture(\n321 |             *case[:5],\n    |\nhelp: Remove unnecessary `else`\n    |\n318 |         )\n    -     else:\n    -         return DecisionContextV2.capture(\n    -             *case[:5],\n    -             policy,\n    -             original_ceiling=policy.ceiling,\n    -             original_guard=None,\n    -             expected_answer=evaluate(*case),\n    -             release_sha256=RELEASE,\n    -             record_prev_hash=GENESIS_HASH,\n    -             record_at_utc_ns=case[1].now_utc_ns,\n    -         )\n319 +     return DecisionContextV2.capture(\n320 +         *case[:5],\n321 +         policy,\n322 +         original_ceiling=policy.ceiling,\n323 +         original_guard=None,\n324 +         expected_answer=evaluate(*case),\n325 +         release_sha256=RELEASE,\n326 +         record_prev_hash=GENESIS_HASH,\n327 +         record_at_utc_ns=case[1].now_utc_ns,\n328 +     )\n329 |\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\mypy-compatibility-batch",
+        "src/trader_domain/risk_replay.py",
+        "src/trader/risk/reservations.py",
+        "src/trader/risk/cash.py",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_paper_native_context.py",
+        "tests/unit/risk/test_r11_context_v2.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_paper_fee_model.py",
+        "tests/unit/risk/test_reservation_factory.py",
+        "tests/unit/risk/test_cash_requirement.py",
+        "tests/unit/risk/test_cash_memory.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 12 source files\n",
+      "stderr": ""
+    }
+  ],
+  "native": 0
+}

@@ -1,0 +1,36 @@
+{
+  "qualification": "CHANGED_OWNED13_AUTHORING_STATIC_ONLY_NOT_ACCEPTANCE",
+  "exit": 1,
+  "stdout": "tests\\unit\\risk\\test_paper_native_inputs.py:333: error: Incompatible types in assignment (expression has type \"str | int | bool | bytes | None\", variable has type \"str\")  [assignment]\nFound 1 error in 1 file (checked 13 source files)\n",
+  "stderr": "",
+  "before": {
+    "src/trader/risk/settlement.py": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+    "tests/unit/risk/test_verify_gates.py": "575727ff2d76c28a90494c4d9e374cc10b76cb7a2beefb4dd7e499b151bca241",
+    "tests/unit/risk/test_families.py": "99d4e3a78866414ad36a2fbbf93eea195ed741585b7f5a288ce3173fef744284",
+    "tests/unit/risk/test_engine_mutation_guards.py": "645149f0d87f8db937ba2db7d126d79d92ec803ca6f66ec9920c2d86c45649b7",
+    "tests/unit/risk/test_engine_final_controls.py": "4ec72dfaa02b269e80cd21166476b3b1eb4e406e9c928e3db7513f23a067584e",
+    "tests/unit/risk/test_engine_budget_controls.py": "d5acb06964172def01f54e248faf9a9f8ffe0ad93f9922b47716953657ea08f8",
+    "tests/unit/risk/test_engine_boundaries.py": "a068d9d75ca30c1be9934f06f66049bb1f37b5ea92a39b0d1d51c0cec739916b",
+    "tests/unit/risk/test_engine_limit_properties.py": "96a67021c44b4197c2838bb135c6dc126d478e6fccf02a90922d7b457f368076",
+    "tests/unit/risk/test_r10_gate_contracts.py": "ecc41d53f69609eec001e6365ae77aa89b7077b8461f540ca5c28b737d6b2d60",
+    "tests/unit/risk/test_hardening_arithmetic.py": "4a2a694e85b83152a72a47c7c4310576fd3746bbab8494121fc73996e62ddc68",
+    "tests/unit/risk/test_engine_recheck.py": "ac7b0fdba7829acdfbde8656348fd0d53f3a09ac83bb5146ce8ed067e32d1e0d",
+    "tests/unit/ctl/test_risk_command.py": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+    "tests/unit/risk/test_paper_native_engine_context.py": "5e7d6cbfd08f3cb5b18cdda9d0537de01879ddfbb2662f1f076c24637f1b2382"
+  },
+  "after": {
+    "src/trader/risk/settlement.py": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+    "tests/unit/risk/test_verify_gates.py": "575727ff2d76c28a90494c4d9e374cc10b76cb7a2beefb4dd7e499b151bca241",
+    "tests/unit/risk/test_families.py": "99d4e3a78866414ad36a2fbbf93eea195ed741585b7f5a288ce3173fef744284",
+    "tests/unit/risk/test_engine_mutation_guards.py": "645149f0d87f8db937ba2db7d126d79d92ec803ca6f66ec9920c2d86c45649b7",
+    "tests/unit/risk/test_engine_final_controls.py": "4ec72dfaa02b269e80cd21166476b3b1eb4e406e9c928e3db7513f23a067584e",
+    "tests/unit/risk/test_engine_budget_controls.py": "d5acb06964172def01f54e248faf9a9f8ffe0ad93f9922b47716953657ea08f8",
+    "tests/unit/risk/test_engine_boundaries.py": "a068d9d75ca30c1be9934f06f66049bb1f37b5ea92a39b0d1d51c0cec739916b",
+    "tests/unit/risk/test_engine_limit_properties.py": "96a67021c44b4197c2838bb135c6dc126d478e6fccf02a90922d7b457f368076",
+    "tests/unit/risk/test_r10_gate_contracts.py": "ecc41d53f69609eec001e6365ae77aa89b7077b8461f540ca5c28b737d6b2d60",
+    "tests/unit/risk/test_hardening_arithmetic.py": "4a2a694e85b83152a72a47c7c4310576fd3746bbab8494121fc73996e62ddc68",
+    "tests/unit/risk/test_engine_recheck.py": "ac7b0fdba7829acdfbde8656348fd0d53f3a09ac83bb5146ce8ed067e32d1e0d",
+    "tests/unit/ctl/test_risk_command.py": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+    "tests/unit/risk/test_paper_native_engine_context.py": "5e7d6cbfd08f3cb5b18cdda9d0537de01879ddfbb2662f1f076c24637f1b2382"
+  }
+}

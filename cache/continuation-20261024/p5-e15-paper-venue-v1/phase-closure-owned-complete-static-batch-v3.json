@@ -1,0 +1,55 @@
+{
+  "status": "AUTHORING_STATIC_16_FILES_QUALIFIED_WITH_FAILED_TEST_ONLY_REPAIR",
+  "fresh": [
+    {
+      "kind": "ruff_failed_file_only",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_failed_file_only",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "retained15staticInputs": {
+    "src/trader/risk/paper_financial.py": true,
+    "src/trader_domain/paper_financial.py": true,
+    "src/trader_domain/risk_inputs.py": true,
+    "src/trader_domain/risk_ports.py": true,
+    "src/trader/risk/inputs.py": true,
+    "src/trader_domain/risk_ceilings.py": true,
+    "src/trader_domain/risk_book.py": true,
+    "src/trader_domain/risk_evaluate.py": true,
+    "src/trader_domain/risk_verify.py": true,
+    "src/trader_domain/paper_cash.py": true,
+    "src/trader_domain/risk_aggregate.py": true,
+    "tests/unit/risk/engine_support.py": true,
+    "tests/unit/risk/gate_support.py": true,
+    "tests/unit/risk/strategies.py": true,
+    "tests/unit/risk/fakes.py": true
+  },
+  "originalwholeREDretained": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\phase-closure-owned-complete-static-batch-v2.json",
+  "sourcepins": {
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader_domain/paper_financial.py": "6ed2e214b59254bb138dc5503e581e69e0092302871485a0caa9dd09d4f95429",
+    "src/trader_domain/risk_inputs.py": "83b004827470075e4789ea524d50db70f43188664794a13a7f72de6daf0ca82c",
+    "src/trader_domain/risk_ports.py": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+    "src/trader/risk/inputs.py": "8b758968959ca63e7b643bb490bdfae3515057591a30b6b09637dc68f9aa147a",
+    "src/trader_domain/risk_ceilings.py": "a701e97ef4185e5e3435e2bf6966976b4a310dc5a7ff9cfa0f4fc88567481ba1",
+    "src/trader_domain/risk_book.py": "adda06edb8a09ab369864034b9df6b954e8dc28ea845d09dfabc8a56e652f131",
+    "src/trader_domain/risk_evaluate.py": "81b97b13482353811f9dc5d1ddfeb941ada1ef7c9fbb8ea92b34dd7b965cdcd4",
+    "src/trader_domain/risk_verify.py": "b678ef28f86fead6f83f48e224b8af83408cd72f154db3f66e0e341d27b10480",
+    "src/trader_domain/paper_cash.py": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296",
+    "tests/unit/risk/test_paper_native_inputs.py": "7ba63c924c5c327609dac328475b805d0c141ab267579c6dee79edec26df4db3",
+    "src/trader_domain/risk_aggregate.py": "d334659046ac203aa1ebf8e4f63e52c5a5321533581ff6824fa779e8cbb3b49c",
+    "tests/unit/risk/engine_support.py": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1",
+    "tests/unit/risk/gate_support.py": "a34a909ab4076d13ece80f209017659e7dbc8079327cc041bf6a5566456ea151",
+    "tests/unit/risk/strategies.py": "734c90410a94baf892de8ffbde246ee98fd82292508a86438f9a973d4e8cab13",
+    "tests/unit/risk/fakes.py": "3733ef3b318694e02392c450bfba068bb646ce5d144cd87c0ffd386cb77595c8"
+  },
+  "native": false,
+  "full_functional_path": false
+}

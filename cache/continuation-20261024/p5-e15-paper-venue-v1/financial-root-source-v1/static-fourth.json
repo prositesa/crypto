@@ -1,0 +1,80 @@
+{
+  "status": "WIP_STATIC_ONLY_NATIVE0",
+  "pins": {
+    "src/trader_domain/paper_financial.py": "0ca08187ec87b0cfdc49a46bf2575498958def6585e03f66adb9e7de25801f03",
+    "src/trader/risk/paper_financial.py": "d011d62189b83083ad1b325d2c5abf8a21bd51e05beae48703a143f1779b7a6f",
+    "src/trader/store/repos/paper_financial.py": "63b80d030524db04e7ad3adb55a8b15b9009d3d0b96235add9f7c5a82ad7a5db",
+    "src/trader/store/repos/paper.py": "6f8ec01c5dec9493d0e5f26d5620c343259e0c0218c6f967722ae41ae51b83bf",
+    "src/trader/adapters/paper/settings.py": "a18d22604bdc6f887770e5ff6ce4a78ed86f233f3b5ced579991829a60b48131",
+    "src/trader/adapters/paper/venue.py": "e8f5b85221067a7454a6ef5ac6b07e479407d991514ca783f62bec501a64ec65",
+    "tests/unit/paper/test_financial_root.py": "369f8936d474c81c0975b812fde0397b04388cdaba1a784de0794a5a62d7dc44",
+    "tests/unit/paper/test_financial_restart.py": "c50d571c1a8fe17ba9863563c00a28865e0d94feb34520c90fc2873e2c718189",
+    "tests/unit/paper/test_financial_guard.py": "8b869908d75d042330a9a97e259fcda7d30941b0203dbbfd5c4291c6574dcdf9"
+  },
+  "results": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "src/trader_domain/paper_financial.py",
+        "src/trader/risk/paper_financial.py",
+        "src/trader/store/repos/paper_financial.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/adapters/paper/settings.py",
+        "src/trader/adapters/paper/venue.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_restart.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"S608\",\n    \"end_location\": {\n      \"column\": 81,\n      \"row\": 312\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\tests\\\\unit\\\\paper\\\\test_financial_root.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 50,\n      \"row\": 312\n    },\n    \"message\": \"Possible SQL injection vector through string-based query construction\",\n    \"name\": \"hardcoded-sql-expression\",\n    \"noqa_row\": 312,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/hardcoded-sql-expression\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/paper_financial.py",
+        "src/trader/risk/paper_financial.py",
+        "src/trader/store/repos/paper_financial.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/adapters/paper/settings.py",
+        "src/trader/adapters/paper/venue.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_restart.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "9 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\financial-root-source-v1\\mypy-current",
+        "src/trader_domain/paper_financial.py",
+        "src/trader/risk/paper_financial.py",
+        "src/trader/store/repos/paper_financial.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/adapters/paper/settings.py",
+        "src/trader/adapters/paper/venue.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_restart.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 9 source files\n",
+      "stderr": ""
+    }
+  ]
+}

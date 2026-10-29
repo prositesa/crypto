@@ -1,0 +1,75 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "ROOT01a18144/si4_acceptance_audit/win-naji",
+  "review_scope": "Same integrated financial review, ONE causal bankruptcy-fixture delta only. Full product/R1R2/math closure fromC60 reused because all product files byte-exact; no re-read1787 or rerun tests/builders.",
+  "source_head": "eb2a8fd5a2e9d594772952e87b3b6206f11eb0ae",
+  "source_files": 1715,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-INTEGRATED-BANKRUPTCY-FIX-SOURCE-20261029\\source",
+  "source_zip_sha256": "90053dcf98cdaa87d2831755af34f33d1bf31e6bd86171bbdbc309e41b75921b",
+  "source_manifest_sha256": "e536ecaca73f485e248d254596075a8505e18fc6ad833e30511a507f192e5784",
+  "current_input_pins": {
+    "src/trader_domain/paper_financial.py": "18c3c3b301ef5535477cbab122af5c1585af846f9a759ba7a6034bb39ac87907",
+    "src/trader_domain/paper_cash.py": "0016bac06087835f1661ebc261281e020945b53a8dceb1be3ec9a7d61d48a444",
+    "src/trader_domain/risk_ceilings.py": "3a53a8292cc891c4fc30232dd18ad3030d3ee1713cee4f1f24245ad3a2eba384",
+    "src/trader_domain/venue_core.py": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+    "src/trader_domain/venue_gap.py": "4732da0cee5a5936cfc585335973203cae72be837fd56efdae947e578ff884af",
+    "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+    "tests/unit/paper/test_gap_matching.py": "676a6b9fa03080a489c60c5d6bf886fad89a2a18f69356a544ce7981b9daff5a",
+    "tests/unit/paper/test_gap_provenance.py": "9ed60537c0aea2a06b955d208ba0b464be79c6cea33dff48bb2ed057cba36a69",
+    "tests/unit/paper/test_financial_root.py": "687c22691d0878ec18f0912bc7c944207118032108e6f55272f58ece68739878",
+    "tests/unit/paper/test_financial_guard.py": "3caf66cac887359934213151a10c5e4cf6e9ffe60f733c01b1a6e90a5b99dc24",
+    "tests/unit/paper/test_financial_restart.py": "1701a8979adc7b27c08a53e7b6f06d6669b5de58ab103c64f82f2d63d095501e"
+  },
+  "prior_CLOSED0_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4-v2.json",
+    "sha256": "c60e44a257b9b9b66eacf080e3da1bc79376ed864b83a03fc912ac1a7c70d594",
+    "original_OPEN2_and_C60_unchanged": true
+  },
+  "one_fixture_sourceproof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\bankruptcy-fixture-repair-v1\\source-static-qualified.json",
+    "sha256": "1b09f2146861112ccc666f677d315eade59a707fddc5e33ad5ca5b8c3a42862e"
+  },
+  "author_actual_Core_builder_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\bankruptcy-fixture-repair-v1\\pure-Core-causal-qualified.json",
+    "sha256": "fa57bef7add080aa8afe7e43cb9f1afc946956e284c5e1557030aef852af4f7e",
+    "reviewed_outputs_inputs_only_not_reexecuted": true,
+    "host_pure_not_Linux_acceptance": true
+  },
+  "independent_scope_inverse": {
+    "Git1713_other_blobs_modes_unchanged": true,
+    "only_Git_changed_paths": [
+      "docs/HANDOFF.md",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "whole_restart_module_AST_inverse_exact_after_removing_one_helper_three_imports_and_replacing_one_named_case": true,
+    "all_other_old_functions_helpers_classes_ASTs_held": true,
+    "financial54_case_count_unchanged": true,
+    "reserved_request_param_names": false
+  },
+  "findings": [],
+  "closed_current_oracle_disposition": {
+    "old_case": "Historical240/fafb UNRUN; linearLong funding1 still has a positive computed liquidation boundary, so old bankruptcy reason expectation was wrong. No native PASS retained from that oracle.",
+    "current_valid_case": "PAPER COIN_M inverseLong q1 contractValue100 at20000, wallet/collateral0.1, leverage10, rate22. Existing valid inverse profile/capabilities/key/strict request used; declared_stop18000 is explicit original public intent.",
+    "independent_literal_Fraction_check": {
+      "entry_fee": "1/400000",
+      "funding": "-11/100",
+      "post_funding_inverse_boundary_denominator": "-2001/400000 < 0",
+      "liquidation_fee": "1/16000",
+      "wallet_and_signed_collateral": "-2013/200000",
+      "midnight_USD_equity_at20000": "-2013/10"
+    },
+    "actual_Core_match": "Author purefa57 current unchangedCore produces reasonSYNTHETIC_FUNDING_BANKRUPTCY, INJECTED_OBSERVED_MARK execution20000, entryfee.0000025/income-.110/closefee.0000625/walletcollateral-.0100650. The recorded20000 is the liquidation fill price; it is not a positive computed-boundary claim.",
+    "fixture_dependency_checks": [
+      "Inverse original market retained20k book/mark and dapi host; no leftover asks100 override.",
+      "At midnight fresh dapi RTT sample is installed; pool FX20000 yields exact negative USD-201.3.",
+      "New assertion helper preserves and strengthens actual reason/price/commission/wallet/signed debt/no-posted-margin/pool graph/latches; no lost generic exception credit.",
+      "Same original real Store/audit/outbox/restart path remains; freeze/product/R1R2/day-prefix guard source is byte-exact.",
+      "Reopen and negative-midnight assertions remain, exact income/fill IDs preserved without clamping."
+    ]
+  },
+  "native_runs": 0,
+  "source_or_test_imports": 0,
+  "product_or_Git_HANDOFF_edits": 0,
+  "whole_phase_acceptance": false,
+  "remaining": "Actual first finalsource combined failedGap34+financial54+affected architecture A and firstGap56+financial54 B still need exact Root release and native terminal qualification. Keep previous actualA64RED/all30pass evidence and qualified retention inputs; no replay of old whole cohorts. Historical gap/FX/full service/phase acceptance remain OPEN."
+}

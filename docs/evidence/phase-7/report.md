@@ -29,6 +29,9 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   ZIP SHA256 `d7a0ce2546acbc3a8bb94473c643ac9f8d1404d4fb83218aee62ec1df87a7318`.
   Tools completed with exit0 (Ruff, format1193, mypy1167, import contracts and locks);
   the two whole pytest legs remain INFLIGHT. Consume their actual results before any readiness or merge decision.
+  The exported-source runner has no Git checkout. Its real commit binding is the ZIP
+  commit comment and all 1631 Git blob identities plus SHA256 before/after controls
+  (`git-archive-source-binding.json`); an unknown runner head is not silently relabelled.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

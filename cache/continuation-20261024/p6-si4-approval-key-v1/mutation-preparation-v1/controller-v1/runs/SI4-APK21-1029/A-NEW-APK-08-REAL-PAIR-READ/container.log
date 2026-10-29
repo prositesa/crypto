@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=6b552d563b962f457d119512384b7b0d0badc17b8d326d6224bac4a2ef43ef1c tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_partial_identity_read_and_sign_refuse_without_regeneration[private] ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_partial_identity_read_and0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7f5021aedbe0>, vault=<FileVault>)
+missing = 'private'
+
+    @pytest.mark.parametrize("missing", ["private", "meta"])
+    def test_partial_identity_read_and_sign_refuse_without_regeneration(
+        world: World, missing: str
+    ) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        producer.create()
+        world.vault.delete(_PRIVATE if missing == "private" else _META)
+        before = (world.directory / "vault.tv1").read_bytes()
+        expected = SecretNotFoundError if missing == "private" else KeyNotFoundError
+        for action in (producer.public_key, lambda: producer.sign(b"PUBLIC")):
+            error = refusal(action)
+>           assert isinstance(error, expected)
+E           AssertionError: assert False
+E            +  where False = isinstance(None, <class 'trader_safebox.vault.errors.SecretNotFoundError'>)
+
+tests/safebox/vault/test_approval_keys.py:138: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]
+1 failed in 1.24s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:23:00.261514+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85992, "steps": {"snapshot": {"exit": 0, "seconds": 14.6, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]", "kind": "failed", "fingerprint": "3ad651b59b2c634a122ce56c87dcaf1acdd55f8fc35d55aae573ae59163dcf7a", "lines": ["E           AssertionError: assert False", "E            +  where False = isinstance(None, <class 'trader_safebox.vault.errors.SecretNotFoundError'>)"]}], "skips": {}}}}}

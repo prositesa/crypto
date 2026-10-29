@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=b63aab56152f57760bf40fcd2ea2f11847e3fb4f26ecc499b6140bb4ff88ddb0 tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_public_identity_race_is_bound_to_the_actual_opened_signer ________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_public_identity_race_is_b0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7eb23be65a90>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7eb23a9902b0>
+
+    def test_public_identity_race_is_bound_to_the_actual_opened_signer(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with monkeypatch.context() as public_fixture:
+            manager = known(world, public_fixture)
+            producer = ApprovalKeyProducer(manager)
+            producer.create()
+        alternate = manager.generate("other")
+        replacement = json.loads(world.fetch("key_other_meta"))
+        replacement["label"] = _LABEL
+        replacement_bytes = json.dumps(replacement, separators=(",", ":")).encode("ascii")
+        original_metadata = world.fetch(_META)
+        public_native = KeyManager.public_key
+        observed = observe_signers(monkeypatch)
+    
+        def raced(manager: KeyManager, label: str, *, staged: bool = False) -> GeneratedKey:
+            world.store(_META, replacement_bytes)
+            return public_native(manager, label, staged=staged)
+    
+        monkeypatch.setattr(KeyManager, "public_key", raced)
+        try:
+            error = refusal(producer.public_key)
+>           assert isinstance(error, KeyMismatchError)
+E           assert False
+E            +  where False = isinstance(None, KeyMismatchError)
+
+tests/safebox/vault/test_approval_keys.py:251: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer
+1 failed in 1.40s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:23:50.628805+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85676, "steps": {"snapshot": {"exit": 0, "seconds": 15.0, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer", "kind": "failed", "fingerprint": "ee94daa9dd5038ddc0d6322a795015e62f72758da1eb3958af414b2688f96183", "lines": ["E           assert False", "E            +  where False = isinstance(None, KeyMismatchError)"]}], "skips": {}}}}}

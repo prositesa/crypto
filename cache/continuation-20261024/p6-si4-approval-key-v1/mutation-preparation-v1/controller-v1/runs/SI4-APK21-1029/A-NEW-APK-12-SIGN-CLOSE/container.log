@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=969261e22d49a95b57a285120c33304656000aaf598bce0a7688aa356030b6f7 tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_successful_read_and_sign_wipe_each_actual_borrowed_signer ________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_successful_read_and_sign_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7e3d7793da90>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e3d764982b0>
+
+    def test_successful_read_and_sign_wipe_each_actual_borrowed_signer(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        producer = ApprovalKeyProducer(known(world, monkeypatch))
+        producer.create()
+        observed = observe_signers(monkeypatch)
+        try:
+            assert producer.public_key().fingerprint_sha256 == FINGERPRINT
+            assert producer.sign(b"").hex() == EMPTY_SIGNATURE
+            assert len(observed) == 2
+>           assert_wiped(observed)
+
+tests/safebox/vault/test_approval_keys.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+keys = [***, ***]
+
+    def assert_wiped(keys: list[SigningKey]) -> None:
+        assert keys
+>       assert all(key._private.is_wiped for key in keys)
+E       assert False
+E        +  where False = all(<generator object assert_wiped.<locals>.<genexpr> at 0x7e3d789a9560>)
+
+tests/safebox/vault/test_approval_keys.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer
+1 failed in 1.37s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:24:44.058556+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86440, "steps": {"snapshot": {"exit": 0, "seconds": 17.4, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer", "kind": "failed", "fingerprint": "c3b11ec5ea7fed2657d28d9e7ce83d0250e91d7191c20f34982fb9c6c2bdd284", "lines": ["E       assert False", "E        +  where False = all(<generator object assert_wiped.<locals>.<genexpr> at 0x?>)"]}], "skips": {}}}}}

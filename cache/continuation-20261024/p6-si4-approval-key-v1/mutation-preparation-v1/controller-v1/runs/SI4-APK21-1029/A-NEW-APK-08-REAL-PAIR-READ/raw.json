@@ -1,0 +1,51 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\A-NEW-APK-08-REAL-PAIR-READ\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:23:00.261514+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 85992,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 14.6,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+              "kind": "failed",
+              "fingerprint": "3ad651b59b2c634a122ce56c87dcaf1acdd55f8fc35d55aae573ae59163dcf7a",
+              "lines": [
+                "E           AssertionError: assert False",
+                "E            +  where False = isinstance(None, <class 'trader_safebox.vault.errors.SecretNotFoundError'>)"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

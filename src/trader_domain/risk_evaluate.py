@@ -97,9 +97,11 @@ from trader_domain.risk_ceilings import (
 )
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_inputs import (
+    DEPTH_BAND_FRACTION,
     AccountState,
     BracketSource,
     DepthFact,
+    DepthSample,
     FastBookUse,
     FundingSample,
     GuardLeverageBound,
@@ -552,10 +554,49 @@ def _scheduled(spec: InstrumentRiskSpec) -> bool:
 def _fast(intent: TradeIntent, policy: EvaluationPolicy) -> bool:
     """True when the FAST budget covers ``intent``: its composition marks the policy fast (P4 and
     MV14, ``EvaluationPolicy.fast``: the guard's fast latches and headroom, the aggregate FAST
-    budget) or its recorded budget class is FAST (Phase 10 task OP2, K38). Only the second also
-    draws on the user's FAST hard limits (``_GateRun.fast_budget``, ``_EntryCase._risk_fraction``),
-    so a P4 policy decides exactly as before."""
+    budget) or its budget class is FAST (Phase 10 task OP2, K38: derived from the authority kind,
+    ``TradeIntent.derived_budget_class``, as the guard's G10 reads an ARMING as fast). Only the
+    second also draws on the user's FAST hard limits (``_GateRun.fast_budget``,
+    ``_EntryCase._risk_fraction``): a MANUAL or brain-PLAN intent decides exactly as before."""
     return policy.fast or intent.fast_budget
+
+
+def _within(now_utc_ns: int, at: int, maximum: int | None) -> bool:
+    return maximum is not None and 0 <= now_utc_ns - at <= maximum
+
+
+def depth_sample_counts(sample: DepthSample | None, now_utc_ns: int, settings: GatePolicy) -> bool:
+    """P4 amendment 1, the ONE rule the liquidity gate and the size both read: a ``DepthSample``
+    counts when present, no older than ``depth_snapshot_max_age_ns`` and measured over the band
+    (``band_fraction`` at most ``DEPTH_BAND_FRACTION``). A sample that does not count is never a
+    depth: the side's ``DepthFact`` is read instead (OP2 item 5), so a stale or wide-band sample
+    can neither open the gate nor set the depth cap."""
+    return (
+        sample is not None
+        and _within(now_utc_ns, sample.as_of_utc_ns, settings.depth_snapshot_max_age_ns)
+        and sample.band_fraction <= DEPTH_BAND_FRACTION
+    )
+
+
+def depth_fact_counts(fact: DepthFact | None, now_utc_ns: int, settings: GatePolicy) -> bool:
+    """OP2 item 5: a side's ``DepthFact`` counts while an exact one is no older than a depth
+    snapshot may be and a lower bound no older than ``partial_depth_max_age_ns`` (never while
+    that setting is unknown)."""
+    if fact is None:
+        return False
+    age = settings.depth_snapshot_max_age_ns if fact.exact else settings.partial_depth_max_age_ns
+    return _within(now_utc_ns, fact.as_of_utc_ns, age)
+
+
+def depth_facts_count(liquidity: LiquidityFacts, now_utc_ns: int, settings: GatePolicy) -> bool:
+    """Both sides' ``DepthFact`` count (``depth_fact_counts``): what stands for a fresh
+    ``DepthSample`` in the gates, for a pair with a judged local book whose sample is missing or
+    stale and for a warm pair without one (K28, Q3: "a top-20-level book minimum for depth on
+    pairs not watched in detail")."""
+    return all(
+        depth_fact_counts(fact, now_utc_ns, settings)
+        for fact in (liquidity.bid_depth, liquidity.ask_depth)
+    )
 
 
 def fast_day_loss(use: FastBookUse, now_utc_ns: int) -> Decimal:
@@ -1565,12 +1606,23 @@ class _GateRun:
             ):
                 self.codes.add(RiskCode.CALC_FAILURE)
             if not facts.book_judged:
+                # Without a judged local book a fresh sample stands for it (P4), or, for a warm
+                # pair, the market view's depth facts of both sides (OP2 item 5, K28, Q3).
                 depth = market.liquidity.depth
                 admissible = liquidity_input_admissible(self.intent.book, market.liquidity.source)
                 self.require(
-                    depth is not None
-                    and admissible
-                    and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns),
+                    admissible
+                    and (
+                        (
+                            depth is not None
+                            and self.fresh(
+                                depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns
+                            )
+                        )
+                        or depth_facts_count(
+                            market.liquidity, self.inputs.now_utc_ns, self.settings
+                        )
+                    ),
                     RiskCode.MISSING_ORDER_BOOK,
                 )
 
@@ -1653,13 +1705,10 @@ class _GateRun:
                 not top.spread_above(self.limits.family_limits(spec.family).max_spread_bps),
                 RiskCode.SPREAD_TOO_WIDE,
             )
+        now = self.inputs.now_utc_ns
         self.require(
-            (
-                depth is not None
-                and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns)
-                and depth.band_fraction <= Decimal("0.005")
-            )
-            or all(self.depth_fact_fresh(fact) for fact in (facts.bid_depth, facts.ask_depth)),
+            depth_sample_counts(depth, now, self.settings)
+            or depth_facts_count(facts, now, self.settings),
             RiskCode.LIQUIDITY_UNKNOWN,
         )
         self.require(spec.onboard_ms is not None, RiskCode.LIQUIDITY_UNKNOWN)
@@ -1669,18 +1718,6 @@ class _GateRun:
                 >= self.limits.new_listing_cooldown_hours * 3_600_000_000_000,
                 RiskCode.LISTING_COOLDOWN,
             )
-
-    def depth_fact_fresh(self, fact: DepthFact | None) -> bool:
-        """OP2 item 5: a side's ``DepthFact`` counts while an exact one is no older than a depth
-        snapshot may be and a lower bound no older than ``partial_depth_max_age_ns`` (unknown
-        when that setting is: never). Used only without a fresh ``DepthSample``."""
-        if fact is None:
-            return False
-        settings = self.settings
-        age = (
-            settings.depth_snapshot_max_age_ns if fact.exact else settings.partial_depth_max_age_ns
-        )
-        return self.fresh(fact.as_of_utc_ns, age)
 
     def integrity(self) -> None:
         if self.intent.action is IntentAction.MOVE_PROTECTION:
@@ -1762,13 +1799,15 @@ class _GateRun:
             )
 
     def fast_budget(self) -> None:
-        """Phase 10 task OP2 item 4, for an intent whose recorded budget class is FAST: its hard
-        limits, his ceiling and the book's FAST facts must be known, the facts no older than the
-        account age (else CALC_FAILURE); a NEW trade needs its open FAST trades below
-        ``max_open_positions`` (``RISK.FAST_POSITIONS_MAX``; an ADD, a replacement or a protection
-        move opens none); and every risk-increasing FAST intent needs the realised FAST loss of
-        the decision's UTC day below ``fast_daily_cap`` x the day-start equity
-        (``RISK.FAST_DAILY_LOSS``, until the next UTC day). A reduction never comes here."""
+        """Phase 10 task OP2 item 4, for an intent whose budget class is FAST (derived from its
+        authority kind, K38): its hard limits, his ceiling and the book's FAST facts must be
+        known, the facts no older than the account age (else CALC_FAILURE); a NEW trade needs its
+        open FAST trades below ``max_open_positions`` (``RISK.FAST_POSITIONS_MAX``; an ADD, a
+        replacement or a protection move opens none), and a limit of 0 closes the fast path, so
+        then every risk-increasing FAST intent is refused with that code; and every
+        risk-increasing FAST intent needs the realised FAST loss of the decision's UTC day below
+        ``fast_daily_cap`` x the day-start equity (``RISK.FAST_DAILY_LOSS``, until the next UTC
+        day). A reduction never comes here."""
         if not self.intent.fast_budget:
             return
         limits, use, ceiling = self.policy.fast_limits, self.inputs.fast_use, self.policy.ceiling
@@ -1781,7 +1820,7 @@ class _GateRun:
             self.codes.add(RiskCode.CALC_FAILURE)
             self.notes.add("fast budget: UNKNOWN")
             return
-        if self.intent.action in NEW_TRADE_ACTIONS:
+        if self.intent.action in NEW_TRADE_ACTIONS or limits.max_open_positions == 0:
             self.require(use.open_trades < limits.max_open_positions, RiskCode.FAST_POSITIONS_MAX)
         try:
             cap = fast_daily_cap(limits, self.state, ceiling)
@@ -1955,8 +1994,9 @@ def fast_budget_within(
 ) -> FastBudget:
     """The aggregate FAST budget (MV14) never looser than the user's FAST hard limits (OP2):
     for a FAST-class intent with known limits, its trade count and loss fraction are the smaller
-    of the budget's and the limits' (a limit of 0 trades is the venue layer's refusal; the
-    budget keeps at least one). Any other intent reads the budget as given."""
+    of the budget's and the limits' (a limit of 0 trades is the venue layer's refusal of every
+    risk-increasing FAST intent, ``_GateRun.fast_budget``; the budget keeps at least one). Any
+    other intent reads the budget as given."""
     if not intent.fast_budget or limits is None:
         return budget
     return replace(
@@ -3384,26 +3424,30 @@ class _EntryCase:
 
     def _depth_value(self, liquidity: LiquidityFacts) -> Decimal:
         """The visible depth of the side the entry takes (asks for a buy, bids for a sell): the
-        ``DepthSample``'s when it is present and no older than the price age (P4, unchanged); else
-        that side's ``DepthFact`` (OP2 item 5), fresh by its own age (``depth_fact_fresh``) and by
-        the price age. A lower bound is used AS IS: the depth cap built on it can only be smaller
-        than on the true depth. Neither: ``RISK.LIQUIDITY_UNKNOWN``."""
+        ``DepthSample``'s when it counts by the gate's own rule (``depth_sample_counts``: the
+        snapshot age and the band) and is no older than the price age (P4); else that side's
+        ``DepthFact`` (OP2 item 5), fresh by its own age (``depth_fact_counts``) and by the price
+        age. A sample the gate would not take never sets the cap. A lower bound is used AS IS: the
+        depth cap built on it can only be smaller than on the true depth. Neither:
+        ``RISK.LIQUIDITY_UNKNOWN``."""
         now, age = self.inputs.now_utc_ns, self.policy.book_terms.max_price_age_ns
+        settings = _present(self.policy.gate_policy)
         sample = liquidity.depth
-        if sample is not None and 0 <= now - sample.as_of_utc_ns <= age:
+        if (
+            sample is not None
+            and depth_sample_counts(sample, now, settings)
+            and _within(now, sample.as_of_utc_ns, age)
+        ):
             return sample.ask_notional if self.sign > 0 else sample.bid_notional
         fact = liquidity.ask_depth if self.sign > 0 else liquidity.bid_depth
-        _require(fact is not None, RiskCode.LIQUIDITY_UNKNOWN)
-        if not (fact is not None):
-            raise _RefusedError(RiskCode.CALC_FAILURE)
-        settings = _present(self.policy.gate_policy)
-        limit = (
-            settings.depth_snapshot_max_age_ns if fact.exact else settings.partial_depth_max_age_ns
-        )
         _require(
-            limit is not None and 0 <= now - fact.as_of_utc_ns <= min(limit, age),
+            fact is not None
+            and depth_fact_counts(fact, now, settings)
+            and _within(now, fact.as_of_utc_ns, age),
             RiskCode.LIQUIDITY_UNKNOWN,
         )
+        if not (fact is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
         return fact.value_usd
 
     def _liquidation(

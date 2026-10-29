@@ -25,21 +25,40 @@ emulated"): the laptop never runs an emulated arm64 container again. The target-
 to the trader-vps container on the router (aarch64, Debian 13, Python 3.14) over the Windows
 OpenSSH build; the laptop's native linux/amd64 Docker legs above stay as they are.
 
-* ``router-pytest --leg A|B [--label L] [-- args]``  one leg on the router with the same pytest
-  arguments, environment, report plugin and strict judging as the Docker leg.
+* ``router-pytest --leg A|B [--label L] [-- args]``  one leg on the router with the same
+  environment, report plugin and strict judging as the Docker leg. Only node ids under tests/
+  and ``-k``, ``-m``, ``-x``, ``-q``, ``-v`` are accepted (``validate_router_pytest_args``): an
+  option such as ``--basetemp`` or ``-p`` could point pytest at the product data.
 * ``router-gate --label L``  both complete legs on the router, one after the other.
 * ``arm64 --label L``  the arm64 spot check, now native on the router: pip check, the VP-08 import
   check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
 * ``lock``  withdrawn: its aarch64 resolution ran in an emulated container.
 
-A router run packs the tracked files (nothing git-ignored, no secret-named file) into
+A router run packs the tracked and untracked files git does not ignore (no secret-named file) into
 ``/data/test-runs/<label>-<utc>/``, installs the hash-pinned locks into a venv cached per lock
-under ``/data/test-venv/<sha256>/`` (reused while its marker matches), runs as uid 1000 under
-``nice -n 10``, one run at a time (a flock under /data/test-runs; the record a dead holder left
-is a stale lock and its run directory is removed), copies ``result.json`` back and removes the run
-directory on success and on failure. Every remote command is built from the validated label or
-run name and fixed paths only; the pytest arguments travel inside the pack, never on a command
-line. It never touches the product data under /data (``ROUTER_PROTECTED``).
+under ``/data/test-venv/<sha256>/`` (reused while its marker matches), one run at a time (a flock
+under /data/test-runs whose record names the run's process group; a record under a free flock is
+stale only when that group has no process left), under ``ionice -c 2 -n 7`` and ``nice -n 10``.
+Each leg (and the spot check) gets a fresh tree unpacked from the pack (its own Hypothesis
+database, scratch, HOME and TMPDIR) and runs CONFINED (``jail_plan``, ``enter_jail``): new user,
+mount and network namespaces in which every mount is read-only except that part's directory and
+the venv, /tmp, /var/tmp and /dev/shm are that part's own, only a loopback interface exists, and
+each process may hold ``ROUTER_DATA_LIMIT`` bytes of data. The inner run checks the confinement
+first (step ``jail``) and runs no test without it. ``result.json`` is copied back and the run
+directory removed on success, failure and Ctrl-C: ``router-clean`` stops the run's process group
+(TERM, then KILL) before it removes the directory, and every run removes the directories that
+earlier runs left once they are older than any run can be (``sweep_runs``). Every remote command
+is built from the validated label or run name and fixed paths only; the pytest arguments travel
+inside the pack, never on a command line. The product data under /data (``ROUTER_PROTECTED``)
+is read-only to every test process.
+
+Router legs are NOT the Docker legs (do not read a router GREEN as a Docker GREEN or the other
+way round): the router has no root, so there is no UID peer broker (scripts/
+linux_uid_peer_fixture.py) and the test process keeps its supplementary group, and
+tests/safebox/gate/test_admission.py cannot pass there; the memory limit is per process
+(RLIMIT_DATA), not one cgroup for the leg; git-ignored files are never sent (the Docker snapshot
+copies the whole working tree); the Hypothesis database starts empty in every run. No limit is
+relaxed and no skip is allowed to hide these differences.
 
 L7 strict policy: every pytest failure or collection/setup/teardown error and every mypy error
 is RED. No transition exception, owner move or known-failure baseline is read. The explicit
@@ -71,7 +90,10 @@ import io
 import json
 import os
 import re
+import select
 import shutil
+import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -81,6 +103,7 @@ import threading
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from pathlib import Path
 from typing import IO, Any, Final, Protocol, Self
 
@@ -275,7 +298,11 @@ ROUTER_PYTHON: Final = "/usr/local/bin/python3.14"
 ROUTER_MACHINE: Final = "aarch64"
 ROUTER_UID: Final = 1000
 ROUTER_NICE: Final = 10
-# The only two directories a router run writes; the product data next to them is never touched.
+# Best effort, lowest priority: the product's disk work goes first (util-linux ionice).
+ROUTER_IONICE: Final = ("ionice", "-c", "2", "-n", "7")
+# The only two directories a router run writes; the product data next to them is read-only to
+# every test process (the jail below).
+ROUTER_DATA: Final = "/data"
 ROUTER_RUNS: Final = "/data/test-runs"
 ROUTER_VENVS: Final = "/data/test-venv"
 ROUTER_PROTECTED: Final = (
@@ -286,20 +313,28 @@ ROUTER_LOCK_NAME: Final = ".runner.lock"
 ROUTER_PACK: Final = "router-pack.tar.gz"
 ROUTER_JOB: Final = "job.json"
 ROUTER_RESULT: Final = "result.json"
+ROUTER_OWNER: Final = "owner.json"  # the process group of the run (router-clean stops it)
 ROUTER_FETCHED: Final = "router-result.json"
 ROUTER_JOB_SCHEMA: Final = "linux-gate-router-job-v1"
 VENV_MARKER: Final = ".trader-test-venv.json"
 VENV_SCHEMA: Final = "linux-gate-router-venv-v1"
-# The jobs a router run can do (the inner modes they run): one leg, the spot check, both legs.
+# The jobs a router run can do: one leg, the spot check, both legs. Each leg and the spot check is
+# a part with its own fresh tree; the inner run of a part runs mode pytest (a leg) or arm64.
 ROUTER_MODES: Final = ("pytest", "arm64", "legs")
-# The setup of a router run: the unpacked snapshot, the cached venv, the editable install.
-ROUTER_SETUP: Final = ("snapshot", "venv", "install")
+SPOT_PART: Final = "spot"
+ROUTER_PARTS: Final = (*LEGS, SPOT_PART)
+# The setup of a router run (the runner's unpacked snapshot, the cached venv) and of each part
+# (its fresh tree, the confinement check, the editable install); a part's step is "<step>-<part>".
+ROUTER_SETUP: Final = ("snapshot", "venv")
+PART_SETUP: Final = ("tree", "jail", "install")
 SPOT_STEPS: Final = ("pip-check", "vp08-runtime", "vp08-dev", "ruff-src", "pytest-spot")
 ROUTER_BUSY_EXIT: Final = 75  # EX_TEMPFAIL: another run holds the router lock
 BUSY_MARKER: Final = "LINUX-GATE-ROUTER-BUSY "
+JAIL_REFUSED: Final = "LINUX-GATE-JAIL-REFUSED "
 VENV_BUILD_TIMEOUT_S: Final = 2400
 ROUTER_TRANSFER_TIMEOUT_S: Final = 600
 ROUTER_KILL_GRACE_S: Final = 60
+ROUTER_STOP_GRACE_S: Final = 10  # router-clean: TERM, this long, then KILL
 ROUTER_MARGIN_S: Final = 300
 # The remote budget of each job (coreutils timeout on the router); the host waits a margin longer.
 ROUTER_BUDGETS: Final[Mapping[str, int]] = {
@@ -307,6 +342,43 @@ ROUTER_BUDGETS: Final[Mapping[str, int]] = {
     "arm64": VENV_BUILD_TIMEOUT_S + ARM64_TIMEOUT_S,
     "legs": VENV_BUILD_TIMEOUT_S + 2 * PYTEST_TIMEOUT_S,
 }
+# A run directory this much older than a new run (by the router times in their names) belongs to
+# no live run: its budget, the kill grace, the upload and a margin are over.
+ROUTER_SWEEP_AGE_S: Final = (
+    max(ROUTER_BUDGETS.values()) + ROUTER_KILL_GRACE_S + ROUTER_TRANSFER_TIMEOUT_S + ROUTER_MARGIN_S
+)
+# The only pytest arguments a router run takes besides node ids under tests/ (review finding: an
+# option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
+ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
+ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
+# The jail of a part: the data each process may hold (the Docker legs' MEMORY_LIMIT, per process),
+# the mounts left as they are (kernel file systems) and the private directories of the part.
+ROUTER_DATA_LIMIT: Final = 4 * 1024**3
+JAIL_KEPT_MOUNTS: Final = ("/proc", "/sys", "/dev")
+TMP_MOUNT: Final = "/tmp"  # noqa: S108 - a mount point the jail covers, never written here
+JAIL_PRIVATE: Final[Mapping[str, str]] = {
+    TMP_MOUNT: "tmp",
+    "/var/tmp": "tmp",  # noqa: S108
+    "/dev/shm": "shm",  # noqa: S108
+}
+MOUNTINFO_FIELDS: Final = 6  # a mountinfo line has at least: id parent dev root point options
+PART_DIRECTORIES: Final = ("scratch", "home", "tmp", "shm")
+# mount(2) flags and the interface flags of the loopback (linux/fs.h, linux/if.h, linux/sockios.h).
+MS_RDONLY: Final = 0x1
+MS_NOSUID: Final = 0x2
+MS_NODEV: Final = 0x4
+MS_NOEXEC: Final = 0x8
+MS_REMOUNT: Final = 0x20
+MS_BIND: Final = 0x1000
+MS_REC: Final = 0x4000
+MS_PRIVATE: Final = 0x40000
+LOCKED_MOUNT_FLAGS: Final[Mapping[str, int]] = {
+    "nosuid": MS_NOSUID, "nodev": MS_NODEV, "noexec": MS_NOEXEC,
+}  # fmt: skip
+SIOCSIFFLAGS: Final = 0x8914
+LOOPBACK_UP: Final = 0x1 | 0x8 | 0x40  # IFF_UP | IFF_LOOPBACK | IFF_RUNNING
+STAT_PGRP: Final = 2  # /proc/<pid>/stat after the command name: state ppid pgrp ...
+STAT_STARTTIME: Final = 19  # ... starttime (field 22)
 # Copies of scripts/sync_state.py (scripts do not import each other at run time; a unit test keeps
 # them equal): the Windows OpenSSH lookup (only that build reaches the Windows ssh-agent that holds
 # the router key), the ssh options, the host form and the secret-name rules of .gitignore.
@@ -358,7 +430,12 @@ _LABEL_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _RUN_RE: Final = re.compile(r"^run-(\d{4,})$")
 # A router run directory: the label and the router's UTC time of its creation.
 _ROUTER_RUN_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z$")
+_RUN_STAMP_CHARS: Final = len("20261029T101500Z")
 _VENV_KEY_RE: Final = re.compile(r"^[0-9a-f]{64}$")
+# A node id of a router run: a path under tests/ (no dot segment, no absolute path) and an
+# optional "::" selector.
+_NODE_PATH_RE: Final = re.compile(r"^tests(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*/?$")
+_MOUNT_ESCAPE_RE: Final = re.compile(r"\\([0-7]{3})")
 _MYPY_RE: Final = re.compile(
     r"^(?P<file>[^:\s][^:]*):(?P<line>\d+):(?:\d+:)? error: (?P<message>.*?)"
     r"(?:  \[(?P<code>[a-z0-9-]+)\])?$"
@@ -494,7 +571,8 @@ def inner_command(mode: str, *options: str, rest: Sequence[str] = ()) -> tuple[s
 class InnerPaths:
     """Where an inner run reads the tree, works, keeps its scratch, finds its venv and what
     environment its children get. ``copy``: snapshot ``source`` into ``work`` first (the
-    container); the router run unpacked its snapshot already."""
+    container); the router run unpacked its snapshot already. ``tmp``: the TMPDIR of the
+    children ("" = the container's own /tmp)."""
 
     source: Path
     work: str
@@ -503,6 +581,7 @@ class InnerPaths:
     home: str
     path: str
     copy: bool = True
+    tmp: str = ""
 
 
 CONTAINER_PATHS: Final = InnerPaths(
@@ -524,9 +603,17 @@ def validate_venv_key(key: str) -> str:
     return key
 
 
-def router_paths(run: str, key: str) -> InnerPaths:
-    """The paths of an inner run on the router: the run directory and the cached venv."""
-    base = f"{ROUTER_RUNS}/{validate_run(run)}"
+def validate_part(part: str) -> str:
+    """A part of a router run: a leg or the spot check."""
+    if part not in ROUTER_PARTS:
+        raise UsageError(f"router part {part!r} must be one of {list(ROUTER_PARTS)}")
+    return part
+
+
+def router_paths(run: str, key: str, part: str) -> InnerPaths:
+    """The paths of the inner run of one part on the router: the part's own directory in the run
+    directory (its fresh tree, scratch, HOME and TMPDIR) and the cached venv."""
+    base = f"{ROUTER_RUNS}/{validate_run(run)}/{validate_part(part)}"
     venv = f"{ROUTER_VENVS}/{validate_venv_key(key)}"
     return InnerPaths(
         source=Path(f"{base}/work"),
@@ -536,6 +623,7 @@ def router_paths(run: str, key: str) -> InnerPaths:
         home=f"{base}/home",
         path=f"{venv}/bin:{ROUTER_SYSTEM_PATH}",
         copy=False,
+        tmp=f"{base}/{JAIL_PRIVATE[TMP_MOUNT]}",
     )
 
 
@@ -560,8 +648,10 @@ def leg_command(
 def child_environment(
     extra: Mapping[str, str], *, paths: InnerPaths = CONTAINER_PATHS
 ) -> dict[str, str]:
-    """The whole environment of a child process of an inner run: PATH, HOME and ``extra``."""
-    return {"PATH": paths.path, "HOME": paths.home, **extra}
+    """The whole environment of a child process of an inner run: PATH, HOME, TMPDIR (the router)
+    and ``extra``."""
+    tmp = {"TMPDIR": paths.tmp} if paths.tmp else {}
+    return {"PATH": paths.path, "HOME": paths.home, **tmp, **extra}
 
 
 def validate_label(label: str) -> str:
@@ -791,9 +881,13 @@ def compare(observed: Observed) -> tuple[list[str], list[str]]:
 
 def router_expected_steps(legs: Sequence[str]) -> list[tuple[str, frozenset[int]]]:
     """Every step a router run of ``legs`` must report (named as ``observe`` names them for the
-    one ``router`` result) and the exit codes it may end with."""
+    one ``router`` result) and the exit codes it may end with: the run's setup, then each leg's
+    own setup (its fresh tree, the confinement, the install) and the leg."""
     steps = [(f"router:{s}" if s in SETUP_STEPS else s, EXIT_ZERO) for s in ROUTER_SETUP]
-    return steps + [(f"pytest-{leg}", PYTEST_OK) for leg in legs]
+    for leg in legs:
+        steps += [(f"{s}-{leg}", EXIT_ZERO) for s in PART_SETUP]
+        steps.append((f"pytest-{leg}", PYTEST_OK))
+    return steps
 
 
 def router_leg_findings(
@@ -1137,6 +1231,13 @@ class _InnerRun:
                             "tail": "" if loaded else "no report was written",
                             "report": loaded}  # fmt: skip
 
+    def jail_check(self) -> bool:
+        """The ``jail`` step of a router part: no test runs unless the confinement holds."""
+        problems = jail_problems(self.paths)
+        tail = "; ".join(problems) or "confined: data read-only, private tmp, loopback only"
+        self.steps["jail"] = {"exit": 1 if problems else 0, "seconds": 0.0, "tail": tail}
+        return not problems
+
     def finish(self) -> int:
         """Print the result document as the last line; the exit code of the container.
 
@@ -1159,23 +1260,26 @@ class _InnerRun:
 
 
 def inner_main(args: argparse.Namespace) -> int:
-    """The container side of every subcommand, and the inner run of a router job."""
+    """The container side of every subcommand, and the inner run of one part of a router job
+    (confined; its first step checks the confinement)."""
     router = args.router_run is not None
     if router != (args.venv is not None):
         raise UsageError("inner: --router-run and --venv go together")
-    paths = router_paths(args.router_run, args.venv) if router else CONTAINER_PATHS
-    if router and args.mode not in ROUTER_MODES:
+    if router and args.mode not in {"pytest", "arm64"}:
         raise UsageError(f"inner: mode {args.mode} does not run on the router")
+    if router:
+        part = args.leg if args.mode == "pytest" else SPOT_PART
+        paths = router_paths(args.router_run, args.venv, part)
+        validate_router_pytest_args(args.rest)
+    else:
+        paths = CONTAINER_PATHS
     run = _InnerRun(paths)
-    if not run.prepare():
+    if (router and not run.jail_check()) or not run.prepare():
         return run.finish()
     if args.mode == "tools":
         run.tools(args.only or TOOL_STEPS)
     elif args.mode == "pytest":
         run.pytest(args.leg, args.rest)
-    elif args.mode == "legs":
-        for leg in LEGS:
-            run.pytest(leg, args.rest)
     elif args.mode == "arm64":
         environment = run.environment(TOOLS_ENVIRONMENT)
         run.step("pip-check", (paths.python, "-m", "pip", "check"), environment)
@@ -1628,8 +1732,7 @@ class RouterJob:
             raise UsageError(f"a router pytest job needs a leg of {list(LEGS)}")
         if self.mode != "pytest" and (self.leg or self.args):
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
-        if not all(isinstance(arg, str) for arg in self.args):
-            raise UsageError("pytest arguments must be strings")
+        validate_router_pytest_args(self.args)
 
     @property
     def step(self) -> str:
@@ -1648,6 +1751,42 @@ class RouterJob:
         """The passed-test floor: ``PASSED_FLOOR`` for the full selection, one for a narrowed one
         (as the Docker leg's ``pytest`` subcommand) and for the spot check."""
         return 1 if self.args or self.mode == "arm64" else PASSED_FLOOR
+
+    def parts(self) -> list[tuple[str, Self]]:
+        """The parts of the job, each with the job its inner run does: one per leg (``legs`` runs
+        A and then B, each in its own fresh tree) or the spot check."""
+        if self.mode == "legs":
+            return [(leg, replace(self, mode="pytest", leg=leg)) for leg in LEGS]
+        return [(self.leg if self.mode == "pytest" else SPOT_PART, self)]
+
+
+def validate_router_pytest_args(args: Sequence[object]) -> tuple[str, ...]:
+    """The pytest arguments of a router run: node ids under tests/ and ``-k``/``-m`` (with a value
+    that is no option) and ``-x``, ``-q``, ``-v``; everything else is refused (an option such as
+    ``--basetemp=/data/tape`` would make pytest delete the product data)."""
+    checked: list[str] = []
+    expect_value = False
+    for arg in args:
+        if not isinstance(arg, str) or not arg.isprintable() or not arg:
+            raise UsageError(f"router pytest argument {arg!r} is not a printable string")
+        if expect_value:
+            if arg.startswith("-"):
+                raise UsageError(f"router pytest option {checked[-1]} needs a value, not {arg!r}")
+            expect_value = False
+        elif arg in ROUTER_PYTEST_VALUED:
+            expect_value = True
+        elif arg not in ROUTER_PYTEST_FLAGS:
+            path, selector, rest = arg.partition("::")
+            if _NODE_PATH_RE.fullmatch(path) is None or (selector and not rest):
+                allowed = sorted(ROUTER_PYTEST_FLAGS | ROUTER_PYTEST_VALUED)
+                raise UsageError(
+                    f"router pytest argument {arg!r} is refused: only node ids under tests/ and "
+                    f"{allowed} are accepted"
+                )
+        checked.append(arg)
+    if expect_value:
+        raise UsageError(f"router pytest option {checked[-1]} needs a value")
+    return tuple(checked)
 
 
 def venv_key(root: Path) -> str:
@@ -1779,19 +1918,116 @@ def _lock_record(fd: int) -> dict[str, Any]:
     return loaded if isinstance(loaded, dict) else {}
 
 
+# --- the process group of a run (router-clean stops it; the lock and the sweep respect it) -------
+
+
+def _stat_fields(pid: int) -> list[str] | None:
+    """The fields of /proc/<pid>/stat after the command name; None when there is no such process
+    or it has ended (a zombie)."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
+    except OSError:
+        return None
+    fields = text[text.rfind(")") + 2 :].split()
+    return fields if len(fields) > STAT_STARTTIME and fields[0] not in {"Z", "X"} else None
+
+
+def process_start(pid: int) -> int | None:
+    """The start time of a live process (clock ticks since boot; no clock is read), or None."""
+    fields = _stat_fields(pid)
+    return int(fields[STAT_STARTTIME]) if fields else None
+
+
+def group_members(pgid: int) -> list[int]:
+    """The live processes of the process group ``pgid``."""
+    members: list[int] = []
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            fields = _stat_fields(int(entry.name))
+            if fields and fields[STAT_PGRP] == str(pgid):
+                members.append(int(entry.name))
+    return members
+
+
+def owner_record() -> dict[str, int]:
+    """The process group of this run: its id and its leader's start time (on the router the
+    coreutils ``timeout`` of the start command leads the group of the whole run)."""
+    pgid = os.getpgrp()
+    return {"pgid": pgid, "leader_start": process_start(pgid) or 0}
+
+
+def group_alive(record: Mapping[str, Any]) -> bool:
+    """Whether the process group a record names still has a live process. A leader with another
+    start time means the id went to a new process after the whole group had ended (an id stays
+    taken while any process of its group lives)."""
+    pgid, start = record.get("pgid"), record.get("leader_start")
+    if type(pgid) is not int or pgid <= 1 or type(start) is not int:
+        return False
+    leader = process_start(pgid)
+    if leader is not None and leader != start:
+        return False
+    return bool(group_members(pgid))
+
+
+def _wait_gone(pids: Sequence[int], grace_s: int) -> None:
+    """Wait on pidfds (no clock, no sleep) until the processes ended or none ended for
+    ``grace_s``."""
+    poller = select.poll()
+    fds: list[int] = []
+    try:
+        for pid in pids:
+            try:
+                fds.append(os.pidfd_open(pid))
+            except OSError:  # already gone
+                continue
+            poller.register(fds[-1], select.POLLIN)
+        waiting = len(fds)
+        while waiting:
+            ready = poller.poll(grace_s * 1000)
+            if not ready:
+                return
+            for fd, _event in ready:
+                poller.unregister(fd)
+                waiting -= 1
+    finally:
+        for fd in fds:
+            os.close(fd)
+
+
+def stop_group(record: Mapping[str, Any], grace_s: int = ROUTER_STOP_GRACE_S) -> bool:
+    """Stop the process group a record names while it lives: TERM, up to ``grace_s``, then KILL.
+    True when it had processes."""
+    if not group_alive(record):
+        return False
+    pgid = int(record["pgid"])
+    for signal_number in (signal.SIGTERM, signal.SIGKILL):
+        members = group_members(pgid)
+        if not members:
+            break
+        try:
+            os.killpg(pgid, signal_number)
+        except ProcessLookupError:
+            break
+        _wait_gone(members, grace_s)
+    return True
+
+
 @dataclass(frozen=True, slots=True)
 class RouterLock:
     """One run at a time on the router: a flock on ``ROUTER_LOCK_NAME`` under the runs directory,
-    held for the life of the run, with the holder's record (run name, process id) inside. The
-    kernel drops a flock when its holder dies, so a record found under a free flock is a stale
-    lock (a killed or cut run); ``stale`` names that run."""
+    held for the life of the run (the inner run of each part inherits it), with the holder's
+    record (run name, process id, process group) inside. The kernel drops a flock when its last
+    holder dies; a record found under a free flock is a stale lock (a killed or cut run) only when
+    its process group has no live process left (otherwise the router is still busy); ``stale``
+    names that run."""
 
     fd: int
     stale: str = ""
 
     @classmethod
     def acquire(cls, runs: Path, run: str) -> Self:
-        """Take the lock for ``run``; raise ``RouterBusyError`` while another run holds it."""
+        """Take the lock for ``run``; raise ``RouterBusyError`` while another run holds it or its
+        processes still run."""
         import fcntl  # noqa: PLC0415 - Linux only, router only
 
         fd = os.open(runs / ROUTER_LOCK_NAME, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
@@ -1801,11 +2037,16 @@ class RouterLock:
             holder = _lock_record(fd)
             os.close(fd)
             raise RouterBusyError(holder) from None
-        previous = _lock_record(fd).get("run")
+        previous = _lock_record(fd)
+        if group_alive(previous):
+            os.close(fd)  # drops the flock again
+            raise RouterBusyError(previous)
         os.ftruncate(fd, 0)
-        os.pwrite(fd, json.dumps({"run": run, "pid": os.getpid()}).encode("ascii"), 0)
+        record = {"run": run, "pid": os.getpid(), **owner_record()}
+        os.pwrite(fd, json.dumps(record).encode("ascii"), 0)
         os.fsync(fd)
-        return cls(fd, previous if isinstance(previous, str) else "")
+        stale = previous.get("run")
+        return cls(fd, stale if isinstance(stale, str) else "")
 
     def release(self) -> None:
         """Clear the record and drop the flock: a finished run leaves no stale lock."""
@@ -1825,6 +2066,36 @@ def remove_stale_run(runs: Path, stale: str, own: str) -> bool:
     return True
 
 
+def run_stamp(run: str) -> datetime:
+    """The router's UTC time of a run's creation, read from its name (no clock is read)."""
+    stamp = validate_run(run)[-_RUN_STAMP_CHARS:]
+    return datetime.strptime(f"{stamp}+0000", "%Y%m%dT%H%M%SZ%z")
+
+
+def sweep_runs(runs: Path, own: str) -> list[str]:
+    """Remove the run directories earlier runs left behind (a laptop that crashed or lost the
+    router, a mkrun whose answer was lost): valid run names directly under ``runs``, at least
+    ``ROUTER_SWEEP_AGE_S`` older than ``own`` by their names and without a live process group;
+    never ``own``, never anything else."""
+    now = run_stamp(own)
+    removed: list[str] = []
+    for entry in sorted(runs.iterdir()):
+        name = entry.name
+        if name == own or _ROUTER_RUN_RE.fullmatch(name) is None:
+            continue
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        try:
+            age = (now - run_stamp(name)).total_seconds()
+        except ValueError:  # not a real date
+            continue
+        if age < ROUTER_SWEEP_AGE_S or group_alive(_read_json_object(entry / ROUTER_OWNER)):
+            continue
+        shutil.rmtree(entry, ignore_errors=True)
+        removed.append(name)
+    return removed
+
+
 def check_unpacked(work: Path, files: int) -> dict[str, Any]:
     """The snapshot step of a router run: the unpacked tree holds exactly the ``files`` regular
     files of the pack and nothing else."""
@@ -1840,10 +2111,134 @@ def check_unpacked(work: Path, files: int) -> dict[str, Any]:
     return {"exit": 0 if ok else 1, "tail": tail, "files": found, "skipped": other}
 
 
-def router_child_argv(run: str, key: str, job: RouterJob) -> list[str]:
-    """The inner run of a router job, in the cached venv (no shell: the pytest arguments are
-    argv elements)."""
-    paths = router_paths(run, key)
+def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
+    """The ``tree`` step of a part: a fresh tree from the run's pack in ``<run>/<part>/work`` (no
+    leftover of another leg, so its own Hypothesis database under .cache) and the part's private
+    directories (scratch, HOME, tmp, shm)."""
+    target = base / validate_part(part)
+    try:
+        target.mkdir(mode=0o700)
+        with tarfile.open(base / ROUTER_PACK) as archive:
+            members = [m for m in archive.getmembers() if m.name.split("/")[0] == "work"]
+            archive.extractall(target, members=members, filter="data")
+        for name in PART_DIRECTORIES:
+            (target / name).mkdir(mode=0o700)
+    except (OSError, tarfile.TarError) as exc:
+        return {"exit": 1, "tail": f"the tree of part {part} could not be made: {exc}"}
+    return check_unpacked(target / "work", files)
+
+
+# --- the jail of a part: read-only data, private tmp, loopback only -----------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class MountStep:
+    """One mount(2) call of the jail ("" = no source)."""
+
+    source: str
+    target: str
+    flags: int
+
+
+def parse_mounts(mountinfo: str) -> list[tuple[str, frozenset[str]]]:
+    """The mount points of /proc/self/mountinfo with their per-mount options."""
+    mounts: list[tuple[str, frozenset[str]]] = []
+    for line in mountinfo.splitlines():
+        fields = line.split(" ")
+        if len(fields) < MOUNTINFO_FIELDS:
+            raise ValueError(f"mountinfo line {line!r} has no mount point and options")
+        point = _MOUNT_ESCAPE_RE.sub(lambda match: chr(int(match.group(1), 8)), fields[4])
+        mounts.append((point, frozenset(fields[5].split(","))))
+    return mounts
+
+
+def jail_plan(mountinfo: str, part: str, venv: str, private: Mapping[str, str]) -> list[MountStep]:
+    """The mounts of a part's jail, in order: nothing propagates out; the part's directory and the
+    venv are bound onto themselves (writable mounts of their own, made before the rest turns
+    read-only); ``private`` (mount point -> a directory of the part) covers /tmp, /var/tmp and
+    /dev/shm; then every other writable mount except the kernel file systems
+    (``JAIL_KEPT_MOUNTS``) is remounted read-only with its locked flags (nosuid, nodev, noexec).
+    A mount point the jail's own binds cover is not remounted (the remount would hit the bind)."""
+    steps = [MountStep("", "/", MS_REC | MS_PRIVATE)]
+    steps += [MountStep(path, path, MS_BIND) for path in (part, venv)]
+    steps += [MountStep(source, target, MS_BIND) for target, source in private.items()]
+    covered = {part, venv, *private}
+    for point, options in parse_mounts(mountinfo):
+        kept = any(point == top or point.startswith(f"{top}/") for top in JAIL_KEPT_MOUNTS)
+        if kept or point in covered or "rw" not in options:
+            continue
+        locked = sum(flag for name, flag in LOCKED_MOUNT_FLAGS.items() if name in options)
+        steps.append(MountStep("", point, MS_REMOUNT | MS_BIND | MS_RDONLY | locked))
+    return steps
+
+
+def enter_jail(steps: Sequence[MountStep], data_limit: int = ROUTER_DATA_LIMIT) -> None:
+    """Confine this process and everything it runs as ``jail_plan`` says: new user, mount and
+    network namespaces (the same uid and gid inside, no group change possible), the mounts, the
+    loopback up and the data limit per process. Any failure raises OSError and the caller runs
+    nothing. The process keeps no capability once it executes its (non-root) program."""
+    import ctypes  # noqa: PLC0415 - Linux only, router only
+    import fcntl  # noqa: PLC0415
+    import resource  # noqa: PLC0415
+    import struct  # noqa: PLC0415
+
+    uid, gid = os.getuid(), os.getgid()
+    os.unshare(os.CLONE_NEWUSER | os.CLONE_NEWNS | os.CLONE_NEWNET)
+    maps = (("setgroups", "deny"), ("uid_map", f"{uid} {uid} 1"), ("gid_map", f"{gid} {gid} 1"))
+    for name, text in maps:
+        Path("/proc/self", name).write_text(text, encoding="ascii")
+    mount = ctypes.CDLL(None, use_errno=True).mount
+    mount.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_ulong,
+                      ctypes.c_void_p)  # fmt: skip
+    for step in steps:
+        source = os.fsencode(step.source) if step.source else None
+        if mount(source, os.fsencode(step.target), None, step.flags, None) != 0:
+            errno = ctypes.get_errno()
+            raise OSError(errno, f"mount {step.source or '-'} {step.target} {step.flags:#x}: "
+                                 f"{os.strerror(errno)}")  # fmt: skip
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        fcntl.ioctl(probe, SIOCSIFFLAGS, struct.pack("16sH14s", b"lo", LOOPBACK_UP, b""))
+    resource.setrlimit(resource.RLIMIT_DATA, (data_limit, data_limit))
+
+
+def jail_problems(paths: InnerPaths) -> list[str]:
+    """Why the confinement of a router part does not hold (empty when it holds): the root file
+    system, the data, the other runs and venvs must be read-only, the part's own directories
+    writable, /tmp the part's own, and the loopback the one interface, and working."""
+    readonly = ("/", ROUTER_DATA, *ROUTER_PROTECTED, ROUTER_RUNS, ROUTER_VENVS)
+    problems = [
+        f"{path} is writable"
+        for path in readonly
+        if Path(path).exists(follow_symlinks=False) and os.access(path, os.W_OK)
+    ]
+    own = (paths.work, paths.scratch, paths.home, paths.tmp)
+    problems += [f"{path} is not writable" for path in own if not os.access(path, os.W_OK)]
+    try:
+        if not Path(TMP_MOUNT).samefile(paths.tmp):
+            problems.append(f"{TMP_MOUNT} is not the part's own {paths.tmp}")
+    except OSError as exc:
+        problems.append(f"{TMP_MOUNT} cannot be compared with {paths.tmp}: {exc}")
+    names = sorted(name for _index, name in socket.if_nameindex())
+    if names != ["lo"]:
+        problems.append(f"network interfaces {names}: only lo may exist")
+    try:
+        with (
+            socket.create_server(("127.0.0.1", 0)) as server,
+            socket.create_connection(server.getsockname()[:2], timeout=QUICK_TIMEOUT_S),
+        ):
+            pass
+    except OSError as exc:
+        problems.append(f"the loopback does not work: {exc}")
+    return problems
+
+
+# --- one router job ----------------------------------------------------------------------------
+
+
+def router_child_argv(run: str, key: str, job: RouterJob, part: str) -> list[str]:
+    """The inner run of one part in the cached venv (no shell: the pytest arguments are argv
+    elements)."""
+    paths = router_paths(run, key, part)
     leg = [f"--leg={job.leg}"] if job.mode == "pytest" else []
     return [
         paths.python, "-I", f"{paths.work}/scripts/linux_gate.py", "inner",
@@ -1851,13 +2246,50 @@ def router_child_argv(run: str, key: str, job: RouterJob) -> list[str]:
     ]  # fmt: skip
 
 
-ChildRunner = Callable[[Sequence[str], Mapping[str, str], Path], tuple[int, dict[str, Any] | None]]
+def router_part_argv(run: str, part: str) -> list[str]:
+    """``router-part`` of one part with the router's Python (the runner's copy of this file)."""
+    script = f"{ROUTER_RUNS}/{validate_run(run)}/work/scripts/linux_gate.py"
+    return [ROUTER_PYTHON, "-I", script, "router-part", "--run", run, "--part", validate_part(part)]
+
+
+def router_part_main(run: str, part: str) -> int:
+    """``router-part``: confine this process for one part of the run's job (``jail_plan``,
+    ``enter_jail``) and replace it by the part's inner run. Without the jail nothing runs: it
+    prints ``JAIL_REFUSED`` and the reason."""
+    base = Path(ROUTER_RUNS) / validate_run(run)
+    job, _files, key = load_job(base / ROUTER_JOB)
+    jobs = dict(job.parts())
+    if validate_part(part) not in jobs:
+        raise UsageError(f"the router job {job.step} has no part {part}")
+    paths = router_paths(run, key, part)
+    part_dir = base / part
+    private = {target: str(part_dir / name) for target, name in JAIL_PRIVATE.items()
+               if Path(target).is_dir()}  # fmt: skip
+    try:
+        mountinfo = Path("/proc/self/mountinfo").read_text(encoding="utf-8")
+        enter_jail(jail_plan(mountinfo, str(part_dir), f"{ROUTER_VENVS}/{key}", private))
+    except (OSError, ValueError) as exc:
+        print(f"{JAIL_REFUSED}{exc}", flush=True)
+        return EXIT_INFRA
+    argv = router_child_argv(run, key, jobs[part], part)
+    try:
+        os.chdir(part_dir)
+        os.execve(argv[0], argv, child_environment({}, paths=paths))  # noqa: S606 - fixed argv
+    except OSError as exc:
+        print(f"the inner run of part {part} could not start: {exc}", flush=True)
+    return EXIT_INFRA
+
+
+ChildRunner = Callable[
+    [Sequence[str], Mapping[str, str], Path, Sequence[int]], tuple[int, dict[str, Any] | None, str]
+]
 
 
 def _run_child(
-    argv: Sequence[str], environment: Mapping[str, str], cwd: Path
-) -> tuple[int, dict[str, Any] | None]:
-    """Run the inner run, echo its output and keep its result line (printed again, merged)."""
+    argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep_fds: Sequence[int]
+) -> tuple[int, dict[str, Any] | None, str]:
+    """Run one part (``keep_fds``: the lock, inherited), echo its output and keep its result line
+    (printed again, merged) and the tail of its output."""
     process = subprocess.Popen(
         list(argv),
         cwd=cwd,
@@ -1865,35 +2297,71 @@ def _run_child(
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
+        pass_fds=tuple(keep_fds),
     )
     last = b""
+    tail: list[bytes] = []
     marker = RESULT_MARKER.encode("ascii")
     if process.stdout is not None:
         for line in iter(process.stdout.readline, b""):
             if line.startswith(marker):
                 last = line
                 continue
+            tail = [*tail[1 - TAIL_LINES :], line]
             sys.stdout.buffer.write(line)
             sys.stdout.buffer.flush()
     code = process.wait()
+    text = b"".join(tail).decode("utf-8", errors="replace")
     try:
-        return code, find_result(last.decode("utf-8", errors="replace"))
+        return code, find_result(last.decode("utf-8", errors="replace")), text
     except ValueError:
-        return code, None
+        return code, None, text
+
+
+def _run_parts(
+    base: Path,
+    job: RouterJob,
+    files: int,
+    environment: Mapping[str, str],
+    child: ChildRunner,
+    keep_fds: Sequence[int],
+) -> dict[str, Any]:
+    """Each part of the job in its own fresh tree, confined (``router-part``): their steps (a
+    part's setup step named ``<step>-<part>``) and whether every part reported a result."""
+    steps: dict[str, dict[str, Any]] = {}
+    complete = True
+    about: dict[str, Any] = {}
+    for part, _part_job in job.parts():
+        steps[f"tree-{part}"] = unpack_part(base, part, files)
+        if steps[f"tree-{part}"]["exit"] != 0:
+            complete = False
+            continue
+        code, inner, tail = child(router_part_argv(base.name, part), environment, base, keep_fds)
+        if inner is None:
+            failure = tail or "the inner run printed no result"
+            steps[f"inner-{part}"] = {"exit": code or EXIT_RED, "tail": failure}
+            complete = False
+            continue
+        for name, outcome in inner.get("steps", {}).items():
+            steps[f"{name}-{part}" if name in PART_SETUP else name] = outcome
+        fields = {name: value for name, value in inner.items() if name != "steps"}
+        rss = max(about.get("max_rss_kib", 0), fields.get("max_rss_kib", 0))
+        about = {**fields, **about, "max_rss_kib": rss}
+    return {**about, "steps": steps, "complete": complete}
 
 
 def _router_job(
     base: Path,
-    job: RouterJob,
-    files: int,
-    key: str,
+    loaded: tuple[RouterJob, int, str],
     *,
     venvs: Path,
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]],
     child: ChildRunner,
+    keep_fds: Sequence[int] = (),
 ) -> dict[str, Any]:
+    job, files, key = loaded
     work = base / "work"
-    for name in ("scratch", "home"):
+    for name in ("home", "tmp"):
         (base / name).mkdir(mode=0o700, exist_ok=True)
     steps: dict[str, dict[str, Any]] = {"snapshot": check_unpacked(work, files)}
     result: dict[str, Any] = {"steps": steps, "complete": False, "router": {"run": base.name}}
@@ -1902,19 +2370,14 @@ def _router_job(
     if venv_key(work) != key:
         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
         return result
-    home = str(base / "home")
-    environment = {"PATH": ROUTER_SYSTEM_PATH, "HOME": home, "LANG": "C.UTF-8"}
+    environment = {"PATH": ROUTER_SYSTEM_PATH, "HOME": str(base / "home"), "LANG": "C.UTF-8",
+                   "TMPDIR": str(base / "tmp")}  # fmt: skip
     python = sys.version.split()[0]
     steps["venv"] = ensure_venv(venvs, key, python, lambda target: build(target, work, environment))
     if steps["venv"]["exit"] != 0:
         return result
-    inner_environment = {"PATH": f"{venvs / key}/bin:{ROUTER_SYSTEM_PATH}", "HOME": home}
-    code, inner = child(router_child_argv(base.name, key, job), inner_environment, base)
-    if inner is None:
-        steps["inner"] = {"exit": code or EXIT_RED, "tail": "the inner run printed no result"}
-        return result
-    merged = {**steps, **inner.get("steps", {})}
-    return {**inner, "steps": merged, "complete": True, "router": result["router"]}
+    parts = _run_parts(base, job, files, environment, child, keep_fds)
+    return {**parts, "steps": {**steps, **parts["steps"]}, "router": result["router"]}
 
 
 def router_inner_main(
@@ -1927,15 +2390,18 @@ def router_inner_main(
     child: ChildRunner = _run_child,
 ) -> int:
     """The router side of a router job (``router-inner --run R``), run by the router's own
-    Python as uid 1000 under nice: take the lock (refused while another run holds it; a stale
-    lock is broken and its run directory removed), check the unpacked snapshot, make or reuse the
-    cached venv, run the inner run in it, write ``result.json`` and print its result line."""
+    Python as uid 1000 under ionice and nice: record the run's process group, take the lock
+    (refused while another run holds it or its processes still run; a stale lock is broken and
+    its run directory removed), remove the run directories earlier runs left, check the unpacked
+    snapshot, make or reuse the cached venv, run each part confined in its own fresh tree, write
+    ``result.json`` and print its result line."""
     runs = runs or Path(ROUTER_RUNS)
     base = runs / validate_run(run)
     if os.getuid() != uid:
         print(f"router-inner runs as uid {uid}, this is uid {os.getuid()}", flush=True)
         return EXIT_INFRA
-    job, files, key = load_job(base / ROUTER_JOB)
+    loaded = load_job(base / ROUTER_JOB)
+    _write_json(base / ROUTER_OWNER, owner_record())
     try:
         lock = RouterLock.acquire(runs, run)
     except RouterBusyError as busy:
@@ -1944,15 +2410,35 @@ def router_inner_main(
     try:
         if remove_stale_run(runs, lock.stale, run):
             print(f"broke the stale lock of run {lock.stale}; removed its directory", flush=True)
+        swept = sweep_runs(runs, run)
+        if swept:
+            print(f"removed run directories earlier runs left: {', '.join(swept)}", flush=True)
         result = _router_job(
-            base, job, files, key, venvs=venvs or Path(ROUTER_VENVS), build=build, child=child
-        )
-        result["router"]["stale_lock"] = lock.stale
+            base, loaded, venvs=venvs or Path(ROUTER_VENVS), build=build, child=child,
+            keep_fds=(lock.fd,),
+        )  # fmt: skip
+        result["router"] |= {"stale_lock": lock.stale, "swept": swept}
     finally:
         lock.release()
     _write_json(base / ROUTER_RESULT, result)
     print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
     return EXIT_GREEN if result["complete"] else EXIT_INFRA
+
+
+def router_clean_main(
+    run: str, *, runs: Path | None = None, grace_s: int = ROUTER_STOP_GRACE_S
+) -> int:
+    """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
+    remove its directory. The laptop calls it after every run: on success, on failure, after
+    Ctrl-C or a lost connection (ssh runs without a terminal, so nothing else would stop it)."""
+    base = (runs or Path(ROUTER_RUNS)) / validate_run(run)
+    if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
+        print(f"stopped the processes of run {run}", flush=True)
+    shutil.rmtree(base, ignore_errors=True)
+    if base.exists():
+        print(f"{base} could not be removed", flush=True)
+        return EXIT_INFRA
+    return EXIT_GREEN
 
 
 # --- the laptop side ----------------------------------------------------------------------------
@@ -2040,22 +2526,31 @@ def mkrun_command(label: str) -> str:
 
 
 def start_command(run: str, mode: str) -> str:
-    """Unpack the pack and run ``router-inner`` with the router's Python, under coreutils
-    ``timeout`` (the job's budget) and ``nice -n 10``; the job itself is in the pack."""
+    """Unpack the runner's tree (the pack stays: each part unpacks its own fresh tree from it) and
+    run ``router-inner`` with the router's Python, under coreutils ``timeout`` (the job's budget;
+    it leads the process group of the whole run), ``ionice`` and ``nice -n 10``; the job itself
+    is in the pack."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     if mode not in ROUTER_BUDGETS:
         raise UsageError(f"router job {mode!r} must be one of {list(ROUTER_MODES)}")
     budget = ROUTER_BUDGETS[mode]
     return (
-        f"cd {base} && tar --no-same-owner -xzf {ROUTER_PACK} && rm -f {ROUTER_PACK} && "
-        f"exec timeout -k {ROUTER_KILL_GRACE_S} {budget} nice -n {ROUTER_NICE} {ROUTER_PYTHON} "
-        f"-I {base}/work/scripts/linux_gate.py router-inner --run {run}"
+        f"cd {base} && tar --no-same-owner -xzf {ROUTER_PACK} && "
+        f"exec timeout -k {ROUTER_KILL_GRACE_S} {budget} {' '.join(ROUTER_IONICE)} "
+        f"nice -n {ROUTER_NICE} {ROUTER_PYTHON} -I {base}/work/scripts/linux_gate.py "
+        f"router-inner --run {run}"
     )
 
 
 def clean_command(run: str) -> str:
-    """Remove the run directory (on success and on failure)."""
-    return f"rm -rf -- {ROUTER_RUNS}/{validate_run(run)}"
+    """Stop what still runs of the run and remove its directory (``router-clean``; on success, on
+    failure and after Ctrl-C); a run that never unpacked its tree has no process to stop."""
+    base = f"{ROUTER_RUNS}/{validate_run(run)}"
+    script = f"{base}/work/scripts/linux_gate.py"
+    return (
+        f"if [ -f {script} ]; then exec {ROUTER_PYTHON} -I {script} router-clean --run {run}; "
+        f"else rm -rf -- {base}; fi"
+    )
 
 
 class RouterRunner(Protocol):
@@ -2141,8 +2636,10 @@ class RouterLink:
         return self.runner(argv, cwd=cwd, timeout_s=ROUTER_TRANSFER_TIMEOUT_S)
 
 
-def tracked_files(root: Path) -> list[str]:
-    """The tracked files of the tree (git's index), without any tracked file git ignores."""
+def snapshot_files(root: Path) -> list[str]:
+    """The files of the router snapshot: the tracked files and the untracked ones git does not
+    ignore (as the Docker snapshot copies the working tree), without any tracked file git
+    ignores. An ignored file is never sent (it may hold a secret)."""
 
     def listed(*options: str) -> set[str]:
         try:
@@ -2158,7 +2655,8 @@ def tracked_files(root: Path) -> list[str]:
             raise InfraError(f"git ls-files failed: {done.stderr.decode(errors='replace')}")
         return {name for name in done.stdout.decode("utf-8", "surrogateescape").split("\0") if name}
 
-    return sorted(listed("--cached") - listed("--cached", "--ignored", "--exclude-standard"))
+    shown_files = listed("--cached", "--others", "--exclude-standard")
+    return sorted(shown_files - listed("--cached", "--ignored", "--exclude-standard"))
 
 
 def snapshot_refusal(name: str) -> str | None:
@@ -2283,17 +2781,20 @@ def _clean(link: RouterLink, run: str, cwd: Path) -> bool:
 def _router_run(
     link: RouterLink, label: str, job: RouterJob, run_dir: Path
 ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
-    """Pack, create the run directory, upload, run, fetch the result and ALWAYS remove the run
-    directory; the run's name, its result, whether it was removed and the pack's counts."""
+    """Pack, create the run directory, upload, run, fetch the result and ALWAYS stop the run and
+    remove its directory (also after Ctrl-C); the run's name, its result, whether it was removed
+    and the pack's counts. A run directory whose name never came back is removed by a later run
+    (``sweep_runs``)."""
     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
         staging = Path(tmp)
         document = job_document(label, job, venv=venv_key(ROOT))
-        counts = write_pack(ROOT, tracked_files(ROOT), staging / ROUTER_PACK, document)
-        run = _make_run(link, label, staging)
-        print(f"router {label}: {link.target.host}:{ROUTER_RUNS}/{run}, {counts['files']} files, "
-              f"job {job.step}, logs {shown(run_dir)}", flush=True)  # fmt: skip
+        counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
+        run = ""
         removed = False
         try:
+            run = _make_run(link, label, staging)
+            print(f"router {label}: {link.target.host}:{ROUTER_RUNS}/{run}, {counts['files']} "
+                  f"files, job {job.step}, logs {shown(run_dir)}", flush=True)  # fmt: skip
             destination = f"{link.target.host}:{ROUTER_RUNS}/{run}/{ROUTER_PACK}"
             code, output = link.copy(f"./{ROUTER_PACK}", destination, cwd=staging)
             if code != 0:
@@ -2313,7 +2814,11 @@ def _router_run(
                 )
             result = _fetch_result(link, run, run_dir, output)
         finally:
-            removed = _clean(link, run, staging)
+            if run:
+                removed = _clean(link, run, staging)
+            else:
+                print(f"warning: no run name came back; a later run removes what is left under "
+                      f"{ROUTER_RUNS}", flush=True)  # fmt: skip
     return run, result, removed, counts
 
 
@@ -2326,7 +2831,7 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
         findings.append(f"the run reports machine {result.get('machine')!r}, not "
                         f"{ROUTER_MACHINE}: it did not run on the router")  # fmt: skip
     if job.mode == "arm64":
-        expected = (*ROUTER_SETUP, *SPOT_STEPS)
+        expected = (*ROUTER_SETUP, *(f"{s}-{SPOT_PART}" for s in PART_SETUP), *SPOT_STEPS)
         findings += [f"step {name} did not run" for name in expected if name not in steps]
         return findings + single_findings(steps)
     return findings + router_leg_findings(steps, job.legs, floor=job.floor)
@@ -2409,15 +2914,26 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--label", default="run")
     run.add_argument("rest", nargs=argparse.REMAINDER)
     inner = commands.add_parser("inner", help=argparse.SUPPRESS)
-    inner.add_argument("mode", choices=("tools", "pytest", "arm64", "legs", "run"))
+    inner.add_argument("mode", choices=("tools", "pytest", "arm64", "run"))
     inner.add_argument("--only", action="append", choices=TOOL_STEPS)
     inner.add_argument("--leg", choices=LEGS, default="B")
     inner.add_argument("--router-run")
     inner.add_argument("--venv")
     inner.add_argument("rest", nargs=argparse.REMAINDER)
-    router_inner = commands.add_parser("router-inner", help=argparse.SUPPRESS)
-    router_inner.add_argument("--run", required=True)
+    for name in ("router-inner", "router-part", "router-clean"):
+        router_side = commands.add_parser(name, help=argparse.SUPPRESS)
+        router_side.add_argument("--run", required=True)
+        if name == "router-part":
+            router_side.add_argument("--part", choices=ROUTER_PARTS, required=True)
     return parser
+
+
+# The subcommands that run on the router itself (started by the laptop's remote commands only).
+ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
+    "router-inner": lambda args: router_inner_main(args.run),
+    "router-part": lambda args: router_part_main(args.run, args.part),
+    "router-clean": lambda args: router_clean_main(args.run),
+}
 
 
 def _rest(values: Sequence[str]) -> list[str]:
@@ -2428,8 +2944,8 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "inner":
         args.rest = _rest(args.rest)
         return inner_main(args)
-    if args.command == "router-inner":
-        return router_inner_main(args.run)
+    if args.command in ROUTER_SIDE:
+        return ROUTER_SIDE[args.command](args)
     if args.command == "image":
         ensure_image(args.arch, rebuild=args.rebuild)
         print(f"GREEN image: {runner_tag(args.arch)[0]}")

@@ -2,6 +2,7 @@
 
 All times are supplied integer Unix milliseconds; this module never reads a clock or /proc.
 ``None`` means UNKNOWN, while an empty event/position tuple means a known empty set.
+After-position protection evidence must be dated inside this recovery; pre-outage evidence is stale.
 A host reboot is not labelled a power cut: RouterOS evidence is needed for that distinction.
 """
 
@@ -198,10 +199,22 @@ class OutageRecord:
         ):
             if positions is not None and any(type(row) is not PositionState for row in positions):
                 raise ValueError(f"{name} must contain only PositionState rows")
-        if self.recovered_ms is not None and self.positions_after is not None:
-            for row in self.positions_after:
-                if row.verified_at_ms is not None and row.verified_at_ms > self.recovered_ms:
-                    raise ValueError("verified_at_ms cannot be after recovered_ms")
+        self._validate_after_evidence()
+
+    def _validate_after_evidence(self) -> None:
+        """After-position evidence must come from this recovery, never from before the outage."""
+        if self.positions_after is None:
+            return
+        for row in self.positions_after:
+            moment = row.verified_at_ms
+            if moment is None:
+                continue
+            if self.recovered_ms is not None and moment > self.recovered_ms:
+                raise ValueError("verified_at_ms cannot be after recovered_ms")
+            if self.container_start_ms is not None and moment < self.container_start_ms:
+                raise ValueError("verified_at_ms cannot precede container_start_ms")
+            if not self.window.contains(moment):
+                raise ValueError("positions_after verified_at_ms must be inside the outage window")
 
     @property
     def is_recovered(self) -> bool:

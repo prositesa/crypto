@@ -61,14 +61,16 @@ def test_outage_end_accepts_recovery_and_gap_events() -> None:
     assert window.contains(window.end_ms)
 
 
-def _position(protection: ProtectionState = ProtectionState.VERIFIED) -> PositionState:
+def _position(
+    protection: ProtectionState = ProtectionState.VERIFIED, *, verified_at_ms: int = 1_500
+) -> PositionState:
     return PositionState(
         symbol="BTCUSDT",
         quantity=D("0.5"),
         entry_price=D("40000"),
         mark_price=D("41000"),
         protection=protection,
-        verified_at_ms=1_500 if protection is ProtectionState.VERIFIED else None,
+        verified_at_ms=verified_at_ms if protection is ProtectionState.VERIFIED else None,
     )
 
 
@@ -138,7 +140,7 @@ def test_complete_outage_record_accepts_every_gap_event_kind() -> None:
 
 def test_protection_evidence_cannot_postdate_recovery() -> None:
     window = OutageWindow(start_ms=1_000, end_ms=2_000)
-    with pytest.raises(ValueError, match="verified_at_ms.*recovered_ms"):
+    with pytest.raises(ValueError, match=r"verified_at_ms.*recovered_ms"):
         OutageRecord(
             boot_class=BootClass.HOST_REBOOT,
             window=window,
@@ -154,6 +156,44 @@ def test_protection_evidence_cannot_postdate_recovery() -> None:
                 ),
             ),
         )
+
+
+def test_post_outage_protection_evidence_must_come_from_the_recovery() -> None:
+    """Pre-outage (stale) evidence must never make an after-position VERIFIED."""
+    window = OutageWindow(start_ms=1_000, end_ms=2_000)
+    stale = _position(verified_at_ms=window.start_ms - 1)
+    with pytest.raises(ValueError, match="verified_at_ms must be inside the outage window"):
+        OutageRecord(boot_class=BootClass.HOST_REBOOT, window=window, positions_after=(stale,))
+    with pytest.raises(ValueError, match="verified_at_ms must be inside the outage window"):
+        OutageRecord(
+            boot_class=BootClass.HOST_REBOOT,
+            window=window,
+            positions_after=(_position(verified_at_ms=window.end_ms + 1),),
+        )
+    with pytest.raises(ValueError, match="verified_at_ms cannot precede container_start_ms"):
+        OutageRecord(
+            boot_class=BootClass.HOST_REBOOT,
+            window=window,
+            container_start_ms=1_200,
+            positions_after=(_position(verified_at_ms=1_100),),
+        )
+    with pytest.raises(ValueError, match="verified_at_ms cannot be after recovered_ms"):
+        OutageRecord(
+            boot_class=BootClass.HOST_REBOOT,
+            window=window,
+            recovered_ms=1_700,
+            positions_after=(_position(verified_at_ms=1_800),),
+        )
+    accepted = OutageRecord(
+        boot_class=BootClass.HOST_REBOOT,
+        window=window,
+        container_start_ms=1_200,
+        recovered_ms=1_700,
+        positions_before=(stale,),
+        positions_after=(_position(verified_at_ms=1_200), _position(verified_at_ms=1_700)),
+    )
+    assert accepted.all_protected
+    assert accepted.positions_before == (stale,)
 
 
 def test_temporal_inversions_and_out_of_window_events_are_refused() -> None:

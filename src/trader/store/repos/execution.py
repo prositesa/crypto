@@ -25,12 +25,24 @@ from trader.store.repos.base import (
     outbox_pending,
     replace_pending,
 )
-from trader.store.repos.models import DispatchRow, RiskCheckRow, RiskReservationRow, TradeIntentRow
+from trader.store.repos.models import (
+    AccountSnapshotRow,
+    DispatchRow,
+    OrderRow,
+    PositionRow,
+    Record,
+    RiskCheckRow,
+    RiskReservationRow,
+    TradeIntentRow,
+    TradeLegRow,
+    TradeRow,
+)
+from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
 from trader.store.repos.native import intent_copy, model_copy
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy, ledger_data
 from trader.store.repos.risk import append_pending, checked_record
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.risk_intent import TradeIntent, parse_intent_json
+from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
 from trader_domain.risk_records import RiskCheckRecord, canonical_json, content_hash, plain_object
 from trader_domain.risk_reservations import (
     ReservationEvent,
@@ -133,6 +145,40 @@ def _duplicate_ledger(
     # This detached native value matches the actual committed whole-book snapshot.
     # It is history data, never a reconstructed admission or LIVE authorization.
     return replay.ledger
+
+
+@dataclass(frozen=True, slots=True)
+class OwnershipSnapshot:
+    """One actual FULL Store observation, never admission or exchange authority."""
+
+    book: RiskBook
+    publication: FinancialPublication
+    observed_monotonic_ns: int
+    observed_utc_ns: int
+    intents: tuple[TradeIntentRow, ...]
+    orders: tuple[OrderRow, ...]
+    reservations: tuple[RiskReservationRow, ...]
+    positions: tuple[PositionRow, ...]
+    trades: tuple[TradeRow, ...]
+    trade_legs: tuple[TradeLegRow, ...]
+    accounts: tuple[AccountSnapshotRow, ...]
+
+
+def _ownership_rows[R: Record](
+    writer: WriterConnection,
+    cls: type[R],
+    sql: str,
+    book: RiskBook,
+    clock: Clock,
+) -> tuple[R, ...]:
+    # Each caller below supplies one fixed literal SQL query and native row class.
+    result = []
+    for key in writer.query(sql, (book.value,)):
+        row = load_row(writer, cls, tuple(key), clock)
+        if row is None or getattr(row, "book", None) is not book:
+            raise RepositoryConflictError("OWNERSHIP_ROW_DISAPPEARED_OR_FOREIGN")
+        result.append(row)
+    return tuple(result)
 
 
 class IntentRepository:
@@ -687,3 +733,62 @@ class IntentRepository:
         return Tx1Receipt(
             key_text(record.key), intent.intent_id, transition.ledger, duplicate=False
         )
+
+    def ownership_snapshot(self, book: RiskBook, expected_financial: bytes) -> OwnershipSnapshot:
+        """Read audited ownership rows and their exact financial predecessor in one transaction.
+
+        The caller binds its current native financial owner; these returned facts
+        cannot publish RESTORED, permission, a dispatch token, or a financial state.
+        """
+        if type(book) is not RiskBook or type(expected_financial) is not bytes:
+            raise ValueError("ownership requires a native book and financial bytes")
+        financial = RiskPublicationRepository(self.owner)
+        financial._verify_native_owner()  # noqa: SLF001 - fixed native Store sibling
+
+        def read(writer: WriterConnection) -> OwnershipSnapshot:
+            require_full(writer)
+            with writer.transaction():
+                actual = financial._read(writer)  # noqa: SLF001 - same FULL observation
+                if actual is None or actual.snapshot != expected_financial:
+                    raise RepositoryConflictError("OWNERSHIP_FINANCIAL_PREDECESSOR_CHANGED")
+                clock = self.owner.clock
+                intents = _ownership_rows(
+                    writer, TradeIntentRow,
+                    "SELECT intent_id FROM trade_intent WHERE book=? ORDER BY intent_id", book, clock,
+                )
+                orders = _ownership_rows(
+                    writer, OrderRow,
+                    'SELECT client_id FROM "order" WHERE book=? ORDER BY client_id', book, clock,
+                )
+                reservations = _ownership_rows(
+                    writer, RiskReservationRow,
+                    "SELECT reservation_id FROM risk_reservation WHERE book=? ORDER BY reservation_id",
+                    book, clock,
+                )
+                positions = _ownership_rows(
+                    writer, PositionRow,
+                    "SELECT book,venue_id,venue,symbol FROM position WHERE book=? "
+                    "ORDER BY venue_id,venue,symbol", book, clock,
+                )
+                trades = _ownership_rows(
+                    writer, TradeRow,
+                    "SELECT trade_id FROM trade WHERE book=? ORDER BY trade_id", book, clock,
+                )
+                legs = _ownership_rows(
+                    writer, TradeLegRow,
+                    "SELECT leg_id FROM trade_leg WHERE book=? ORDER BY leg_id", book, clock,
+                )
+                accounts = _ownership_rows(
+                    writer, AccountSnapshotRow,
+                    "SELECT snapshot_id FROM account_snapshot WHERE book=? ORDER BY snapshot_id",
+                    book, clock,
+                )
+                monotonic = clock.monotonic_ns()
+                observed = now(clock)
+                return OwnershipSnapshot(
+                    book, actual, monotonic, observed, intents, orders, reservations,
+                    positions, trades, legs, accounts,
+                )
+
+        return self.owner.call(read)
+

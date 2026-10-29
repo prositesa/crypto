@@ -1,0 +1,29 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "source_head": "c5f0d85056785a041187049593e925782f71f5ab",
+  "files": 1702,
+  "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+  "image_tag": "trader-linux-test-arm64:844f8d0b8a3b",
+  "image_key": "844f8d0b8a3b",
+  "selector": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+  "expected_passed": 2,
+  "external_timeout_s": 180,
+  "wholeARM_or_phase_acceptance": false,
+  "all31_credit": false,
+  "profile_plugin": false,
+  "stopped_owned_containers": [
+    "b88e1cb085d4265ad884b5fd7943fafdb256532dcabb9b0122b93d50ffec1173"
+  ],
+  "exit_code": 124,
+  "external_timed_out": true,
+  "worker_elapsed_s": 180.66579599998659,
+  "issues": [
+    "failed/timeout/no terminal stock result"
+  ],
+  "source_ZIP_manifest_image_controls_before_after_exact": true,
+  "release_prepared_controlpins_before_after_exact": true,
+  "artifact_sha256": {
+    "native-ARM.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "worker-driver.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

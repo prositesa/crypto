@@ -1,0 +1,52 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "stdout": "boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\n    --> src\\trader_domain\\paper_financial.py:1276:24\n     |\n1275 | def _fast_after(\n1276 |     quantity: Decimal, fast: bool, amount: Decimal, entered: bool\n     |                        ^^^^\n1277 | ) -> tuple[Decimal, bool]:\n1278 |     after = _sum([quantity, amount])\n     |\n\nboolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\n    --> src\\trader_domain\\paper_financial.py:1276:53\n     |\n1275 | def _fast_after(\n1276 |     quantity: Decimal, fast: bool, amount: Decimal, entered: bool\n     |                                                     ^^^^^^^\n1277 | ) -> tuple[Decimal, bool]:\n1278 |     after = _sum([quantity, amount])\n     |\n\nextraneous-parentheses: [*] Avoid extraneous parentheses\n    --> src\\trader_domain\\paper_financial.py:1453:25\n     |\n1451 |                       inputs.utc_ns,\n1452 |                       next(\n1453 | /                         (\n1454 | |                             p.asset\n1455 | |                             for p in policy.pools\n1456 | |                             if (p.venue, p.pool_id) == (venue, f.pool_id)\n1457 | |                         )\n     | |_________________________^\n1458 |                       ),\n1459 |                       asset_dimensions(\n     |\nhelp: Remove extraneous parentheses\n     |\n1452 |                     next(\n     -                         (\n1453 +                         \n1454 |                             p.asset\n1455 |                             for p in policy.pools\n1456 |                             if (p.venue, p.pool_id) == (venue, f.pool_id)\n     -                         )\n1457 +                         \n1458 |                     ),\n     |\n\nextraneous-parentheses: [*] Avoid extraneous parentheses\n    --> src\\trader_domain\\paper_financial.py:1461:29\n     |\n1459 |                       asset_dimensions(\n1460 |                           next(\n1461 | /                             (\n1462 | |                                 p.asset\n1463 | |                                 for p in policy.pools\n1464 | |                                 if (p.venue, p.pool_id) == (venue, f.pool_id)\n1465 | |                             )\n     | |_____________________________^\n1466 |                           )\n1467 |                       ),\n     |\nhelp: Remove extraneous parentheses\n     |\n1460 |                         next(\n     -                             (\n1461 +                             \n1462 |                                 p.asset\n1463 |                                 for p in policy.pools\n1464 |                                 if (p.venue, p.pool_id) == (venue, f.pool_id)\n     -                             )\n1465 +                             \n1466 |                         )\n     |\n\nFound 4 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e15-paper-venue-v1/cash-gr1-bridge-v1/mypy-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 6 source files\n",
+    "stderr": ""
+  }
+]

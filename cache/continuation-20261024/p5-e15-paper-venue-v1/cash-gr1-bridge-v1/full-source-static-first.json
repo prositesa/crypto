@@ -1,0 +1,52 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "stdout": "too-many-arguments: Too many arguments in function definition (10 > 7)\n   --> src\\trader_domain\\paper_financial.py:696:5\n    |\n696 | def _cash_value(\n    |     ^^^^^^^^^^^\n697 |     amount: Decimal,\n698 |     identity: str,\n    |\n\ntoo-many-positional-arguments: Too many positional arguments (9 > 7)\n   --> src\\trader_domain\\paper_financial.py:696:5\n    |\n696 | def _cash_value(\n    |     ^^^^^^^^^^^\n697 |     amount: Decimal,\n698 |     identity: str,\n    |\n\ncomplex-structure: `_day_opening` is too complex (14 > 12)\n    --> src\\trader_domain\\paper_financial.py:1170:5\n     |\n1170 | def _day_opening(\n     |     ^^^^^^^^^^^^\n1171 |     venue: VenueId,\n1172 |     inputs: PaperFinancialInputs,\n     |\n\nfunction-uses-loop-variable: Function definition does not bind loop variable `now`\n    --> src\\trader_domain\\paper_financial.py:1220:17\n     |\n1218 |                 evidence.window_sha256,\n1219 |                 root,\n1220 |                 now,\n     |                 ^^^\n1221 |                 pool.asset,\n1222 |                 dims,\n     |\n\nfunction-uses-loop-variable: Function definition does not bind loop variable `pool`\n    --> src\\trader_domain\\paper_financial.py:1221:17\n     |\n1219 |                 root,\n1220 |                 now,\n1221 |                 pool.asset,\n     |                 ^^^^\n1222 |                 dims,\n1223 |                 sign=sign,\n     |\n\nfunction-uses-loop-variable: Function definition does not bind loop variable `dims`\n    --> src\\trader_domain\\paper_financial.py:1222:17\n     |\n1220 |                 now,\n1221 |                 pool.asset,\n1222 |                 dims,\n     |                 ^^^^\n1223 |                 sign=sign,\n1224 |             )\n     |\n\ncomplex-structure: `_fast_cash` is too complex (14 > 12)\n    --> src\\trader_domain\\paper_financial.py:1263:5\n     |\n1263 | def _fast_cash(\n     |     ^^^^^^^^^^\n1264 |     venue: VenueId,\n1265 |     cores: dict[InstrumentKey, VenueCore],\n     |\n\ntoo-many-branches: Too many branches (13 > 12)\n    --> src\\trader_domain\\paper_financial.py:1263:5\n     |\n1263 | def _fast_cash(\n     |     ^^^^^^^^^^\n1264 |     venue: VenueId,\n1265 |     cores: dict[InstrumentKey, VenueCore],\n     |\n\ntoo-many-arguments: Too many arguments in function definition (9 > 7)\n    --> src\\trader_domain\\paper_financial.py:1370:5\n     |\n1370 | def _venue_account(\n     |     ^^^^^^^^^^^^^^\n1371 |     venue: VenueId,\n1372 |     policy: PaperFinancialPolicy,\n     |\n\ntoo-many-positional-arguments: Too many positional arguments (9 > 7)\n    --> src\\trader_domain\\paper_financial.py:1370:5\n     |\n1370 | def _venue_account(\n     |     ^^^^^^^^^^^^^^\n1371 |     venue: VenueId,\n1372 |     policy: PaperFinancialPolicy,\n     |\n\nline-too-long: Line too long (104 > 100)\n    --> src\\trader_domain\\paper_financial.py:1466:101\n     |\n1464 |     old_hwm = one if prior is None else _native_cash(prior.hwm_nav).at(root=root, utc=inputs.utc_ns)\n1465 |     hwm = old_hwm if old_hwm.fraction() >= nav.fraction() else nav\n1466 |     # Match the existing GR1 rest-expiry HWM reset; a nonpositive NAV cannot replace its positive basis.\n     |                                                                                                     ^^^^\n1467 |     if (\n1468 |         prior is not None\n     |\n\nFound 11 errors.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e15-paper-venue-v1/cash-gr1-bridge-v1/mypy-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader_domain\\paper_financial.py:1355: error: Incompatible types in assignment (expression has type \"PaperCashAmount\", variable has type \"Decimal\")  [assignment]\nsrc\\trader_domain\\paper_financial.py:1366: error: Argument 1 to \"_fx\" has incompatible type \"Decimal\"; expected \"PaperCashAmount\"  [arg-type]\nFound 2 errors in 1 file (checked 6 source files)\n",
+    "stderr": ""
+  }
+]

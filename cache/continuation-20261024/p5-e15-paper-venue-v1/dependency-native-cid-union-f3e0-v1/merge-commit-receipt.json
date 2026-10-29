@@ -1,0 +1,41 @@
+{
+  "status": "EXACT_ORDINARY_DEPENDENCY_UNION_SOURCE_INPUT_QUALIFIED_NOT_PHASE_ACCEPTANCE",
+  "before": "b3fd908b52366eff2bdd501a47aea494f697bb96",
+  "target": "f3e0b7be366a94b24755358af34f7df73162c65a",
+  "merge_base": "79cb9423cb836811a64306ff34224e4c48f0026f",
+  "changed_existing": [
+    "docs/HANDOFF.md",
+    "src/trader_domain/risk_intent.py"
+  ],
+  "added": [
+    "tests/unit/risk/test_native_client_reference.py"
+  ],
+  "removed": [],
+  "all_other_old_blobs_exact": true,
+  "source_file_count_preserved_except_newCIDtest": 1741,
+  "source_target_bytes": {
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "tests/unit/risk/test_native_client_reference.py": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e"
+  },
+  "protected_APP_newcontext_seqfix_sha256": "c1905d4d68efea987eb81071a9d449eca105b54bd5e477586dd696c9a863322c",
+  "combined_product20_pins_sha256": "3f15c25598e8ba98034c04f4057e8d96d69597e82d92eac4f7b97fe788ba89b6",
+  "CID44_native_acceptance": "dcd8a3aab8588422c06b080722a4af037081a111b51266c7179e92fefb34c621",
+  "combined_twofile_static_sha256": "a1da09bceb17ef836a86ed08d69b8feddc00347e0bcbd09b25234866498a53c2",
+  "typing_reason": "new CID parser consumer imports actual current native-PAPER RiskInputs type closure; twofile static only",
+  "retained16_host_qualification": "original success identities preserved; changed consumer/parser input is explicit and Root owns final caller qualification, no aliased raw/source hashes",
+  "open_source_findings": [
+    "epoch fixture whole-ms requirement",
+    "epoch/actualowner need genuine unoccupied configured instrument, not id-only patch"
+  ],
+  "functional": 0,
+  "native": 0,
+  "sync_retried": false,
+  "main_merged": false,
+  "merge_commit": "e92e715efadcc0ee5e8871cfb00c78bdfaf5b29b",
+  "verified_parents": [
+    "b3fd908b52366eff2bdd501a47aea494f697bb96",
+    "f3e0b7be366a94b24755358af34f7df73162c65a"
+  ],
+  "clean": true,
+  "tree": "ff83cf2582791c8654c81ffe98c5dfb52eedc013"
+}

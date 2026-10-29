@@ -1786,7 +1786,7 @@ class FastBookUse(_Input):
     """
 
     open_trades: Count
-    day_loss_usd: Number
+    day_loss_usd: NotNegative
     day_start_equity_usd: NotNegative
     as_of_utc_ns: TimeNs
 

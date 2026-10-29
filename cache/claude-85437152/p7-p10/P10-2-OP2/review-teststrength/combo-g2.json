@@ -1,0 +1,27 @@
+{
+  "label": "g2",
+  "mutants": [
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R27",
+    "R28",
+    "R31"
+  ],
+  "rc": 1,
+  "summary": "676 passed, 1 deselected, 3 errors in 579.86s (0:09:39)",
+  "failed": [
+    "ERROR tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else",
+    "ERROR tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_refuses_a_tree_without_risk_sources",
+    "ERROR tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_refuses_split_source_trees"
+  ],
+  "seconds": 581.4
+}

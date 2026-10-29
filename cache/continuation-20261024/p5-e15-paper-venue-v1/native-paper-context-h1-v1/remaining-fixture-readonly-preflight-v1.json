@@ -1,0 +1,66 @@
+{
+  "status": "OPEN2_SOURCE_ONLY_FIXTURE_FINDINGS",
+  "reviewer": "si4_acceptance_audit",
+  "source_pins": {
+    "tests/unit/risk/test_paper_native_context.py": "c1905d4d68efea987eb81071a9d449eca105b54bd5e477586dd696c9a863322c",
+    "tests/unit/risk/test_paper_native_inputs.py": "fd8daf42d7944d2b9cab5807e860f2081a6ba25bf83545dc635d28ace387e88f",
+    "tests/unit/risk/gate_support.py": "a34a909ab4076d13ece80f209017659e7dbc8079327cc041bf6a5566456ea151",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "src/trader_domain/venue_core.py": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4",
+    "src/trader/adapters/paper/state.py": "3fda6f509cd4cbe1f4b69a1bf562d61962a36eb0580ef0900f68a9ce1002fcf3",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_reservations.py": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+    "src/trader/risk/reservations.py": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7",
+    "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+    "tests/unit/risk/test_memory_store.py": "001adebfc0313dd59edde81c8c76ecfe7f19f94e22ca8cfbf24ca9eb28547d01"
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "path": "tests/unit/risk/test_paper_native_context.py",
+      "lines": [
+        525,
+        526,
+        533
+      ],
+      "first_actual_boundary": "pending_native_source(advance_ns=1) produces cutUTC+1ns. paper_native_case -> shared native_case line245 -> gate_support.retimed_entry_case lines208-209 rejects delta_ns % 1_000_000 != 0 before current context/cash assertions.",
+      "minimal_disposition": "Root authorized exact1_000_000ns and same expected delta; no original retiming guard or UTC graph relaxation."
+    },
+    {
+      "id": "F2",
+      "path": "tests/unit/risk/test_paper_native_context.py",
+      "lines": [
+        528,
+        614,
+        618,
+        620
+      ],
+      "first_actual_boundary": "Both current epochs target same BTC instrument that still has genuine native working order and retained reservation. risk_evaluate._target_codes lines2104-2106 adds POSITION_CONFLICT for ENTER. native_context permits a refused V3, but opening_cash_requirement/_derive -> reservation_spec_from_context and direct reservation_spec line620 require an admitted ENTRY (reservations lines148-162). Old serial2 identity alone does not make an occupied instrument admissible.",
+      "minimal_disposition": "Build two genuinely configured native FAPI instruments in one USDT pool from GENESIS and target the second unoccupied instrument for current ENTRY, retaining BTC working/ledger/source. No fake approval, row deletion or product rule change."
+    }
+  ],
+  "remaining_tail_review": {
+    "partial_sequence": "Second observe sequence2 and capture book_update_id2 now follow original Core.observe strict increasing sequence; same exact injected UTC. Real apply_fill delta0.5 matches source order and unfilled units. This is source reasoning, not an executed PASS.",
+    "unknown": "Original mark_unknown retains same binding/full hold and produces UNKNOWN, accepted by overlap phase contract. Strict typed input mapping follows already-executed pending setup; no new contradictory field conversion located.",
+    "foreign": "Distinct actual DispatchKey/client generated from serial2; native context reservation_idNone preserves foreign pending debit. _settlements creates no matching old reservation settlement, and overlap returns None before source identity addback. No approval needed for the current refusal context.",
+    "changed_H1_and_other_pool": "Changed margin remains structurally valid ReservationSpec; exact source ledger equality in native_paper_pending_overlap rejects before addback with original H1 state/source message. A different asset pool returns None at the explicit pool identity comparison.",
+    "ambiguous": "Duplicate typed settlements preserve complete canonical source construction but provide two same-reservation matches. native_paper_pending_overlap checks len(matches)!=1 before original-ledger/order/addback and raises the pinned ambiguous settlement boundary. The outer test does not invent an admitted current approval.",
+    "no_native_owner": "Flat current context supplies valid first spec; expected commit refusal is product native-owner boundary. Root identities and context lookup remain unchanged after refusal.",
+    "scope_limit": "No own boundary7 review. No new concrete contradiction found beyond F1/F2 in remaining paths; no unexecuted tail is labeled PASS."
+  },
+  "minimal_two_instrument_proposal": {
+    "shared_builder_fact": "tests/unit/risk/test_paper_native_inputs.py::native_case already accepts1/2 actual source profiles and creates complete records/prices/specs/fees/tables/derived/coin mappings. It always chooses specs[0] for family_case, so a closed optional target InstrumentKey selector is the missing routing step. Preserve default-first behavior and keep all non-target specs as extra_specs. paper_native_case/context wrapper should forward selector only for these new cases.",
+    "metadata_caution": "native_case current fields do not override base_asset; input_support.spec_fields defaults BTC even if symbol changes. For the new configured USD_M ETHUSDT control use explicit ETH metadata (reuse family_spec(\"ETH\",CRYPTO_PERPETUAL) with exact native filters, or explicitly set base_asset=ETH for this closed fixture key). Do not parse arbitrary symbols or silently value ETH as BTC.",
+    "genesis_source": "Use existing public profile and existing second_profile typed-field clone pattern to configure BTCUSDT+ETHUSDT, same PAPER BINANCE USD_M and USDT pool. Use actual VenueCore snapshots for both; one pool seed, policy instruments for both, complete state/forecasts/prices/intents/ledger from GENESIS via original derive_financial. Keep BTC first for original H1; current ENTRY selects ETH. Both held BTC sources remain in current inputs for original rederivation. Do not append an instrument after original policy/cut.",
+    "ownership": "Agent2 owns context helper/tests; agent1 owns shared test_paper_native_inputs helper and target metadata/routing. Root must coordinate the existing path leases before authorship. No product/source math changes required by this proposal."
+  },
+  "actions": {
+    "source_reads_only": true,
+    "source_or_git_or_handoff_edits": 0,
+    "test_or_static_or_pure_functional_runs": 0,
+    "native_or_Docker_runs": 0
+  },
+  "retention": "Keep actual pending PASS/retained16, first partial RED and all existing receipts. Changed/unexecuted scope only after Root-authorized fixture changes; no PASS inferred for these tails."
+}

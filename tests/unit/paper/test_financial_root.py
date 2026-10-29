@@ -415,7 +415,7 @@ def test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut(
     async def scenario() -> None:
         with financial_rig(tmp_path / "reservation") as f:
             await f.r.venue.balances(deadline_ns=DEADLINE)
-            req = order(f.r.settings.profiles[0])
+            req = order(f.r.settings.profiles[0], price="101")
             view = make_reservation(
                 quantity=D(1), margin=D(100), entry_price=D(101), stop_price=D(90)
             )
@@ -508,3 +508,19 @@ def test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly(tmp_path: P
             assert balance[0].wallet_balance == D("0.9999975")
 
     asyncio.run(scenario())
+
+
+def bind_original_reservation(
+    f: FinancialRig, req: OrderRequest, *, entry_price: Decimal = D(101)
+) -> None:
+    """Original public test H1 data, never a new approval/issuer or lifecycle release."""
+    view = make_reservation(quantity=D(1), margin=D("10.1"),
+                            entry_price=entry_price, stop_price=D(90))
+    spec = ReservationSpec(view, RiskScope.of_venue(req.key.venue))
+    reserved = reserve(f.source.ledger, spec).ledger
+    binding = OrderBinding(RiskBook.PAPER, req.key, view.trade_ref, req.client_id)
+    event = ReservationEvent(ReservationEventKind.DISPATCH,
+                             "PUBLIC-BOUNDED-H1", binding, None, "6"*64)
+    f.source.ledger = mark_dispatched(reserved, view.reservation_id, event).ledger
+    f.r.venue.intents = ReservationIntents(view.reservation_id)
+

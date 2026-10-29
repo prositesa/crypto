@@ -488,6 +488,22 @@ def _engines(
     return result
 
 
+def _pending_prices(core: VenueCore, row: CoreOrder) -> tuple[Decimal, Decimal]:
+    """Native current cap/band endpoints, never an asserted executable price.
+
+    Real H1-backed PAPER entries are priced LIMITs under AMEND5. An unreserved
+    synthetic MARKET retains Core's exact current marketTakeBound range; the
+    next native observation requires a new financial cut.
+    """
+    if row.request.price is not None:
+        return row.request.price, row.request.price
+    if core.frame is None:
+        raise FinancialError("PAPER_PENDING_MARGIN_PRICE_MISSING")
+    with localcontext(_MATH):
+        return (core.frame.mark_price * (1-core.profile.market_take_bound),
+                core.frame.mark_price * (1+core.profile.market_take_bound))
+
+
 def _pending_margin(cores: tuple[VenueCore, ...]) -> Decimal:
     values = []
     for core in cores:
@@ -500,13 +516,10 @@ def _pending_margin(cores: tuple[VenueCore, ...]) -> Decimal:
             quantity = _exact(Fraction(row.request.quantity) - Fraction(row.executed_quantity))
             if quantity <= 0:
                 continue
-            price = row.request.price
-            if price is None:
-                if core.frame is None:
-                    raise FinancialError("PAPER_PENDING_MARGIN_PRICE_MISSING")
-                price = core.frame.mark_price
+            low, high = _pending_prices(core, row)
             with localcontext(_MATH):
-                values.append(core.margin_value(quantity, price) / core.leverage)
+                values.append(max(core.margin_value(quantity, low),
+                                  core.margin_value(quantity, high)) / core.leverage)
     return _sum(values)
 
 
@@ -693,14 +706,16 @@ def _pending(
         term, forecast = terms[r.dispatch_key], forecasts[core.profile.key]
         if term.declared_stop is None or core.frame is None:
             raise FinancialError("PAPER_PENDING_ENTRY_REQUIRES_ORIGINAL_STOP_AND_MARK")
-        price = r.price if r.price is not None else core.frame.mark_price
+        low, high = _pending_prices(core, order)
+        price = high if r.side is Side.BUY else low
+        base_quantity = remaining if core.inverse else core.notional(remaining, Decimal(1))
         rows.append(
             PaperPendingEntry(
                 symbol=core.profile.key.symbol,
                 pool_id=pool.pool_id,
                 leg=FenceLeg(
                     side=PositionDirection.LONG if r.side is Side.BUY else PositionDirection.SHORT,
-                    quantity=remaining,
+                    quantity=base_quantity,
                     entry_price=price,
                     contract_size=core.profile.contract_value if core.inverse else None,
                 ),
@@ -718,10 +733,25 @@ def _scope_set(policy: PaperFinancialPolicy) -> set[VenueScope]:
     return {r.profile.capabilities.scope for r in policy.instruments}
 
 
+def _reservation_price(
+    original: ReservationItem, row: CoreOrder, term: PaperIntentFinancial
+) -> None:
+    request, approved = row.request, original.spec.original
+    if request.price is None:
+        raise FinancialError("PAPER_RESERVATION_PRICED_LIMIT_REQUIRED")
+    if (request.side is Side.BUY and request.price > approved.entry_price) or (
+        request.side is Side.SELL and request.price < approved.entry_price
+    ):
+        raise FinancialError("PAPER_RESERVATION_ORIGINAL_PRICE_CAP_EXCEEDED")
+    if term.declared_stop != approved.stop_price:
+        raise FinancialError("PAPER_RESERVATION_ORIGINAL_STOP_CHANGED")
+
+
 def _settlement_identity(
     original: ReservationItem,
     orders: list[tuple[InstrumentKey, CoreOrder]],
     keys: set[InstrumentKey],
+    terms: Mapping[DispatchKey, PaperIntentFinancial],
 ) -> None:
     if keys != {original.spec.original.key} or original.binding is None:
         raise FinancialError("PAPER_RESERVATION_NATIVE_BINDING_MISSING")
@@ -741,6 +771,7 @@ def _settlement_identity(
             raise FinancialError("PAPER_RESERVATION_NATIVE_SIDE_CHANGED")
         if order.request.quantity > original.spec.original.quantity:
             raise FinancialError("PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED")
+        _reservation_price(original, order, terms[order.request.dispatch_key])
 
 
 def _settlements(
@@ -764,7 +795,7 @@ def _settlements(
     for identity, orders in sorted(groups.items()):
         original = originals[identity]
         keys = {key for key, _ in orders}
-        _settlement_identity(original, orders, keys)
+        _settlement_identity(original, orders, keys, {t.dispatch_key: t for t in inputs.intents})
         result.append(
             PaperReservationSettlement(
                 reservation_id=identity,

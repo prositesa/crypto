@@ -630,18 +630,37 @@ class BrainServer(CoreServer):
         if info.st_gid != self._gid or stat.S_IMODE(info.st_mode) != BRAIN_PARENT_MODE:
             raise ValueError("native brainrun parent0710 required")
 
-    async def _brain_frame(self, reader: asyncio.StreamReader, *, handshake: bool) -> bytes:
-        if handshake:
-            async with asyncio.timeout(self.seconds):
-                header = await reader.readexactly(bw.FRAME_HEADER_BYTES)
-                size = bw.frame_length(header)
-                return header + await reader.readexactly(size)
-        first = await reader.readexactly(1)
+    async def _hello_frame(self, reader: asyncio.StreamReader) -> bytes:
+        async with asyncio.timeout(self.seconds):
+            header = await reader.readexactly(bw.FRAME_HEADER_BYTES)
+            size = bw.frame_length(header)
+            return header + await reader.readexactly(size)
+
+    async def _next_frame(self, reader: asyncio.StreamReader) -> bytes | None:
+        try:
+            first = await reader.read(1)
+        except ConnectionResetError:
+            # Linux resets the reader when a peer closes with Core frames unread.
+            first = b""
+        if not first:
+            # The runner left between whole frames: a detach, not a refused frame.
+            return None
         # Start one whole-frame deadline with the first byte, never reset at body.
         async with asyncio.timeout(self.seconds):
             header = first + await reader.readexactly(bw.FRAME_HEADER_BYTES - 1)
             size = bw.frame_length(header)
             return header + await reader.readexactly(size)
+
+    def _application(self, session: Session, body: object) -> None:
+        if type(body) is bw.BrainCallResult:
+            self.runtime.receive(session, body)
+        elif type(body) is bw.ProviderStatusReport:
+            self.runtime.status(session, body)
+        elif type(body) is bw.SignInEvent:
+            self.runtime.signin_event(session, body)
+        else:
+            # install.event stays refused until the B10 release owner exists.
+            raise RuntimeRefusedError("APPLICATION_CAPABILITY_UNAVAILABLE")
 
     async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         session: Session | None = None
@@ -656,16 +675,15 @@ class BrainServer(CoreServer):
             self._peers.add(uid)
             claimed = True  # Claim before reading HELLO; a second socket cannot queue here.
             channel = _BrainChannel(self, writer, stamp)
-            raw = await self._brain_frame(reader, handshake=True)
+            first = await self._hello_frame(reader)
             channel.current()
             channel.take()
-            hello = bw.decode_frame(raw, accept=frozenset({bw.LinkVerb.HELLO}))
-            if type(hello.body) is not bw.RunnerHello or bw.encode_frame(hello) != raw:
+            hello = bw.decode_frame(first, accept=frozenset({bw.LinkVerb.HELLO}))
+            if type(hello.body) is not bw.RunnerHello or bw.encode_frame(hello) != first:
                 raise RuntimeRefusedError("HELLO_REFUSED")
             session = self.runtime.attach(uid, hello.body, channel)
-            await channel.write(raw)
-            while not self._closing:
-                raw = await self._brain_frame(reader, handshake=False)
+            await channel.write(first)
+            while not self._closing and (raw := await self._next_frame(reader)) is not None:
                 channel.current()
                 channel.take()
                 frame = bw.decode_frame(raw, accept=bw.LINK_VERBS_TO_CORE - {bw.LinkVerb.HELLO})
@@ -674,12 +692,7 @@ class BrainServer(CoreServer):
                     or getattr(frame.body, "provider_id", None) is not session.provider_id
                 ):
                     raise RuntimeRefusedError("APPLICATION_BINDING_REFUSED")
-                if type(frame.body) is bw.BrainCallResult:
-                    self.runtime.receive(session, frame.body)
-                elif type(frame.body) is bw.ProviderStatusReport:
-                    self.runtime.status(session, frame.body)
-                else:
-                    raise RuntimeRefusedError("APPLICATION_CAPABILITY_UNAVAILABLE")
+                self._application(session, frame.body)
         except (
             ValueError,
             RuntimeError,

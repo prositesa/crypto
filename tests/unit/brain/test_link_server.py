@@ -25,6 +25,9 @@ from trader_domain.brain_wire import (
     LinkFrame,
     LinkVerb,
     ProviderStatusReport,
+    SignInEvent,
+    SignInStart,
+    SignInState,
     encode_frame,
     frame_length,
 )
@@ -149,7 +152,7 @@ def test_oversized_or_empty_header_refused_before_body(tmp_path: Path, size: int
             reader = asyncio.StreamReader()
             reader.feed_data(size.to_bytes(4, "big"))
             with pytest.raises(FrameError):
-                await listener._brain_frame(reader, handshake=True)
+                await listener._hello_frame(reader)
 
     asyncio.run(run())
 
@@ -166,7 +169,7 @@ def test_partial_handshake_times_out_and_rate_boundary_is_monotonic(
             reader = asyncio.StreamReader()
             reader.feed_data(b"\x00")
             with pytest.raises(TimeoutError):
-                await listener._brain_frame(reader, handshake=True)
+                await listener._hello_frame(reader)
             a, b = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
             try:
                 _, writer = await asyncio.open_unix_connection(sock=b)
@@ -207,3 +210,98 @@ def test_parent_mode_and_foreign_replacement_are_not_relaxed(tmp_path: Path) -> 
             assert path.read_bytes() == b"foreign replacement"
 
     asyncio.run(run())
+
+
+def test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        path, directory = directories(tmp_path)
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            listener = native.BrainServer(owner(journal, clock), path=path, socket_gid=os.getegid())
+            reader = asyncio.StreamReader()
+            reader.feed_eof()
+            assert await listener._next_frame(reader) is None
+            reset = asyncio.StreamReader()
+            reset.set_exception(ConnectionResetError())
+            assert await listener._next_frame(reset) is None
+            torn = asyncio.StreamReader()
+            torn.feed_data(b"\x00\x00")
+            torn.feed_eof()
+            with pytest.raises(asyncio.IncompleteReadError):
+                await listener._next_frame(torn)
+
+    asyncio.run(run())
+
+
+def test_signin_events_reach_only_their_open_session_over_the_listener(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        path, directory = directories(tmp_path)
+        clock = ManualClock(old.AT_NS)
+        # Policy-only seam: real bytes/lifetime, no claim kernel supplied UID1131.
+        monkeypatch.setattr(native, "_brain_peer", lambda _writer: (0, 1131, 77, 1, 2))
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            runtime = owner(journal, clock)
+            listener = native.BrainServer(runtime, path=path, socket_gid=os.getegid())
+            await listener.start()
+            await runtime.start()
+            try:
+                reader, writer = await asyncio.open_unix_connection(path)
+                raw = encode_frame(LinkFrame(LinkVerb.HELLO, hello()))
+                writer.write(raw)
+                await writer.drain()
+                assert await read_frame(reader) == raw
+                runtime.signin_start(SESSION, P, ACCOUNT)
+                start = SignInStart(session_id=SESSION, account_id=ACCOUNT)
+                assert await read_frame(reader) == encode_frame(
+                    LinkFrame(LinkVerb.SIGNIN_START, start)
+                )
+                waiting = signin_waiting()
+                writer.write(encode_frame(LinkFrame(LinkVerb.SIGNIN_EVENT, waiting)))
+                await writer.drain()
+                view = runtime.signin_view(SESSION)
+                for _ in range(200):
+                    if view is not None and view.url is not None:
+                        break
+                    await asyncio.sleep(0.01)
+                    view = runtime.signin_view(SESSION)
+                assert view is not None
+                assert (view.state, view.url) == (SignInState.WAITING_USER, waiting.url)
+                stray = waiting.model_copy(update={"session_id": "sgn_" + "1" * 26})
+                writer.write(encode_frame(LinkFrame(LinkVerb.SIGNIN_EVENT, stray)))
+                await writer.drain()
+                await closed(reader)
+                writer.close()
+                with suppress(ConnectionResetError):
+                    await writer.wait_closed()
+                events = [
+                    e.record.event
+                    for e in journal.replay()
+                    if type(e.record) is SecurityEventRecord
+                ]
+                assert events == [SecurityEventKind.FRAME_REFUSED]
+            finally:
+                await runtime.close()
+                await listener.close()
+
+    asyncio.run(run())
+
+
+SESSION = "sgn_" + "0" * 26
+
+
+def signin_waiting() -> SignInEvent:
+    return SignInEvent(
+        session_id=SESSION,
+        provider_id=P,
+        account_id=ACCOUNT,
+        state=SignInState.WAITING_USER,
+        url="https://claude.com/cai/oauth/authorize",
+        user_code=None,
+        needs_paste=True,
+        expires_utc_ns=None,
+        reason=None,
+    )

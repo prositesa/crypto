@@ -64,8 +64,51 @@
     }
   },
   "affected": {
-    "qualified": false,
-    "reason": "current affected15 each A/B/ARM not yet run; full release refuses until actual proof"
+    "qualified": true,
+    "qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\dependency-integrated-v1\\native-precheck\\qualified.json",
+    "qualification_sha256": "610d503414e927b042034e4f41879b2c2bff5feb5956286d415ff111c1be8a62",
+    "actual_each": 15,
+    "native": [
+      {
+        "kind": "A",
+        "passed": 15,
+        "new_component_cases": 0,
+        "affected_registration_cases": 15,
+        "python": "3.14.8",
+        "machine": "x86_64",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "raw_sha256": "6ac15d795eaa1562c66bb4b67a186ea36e07cfca674302f9d6fa9ee3eeb4ed47",
+        "log_sha256": "ad45cc270bcaf3f284885abd48f99a489a1d31cbd416f3b0b685a41c4ff6ff03",
+        "junit_sha256": "7479e8c9ce996ac3cc89bdf859a91f3534c013ac420402d9cab317dd962fe435",
+        "all_source_ZIP_adapter_image_before_after_exact": true
+      },
+      {
+        "kind": "B",
+        "passed": 15,
+        "new_component_cases": 0,
+        "affected_registration_cases": 15,
+        "python": "3.14.8",
+        "machine": "x86_64",
+        "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "raw_sha256": "e8c29f8ec16eccfc9de86a6391c2e41d276c5bdff90a52b067a9d11551fa4009",
+        "log_sha256": "0485e7376598b09cf729f127f9fa2a4b66477096b58980c3dade15682b60024a",
+        "junit_sha256": "3b816da9d9ad5878687e726537bcbe130edc6667d252b1e064c7b80672b5374b",
+        "all_source_ZIP_adapter_image_before_after_exact": true
+      },
+      {
+        "kind": "ARM",
+        "passed": 15,
+        "new_component_cases": 0,
+        "affected_registration_cases": 15,
+        "python": "3.14.8",
+        "machine": "aarch64",
+        "image": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+        "raw_sha256": "6609a14147c79ef00658efcf70adede0973afc112b442f5e28df6fbe980b467d",
+        "log_sha256": "2df99245199aba298beee7d0b30606abd017b402ecea9e909b1d96b2ffc49312",
+        "junit_sha256": "091bb7235937714dd986a00fd80b8057ee1eaa550f2caceac5b164f02cbcb708",
+        "all_source_ZIP_adapter_image_before_after_exact": true
+      }
+    ]
   },
   "retained17_and42_input_qualified": true,
   "original_gate_sha256": "014a7b4a0d6242f2734d38a3b52494b944384072650fb1c959698e74e855bb51",

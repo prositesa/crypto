@@ -195,7 +195,7 @@ def cell(*, horizon: int = 3600, major: int = 2, target: int = 1) -> ScoreCell:
     )
 
 
-def chained(records: tuple[BrainRecord, ...]) -> tuple[tuple[bytes, ...], str]:
+def chained(records: tuple[JournalRecord, ...]) -> tuple[tuple[bytes, ...], str]:
     lines, previous = [], GENESIS_HASH
     for record in records:
         entry = JournalEntry.seal(previous, record)
@@ -205,7 +205,7 @@ def chained(records: tuple[BrainRecord, ...]) -> tuple[tuple[bytes, ...], str]:
 
 
 def audit(
-    records: tuple[BrainRecord, ...],
+    records: tuple[JournalRecord, ...],
     packs: tuple[EvidencePack, ...],
     *,
     declared: ScoreCell | None = None,

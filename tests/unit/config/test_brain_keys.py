@@ -166,7 +166,9 @@ def test_published_pool_minimum_is_human_never_default_one_and_exact_range() -> 
     settings = build_settings(valid_bootstrap(), ())
     assert key.name == "ensemble.pool.min_ok"
     assert key.cls is KeyClass.H
-    assert registry.rule_for(key.name).ai_reach is AiReach.NEVER
+    rule = registry.rule_for(key.name)
+    assert rule is not None
+    assert rule.ai_reach is AiReach.NEVER
     assert settings.get(key) == 1
     assert registry.parse_value(key, "1") == 1
     assert registry.parse_value(key, "9") == 9

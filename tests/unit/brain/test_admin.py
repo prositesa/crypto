@@ -934,8 +934,8 @@ def test_actual_setting_scopes_are_read_only_without_changing_legacy_or_current_
         before = tuple(scope.items())
         key = scope["ai.early.enabled"]
         with pytest.raises(TypeError):
-            scope["injected.setting"] = key
+            scope["injected.setting"] = key  # type: ignore[index]
         with pytest.raises(TypeError):
-            del scope["ai.early.enabled"]
+            del scope["ai.early.enabled"]  # type: ignore[attr-defined]
         assert tuple(scope.items()) == before
         assert scope["ai.early.enabled"] is key

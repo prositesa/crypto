@@ -397,7 +397,8 @@ def test_the_record_hash_is_the_sha256_of_prev_hash_and_record() -> None:
 
 def test_a_whole_journal_verifies_from_genesis() -> None:
     chained = verify_chain(LINES)
-    assert [entry.record.kind for entry in chained] == list(RecordKind)
+    # The legacy corpus is the original17 kinds in order; AI_DISPATCH/CYCLE_FINISHED are additive.
+    assert [entry.record.kind for entry in chained] == list(RecordKind)[:LEGACY_KIND_COUNT]
     assert chained[0].prev_hash == GENESIS_HASH
     with pytest.raises(ChainError) as start:
         verify_chain(LINES, start=EMPTY_SHA)

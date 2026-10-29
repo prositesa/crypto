@@ -123,9 +123,10 @@ def _fill(
     ownership: Ownership = Ownership.OWN,
     segment: ContractVenue = USD_M,
     symbol: str | None = None,
+    book: RiskBook = RiskBook.LIVE,
 ) -> VenueFill:
     return VenueFill(
-        scope=_scope(segment),
+        scope=_scope(segment, book),
         key=InstrumentKey(segment, symbol or SYMBOLS[segment]),
         trade_id=trade_id,
         order_id="9001",
@@ -555,6 +556,7 @@ def test_one_exchange_fact_is_one_event() -> None:
     distinct = (
         OutageEvent(kind=OutageEventKind.FILL, fact=fill),
         OutageEvent(kind=OutageEventKind.FILL, fact=_fill(segment=BYBIT)),
+        OutageEvent(kind=OutageEventKind.FILL, fact=_fill(book=RiskBook.PAPER)),
         OutageEvent(kind=OutageEventKind.FILL, fact=_fill(symbol="ETHUSDT")),
         OutageEvent(kind=OutageEventKind.FILL, fact=_fill(trade_id="7002")),
         OutageEvent(kind=OutageEventKind.FUNDING, fact=_income(transaction_id="7001")),

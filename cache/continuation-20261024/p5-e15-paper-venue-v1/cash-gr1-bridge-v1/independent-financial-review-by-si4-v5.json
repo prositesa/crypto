@@ -1,0 +1,103 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "/root/si4_acceptance_audit",
+  "findings": [],
+  "scope": "Independent source-review continuation of actual capture boundary failure. Actual repository capture body and every source type/serialization consumer reviewed; no native acceptance.",
+  "source_head": "622e4683e9284df74fc5a63fa968065b5935c3e9",
+  "source_file_count": 1715,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-CAPTURE-BOUNDARY-REPAIR-SOURCE-20261029\\source",
+  "source_zip_sha256": "a320c86157d3c10e937ebe7ee66a019092f25bad04d76ef6f107bf1fdb8d1830",
+  "source_manifest_sha256": "efcb00ee7948b5cfe7c1f7ed0bba3e10607f9eff626e8180e79584772faf14cd",
+  "reviewed_pins": {
+    "src/trader_domain/paper_financial.py": "e3b40780c5836308e11b53f4a0293b80cdcad5b419850d0ceb929bd26a42d782",
+    "src/trader/store/repos/paper_financial.py": "e830b803407e23a71bc17a61be26d75c543ddfd451eb74ededebc6956b79b22a"
+  },
+  "base_head": "4fdbcd6af96abb6d67c29813309e9f0a3763c728",
+  "actual_git_changes": [
+    "docs/HANDOFF.md",
+    "src/trader/store/repos/paper_financial.py",
+    "src/trader_domain/paper_financial.py"
+  ],
+  "all_other1712_Git_blobs_modes_types_held": true,
+  "all_ZIP1715_file_member_SHA_verified": true,
+  "source_delta_AST": {
+    "domain_whole_module_inverse_exact_only_public_copy_and_derive_call": true,
+    "all_remaining_math_ledger_models_AST_held": true,
+    "repository_whole_module_inverse_exact_only_capture_and_import": true,
+    "actual_capture_AST_sha256": "018d500b48b55ff6c9de985408ff34b36b7cd5dda9d28463661bbbd6b1a7fea7",
+    "all_test_Git_blobs_unchanged": true
+  },
+  "actual_consumer_census": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "role": "copy_financial_inputs and derive input boundary; encode/decode Policy/Cut and financial_guard canonical copy; prefix dumps apply to intent/day-opening types, not input authority map."
+    },
+    {
+      "path": "src/trader/store/repos/paper_financial.py",
+      "role": "Full real capture body reviewed: source.capture once then public typed copy. Constructor/_payload/_decode/read_pending/propose_pending/publish_pending reviewed: Policy/Cut always native encode/decode, audited reconstruction unchanged."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "role": "Financial capture occurs before writer transaction; propose/publish remain inside original one-writer FULL transaction. No direct input dump."
+    },
+    {
+      "path": "src/trader/risk/paper_financial.py",
+      "role": "Reader uses encode/decode Cut and encoded Policy; no alternate input serialization or freshness restamp."
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "role": "PaperFinancialStore type-only annotation and committed policy availability check; no serialization bypass."
+    }
+  ],
+  "capture_body_review": {
+    "source_called_once_with_original_transition": true,
+    "returned_object": "exact PaperFinancialInputs; declared-schema canonical encode then strict JSON model validation and complete canonical roundtrip equality",
+    "declared_typing": "Existing v4 strict declared TypeAdapter and warnings=error path retained unchanged; exact root checked before projection; no repr/Any/serialize_as_any/manual leaf cast or warning waiver.",
+    "detachment": "Serialization/validation creates new nested input graph, typed immutable authority maps, nested native state and H1 ledger. Actual capture AST pure evidence checks object separation and400digit preservation.",
+    "unknown_refusal": "Wrong roots/dict roots explicitly refused. Existing declared mapping key/value and native scalar checks retained; pure evidence includes wrong Python Decimal and unsupported authority key refusal.",
+    "no_authority": "Pure public DATA fixture is not registered production authority; no writer/database/secret/network access or native issuer is introduced."
+  },
+  "evidence": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\capture-boundary-repair-v1\\source-static-qualified.json": "afecd064c8e6d23974d03cb3c5498642a0cad962de87093990e0146ca0acae98",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\capture-boundary-repair-v1\\pure-capture-qualified.json": "f2af2176fb905db159c6c36b74f44f2e4c459941e4e687643503652bbe3cb665",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\capture-boundary-repair-v1\\pure_capture.py": "bd1fc73f0d1d00885a262ecae072bc862e947f4860488f1ef53bd2e6d13afdd8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\capture-boundary-repair-v1\\static-first.json": "ef16dd2fd6882f486e86aac6376774bf67697d841413ec3ac1861c46c4b474e8"
+  },
+  "saved_pure_read": {
+    "actual_old_capture_mappingproxy_failure_reproduced": true,
+    "actual_new_capture_empty_and_populated_authority_maps": true,
+    "exact_capture_body_AST_bound": true,
+    "complete_canonical_roundtrip": true,
+    "deep_detachment_and_400digit_native_wallet": true,
+    "negative_flow_and_H1_ledger": true,
+    "negative_controls": 4,
+    "reviewer_rerun": false,
+    "not_Store_database_or_Linux_acceptance": true
+  },
+  "saved_static_read": {
+    "ruff_check": 0,
+    "ruff_format_check": 0,
+    "mypy2files": 0,
+    "reviewer_rerun": false
+  },
+  "retained_reviews": {
+    "v4_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4-v4.json",
+    "v4_sha256": "8c262c8020342fcc3ef6ab40ae1059c68a9c3da659cb9ca5df3a54f1e7965f8c",
+    "v4_source_remains4fdb": true,
+    "Root3_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\gap-provenance-v1\\independent-root3-review-by-si4.json",
+    "Root3_sha256": "2c2ceff851d3576dc31668fdd63195968b1b7a0159d30a1a04ae68ad4c40d775"
+  },
+  "preserved_current_failure": {
+    "qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v3\\native-A-qualified.json",
+    "qualification_sha256": "5366f4b079f43bf5ed851731bb24cc76cb37374a3d2f05cabef4b4c5faa1396b",
+    "summary_sha256": "194f672f283c806bda0bfe9ad61f26acde442556626bfea4f6330d8d72a29764",
+    "raw_sha256": "1c4f06f6337d8f7cd5fc9725934791b1d210c724d66a467c50f27f84e14a97de",
+    "source": "4fdbcd6af96abb6d67c29813309e9f0a3763c728",
+    "outcomes": {
+      "failed": 39
+    },
+    "B": "NOTRUN"
+  },
+  "reviewer_source_test_Git_import_native_mutations": 0,
+  "next": "Root exact current-source/input qualification and release for failedA39 then firstB110; prior passing cohorts retained only by valid dependency proof. No old RED relabeled, no phase/nativePAPERbridge/H1/S9/fullgate acceptance."
+}

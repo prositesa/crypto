@@ -1,0 +1,35 @@
+{
+  "status": "CURRENT_CHANGED_RULE_INPUTS_QUALIFIED_NO_PYTEST_REPLAY",
+  "source_head": "622e4683e9284df74fc5a63fa968065b5935c3e9",
+  "ZIP": "a320c86157d3c10e937ebe7ee66a019092f25bad04d76ef6f107bf1fdb8d1830",
+  "manifest_sha256": "efcb00ee7948b5cfe7c1f7ed0bba3e10607f9eff626e8180e79584772faf14cd",
+  "exact_source_delta": {
+    "docs/HANDOFF.md": {
+      "before": "1f7c706732a3e363154db4acafc4858ecef8e0dfc2efd6abf7a6988b390d4c88",
+      "after": "4d3fcec2c72ccba782a7fefe31528580510cd3bcc5a142a67a0e2d672b640d76"
+    },
+    "src/trader/store/repos/paper_financial.py": {
+      "before": "63b80d030524db04e7ad3adb55a8b15b9009d3d0b96235add9f7c5a82ad7a5db",
+      "after": "e830b803407e23a71bc17a61be26d75c543ddfd451eb74ededebc6956b79b22a"
+    },
+    "src/trader_domain/paper_financial.py": {
+      "before": "c24156d44ffe4dfdae9afbb68d46b6c28e5e2bd371cac41f825d6de032762c9f",
+      "after": "e3b40780c5836308e11b53f4a0293b80cdcad5b419850d0ceb929bd26a42d782"
+    }
+  },
+  "current_changed_input_original_scanner_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\capture-boundary-repair-v1\\source-static-qualified.json",
+  "current_changed_input_original_scanner_proof_sha256": "afecd064c8e6d23974d03cb3c5498642a0cad962de87093990e0146ca0acae98",
+  "same_project_module_edges_inventory": true,
+  "project_graph_sha256": "90662030413b9e009df1acb9b6f7d019c85ac008692712a59f9ee22faf249cf6",
+  "external_import_delta": "Remove unused pydantic.TypeAdapter from Store module; no module added, no project-edge change.",
+  "prior_architecture15_rule_input_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v3\\architecture-rule-input-qualified.json",
+  "prior_architecture15_rule_input_proof_sha256": "f10117ea6ec4e72ba5d30bc4f798c0ca94581cb520a96cda21b74a9a645c55bb",
+  "rule_specific_current_delta": {
+    "E0_controls_capabilities_scope_HYG_money_clock_UTF8": "Actual original unchanged scanners on BOTH changed source files before/current allzero; recorded in source-static-qualified afecd. All other covered code and rule/grant/config pins exact.",
+    "import_contracts2": "Same src Python module inventory/project dependency graph and exact contract/config/locks, no new external dependency. Unused external pydantic import removed only.",
+    "risk2": "Both changed modules remain excluded by actual risk_files/settlement_sum_files sets; all source in those literal sets unchanged.",
+    "E0_label_coverage3": "Exact synthetic uuid/label inputs and classification/registered rule declarations unaffected by function-level source delta."
+  },
+  "no_test_AST_only_retention": true,
+  "native": 0
+}

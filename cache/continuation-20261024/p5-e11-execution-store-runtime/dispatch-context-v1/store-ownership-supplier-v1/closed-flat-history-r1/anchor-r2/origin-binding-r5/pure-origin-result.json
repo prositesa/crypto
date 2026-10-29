@@ -1,0 +1,99 @@
+{
+  "status": "PURE_ACTUAL_GUARD_AND_NATIVE_INTENT_IDENTITY_PASS",
+  "source_pins": {
+    "src/trader/store/repos/execution.py": "105a3bb38ce638e0d12a4f22ba221f797186bacc2240ecd0a4e0020237fde17c",
+    "tests/unit/execution/test_native_tx1.py": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+    "tests/unit/execution/test_ownership_supplier.py": "dee76e141f1da55e2ed0199d9d1ed0a87e58e13b5bea3d823a3dbbf545bc72ef",
+    "src/trader/sys/service/trade_wiring.py": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+  },
+  "guard_controls": [
+    {
+      "method": "tx1",
+      "intent_origin": "AI",
+      "dispatch_origin": "AI",
+      "accepted": true
+    },
+    {
+      "method": "tx1",
+      "intent_origin": "MANUAL",
+      "dispatch_origin": "MANUAL",
+      "accepted": true
+    },
+    {
+      "method": "tx1",
+      "intent_origin": "AI",
+      "dispatch_origin": "MANUAL",
+      "accepted": false
+    },
+    {
+      "method": "tx1",
+      "intent_origin": "MANUAL",
+      "dispatch_origin": "AI",
+      "accepted": false
+    },
+    {
+      "method": "tx1",
+      "intent_origin": "AI",
+      "dispatch_origin": "SYSTEM",
+      "accepted": false
+    },
+    {
+      "method": "tx1",
+      "intent_origin": "MANUAL",
+      "dispatch_origin": "SYSTEM",
+      "accepted": false
+    },
+    {
+      "method": "tx1_pending",
+      "intent_origin": "AI",
+      "dispatch_origin": "AI",
+      "accepted": true
+    },
+    {
+      "method": "tx1_pending",
+      "intent_origin": "MANUAL",
+      "dispatch_origin": "MANUAL",
+      "accepted": true
+    },
+    {
+      "method": "tx1_pending",
+      "intent_origin": "AI",
+      "dispatch_origin": "MANUAL",
+      "accepted": false
+    },
+    {
+      "method": "tx1_pending",
+      "intent_origin": "MANUAL",
+      "dispatch_origin": "AI",
+      "accepted": false
+    },
+    {
+      "method": "tx1_pending",
+      "intent_origin": "AI",
+      "dispatch_origin": "SYSTEM",
+      "accepted": false
+    },
+    {
+      "method": "tx1_pending",
+      "intent_origin": "MANUAL",
+      "dispatch_origin": "SYSTEM",
+      "accepted": false
+    }
+  ],
+  "old_guards_accept_actual_origin_mismatch_condition": true,
+  "native_intent_identity": {
+    "old_manual_AI_collision_reproduced": true,
+    "new_AI_native_trigger_differs": true,
+    "only_new_opportunity_trigger_payload_changed": true,
+    "entry_leg0_preserved": true,
+    "both_strict_native_TradeIntent": true,
+    "same_instrument": true
+  },
+  "actual_helper_origin_AST_matches_both_native_origins": true,
+  "Store_runtime_imported": false,
+  "test_modules_imported": false,
+  "pytest_Docker_Store_Risk_calls": 0,
+  "native_runs": 0,
+  "qualification": "Guard data namespaces are pure synthetic condition controls, never native Store acceptance. Intent instances are real strict native models built from unchanged fixture AST and actual registry values. Native rollback witness remains unrun."
+}

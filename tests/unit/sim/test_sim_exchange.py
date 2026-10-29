@@ -16,6 +16,7 @@ from trader_domain.exchange_models import MarginType, Side, TimeInForce
 from trader_domain.exec_ids import Ownership
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_inputs import synthetic_paper_table
+from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import AccountEvent, OrderEvent, UserEvent
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -28,6 +29,7 @@ from trader_domain.venue_models import (
     RespType,
     SettingRequest,
     StpMode,
+    VenueScope,
     WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken, VenueEvents, VenueReads, VenueWrites
@@ -126,7 +128,9 @@ def test_duplicate_cid_and_mismatched_token_cannot_reexecute() -> None:
         token = DispatchToken(req.dispatch_key)
         await exchange.submit_order(token, req, deadline_ns=DEADLINE)
         refused = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
-        assert refused.outcome.outcome_class is OutcomeClass.REJECTED
+        # Binance -4116 "clientOrderId is duplicated": E1 STATE_CONFLICT (query, never fail).
+        assert refused.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+        assert refused.outcome.exchange_code == -4116
         assert refused.snapshot is None
         assert len(exchange.cores[p.key].fills) == 1
         other = order(p, serial=2)
@@ -306,6 +310,19 @@ def test_resting_order_emits_one_native_new_without_unscheduled_duplicate() -> N
             if isinstance(event, OrderEvent) and event.execution_type == "NEW"
         ]
         assert len(native_new) == 1
+        # Later captures (advance_to, a new frame, another write) never re-emit the unchanged
+        # resting order: a duplicate is solely a scheduled STREAM_DUP fault.
+        exchange.advance_to(NOW + 1)
+        exchange.observe(
+            p.key, frame(sequence=2, now=NOW + 2, bids=(("99", "100"),), asks=(("101", "100"),))
+        )
+        other = order(p, serial=2, price="97", tif=TimeInForce.GTC)
+        await exchange.submit_order(DispatchToken(other.dispatch_key), other, deadline_ns=DEADLINE)
+        later = [event async for event in exchange.events() if isinstance(event, OrderEvent)]
+        assert [(event.client_id, event.execution_type) for event in later] == [
+            (other.client_id, "NEW")
+        ]
+        assert not [event for event in later if event.client_id == req.client_id]
 
     asyncio.run(scenario())
 
@@ -360,6 +377,7 @@ def test_multiinstrument_unrealized_cancellation_is_ambient_precision_independen
             ),
             dual_side_position=False,
             multi_assets_margin=False,
+            closed_client_id_reusable=False,
         )
         exchange = SimExchange(settings, ManualClock(NOW), FaultScript(()))
         exchange.observe(
@@ -420,6 +438,7 @@ async def _bankruptcy_exchange() -> tuple[SimExchange, VenueProfile]:
             capital=(SimCapital(key=p.key, wallet=D(11), isolated_collateral=D(11), leverage=10),),
             dual_side_position=False,
             multi_assets_margin=False,
+            closed_client_id_reusable=False,
         ),
         ManualClock(NOW),
         FaultScript(()),
@@ -562,6 +581,7 @@ def test_sim_partial_reduction_preserves_residual_debt_and_rejected_increase_fin
                 ),
                 dual_side_position=False,
                 multi_assets_margin=False,
+                closed_client_id_reusable=False,
             ),
             ManualClock(NOW),
             FaultScript(()),
@@ -671,3 +691,374 @@ def test_cancelled_native_funding_recording_restores_core_capture_and_same_id_re
         assert len(exchange.cores[p.key].income) == 1
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("reusable", [False, True])
+def test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution(
+    reusable: bool,
+) -> None:
+    async def scenario() -> None:
+        exchange, p = simulation(closed_client_id_reusable=reusable)
+        req = order(p)
+        token = DispatchToken(req.dispatch_key)
+        first = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        assert first.snapshot is not None
+        assert first.snapshot.status is OrderStatus.FILLED
+        again = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        engine = exchange.cores[p.key]
+        if reusable:
+            # FakeBinance switch: a terminal order's id executes again, visibly twice.
+            assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert again.snapshot is not None
+            assert again.snapshot.order_id != first.snapshot.order_id
+            assert len(engine.fills) == 2
+            assert engine.quantity == 2
+            assert (
+                sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 2
+            )
+            latest = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert latest.snapshot is not None
+            assert latest.snapshot.order_id == again.snapshot.order_id
+        else:
+            assert again.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+            assert again.outcome.exchange_code == -4116
+            assert again.snapshot is None
+            assert len(engine.fills) == 1
+            assert engine.quantity == 1
+        # A working order's id is refused under both switch values: -4116, STATE_CONFLICT.
+        working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+        placed = await exchange.submit_order(
+            DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.status is OrderStatus.NEW
+        duplicate = await exchange.submit_order(
+            DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+        )
+        assert duplicate.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+        assert duplicate.outcome.exchange_code == -4116
+        assert len([row for row in engine.orders.values() if row.request == working]) == 1
+
+    asyncio.run(scenario())
+
+
+def test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time() -> None:
+    async def scenario() -> None:
+        exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+        req = order(p)
+        placed = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.executed_quantity == 0
+        # The next book arrives 1 ms later at ask 150; the order was ready at NOW + 2 ns,
+        # when the ask was still 101 (section 8: walk the book at t + latency).
+        PriceScript(
+            (
+                PriceStep(
+                    p.key,
+                    frame(
+                        sequence=2,
+                        now=NOW + 1_000_000,
+                        mark="150",
+                        contract="150",
+                        bids=(("149", "100"),),
+                        asks=(("150", "100"),),
+                    ),
+                ),
+            )
+        ).play(exchange)
+        engine = exchange.cores[p.key]
+        assert [(fill.quantity, fill.price, fill.utc_ns) for fill in engine.fills] == [
+            (D(1), D(101), NOW + 2)
+        ]
+        assert engine.frame is not None
+        assert engine.frame.sequence == 2
+        result = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+        assert result.snapshot is not None
+        assert result.snapshot.average_price == 101
+
+    asyncio.run(scenario())
+
+
+def test_advance_to_matches_a_ready_order_before_its_good_till_date() -> None:
+    async def scenario() -> None:
+        exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+        # GTD expires at NOW//1e6 + 1 ms; the order is ready at NOW + 2 ns, long before.
+        req = order(p, price="102", tif=TimeInForce.GTD)
+        await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+        exchange.advance_to(NOW + 5_000_000)
+        engine = exchange.cores[p.key]
+        assert [(fill.price, fill.utc_ns) for fill in engine.fills] == [(D(101), NOW + 2)]
+        row = next(iter(engine.orders.values()))
+        assert row.status is OrderStatus.FILLED
+
+    asyncio.run(scenario())
+
+
+def test_cancel_by_client_id_after_adl_targets_only_the_own_order() -> None:
+    async def scenario() -> None:
+        exchange, p = simulation()
+        entry = order(p, quantity="2")
+        await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+        take = order(
+            p, serial=2, side=Side.SELL, price="105", tif=TimeInForce.GTC, reduce_only=True
+        )
+        working = await exchange.submit_order(
+            DispatchToken(take.dispatch_key), take, deadline_ns=DEADLINE
+        )
+        assert working.snapshot is not None
+        assert working.snapshot.status is OrderStatus.NEW
+        external = exchange.inject_adl(p.key, D(1), D(99), D(0))
+        assert external.ownership is Ownership.EXCHANGE_ADL
+        assert external.client_id == external.order_id
+        cancel = CancelRequest(
+            scope=take.scope,
+            key=take.key,
+            dispatch_key=take.dispatch_key,
+            client_id=take.client_id,
+            venue_order_id=None,
+            store=OrderStore.ORDER,
+        )
+        canceled = await exchange.cancel_order(
+            DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+        )
+        assert canceled.outcome.outcome_class is OutcomeClass.ACCEPTED
+        assert canceled.snapshot is not None
+        assert canceled.snapshot.order_id == working.snapshot.order_id
+        assert canceled.snapshot.status is OrderStatus.CANCELED
+        own = await exchange.order_by_client_id(p.key, take.client_id, deadline_ns=DEADLINE)
+        assert own.snapshot is not None
+        assert own.snapshot.order_id == working.snapshot.order_id
+        adl = await exchange.order_by_client_id(p.key, external.order_id, deadline_ns=DEADLINE)
+        assert adl.snapshot is not None
+        assert adl.snapshot.ownership is Ownership.EXCHANGE_ADL
+        assert adl.snapshot.status is OrderStatus.FILLED
+
+    asyncio.run(scenario())
+
+
+def test_cancel_by_client_id_after_liquidation_answers_the_own_terminal_order() -> None:
+    async def scenario() -> None:
+        p = profile(fee="0")
+        exchange = SimExchange(
+            SimSettings(
+                scope=p.capabilities.scope,
+                profiles=(p,),
+                capital=(
+                    SimCapital(key=p.key, wallet=D(11), isolated_collateral=D(11), leverage=10),
+                ),
+                dual_side_position=False,
+                multi_assets_margin=False,
+                closed_client_id_reusable=False,
+            ),
+            ManualClock(NOW),
+            FaultScript(()),
+        )
+        exchange.observe(p.key, frame())
+        entry = order(p)
+        await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+        take = order(
+            p, serial=2, side=Side.SELL, price="105", tif=TimeInForce.GTC, reduce_only=True
+        )
+        working = await exchange.submit_order(
+            DispatchToken(take.dispatch_key), take, deadline_ns=DEADLINE
+        )
+        assert working.snapshot is not None
+        # Mark 90 crosses the synthetic boundary 1000/11: liquidation cancels the take-profit.
+        exchange.observe(
+            p.key,
+            frame(
+                sequence=2,
+                now=NOW + 1,
+                mark="90",
+                contract="90",
+                bids=(("89", "9"),),
+                asks=(("91", "9"),),
+            ),
+        )
+        engine = exchange.cores[p.key]
+        assert engine.quantity == 0
+        liquidation = next(
+            row for row in engine.orders.values() if row.ownership is Ownership.EXCHANGE_LIQUIDATION
+        )
+        cancel = CancelRequest(
+            scope=take.scope,
+            key=take.key,
+            dispatch_key=take.dispatch_key,
+            client_id=take.client_id,
+            venue_order_id=None,
+            store=OrderStore.ORDER,
+        )
+        again = await exchange.cancel_order(
+            DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+        )
+        # Binance -2011 for the own terminal order, never an ambiguous -2010 refusal.
+        assert again.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+        assert again.outcome.exchange_code == -2011
+        own = await exchange.order_by_client_id(p.key, take.client_id, deadline_ns=DEADLINE)
+        assert own.snapshot is not None
+        assert own.snapshot.order_id == working.snapshot.order_id
+        assert own.snapshot.status is OrderStatus.CANCELED
+        closed = await exchange.order_by_client_id(
+            p.key, liquidation.order_id, deadline_ns=DEADLINE
+        )
+        assert closed.snapshot is not None
+        assert closed.snapshot.ownership is Ownership.EXCHANGE_LIQUIDATION
+        assert closed.snapshot.status is OrderStatus.FILLED
+
+    asyncio.run(scenario())
+
+
+def test_amend_crossing_post_only_cancels_and_terminal_targets_are_state_conflicts() -> None:
+    async def scenario() -> None:
+        exchange, p = simulation()
+        req = order(p, price="98", tif=TimeInForce.GTX)
+        placed = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.status is OrderStatus.NEW
+
+        def amend(price: str) -> AmendRequest:
+            return AmendRequest(
+                scope=req.scope,
+                key=req.key,
+                dispatch_key=req.dispatch_key,
+                envelope=None,
+                client_id=req.client_id,
+                venue_order_id=None,
+                quantity=D(1),
+                price=D(price),
+            )
+
+        same = await exchange.amend_order(
+            DispatchToken(req.dispatch_key), amend("98"), deadline_ns=DEADLINE
+        )
+        assert (same.outcome.outcome_class, same.outcome.exchange_code) == (
+            OutcomeClass.STATE_CONFLICT,
+            -5027,
+        )
+        # A GTX price at or through the ask (101) cancels the working order (Binance modify).
+        crossing = await exchange.amend_order(
+            DispatchToken(req.dispatch_key), amend("101"), deadline_ns=DEADLINE
+        )
+        assert crossing.outcome.outcome_class is OutcomeClass.ACCEPTED
+        assert crossing.snapshot is not None
+        assert crossing.snapshot.status is OrderStatus.CANCELED
+        assert not exchange.cores[p.key].fills
+        terminal = await exchange.amend_order(
+            DispatchToken(req.dispatch_key), amend("97"), deadline_ns=DEADLINE
+        )
+        assert (terminal.outcome.outcome_class, terminal.outcome.exchange_code) == (
+            OutcomeClass.STATE_CONFLICT,
+            -2011,
+        )
+        cancel = CancelRequest(
+            scope=req.scope,
+            key=req.key,
+            dispatch_key=req.dispatch_key,
+            client_id=req.client_id,
+            venue_order_id=None,
+            store=OrderStore.ORDER,
+        )
+        cancelled = await exchange.cancel_order(
+            DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+        )
+        assert (cancelled.outcome.outcome_class, cancelled.outcome.exchange_code) == (
+            OutcomeClass.STATE_CONFLICT,
+            -2011,
+        )
+        unknown = order(p, serial=3)
+        missing = CancelRequest(
+            scope=unknown.scope,
+            key=unknown.key,
+            dispatch_key=unknown.dispatch_key,
+            client_id=unknown.client_id,
+            venue_order_id=None,
+            store=OrderStore.ORDER,
+        )
+        absent = await exchange.cancel_order(
+            DispatchToken(missing.dispatch_key), missing, deadline_ns=DEADLINE
+        )
+        assert (absent.outcome.outcome_class, absent.outcome.exchange_code) == (
+            OutcomeClass.STATE_CONFLICT,
+            -2013,
+        )
+
+    asyncio.run(scenario())
+
+
+def test_leverage_change_is_refused_with_a_position_or_a_working_order() -> None:
+    async def scenario() -> None:
+        exchange, p = simulation()
+        base = order(p)
+
+        def setting(leverage: int) -> SettingRequest:
+            return SettingRequest(
+                scope=base.scope,
+                key=base.key,
+                dispatch_key=base.dispatch_key,
+                leverage=leverage,
+                margin_type=None,
+            )
+
+        working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+        await exchange.submit_order(
+            DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+        )
+        refused = await exchange.set_leverage(
+            DispatchToken(base.dispatch_key), setting(5), deadline_ns=DEADLINE
+        )
+        assert refused.outcome.outcome_class is OutcomeClass.REJECTED
+        assert refused.snapshot is None
+        assert exchange.cores[p.key].leverage == 10
+        cancel = CancelRequest(
+            scope=working.scope,
+            key=working.key,
+            dispatch_key=working.dispatch_key,
+            client_id=working.client_id,
+            venue_order_id=None,
+            store=OrderStore.ORDER,
+        )
+        await exchange.cancel_order(
+            DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+        )
+        await exchange.submit_order(DispatchToken(base.dispatch_key), base, deadline_ns=DEADLINE)
+        assert exchange.cores[p.key].quantity == 1
+        holding = await exchange.set_leverage(
+            DispatchToken(base.dispatch_key), setting(5), deadline_ns=DEADLINE
+        )
+        assert holding.outcome.outcome_class is OutcomeClass.REJECTED
+        assert exchange.cores[p.key].leverage == 10
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("book", list(RiskBook))
+def test_sim_settings_serve_only_virtual_books(book: RiskBook) -> None:
+    base = profile()
+    scope = VenueScope(
+        book=book, venue_id=base.capabilities.scope.venue_id, segment=base.key.segment
+    )
+    p = base.model_copy(
+        update={"capabilities": base.capabilities.model_copy(update={"scope": scope})}
+    )
+
+    def build() -> SimSettings:
+        return SimSettings(
+            scope=scope,
+            profiles=(p,),
+            capital=(
+                SimCapital(key=p.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10),
+            ),
+            dual_side_position=False,
+            multi_assets_margin=False,
+            closed_client_id_reusable=False,
+        )
+
+    if book in {RiskBook.SIMULATION, RiskBook.BACKTEST}:
+        assert build().scope.book is book
+    else:
+        with pytest.raises(ValidationError, match="only explicit virtual books"):
+            build()

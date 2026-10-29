@@ -152,7 +152,10 @@ def core(
 
 
 def simulation(
-    *, faults: tuple[Fault, ...] = (), supplied_profile: VenueProfile | None = None
+    *,
+    faults: tuple[Fault, ...] = (),
+    supplied_profile: VenueProfile | None = None,
+    closed_client_id_reusable: bool = False,
 ) -> tuple[SimExchange, VenueProfile]:
     p = profile() if supplied_profile is None else supplied_profile
     settings = SimSettings(
@@ -163,6 +166,7 @@ def simulation(
         ),
         dual_side_position=False,
         multi_assets_margin=False,
+        closed_client_id_reusable=closed_client_id_reusable,
     )
     exchange = SimExchange(settings, ManualClock(NOW), FaultScript(faults))
     exchange.observe(p.key, frame())

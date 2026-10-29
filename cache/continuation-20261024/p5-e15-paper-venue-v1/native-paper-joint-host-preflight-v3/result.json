@@ -1,0 +1,62 @@
+{
+  "qualification": "HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "steps": [
+    {
+      "step": "whole-strict-from-v2",
+      "status": "RETAINED_ALL_OTHER1330_INPUTS_EXACT_PLUS_CHANGED_TEST_LOCAL_STRICT_PASS"
+    },
+    {
+      "step": "basic-four-controls-from-v2",
+      "status": "RETAINED_EXACT_SOURCE_NOT_REEXECUTED"
+    }
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "1"
+      },
+      "status": "RUNNING"
+    }
+  ],
+  "native_only_required_unrun": [
+    "test_actual_reader_captures_one_native_full_store_cut"
+  ],
+  "root_native_fixture_note": "Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.",
+  "retained_basic_controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    }
+  ],
+  "qualified_fixture_repair_static_sha256": "69a7fa0bcd464664e045f9f2cbfb0beb1123b4b4cdb7d7c1c5e60b7fc2470d01",
+  "status": "FAILED_OR_REFUSED_FAIL_FAST_NO_NATIVE_RELEASE",
+  "error_type": "AssertionError",
+  "error": "Regex pattern did not match.\n  Expected regex: 'native PAPER inputs require decision context v3'\n  Actual message: \"11 validation errors for _Payload\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.wallet_balance\\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 2, 'right': 3}]}, input_type=dict]\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.margin_balance\\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 4, 'right': 5}]}, input_type=dict]\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.available_balance\\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 6, 'right': 5}]}, input_type=dict]\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].native_version\\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].source_sha256\\n  Extra inputs are not permitted [type=extra_forbidden, input_value='66ced220eabd446d3c2746d6...94fa171df9bcbdf454509aa', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.dimensions\\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.nodes\\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 2, 'right': 3}], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.dimensions\\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.nodes\\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 4, 'right': 5}], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.dimensions\\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.nodes\\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 6, 'right': 5}], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\"",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-joint-host-preflight-v3\\run_preflight.py\", line 102, in <module>\n    returned = fn(**kwargs)\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py\", line 361, in test_direct_legacy_readers_and_captures_refuse_native_data\n    with pytest.raises(ValueError, match=\"native PAPER inputs require decision context v3\"):\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\raises.py\", line 711, in __exit__\n    raise AssertionError(self._fail_reason) from None\nAssertionError: Regex pattern did not match.\n  Expected regex: 'native PAPER inputs require decision context v3'\n  Actual message: \"11 validation errors for _Payload\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.wallet_balance\\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 2, 'right': 3}]}, input_type=dict]\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.margin_balance\\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 4, 'right': 5}]}, input_type=dict]\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].pools.0.available_balance\\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value={'version': 1, 'book': 'P...'left': 6, 'right': 5}]}, input_type=dict]\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].native_version\\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), AccountState].source_sha256\\n  Extra inputs are not permitted [type=extra_forbidden, input_value='66ced220eabd446d3c2746d6...94fa171df9bcbdf454509aa', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.dimensions\\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.wallet_balance.nodes\\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 2, 'right': 3}], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.dimensions\\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.margin_balance.nodes\\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 4, 'right': 5}], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.dimensions\\n  Input should be a valid tuple [type=tuple_type, input_value=[['asset:USDT', 1]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\\ninputs.accounts.0.function-after[_one_venue_one_of_each(), PaperAccountState].pools.0.available_balance.nodes\\n  Input should be a valid tuple [type=tuple_type, input_value=[{'kind': 'VALUE', 'part'... 'left': 6, 'right': 5}], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\"\n",
+  "source_identity_held": true,
+  "changed_sources": [],
+  "passed_controls": 1
+}

@@ -1,0 +1,81 @@
+{
+  "status": "CLOSED0",
+  "review_kind": "Independent read-only source/retained HOST raw review; CID shape consumer alignment only",
+  "reviewer": "si4_acceptance_audit",
+  "findings": [],
+  "source_pins_before": {
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "tests/unit/risk/test_native_client_reference.py": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e"
+  },
+  "source_pins_after": {
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "tests/unit/risk/test_native_client_reference.py": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e"
+  },
+  "evidence": {
+    "claim.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\claim.json",
+      "sha256": "2e719939963b914e5dea9dd9efd7957a089df7e5844e2ba304d39a578c3836d3"
+    },
+    "source-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\source-proof.json",
+      "sha256": "4cb35956280a67029d4fe7f44fa8e9f61e9107c42019eafa109964356957b858"
+    },
+    "import-closure-before-source.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\import-closure-before-source.json",
+      "sha256": "2fdd39d0065e3ad42b127f5487f360ca87b33ce8b267d17293101c313a0af925"
+    },
+    "static-qualified.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\static-qualified.json",
+      "sha256": "cf0e23fe7762a42f4d12d1d9d67f3768d6a3e44895722ab1e29ffebacaecb35b"
+    },
+    "host-first.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\host-first.json",
+      "sha256": "dcd2a121e06a5a2b827634412d05874491552d6e4815435bd077570bbe6c0c4f"
+    },
+    "host-first.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\host-first.stdout.txt",
+      "sha256": "e6740c9169e8a923b8eeeee949fab5e3f255e274d771514dd1d275ad05a8e200"
+    },
+    "host-first.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\host-first.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "host-preimage-control.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\host-preimage-control.json",
+      "sha256": "af8492388e833d3cb8a45197a1ab94d71b553918e861299d640fd3c7ddde0a3b"
+    },
+    "before-goldens.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\before-goldens.json",
+      "sha256": "5a04d5360e879e97e93b30a53c57049cd0f82a128d945e4238f0726dd416d943"
+    },
+    "selectors.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e1-native-client-reference-v1\\selectors.json",
+      "sha256": "6b648e84a5e9e7abcde7cbd54ffc2e7befcb31f3660dbd9ac225f812d340786d"
+    }
+  },
+  "reviewed": {
+    "whole_module_ast_inverse": true,
+    "import_cycle": "Actual original exec_ids closure5 pins/edges re-read and AST matched; no route returns to risk_intent. Direct existing OWN_CLIENT_ID_RE import is acyclic.",
+    "producer": "exec_ids exact82894 unchanged; canonical hash, generator32 format, guard-role mint refusal and OWN-shaped-not-authority statement remain original. No regex copy or generic32 parser was introduced.",
+    "parser": "TargetRef remains StrictStr; accepts only original NONE sentinel, exact legacy dashed syntax, or original OWN_CLIENT_ID_RE. Returns original string unchanged; arbitrary opaque text and None/bool/bytes remain refused.",
+    "action_and_authority": "Original targeted-action consistency/entry fields/IDs/permissions unchanged by whole module inverse; exact action shape negatives still present. Existing reduce_only_valid matches exact venue/instrument/client ID, no authority minted from shape.",
+    "tests": "All5 functions read: 17 core-role cases exercise actual generator across4books/attempt0,99/2segments;21 exact near-miss cases;4 strict text cases;2 nonparam legacy/action tests. Total44 pytest cases. Original guard roles remain recognized by existing regex but are not core-minted.",
+    "canonical_replay_boundary": "Original before-source NONE/legacy literal IDs+canonical hashes retained; new actual native targets preserve exact strings/intent IDs through parse/canonical roundtrip. Original trade_intent_id/parse_intent_json/remaining module AST unchanged; no DecisionContext replay codec edit or replay-native execution claimed."
+  },
+  "retained_author_host_result": {
+    "cases": 44,
+    "pass": 44,
+    "duration_pytest_s": 0.84,
+    "native": false,
+    "rerun_by_reviewer": false
+  },
+  "limits": {
+    "reviewer_source_git_handoff_edits": 0,
+    "reviewer_functional_or_native_runs": 0,
+    "authoritative_linux_acceptance": false,
+    "phase_acceptance": false,
+    "runtime_cancel_authority": false,
+    "APP_risk_intent_not_changed": true,
+    "next": "Root exact limited Linux release/qualification and verified dependency integration before native PAPER L0 cancellation claim"
+  }
+}

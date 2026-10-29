@@ -10,6 +10,7 @@ forging is sound).
 
 from dataclasses import replace
 from decimal import Decimal
+from hashlib import sha256
 from typing import Any, Final
 
 import pytest
@@ -28,8 +29,9 @@ from tests.unit.risk.op2_support import (
     with_partial_depth,
 )
 from tests.unit.risk.support import ARMING_ID, TRADE_ID, intent_document
-from tests.unit.risk.test_engine_aggregate import _ai, judged, scope, world
+from tests.unit.risk.test_engine_aggregate import _ai, judged, rebound, scope, verified, world
 from tests.unit.risk.test_engine_evaluate import _terms
+from trader_domain.guard_wire import encode
 from trader_domain.risk_aggregate import FastBudget, FastUse
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import decide
@@ -98,7 +100,7 @@ def _with_use(case: FamilyCase, use: FastBookUse) -> FamilyCase:
     return intent, inputs.model_copy(update={"fast_use": use}), limits, state, derived, policy
 
 
-# --- verifier-only survivors -----------------------------------------------------------------------
+# --- verifier-only survivors ----------------------------------------------------------------------
 
 
 def test_r1_the_verifier_refuses_a_fast_approval_above_the_fast_share() -> None:
@@ -242,7 +244,8 @@ def _tight_fast_headroom(case: FamilyCase) -> FamilyCase:
     intent, inputs, limits, state, derived, policy = case
     assert policy.guard is not None
     venues = {
-        venue: replace(facts, headroom_fast_usd=D(1)) for venue, facts in policy.guard.venues.items()
+        venue: replace(facts, headroom_fast_usd=D(1))
+        for venue, facts in policy.guard.venues.items()
     }
     guard = replace(policy.guard, venues=venues, headroom_fast_total_usd=D(1))
     return intent, inputs, limits, state, derived, replace(policy, guard=guard)
@@ -305,7 +308,7 @@ def test_r14_the_aggregate_fast_budget_is_tightened_by_the_fast_limits_in_decide
     assert judged(case, scope(case, fast=room)).verdict.decision in APPROVED
 
 
-# --- schema, inputs and wiring survivors ------------------------------------------------------------
+# --- schema, inputs and wiring survivors ----------------------------------------------------------
 
 
 def test_r16_not_after_may_equal_the_authoritys_valid_until() -> None:
@@ -418,3 +421,49 @@ def test_r28_a_fast_class_widening_draws_on_the_fast_day() -> None:
     exhausted = decide(*_widening(D(50)))
     assert exhausted.verdict.effect is IntentEffect.RISK_INCREASING
     assert exhausted.verdict.reason_codes == (RiskCode.FAST_DAILY_LOSS,)
+
+
+def _on_guard(answer: GateAnswer, case: FamilyCase) -> GateAnswer:
+    """``answer`` re-sealed as if judged under ``case``'s guard snapshot (policy hash and the
+    provenance's guard hash rebound; nothing else changes)."""
+    policy = case[5]
+    sealed = answer.approval
+    assert sealed is not None
+    assert sealed.provenance is not None
+    assert policy.guard is not None
+    provenance = sealed.provenance.model_copy(
+        update={"guard_snapshot_sha256": sha256(encode(policy.guard)).hexdigest()}
+    )
+    return _resealed(
+        answer, verdict={"policy_hash": policy.policy_hash}, approval={"provenance": provenance}
+    )
+
+
+@pytest.mark.parametrize("where", ["total", "venue"])
+def test_r8_the_verifier_refuses_a_fast_class_approval_under_a_fast_latch(where: str) -> None:
+    """R8: the verifier's own raw-gate check of the guard's FAST latches covers a recorded FAST
+    entry under a P4 (non-fast) policy."""
+    case = authorised()
+    answer = decide(*case)
+    assert verify_approval(*case, _on_guard(answer, case))
+    latched = _latched(case, where)
+    assert not verify_approval(*latched, _on_guard(answer, latched))
+
+
+def test_r7_the_verifier_tightens_the_aggregate_fast_budget_by_the_fast_limits() -> None:
+    """R7: an approval judged with 1 FAST trade used on Bybit, re-sealed for a scope with 2 used
+    of a 5-trade budget, is refused: the FAST-class entry's own limit is 2 trades."""
+    case = _arming(world())
+    budget = FastBudget(
+        max_trades=5,
+        daily_loss_fraction=D("0.02"),
+        day_start_equity_usd=D(11_000),
+        uses=(FastUse(venue=VenueId.BYBIT, trades=1, day_loss_usd=D(0)),),
+    )
+    room = scope(case, fast=budget)
+    approved = judged(case, room)
+    assert approved.verdict.decision in APPROVED
+    assert verified(case, rebound(case, approved, room, case[1]), room)
+    used = (FastUse(venue=VenueId.BYBIT, trades=2, day_loss_usd=D(0)),)
+    full = scope(case, fast=replace(budget, uses=used))
+    assert not verified(case, rebound(case, approved, full, case[1]), full)

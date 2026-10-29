@@ -1,0 +1,48 @@
+{
+  "qualification": "HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "steps": [
+    {
+      "step": "whole-strict-from-v2",
+      "status": "RETAINED_ALL_OTHER1330_INPUTS_EXACT_PLUS_CHANGED_TEST_LOCAL_STRICT_PASS"
+    },
+    {
+      "step": "basic-four-controls-from-v2",
+      "status": "RETAINED_EXACT_SOURCE_NOT_REEXECUTED"
+    }
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+      "params": {},
+      "status": "PASS"
+    }
+  ],
+  "native_only_required_unrun": [
+    "test_actual_reader_captures_one_native_full_store_cut"
+  ],
+  "root_native_fixture_note": "Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.",
+  "retained_basic_controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    }
+  ],
+  "qualified_fixture_repair_static_sha256": "69a7fa0bcd464664e045f9f2cbfb0beb1123b4b4cdb7d7c1c5e60b7fc2470d01"
+}

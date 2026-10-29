@@ -1,0 +1,23 @@
+{
+  "status": "STATIC_GREEN",
+  "logs": [
+    {
+      "kind": "ruff_newtest_failed_literal_only",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_source_newtest_first_unrun",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "lint_repair": "ASCII escape preserves exact invalid unicode payload AST; no assertion/source changes",
+  "pins": {
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "tests/unit/risk/test_native_client_reference.py": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e"
+  },
+  "native": false
+}

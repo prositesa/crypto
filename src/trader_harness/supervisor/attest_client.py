@@ -26,6 +26,9 @@ from weakref import WeakSet
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import AccountId
 from trader_domain.brain_wire import BrainCallRequest, CallPurpose
+from trader_harness.supervisor import attest_output
+
+CallKind = attest_output.CallKind
 
 MAX_CALL_BYTES: Final = 512 * 1024
 _MAX_SYSTEM_BYTES: Final = 32 * 1024
@@ -63,18 +66,6 @@ def _same_identity(left: object, right: object) -> bool:
 
 class ClientHeldError(ValueError):
     """A fixed local refusal, never raw peer data or a transport exception."""
-
-
-class CallKind(StrEnum):
-    """Explicit SI4.7 context, not inferred from BrainCallRequest/PROBE."""
-
-    FINAL = "FINAL"
-    RISK = "RISK"
-    BULL = "BULL"
-    BEAR = "BEAR"
-    ARMING = "ARMING"
-    DRILL_CONSENT = "DRILL_CONSENT"
-    CODE_REVIEW = "CODE_REVIEW"
 
 
 class FaultCode(StrEnum):

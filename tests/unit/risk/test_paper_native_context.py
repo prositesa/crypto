@@ -11,7 +11,8 @@ import pytest
 from tests.unit.risk.engine_support import EngineCase, entry_case
 from tests.unit.risk.test_memory_store import _case as legacy_case
 from tests.unit.risk.test_memory_store import _repo as legacy_repo
-from tests.unit.risk.test_paper_native_inputs import native_source, paper_native_case
+from tests.unit.risk.test_paper_native_inputs import native_source
+from tests.unit.risk.test_paper_native_inputs import paper_native_case as _source_paper_native_case
 from tests.unit.sim import frame
 from trader.adapters.paper.state import capture_engine, restore_engine
 from trader.risk import memory_store
@@ -79,6 +80,12 @@ from trader_domain.venues import VenueId
 
 D = Decimal
 RELEASE = "c" * 64
+
+
+def paper_native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> EngineCase:
+    """Fix the original memory-fixture reservation identity before any calculation."""
+    case = _source_paper_native_case(source, serial=serial)
+    return (*case[:5], replace(case[5], reservation_id=f"memory-{serial}"))
 
 
 def native_context(case: EngineCase, *, record_prev_hash: str = GENESIS_HASH) -> DecisionContextV3:

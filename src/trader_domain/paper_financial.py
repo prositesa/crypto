@@ -12,6 +12,7 @@ from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 from hashlib import sha256
 from typing import TYPE_CHECKING, Annotated, Literal, Protocol, Self
+from types import MappingProxyType
 
 from pydantic import (
     AfterValidator,
@@ -22,6 +23,7 @@ from pydantic import (
     StrictInt,
     TypeAdapter,
     model_validator,
+    field_validator,
 )
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -40,6 +42,7 @@ from trader_domain.paper_ports import (
     PaperEngineRecord,
     PaperState,
     PaperTransition,
+    decode_transition,
     encode_transition,
 )
 from trader_domain.risk_ceilings import (
@@ -58,7 +61,7 @@ from trader_domain.risk_inputs import Number as NativeNumber
 from trader_domain.risk_inputs import Positive as NativePositive
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger, reservation_views
-from trader_domain.venue_core import CoreSnapshot, VenueCore
+from trader_domain.venue_core import CoreOrder, CoreSnapshot, VenueCore
 from trader_domain.venue_models import AlgoType, Text, VenueScope
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
@@ -77,6 +80,7 @@ def _money(value: Decimal) -> Decimal:
 
 Money = Annotated[Decimal, Field(strict=True, allow_inf_nan=False), AfterValidator(_money)]
 Positive = Annotated[Money, Field(gt=0)]
+Digest = Annotated[Text, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
 class FinancialError(ValueError):
@@ -125,6 +129,8 @@ class PaperFinancialPolicy(_Frozen):
 
     @model_validator(mode="after")
     def own(self) -> Self:
+        if type(self.version) is not int:
+            raise FinancialError("PAPER_FINANCIAL_POLICY_VERSION_REFUSED")
         pool_keys = {(p.venue, p.segment, p.asset) for p in self.pools}
         keys = {r.profile.key for r in self.instruments}
         if len(pool_keys) != len(self.pools) or len(keys) != len(self.instruments):
@@ -186,6 +192,10 @@ class PaperDayOpening(_Frozen):
     pools: tuple[PaperPoolPrice, ...]
     marks: tuple[tuple[InstrumentKey, NativePositive], ...]
     source: Text
+    window_start_utc_ns: StrictInt = Field(ge=0)
+    window_end_utc_ns: StrictInt = Field(ge=0)
+    window_sha256: Digest
+    state_prefix: tuple[PaperState, ...]
 
     @model_validator(mode="after")
     def midnight(self) -> Self:
@@ -205,6 +215,13 @@ class PaperFinancialInputs(_Frozen):
     day_openings: tuple[PaperDayOpening, ...]
     registered_authorities: Mapping[str, RegisteredAuthority]
 
+    @field_validator("registered_authorities")
+    @classmethod
+    def authorities_detached(
+        cls, value: Mapping[str, RegisteredAuthority]
+    ) -> Mapping[str, RegisteredAuthority]:
+        return MappingProxyType(dict(value))
+
 
 class PaperFinancialSource(Protocol):
     def capture(self, transition: PaperTransition) -> PaperFinancialInputs:
@@ -215,11 +232,19 @@ class PaperFinancialSource(Protocol):
 class PaperPoolLedger(_Frozen):
     venue: VenueId
     pool_id: Text
+    segment: ContractVenue
+    asset: Text
     seed: Money
     external_flows: Money
     realized_pnl: Money
     commissions: Money
     funding: Money
+    posted_margin: Money = Field(ge=0)
+    pending_margin: Money = Field(ge=0)
+    undispatched_reservation_margin: Money = Field(ge=0)
+    isolated_debt: Money = Field(ge=0)
+    available_cash: Money
+    unrealized_pnl: Money
     wallet: Money
     margin: Money
     usd_price: Positive
@@ -227,28 +252,44 @@ class PaperPoolLedger(_Frozen):
 
 class PaperReservationSettlement(_Frozen):
     reservation_id: Text
-    dispatch_key: DispatchKey
+    dispatch_keys: tuple[DispatchKey, ...]
     key: InstrumentKey
     executed: Money = Field(ge=0)
     pending: Money = Field(ge=0)
     order_ids: tuple[Text, ...]
 
 
+class PaperInstrumentLedger(_Frozen):
+    key: InstrumentKey
+    signed_collateral: Money
+    posted_collateral: Money = Field(ge=0)
+    isolated_debt: Money = Field(ge=0)
+
+
 class PaperFinancialCut(_Frozen):
     version: Literal[1]
     revision: StrictInt = Field(ge=1)
-    previous_sha256: Text
-    policy_sha256: Text
-    transition_sha256: Text
+    previous_sha256: Digest
+    policy_sha256: Digest
+    transition_sha256: Digest
     inputs: PaperFinancialInputs
     states: tuple[PaperState, ...]
     account: PaperAccount
     pools: tuple[PaperPoolLedger, ...]
+    instruments: tuple[PaperInstrumentLedger, ...]
     settlements: tuple[PaperReservationSettlement, ...]
     fill_ids: tuple[Text, ...]
     income_ids: tuple[Text, ...]
     unpublished_scopes: tuple[VenueScope, ...]
     day_start_utc_ns: StrictInt = Field(ge=0)
+
+    @model_validator(mode="after")
+    def identity(self) -> Self:
+        if type(self.version) is not int or self.account.facts_seq != self.revision:
+            raise FinancialError("PAPER_FINANCIAL_CUT_IDENTITY_CHANGED")
+        if self.day_start_utc_ns != self.inputs.utc_ns // _DAY_NS * _DAY_NS:
+            raise FinancialError("PAPER_FINANCIAL_CUT_DAY_CHANGED")
+        return self
 
 
 class PaperFinancialStore(Protocol):
@@ -405,6 +446,18 @@ def _validate_inputs(
         raise FinancialError("PAPER_FINANCIAL_FLOW_ID_REPEATED")
     if any((r.venue, r.pool_id) not in pool_keys or r.utc_ns > inputs.utc_ns for r in inputs.flows):
         raise FinancialError("PAPER_FINANCIAL_FLOW_SCOPE_OR_TIME_CHANGED")
+    opening_keys = {(r.venue, r.day_start_utc_ns) for r in inputs.day_openings}
+    if len(opening_keys) != len(inputs.day_openings):
+        raise FinancialError("PAPER_FINANCIAL_DAY_PREFIX_REPEATED")
+    for opening in inputs.day_openings:
+        if opening.venue not in {p.venue for p in policy.pools}:
+            raise FinancialError("PAPER_FINANCIAL_FOREIGN_DAY_PREFIX")
+        expected_pools = {(p.venue, p.pool_id) for p in policy.pools if p.venue is opening.venue}
+        actual_pools = {(p.venue, p.pool_id) for p in opening.pools}
+        if actual_pools != expected_pools or len(actual_pools) != len(opening.pools):
+            raise FinancialError("PAPER_FINANCIAL_EXACT_DAY_POOL_OBSERVATIONS_REQUIRED")
+        if len(dict(opening.marks)) != len(opening.marks) or any(k not in keys for k, _ in opening.marks):
+            raise FinancialError("PAPER_FINANCIAL_DAY_MARK_KEYS_CHANGED")
 
 
 def _engines(
@@ -425,6 +478,25 @@ def _engines(
                 raise FinancialError("PAPER_FINANCIAL_PROFILE_CHANGED")
             result[record.profile.key] = _core(record, genesis, now)
     return result
+
+
+def _pending_margin(cores: tuple[VenueCore, ...]) -> Decimal:
+    values = []
+    for core in cores:
+        for row in core.orders.values():
+            if row.request.reduce_only or row.status not in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}:
+                continue
+            quantity = _exact(Fraction(row.request.quantity)-Fraction(row.executed_quantity))
+            if quantity <= 0:
+                continue
+            price = row.request.price
+            if price is None:
+                if core.frame is None:
+                    raise FinancialError("PAPER_PENDING_MARGIN_PRICE_MISSING")
+                price = core.frame.mark_price
+            with localcontext(_MATH):
+                values.append(core.margin_value(quantity, price) / core.leverage)
+    return _sum(values)
 
 
 def _pool_for_core(pool: PaperPoolGenesis, core: VenueCore) -> bool:
@@ -460,15 +532,31 @@ def _ledger(
         price = next(
             p.usd_price for p in inputs.prices if (p.venue, p.pool_id) == (pool.venue, pool.pool_id)
         )
+        posted = _sum([c.collateral for _, c in members if c.quantity and c.collateral > 0])
+        pending = _pending_margin(tuple(c for _, c in members))
+        undispatched = _sum([
+            view.margin for view in reservation_views(inputs.reservation_ledger).views
+            if not view.dispatched and view.key.segment is pool.segment
+            and view.key.venue_id is pool.venue and view.margin_asset == pool.asset
+        ])
+        debt = _sum([c.collateral.copy_negate() for _, c in members if c.collateral < 0])
         rows.append(
             PaperPoolLedger(
                 venue=pool.venue,
                 pool_id=pool.pool_id,
+                segment=pool.segment,
+                asset=pool.asset,
                 seed=pool.wallet,
                 external_flows=flows,
                 realized_pnl=_sum([f.realized_pnl for _, c in members for f in c.fills]),
                 commissions=_sum([f.commission for _, c in members for f in c.fills]),
                 funding=_sum([r.amount for _, c in members for r in c.income]),
+                posted_margin=posted,
+                pending_margin=pending,
+                undispatched_reservation_margin=undispatched,
+                isolated_debt=debt,
+                available_cash=_exact(Fraction(wallet)-Fraction(posted)-Fraction(pending)),
+                unrealized_pnl=unrealized,
                 wallet=wallet,
                 margin=_sum([wallet, unrealized]),
                 usd_price=price,
@@ -534,7 +622,7 @@ def _position(
         notional = core.notional(core.quantity, core.frame.mark_price)
         if not core.inverse:
             notional *= price
-        margin = core.collateral * price
+        margin = (core.collateral if core.collateral > 0 else Decimal(0)) * price
     return PaperPosition(
         symbol=core.profile.key.symbol,
         pool_id=pool.pool_id,
@@ -618,44 +706,40 @@ def _settlements(
     states: tuple[PaperState, ...], inputs: PaperFinancialInputs
 ) -> tuple[PaperReservationSettlement, ...]:
     originals = {i.spec.original.reservation_id: i for i in inputs.reservation_ledger.items}
-    contexts = {c.dispatch_key: c for s in states for c in s.contexts}
+    contexts = {c.dispatch_key: c for state in states for c in state.contexts}
+    if any(c.reservation_id is not None and c.reservation_id not in originals for c in contexts.values()):
+        raise FinancialError("PAPER_RESERVATION_ORIGINAL_MISSING")
+    groups: dict[str, list[tuple[InstrumentKey, CoreOrder]]] = {}
+    for state in states:
+        for record in state.engines:
+            for order in record.orders:
+                identity = contexts[order.request.dispatch_key].reservation_id
+                if identity is not None and not order.request.reduce_only:
+                    groups.setdefault(identity, []).append((record.profile.key, order))
     result = []
-    for context in contexts.values():
-        identity = context.reservation_id
-        if identity is None:
-            continue
-        original = originals.get(identity)
-        if original is None:
-            raise FinancialError("PAPER_RESERVATION_ORIGINAL_MISSING")
-        orders = [
-            (r.profile.key, o)
-            for s in states
-            for r in s.engines
-            for o in r.orders
-            if o.request.dispatch_key == context.dispatch_key
-        ]
-        keys = {k for k, _ in orders}
-        if len(keys) != 1:
-            raise FinancialError("PAPER_RESERVATION_NATIVE_INSTRUMENT_MISSING")
-        key = next(iter(keys))
-        if original.spec.original.symbol != key.symbol:
-            raise FinancialError("PAPER_RESERVATION_NATIVE_SYMBOL_CHANGED")
-        result.append(
-            PaperReservationSettlement(
-                reservation_id=identity,
-                dispatch_key=context.dispatch_key,
-                key=key,
-                executed=_sum([o.executed_quantity for _, o in orders]),
-                pending=_sum(
-                    [
-                        _exact(Fraction(o.request.quantity) - Fraction(o.executed_quantity))
-                        for _, o in orders
-                        if o.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
-                    ]
-                ),
-                order_ids=tuple(o.order_id for _, o in orders),
-            )
-        )
+    for identity, orders in sorted(groups.items()):
+        original = originals[identity]
+        keys = {key for key, _ in orders}
+        if keys != {original.spec.original.key} or original.binding is None:
+            raise FinancialError("PAPER_RESERVATION_NATIVE_BINDING_MISSING")
+        if any(order.request.client_id != original.binding.client_order_id for _, order in orders):
+            raise FinancialError("PAPER_RESERVATION_NATIVE_CLIENT_CHANGED")
+        if original.binding.book is not RiskBook.PAPER or original.binding.key != original.spec.original.key:
+            raise FinancialError("PAPER_RESERVATION_NATIVE_BOOK_OR_KEY_CHANGED")
+        for _, order in orders:
+            if order.request.side is not original.spec.original.direction:
+                raise FinancialError("PAPER_RESERVATION_NATIVE_SIDE_CHANGED")
+            if order.request.quantity > original.spec.original.quantity:
+                raise FinancialError("PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED")
+        result.append(PaperReservationSettlement(
+            reservation_id=identity,
+            dispatch_keys=tuple(order.request.dispatch_key for _, order in orders),
+            key=next(iter(keys)), executed=_sum([order.executed_quantity for _, order in orders]),
+            pending=_sum([_exact(Fraction(order.request.quantity)-Fraction(order.executed_quantity))
+                          for _, order in orders
+                          if order.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}]),
+            order_ids=tuple(order.order_id for _, order in orders),
+        ))
     return tuple(result)
 
 
@@ -672,43 +756,55 @@ def _equity(pools: tuple[PaperPool, ...]) -> Decimal:
 
 
 def _day_opening(
-    venue: VenueId,
-    previous: PaperFinancialCut,
-    inputs: PaperFinancialInputs,
-    policy: PaperFinancialPolicy,
-    day: int,
+    venue: VenueId, previous: PaperFinancialCut, inputs: PaperFinancialInputs,
+    policy: PaperFinancialPolicy, day: int, current: dict[InstrumentKey, VenueCore],
 ) -> Decimal:
-    evidence = next(
-        (r for r in inputs.day_openings if r.venue is venue and r.day_start_utc_ns == day), None
-    )
+    evidence = next((r for r in inputs.day_openings
+                     if r.venue is venue and r.day_start_utc_ns == day), None)
     if evidence is None:
-        raise FinancialError("PAPER_MIDNIGHT_ACTUAL_OPENING_OBSERVATIONS_REQUIRED")
-    old_cores = _engines(policy, previous.states, day)
-    marks = dict(evidence.marks)
+        raise FinancialError("PAPER_MIDNIGHT_ACTUAL_OPENING_PREFIX_REQUIRED")
+    if not evidence.window_start_utc_ns <= day <= evidence.window_end_utc_ns <= inputs.utc_ns:
+        raise FinancialError("PAPER_MIDNIGHT_PREFIX_WINDOW_CHANGED")
+    if any(state.scope.venue_id is not venue for state in evidence.state_prefix):
+        raise FinancialError("PAPER_MIDNIGHT_FOREIGN_VENUE_PREFIX")
+    opening = _engines(policy, evidence.state_prefix, day)
+    expected = {key for key, core in current.items()
+                if core.profile.capabilities.scope.venue_id is venue}
+    if set(opening) != expected:
+        raise FinancialError("PAPER_MIDNIGHT_EXACT_NATIVE_ENGINE_PREFIX_REQUIRED")
+    for key, core in opening.items():
+        actual = current[key]
+        if tuple(actual.fills[:len(core.fills)]) != tuple(core.fills) or tuple(actual.income[:len(core.income)]) != tuple(core.income):
+            raise FinancialError("PAPER_MIDNIGHT_ECONOMIC_PREFIX_CHANGED")
+        if any(row.utc_ns >= day for row in (*core.fills, *core.income)):
+            raise FinancialError("PAPER_DAY_START_PRECEDES_MIDNIGHT_ECONOMIC_EVENTS")
     prices = {(r.venue, r.pool_id): r for r in evidence.pools}
+    marks = dict(evidence.marks)
+    if len(prices) != len(evidence.pools) or len(marks) != len(evidence.marks):
+        raise FinancialError("PAPER_MIDNIGHT_DUPLICATE_OBSERVATION")
     rows = []
-    for old in previous.pools:
-        if old.venue is not venue:
+    initial = {r.profile.key: r.initial_wallet for r in policy.instruments}
+    for pool in policy.pools:
+        if pool.venue is not venue:
             continue
-        p = prices.get((venue, old.pool_id))
-        if p is None or p.utc_ns != day:
+        price = prices.get((venue, pool.pool_id))
+        if price is None or price.utc_ns != day:
             raise FinancialError("PAPER_MIDNIGHT_POOL_OBSERVATION_MISSING")
-        seed = next(s for s in policy.pools if (s.venue, s.pool_id) == (venue, old.pool_id))
+        members = [(key, core) for key, core in opening.items() if _pool_for_core(pool, core)]
+        flows = [f.amount for f in inputs.flows
+                 if (f.venue, f.pool_id) == (venue, pool.pool_id) and f.utc_ns < day]
+        wallet = _sum([pool.wallet, *flows,
+                       *[_exact(Fraction(core.wallet)-Fraction(initial[key])) for key, core in members]])
         pnl = []
-        for key, core in old_cores.items():
-            if _pool_for_core(seed, core) and core.quantity:
+        for key, core in members:
+            if core.quantity:
                 if key not in marks:
                     raise FinancialError("PAPER_MIDNIGHT_POSITION_MARK_MISSING")
                 pnl.append(core.unrealized(marks[key]))
-        rows.append(
-            PaperPool(
-                pool_id=old.pool_id,
-                wallet_balance=old.wallet,
-                margin_balance=_sum([old.wallet, *pnl]),
-                usd_price=p.usd_price,
-                coin_collateral=seed.segment is ContractVenue.COIN_M,
-            )
-        )
+        rows.append(PaperPool(
+            pool_id=pool.pool_id, wallet_balance=wallet, margin_balance=_sum([wallet, *pnl]),
+            usd_price=price.usd_price, coin_collateral=pool.segment is ContractVenue.COIN_M,
+        ))
     return _equity(tuple(rows))
 
 
@@ -824,7 +920,7 @@ def _venue_account(
     hwm = max(Decimal(1) if prior is None else prior.hwm_nav, nav)
     start = seed if prior is None else prior.day_start_equity_usd
     if previous is not None and day != previous.day_start_utc_ns:
-        start = _day_opening(venue, previous, inputs, policy, day)
+        start = _day_opening(venue, previous, inputs, policy, day, cores)
     start = _sum([start, flow_usd])
     reference = _sum([seed if prior is None else prior.reference_capital_usd, flow_usd])
     terms = {r.dispatch_key: r for r in inputs.intents}
@@ -858,6 +954,32 @@ def _venue_account(
     )
 
 
+def _genesis_exact(policy: PaperFinancialPolicy, transition: PaperTransition) -> None:
+    if transition.operation != "GENESIS":
+        return
+    declared = {
+        r.profile.key: r for r in policy.instruments
+        if r.profile.capabilities.scope == transition.scope
+    }
+    if set(declared) != {r.profile.key for r in transition.state.engines}:
+        raise FinancialError("PAPER_FINANCIAL_COMPLETE_DECLARED_GENESIS_REQUIRED")
+    if transition.state.contexts or transition.state.wire_counter:
+        raise FinancialError("PAPER_FINANCIAL_GENESIS_CANNOT_IMPORT_EXECUTION_HISTORY")
+    for row in transition.state.engines:
+        original = declared[row.profile.key]
+        if (
+            row.wallet != original.initial_wallet
+            or row.collateral != original.isolated_collateral
+            or row.leverage != original.leverage
+            or row.quantity != 0
+            or row.entry_price is not None
+            or row.frame is not None
+            or row.orders or row.algos or row.fills or row.income or row.funding_ids or row.budget
+            or row.serial != 0
+        ):
+            raise FinancialError("PAPER_FINANCIAL_GENESIS_MUST_BE_ORIGINAL_FLAT_NATIVE_BASE")
+
+
 def derive_financial(
     policy: PaperFinancialPolicy,
     previous: PaperFinancialCut | None,
@@ -866,8 +988,13 @@ def derive_financial(
 ) -> PaperFinancialCut:
     policy = PaperFinancialPolicy.model_validate(policy, strict=True)
     inputs = PaperFinancialInputs.model_validate(inputs, strict=True)
+    transition = decode_transition(encode_transition(transition))
+    _numbers(inputs)
+    _genesis_exact(policy, transition)
     if inputs.utc_ns != transition.utc_ns:
         raise FinancialError("PAPER_FINANCIAL_CAPTURE_TIME_CHANGED")
+    if previous is None and inputs.reservation_ledger.items:
+        raise FinancialError("PAPER_FINANCIAL_GENESIS_CANNOT_IMPORT_UNOWNED_RESERVATIONS")
     if previous is None and inputs.flows:
         raise FinancialError("PAPER_INITIAL_CAPITAL_COMES_ONLY_FROM_DECLARED_SEEDS")
     if previous is not None:
@@ -934,6 +1061,11 @@ def derive_financial(
         states=states,
         account=account,
         pools=ledgers,
+        instruments=tuple(PaperInstrumentLedger(
+            key=key, signed_collateral=core.collateral,
+            posted_collateral=core.collateral if core.quantity and core.collateral > 0 else Decimal(0),
+            isolated_debt=core.collateral.copy_negate() if core.collateral < 0 else Decimal(0),
+        ) for key, core in cores.items()),
         settlements=_settlements(states, inputs),
         fill_ids=tuple(
             f"PAPERF-{key.text}-{i}" for key, c in cores.items() for i, _ in enumerate(c.fills, 1)

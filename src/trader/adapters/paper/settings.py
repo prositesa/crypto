@@ -28,6 +28,10 @@ class PaperCapital(BaseModel):
         return self
 
 
+def _absent_financial(value: object) -> bool:
+    return value is None
+
+
 class PaperSettings(BaseModel):
     model_config = ConfigDict(
         extra="forbid", frozen=True, strict=True, revalidate_instances="always"
@@ -47,6 +51,9 @@ class PaperSettings(BaseModel):
     seed: Annotated[StrictInt, Field(ge=0)]
     fill_model_version: Literal[1]
     calibration: Literal["UNCALIBRATED"]
+    financial_policy_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = Field(
+        default=None, exclude_if=_absent_financial
+    )
 
     @model_validator(mode="after")
     def configured(self) -> Self:

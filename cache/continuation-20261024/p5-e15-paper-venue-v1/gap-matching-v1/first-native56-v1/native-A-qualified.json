@@ -1,0 +1,50 @@
+{
+  "leg": "A",
+  "source_head": "003116e4d2f031b374612935f7b39b7c4a017e1a",
+  "source_files": 1714,
+  "ZIP": "1dc8e63e01f0e7b35b7c377a33833ca95d4aa868df71a6c7691cf6ab2027d2da",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 1,
+  "actual_passed": 30,
+  "outcomes": {
+    "failed": 34,
+    "passed": 30
+  },
+  "problems": [
+    "official process/verdict/findings",
+    "nonpassing/missing cases"
+  ],
+  "source_archive_controls_before_after_held": true,
+  "Root_release_sha256": "b65399484714d9b58bbaafa0adfa0af73a8e1e7ec4f9367da1f832b4cc915df2",
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-GAP56-SOURCE-20261029\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E15-GAP56-FIRST-A-20261029",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/unit/paper/test_gap_matching.py",
+    "tests/unit/paper/test_gap_provenance.py",
+    "tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered[src/trader_domain/venue_gap.py]",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-GAP56-SOURCE-20261029\\source\\.cache\\linux-gate\\P5-E15-GAP56-FIRST-A-20261029\\run-0001\\summary.json",
+  "summary_sha256": "82bbc18d3a7383db332e5d4647220d5a4774392a7b2a7f6bbb3062d5702a809b",
+  "raw_sha256": "dc489797624e2d5b7cb10d8e1b6f2a4e9a48412a43bc3bc093999cbfd910691c",
+  "whole_E15_or_PAPER_financial_restored": false
+}

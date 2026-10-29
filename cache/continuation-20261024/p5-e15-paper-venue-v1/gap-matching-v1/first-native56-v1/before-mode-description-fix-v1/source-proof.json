@@ -1,0 +1,42 @@
+{
+  "status": "FROZEN_EXACT_GIT_OBJECT_SOURCE_NATIVE0",
+  "source_head": "003116e4d2f031b374612935f7b39b7c4a017e1a",
+  "source_files": 1714,
+  "source_zip_sha256": "1dc8e63e01f0e7b35b7c377a33833ca95d4aa868df71a6c7691cf6ab2027d2da",
+  "source_manifest_sha256": "185ac0103d911c11e443b7bb41ce1acdcfd2765f4780f1ad58e895bcae638412",
+  "all_extracted_git_blob_ids_modes_exact": true,
+  "owned_five_pins": {
+    "src/trader_domain/venue_gap.py": "4732da0cee5a5936cfc585335973203cae72be837fd56efdae947e578ff884af",
+    "tests/unit/paper/test_gap_matching.py": "95a20f3e9682908d49e3ea8103f906a288997686c69dfaaf1b7bb0289ecf007d",
+    "src/trader_domain/venue_core.py": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+    "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+    "tests/unit/paper/test_gap_provenance.py": "9ed60537c0aea2a06b955d208ba0b464be79c6cea33dff48bb2ed057cba36a69"
+  },
+  "governance_exact_PR40_original": {
+    "scripts/linux_gate.py": "014a7b4a0d6242f2734d38a3b52494b944384072650fb1c959698e74e855bb51",
+    "scripts/linux_uid_peer_fixture.py": "72967da8012aa9f4b9e1211fa869f2ce459a723e32d83d07963e9f1b6d3d4ca4",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+  },
+  "pyproject_exact_TOML_inverse": {
+    "old_sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83",
+    "new_sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "only_changes": [
+      "tool.setuptools.package-data.trader.store adds migrations/*.sql",
+      "AR-SB-03 source_modules appends trader.admin.audit"
+    ],
+    "all_other_parsed_keys_values_exact": true,
+    "affected_coverage": [
+      "new20 provenance includes actual Store transaction/restart",
+      "native import-linter actual all contracts and source coverage"
+    ]
+  },
+  "excluded_live_WIP": [
+    "uncommitted CashDAG",
+    "uncommitted risk_ceilings financial source",
+    "uncommitted Paper cash bridge"
+  ],
+  "selected_financial_source_is_only_committed_Git003": true,
+  "acceptance_scope": "First new56 gap and directly affected architecture only; not financial or whole E15",
+  "native_runs": 0
+}

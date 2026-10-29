@@ -15,6 +15,9 @@ _PHASE = "configure"
 _THREAD = None
 _START = None
 _COUNT = 0
+_BYTES = 0
+_REASON = "running"
+MAX_OUTPUT_BYTES = 8 * 1024 * 1024
 MAX_SAMPLES = 150
 MAX_THREADS = 16
 MAX_FRAMES = 64
@@ -26,8 +29,8 @@ def _phase(node, phase):
         _PHASE = phase
 
 def _loop():
-    global _COUNT
-    with (OUT / "frames.jsonl").open("x", encoding="utf-8") as output:
+    global _COUNT, _BYTES, _REASON
+    with (OUT / "frames.jsonl").open("xb") as output:
         while not _STOP.is_set() and _COUNT < MAX_SAMPLES:
             with _LOCK:
                 node, phase = _NODE, _PHASE
@@ -52,12 +55,21 @@ def _loop():
                     stacks.append(stack)
             finally:
                 frames.clear()
-            output.write(json.dumps({"t_rel_s": time.monotonic() - _START,
-                                     "node": node, "phase": phase, "stacks": stacks},
-                                    ensure_ascii=True, separators=(",", ":")) + "\n")
+            line = json.dumps({"t_rel_s": time.monotonic() - _START,
+                               "node": node, "phase": phase, "stacks": stacks},
+                              ensure_ascii=True, separators=(",", ":")) + "\n"
+            encoded = line.encode("utf-8")
+            size = len(encoded)
+            if _BYTES + size > MAX_OUTPUT_BYTES:
+                _REASON = "byte-cap"
+                break
+            output.write(encoded)
             output.flush()
+            _BYTES += size
             _COUNT += 1
             _STOP.wait(1.0)
+    if _REASON == "running":
+        _REASON = "session-stop" if _STOP.is_set() else "sample-cap"
 
 def pytest_configure(config):
     del config
@@ -69,6 +81,8 @@ def pytest_configure(config):
                    "machine": os.uname().machine, "uid": os.getresuid(),
                    "gid": os.getresgid(), "groups": os.getgroups(),
                    "frame_fields": ["file", "line", "function"],
+                   "hard_frames_byte_cap": MAX_OUTPUT_BYTES,
+                   "cap_policy": "UTF8bytes checked before each complete line write; stop at byte-cap",
                    "no_locals_globals_args_values_env_or_source_text": True}, output)
     _THREAD = threading.Thread(target=_loop, name="diagnostic-code-frames", daemon=True)
     _THREAD.start()
@@ -100,4 +114,5 @@ def pytest_sessionfinish(session, exitstatus):
         _THREAD.join(timeout=2)
     with (OUT / "finish.json").open("x", encoding="utf-8") as output:
         json.dump({"diagnostic_not_acceptance": True, "pytest_exit_status": int(exitstatus),
-                   "samples": _COUNT, "elapsed_s": time.monotonic() - _START}, output)
+                   "samples": _COUNT, "frames_bytes": _BYTES, "sampler_end_reason": _REASON,
+                   "elapsed_s": time.monotonic() - _START}, output)

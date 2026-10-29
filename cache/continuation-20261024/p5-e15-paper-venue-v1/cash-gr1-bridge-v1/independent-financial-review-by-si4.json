@@ -1,0 +1,210 @@
+{
+  "status": "OPEN2",
+  "reviewer": "ROOT01a18144/si4_acceptance_audit/win-naji",
+  "review_scope": "Independent full read of all1787lines of single product src/trader_domain/paper_financial.py; frozen claims868/0299, actual three financial test-file AST/count/pins and targeted causal bodies. Root separately reviews cash/risk_ceilings/Repo atomicity. No claim of native or whole financial acceptance.",
+  "source_head": "567dbef03f6f3d9019a8042e771a4a12a0c768ee",
+  "source_files": 1715,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-FULL-CASH-GR1-SOURCE-20261029\\source",
+  "source_zip_sha256": "8033c749242c7a815f8077e304535ab80b1a5fc5a027e5e2f62b35494f352a93",
+  "source_manifest_sha256": "16be4f9e89f10aafa5f49d9d9ae54254fbce53641aa345a5a8fa66d7c15d5b13",
+  "product_sha256": "77a070a3f940e0d8f325b93d0fa0de187dfcf7cf00b0ba168d32a48663a70e72",
+  "claims": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\paper-cash-gr1-bridge-claim-20261029.json": "868512010500c9ca32989f9e7175d7e4695b8921efd8870f049c0ac73c6e5f12",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\paper-financial-root-claim-20261029.json": "0299111006ead0ff75a1598b5ee9f72981451c9c0580e9820d75ac766e0eeb15"
+  },
+  "author_sourceproof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\source-static-qualified.json",
+  "author_sourceproof_sha256": "ff6bbbc6f599094fca86500ba04fe0a3b78e442c83447c2f5e1a522158e0942d",
+  "nine_input_pins_independently_reread": {
+    "src/trader_domain/paper_cash.py": "0016bac06087835f1661ebc261281e020945b53a8dceb1be3ec9a7d61d48a444",
+    "src/trader_domain/risk_ceilings.py": "3a53a8292cc891c4fc30232dd18ad3030d3ee1713cee4f1f24245ad3a2eba384",
+    "src/trader_domain/paper_financial.py": "77a070a3f940e0d8f325b93d0fa0de187dfcf7cf00b0ba168d32a48663a70e72",
+    "src/trader/risk/paper_financial.py": "75a48f80147be835c711c5d84bcf44d363edaf413e8209ef9f818a508ac0af8f",
+    "tests/architecture/rules/exec_static.py": "a6d81b96c18ec76ec572d1e6491095ef48686b5ca1cea88ee138df5c62fde6f9",
+    "tests/architecture/test_exec_static.py": "dd469dca2cb3f917ce469af79a746f2375f0cc726ef75b886f573107622ba4b5",
+    "tests/unit/paper/test_financial_root.py": "687c22691d0878ec18f0912bc7c944207118032108e6f55272f58ece68739878",
+    "tests/unit/paper/test_financial_restart.py": "f04ebd89ed33e48e2eb5e5edd3ebbae13e070cef932e5b2c34583106f1e02515",
+    "tests/unit/paper/test_financial_guard.py": "8f36df203063216c01926661e8813059d039d9235b80abd46638d760fc0de457"
+  },
+  "test_file_pins": {
+    "tests/unit/paper/test_financial_root.py": "687c22691d0878ec18f0912bc7c944207118032108e6f55272f58ece68739878",
+    "tests/unit/paper/test_financial_restart.py": "f04ebd89ed33e48e2eb5e5edd3ebbae13e070cef932e5b2c34583106f1e02515",
+    "tests/unit/paper/test_financial_guard.py": "8f36df203063216c01926661e8813059d039d9235b80abd46638d760fc0de457"
+  },
+  "literal_test_cases": 48,
+  "test_AST_cases": [
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_restart.py::test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_derived400_storage_does_not_widen_external_price40_inputs",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_paper_exact_ratio_retains_originals_and_refuses_nonterminating_scalar",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_exact_cash_graph_refuses_foreign_operations_units_and_original_metadata",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/paper/test_financial_guard.py::test_exact_paper_components_cannot_cross_native_book_boundary",
+      "cases": 3
+    }
+  ],
+  "native_runs": 0,
+  "source_or_test_imports": 0,
+  "source_Git_HANDOFF_edits": 0,
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "title": "Previously committed original intent facts can be rewritten under the same DispatchKey",
+      "path": "src/trader_domain/paper_financial.py",
+      "lines": {
+        "set_only_validation": "595-602",
+        "missing_intent_prefix_next_to_other_prefix_guards": "1677-1684",
+        "position_classification": "983-999",
+        "next_fill_fast_PnL": "1347-1353"
+      },
+      "source_fact": "Current intents must cover exactly current state context keys, but no comparison preserves previous.inputs.intents values. The flow and reservation histories are explicitly held; intent is_fast/declared_stop values are not. _fast rebuilds the position classification using current terms for all historical fills.",
+      "causal_valid_trace": [
+        "Use otherwise-valid existing financial_rig/open_position fixture; original entry context has is_fast=False and original declared_stop90.",
+        "After committed cut, recapture the same complete context set and all unchanged pool/funding/ledger/flows with only that prior PaperIntentFinancial.is_fast=True.",
+        "All current set/len/time/policy/flow/reservation/history checks still pass by source inspection; original native order/fill/position remains identical.",
+        "_fast now classifies the existing normal position as fast, changing published PaperPosition.is_fast; subsequent realized-PnL attribution uses the rewritten term. No new intent, fill or original approval justifies that classification."
+      ],
+      "existing_oracles_do_not_cover": "The current fast-funding test declares fast=True before first order; H1 stop/cap tests reject mismatch before admission but do not try later rewriting under the same committed DispatchKey.",
+      "required_narrow_disposition": "Preserve every already committed original intent fact by identity/value before derivation; allow actual newly introduced context identities with explicit data. Add otherwise-valid rewrite negative(s) plus positive unchanged-original/new-context control; assert full cut/audit/outbox unchanged on refusal. No math/limit change.",
+      "execution_evidence": "Static causal trace only; not run."
+    },
+    {
+      "id": "R2",
+      "priority": "P1",
+      "title": "Midnight prefix checks accept a different cash/position snapshot with the same fills and income",
+      "path": "src/trader_domain/paper_financial.py",
+      "lines": {
+        "prefix_guard": "1170-1182",
+        "opening_wallet_used": "1218-1248",
+        "opening_acceptance": "1273-1283",
+        "day_basis_publication": "1547-1549"
+      },
+      "dependency_evidence": {
+        "paper_ports": "PaperEngineRecord validates through CoreSnapshot; PaperState validates scope/context linkage, not cash conservation from history.",
+        "venue_core": "CoreSnapshot._position accepts finite native wallet/collateral/quantity and flat-entry linkage; restore_state installs those values. It does not prove wallet/position equals an audited historical native transition prefix."
+      },
+      "causal_valid_trace": [
+        "Use exact existing test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit fixture: prior native wallet99999.9495, position1 at101, actual openingmark95 and USDindex1.",
+        "Keep all actual opening engine/order/fill/income/source-key/UTC data unchanged; change only injected state_prefix engine.wallet to100999.9495 and provide a syntactically valid window digest. This remains finite bounded native money and preserves all current CoreSnapshot/PaperState invariants.",
+        "_opening_prefix compares only fill/income prefix and event times, so the changed wallet is not compared against actual audited native history. window_sha256 is accepted DATA and used as provenance; it is not an external proof of that cash value.",
+        "_opening_pool consumes the changed wallet and adds1000 to the published day-start equity: claimed fixture99993.9495 becomes100993.9495. Current committed wallet/current equity did not gain1000. Reducing the injected wallet similarly changes daily loss/profit/latch basis."
+      ],
+      "existing_oracle_does_not_cover": "Current midnight positive supplies genuine old.states and asserts the correct day basis; missing-prefix negative only checks absence. No same-fill/income but changed-wallet/quantity/entry negative establishes causal economic-prefix authenticity.",
+      "required_narrow_disposition": "Authenticate the opening snapshot against actual audited native transition/cut history or available original equivalent evidence. Do not replace this with another self-hash, only fills/income comparison, assertion of trust, parallel financial replay math, or a weakened actual-prefix claim. Root/owner choose the smallest correctly owned store/source bridge; preserve exact signed debt and current cash graph.",
+      "execution_evidence": "Static causal trace only; not run."
+    }
+  ],
+  "retained_positive_design_observations": [
+    "Pool seed is one per declared pool; native core wallet minus its initial base enters the pool once, and PnL/fee/funding informational lists are not charged again.",
+    "PaperCashAmount graph preserves original leaves, units, root and UTC for ledger/account graph; .scalar400_exact refusal remains explicit rather than rounding403/nonterminating totals.",
+    "Cumulative flow prefix, reservation original/binding/event prefix, exact current observation times and per-transition economic event UTC are guarded. H1 native pending margin is represented once; undispatched reservation margin is separately exposed.",
+    "Current committed fast funding preparation and bankruptcy tests carry literal fee/income/signed debt/reopen assertions; no real exchange or native authority claim."
+  ],
+  "broader_open_retained": [
+    "native48+concretely affected P4/architecture notrun",
+    "independent integrated source/helper review and exact release",
+    "actual Engine/AccountReader/Guard/S9 reader + admission bridge mandatory",
+    "historical event FX/funding ordered gap integration",
+    "wholeE15/P5/P6 gates/ARM/mutations/dependency integration/verified merge/release"
+  ],
+  "next": "Root/author receive OPEN2 on immutable567; no financial native release or source edits by reviewer. Author fixes only explicitly agreed findings under same ownership, then reviewer checks precise delta with original full-product read retained."
+}

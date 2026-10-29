@@ -1,0 +1,809 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/paper/test_gap_matching.py tests/unit/paper/test_gap_provenance.py tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered[src/trader_domain/venue_gap.py] tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+FFFFFFFFFFFFFFFFF.F.FFFFFFFFFFFFFFFF............................         [100%]
+=================================== FAILURES ===================================
+_ test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book _
+
+    def test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_____ test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first ______
+
+    def test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+________ test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar ________
+
+    def test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book _
+
+    def test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first[90-False] _
+
+stop_price = '90', liquidates = False
+
+    @pytest.mark.parametrize(("stop_price", "liquidates"), [("90", False), ("70", True)])
+    def test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first(
+        stop_price: str, liquidates: bool
+    ) -> None:
+>       core, clock = engine(collateral="20")
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '20', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first[70-True] _
+
+stop_price = '70', liquidates = True
+
+    @pytest.mark.parametrize(("stop_price", "liquidates"), [("90", False), ("70", True)])
+    def test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first(
+        stop_price: str, liquidates: bool
+    ) -> None:
+>       core, clock = engine(collateral="20")
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '20', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases _
+
+    def test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+________ test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book ________
+
+    def test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order __
+
+    def test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_____ test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill ______
+
+    def test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_______ test_original_order_readiness_is_respected_inside_the_source_bar _______
+
+    def test_original_order_readiness_is_respected_inside_the_source_bar() -> None:
+>       core, clock = engine(latency_ns=7_000_000)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 7000000
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_______________ test_child_latency_is_not_collapsed_to_bar_open ________________
+
+    def test_child_latency_is_not_collapsed_to_bar_open() -> None:
+>       core, clock = engine(latency_ns=7_000_000)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 7000000
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes __
+
+    def test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes() -> None:
+>       core, clock = engine(latency_ns=2 * MINUTE)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:343: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 120000000000
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math _
+
+    def test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:354: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable[1000000-100] _
+
+offset_ns = 1000000, mark = '100'
+
+    @pytest.mark.parametrize(("offset_ns", "mark"), [(1_000_000, "100"), (0, "99")])
+    def test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable(
+        offset_ns: int, mark: str
+    ) -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable[0-99] _
+
+offset_ns = 0, mark = '99'
+
+    @pytest.mark.parametrize(("offset_ns", "mark"), [(1_000_000, "100"), (0, "99")])
+    def test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable(
+        offset_ns: int, mark: str
+    ) -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+__ test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot __
+
+    def test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+________ test_unclosed_future_history_cannot_be_used_as_observed_source ________
+
+    def test_unclosed_future_history_cannot_be_used_as_observed_source() -> None:
+>       core, _ = engine()
+                  ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark[107-EXPIRED-None] _
+
+contract_price = '107', status = <OrderStatus.EXPIRED: 'EXPIRED'>, code = None
+
+    @pytest.mark.parametrize(
+        ("contract_price", "status", "code"),
+        [("107", OrderStatus.EXPIRED, None), ("112", OrderStatus.REJECTED, -4131)],
+    )
+    def test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark(
+        contract_price: str, status: OrderStatus, code: int | None
+    ) -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:450: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark[112-REJECTED--4131] _
+
+contract_price = '112', status = <OrderStatus.REJECTED: 'REJECTED'>
+code = -4131
+
+    @pytest.mark.parametrize(
+        ("contract_price", "status", "code"),
+        [("107", OrderStatus.EXPIRED, None), ("112", OrderStatus.REJECTED, -4131)],
+    )
+    def test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark(
+        contract_price: str, status: OrderStatus, code: int | None
+    ) -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:450: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_detached_result_preserves_the_original_fill_type_and_native_provenance __
+
+    def test_detached_result_preserves_the_original_fill_type_and_native_provenance() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:465: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing _
+
+    def test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing() -> (
+        None
+    ):
+>       core, clock = engine(collateral="20")
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '20', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_____ test_price_protect_still_refuses_an_actual_mark_contract_divergence ______
+
+    def test_price_protect_still_refuses_an_actual_mark_contract_divergence() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:498: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume _
+
+    def test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume() -> None:
+        base = sim_profile(inverse=True)
+        scope = VenueScope(
+            book=RiskBook.PAPER, venue_id=base.capabilities.scope.venue_id, segment=base.key.segment
+        )
+        caps = VenueCapabilities.model_validate(
+            {**base.capabilities.model_dump(mode="python"), "scope": scope}, strict=True
+        )
+>       p = VenueProfile.model_validate(
+            {**base.model_dump(mode="python"), "capabilities": caps}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'symbol': 'BTCUSD_PERP'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:519: ValidationError
+___ test_short_position_takes_its_adverse_high_stop_before_the_favorable_low ___
+
+    def test_short_position_takes_its_adverse_high_stop_before_the_favorable_low() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:535: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_market_minimum_notional_uses_actual_ohlc_reference_including_equality[0.001-REJECTED--2019-0] _
+
+quantity = '0.001', status = <OrderStatus.REJECTED: 'REJECTED'>, code = -2019
+executed = '0'
+
+    @pytest.mark.parametrize(
+        ("quantity", "status", "code", "executed"),
+        [("0.001", OrderStatus.REJECTED, -2019, "0"), ("0.1", OrderStatus.FILLED, None, "0.1")],
+    )
+    def test_market_minimum_notional_uses_actual_ohlc_reference_including_equality(
+        quantity: str, status: OrderStatus, code: int | None, executed: str
+    ) -> None:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "minimum_notional": D(10)}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:559: ValidationError
+_ test_market_minimum_notional_uses_actual_ohlc_reference_including_equality[0.1-FILLED-None-0.1] _
+
+quantity = '0.1', status = <OrderStatus.FILLED: 'FILLED'>, code = None
+executed = '0.1'
+
+    @pytest.mark.parametrize(
+        ("quantity", "status", "code", "executed"),
+        [("0.001", OrderStatus.REJECTED, -2019, "0"), ("0.1", OrderStatus.FILLED, None, "0.1")],
+    )
+    def test_market_minimum_notional_uses_actual_ohlc_reference_including_equality(
+        quantity: str, status: OrderStatus, code: int | None, executed: str
+    ) -> None:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "minimum_notional": D(10)}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:559: ValidationError
+_ test_existing_reduce_only_profit_limit_cannot_beat_a_stop_crossed_at_gap_open _
+
+    def test_existing_reduce_only_profit_limit_cannot_beat_a_stop_crossed_at_gap_open() -> None:
+>       core, _, profit_id, stop_id, history = traced_stop_and_profit()
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:601: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+latency_ns = 0, profit_ready_ns = None
+
+    def traced_stop_and_profit(
+        *, latency_ns: int = 0, profit_ready_ns: int | None = None
+    ) -> tuple[GapReplayCore, ManualClock, str, str, PaperGapHistory]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:580: ValidationError
+_ test_deferred_profit_readiness_does_not_move_stop_child_past_its_original_latency _
+
+    def test_deferred_profit_readiness_does_not_move_stop_child_past_its_original_latency() -> None:
+>       core, _, profit_id, stop_id, history = traced_stop_and_profit(
+            latency_ns=7_000_000, profit_ready_ns=NOW + MINUTE - 1_000_000
+        )
+
+tests/unit/paper/test_gap_matching.py:620: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+latency_ns = 7000000, profit_ready_ns = 1800000059999000000
+
+    def traced_stop_and_profit(
+        *, latency_ns: int = 0, profit_ready_ns: int | None = None
+    ) -> tuple[GapReplayCore, ManualClock, str, str, PaperGapHistory]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:580: ValidationError
+_ test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill _
+
+    def test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill() -> None:
+>       core, clock = engine()
+                      ^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:636: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10000', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped[90-False] _
+
+stop_price = '90', liquidates = False
+
+    @pytest.mark.parametrize(("stop_price", "liquidates"), [("90", False), ("70", True)])
+    def test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped(
+        stop_price: str, liquidates: bool
+    ) -> None:
+>       core, clock = engine(collateral="20")
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:661: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '20', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped[70-True] _
+
+stop_price = '70', liquidates = True
+
+    @pytest.mark.parametrize(("stop_price", "liquidates"), [("90", False), ("70", True)])
+    def test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped(
+        stop_price: str, liquidates: bool
+    ) -> None:
+>       core, clock = engine(collateral="20")
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:661: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '20', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+__ test_exact_stop_liquidation_tie_uses_the_declared_native_adverse_fallback ___
+
+    def test_exact_stop_liquidation_tie_uses_the_declared_native_adverse_fallback() -> None:
+>       core, clock = engine(collateral="10.95")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:688: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '10.95', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+_ test_derived_trailing_coordinate_never_becomes_frame_and_precedes_liquidation _
+
+    def test_derived_trailing_coordinate_never_becomes_frame_and_precedes_liquidation() -> None:
+>       core, clock = engine(collateral="20")
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/paper/test_gap_matching.py:709: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+collateral = '20', latency_ns = 0
+
+    def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+>       p = VenueProfile.model_validate(
+            {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/paper/test_gap_matching.py:44: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/paper/test_gap_matching.py::test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book
+FAILED tests/unit/paper/test_gap_matching.py::test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first
+FAILED tests/unit/paper/test_gap_matching.py::test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar
+FAILED tests/unit/paper/test_gap_matching.py::test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book
+FAILED tests/unit/paper/test_gap_matching.py::test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first[90-False]
+FAILED tests/unit/paper/test_gap_matching.py::test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first[70-True]
+FAILED tests/unit/paper/test_gap_matching.py::test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases
+FAILED tests/unit/paper/test_gap_matching.py::test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book
+FAILED tests/unit/paper/test_gap_matching.py::test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order
+FAILED tests/unit/paper/test_gap_matching.py::test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill
+FAILED tests/unit/paper/test_gap_matching.py::test_original_order_readiness_is_respected_inside_the_source_bar
+FAILED tests/unit/paper/test_gap_matching.py::test_child_latency_is_not_collapsed_to_bar_open
+FAILED tests/unit/paper/test_gap_matching.py::test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes
+FAILED tests/unit/paper/test_gap_matching.py::test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math
+FAILED tests/unit/paper/test_gap_matching.py::test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable[1000000-100]
+FAILED tests/unit/paper/test_gap_matching.py::test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable[0-99]
+FAILED tests/unit/paper/test_gap_matching.py::test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot
+FAILED tests/unit/paper/test_gap_matching.py::test_unclosed_future_history_cannot_be_used_as_observed_source
+FAILED tests/unit/paper/test_gap_matching.py::test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark[107-EXPIRED-None]
+FAILED tests/unit/paper/test_gap_matching.py::test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark[112-REJECTED--4131]
+FAILED tests/unit/paper/test_gap_matching.py::test_detached_result_preserves_the_original_fill_type_and_native_provenance
+FAILED tests/unit/paper/test_gap_matching.py::test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing
+FAILED tests/unit/paper/test_gap_matching.py::test_price_protect_still_refuses_an_actual_mark_contract_divergence
+FAILED tests/unit/paper/test_gap_matching.py::test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume
+FAILED tests/unit/paper/test_gap_matching.py::test_short_position_takes_its_adverse_high_stop_before_the_favorable_low
+FAILED tests/unit/paper/test_gap_matching.py::test_market_minimum_notional_uses_actual_ohlc_reference_including_equality[0.001-REJECTED--2019-0]
+FAILED tests/unit/paper/test_gap_matching.py::test_market_minimum_notional_uses_actual_ohlc_reference_including_equality[0.1-FILLED-None-0.1]
+FAILED tests/unit/paper/test_gap_matching.py::test_existing_reduce_only_profit_limit_cannot_beat_a_stop_crossed_at_gap_open
+FAILED tests/unit/paper/test_gap_matching.py::test_deferred_profit_readiness_does_not_move_stop_child_past_its_original_latency
+FAILED tests/unit/paper/test_gap_matching.py::test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill
+FAILED tests/unit/paper/test_gap_matching.py::test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped[90-False]
+FAILED tests/unit/paper/test_gap_matching.py::test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped[70-True]
+FAILED tests/unit/paper/test_gap_matching.py::test_exact_stop_liquidation_tie_uses_the_declared_native_adverse_fallback
+FAILED tests/unit/paper/test_gap_matching.py::test_derived_trailing_coordinate_never_becomes_frame_and_precedes_liquidation
+34 failed, 30 passed in 40.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T04:37:39.050399+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 129744, "steps": {"snapshot": {"exit": 0, "seconds": 30.1, "tail": "{\"files\": 1714, \"directories\": 168, \"skipped\": 0}", "files": 1714, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 42.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 34, "passed": 30}, "deselected": 0, "failures": [{"id": "tests/unit/paper/test_gap_matching.py::test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first[90-False]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first[70-True]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_original_order_readiness_is_respected_inside_the_source_bar", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_child_latency_is_not_collapsed_to_bar_open", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable[1000000-100]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable[0-99]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_unclosed_future_history_cannot_be_used_as_observed_source", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark[107-EXPIRED-None]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark[112-REJECTED--4131]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_detached_result_preserves_the_original_fill_type_and_native_provenance", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_price_protect_still_refuses_an_actual_mark_contract_divergence", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume", "kind": "failed", "fingerprint": "adf22b20d5e8b4f6759ed4522faee82185271f5a188bd8f36a04c6d6d128fb15", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'symbol': 'BTCUSD_PERP'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_short_position_takes_its_adverse_high_stop_before_the_favorable_low", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_market_minimum_notional_uses_actual_ohlc_reference_including_equality[0.001-REJECTED--2019-0]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_market_minimum_notional_uses_actual_ohlc_reference_including_equality[0.1-FILLED-None-0.1]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_existing_reduce_only_profit_limit_cannot_beat_a_stop_crossed_at_gap_open", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_deferred_profit_readiness_does_not_move_stop_child_past_its_original_latency", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped[90-False]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_400_digit_liquidation_coordinate_is_order_only_and_stale_flat_coordinate_is_skipped[70-True]", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_exact_stop_liquidation_tie_uses_the_declared_native_adverse_fallback", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/paper/test_gap_matching.py::test_derived_trailing_coordinate_never_becomes_frame_and_precedes_liquidation", "kind": "failed", "fingerprint": "894dcf542d7b3eb020500be0881c61dea0b21f00c5a8875b6a43faf059ccb6b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueProfile", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}], "skips": {}}}}}

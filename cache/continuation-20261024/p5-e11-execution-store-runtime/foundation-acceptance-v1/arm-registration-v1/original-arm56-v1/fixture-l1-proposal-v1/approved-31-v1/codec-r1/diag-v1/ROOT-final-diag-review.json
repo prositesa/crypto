@@ -1,0 +1,28 @@
+{
+  "status": "CLOSED0_DIAGNOSTIC_ONLY_NO_ACCEPTANCE",
+  "reviewer": "ROOT01a18144",
+  "prepared_sha256": "0e5c715dd4f45e0d0b5b07e86f56e12bc5778082ef83bc9d266c7d1c4c869e46",
+  "source": "c5f0d85056785a041187049593e925782f71f5ab",
+  "runner_full_reviewed_unchanged": "ae557e5d465c0bf6d923dd9e935d54dd625f989d8a99c840c77212255e9483e4",
+  "plugin": "151fb4caf34b9f1d1905de90a0acd800bc41171b7c4def86b3d53b6ceb75bf13",
+  "resolved_finding": "cbd85751 pre-write completeUTF8line bytecap now enforced <=8MiB, original artifact r0 preserved",
+  "actual_authorize_AST_pure_controls": {
+    "positive": 1,
+    "negative": [
+      "status",
+      "prepared_sha256",
+      "controls",
+      "source_head",
+      "external_timeout_s",
+      "selector",
+      "plugin-byte-drift"
+    ],
+    "Docker_calls": 0,
+    "product_test_imports": 0,
+    "real_frames_or_threads": 0
+  },
+  "native_scope": "ONE exact originalfunction/two unchangedliteralcases stockx86B, additive RO sampler, external180s includingworkerstartup; no retries",
+  "interpretation": "wall stack samples identify candidate code paths only; no CPU percentage/callcount/performance/functional/phase acceptance",
+  "all_original_source_tests_assertions_UID_profiles_limits_held": true,
+  "no_ARM_retry": true
+}

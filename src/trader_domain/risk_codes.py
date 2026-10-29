@@ -9,8 +9,9 @@ Owner document: GLOSSARY.md 2.12 (the closed sets of reason codes: ``NTC.*`` no-
     venue-cap codes).
 Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 appended the venue codes; Kraken task
     KR1 appended five codes (after those of P4 amendments 8 and 9); Phase 10 task OP2
-    (.cache/p10-design/PLAN.md, OP2 item 4) appended ``RISK.FAST_POSITIONS_MAX`` (a FAST entry
-    while the open FAST trades are at the limit) and ``RISK.FAST_DAILY_LOSS`` (a FAST entry while
+    (.cache/p10-design/PLAN.md, OP2 item 4) appended ``RISK.FAST_POSITIONS_MAX`` (a new FAST trade
+    while the open FAST trades are at the limit, and any risk-increasing FAST intent while that
+    limit is 0) and ``RISK.FAST_DAILY_LOSS`` (a FAST entry while
     the realised FAST loss of the UTC day is at the cap; it holds until the next UTC day), both
     rejections of risk-increasing FAST intents only.
 

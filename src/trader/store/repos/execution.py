@@ -40,7 +40,6 @@ from trader.store.repos.models import (
 from trader.store.repos.native import intent_copy, model_copy
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy, ledger_data
 from trader.store.repos.risk import append_pending, checked_record
-from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
 from trader_domain.risk_records import RiskCheckRecord, canonical_json, content_hash, plain_object
@@ -56,6 +55,7 @@ from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
+    from trader.store.repos.risk_publication import FinancialPublication
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
 
@@ -741,6 +741,10 @@ class IntentRepository:
         The caller binds its current native financial owner; these returned facts
         cannot publish RESTORED, permission, a dispatch token, or a financial state.
         """
+        # The native publication repository already imports IntentRepository for tx1.
+        # Resolve its concrete owner only when both Store modules are initialized.
+        from trader.store.repos.risk_publication import RiskPublicationRepository  # noqa: PLC0415
+
         if type(book) is not RiskBook or type(expected_financial) is not bytes:
             raise ValueError("ownership requires a native book and financial bytes")
         owner = self.owner

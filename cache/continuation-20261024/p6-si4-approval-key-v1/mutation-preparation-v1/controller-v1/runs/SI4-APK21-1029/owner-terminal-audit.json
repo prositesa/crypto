@@ -1,0 +1,1574 @@
+{
+  "status": "OWNER_ALL46_SAVED_ACTUAL_TRIALS_REQUALIFIED_ROOT_FINAL_ACCEPTANCE_PENDING",
+  "source_head": "64bb257d3ea32d244e86a3f21a1dc8c16d234d9c",
+  "source_files": 1560,
+  "source_zip_sha256": "5ebec03c97509971a09b3981c4818e92769bab303cd8a6c583262ca4262332f4",
+  "source_manifest_sha256": "d8b05e923fe6e8926f2141a0462fe5d28a9fe6be91a06d70563b100955ad1592",
+  "tested_source_product_tests_frozen": true,
+  "branch_head": "441ae21d1003e118d1e62b01e24b6a108b76fbee",
+  "branch_source_bridge_all1559nonHANDOFF_exact": true,
+  "only_changed_branch_path": {
+    "docs/HANDOFF.md": {
+      "tested": "a3524cf229cdff3888aea0e7750ad8d918d6ca5825d57406991aa9c4fd2e6ac5",
+      "branch": "a7fa3c03ebfbe7b3a0ec06b9672d3d64efb1e8a5783f33a6062add4ef5d10a6d"
+    }
+  },
+  "result_sha256": "5c8d4dabebed9a5d9fb687bd03eb1020840ac598f9875586b9e223027a50159f",
+  "ROOT_release_sha256": "d46cca0e6b7165a9bbabbcbb6864faa99658633b5a5d2913357c5180bfce5526",
+  "integrated_controller_review_sha256": "7ff9bd29d24dc16d2b0362152181d4babe0265786a58ff1bbb026542e76b7f4f",
+  "source_integrated_review_sha256": "4b728cb0a5441dc7d812b816ecd9b40a26ff30d3c1ec47df68d7f9549e9f9cd0",
+  "prepared_sha256": "c4afcfd76ac890b5cbf3453d0384d54db1bce0734b823410e65d241aa16909bd",
+  "bundle": {
+    "controller.py": "a6a5a2e301c402475afee2b8c42bfb1db27f2003594cb86c7694dc01dfe2deb4",
+    "common.py": "4714ecac9edf167b3f70d4b92a44d2a462a3d50f95ce2546a5c965a3426e3d59",
+    "observer.py": "9abc7e81dd7cba2da6f63f6c0b9146082b18ea366715b98496cd39bd6fa7dd50",
+    "catalog.json": "97c776c347e3f8c0fc98f18b62402a0b0998c2131dd9e2352d5324940e80d7ad",
+    "policy.json": "6385099a6156c3c6c064aa8e2bf949b63705e36f9a6cf4545272f41ebbd75406",
+    "baseline.json": "1b34fdb94853b6cc6948cd6603998ef9861b5abece47c897b83b60a87d30e709"
+  },
+  "bundle_sha256": "3b876dfed23af3694f3b5a0eba4d46a937a3bf5c3c29ee2546f8ca3fbc9efcc2",
+  "native_processes": 46,
+  "source_fault_obligations": 42,
+  "distinct_faults": 21,
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "pristine_restore_controls": 4,
+  "cases_each_control": 17,
+  "actual_CALL_outcomes": {
+    "passed": 68,
+    "failed": 54
+  },
+  "actual_phases": {
+    "setup:passed": 122,
+    "call:passed": 68,
+    "teardown:passed": 122,
+    "call:failed": 54
+  },
+  "actual_failure_predicates": {
+    "builtins.AssertionError:AssertionError": 54
+  },
+  "actual_test_only_cleanup_helper_kills": [
+    {
+      "leg": "A",
+      "fault": "NEW-APK-12-SIGN-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    },
+    {
+      "leg": "A",
+      "fault": "NEW-APK-13-EXCEPTION-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    },
+    {
+      "leg": "A",
+      "fault": "NEW-APK-14-PUBLIC_KEY-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    },
+    {
+      "leg": "A",
+      "fault": "NEW-APK-15-REFUSED-ROLE-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    },
+    {
+      "leg": "B",
+      "fault": "NEW-APK-12-SIGN-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    },
+    {
+      "leg": "B",
+      "fault": "NEW-APK-13-EXCEPTION-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    },
+    {
+      "leg": "B",
+      "fault": "NEW-APK-14-PUBLIC_KEY-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    },
+    {
+      "leg": "B",
+      "fault": "NEW-APK-15-REFUSED-ROLE-CLOSE",
+      "node": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+      "terminal": {
+        "path": "tests/safebox/vault/test_approval_keys.py",
+        "function": "assert_wiped",
+        "line": 61,
+        "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+      }
+    }
+  ],
+  "all_saved_raw_log_observation_trial_qualification_pins_verified": 230,
+  "artifact_registry": {
+    "A-pristine/raw.json": "f33b6850249a0754a11bba89c2f16863878826505c5d5738c4d8e9a3de0b3f69",
+    "A-pristine/container.log": "2a9a150a9ca7966a525444e2c2743a3569eae1ca6eb924055dd4a17e2851b82b",
+    "A-pristine/observation.json": "eccbba067f610f7f1d18dec992bf9a127a5085e26c1edd684f0c282726c7f655",
+    "A-pristine/trial.json": "8d88501d6361021a306a62f4507d53097da6e0d12512232ad458f5a857a667d9",
+    "A-pristine/qualified.json": "e05ecb33cdc947961d2fbd664d7d9f05d599938cae0895f297b3b671df05c38a",
+    "A-NEW-APK-01-FIXED-LABEL/raw.json": "7f842a5343520d6aed129f83597493635339dcc278610674da35fc1e34f8db96",
+    "A-NEW-APK-01-FIXED-LABEL/container.log": "54041add88e02619a9862251be64049c2afbb239c52ce218cd30fecb12b68175",
+    "A-NEW-APK-01-FIXED-LABEL/observation.json": "e510654692d71d1e797013d7b63497d9144740ae0829c467f8cecc4f8f334dbe",
+    "A-NEW-APK-01-FIXED-LABEL/trial.json": "14041c09c0397c0df30ff697bb867e2cb9bc9c950097e157746d66bf3db49866",
+    "A-NEW-APK-01-FIXED-LABEL/qualified.json": "e56b30f70b96d44f7f0f98a173b419ddb3b4664234bae34df43cb490244958f8",
+    "A-NEW-APK-02-CREATE-ED25519/raw.json": "d1b6f2b32b52d81f92d2506ef93e55100a3e707a7eb0c2863cc1525de701d641",
+    "A-NEW-APK-02-CREATE-ED25519/container.log": "358ce6165855f9d0d6b88cdf47941b6347b86c9dc10d473c76f10c881bad5dca",
+    "A-NEW-APK-02-CREATE-ED25519/observation.json": "fc6c4c49e2d8681d379a5cf1eba59c44094dfd1a5a50e5349d44122d8150f27a",
+    "A-NEW-APK-02-CREATE-ED25519/trial.json": "c2c6d688b2b82cb61868a3366e5947b64bd424837650ec6d355880b18c64b4b5",
+    "A-NEW-APK-02-CREATE-ED25519/qualified.json": "83a7a102a5f32a06b5a3e2fd7430eb471203ba1604f007966d6b4a4a532f0fff",
+    "A-NEW-APK-03-CREATE-ACTIVE/raw.json": "e6a9ab3cb05207f6c7063cc987f82a26704330ff001c9539609ce866ee3be8b2",
+    "A-NEW-APK-03-CREATE-ACTIVE/container.log": "a42b64ced67b33e5263bad4e998374338d4b09e30442d9630cee7da3e5c5cf1c",
+    "A-NEW-APK-03-CREATE-ACTIVE/observation.json": "b937aa3faebbbed247b7a6a650019fdf6c31a1b2d39460a8e74163f4184845ee",
+    "A-NEW-APK-03-CREATE-ACTIVE/trial.json": "ebe8da1a68125b58d81f5a828057f94351fd80d3c97cd362a6cc4d54485e28d5",
+    "A-NEW-APK-03-CREATE-ACTIVE/qualified.json": "70375d6e5dd2f76c216741f8bf44d5d07248577c947d63da74c33dbd416c7072",
+    "A-NEW-APK-04-IMPLICIT-RECOVERY/raw.json": "e1bd9431d3d59a847944f04ba0d13a7c1957837fdb88b4aca12269276c964d86",
+    "A-NEW-APK-04-IMPLICIT-RECOVERY/container.log": "b11653a22af1653c9ee0faadfc3db6dd6449f5eb7ba195c147d727de75259202",
+    "A-NEW-APK-04-IMPLICIT-RECOVERY/observation.json": "e6a05d4f3a17b888458f72faad5bb13d056e74373819930a77d3fb745d63c969",
+    "A-NEW-APK-04-IMPLICIT-RECOVERY/trial.json": "f8e6310636b063e520b779a9c94bbd2bb34438914bd71628bd8d09fc24f442ac",
+    "A-NEW-APK-04-IMPLICIT-RECOVERY/qualified.json": "d750cb42619876959762451d87bdd47c04b8453847f0b76f2a0eb27effa444fd",
+    "A-NEW-APK-05-EXISTING-REPLACEMENT/raw.json": "9854f0a0f22c924206fba2b94c47c2903d87d5450b28ff27e64dc828f7f5eb12",
+    "A-NEW-APK-05-EXISTING-REPLACEMENT/container.log": "60d4bf9a77f1e1fe376e5ae04d2d9c3e7941e02edf95eff905d427bd324eb929",
+    "A-NEW-APK-05-EXISTING-REPLACEMENT/observation.json": "2fa7ee1ae53353d092395023008ae392bacb479ce833e89306f8181a4163fd04",
+    "A-NEW-APK-05-EXISTING-REPLACEMENT/trial.json": "d7ad83abad22dce8607e157ca793515afb429ac2467b8278ec4ed714492ec292",
+    "A-NEW-APK-05-EXISTING-REPLACEMENT/qualified.json": "fa8dd80a9511bdcbf09e9a1b63cb0ecb185a1dbb43e93389cd07466cd9226bd9",
+    "A-NEW-APK-06-CAS-RETRY/raw.json": "046ccaeebf4a6902050167f11fd5226d6f517f4bf6ad30afe5e0fb92df3c98b8",
+    "A-NEW-APK-06-CAS-RETRY/container.log": "87bce3124cc90a0740bba480c0aeeb8dcb4721cede30b40b0cc512569c1533ea",
+    "A-NEW-APK-06-CAS-RETRY/observation.json": "e5dd15e676a9c26d46afc3de0c4df74350b5ec03621b3dd20d066ccf19d48ede",
+    "A-NEW-APK-06-CAS-RETRY/trial.json": "1ffb16cf02c0bcf9defe44e5c0abd80ebc32f58ac45cdf98b8e31d6bb63cc4a2",
+    "A-NEW-APK-06-CAS-RETRY/qualified.json": "96c2f1c037f1ee435862e5119b56befa3f6f446245c697825b638a467eff990d",
+    "A-NEW-APK-07-UNCERTAIN-RETRY/raw.json": "f4a6ab8fd39ef5530b1dbab27927227e8fe63a397ff042f1e4eb73f99da67823",
+    "A-NEW-APK-07-UNCERTAIN-RETRY/container.log": "f137eef1a2b98436ca4c15833e7904340604532e786bab09e85521abbd5d0122",
+    "A-NEW-APK-07-UNCERTAIN-RETRY/observation.json": "c7a8b5f4656804bd438ccb6777d6b2b816ff40c5cbf67795073f3d2fcd759b1f",
+    "A-NEW-APK-07-UNCERTAIN-RETRY/trial.json": "ccd07ee1961e272a6926d375d96fb5fa2a158dfcec3280c91485fe262f0c79b0",
+    "A-NEW-APK-07-UNCERTAIN-RETRY/qualified.json": "042bdeb0be4c9f0c247a4c8563428ca3543c934a489bfb7c026f912c2915fb90",
+    "A-NEW-APK-08-REAL-PAIR-READ/raw.json": "5d967036224937e316c692c5811e88bc6a15b1be687aa8288b4e8e5cf16a96bc",
+    "A-NEW-APK-08-REAL-PAIR-READ/container.log": "c93d5eb59cf74b60c00f9bfb7cc4159f976a5693ec1bdce46b606ceda46d70f2",
+    "A-NEW-APK-08-REAL-PAIR-READ/observation.json": "e72da28b18da5379db43cc6b46e0fdc3e6bd33bf2d409eb7a8c7826a696a278d",
+    "A-NEW-APK-08-REAL-PAIR-READ/trial.json": "6b552d563b962f457d119512384b7b0d0badc17b8d326d6224bac4a2ef43ef1c",
+    "A-NEW-APK-08-REAL-PAIR-READ/qualified.json": "3a994cb8f98531385617eeb5fd337c32223a7eb4dcc6ddc49d907dea100e7a11",
+    "A-NEW-APK-09-ROLE-ALGORITHM/raw.json": "a26f2710334a4576d2ae80b0add38786af8fd5e170ebaabbf2e1cd0640e430b1",
+    "A-NEW-APK-09-ROLE-ALGORITHM/container.log": "1208ca5fa2216f8c7fb1fce92027f9151ddb880b9bddccf6e6a26c6fc009ca74",
+    "A-NEW-APK-09-ROLE-ALGORITHM/observation.json": "c0a2bb523e9e487b910ab7a57500850278842316d999321d0b9d7249732ac30a",
+    "A-NEW-APK-09-ROLE-ALGORITHM/trial.json": "1c75b61e2d1e4eab6c4e7962e8a65a40c46ab38bdd5b8701097c9708c9518707",
+    "A-NEW-APK-09-ROLE-ALGORITHM/qualified.json": "c0609a1e1b2d7a6eb257ea84a3a1bd2422129fd6fdebf866c29348a7340c2139",
+    "A-NEW-APK-10-PUBLIC-IDENTITY-BINDING/raw.json": "c16a4156435eeb5166cb2ae35b5a1f85382d4d13541ec9735412c4a1ae068458",
+    "A-NEW-APK-10-PUBLIC-IDENTITY-BINDING/container.log": "58f5883affff6966bae30778c7b1eaed14f50b22444b9850258ea0c03d7ba661",
+    "A-NEW-APK-10-PUBLIC-IDENTITY-BINDING/observation.json": "c2ceaf3c32f1b8bef724ea4fdd0c78bccac5b971989f780ab87d526026d63536",
+    "A-NEW-APK-10-PUBLIC-IDENTITY-BINDING/trial.json": "b63aab56152f57760bf40fcd2ea2f11847e3fb4f26ecc499b6140bb4ff88ddb0",
+    "A-NEW-APK-10-PUBLIC-IDENTITY-BINDING/qualified.json": "090372f904ae465fb51ecfcb9e67ff9d67b061f790b587595c250055d3758a22",
+    "A-NEW-APK-11-EXACT-MESSAGE/raw.json": "a313f4d4f8bf9f07f0710c7640c3664c9a17bcbf9586c198aca7a46ebae4d82b",
+    "A-NEW-APK-11-EXACT-MESSAGE/container.log": "480501ee5908cfcc491e2aee5c4573fde5a67e531d0a7b3f34ffe5b535cac106",
+    "A-NEW-APK-11-EXACT-MESSAGE/observation.json": "f16da09fceab5632b118b0d36bbf1f086956f81e15f44d890d71e3ec096316c0",
+    "A-NEW-APK-11-EXACT-MESSAGE/trial.json": "f314a7fa8f04bbe87305e63bc2765d061f3982e153b146d32b970b74eb88ce4f",
+    "A-NEW-APK-11-EXACT-MESSAGE/qualified.json": "d76e708c5234e9b9a3026bccc14ff5f65bc50259313931d06d8a9e139400675f",
+    "A-NEW-APK-12-SIGN-CLOSE/raw.json": "2607ba8005f95dbf23460b2ebf9eca6868d3506be31202e753050a4707081913",
+    "A-NEW-APK-12-SIGN-CLOSE/container.log": "0c2cd060eb216abd2b4b3dad94577a7e633c592428517d82c84080309bd1db7d",
+    "A-NEW-APK-12-SIGN-CLOSE/observation.json": "535f418541bf64021eaa0b5d31cb29994d93713831e21a9f322da83ade9a7330",
+    "A-NEW-APK-12-SIGN-CLOSE/trial.json": "969261e22d49a95b57a285120c33304656000aaf598bce0a7688aa356030b6f7",
+    "A-NEW-APK-12-SIGN-CLOSE/qualified.json": "cb66fb43be0cde2dc42b025899e7a50ad271209e93aa1397ed8dc25045029e39",
+    "A-NEW-APK-13-EXCEPTION-CLOSE/raw.json": "ea9f2d60c4cb0ceaed85c15c04a7a969bb72598a81f89d6d2a6fe62a808007c5",
+    "A-NEW-APK-13-EXCEPTION-CLOSE/container.log": "882aa47c46cd82b18fc8c216407662e0f74e643b769d4d8577eb83871fd6e7c6",
+    "A-NEW-APK-13-EXCEPTION-CLOSE/observation.json": "de6b9f5ec622cc653b25d5228d1a646c06036784b5ded388c6cb3613fbc26189",
+    "A-NEW-APK-13-EXCEPTION-CLOSE/trial.json": "30802e81bd1c27b689b9bdb8fee83000a4ae6d1e94152708395ad638ef411b54",
+    "A-NEW-APK-13-EXCEPTION-CLOSE/qualified.json": "fb908baa31de9f507983817bf5f3d3490b2a021e650575c872f9cff1637ffe10",
+    "A-NEW-APK-14-PUBLIC_KEY-CLOSE/raw.json": "27c9b2bc4f1350c6c43e7d5740470bf917f7059e742b6a7c984bfe8bd5e40dca",
+    "A-NEW-APK-14-PUBLIC_KEY-CLOSE/container.log": "feffc51c476699c7e271680e5c07316d32de088bf15343626781fed76dc84d0d",
+    "A-NEW-APK-14-PUBLIC_KEY-CLOSE/observation.json": "535f418541bf64021eaa0b5d31cb29994d93713831e21a9f322da83ade9a7330",
+    "A-NEW-APK-14-PUBLIC_KEY-CLOSE/trial.json": "5652cee29ad7add019fa766d621bc7b6e9a1e494e93e99c977fa50b04c39d4bd",
+    "A-NEW-APK-14-PUBLIC_KEY-CLOSE/qualified.json": "51f3c3bd8409a43c87f5fecc9d4c6bc648856ea9f1f7b134bd0a0d73e22c3ed4",
+    "A-NEW-APK-15-REFUSED-ROLE-CLOSE/raw.json": "aee9165a96fa1aab1655163df8bfb07d4896a3e85445c639f426c1367dd8dedd",
+    "A-NEW-APK-15-REFUSED-ROLE-CLOSE/container.log": "734f570606968caaf24c886c93bd15bcfd1f5220fb2744e0d05e38d07978aa79",
+    "A-NEW-APK-15-REFUSED-ROLE-CLOSE/observation.json": "89496416f3682347ef9f93cfbdd0a44d5cdb6290bcd54f4fb82387d6cc253692",
+    "A-NEW-APK-15-REFUSED-ROLE-CLOSE/trial.json": "de6e3b1efa5f3934271b9358487687356ba166347623f0a966a3a70430f03bfc",
+    "A-NEW-APK-15-REFUSED-ROLE-CLOSE/qualified.json": "3ac05df73cc42b2a34214ed5790d6f82d030b2cfb58578cd401ad6d88b798050",
+    "A-NEW-APK-16-COPY-REFUSED/raw.json": "948a3ed14f44d23c686eb88fb57df64a1a805ee6123ed57662b0678670b81d07",
+    "A-NEW-APK-16-COPY-REFUSED/container.log": "dcfd90b86865f4c03f60652373139bf7e6747462080a001326a8dfe6d6383d17",
+    "A-NEW-APK-16-COPY-REFUSED/observation.json": "a06454a48ac520a3a0404a65185953ee9930017702d71eea30324a159ed5cd66",
+    "A-NEW-APK-16-COPY-REFUSED/trial.json": "c94c94426e43ebae00169fd7e564f9cbaa13900f1aae7ee0a28f3d1c0cd5bda9",
+    "A-NEW-APK-16-COPY-REFUSED/qualified.json": "e3cc449f28accfd932e3d647af03a26796bc0e381743ff70d9873d5f8295a28c",
+    "A-NEW-APK-17-DEEPCOPY-REFUSED/raw.json": "143f22355e8f2fa6311aaae4e12372c97fcf884e6386bc9574335ba0e95e069d",
+    "A-NEW-APK-17-DEEPCOPY-REFUSED/container.log": "b3f8ef3a4613edd1c951dde2a6184c000ec39a2257d3c874b526b2199bd9ac4f",
+    "A-NEW-APK-17-DEEPCOPY-REFUSED/observation.json": "a06454a48ac520a3a0404a65185953ee9930017702d71eea30324a159ed5cd66",
+    "A-NEW-APK-17-DEEPCOPY-REFUSED/trial.json": "85ddc5b16a31300180e92bdf28049deb34b8a70b069313bda482befd9ad6a71c",
+    "A-NEW-APK-17-DEEPCOPY-REFUSED/qualified.json": "00874755614438b66c82ca13567601d3878d6d2841da20ef997152a7dd8c8b06",
+    "A-NEW-APK-18-REPR-NO-EXPORT/raw.json": "046f20dacbf485a7833d845c7c627f0cd1c56339311659708b898fa260411632",
+    "A-NEW-APK-18-REPR-NO-EXPORT/container.log": "9449a14c85e1ca2d183a44c9c2a2ec49b7fdab06b4ec91fcd0f4df71fd655167",
+    "A-NEW-APK-18-REPR-NO-EXPORT/observation.json": "bf3b530ca02acfa98067aa99fa88b665287df004d8333fe75dee375d87768bbc",
+    "A-NEW-APK-18-REPR-NO-EXPORT/trial.json": "55bf1d709b1b89a770af3a6d1c6b1fb8431026f639032bc4b396ce285fbee764",
+    "A-NEW-APK-18-REPR-NO-EXPORT/qualified.json": "8ebde7159ed135587f8bc270dda0cce2dd41ac40da8e0a301d135b851f1f6165",
+    "A-NEW-APK-19-STR-NO-EXPORT/raw.json": "84f9b89782905159c9d2bc3d60f949aad3a257ac059f859cb0200cd70fbc2d9b",
+    "A-NEW-APK-19-STR-NO-EXPORT/container.log": "dbddc2fe8f542507bff91a90c3746397c1b6d8e5d2ba8f7d60cb5e7c685970b1",
+    "A-NEW-APK-19-STR-NO-EXPORT/observation.json": "bf3b530ca02acfa98067aa99fa88b665287df004d8333fe75dee375d87768bbc",
+    "A-NEW-APK-19-STR-NO-EXPORT/trial.json": "d14905a26ae25af2b361e42f0dbc51247c3371ab13b425564f5b522156e26764",
+    "A-NEW-APK-19-STR-NO-EXPORT/qualified.json": "1d16d730ec79baedf663ad1fb88eb8f52eb31913aa035afd971ba01cd67deba8",
+    "A-NEW-APK-20-FORMAT-NO-EXPORT/raw.json": "ce1546edbbe97bc3a815a91152112f61ee7f6813f499a625b9509736711d5b55",
+    "A-NEW-APK-20-FORMAT-NO-EXPORT/container.log": "778ca61e6addec78f8d69e156accfa506d2f46216f57e0450c27d17c93e025db",
+    "A-NEW-APK-20-FORMAT-NO-EXPORT/observation.json": "bf3b530ca02acfa98067aa99fa88b665287df004d8333fe75dee375d87768bbc",
+    "A-NEW-APK-20-FORMAT-NO-EXPORT/trial.json": "bbd7d695af8f25fdc62e4199c7ac483d8a641a3cda6dfd0aebc44ab803c50306",
+    "A-NEW-APK-20-FORMAT-NO-EXPORT/qualified.json": "39182c171150da9b17456e16db6e8a28eba8e9baae00ff6c47b119dda0fe6075",
+    "A-NEW-APK-21-PICKLE-NO-EXPORT/raw.json": "58fef09b36536a1fbc8495cc1b19880c5ece0f430d30ee0a16a5c8eaa888d36d",
+    "A-NEW-APK-21-PICKLE-NO-EXPORT/container.log": "89d0c87a775a2a680b7860168fd0693833b77ca197c4bb709654af15f5253fb0",
+    "A-NEW-APK-21-PICKLE-NO-EXPORT/observation.json": "a06454a48ac520a3a0404a65185953ee9930017702d71eea30324a159ed5cd66",
+    "A-NEW-APK-21-PICKLE-NO-EXPORT/trial.json": "125b3b2dc380120f12ab70475c247965f6cdc3d3206bbc6724aba3f4afabdaee",
+    "A-NEW-APK-21-PICKLE-NO-EXPORT/qualified.json": "c21e7cafe0d1d76321ddfef9f0fbf65dac9aab706e68a8cdcef81899773e0c64",
+    "A-restored/raw.json": "f79da4294aa6e64beea2ccc0e2ddb82846396dab640828d66cf4946b1cb71245",
+    "A-restored/container.log": "3340b5d0f0fdeddf96ad1c9ce1ca78d394edeb4bf82fa2ffc45bde17a7844119",
+    "A-restored/observation.json": "eccbba067f610f7f1d18dec992bf9a127a5085e26c1edd684f0c282726c7f655",
+    "A-restored/trial.json": "8d88501d6361021a306a62f4507d53097da6e0d12512232ad458f5a857a667d9",
+    "A-restored/qualified.json": "ed82d854a48601e9f2c019a09deb12b5aa559ef2295359cfe82dadcfb9961fd6",
+    "B-pristine/raw.json": "cb98c3754cc4516922ec6f29300780f7caff54a15ceacba6546efd73c44fefdc",
+    "B-pristine/container.log": "c2808ac8cfd420197bc93ec3ee726698d749e278cd158a915b1cc30f57aa3eec",
+    "B-pristine/observation.json": "eccbba067f610f7f1d18dec992bf9a127a5085e26c1edd684f0c282726c7f655",
+    "B-pristine/trial.json": "8d88501d6361021a306a62f4507d53097da6e0d12512232ad458f5a857a667d9",
+    "B-pristine/qualified.json": "7ab9ca732e9484f37c75aa77986d1f01f7a759f495162c3f68a7158f875b8f75",
+    "B-NEW-APK-01-FIXED-LABEL/raw.json": "5b7b576ee3e366898df795981fdb36c04699ae15dc856d74edf4b7e6b359b5bd",
+    "B-NEW-APK-01-FIXED-LABEL/container.log": "6d4c401e432c33d2d4167723e789b731b7b430731b016958c3d692a8fe795db5",
+    "B-NEW-APK-01-FIXED-LABEL/observation.json": "e510654692d71d1e797013d7b63497d9144740ae0829c467f8cecc4f8f334dbe",
+    "B-NEW-APK-01-FIXED-LABEL/trial.json": "14041c09c0397c0df30ff697bb867e2cb9bc9c950097e157746d66bf3db49866",
+    "B-NEW-APK-01-FIXED-LABEL/qualified.json": "5afa29678ed75a2e907f969d85d6a8d61b9ebaccc45b3ec66be32475e560c01c",
+    "B-NEW-APK-02-CREATE-ED25519/raw.json": "81034eb6779688d2a50dfb94e6f57144e38a423df1ac5a78d5f6a4b7df34e9de",
+    "B-NEW-APK-02-CREATE-ED25519/container.log": "306093414bc77ea817218cc667cdb79989ef316e1754e1c40d57a42239a1c5e0",
+    "B-NEW-APK-02-CREATE-ED25519/observation.json": "fc6c4c49e2d8681d379a5cf1eba59c44094dfd1a5a50e5349d44122d8150f27a",
+    "B-NEW-APK-02-CREATE-ED25519/trial.json": "c2c6d688b2b82cb61868a3366e5947b64bd424837650ec6d355880b18c64b4b5",
+    "B-NEW-APK-02-CREATE-ED25519/qualified.json": "d9214f4f590f9c9e0af2b207a1aec89ea5ab9be1c448a7fa155a9bfa9716ebcb",
+    "B-NEW-APK-03-CREATE-ACTIVE/raw.json": "f379bdc6d0eb1f428637034c76731d32f3a9e4d02ec1c40be869668e28572386",
+    "B-NEW-APK-03-CREATE-ACTIVE/container.log": "1591a812819fbf909c4923068f055e6dbfd7db940e2fdc6f336f577d4685007f",
+    "B-NEW-APK-03-CREATE-ACTIVE/observation.json": "b937aa3faebbbed247b7a6a650019fdf6c31a1b2d39460a8e74163f4184845ee",
+    "B-NEW-APK-03-CREATE-ACTIVE/trial.json": "ebe8da1a68125b58d81f5a828057f94351fd80d3c97cd362a6cc4d54485e28d5",
+    "B-NEW-APK-03-CREATE-ACTIVE/qualified.json": "a1b6def3e534991e88b1ae2daccc24deaf4f876c5b53156fc5e73a7ba8c6531c",
+    "B-NEW-APK-04-IMPLICIT-RECOVERY/raw.json": "f92052f1e7f8f0887b0b5f2600dbf2dfb4e94a35cd9fb21f0d5308a979f5ec32",
+    "B-NEW-APK-04-IMPLICIT-RECOVERY/container.log": "e04e2ebc2868225db0a3bbb2b96e607d3cd27f7a82f9be94841ee7d26e4a9ba6",
+    "B-NEW-APK-04-IMPLICIT-RECOVERY/observation.json": "e6a05d4f3a17b888458f72faad5bb13d056e74373819930a77d3fb745d63c969",
+    "B-NEW-APK-04-IMPLICIT-RECOVERY/trial.json": "f8e6310636b063e520b779a9c94bbd2bb34438914bd71628bd8d09fc24f442ac",
+    "B-NEW-APK-04-IMPLICIT-RECOVERY/qualified.json": "536027817fa367914189c1e05a5676d6c9a8777dc63716baee919ac78a30e0fc",
+    "B-NEW-APK-05-EXISTING-REPLACEMENT/raw.json": "0f1ec5a46e8f6d04cfa204aa9634116f09adcb17df77d5a766d503abe73bf66c",
+    "B-NEW-APK-05-EXISTING-REPLACEMENT/container.log": "a34886f329282ce979f1f519956bf6b3d7058ca17e8da44f01a27f78b370777d",
+    "B-NEW-APK-05-EXISTING-REPLACEMENT/observation.json": "2fa7ee1ae53353d092395023008ae392bacb479ce833e89306f8181a4163fd04",
+    "B-NEW-APK-05-EXISTING-REPLACEMENT/trial.json": "d7ad83abad22dce8607e157ca793515afb429ac2467b8278ec4ed714492ec292",
+    "B-NEW-APK-05-EXISTING-REPLACEMENT/qualified.json": "3be2db755ee348d085108ebac92266b5d58a65d2206a41c2590648afda1df729",
+    "B-NEW-APK-06-CAS-RETRY/raw.json": "1df13b8a2656b5bb9094c38b453b9e86ed2d9c40ef0c768fff3bc35a7eba9c1b",
+    "B-NEW-APK-06-CAS-RETRY/container.log": "c567e4404d1bd026036baba50ce9c58e404228084a2c762cfd4caac864a2f09a",
+    "B-NEW-APK-06-CAS-RETRY/observation.json": "e5dd15e676a9c26d46afc3de0c4df74350b5ec03621b3dd20d066ccf19d48ede",
+    "B-NEW-APK-06-CAS-RETRY/trial.json": "1ffb16cf02c0bcf9defe44e5c0abd80ebc32f58ac45cdf98b8e31d6bb63cc4a2",
+    "B-NEW-APK-06-CAS-RETRY/qualified.json": "686495fa0cf2e93253a493ae99547a51c3888105750fe28d1488dc5318ebab73",
+    "B-NEW-APK-07-UNCERTAIN-RETRY/raw.json": "49bde32be293abc7591c9606ff197c2be30c6c7876c7d6d744646895c5d0aa8c",
+    "B-NEW-APK-07-UNCERTAIN-RETRY/container.log": "598a725ce327685124cca4203fc32f60d8447788fa0463b311b227c195ccc16e",
+    "B-NEW-APK-07-UNCERTAIN-RETRY/observation.json": "c7a8b5f4656804bd438ccb6777d6b2b816ff40c5cbf67795073f3d2fcd759b1f",
+    "B-NEW-APK-07-UNCERTAIN-RETRY/trial.json": "ccd07ee1961e272a6926d375d96fb5fa2a158dfcec3280c91485fe262f0c79b0",
+    "B-NEW-APK-07-UNCERTAIN-RETRY/qualified.json": "d32ec46737aed0cb449f56b9e3430b31ff0da15ce7cdfd254cdea25f6394c9f4",
+    "B-NEW-APK-08-REAL-PAIR-READ/raw.json": "5a09fecca24262758a91efc30cc011c6d2fd97dd99531119c432192430af44a6",
+    "B-NEW-APK-08-REAL-PAIR-READ/container.log": "1ac4f82d47c8618066aceda9d3bbe17a4e395155ed17be3572beca6e774ea362",
+    "B-NEW-APK-08-REAL-PAIR-READ/observation.json": "e72da28b18da5379db43cc6b46e0fdc3e6bd33bf2d409eb7a8c7826a696a278d",
+    "B-NEW-APK-08-REAL-PAIR-READ/trial.json": "6b552d563b962f457d119512384b7b0d0badc17b8d326d6224bac4a2ef43ef1c",
+    "B-NEW-APK-08-REAL-PAIR-READ/qualified.json": "bc5764637f5314072ad7a64c34fcfae33a17bb36828368a7cac00810fc390f7b",
+    "B-NEW-APK-09-ROLE-ALGORITHM/raw.json": "70bf40ed1fbea9575de040913471b41ceafff01f43436e61299ba499260841e5",
+    "B-NEW-APK-09-ROLE-ALGORITHM/container.log": "77abace69d2417e0b74625616deaa4b8442335647fcc0a7bad7001e76083f437",
+    "B-NEW-APK-09-ROLE-ALGORITHM/observation.json": "c0a2bb523e9e487b910ab7a57500850278842316d999321d0b9d7249732ac30a",
+    "B-NEW-APK-09-ROLE-ALGORITHM/trial.json": "1c75b61e2d1e4eab6c4e7962e8a65a40c46ab38bdd5b8701097c9708c9518707",
+    "B-NEW-APK-09-ROLE-ALGORITHM/qualified.json": "4cc65ab65ff425df55e7ab0d00ffe19ec68348041c54cbb14e1176e8ddf6d38f",
+    "B-NEW-APK-10-PUBLIC-IDENTITY-BINDING/raw.json": "b8825082b82a4aa20f6c53520b72d73082405cc73f617da89820d38797863908",
+    "B-NEW-APK-10-PUBLIC-IDENTITY-BINDING/container.log": "138b8a0fe115920c9dc4f885ea2a873c8b7fa57e81c295fc45e0b3016a08e39c",
+    "B-NEW-APK-10-PUBLIC-IDENTITY-BINDING/observation.json": "c2ceaf3c32f1b8bef724ea4fdd0c78bccac5b971989f780ab87d526026d63536",
+    "B-NEW-APK-10-PUBLIC-IDENTITY-BINDING/trial.json": "b63aab56152f57760bf40fcd2ea2f11847e3fb4f26ecc499b6140bb4ff88ddb0",
+    "B-NEW-APK-10-PUBLIC-IDENTITY-BINDING/qualified.json": "ab1f02b338636f46cd7115d1bfe1c12f318615b6a05a5ed3dbe0946bd41b1f96",
+    "B-NEW-APK-11-EXACT-MESSAGE/raw.json": "62236dfec60f31ca973d2ae8821cf7e311099b0b7139d88619011e732e384029",
+    "B-NEW-APK-11-EXACT-MESSAGE/container.log": "f3e955007f33af49946f3093ce3609d1fa6f08e50b8af88c7548786fc66f727e",
+    "B-NEW-APK-11-EXACT-MESSAGE/observation.json": "f16da09fceab5632b118b0d36bbf1f086956f81e15f44d890d71e3ec096316c0",
+    "B-NEW-APK-11-EXACT-MESSAGE/trial.json": "f314a7fa8f04bbe87305e63bc2765d061f3982e153b146d32b970b74eb88ce4f",
+    "B-NEW-APK-11-EXACT-MESSAGE/qualified.json": "a4e509aafa71d5f9188b0c931ec056b09ca317779d1d276f5cf26b54ac695513",
+    "B-NEW-APK-12-SIGN-CLOSE/raw.json": "47d0367da5970722f494c46b1a007b92cc9fd68396bdc3c63a5462d6aefec417",
+    "B-NEW-APK-12-SIGN-CLOSE/container.log": "8c836985987cb37f4c3adc0d6faa40a2808ea70ea744e7dd3751aaf7898054a8",
+    "B-NEW-APK-12-SIGN-CLOSE/observation.json": "535f418541bf64021eaa0b5d31cb29994d93713831e21a9f322da83ade9a7330",
+    "B-NEW-APK-12-SIGN-CLOSE/trial.json": "969261e22d49a95b57a285120c33304656000aaf598bce0a7688aa356030b6f7",
+    "B-NEW-APK-12-SIGN-CLOSE/qualified.json": "8427d50fda6aa17ae3c3d1d6a3a7d97b11f5dc21e494ba8b506fb115534d37b6",
+    "B-NEW-APK-13-EXCEPTION-CLOSE/raw.json": "3fb4465ffc9fe047cf409d0eac4f876f77a0891d3f64f2ca6a839f49122c0571",
+    "B-NEW-APK-13-EXCEPTION-CLOSE/container.log": "dda9d3a8d4a333e870dd672d0391d9d575b60cc1010f6d390bb90f96547de705",
+    "B-NEW-APK-13-EXCEPTION-CLOSE/observation.json": "de6b9f5ec622cc653b25d5228d1a646c06036784b5ded388c6cb3613fbc26189",
+    "B-NEW-APK-13-EXCEPTION-CLOSE/trial.json": "30802e81bd1c27b689b9bdb8fee83000a4ae6d1e94152708395ad638ef411b54",
+    "B-NEW-APK-13-EXCEPTION-CLOSE/qualified.json": "37131b9f12cce4c5b289ff8bdee784b214f1c1644fa58b6ef5c0c1cfa65bcf38",
+    "B-NEW-APK-14-PUBLIC_KEY-CLOSE/raw.json": "f6c5dce92ec6b5952be27507d6e8572df40d56953afa5d050fe4416bd5f8b3bf",
+    "B-NEW-APK-14-PUBLIC_KEY-CLOSE/container.log": "780ba7f97479e655feb9ed9610df9cb7b2f0de76be797cb5f033c32fec78e33d",
+    "B-NEW-APK-14-PUBLIC_KEY-CLOSE/observation.json": "535f418541bf64021eaa0b5d31cb29994d93713831e21a9f322da83ade9a7330",
+    "B-NEW-APK-14-PUBLIC_KEY-CLOSE/trial.json": "5652cee29ad7add019fa766d621bc7b6e9a1e494e93e99c977fa50b04c39d4bd",
+    "B-NEW-APK-14-PUBLIC_KEY-CLOSE/qualified.json": "765fed2d05ebf3a43a9c785bae7943277687ca7fb9c5b5dc05b1441c85c6fba0",
+    "B-NEW-APK-15-REFUSED-ROLE-CLOSE/raw.json": "a9f5542644c9f1cdb77f40d97db38020cb7ca1f7d1a835c28eec7993ef47fd57",
+    "B-NEW-APK-15-REFUSED-ROLE-CLOSE/container.log": "a06fedd7b1555e7f99ffffbbd03b843d224b677ae3a551ee25dc06c352d67f4e",
+    "B-NEW-APK-15-REFUSED-ROLE-CLOSE/observation.json": "89496416f3682347ef9f93cfbdd0a44d5cdb6290bcd54f4fb82387d6cc253692",
+    "B-NEW-APK-15-REFUSED-ROLE-CLOSE/trial.json": "de6e3b1efa5f3934271b9358487687356ba166347623f0a966a3a70430f03bfc",
+    "B-NEW-APK-15-REFUSED-ROLE-CLOSE/qualified.json": "0d9271239422ee7396ad55b802dc31c5590b78feb6216b8437d5a9e2304e1527",
+    "B-NEW-APK-16-COPY-REFUSED/raw.json": "02cde002be77b456ccdc87e9da4a67b43c6091bcdae35afb32f2c9ad237cd049",
+    "B-NEW-APK-16-COPY-REFUSED/container.log": "780d09349c907ff4a972b8a6c517b9bee54a95d7f8eb2aa22a3920a89a70de08",
+    "B-NEW-APK-16-COPY-REFUSED/observation.json": "a06454a48ac520a3a0404a65185953ee9930017702d71eea30324a159ed5cd66",
+    "B-NEW-APK-16-COPY-REFUSED/trial.json": "c94c94426e43ebae00169fd7e564f9cbaa13900f1aae7ee0a28f3d1c0cd5bda9",
+    "B-NEW-APK-16-COPY-REFUSED/qualified.json": "b978fd63f71221b55d2cafe261bb5bbeb52ec1fe81bde48316866055e5106f18",
+    "B-NEW-APK-17-DEEPCOPY-REFUSED/raw.json": "a8be6715324c7b5b11090c3c0b8bfabd00036f4463c5bc4321740fc9080a1540",
+    "B-NEW-APK-17-DEEPCOPY-REFUSED/container.log": "1159c6f80899ac625dd14401e8fdcab023100ac163cc9dc86efc905f49a3e528",
+    "B-NEW-APK-17-DEEPCOPY-REFUSED/observation.json": "a06454a48ac520a3a0404a65185953ee9930017702d71eea30324a159ed5cd66",
+    "B-NEW-APK-17-DEEPCOPY-REFUSED/trial.json": "85ddc5b16a31300180e92bdf28049deb34b8a70b069313bda482befd9ad6a71c",
+    "B-NEW-APK-17-DEEPCOPY-REFUSED/qualified.json": "ec59d9646b27e385b8969841a9857574d1513a274482558d80850a316e17fcb0",
+    "B-NEW-APK-18-REPR-NO-EXPORT/raw.json": "177f426a201d710c8bcbb05cacfc91e4e8ec2004416f29bf2075ba63c166fe45",
+    "B-NEW-APK-18-REPR-NO-EXPORT/container.log": "0189662ff369b2446e27f7b2c41952e7eb76b4ccd3bec87cdf36e789b721bf44",
+    "B-NEW-APK-18-REPR-NO-EXPORT/observation.json": "bf3b530ca02acfa98067aa99fa88b665287df004d8333fe75dee375d87768bbc",
+    "B-NEW-APK-18-REPR-NO-EXPORT/trial.json": "55bf1d709b1b89a770af3a6d1c6b1fb8431026f639032bc4b396ce285fbee764",
+    "B-NEW-APK-18-REPR-NO-EXPORT/qualified.json": "2eb4271f583c27ed7456e81d59395c8710cca3e6eab41aae3da67143183558c3",
+    "B-NEW-APK-19-STR-NO-EXPORT/raw.json": "f28cb644a03c80f3b13a911569d6f7111df58a30c3905c21627d1f216d598d6e",
+    "B-NEW-APK-19-STR-NO-EXPORT/container.log": "c3851bf13f699c89a8615491e7a28f5ac5ee918dbc68919fb12b3f2adb92d418",
+    "B-NEW-APK-19-STR-NO-EXPORT/observation.json": "bf3b530ca02acfa98067aa99fa88b665287df004d8333fe75dee375d87768bbc",
+    "B-NEW-APK-19-STR-NO-EXPORT/trial.json": "d14905a26ae25af2b361e42f0dbc51247c3371ab13b425564f5b522156e26764",
+    "B-NEW-APK-19-STR-NO-EXPORT/qualified.json": "8bcfe5f2a481f846b08627441d32321c39e5d6bbfad35e59783d774fcc2c28f9",
+    "B-NEW-APK-20-FORMAT-NO-EXPORT/raw.json": "0708d4f73f3b05583bccf8bf039e7a6cc7176a57e703d791b5092c6ad8ff9d43",
+    "B-NEW-APK-20-FORMAT-NO-EXPORT/container.log": "8a8aec359865010f0a3622425000c431cd5b868aae0ad120662180dd9f4bb552",
+    "B-NEW-APK-20-FORMAT-NO-EXPORT/observation.json": "bf3b530ca02acfa98067aa99fa88b665287df004d8333fe75dee375d87768bbc",
+    "B-NEW-APK-20-FORMAT-NO-EXPORT/trial.json": "bbd7d695af8f25fdc62e4199c7ac483d8a641a3cda6dfd0aebc44ab803c50306",
+    "B-NEW-APK-20-FORMAT-NO-EXPORT/qualified.json": "bc2255b42d380ae57b85b954d6d7d66cd60bb99dcb018ffb4dc242a324220a43",
+    "B-NEW-APK-21-PICKLE-NO-EXPORT/raw.json": "ebefd05f3494db41cfe1d534cba7f3066879062c36c3240b2f07e25e1449139d",
+    "B-NEW-APK-21-PICKLE-NO-EXPORT/container.log": "625a0029f5daa9da39f9510adadbb1b8425267d5e787d1e81cf1115d72006aee",
+    "B-NEW-APK-21-PICKLE-NO-EXPORT/observation.json": "a06454a48ac520a3a0404a65185953ee9930017702d71eea30324a159ed5cd66",
+    "B-NEW-APK-21-PICKLE-NO-EXPORT/trial.json": "125b3b2dc380120f12ab70475c247965f6cdc3d3206bbc6724aba3f4afabdaee",
+    "B-NEW-APK-21-PICKLE-NO-EXPORT/qualified.json": "cb06ca9d83d441bb65dd674089ea40f83ccff456c78317a0a8e0057ac452e64b",
+    "B-restored/raw.json": "a0ffe753e29059d224aa14221a01d33e3341bd60d7e5e559b470e4983ca431a3",
+    "B-restored/container.log": "f34974e5256e6df35ef1aa95ea5a26706cad1cdfb0e156a83928a3217bbafd0b",
+    "B-restored/observation.json": "eccbba067f610f7f1d18dec992bf9a127a5085e26c1edd684f0c282726c7f655",
+    "B-restored/trial.json": "8d88501d6361021a306a62f4507d53097da6e0d12512232ad458f5a857a667d9",
+    "B-restored/qualified.json": "77b5fb96d47b2caa1c8ad8b2d8707cafa1c6b5d2cb02a328dc3375bb47d45313"
+  },
+  "trials": [
+    {
+      "name": "A-pristine",
+      "leg": "A",
+      "fault_id": null,
+      "outcomes": {
+        "passed": 17
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+        "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+        "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+        "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-01-FIXED-LABEL",
+      "leg": "A",
+      "fault_id": "NEW-APK-01-FIXED-LABEL",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-02-CREATE-ED25519",
+      "leg": "A",
+      "fault_id": "NEW-APK-02-CREATE-ED25519",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-03-CREATE-ACTIVE",
+      "leg": "A",
+      "fault_id": "NEW-APK-03-CREATE-ACTIVE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-04-IMPLICIT-RECOVERY",
+      "leg": "A",
+      "fault_id": "NEW-APK-04-IMPLICIT-RECOVERY",
+      "outcomes": {
+        "failed": 5
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-05-EXISTING-REPLACEMENT",
+      "leg": "A",
+      "fault_id": "NEW-APK-05-EXISTING-REPLACEMENT",
+      "outcomes": {
+        "failed": 3
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-06-CAS-RETRY",
+      "leg": "A",
+      "fault_id": "NEW-APK-06-CAS-RETRY",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-07-UNCERTAIN-RETRY",
+      "leg": "A",
+      "fault_id": "NEW-APK-07-UNCERTAIN-RETRY",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-08-REAL-PAIR-READ",
+      "leg": "A",
+      "fault_id": "NEW-APK-08-REAL-PAIR-READ",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-09-ROLE-ALGORITHM",
+      "leg": "A",
+      "fault_id": "NEW-APK-09-ROLE-ALGORITHM",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-10-PUBLIC-IDENTITY-BINDING",
+      "leg": "A",
+      "fault_id": "NEW-APK-10-PUBLIC-IDENTITY-BINDING",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-11-EXACT-MESSAGE",
+      "leg": "A",
+      "fault_id": "NEW-APK-11-EXACT-MESSAGE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-12-SIGN-CLOSE",
+      "leg": "A",
+      "fault_id": "NEW-APK-12-SIGN-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-13-EXCEPTION-CLOSE",
+      "leg": "A",
+      "fault_id": "NEW-APK-13-EXCEPTION-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-14-PUBLIC_KEY-CLOSE",
+      "leg": "A",
+      "fault_id": "NEW-APK-14-PUBLIC_KEY-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-15-REFUSED-ROLE-CLOSE",
+      "leg": "A",
+      "fault_id": "NEW-APK-15-REFUSED-ROLE-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-16-COPY-REFUSED",
+      "leg": "A",
+      "fault_id": "NEW-APK-16-COPY-REFUSED",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-17-DEEPCOPY-REFUSED",
+      "leg": "A",
+      "fault_id": "NEW-APK-17-DEEPCOPY-REFUSED",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-18-REPR-NO-EXPORT",
+      "leg": "A",
+      "fault_id": "NEW-APK-18-REPR-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-19-STR-NO-EXPORT",
+      "leg": "A",
+      "fault_id": "NEW-APK-19-STR-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-20-FORMAT-NO-EXPORT",
+      "leg": "A",
+      "fault_id": "NEW-APK-20-FORMAT-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "A-NEW-APK-21-PICKLE-NO-EXPORT",
+      "leg": "A",
+      "fault_id": "NEW-APK-21-PICKLE-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "A-restored",
+      "leg": "A",
+      "fault_id": null,
+      "outcomes": {
+        "passed": 17
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+        "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+        "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+        "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-pristine",
+      "leg": "B",
+      "fault_id": null,
+      "outcomes": {
+        "passed": 17
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+        "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+        "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+        "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-01-FIXED-LABEL",
+      "leg": "B",
+      "fault_id": "NEW-APK-01-FIXED-LABEL",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-02-CREATE-ED25519",
+      "leg": "B",
+      "fault_id": "NEW-APK-02-CREATE-ED25519",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-03-CREATE-ACTIVE",
+      "leg": "B",
+      "fault_id": "NEW-APK-03-CREATE-ACTIVE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-04-IMPLICIT-RECOVERY",
+      "leg": "B",
+      "fault_id": "NEW-APK-04-IMPLICIT-RECOVERY",
+      "outcomes": {
+        "failed": 5
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-05-EXISTING-REPLACEMENT",
+      "leg": "B",
+      "fault_id": "NEW-APK-05-EXISTING-REPLACEMENT",
+      "outcomes": {
+        "failed": 3
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-06-CAS-RETRY",
+      "leg": "B",
+      "fault_id": "NEW-APK-06-CAS-RETRY",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-07-UNCERTAIN-RETRY",
+      "leg": "B",
+      "fault_id": "NEW-APK-07-UNCERTAIN-RETRY",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-08-REAL-PAIR-READ",
+      "leg": "B",
+      "fault_id": "NEW-APK-08-REAL-PAIR-READ",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-09-ROLE-ALGORITHM",
+      "leg": "B",
+      "fault_id": "NEW-APK-09-ROLE-ALGORITHM",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-10-PUBLIC-IDENTITY-BINDING",
+      "leg": "B",
+      "fault_id": "NEW-APK-10-PUBLIC-IDENTITY-BINDING",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-11-EXACT-MESSAGE",
+      "leg": "B",
+      "fault_id": "NEW-APK-11-EXACT-MESSAGE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-12-SIGN-CLOSE",
+      "leg": "B",
+      "fault_id": "NEW-APK-12-SIGN-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-13-EXCEPTION-CLOSE",
+      "leg": "B",
+      "fault_id": "NEW-APK-13-EXCEPTION-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-14-PUBLIC_KEY-CLOSE",
+      "leg": "B",
+      "fault_id": "NEW-APK-14-PUBLIC_KEY-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-15-REFUSED-ROLE-CLOSE",
+      "leg": "B",
+      "fault_id": "NEW-APK-15-REFUSED-ROLE-CLOSE",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-16-COPY-REFUSED",
+      "leg": "B",
+      "fault_id": "NEW-APK-16-COPY-REFUSED",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-17-DEEPCOPY-REFUSED",
+      "leg": "B",
+      "fault_id": "NEW-APK-17-DEEPCOPY-REFUSED",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-18-REPR-NO-EXPORT",
+      "leg": "B",
+      "fault_id": "NEW-APK-18-REPR-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-19-STR-NO-EXPORT",
+      "leg": "B",
+      "fault_id": "NEW-APK-19-STR-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-20-FORMAT-NO-EXPORT",
+      "leg": "B",
+      "fault_id": "NEW-APK-20-FORMAT-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-NEW-APK-21-PICKLE-NO-EXPORT",
+      "leg": "B",
+      "fault_id": "NEW-APK-21-PICKLE-NO-EXPORT",
+      "outcomes": {
+        "failed": 1
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    },
+    {
+      "name": "B-restored",
+      "leg": "B",
+      "fault_id": null,
+      "outcomes": {
+        "passed": 17
+      },
+      "actual_worker_uid_gid_groups": {
+        "uid": [
+          1000,
+          1000,
+          1000
+        ],
+        "gid": [
+          1000,
+          1000,
+          1000
+        ],
+        "groups": []
+      },
+      "expected_collected_ids": [
+        "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+        "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+        "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+        "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+        "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+        "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+        "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+        "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+        "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+        "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+      ]
+    }
+  ],
+  "actual_UID_GID1000_groups_empty_each": true,
+  "all_source_WORK_restores_ZIP_controls_release_final_exact": true,
+  "current_preflight_equal_frozen_prepared": true,
+  "current_effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "original_release_and_reviews_immutable": true,
+  "owned_containers_gone": true,
+  "new_native_runs_by_this_audit": 0,
+  "authoritative_full_current_source": false,
+  "actual_main_PR39_dependency_integration": "PENDING_ROOT_QUEUE",
+  "whole_SI4_P6_closed": false,
+  "next": "Root independently consume actual finite46 and source identity; ordinaryactualmain integration/currentaffected registration proof/finaloriginalfullgate/verifiedmerge required, no repeat of this qualifiedcampaign."
+}

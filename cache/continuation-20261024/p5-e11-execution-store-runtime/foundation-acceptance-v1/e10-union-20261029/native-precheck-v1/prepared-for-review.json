@@ -1,0 +1,35 @@
+{
+  "status": "PREPARED_STOCK_A_B_DEPENDENCY_PRECHECK_NOT_RELEASED_NOTRUN",
+  "source_head": "d1ffd5caf04b4df741fb5d0a23f1eb5a9f4ed09d",
+  "source_count": 1700,
+  "source_manifest_sha256": "aebb928ddcaa8afd01af89905353942e47ffbcec8a529102c8ba65b48cf7a5ac",
+  "source_zip_sha256": "e18dc2e3c19066a7488b8f346787f1fffa69d5ed51c1fb47f2f66d4d50592f98",
+  "controls": {
+    "run_native.py": "e67e758e11dc0e1cd476772974dc3736c3d37d84548f91e496f4659722209e28",
+    "native-spec.json": "5ae89a750860bc5d5126150779cf7500f59725ba5498bf3c9768acd7d7ae3186",
+    "source-ready.json": "32a659f8048da24d0eca2c01ce62227147ec1ee7a3ff033691dc28500fd44bd5",
+    "frozen-selector-preflight.json": "80d602fcc1287f6869c3fa54affbe47297597cf0af6aae9be5780741e3ffcee5",
+    "owned-pins.json": "60a9ed33aff15354209ffbcf9b5b92a5a99710997c952c452a6a692f58005bb8",
+    "freeze_source.py": "24dc3da1ca82e65abe090018f6e754a953b643113b438dcb83a5cd331c634e44",
+    "identity-selfcheck.json": "690c8d2db46db098279e8aa6f54eae412817eb42eaec37507b3fcd99dd1fb307"
+  },
+  "control_pins_sha256": "5869f403c9b1a01f91466955bd3d97e0b69883ab829731603286ea0bf3b784fe",
+  "helper_origin_sha256": "8f492ea5a312a4a3080333ab911206185265f9c66abccb59121bd36071595f84",
+  "helper_delta": "onlynewfreeze/label/status/spec, exactRootrelease+no-priorrun guard, root/childdirectorytype+emptydirectoryinventory checks; originalstockA/Blaunch/runtime/profile/judgeunchanged",
+  "stock_gate_uid_bootstrap_AST_verified": true,
+  "selected_definitions": 24,
+  "expected_literal_cases_each": 37,
+  "actual_collection": "NOTRUN",
+  "native_command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\foundation-acceptance-v1\\e10-union-20261029\\native-precheck-v1\\run_native.py"
+  ],
+  "root_release_required_fields": {
+    "status": "RELEASED_ONE_STOCK_A_B_DEPENDENCY_PRECHECK",
+    "source_head": "d1ffd5caf04b4df741fb5d0a23f1eb5a9f4ed09d",
+    "control_pins_sha256": "5869f403c9b1a01f91466955bd3d97e0b69883ab829731603286ea0bf3b784fe"
+  },
+  "no_ARMs_or_fullgate_or_profile_changes": true
+}

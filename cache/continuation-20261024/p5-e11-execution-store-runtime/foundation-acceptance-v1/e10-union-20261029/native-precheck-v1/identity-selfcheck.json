@@ -1,0 +1,23 @@
+{
+  "status": "PURE_IDENTITY_CONTROLS_GREEN_NO_NATIVE",
+  "positive_regular_dir": true,
+  "negative_controls": [
+    {
+      "name": "root-file",
+      "rejected": true,
+      "reason": "source root must be a real directory"
+    },
+    {
+      "name": "extra-empty-directory",
+      "rejected": true,
+      "reason": "source directory inventory drift"
+    },
+    {
+      "name": "modeled-root-symlink-lstat",
+      "rejected": true,
+      "reason": "source root must be a real directory"
+    }
+  ],
+  "symlink_control_qualification": "modeledlstat link; no claimactualWindowslinkcreated",
+  "native_processes": 0
+}

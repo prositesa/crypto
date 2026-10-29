@@ -9,15 +9,20 @@ import pytest
 from tests.unit.sim import NOW, core, frame, order, profile
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
     AlgoType,
+    OrderRequest,
     RespType,
     StpMode,
+    VenueScope,
     WorkingType,
 )
+from trader_domain.venue_profile import VenueProfile
 
 D = Decimal
 
@@ -185,7 +190,8 @@ def test_funding_sign_and_exact_once_native_asset() -> None:
 def test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee() -> None:
     engine, clock = core(profile(fee="0"), collateral="11")
     engine.observe(frame())
-    engine.accept(order(engine.profile))
+    entry = engine.accept(order(engine.profile))
+    assert entry.status is OrderStatus.FILLED
     boundary = engine.liquidation_price()
     assert boundary is not None
     assert abs(Fraction(boundary) - Fraction(90, 1) / Fraction(99, 100)) < Fraction(1, 10**390)
@@ -208,6 +214,9 @@ def test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_
     assert abs(Fraction(closing.commission) - Fraction(25, 22)) < Fraction(1, 10**390)
     assert engine.quantity == 0
     assert closing.order_id.startswith("autoclose-PAPER-")
+    # The liquidation cancels only working orders: the filled entry keeps its history.
+    assert engine.orders[entry.order_id] == entry
+    assert engine.orders[entry.order_id].status is OrderStatus.FILLED
 
 
 def test_stop_gap_triggers_market_after_latency_never_at_trigger() -> None:
@@ -530,6 +539,8 @@ def _funding_core_state(engine: VenueCore) -> tuple[object, ...]:
 def test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores() -> None:
     engine, resting, protective = _bankruptcy_core()
     assert engine.quantity == -1
+    entry = next(iter(engine.orders.values()))
+    assert entry.status is OrderStatus.FILLED
     income = engine.funding("synthetic-bankruptcy", D(-2), utc_ns=NOW)
     closing = engine.fills[-1]
     assert income.amount == -200
@@ -549,6 +560,8 @@ def test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_s
     assert engine.entry_price is None
     assert engine.orders[resting].status is OrderStatus.CANCELED
     assert engine.algos[protective].status is AlgoStatus.CANCELED
+    assert engine.orders[entry.order_id] == entry
+    assert engine.orders[entry.order_id].status is OrderStatus.FILLED
     assert len(engine.income) == 1
     before = _funding_core_state(engine)
     with pytest.raises(ValueError, match="twice"):
@@ -634,3 +647,497 @@ def test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_r
         tuple(engine.fills),
         tuple(engine.income),
     ) == before
+
+
+def _conditional(  # noqa: PLR0913 - one explicit field per conditional parameter
+    p: VenueProfile,
+    serial: int,
+    *,
+    side: Side,
+    algo_type: AlgoType,
+    trigger: str | None = None,
+    quantity: str | None = None,
+    reduce_only: bool = False,
+    price_protect: bool = False,
+    callback: str | None = None,
+    activation: str | None = None,
+    cid: str | None = None,
+) -> AlgoRequest:
+    base = order(p, serial=serial)
+    return AlgoRequest(
+        scope=base.scope,
+        key=p.key,
+        dispatch_key=base.dispatch_key,
+        envelope=None,
+        client_id=base.client_id if cid is None else cid,
+        side=side,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        algo_type=algo_type,
+        quantity=None if quantity is None else D(quantity),
+        trigger_price=None if trigger is None else D(trigger),
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=reduce_only,
+        close_position=quantity is None,
+        price_protect=price_protect,
+        callback_rate=None if callback is None else D(callback),
+        activation_price=None if activation is None else D(activation),
+    )
+
+
+def _mark(engine: VenueCore, clock: ManualClock, mark: str, *, contract: str | None = None) -> None:
+    """One later book whose touch sits one unit either side of ``mark``."""
+    assert engine.frame is not None
+    clock.advance_ns(1)
+    engine.observe(
+        frame(
+            sequence=engine.frame.sequence + 1,
+            now=clock.now_utc_ns(),
+            mark=mark,
+            contract=mark if contract is None else contract,
+            bids=((str(D(mark) - 1), "10"),),
+            asks=((str(D(mark) + 1), "10"),),
+        )
+    )
+
+
+def _scoped(p: VenueProfile, book: RiskBook) -> tuple[VenueProfile, VenueScope]:
+    scope = VenueScope(
+        book=book,
+        venue_id=p.capabilities.scope.venue_id,
+        segment=p.capabilities.scope.segment,
+    )
+    caps = p.capabilities.model_copy(update={"scope": scope})
+    return p.model_copy(update={"capabilities": caps}), scope
+
+
+def test_triggered_stop_child_is_reduce_only_and_never_flips() -> None:
+    engine, clock = core(profile(fee="0"))
+    engine.observe(frame())
+    engine.accept(order(engine.profile))
+    assert engine.quantity == 1
+    placed = engine.conditional(
+        _conditional(
+            engine.profile,
+            2,
+            side=Side.SELL,
+            algo_type=AlgoType.STOP_MARKET,
+            trigger="95",
+            quantity="2",
+            reduce_only=True,
+        )
+    )
+    _mark(engine, clock, "94")
+    triggered = engine.algos[placed.algo_id]
+    assert triggered.status is AlgoStatus.TRIGGERED
+    assert triggered.child_order_id is not None
+    child = engine.orders[triggered.child_order_id]
+    # Section 8: a stop triggers a reduce-only MARKET walk; quantity 2 against long 1.
+    assert child.request.reduce_only
+    assert child.request.order_type is OrderKind.MARKET
+    assert child.request.quantity == 2
+    assert child.executed_quantity == 1
+    assert [(fill.quantity, fill.price) for fill in child.fills] == [(D(1), D(93))]
+    assert child.status is OrderStatus.EXPIRED
+    assert engine.quantity == 0
+
+
+@pytest.mark.parametrize(
+    ("side", "activation", "marks", "fires_at"),
+    [
+        # SELL trail, callback 1%: extreme is the MAX; 105 x 0.99 = 103.95 is the trigger.
+        (Side.SELL, None, ("100", "105", "103.96", "103.95"), 3),
+        # Activation 104: nothing tracks or triggers below it (a fall to 98 is ignored).
+        (Side.SELL, "104", ("100", "103", "98", "105", "104", "103.95"), 5),
+        # BUY trail: extreme is the MIN; 95 x 1.01 = 95.95 is the trigger.
+        (Side.BUY, None, ("100", "95", "95.94", "95.95"), 3),
+        # Activation 96: active only at or below it (a rise to 102 is ignored).
+        (Side.BUY, "96", ("100", "99", "102", "95", "95.95"), 4),
+    ],
+)
+def test_trailing_stop_tracks_extreme_and_triggers_on_callback(
+    side: Side, activation: str | None, marks: tuple[str, ...], fires_at: int
+) -> None:
+    engine, clock = core(profile(fee="0"))
+    engine.observe(frame())
+    entry_side = Side.SELL if side is Side.BUY else Side.BUY
+    engine.accept(order(engine.profile, side=entry_side))
+    placed = engine.conditional(
+        _conditional(
+            engine.profile,
+            2,
+            side=side,
+            algo_type=AlgoType.TRAILING_STOP_MARKET,
+            quantity="1",
+            reduce_only=True,
+            callback="1",
+            activation=activation,
+        )
+    )
+    tracked = [
+        D(mark)
+        for mark in marks[: fires_at + 1]
+        if activation is None
+        or (D(mark) >= D(activation) if side is Side.SELL else D(mark) <= D(activation))
+    ]
+    extreme = max(tracked) if side is Side.SELL else min(tracked)
+    for index, mark in enumerate(marks):
+        _mark(engine, clock, mark)
+        row = engine.algos[placed.algo_id]
+        if index < fires_at:
+            assert row.status is AlgoStatus.NEW, mark
+            assert abs(engine.quantity) == 1
+        else:
+            assert row.status is AlgoStatus.TRIGGERED, mark
+    row = engine.algos[placed.algo_id]
+    assert row.activated
+    assert row.extreme == extreme
+    assert engine.quantity == 0
+    # Literal callback oracle: the firing mark is exactly the extreme moved by 1%.
+    limit = Fraction(extreme) * (Fraction(99, 100) if side is Side.SELL else Fraction(101, 100))
+    assert Fraction(D(marks[fires_at])) == limit
+
+
+def test_trailing_stop_is_inactive_and_untracked_before_its_activation_price() -> None:
+    engine, clock = core(profile(fee="0"))
+    engine.observe(frame())
+    engine.accept(order(engine.profile))
+    placed = engine.conditional(
+        _conditional(
+            engine.profile,
+            2,
+            side=Side.SELL,
+            algo_type=AlgoType.TRAILING_STOP_MARKET,
+            quantity="1",
+            reduce_only=True,
+            callback="1",
+            activation="104",
+        )
+    )
+    for mark in ("100", "90"):
+        _mark(engine, clock, mark)
+        row = engine.algos[placed.algo_id]
+        assert row.status is AlgoStatus.NEW
+        assert not row.activated
+        assert row.extreme is None
+    assert engine.quantity == 1
+
+
+@pytest.mark.parametrize(
+    ("contract", "suppressed"),
+    [
+        ("101", True),  # |95-101|/101 = 6/101 > 1/20: suppressed
+        ("100", False),  # |95-100|/100 = 1/20, not above trigger_protect: triggers
+        ("98", False),  # |95-98|/98 = 3/98 < 1/20: triggers
+    ],
+)
+def test_price_protect_suppresses_trigger_beyond_trigger_protect(
+    contract: str, suppressed: bool
+) -> None:
+    engine, clock = core(profile(fee="0"))
+    assert engine.profile.trigger_protect == D("0.05")
+    engine.observe(frame())
+    engine.accept(order(engine.profile))
+    placed = engine.conditional(
+        _conditional(
+            engine.profile,
+            2,
+            side=Side.SELL,
+            algo_type=AlgoType.STOP_MARKET,
+            trigger="95",
+            price_protect=True,
+        )
+    )
+    gap = abs(Fraction(95) - Fraction(D(contract))) / Fraction(D(contract))
+    assert (gap > Fraction(1, 20)) is suppressed
+    _mark(engine, clock, "95", contract=contract)
+    row = engine.algos[placed.algo_id]
+    if suppressed:
+        assert row.status is AlgoStatus.NEW
+        assert row.child_order_id is None
+        assert engine.quantity == 1
+        # The same mark triggers once the contract price is back inside the bound.
+        _mark(engine, clock, "95", contract="96")
+        row = engine.algos[placed.algo_id]
+    assert row.status is AlgoStatus.TRIGGERED
+    assert engine.quantity == 0
+
+
+def test_cancel_never_rewrites_a_terminal_order() -> None:
+    engine, _ = core()
+    engine.observe(frame(asks=(("101", "1"),)))
+    filled = engine.accept(order(engine.profile))
+    expired = engine.accept(
+        order(engine.profile, serial=2, quantity="2", price="101", tif=TimeInForce.IOC)
+    )
+    rejected = engine.accept(order(engine.profile, serial=3, price="101", tif=TimeInForce.GTX))
+    assert (filled.status, expired.status, rejected.status) == (
+        OrderStatus.FILLED,
+        OrderStatus.EXPIRED,
+        OrderStatus.REJECTED,
+    )
+    before = dict(engine.orders)
+    for row in (filled, expired, rejected):
+        assert engine.cancel(row.order_id) == row
+    assert engine.orders == before
+
+
+def test_bracket_tier_max_leverage_refuses_increase_into_lower_leverage_tier() -> None:
+    engine, _ = core(collateral="40000")
+    assert engine.leverage == 10
+    engine.observe(
+        frame(mark="1000", contract="1000", bids=(("999", "400"),), asks=(("1001", "400"),))
+    )
+    before = engine.quantity, engine.wallet, engine.collateral, engine.entry_price
+    # 300 x 1001 = 300,300 lies in the synthetic 250,000-1,000,000 tier (5x). Its margin at
+    # 10x, 30,030, is inside the 40,000 collateral: only the tier's leverage cap refuses it.
+    assert Fraction(300 * 1001, 10) < 40_000
+    refused = engine.accept(order(engine.profile, quantity="300"))
+    assert refused.status is OrderStatus.REJECTED
+    assert refused.rejection_code == -2019
+    assert not refused.fills
+    assert (engine.quantity, engine.wallet, engine.collateral, engine.entry_price) == before
+    assert not engine.fills
+    # 40 x 1001 = 40,040 stays in the first tier (20x): the same leverage is admitted.
+    admitted = engine.accept(order(engine.profile, serial=2, quantity="40"))
+    assert admitted.status is OrderStatus.FILLED
+    assert engine.quantity == 40
+
+
+@pytest.mark.parametrize("inverse", [False, True])
+def test_flip_realizes_closed_part_and_resets_entry_to_fill_price(inverse: bool) -> None:
+    p = profile(inverse=inverse, fee="0")
+    engine, _ = core(p)
+    engine.observe(frame(bids=(("99", "10"),), asks=(("101", "10"),)))
+    engine.accept(order(p))
+    assert engine.quantity == 1
+    assert engine.entry_price == 101
+    flip = engine.accept(order(p, serial=2, quantity="3", side=Side.SELL))
+    assert flip.status is OrderStatus.FILLED
+    assert [(fill.quantity, fill.price) for fill in flip.fills] == [(D(3), D(99))]
+    assert engine.quantity == -2
+    # The new side opens at the flip's own fill price, never the closed side's entry.
+    assert engine.entry_price == 99
+    realized = Fraction(flip.fills[0].realized_pnl)
+    if inverse:
+        # Only the closed contract realizes: 1 x 100 x (1/101 - 1/99) coin.
+        expected = Fraction(100) * (Fraction(1, 101) - Fraction(1, 99))
+        assert abs(realized - expected) < Fraction(1, 10**390)
+    else:
+        assert realized == -2
+        assert engine.wallet == 100000 - 2
+        assert engine.collateral == 10000 - 2
+
+
+def _paper_order(p: VenueProfile, scope: VenueScope) -> OrderRequest:
+    dispatch = DispatchKey("ti_" + "0" * 25 + "1", DispatchPurpose.PRIMARY, 0, 0)
+    return OrderRequest(
+        scope=scope,
+        key=p.key,
+        dispatch_key=dispatch,
+        envelope=None,
+        client_id=client_id(dispatch, ClientIdRole.ENT, BookLetter.PAPER, p.key.segment, 0),
+        side=Side.BUY,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        order_type=OrderKind.MARKET,
+        quantity=D(1),
+        price=None,
+        tif=None,
+        good_till_date_ms=None,
+        reduce_only=False,
+    )
+
+
+def test_adl_injection_refused_outside_virtual_books() -> None:
+    p, scope = _scoped(profile(fee="0"), RiskBook.PAPER)
+    engine = VenueCore(
+        p, ManualClock(NOW), wallet=D(100000), isolated_collateral=D(10000), leverage=10
+    )
+    engine.observe(frame())
+    engine.accept(_paper_order(p, scope))
+    assert engine.quantity == 1
+    before = (
+        engine.quantity,
+        engine.entry_price,
+        engine.wallet,
+        engine.collateral,
+        tuple(engine.fills),
+        tuple(engine.orders.items()),
+    )
+    # Section 8: "ADL: not modelled in PAPER (documented); injected in SIM."
+    with pytest.raises(ValueError, match="ADL injection belongs only"):
+        engine.delever(D(1), D(99), D(0))
+    assert (
+        engine.quantity,
+        engine.entry_price,
+        engine.wallet,
+        engine.collateral,
+        tuple(engine.fills),
+        tuple(engine.orders.items()),
+    ) == before
+
+
+@pytest.mark.parametrize("book", list(RiskBook))
+def test_venue_core_refuses_live_book(book: RiskBook) -> None:
+    p, _ = _scoped(profile(), book)
+    if book is RiskBook.LIVE:
+        with pytest.raises(ValueError, match="never operates a LIVE book"):
+            VenueCore(
+                p, ManualClock(NOW), wallet=D(100000), isolated_collateral=D(10000), leverage=10
+            )
+        return
+    engine = VenueCore(
+        p, ManualClock(NOW), wallet=D(100000), isolated_collateral=D(10000), leverage=10
+    )
+    assert engine.profile.capabilities.scope.book is book
+    assert book in {RiskBook.SIMULATION, RiskBook.BACKTEST, RiskBook.PAPER}
+
+
+def test_mark_rally_above_last_bracket_cap_measures_last_tier_and_applies_frame() -> None:
+    p = profile(fee="0")
+    clock = ManualClock(NOW)
+    engine = VenueCore(p, clock, wallet=D(200000), isolated_collateral=D(200000), leverage=5)
+    engine.observe(
+        frame(mark="1000", contract="1000", bids=(("999", "1000"),), asks=(("1000", "1000"),))
+    )
+    engine.accept(order(p, quantity="990"))
+    # A legal 5x position: 990 x 1000 = 990,000, inside the last cap of 1,000,000.
+    assert (engine.quantity, engine.entry_price) == (D(990), D(1000))
+    placed = engine.conditional(
+        _conditional(p, 2, side=Side.SELL, algo_type=AlgoType.TAKE_PROFIT_MARKET, trigger="1010")
+    )
+    # At mark 1011 the notional 1,000,890 passes the last cap: the last tier measures it,
+    # as P4 liquidation_price does: 1,000,890 x 5% - 8,000 = 42,044.5.
+    assert engine.maintenance(D(1011)) == D("42044.5")
+    clock.advance_ns(1)
+    engine.observe(
+        frame(
+            sequence=2,
+            now=clock.now_utc_ns(),
+            mark="1011",
+            contract="1011",
+            bids=(("1010", "1000"),),
+            asks=(("1012", "1000"),),
+        )
+    )
+    assert engine.frame is not None
+    assert engine.frame.sequence == 2
+    triggered = engine.algos[placed.algo_id]
+    assert triggered.status is AlgoStatus.TRIGGERED
+    assert engine.quantity == 0
+    closing = engine.fills[-1]
+    assert (closing.quantity, closing.price, closing.realized_pnl) == (D(990), D(1010), D(9900))
+
+
+@pytest.mark.parametrize("reusable", [False, True])
+def test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame(
+    reusable: bool,
+) -> None:
+    p = profile(fee="0")
+    clock = ManualClock(NOW)
+    engine = VenueCore(
+        p,
+        clock,
+        wallet=D(100000),
+        isolated_collateral=D(10000),
+        leverage=10,
+        closed_client_id_reusable=reusable,
+    )
+    engine.observe(frame())
+    entry = engine.accept(order(p))
+    placed = engine.conditional(
+        _conditional(
+            p,
+            2,
+            side=Side.SELL,
+            algo_type=AlgoType.STOP_MARKET,
+            trigger="95",
+            cid=entry.request.client_id,
+        )
+    )
+    _mark(engine, clock, "94")
+    assert engine.frame is not None
+    assert engine.frame.sequence == 2
+    row = engine.algos[placed.algo_id]
+    assert engine.orders[entry.order_id] == entry
+    if reusable:
+        # A terminal order's id may be sent again: the child executes.
+        assert row.status is AlgoStatus.TRIGGERED
+        assert row.child_order_id not in {None, entry.order_id}
+        assert engine.quantity == 0
+    else:
+        # FakeBinance _activate: a refused child leaves the conditional REJECTED.
+        assert row.status is AlgoStatus.REJECTED
+        assert row.child_order_id is None
+        assert engine.quantity == 1
+        assert len(engine.orders) == 1
+
+
+def test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole() -> None:
+    p = profile(fee="0")
+    clock = ManualClock(NOW)
+    engine = VenueCore(p, clock, wallet=D(200000), isolated_collateral=D(200000), leverage=5)
+    engine.observe(
+        frame(mark="1000", contract="1000", bids=(("1000", "1000"),), asks=(("1001", "1000"),))
+    )
+    engine.accept(order(p, quantity="990", side=Side.SELL))
+    assert (engine.quantity, engine.entry_price) == (D(-990), D(1000))
+    resting = engine.accept(
+        order(p, serial=2, quantity="990", price="900", tif=TimeInForce.GTC, reduce_only=True)
+    )
+    placed = engine.conditional(
+        _conditional(p, 3, side=Side.BUY, algo_type=AlgoType.STOP_MARKET, trigger="1100")
+    )
+
+    def state() -> tuple[object, ...]:
+        return (
+            engine.frame,
+            tuple(engine._budget.items()),
+            tuple(engine.orders.items()),
+            tuple(engine.algos.items()),
+            tuple(engine.fills),
+            engine.quantity,
+            engine.wallet,
+            engine.collateral,
+            engine._serial,
+            engine._last_time,
+        )
+
+    before = state()
+    # Mark 1153: equity 200,000 - 990 x 153 = 48,530 is below the last-tier maintenance
+    # 990 x 1153 x 5% - 8,000 = 49,073.5, and the last tier's own root 1,198,000 / 1,039.5
+    # lies beyond its cap: P4 liquidation_price fails here as well (CALC_FAILURE).
+    assert Fraction(200000 - 990 * 153) < Fraction(990 * 1153 * 5, 100) - 8000
+    assert 990 * Fraction(11980000, 10395) >= 1_000_000
+    clock.advance_ns(1)
+    with pytest.raises(ValueError, match="no positive liquidation boundary"):
+        engine.observe(
+            frame(
+                sequence=2,
+                now=clock.now_utc_ns(),
+                mark="1153",
+                contract="1153",
+                bids=(("1152", "1000"),),
+                asks=(("1154", "1000"),),
+            )
+        )
+    assert state() == before
+    assert engine.orders[resting.order_id].status is OrderStatus.NEW
+    assert engine.algos[placed.algo_id].status is AlgoStatus.NEW
+    # The refused frame consumed nothing: the same sequence applies with a covered mark.
+    engine.observe(
+        frame(
+            sequence=2,
+            now=clock.now_utc_ns(),
+            mark="1100",
+            contract="1100",
+            bids=(("1099", "1000"),),
+            asks=(("1101", "1000"),),
+        )
+    )
+    assert engine.algos[placed.algo_id].status is AlgoStatus.TRIGGERED
+    assert engine.quantity == 0

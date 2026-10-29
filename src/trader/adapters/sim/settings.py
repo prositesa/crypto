@@ -40,6 +40,9 @@ class SimSettings(BaseModel):
     capital: Annotated[tuple[SimCapital, ...], Field(min_length=1)]
     dual_side_position: StrictBool
     multi_assets_margin: StrictBool
+    # FakeBinance's RV switch of the same name: whether a client id of a terminal order may be
+    # sent again (then it executes again); a working order's id is always refused with -4116.
+    closed_client_id_reusable: StrictBool
 
     @model_validator(mode="after")
     def _supported(self) -> Self:

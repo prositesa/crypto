@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final, Protocol
 
-from trader_domain.guard_wire import GuardCode
+from trader_domain.guard_wire import GuardCode, RefusalKind, kind_of
 from trader_domain.venue_core import MarketFrame
 from trader_domain.venues import InstrumentKey
 
@@ -70,6 +70,7 @@ OPERATIONS: Final[frozenset[str]] = frozenset(
         "set_leverage",
         "set_margin_type",
         "events",
+        "write_status",
     }
 )
 STREAM_KINDS: Final[frozenset[FaultKind]] = frozenset(
@@ -110,8 +111,19 @@ class Fault:
             raise ValueError("only GATE_REFUSED carries its exact guard code")
         if self.guard_code is not None and type(self.guard_code) is not GuardCode:
             raise TypeError("guard code must retain its native type")
+        if (
+            self.guard_code is not None
+            and kind_of(self.guard_code) is RefusalKind.CATEGORICAL
+            and self.value
+        ):
+            # AMEND5: only a race refusal carries retry_after_ms (the value of a race fault).
+            raise ValueError("a categorical guard refusal carries no retry delay")
         if (self.operation == "events") != (self.kind in STREAM_KINDS):
             raise ValueError("stream faults belong exclusively to events")
+        if (self.kind is FaultKind.ALGO_REJECT) and self.operation != "submit_algo":
+            raise ValueError("ALGO_REJECT refuses a submitted conditional at its trigger")
+        if self.operation == "write_status" and self.kind is not FaultKind.WRITE_UNKNOWN:
+            raise ValueError("write.status is scripted only as its UNKNOWN answer")
 
 
 class FaultScript:

@@ -471,9 +471,18 @@ def _numbers(value: object) -> None:
             _numbers(item)
 
 
+def _json_mapping(value: object) -> dict[object, object]:
+    """Only the native immutable mapping wrapper; values keep their typed serializers."""
+    if type(value) is MappingProxyType:
+        return dict(value)
+    raise FinancialError("PAPER_FINANCIAL_UNSUPPORTED_CODEC_VALUE")
+
+
 def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
+    if type(value) not in (PaperFinancialCut, PaperFinancialPolicy):
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
     _numbers(value)
-    data = TypeAdapter(type(value)).dump_json(value, warnings="error")
+    data = TypeAdapter(type(value)).dump_json(value, warnings="error", fallback=_json_mapping)
     return canonical_bytes(loads_strict(data))
 
 

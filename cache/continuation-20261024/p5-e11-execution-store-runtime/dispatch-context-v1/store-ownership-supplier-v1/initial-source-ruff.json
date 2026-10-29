@@ -1,0 +1,611 @@
+{
+  "exit": 1,
+  "diagnostics": [
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 42,
+        "row": 55
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\store\\repos\\execution.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom decimal import Decimal\nfrom typing import TYPE_CHECKING\n\nfrom trader.store.audit_db import AuditContext, now\nfrom trader.store.audit_db import AuditLog as Audit\nfrom trader.store.journal_db import DbJournal, key_text\nfrom trader.store.migrate import require_full\nfrom trader.store.repos.base import (\n    Repository,\n    RepositoryConflictError,\n    effect_hash,\n    insert_pending,\n    load_row,\n    outbox_pending,\n    replace_pending,\n)\nfrom trader.store.repos.models import (\n    AccountSnapshotRow,\n    DispatchRow,\n    OrderRow,\n    PositionRow,\n    Record,\n    RiskCheckRow,\n    RiskReservationRow,\n    TradeIntentRow,\n    TradeLegRow,\n    TradeRow,\n)\nfrom trader.store.repos.native import intent_copy, model_copy\nfrom trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy, ledger_data\nfrom trader.store.repos.risk import append_pending, checked_record\nfrom trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository\nfrom trader_domain.exec_journal import DispatchRecord\nfrom trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json\nfrom trader_domain.risk_records import RiskCheckRecord, canonical_json, content_hash, plain_object\nfrom trader_domain.risk_reservations import (\n    ReservationEvent,\n    ReservationLedger,\n    ReservationPhase,\n    expire,\n    mark_dispatched,\n)\nfrom trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision\nfrom trader_domain.venues import venue_of\n\n",
+            "end_location": {
+              "column": 1,
+              "row": 57
+            },
+            "location": {
+              "column": 1,
+              "row": 9
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 1,
+        "row": 9
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 9,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 760
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\store\\repos\\execution.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 760
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 760,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 104,
+        "row": 768
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\store\\repos\\execution.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 768
+      },
+      "message": "Line too long (103 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 768,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 13,
+        "row": 17
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 24
+            },
+            "location": {
+              "column": 1,
+              "row": 16
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader.store.repos.models import (\n        OrderRow,\n        PositionRow,\n        RiskReservationRow,\n        TradeIntentRow,\n        TradeLegRow,\n        TradeRow,\n    )\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 5,
+        "row": 17
+      },
+      "message": "Move application import `trader.store.repos.models.OrderRow` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 17,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 16,
+        "row": 18
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 24
+            },
+            "location": {
+              "column": 1,
+              "row": 16
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader.store.repos.models import (\n        OrderRow,\n        PositionRow,\n        RiskReservationRow,\n        TradeIntentRow,\n        TradeLegRow,\n        TradeRow,\n    )\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 5,
+        "row": 18
+      },
+      "message": "Move application import `trader.store.repos.models.PositionRow` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 18,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 23,
+        "row": 19
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 24
+            },
+            "location": {
+              "column": 1,
+              "row": 16
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader.store.repos.models import (\n        OrderRow,\n        PositionRow,\n        RiskReservationRow,\n        TradeIntentRow,\n        TradeLegRow,\n        TradeRow,\n    )\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 5,
+        "row": 19
+      },
+      "message": "Move application import `trader.store.repos.models.RiskReservationRow` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 19,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 19,
+        "row": 20
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 24
+            },
+            "location": {
+              "column": 1,
+              "row": 16
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader.store.repos.models import (\n        OrderRow,\n        PositionRow,\n        RiskReservationRow,\n        TradeIntentRow,\n        TradeLegRow,\n        TradeRow,\n    )\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 5,
+        "row": 20
+      },
+      "message": "Move application import `trader.store.repos.models.TradeIntentRow` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 20,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 16,
+        "row": 21
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 24
+            },
+            "location": {
+              "column": 1,
+              "row": 16
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader.store.repos.models import (\n        OrderRow,\n        PositionRow,\n        RiskReservationRow,\n        TradeIntentRow,\n        TradeLegRow,\n        TradeRow,\n    )\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 5,
+        "row": 21
+      },
+      "message": "Move application import `trader.store.repos.models.TradeLegRow` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 21,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 13,
+        "row": 22
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 24
+            },
+            "location": {
+              "column": 1,
+              "row": 16
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader.store.repos.models import (\n        OrderRow,\n        PositionRow,\n        RiskReservationRow,\n        TradeIntentRow,\n        TradeLegRow,\n        TradeRow,\n    )\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 5,
+        "row": 22
+      },
+      "message": "Move application import `trader.store.repos.models.TradeRow` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 22,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "TC001",
+      "end_location": {
+        "column": 62,
+        "row": 31
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 32
+            },
+            "location": {
+              "column": 1,
+              "row": 31
+            }
+          },
+          {
+            "content": "from typing import TYPE_CHECKING\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          },
+          {
+            "content": "\nif TYPE_CHECKING:\n    from trader_domain.risk_reservations import ReservationLedger\n",
+            "end_location": {
+              "column": 1,
+              "row": 34
+            },
+            "location": {
+              "column": 1,
+              "row": 34
+            }
+          }
+        ],
+        "message": "Move into type-checking block"
+      },
+      "location": {
+        "column": 45,
+        "row": 31
+      },
+      "message": "Move application import `trader_domain.risk_reservations.ReservationLedger` into a type-checking block",
+      "name": "typing-only-first-party-import",
+      "noqa_row": 31,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+    },
+    {
+      "cell": null,
+      "code": "N818",
+      "end_location": {
+        "column": 27,
+        "row": 36
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": null,
+      "location": {
+        "column": 7,
+        "row": 36
+      },
+      "message": "Exception name `OwnershipUnavailable` should be named with an Error suffix",
+      "name": "error-suffix-on-exception-name",
+      "noqa_row": 36,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name"
+    },
+    {
+      "cell": null,
+      "code": "FBT001",
+      "end_location": {
+        "column": 19,
+        "row": 40
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": null,
+      "location": {
+        "column": 14,
+        "row": 40
+      },
+      "message": "Boolean-typed positional argument in function definition",
+      "name": "boolean-type-hint-positional-argument",
+      "noqa_row": 40,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 102,
+        "row": 51
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 51
+      },
+      "message": "Line too long (101 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 51,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "C901",
+      "end_location": {
+        "column": 12,
+        "row": 81
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 81
+      },
+      "message": "`_owners` is too complex (17 > 12)",
+      "name": "complex-structure",
+      "noqa_row": 81,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+    },
+    {
+      "cell": null,
+      "code": "PLR0912",
+      "end_location": {
+        "column": 12,
+        "row": 81
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 81
+      },
+      "message": "Too many branches (15 > 12)",
+      "name": "too-many-branches",
+      "noqa_row": 81,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 12,
+        "row": 81
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 81
+      },
+      "message": "Too many statements (61 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 81,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 112,
+        "row": 226
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader\\sys\\service\\trade_wiring.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 226
+      },
+      "message": "Line too long (111 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 226,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    }
+  ],
+  "stderr": ""
+}

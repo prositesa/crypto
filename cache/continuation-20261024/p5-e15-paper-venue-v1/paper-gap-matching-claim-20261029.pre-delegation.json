@@ -1,0 +1,30 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE_BRANCH_CLAIM_REQUIRED",
+  "owner": "ROOT01a18144/win-naji",
+  "same_branch": "codex/p5-e15-paper-venue",
+  "same_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO",
+  "owned_paths": [
+    "src/trader_domain/venue_core.py",
+    "src/trader_domain/paper_ports.py",
+    "src/trader_domain/venue_gap.py",
+    "tests/unit/paper/test_gap_matching.py",
+    "tests/unit/paper/test_gap_provenance.py"
+  ],
+  "existing_product_pins": {
+    "src/trader_domain/venue_core.py": "6757632cd64a30cef79d783a91304237698218af48ba779e3bf40ba2c2c66bf4",
+    "src/trader_domain/paper_ports.py": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220"
+  },
+  "existing_Root_history_3files_frozen_qualified": "ad3d91fa1705/A12B12/3f78582c162199178c8ad93cfdd2ed699c6a6459a24afd232394b5201cf2525a",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\docs\\spec\\readme-answers.md": "776de513b6c42cd7352607b3a3502c71a8580bd0dd637082e6d90aab1e8121b1"
+  },
+  "effective_scope": "P5 E15 section8 adverse historical contract+price-onlymark replay; original E10 pure matching/math retained except exact native gap_replay provenance support. AMEND4/5 Core has no exchange writes; PAPER-only derived400 decision unchanged. One integrated gap source/review/check batch, no standalone phaseclosure claim.",
+  "goal": "Actual native bar replay and immutable fill gap_replay provenance, with explicit canonical versioned legacy state/transition compatibility, existing complete PaperStore financial transaction integration after lease. No fabricated depth/markvolume/current-price/FX/funding or shortened-gap success.",
+  "mandatory": "New native bar execution inputs remain original OHLC and actual funding prints; stop-before-TP/entry-then-stop/gap-open adverse rules and computed-liquidation-first when its mark crossed first. Full source provenance, exact economic event UTC and historical prefix/FX/funding graph remain mandatory before financial restore/fullgap acceptance. Old canonical format1 complete bytes retain exact meaning; missing/unknown/newfields cannot be silently defaulted/discarded into acceptance. Gapfills cannot be encoded as oldversion1.",
+  "boundaries": "Only owned5paths; Root previous3history/6mark held until concretelyaffected. agent2 owns financial13/venue/state/settings/Repo and all branchGit/HANDOFF. Existingvenue/state/Repo edits REQUIRE separately released exact file lease; this claim does not grant it. No global realprice40/30/schema/Risk/issuer/math/latency/productlimit changes. Exact necessary metadata later applied bybranchowner; no broadgrants.",
+  "source_changes_now": 0,
+  "next": "Agent2 publish same-branch Now/row/summary claim commit/push+ordinarysync beforeRootproduct edits. Then native Core provenance/strictversion bridge and actual gapmatching in one batch; source AST selectors/one meaningful affected native scope after frozen review. Preserve all originalRED and no unchanged timing/oldnative replay."
+}

@@ -1,0 +1,51 @@
+{
+  "status": "STATIC_ONLY_NATIVE0",
+  "claim_sha256": "2f718b1488255f4a7b9694ace3e4c957896c664f3068edee01038fae7b47c47a",
+  "pins": {
+    "tests/architecture/rules/exec_static.py": "98d1d251160dc4f6d66629a232fb97a7e50b6c5a76d1f68dbe624fbc74952dd0",
+    "tests/architecture/test_exec_static.py": "427a34faa40abb6f7f326838d2c8521d3c8382052075b53df92835f2517679fe"
+  },
+  "results": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\financial-root-source-v1\\mypy-e0",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

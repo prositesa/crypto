@@ -1005,19 +1005,21 @@ class DecisionContextV3(_Stored):
             settlement_limits=None,
             settlement_total_loss_fraction=None,
         )
-        decision = _DecisionV3.model_validate(
-            plain_object(
-                {
-                    "version": CONTEXT_V3_VERSION,
-                    "intent": intent,
-                    "inputs": inputs.canonical_snapshot(),
-                    "limits": limits,
-                    "pre_state": pre_state,
-                    "derived": _Derived.of(derived),
-                    "policy": _Policy.of(original_policy),
-                    "record_prev_hash": record_prev_hash,
-                    "record_at_utc_ns": record_at_utc_ns,
-                }
+        decision = _DecisionV3.model_validate_json(
+            canonical_bytes(
+                plain_object(
+                    {
+                        "version": CONTEXT_V3_VERSION,
+                        "intent": intent,
+                        "inputs": inputs.canonical_snapshot(),
+                        "limits": limits,
+                        "pre_state": pre_state,
+                        "derived": _Derived.of(derived),
+                        "policy": _Policy.of(original_policy),
+                        "record_prev_hash": record_prev_hash,
+                        "record_at_utc_ns": record_at_utc_ns,
+                    }
+                )
             )
         )
         expected = GateAnswer.model_validate(plain_object(expected_answer))
@@ -1047,13 +1049,15 @@ class DecisionContextV3(_Stored):
         return context
 
     def to_bytes(self) -> bytes:
-        validated = type(self).model_validate(plain_object(self.model_dump(warnings="error")))
+        validated = type(self).model_validate_json(
+            canonical_bytes(plain_object(self.model_dump(warnings="error")))
+        )
         return canonical_bytes(plain_object(validated))
 
     @classmethod
     def from_bytes(cls, data: bytes, *, expected_context_hash: str) -> Self:
         expected = _V2_HASH.validate_python(expected_context_hash, strict=True)
-        context = cls.model_validate(loads_strict(data))
+        context = cls.model_validate_json(canonical_bytes(loads_strict(data)))
         if context.context_hash != expected or context.to_bytes() != data:
             raise ValueError("v3 context canonical bytes or external reference changed")
         return context

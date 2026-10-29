@@ -577,7 +577,11 @@ def test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_au
             lambda writer: writer.query("SELECT count(*) FROM audit_log")
         )
         replacement = make_intent(
-            book=RiskBook.LIVE, origin=IntentOrigin.AI, created_utc_ns=intent.created_utc_ns - 1
+            book=RiskBook.LIVE,
+            origin=IntentOrigin.AI,
+            opportunity_id=f"opp_{ULID_B}",
+            trigger_ref=f"opp_{ULID_B}",
+            created_utc_ns=intent.created_utc_ns - 1,
         )
         assert replacement.intent_id != intent.intent_id
         occupied = source.occupied(replacement)
@@ -673,7 +677,12 @@ def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_econo
         )
         assert canceled.order.state is OrderState.CANCELED
         _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID, preserve_terminal=True)
-        candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+        candidate = make_intent(
+            book=RiskBook.LIVE,
+            origin=IntentOrigin.AI,
+            opportunity_id=f"opp_{ULID_B}",
+            trigger_ref=f"opp_{ULID_B}",
+        )
         assert source.occupied(candidate).owner(candidate.instrument_key) is None
         rig.risk.runtime.intents.receive(candidate)
         second = descriptor(candidate, seed=3)
@@ -691,7 +700,20 @@ def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_econo
         )
         clock = owner.clock
         assert isinstance(clock, ManualClock)
+        clock_source = rig.risk.durable.repository.clock_source()
+        financial_clock = clock_source._clock  # original injected fixture port
+        assert isinstance(financial_clock, ManualClock)
+        assert (clock.now_utc_ns(), clock.monotonic_ns()) == (
+            financial_clock.now_utc_ns(),
+            financial_clock.monotonic_ns(),
+        )
         clock.advance_ns(1)
+        if financial_clock is not clock:
+            financial_clock.advance_ns(1)
+        assert (clock.now_utc_ns(), clock.monotonic_ns()) == (
+            financial_clock.now_utc_ns(),
+            financial_clock.monotonic_ns(),
+        )
         refreshed = rig.publisher.outcome(
             rig.fill.dispatch.key,
             canceled.order,

@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "RED_OR_UNQUALIFIED",
   "source_head": "983a0e4532096a6659b6aba2cebd021536ae0f76",
   "files": 1702,
   "image_id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
@@ -10,5 +10,87 @@
   "external_timeout_s": 180,
   "wholeARM_or_phase_acceptance": false,
   "all31_credit": false,
-  "profile_plugin": false
+  "profile_plugin": false,
+  "exit_code": 1,
+  "external_timed_out": false,
+  "worker_elapsed_s": 166.45785110001452,
+  "stock_outcome": {
+    "name": "trader-linux-slot-0",
+    "exit_code": 1,
+    "timed_out": false,
+    "result": {
+      "started_utc": "2026-10-29T03:13:10.930737+00:00",
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "max_rss_kib": 189896,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 51.7,
+          "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}",
+          "files": 1702,
+          "directories": 167,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 30.8,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 64.9,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 2
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]",
+                "kind": "failed",
+                "fingerprint": "d3a0eefeb19ba297085808a618196172a427ed63f5eaa02b1d64bff785a7ceec",
+                "lines": [
+                  "E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent",
+                  "E           entry_price",
+                  "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]",
+                  "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+                  "E           invalidation_price",
+                  "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]",
+                  "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+                ]
+              },
+              {
+                "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]",
+                "kind": "failed",
+                "fingerprint": "d3a0eefeb19ba297085808a618196172a427ed63f5eaa02b1d64bff785a7ceec",
+                "lines": [
+                  "E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent",
+                  "E           entry_price",
+                  "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]",
+                  "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+                  "E           invalidation_price",
+                  "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]",
+                  "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+                ]
+              }
+            ],
+            "skips": {}
+          }
+        }
+      }
+    }
+  },
+  "issues": [
+    "failed/timeout/no terminal stock result"
+  ],
+  "source_ZIP_manifest_image_controls_before_after_exact": true,
+  "release_prepared_controlpins_before_after_exact": true,
+  "artifact_sha256": {
+    "native-ARM.log": "ac44bdb47e5d6319ada5b8a72667dea38f9c289e1b143353e3e89ae73d93e937",
+    "worker-driver.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "worker-outcome.json": "6d69b08f35c14b8ade03bbfe0bce7826c4d017d1a4e02e1f073a26b44fe9af69"
+  }
 }

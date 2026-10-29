@@ -1,0 +1,80 @@
+{
+  "status": "BOUNDED_PENDING_SOURCE_STATIC_GREEN_NATIVE0_COMPONENT_API_PENDING",
+  "pins": {
+    "src/trader_domain/paper_financial.py": "6e8737b212d386bbbb1bc4e304e69ba05fb093dfd45f40a24a0f513ecedb4113",
+    "tests/unit/paper/test_financial_root.py": "002599fe74f9907a3377029940b654a7a6e998b24bc4f699629979135d9fe528",
+    "tests/unit/paper/test_financial_guard.py": "3c6c958259642d8aefea99455339cf205ad33437a2274c3edf3ef6237d632979"
+  },
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\financial-root-source-v1\\pending-bound-repair-v1\\mypy-second",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "original_test_assertions_held": {
+    "tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_guard.py::test_derived400_storage_does_not_widen_external_price40_inputs": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version": "alloriginalassertASTexact",
+    "tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income": "alloriginalassertASTexact"
+  },
+  "original_product_AST_held_except": [
+    "_pending",
+    "_pending_margin",
+    "_settlement_identity",
+    "_settlements"
+  ],
+  "new_product_functions": [
+    "_pending_prices",
+    "_reservation_price"
+  ],
+  "original_H1_positive_fixture_delta": "OnlyrequestnowpricedLIMIT101; allassertionsheld",
+  "known_open": "q1inverseavailable exact403 coefficient; Rootapprovedlossless400pieces, exacttypedcomponentAPI/lease undercoordination. NoNative/readiness/403scalar/rounding."
+}

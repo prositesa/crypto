@@ -1,0 +1,56 @@
+{
+  "status": "WIP_STATIC_ONLY_NATIVE0_EXACT_COMPONENT_REPRESENTATION_PENDING",
+  "pins": {
+    "src/trader_domain/paper_financial.py": "6e8737b212d386bbbb1bc4e304e69ba05fb093dfd45f40a24a0f513ecedb4113",
+    "tests/unit/paper/test_financial_root.py": "85d9ef23052d2c6a03028a6c8c8cf7eae8d15f85d7005e494a55495a216c92ee",
+    "tests/unit/paper/test_financial_guard.py": "b7bf4170e4ac110829f82546cfefe1315830919ae9a574084c5f39936147ccd9"
+  },
+  "results": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PT006\",\n    \"end_location\": {\n      \"column\": 30,\n      \"row\": 219\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\tests\\\\unit\\\\paper\\\\test_financial_guard.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"(\\\"inverse\\\", \\\"side\\\", \\\"entry\\\", \\\"risk\\\")\",\n          \"end_location\": {\n            \"column\": 30,\n            \"row\": 219\n          },\n          \"location\": {\n            \"column\": 5,\n            \"row\": 219\n          }\n        }\n      ],\n      \"message\": \"Use a `tuple` for the first argument\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 219\n    },\n    \"message\": \"Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\",\n    \"name\": \"pytest-parametrize-names-wrong-type\",\n    \"noqa_row\": 219,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT006\",\n    \"end_location\": {\n      \"column\": 19,\n      \"row\": 265\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\tests\\\\unit\\\\paper\\\\test_financial_guard.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"(\\\"fault\\\", \\\"reason\\\")\",\n          \"end_location\": {\n            \"column\": 19,\n            \"row\": 265\n          },\n          \"location\": {\n            \"column\": 5,\n            \"row\": 265\n          }\n        }\n      ],\n      \"message\": \"Use a `tuple` for the first argument\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 265\n    },\n    \"message\": \"Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\",\n    \"name\": \"pytest-parametrize-names-wrong-type\",\n    \"noqa_row\": 265,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"B008\",\n    \"end_location\": {\n      \"column\": 73,\n      \"row\": 526\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\tests\\\\unit\\\\paper\\\\test_financial_root.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 67,\n      \"row\": 526\n    },\n    \"message\": \"Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable\",\n    \"name\": \"function-call-in-default-argument\",\n    \"noqa_row\": 526,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/function-call-in-default-argument\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\financial-root-source-v1\\pending-bound-repair-v1\\mypy-first",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ]
+}

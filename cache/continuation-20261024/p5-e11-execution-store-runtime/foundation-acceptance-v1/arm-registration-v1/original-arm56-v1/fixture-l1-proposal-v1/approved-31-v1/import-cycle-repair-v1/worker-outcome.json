@@ -1,0 +1,69 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "timed_out": false,
+  "result": {
+    "started_utc": "2026-10-29T03:13:10.930737+00:00",
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "max_rss_kib": 189896,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 51.7,
+        "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}",
+        "files": 1702,
+        "directories": 167,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 30.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 64.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]",
+              "kind": "failed",
+              "fingerprint": "d3a0eefeb19ba297085808a618196172a427ed63f5eaa02b1d64bff785a7ceec",
+              "lines": [
+                "E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent",
+                "E           entry_price",
+                "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]",
+                "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+                "E           invalidation_price",
+                "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]",
+                "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            },
+            {
+              "id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]",
+              "kind": "failed",
+              "fingerprint": "d3a0eefeb19ba297085808a618196172a427ed63f5eaa02b1d64bff785a7ceec",
+              "lines": [
+                "E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent",
+                "E           entry_price",
+                "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]",
+                "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+                "E           invalidation_price",
+                "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]",
+                "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_native_fill_commits_original_effects_and_complete_financial_successors[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_fill_commits_origi0')
+complete = False
+
+    @pytest.mark.parametrize("complete", [False, True])
+    def test_native_fill_commits_original_effects_and_complete_financial_successors(
+        tmp_path: Path, *, complete: bool
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:53: in native_fill_rig
+    with handoff_rig(tmp_path, requested_leverage=1) as risk:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_fill_commits_origi0')
+requested_leverage = 1
+
+    @contextmanager
+    def handoff_rig(
+        tmp_path: Path, *, requested_leverage: Literal[1] | None = None
+    ) -> Iterator[HandoffRig]:
+        world = live_world()
+        if requested_leverage is not None:
+            if type(requested_leverage) is not int or requested_leverage != 1:
+                raise ValueError("fixture request is exactly leverage one")
+            original = world.intents[0]
+            document = {name: getattr(original, name) for name in TradeIntent.model_fields}
+            document["leverage_request"] = requested_leverage
+>           world = replace(world, intents=(TradeIntent.model_validate(document, strict=True),))
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           invalidation_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/execution/test_reservations_handoff.py:136: ValidationError
+_ test_native_fill_commits_original_effects_and_complete_financial_successors[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_fill_commits_origi1')
+complete = True
+
+    @pytest.mark.parametrize("complete", [False, True])
+    def test_native_fill_commits_original_effects_and_complete_financial_successors(
+        tmp_path: Path, *, complete: bool
+    ) -> None:
+>       with native_fill_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_oms_outcome.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_native_oms_outcome.py:53: in native_fill_rig
+    with handoff_rig(tmp_path, requested_leverage=1) as risk:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_fill_commits_origi1')
+requested_leverage = 1
+
+    @contextmanager
+    def handoff_rig(
+        tmp_path: Path, *, requested_leverage: Literal[1] | None = None
+    ) -> Iterator[HandoffRig]:
+        world = live_world()
+        if requested_leverage is not None:
+            if type(requested_leverage) is not int or requested_leverage != 1:
+                raise ValueError("fixture request is exactly leverage one")
+            original = world.intents[0]
+            document = {name: getattr(original, name) for name in TradeIntent.model_fields}
+            document["leverage_request"] = requested_leverage
+>           world = replace(world, intents=(TradeIntent.model_validate(document, strict=True),))
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent
+E           entry_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E           invalidation_price
+E             Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E               For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/execution/test_reservations_handoff.py:136: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]
+FAILED tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]
+2 failed in 39.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T03:13:10.930737+00:00", "machine": "aarch64", "python": "3.14.8", "max_rss_kib": 189896, "steps": {"snapshot": {"exit": 0, "seconds": 51.7, "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}", "files": 1702, "directories": 167, "skipped": 0}, "install": {"exit": 0, "seconds": 30.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 64.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]", "kind": "failed", "fingerprint": "d3a0eefeb19ba297085808a618196172a427ed63f5eaa02b1d64bff785a7ceec", "lines": ["E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent", "E           entry_price", "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]", "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E           invalidation_price", "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]", "kind": "failed", "fingerprint": "d3a0eefeb19ba297085808a618196172a427ed63f5eaa02b1d64bff785a7ceec", "lines": ["E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent", "E           entry_price", "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]", "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E           invalidation_price", "E             Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E               For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}

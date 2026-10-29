@@ -12,9 +12,10 @@ evaluation_policy(); the inner decision.policy remains a legacy projection.
 
 The user's FAST hard limits (Phase 10 task OP2, ``EvaluationPolicy.fast_limits``) and the
 partial-depth age of the gate settings (``GatePolicy.partial_depth_max_age_ns``) are v2 operands
-too: the frozen v1 schema cannot hold them (its gate settings refuse the age; a v1 context of a
-FAST decision replays without the limits and so never matches its answer), and v2 stores both in
-its outer model, left out when None, so every earlier context keeps its bytes and its hash.
+too: the frozen v1 schema cannot hold them, so v1's capture refuses a policy that carries either
+(the second and last explicit v1 refusal, beside the settlement one; a v1 context of a FAST
+decision would replay without the limits and never match its answer), and v2 stores both in its
+outer model, left out when None, so every earlier context keeps its bytes and its hash.
 
 A decision on an AGGREGATE scope (multi-venue task MV14b) stores the scope in the outer v2
 model too (``aggregate``: its record, ``aggregate_states``: its state slots as models, as the
@@ -498,6 +499,11 @@ class DecisionContext(_Stored):
             or policy.settlement_total_loss_fraction is not None
         ):
             raise ValueError("v1 cannot store configured settlement policy; use v2")
+        if policy.fast_limits is not None or (
+            policy.gate_policy is not None
+            and policy.gate_policy.partial_depth_max_age_ns is not None
+        ):
+            raise ValueError("v1 cannot store the FAST limits or the partial-depth age; use v2")
         payload = _Payload.model_validate(
             plain_object(
                 {

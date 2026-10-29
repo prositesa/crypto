@@ -13,15 +13,19 @@ rows on ``E_agg`` (the fresh venues' equity; a stale venue's positions and worki
 less than ``|N| x s``, rule MV-0). The caps of one instrument or one margin pool stay the venue's
 alone.
 
-Phase 10 task OP2, checked again from the raw facts for an intent whose recorded budget class is
-FAST: the user's FAST hard limits and the book's FAST facts are known and fresh, a new trade has
-room under the open-trade limit, the realised FAST loss of the decision's UTC day is below
-min(the fast daily key, the working fast limit, his ceiling) x the day-start equity, the brake
-holds the FAST share of the normal risk, and an aggregate FAST budget is read no looser than the
-limits. The brains' size factor is the smaller of the registered and the recorded one. The depth
-of the side taken is the ``DepthSample``'s, else that side's ``DepthFact`` (a lower bound used as
-it is, under its own age). A FAST entry may keep the symbol's leverage in force instead of the
-lowest feasible one (Q10); every limit is still checked at that leverage.
+Phase 10 task OP2, checked again from the raw facts for an intent whose budget class is FAST
+(derived here again from its authority kind, K38: an ARMING or the lab's assumed arming, whatever
+the intent records): the user's FAST hard limits and the book's FAST facts are known and fresh, a
+new trade has room under the open-trade limit (a limit of 0 refuses every FAST entry), the
+realised FAST loss of the decision's UTC day is below min(the fast daily key, the working fast
+limit, his ceiling) x the day-start equity, the brake holds the FAST share of the normal risk, and
+an aggregate FAST budget is read no looser than the limits. The brains' size factor is the smaller
+of the registered and the recorded one. The depth of the side taken is the ``DepthSample``'s when
+it counts as the gate takes it (no older than the snapshot age and the price age, measured over
+the band), else that side's ``DepthFact`` (a lower bound used as it is, under its own age); a pair
+without a judged local book is admitted on a fresh sample or on fresh facts of both sides (K28).
+A FAST entry may keep the symbol's leverage in force instead of the lowest feasible one (Q10);
+every limit is still checked at that leverage.
 """
 
 from __future__ import annotations
@@ -105,6 +109,33 @@ _SHA256_LENGTH = 64
 _NS_PER_DAY = 86_400 * 1_000_000_000
 """The UTC day of the exchange-corrected clock, restated (no engine definition is shared)."""
 _NEW_TRADES = frozenset({IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT})
+_FAST_AUTHORITIES = frozenset({"ARMING", "LAB_ASSUMED_ARMED"})
+"""K38, restated: the authority kinds whose intents draw on the FAST budget."""
+_DEPTH_BAND = Fraction(5, 1000)
+"""P4 amendment 1's depth band (0.5% of the mid), restated: a sample over a wider band is not a
+depth of the side."""
+
+
+def _fast_class(intent: TradeIntent) -> bool:
+    """The FAST budget class of ``intent``, from its authority kind alone (K38; the recorded
+    ``budget_class`` is never read: an intent that omits it is FAST all the same)."""
+    kind = intent.authority_kind
+    return kind is not None and kind.value in _FAST_AUTHORITIES
+
+
+def _facts_fresh(
+    market: MarketFacts, now: int, snapshot_age: int | None, partial_age: int | None
+) -> bool:
+    """OP2 item 5 again: both sides' ``DepthFact`` are present and fresh by their own age (an
+    exact one the snapshot's, a lower bound the partial-depth age, never while that age is
+    unknown): what stands for a counting ``DepthSample``."""
+    for fact in (market.liquidity.bid_depth, market.liquidity.ask_depth):
+        if fact is None:
+            return False
+        age = snapshot_age if fact.exact else partial_age
+        if age is None or age < 0 or not 0 <= now - fact.as_of_utc_ns <= age:
+            return False
+    return True
 
 
 class _HoldingView(Protocol):
@@ -572,21 +603,33 @@ class _RawGates:
                 and not quality.ntc_codes
             )
             # gate_open is evidence, never an authorization. A fresh independent book
-            # sample is still necessary when the aggregate did not judge a local book.
+            # sample is still necessary when the aggregate did not judge a local book, or, for a
+            # warm pair (OP2 item 5, K28), fresh depth facts of both sides.
             if quality.book_judged is not True:
-                depth = _known(market.liquidity.depth)
-                _require(self._fresh(depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns))
                 # A measured sample only: the lab's proxy never decides on PAPER or LIVE (hand-off
                 # H-5), for a held symbol as for the candidate (hardening H3).
                 _require(
                     market.liquidity.source.value != "LIQUIDITY_PROXY"
                     or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
                 )
-                _require(
-                    depth.symbol == key.symbol
-                    and _f(depth.best_bid) > 0
-                    and _f(depth.best_ask) > _f(depth.best_bid)
-                )
+                depth = market.liquidity.depth
+                if depth is not None and self._fresh(
+                    depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns
+                ):
+                    _require(
+                        depth.symbol == key.symbol
+                        and _f(depth.best_bid) > 0
+                        and _f(depth.best_ask) > _f(depth.best_bid)
+                    )
+                else:
+                    _require(
+                        _facts_fresh(
+                            market,
+                            self.inputs.now_utc_ns,
+                            self.gates.depth_snapshot_max_age_ns,
+                            self.gates.partial_depth_max_age_ns,
+                        )
+                    )
 
     def _instrument(self) -> None:
         spec = _known(self.inputs.instrument(self.intent.instrument_key))
@@ -747,7 +790,7 @@ class _RawGates:
                 or facts.drawdown_rest_until_ns <= self.inputs.now_utc_ns
             )
         )
-        if self.policy.fast or self.intent.fast_budget:
+        if self.policy.fast or _fast_class(self.intent):
             _require(not guard.fast_latch_total and not facts.fast_latch)
         canaries = [row.canary for row in guard.venues.values()]
         _require(
@@ -846,11 +889,13 @@ class _RawGates:
 
     def _fast_budget(self) -> None:
         """OP2 item 4 again, for a FAST-class intent: known limits, known and fresh book facts,
-        room under the open-trade limit for a new trade; the day's loss is the ``_Check``'s."""
-        if not self.intent.fast_budget:
+        room under the open-trade limit for a new trade, and a fast path that a limit of 0 has
+        not closed; the day's loss is the ``_Check``'s."""
+        if not _fast_class(self.intent):
             return
         limits, use = _known(self.policy.fast_limits), _known(self.inputs.fast_use)
         _require(self._fresh(use.as_of_utc_ns, self.policy.book_terms.max_account_age_ns))
+        _require(limits.max_open_positions > 0)
         if self.intent.action in _NEW_TRADES:
             _require(use.open_trades < limits.max_open_positions)
 
@@ -1467,7 +1512,7 @@ class _Check:
             )
             recorded = intent.authority_size_factor
             factors.append(registered if recorded is None else min(registered, _f(recorded)))
-        if intent.fast_budget:
+        if _fast_class(intent):
             factors.append(_f(_known(self.policy.fast_limits).risk_fraction_of_normal))
         market = self.markets[self.spec.key]
         scheduled = (
@@ -1622,16 +1667,25 @@ class _Check:
             _require(self.side * (_f(self.policy.swing_price) - self.declared) > 0)
 
     def _depth(self, market: MarketFacts) -> Fraction:
-        """The depth of the side taken: a fresh ``DepthSample`` (P4), else that side's
-        ``DepthFact`` (OP2 item 5) under the price age and its own age (an exact one the
-        snapshot's, a lower bound the partial-depth age, unknown when that is)."""
+        """The depth of the side taken: the ``DepthSample``'s when it counts as the gate takes
+        it (no older than the snapshot age and the price age, over at most the band; P4), else
+        that side's ``DepthFact`` (OP2 item 5) under the price age and its own age (an exact one
+        the snapshot's, a lower bound the partial-depth age, unknown when that is), with the
+        gate's rule that the facts of both sides are fresh."""
         facts, age = market.liquidity, self.policy.book_terms.max_price_age_ns
-        sample = facts.depth
-        if sample is not None and self._fresh(sample.as_of_utc_ns, age):
-            return _f(sample.ask_notional if self.side > 0 else sample.bid_notional)
-        fact = _known(facts.ask_depth if self.side > 0 else facts.bid_depth)
         gates = _known(self.policy.gate_policy)
-        own = gates.depth_snapshot_max_age_ns if fact.exact else gates.partial_depth_max_age_ns
+        snapshot, partial = gates.depth_snapshot_max_age_ns, gates.partial_depth_max_age_ns
+        sample = facts.depth
+        if (
+            sample is not None
+            and self._fresh(sample.as_of_utc_ns, age)
+            and self._fresh(sample.as_of_utc_ns, snapshot)
+            and _f(sample.band_fraction) <= _DEPTH_BAND
+        ):
+            return _f(sample.ask_notional if self.side > 0 else sample.bid_notional)
+        _require(_facts_fresh(market, self.inputs.now_utc_ns, snapshot, partial))
+        fact = _known(facts.ask_depth if self.side > 0 else facts.bid_depth)
+        own = snapshot if fact.exact else partial
         _require(self._fresh(fact.as_of_utc_ns, age) and self._fresh(fact.as_of_utc_ns, own))
         return _f(fact.value_usd)
 
@@ -1639,7 +1693,7 @@ class _Check:
         """OP2 item 4: a FAST-class intent needs the realised FAST loss of the decision's UTC
         day (a read of an earlier day holds none of it) below min(the fast daily key, the
         working fast limit, his ceiling) x the day-start equity."""
-        if not self.intent.fast_budget:
+        if not _fast_class(self.intent):
             return
         limits, use = _known(self.policy.fast_limits), _known(self.inputs.fast_use)
         ceiling = _known(self.policy.ceiling).values[CeilingKey.FAST_DAILY_LOSS]
@@ -1656,7 +1710,7 @@ class _Check:
         its leverage need not be the lowest feasible one; every limit is checked at it."""
         facts = _known(self.policy.guard).venues[self.venue]
         return (
-            self.intent.fast_budget
+            _fast_class(self.intent)
             and self.intent.action in _NEW_TRADES
             and facts.leverage_in_force.get(self.spec.symbol) == self.leverage
         )
@@ -1861,11 +1915,11 @@ class _Check:
                     for item in context.manual
                 )
             )
-        if self.policy.fast or self.intent.fast_budget:
+        if self.policy.fast or _fast_class(self.intent):
             fast = _known(context.fast)
             trades, fraction = fast.max_trades, _f(fast.daily_loss_fraction)
             own = self.policy.fast_limits
-            if self.intent.fast_budget and own is not None:
+            if _fast_class(self.intent) and own is not None:
                 trades = max(1, min(trades, own.max_open_positions))
                 fraction = min(fraction, _f(own.daily_loss_fraction))
             _require(sum(use.trades for use in fast.uses) < trades)
@@ -2618,7 +2672,7 @@ class _Check:
                 - reserved
             )
         )
-        if policy.fast or self.intent.fast_budget:
+        if policy.fast or _fast_class(self.intent):
             _require(
                 fast
                 <= _down(
@@ -2870,7 +2924,7 @@ class _ProtectionCheck(_Check):
             _f(guard.headroom_total_usd),
         )
         _require(increase + self._coin_reserve(slip) <= _down(headroom * factor - self.reserved))
-        if self.policy.fast or self.intent.fast_budget:
+        if self.policy.fast or _fast_class(self.intent):
             _require(
                 w + funding
                 <= _down(

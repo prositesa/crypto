@@ -352,10 +352,57 @@ def test_item3_a_fast_entry_takes_the_fast_share_of_the_normal_risk() -> None:
     assert _quantity(quarter) == D("0.004")
 
 
-def test_item3_an_unrecorded_arming_keeps_its_phase_4_size() -> None:
-    """Only the recorded class draws on the FAST limits (OP6 records it for every fire); an
-    intent without the block decides exactly as before OP2, even with no FAST limits known."""
-    assert _quantity(authorised(budget=False, limits=None)) == NORMAL_QUANTITY
+def test_item3_an_unrecorded_arming_draws_on_the_fast_budget_all_the_same() -> None:
+    """K38: every ARMING-authorized entry counts against risk.limits.fast.*, whatever the intent
+    records (the engine derives the class from the authority kind and does not trust its
+    producer to fill the field): the FAST share, the refusal while the limits are unknown and
+    both FAST gates apply to an intent without ``budget_class``."""
+    assert _quantity(authorised(budget=False)) == FAST_QUANTITY
+    assert _codes(authorised(budget=False, limits=None)) == (RiskCode.CALC_FAILURE,)
+    exhausted = fast_use(open_trades=2, day_loss_usd=D(50))
+    assert _codes(authorised(budget=False, use=exhausted)) == (
+        RiskCode.FAST_POSITIONS_MAX,
+        RiskCode.FAST_DAILY_LOSS,
+    )
+    # A brain PLAN without the record stays NORMAL and never reads the FAST facts.
+    assert _quantity(authorised(PLAN, budget=False, limits=None, use=exhausted)) == (
+        NORMAL_QUANTITY
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "budget"),
+    [
+        (None, BudgetClass.NORMAL),
+        ("PLAN", BudgetClass.NORMAL),
+        ("ARMING", BudgetClass.FAST),
+        ("LAB_ASSUMED_ARMED", BudgetClass.FAST),
+    ],
+)
+def test_item1_the_class_in_force_is_the_one_of_the_authority_kind(
+    kind: str | None, budget: BudgetClass
+) -> None:
+    """The recorded class is a record only: with or without it the class in force is the
+    authority kind's (K38), so ``fast_budget`` never depends on the producer filling it."""
+    if kind is None:
+        document = intent_document(
+            origin="MANUAL",
+            authority_ref=None,
+            authority_kind=None,
+            authority_valid_until_utc_ns=None,
+            authority_scope=None,
+        )
+    else:
+        ref = "dec_" if kind == "PLAN" else "arm_"
+        document = intent_document(authority_kind=kind, authority_ref=ref + "0" * 26)
+    plain = TradeIntent.model_validate(document)
+    assert plain.budget_class is None
+    assert plain.derived_budget_class is budget
+    assert plain.fast_budget is (budget is BudgetClass.FAST)
+    if kind is not None:
+        recorded = TradeIntent.model_validate(document | {"budget_class": budget.value})
+        assert recorded.derived_budget_class is budget
+        assert recorded.fast_budget is plain.fast_budget
 
 
 @pytest.mark.parametrize(
@@ -392,8 +439,17 @@ def test_item4_a_new_fast_trade_needs_room_under_the_open_trade_limit(
 
 
 def test_item4_a_zero_fast_trade_limit_closes_the_fast_path() -> None:
+    """A limit of 0 refuses every risk-increasing FAST intent, not only a new trade: an ADD to a
+    held FAST trade meets RISK.FAST_POSITIONS_MAX too (with the limit at 1 it does not)."""
     case = authorised(limits=fast_limits(max_open_positions=0))
     assert _codes(case) == (RiskCode.FAST_POSITIONS_MAX,)
+    intent, inputs, limits, state, _, policy = case
+    add = TradeIntent.model_validate(
+        intent.model_dump(mode="json") | {"action": "ADD", "trade_ref": TRADE_ID, "leg": 1}
+    )
+    assert RiskCode.FAST_POSITIONS_MAX in evaluate_gates(add, inputs, limits, state, policy).codes
+    one = replace(policy, fast_limits=fast_limits(max_open_positions=1))
+    assert RiskCode.FAST_POSITIONS_MAX not in evaluate_gates(add, inputs, limits, state, one).codes
 
 
 def test_item4_only_a_new_trade_is_counted() -> None:
@@ -729,8 +785,9 @@ def test_a_fast_decision_replays_from_its_v2_context_with_its_limits_and_partial
 
 
 def test_a_phase_4_context_keeps_its_bytes() -> None:
-    """Without the OP2 operands the v2 payload names none of them (LEGACY BYTES)."""
-    case = authorised(budget=False, limits=None)
+    """Without the OP2 operands the v2 payload names none of them (LEGACY BYTES): a brain PLAN
+    entry, which never reads the FAST limits or facts."""
+    case = authorised(PLAN, budget=False, limits=None)
     policy = case[5]
     answer = decide(*case)
     inputs = case[1].model_copy(update={"fast_use": None})

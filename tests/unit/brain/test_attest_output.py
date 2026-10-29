@@ -10,10 +10,14 @@ from trader_harness.supervisor.attest_output import (
     AttestOutputError,
     CallKind,
     CallOutput,
+    PreSpawnCode,
+    PreSpawnFault,
     RunKind,
     decode_output,
+    decode_prespawn,
     digest,
     encode_output,
+    encode_prespawn,
     read_sealed,
 )
 from trader_safebox import wire
@@ -65,6 +69,38 @@ def test_call_output_v1_is_byte_identical_to_the_safebox_record(kind: CallKind |
     encoded = encode_output(value)
     assert encoded == reply.encode_output(safe_output(value))
     assert decode_output(encoded) == value
+
+
+def test_prespawn_admission_refusal_is_byte_identical_and_has_no_call_identity() -> None:
+    value = PreSpawnFault("claude_cli", 1131, PreSpawnCode.SLOT_BUSY)
+    expected = reply.PreSpawnFault("claude_cli", 1131, reply.PreSpawnCode.SLOT_BUSY)
+    assert encode_prespawn(value) == reply.encode_prespawn(expected)
+    assert decode_prespawn(encode_prespawn(value)) == value
+
+
+def test_prespawn_call_refusal_preserves_the_bound_identity() -> None:
+    value = PreSpawnFault(
+        "claude_cli",
+        1131,
+        PreSpawnCode.PROMPT_TOO_LARGE,
+        "call1",
+        "episode1",
+        CallKind.FINAL,
+        "FORECASTER",
+        "claude-sonnet-4-5",
+    )
+    expected = reply.PreSpawnFault(
+        "claude_cli",
+        1131,
+        reply.PreSpawnCode.PROMPT_TOO_LARGE,
+        "call1",
+        "episode1",
+        wire.CallKind.FINAL,
+        "FORECASTER",
+        "claude-sonnet-4-5",
+    )
+    assert encode_prespawn(value) == reply.encode_prespawn(expected)
+    assert decode_prespawn(encode_prespawn(value)) == value
 
 
 def test_the_existing_fault_client_uses_the_same_attested_kind_vocabulary() -> None:

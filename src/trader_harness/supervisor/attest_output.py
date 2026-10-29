@@ -83,6 +83,20 @@ class OutputStop(StrEnum):
     SPAWN_ERROR = "SPAWN_ERROR"
 
 
+class PreSpawnCode(StrEnum):
+    NOT_SIGNED_IN = "NOT_SIGNED_IN"
+    ACCOUNT_METADATA_REFUSED = "ACCOUNT_METADATA_REFUSED"
+    PROFILE_HELD = "PROFILE_HELD"
+    SLOT_BUSY = "SLOT_BUSY"
+    PROMPT_TOO_LARGE = "PROMPT_TOO_LARGE"
+    SETTINGS_REFUSED = "SETTINGS_REFUSED"
+    SIGN_IN_IN_PROGRESS = "SIGN_IN_IN_PROGRESS"
+
+
+ADMISSION_CODES: Final = frozenset(
+    {PreSpawnCode.PROFILE_HELD, PreSpawnCode.SLOT_BUSY, PreSpawnCode.SIGN_IN_IN_PROGRESS}
+)
+
 type CallRunKind = CallKind | RunKind
 
 
@@ -126,6 +140,109 @@ def _runner_uid(value: object) -> int:
     if type(value) is not int or not 0 < value <= _MAX_INT64:
         raise AttestOutputError("invalid output runner uid")
     return value
+
+
+@dataclass(frozen=True, slots=True)
+class PreSpawnFault:
+    provider_id: str
+    runner_uid: int
+    code: PreSpawnCode
+    call_id: str | None = None
+    episode_id: str | None = None
+    kind: CallRunKind | None = None
+    role: str | None = None
+    model: str | None = None
+
+    def __post_init__(self) -> None:
+        _text(self.provider_id, _TOKEN)
+        _runner_uid(self.runner_uid)
+        if type(self.code) is not PreSpawnCode:
+            raise AttestOutputError("unknown pre-spawn code")
+        identity = (self.call_id, self.episode_id, self.kind, self.role, self.model)
+        if self.code in ADMISSION_CODES:
+            if any(value is not None for value in identity):
+                raise AttestOutputError("an admission refusal names no call")
+            return
+        _text(self.call_id, _TOKEN)
+        _text(self.episode_id, _TOKEN)
+        _kind_member(self.kind)
+        _text(self.role, _ROLE)
+        _text(self.model, _TOKEN)
+
+
+def encode_prespawn(fault: PreSpawnFault) -> bytes:
+    if type(fault) is not PreSpawnFault:
+        raise AttestOutputError("invalid pre-spawn type")
+    fault.__post_init__()
+    data = json.dumps(
+        {
+            "type": "call.refused",
+            "version": "1",
+            "provider_id": fault.provider_id,
+            "runner_uid": fault.runner_uid,
+            "code": fault.code.value,
+            "call_id": fault.call_id,
+            "episode_id": fault.episode_id,
+            "kind": None if fault.kind is None else fault.kind.value,
+            "role": fault.role,
+            "model": fault.model,
+        },
+        ensure_ascii=True,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    if len(data) > MAX_CALL_BYTES:
+        raise AttestOutputError("pre-spawn reply exceeds its bound")
+    return data
+
+
+def decode_prespawn(data: bytes) -> PreSpawnFault:
+    if type(data) is not bytes or not data or len(data) > MAX_CALL_BYTES:
+        raise AttestOutputError("invalid pre-spawn bytes")
+    try:
+        value: object = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_float,
+            parse_constant=_no_float,
+        )
+    except (UnicodeError, ValueError, RecursionError):
+        raise AttestOutputError("invalid pre-spawn JSON") from None
+    fields = {
+        "type",
+        "version",
+        "provider_id",
+        "runner_uid",
+        "code",
+        "call_id",
+        "episode_id",
+        "kind",
+        "role",
+        "model",
+    }
+    if type(value) is not dict or set(value) != fields:
+        raise AttestOutputError("missing or unknown pre-spawn field")
+    row = cast("dict[str, object]", value)
+    if row["type"] != "call.refused" or row["version"] != "1":
+        raise AttestOutputError("unknown pre-spawn protocol")
+    try:
+        code = PreSpawnCode(_text(row["code"], _TOKEN))
+    except ValueError:
+        raise AttestOutputError("unknown pre-spawn code") from None
+    kind = row["kind"]
+    fault = PreSpawnFault(
+        _text(row["provider_id"], _TOKEN),
+        _runner_uid(row["runner_uid"]),
+        code,
+        cast("str | None", row["call_id"]),
+        cast("str | None", row["episode_id"]),
+        None if kind is None else _kind(kind),
+        cast("str | None", row["role"]),
+        cast("str | None", row["model"]),
+    )
+    if encode_prespawn(fault) != data:
+        raise AttestOutputError("pre-spawn reply is not canonical")
+    return fault
 
 
 @dataclass(frozen=True, slots=True)

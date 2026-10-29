@@ -1,0 +1,93 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "/root/si4_acceptance_audit",
+  "findings": [],
+  "scope": "Independent R5 source/oracle review only; no native execution, old c5 acceptance transfer or whole phase claim.",
+  "source_head": "b54452fe21b4d6d2d02866ceb1d66220d6d4a5ed",
+  "source_file_count": 1705,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E11-TX1-ORIGIN-R5-SOURCE-20261029\\source",
+  "source_zip_sha256": "5b7623d49724777edab4758acdde37510f8af3773491c2828502415a6f525d65",
+  "source_manifest_sha256": "3b1b99940f5ee2bb078bbe0ac3b26a8d9067d0503b94a817db0fe307a0250cec",
+  "source_pins": {
+    "src/trader/store/repos/execution.py": "105a3bb38ce638e0d12a4f22ba221f797186bacc2240ecd0a4e0020237fde17c",
+    "tests/unit/execution/test_native_tx1.py": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+    "tests/unit/execution/test_ownership_supplier.py": "dee76e141f1da55e2ed0199d9d1ed0a87e58e13b5bea3d823a3dbbf545bc72ef"
+  },
+  "base_head": "36cf35e140933fbfa6d4a182bccdaa60047492d5",
+  "actual_git_changes": [
+    "docs/HANDOFF.md",
+    "src/trader/store/repos/execution.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_ownership_supplier.py"
+  ],
+  "other1701_Git_blobs_modes_types_held": true,
+  "ZIP1705_file_SHA_verified": true,
+  "independent_inverse": {
+    "whole_execution_exact_after4origin_tuple_lines_removed": true,
+    "native_test_whole_old_module_AST_exact_after1import1origin_keyword_and_new_witness_removed": true,
+    "ownership_changed_functions": [
+      "ownership_rig",
+      "test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+      "test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts"
+    ],
+    "all_old_ownership_assertions_and_parametrize_AST_held": true,
+    "all_other_execution_logic_including_projectors_held": true
+  },
+  "guard_review": "Actual tx1 and tx1_pending compare record.origin.value to copied original native intent.origin.value within the existing binding tuple. Matching AI/AI and MANUAL/MANUAL accepted; foreign origin includingSYSTEM refuses without normalizing. Their own DB effects follow the guards; the production outer transaction may already stage decision data, so complete rollback is the required contract.",
+  "actual_consumers": {
+    "production_pending": [
+      "src/trader/store/repos/risk_publication.py:455",
+      "src/trader/store/repos/risk_publication.py:476"
+    ],
+    "public_tx1": "tests/unit/store/test_e4_tx1.py; existing intent_documentAI and make_recordAI are compatible",
+    "dispatch_helper_files": [
+      "tests/unit/execution/test_native_tx1.py",
+      "tests/unit/execution/test_native_oms_outcome.py",
+      "tests/unit/execution/test_dispatch_runtime.py",
+      "tests/unit/risk/test_prepared_entry_leases.py"
+    ],
+    "transitive_supplier": "native_fill_rig/native_sent_rig enter affected ownership witnesses"
+  },
+  "oracle_review": {
+    "native_dispatch_helper": "GateOrigin derives from actual PreparedEntry.intent.origin, not a fixture default. Old payload/assert/param ASTs held.",
+    "rollback": "New witness reaches native publication with a validMANUAL record then changes only record.origin toAI. Requires exact AuditWriteError and ValueErrorcause/args, unchanged sixSQLcounts, complete financial_snapshot and verified AuditLog head, durable owner retained. Native execution still pending.",
+    "captured_repository": "ownership_rig captures runtime.intents once; the same object enters StoreOccupiedInstruments and is saved in the rig. The negative mutates this object's owner, which supplier._check reads, and restores it in finally.",
+    "native_identity": "Original AI/MANUAL computed-ID collision reproduced. NewAI differs only opportunity_id and trigger_ref using ULID_B, keeps leg0/same instrument, and actual strict TradeIntent model yields a distinct ID. No timestamp/hash/validator bypass.",
+    "leg1": "Original pure native leg1 rejection preserved; not a valid positive fixture and never native credit."
+  },
+  "fresh_scope": {
+    "literal_functions": 45,
+    "cases": 61,
+    "by_file": {
+      "tests/unit/execution/test_dispatch_runtime.py": 1,
+      "tests/unit/execution/test_native_oms_outcome.py": 31,
+      "tests/unit/execution/test_native_tx1.py": 13,
+      "tests/unit/execution/test_ownership_supplier.py": 5,
+      "tests/unit/risk/test_prepared_entry_leases.py": 7,
+      "tests/unit/store/test_e4_tx1.py": 4
+    },
+    "all_selector_ASTs_and_file_SHA_verified": true,
+    "reserved_request_absent": true,
+    "not_execution_release": true
+  },
+  "saved_pure_read": {
+    "actual_guard_AST_controls": 12,
+    "accepted_matching_controls": 4,
+    "refused_controls": 8,
+    "strict_native_identity_checked": true,
+    "synthetic_namespace_guard_controls_not_nativeStore": true,
+    "reviewer_rerun": false
+  },
+  "evidence": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\claim.json": "b3f6ebf770bbda4ed8856c9a036d0d17cdb1db9aac6105abc6e6fd11acb7909b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\source-proof.json": "f938ce7c15059be124bde1f66f5ac06d8489b4ac223ba4d2f5d662871f87eae6",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\consumer-map.json": "a7c807d3ffab67a879544766653b5867f9edc6cd501dc46049f40255bfd9b51f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\pure-origin-result.json": "ee3d8b345a7398349072344208c96d3f8b57882df62bf8397fb14c2e8dfa976e",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\pure-first-identity-refusal.json": "433f73eb8c0cfb3aa5d824bac99270f9920b1b33e12d9478f9f3443a1743d991",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\static.json": "c733a8fec34e628fd4bd96489bd7f3703126925847b20f63d2051a99f91fb6ae",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\static-final-identity-delta.json": "63bad74a4fbcdb40f6fbbc566b4a005ba1733c4fff45ceb6280204097ba0aa76"
+  },
+  "retained_evidence_boundary": "Original c5 A/B31 GREEN remains valid on c5 only. Because dispatch_data/origin inputs affect those paths, all31 are in the source-derived fresh61 scope. R4 old passed17 needs explicit unaffected input proof; no automatic current credit. All historical REDs preserved.",
+  "reviewer_source_Git_test_import_native_mutations": 0,
+  "next": "Root integrated current helper/source release, then exactly authorized fresh native scope. No phase acceptance or merge readiness inferred."
+}

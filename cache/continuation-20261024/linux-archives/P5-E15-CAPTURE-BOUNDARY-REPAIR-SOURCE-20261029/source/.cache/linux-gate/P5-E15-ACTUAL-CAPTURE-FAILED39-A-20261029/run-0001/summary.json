@@ -1,0 +1,136 @@
+{
+ "label": "P5-E15-ACTUAL-CAPTURE-FAILED39-A-20261029",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+  "failed: tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+  "failed: tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]",
+  "failed: tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding"
+ ],
+ "started_utc": "2026-10-29T08:17:36.546744+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111356,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.0,
+   "tail": "{\"files\": 1715, \"directories\": 168, \"skipped\": 0}",
+   "files": 1715,
+   "directories": 168,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 295.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 9,
+     "passed": 30
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+      "kind": "failed",
+      "fingerprint": "a15e995460abbfbc9f95fde7204acfdacb6d411301185794977086d8604360c2",
+      "lines": [
+       "E           AssertionError: assert Decimal('152.97') == Decimal('152.07')",
+       "E            +  where Decimal('152.97') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('152.97'), pending_entries=1, headroom_daily_usd=Decimal('19847.03'), headroom_drawdown_usd=Decimal('24847.03'), daily_latch=F",
+       "E            +  and   Decimal('152.07') = D('152.07')"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+      "kind": "failed",
+      "fingerprint": "6a1a1626734776509cc4bd3349025fe8e1bdc1921de93f806a50b582915204dc",
+      "lines": [
+       "E           ValueError: snapshot order time changed"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]",
+      "kind": "failed",
+      "fingerprint": "e63dd9dd16ae76127f400e60b87444e2404e927035ab7a6d0e93a94efda5aaff",
+      "lines": [
+       "E           sqlite3.IntegrityError: append-only row"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]",
+      "kind": "failed",
+      "fingerprint": "e63dd9dd16ae76127f400e60b87444e2404e927035ab7a6d0e93a94efda5aaff",
+      "lines": [
+       "E           sqlite3.IntegrityError: append-only row"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]",
+      "kind": "failed",
+      "fingerprint": "27e2a1260b290c5ff67f8717c828db517dd808e5930c2c442ec281e8b393c30b",
+      "lines": [
+       "E           AssertionError: assert Decimal('15.297') == Decimal('15.207')",
+       "E            +  where Decimal('15.297') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('15.297'), pending_entries=1, headroom_daily_usd=Decimal('19984.703'), headroom_drawdown_usd=Decimal('24984.703'), daily_latch",
+       "E            +  and   Decimal('15.207') = D('15.207')"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]",
+      "kind": "failed",
+      "fingerprint": "2a9cd097bd50c18e38e14147a2ab446446f9d5af471ec9d65f981c889d552c59",
+      "lines": [
+       "E           AssertionError: assert Decimal('15.343') == Decimal('15.233')",
+       "E            +  where Decimal('15.343') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('15.343'), pending_entries=1, headroom_daily_usd=Decimal('19984.657'), headroom_drawdown_usd=Decimal('24984.657'), daily_latch",
+       "E            +  and   Decimal('15.233') = D('15.233')"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]",
+      "kind": "failed",
+      "fingerprint": "415a1e0f9fe6c5c7a95ac45c976e9ec6aafe78ed9446e604794c40ef94f4fd0f",
+      "lines": [
+       "E           AssertionError: assert Decimal('2326.74666667') == Decimal('320.84666667')",
+       "E            +  where Decimal('2326.74666667') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('2326.74666667'), pending_entries=1, headroom_daily_usd=Decimal('1673.25333333'), headroom_drawdown_usd=Decimal('2673.2",
+       "E            +  and   Decimal('320.84666667') = D('320.84666667')"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]",
+      "kind": "failed",
+      "fingerprint": "aaab7b3614fbeab5b12ad890f4c38ca3c8c2849ad36b5f2b6355a87b136c2920",
+      "lines": [
+       "E           AssertionError: assert Decimal('306.08') == Decimal('304.18')",
+       "E            +  where Decimal('306.08') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('306.08'), pending_entries=1, headroom_daily_usd=Decimal('3693.92'), headroom_drawdown_usd=Decimal('4693.92'), daily_latch=Fal",
+       "E            +  and   Decimal('304.18') = D('304.18')"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+      "kind": "failed",
+      "fingerprint": "f9ba7e0d0c80c783b1cd749c2ed41775a529f2b1d031c13edbdebe778fc307a1",
+      "lines": [
+       "E           AssertionError: assert Decimal('2020.98666667') == Decimal('16.88666667')",
+       "E            +  where Decimal('2020.98666667') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('2020.98666667'), pending_entries=1, headroom_daily_usd=Decimal('1979.01333333'), headroom_drawdown_usd=Decimal('2979.0",
+       "E            +  and   Decimal('16.88666667') = D('16.88666667')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

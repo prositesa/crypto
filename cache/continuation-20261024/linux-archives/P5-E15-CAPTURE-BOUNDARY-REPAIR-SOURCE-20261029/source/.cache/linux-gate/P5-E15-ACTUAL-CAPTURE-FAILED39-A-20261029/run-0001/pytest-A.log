@@ -1,0 +1,1013 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen tests/unit/paper/test_financial_restart.py::test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen tests/unit/paper/test_financial_restart.py::test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description tests/unit/paper/test_financial_restart.py::test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit tests/unit/paper/test_financial_restart.py::test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1] tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1] tests/unit/paper/test_financial_restart.py::test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal tests/unit/paper/test_financial_restart.py::test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[wallet] tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[window] tests/unit/paper/test_financial_restart.py::test_same_day_cuts_cannot_rewrite_the_original_opening_quote tests/unit/paper/test_financial_restart.py::test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[partial_reduce] tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[liquidation] tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[None] tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[True] tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[2] tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207] tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233] tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667] tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18] tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[market-PAPER_RESERVATION_PRICED_LIMIT_REQUIRED] tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[cap-PAPER_RESERVATION_ORIGINAL_PRICE_CAP_EXCEEDED] tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[stop-PAPER_RESERVATION_ORIGINAL_STOP_CHANGED] tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[quantity-PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED] tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[fast] tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[stop]
+......FF....FF..............FFFF....F..                                  [100%]
+=================================== FAILURES ===================================
+_ test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_contract_linear_pe0')
+
+    def test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store(
+        tmp_path: Path,
+    ) -> None:
+        """Generic pure Core/account conversion; does not extend the Binance PaperMarket scope."""
+    
+        async def scenario() -> None:
+            with rig(tmp_path / "contract-linear") as r:
+                profile = contract_linear_profile()
+                scope = profile.capabilities.scope
+                policy = PaperFinancialPolicy(
+                    version=1,
+                    policy_id="PUBLIC-CONTRACT-LINEAR-FINANCIAL",
+                    pools=(
+                        PaperPoolGenesis(
+                            venue=scope.venue_id,
+                            segment=scope.segment,
+                            asset="USDT",
+                            seed_id="PUBLIC-CONTRACT-LINEAR-SEED",
+                            wallet=D(100000),
+                            usd_price=D(1),
+                        ),
+                    ),
+                    instruments=(
+                        PaperInstrumentGenesis(
+                            profile=profile,
+                            initial_wallet=D(100000),
+                            isolated_collateral=D(10000),
+                            leverage=10,
+                        ),
+                    ),
+                    ceilings=_ceiling(),
+                    steps=_steps(scope.venue_id),
+                )
+                source = FinancialInputs(policy)
+                repo = PaperRepository(r.owner, financial_policy=policy, financial_source=source)
+                source.repo = repo
+                core = VenueCore(
+                    profile, r.clock, wallet=D(100000), isolated_collateral=D(10000), leverage=10
+                )
+    
+                async def persist(
+                    operation: Operation, revision: int, contexts: tuple[PaperIntentContext, ...]
+                ) -> None:
+                    state = PaperState(
+                        format_version=1,
+                        fill_model_version=1,
+                        calibration="UNCALIBRATED",
+                        scope=scope,
+                        contexts=contexts,
+                        wire_counter=revision,
+                        engines=(
+                            capture_engine(
+                                core,
+                                book_update_id=None,
+                                mark_event_ms=None,
+                                captured_utc_ns=r.clock.now_utc_ns(),
+                            ),
+                        ),
+                    )
+                    orders, fills = native_facts(state)
+                    await repo.commit(
+                        PaperTransition(
+                            format_version=1,
+                            scope=scope,
+                            operation_id=f"PUBLIC-LINEAR-{revision}",
+                            operation=operation,
+                            input_digest="7" * 64,
+                            expected_revision=revision,
+                            utc_ns=r.clock.now_utc_ns(),
+                            state=state,
+                            orders=orders,
+                            fills=fills,
+                            events=(),
+                            wire_fault="NONE",
+                            reply_kind="NONE",
+                            reply_json="null",
+                        )
+                    )
+    
+                await persist("GENESIS", 0, ())
+                core.observe(frame(now=r.clock.now_utc_ns(), asks=(("101", "100"),)))
+                req = order(profile)
+                source.declare(req)
+                assert core.accept(req).executed_quantity == 0
+                await persist("SUBMIT_ORDER", 1, (Intents().context(req.dispatch_key),))
+                cut = PaperFinancialAccount(repo, policy).capture()
+                pending = cut.account.venues[0].pending_entries[0]
+                assert core.orders[next(iter(core.orders))].request.quantity == 1
+                assert pending.leg.quantity == 10
+                assert pending.leg.entry_price == 105
+                assert pending.leg.contract_size is None
+                assert cut.pools[0].pending_margin == 105
+                facts = PaperFinancialAccount(repo, policy).guard(None).venues[VenueId.OKX]
+                assert facts.open_at_risk_usd == D("152.07")
+                saved = encode_financial(cut)
+                restored = PaperRepository(r.owner, financial_policy=policy, financial_source=source)
+                assert encode_financial(PaperFinancialAccount(restored, policy).capture()) == saved
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_root.py:676: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with rig(tmp_path / "contract-linear") as r:
+            profile = contract_linear_profile()
+            scope = profile.capabilities.scope
+            policy = PaperFinancialPolicy(
+                version=1,
+                policy_id="PUBLIC-CONTRACT-LINEAR-FINANCIAL",
+                pools=(
+                    PaperPoolGenesis(
+                        venue=scope.venue_id,
+                        segment=scope.segment,
+                        asset="USDT",
+                        seed_id="PUBLIC-CONTRACT-LINEAR-SEED",
+                        wallet=D(100000),
+                        usd_price=D(1),
+                    ),
+                ),
+                instruments=(
+                    PaperInstrumentGenesis(
+                        profile=profile,
+                        initial_wallet=D(100000),
+                        isolated_collateral=D(10000),
+                        leverage=10,
+                    ),
+                ),
+                ceilings=_ceiling(),
+                steps=_steps(scope.venue_id),
+            )
+            source = FinancialInputs(policy)
+            repo = PaperRepository(r.owner, financial_policy=policy, financial_source=source)
+            source.repo = repo
+            core = VenueCore(
+                profile, r.clock, wallet=D(100000), isolated_collateral=D(10000), leverage=10
+            )
+    
+            async def persist(
+                operation: Operation, revision: int, contexts: tuple[PaperIntentContext, ...]
+            ) -> None:
+                state = PaperState(
+                    format_version=1,
+                    fill_model_version=1,
+                    calibration="UNCALIBRATED",
+                    scope=scope,
+                    contexts=contexts,
+                    wire_counter=revision,
+                    engines=(
+                        capture_engine(
+                            core,
+                            book_update_id=None,
+                            mark_event_ms=None,
+                            captured_utc_ns=r.clock.now_utc_ns(),
+                        ),
+                    ),
+                )
+                orders, fills = native_facts(state)
+                await repo.commit(
+                    PaperTransition(
+                        format_version=1,
+                        scope=scope,
+                        operation_id=f"PUBLIC-LINEAR-{revision}",
+                        operation=operation,
+                        input_digest="7" * 64,
+                        expected_revision=revision,
+                        utc_ns=r.clock.now_utc_ns(),
+                        state=state,
+                        orders=orders,
+                        fills=fills,
+                        events=(),
+                        wire_fault="NONE",
+                        reply_kind="NONE",
+                        reply_json="null",
+                    )
+                )
+    
+            await persist("GENESIS", 0, ())
+            core.observe(frame(now=r.clock.now_utc_ns(), asks=(("101", "100"),)))
+            req = order(profile)
+            source.declare(req)
+            assert core.accept(req).executed_quantity == 0
+            await persist("SUBMIT_ORDER", 1, (Intents().context(req.dispatch_key),))
+            cut = PaperFinancialAccount(repo, policy).capture()
+            pending = cut.account.venues[0].pending_entries[0]
+            assert core.orders[next(iter(core.orders))].request.quantity == 1
+            assert pending.leg.quantity == 10
+            assert pending.leg.entry_price == 105
+            assert pending.leg.contract_size is None
+            assert cut.pools[0].pending_margin == 105
+            facts = PaperFinancialAccount(repo, policy).guard(None).venues[VenueId.OKX]
+>           assert facts.open_at_risk_usd == D("152.07")
+E           AssertionError: assert Decimal('152.97') == Decimal('152.07')
+E            +  where Decimal('152.97') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('152.97'), pending_entries=1, headroom_daily_usd=Decimal('19847.03'), headroom_drawdown_usd=Decimal('24847.03'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1E+4'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd
+E            +  and   Decimal('152.07') = D('152.07')
+
+tests/unit/paper/test_financial_root.py:671: AssertionError
+_ test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_pooled_wallet_marg0')
+
+    def test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen(
+        tmp_path: Path,
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(
+                tmp_path / "pooled403",
+                wallet="0.01",
+                collateral="0.01",
+                inverse=True,
+                two_instruments=True,
+            ) as f:
+                cores = tuple(
+                    VenueCore(
+                        p, f.r.clock, wallet=D("0.01"), isolated_collateral=D("0.01"), leverage=10
+                    )
+                    for p in f.r.settings.profiles
+                )
+                await persist_pooled_cores(f, cores, "GENESIS", 0, ())
+                contexts = []
+                for index, core in enumerate(cores, 1):
+                    core.observe(
+                        frame(
+                            now=f.r.clock.now_utc_ns(),
+                            mark="20000",
+                            contract="20000",
+                            bids=(("19999", "100"),),
+                            asks=(("20000", "100"),),
+                        )
+                    )
+                    req = order(core.profile, serial=index)
+                    f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                        dispatch_key=req.dispatch_key, is_fast=False, declared_stop=D(18000)
+                    )
+                    contexts.append(Intents().context(req.dispatch_key))
+                    assert core.accept(req).executed_quantity == 1
+                    await persist_pooled_cores(f, cores, "SUBMIT_ORDER", index, tuple(contexts))
+                for index, core in enumerate(cores, 1):
+                    f.r.clock.advance_ns(1)
+                    income = core.funding(
+                        "PUBLIC-POOLED-FUNDING-" + str(index),
+                        D("1.9995"),
+                        utc_ns=f.r.clock.now_utc_ns(),
+                    )
+                    assert income.amount == D("-0.0099975")
+                    assert core.quantity == 0
+                    assert core.fills[-1].liquidation
+                    await persist_pooled_cores(f, cores, "FUNDING", 2 + index, tuple(contexts))
+                cut = f.account().capture()
+                expected = sum((Fraction(core.wallet) for core in cores), Fraction(0)) - Fraction(
+                    "0.01"
+                )
+                assert exact_coefficient_digits(expected) == 403
+                assert all(len(core.wallet.as_tuple().digits) == 400 for core in cores)
+                pool = cut.pools[0]
+                assert pool.wallet_terms.fraction() == pool.margin_terms.fraction() == expected
+                assert cash_fraction(cut.account_graph.venues[0].pools[0].wallet_balance) == expected
+                assert pool.funding_terms.fraction() == Fraction("-0.019995")
+                assert (
+                    sum(part.component_id.startswith("SEED:") for part in pool.wallet_terms.parts) == 1
+                )
+                assert all(
+                    len(part.native_amount.as_tuple().digits) <= 400 for part in pool.wallet_terms.parts
+                )
+                assert cut.account_graph.total_latch
+                assert cut.account_graph.venues[0].daily_latch
+                with pytest.raises(
+                    PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+                ):
+                    _ = pool.wallet
+                saved = encode_financial(cut)
+                payloads = [
+                    event.payload
+                    for event in Outbox(f.r.owner).read(after=0, limit=256)
+                    if event.kind == "PAPER_FINANCIAL_V1"
+                ]
+                assert payloads[-1]["cut_json"] == saved.decode("ascii")
+                f.r.owner.call(lambda w: AuditLog(w, f.r.clock).verify())
+                f.restart()
+                restored = f.account().capture()
+                assert encode_financial(restored) == saved
+                assert restored.pools[0].wallet_terms.fraction() == expected
+                assert restored.account_graph.total_latch
+                rows = counts(f)
+                with pytest.raises(PaperCashScalarUnavailableError):
+                    await f.r.venue.balances(deadline_ns=DEADLINE)
+                assert counts(f) == rows
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_root.py:827: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_financial_root.py:786: in scenario
+    await persist_pooled_cores(f, cores, "FUNDING", 2 + index, tuple(contexts))
+tests/unit/paper/test_financial_root.py:693: in persist_pooled_cores
+    engines=tuple(
+            ^^^^^
+tests/unit/paper/test_financial_root.py:694: in <genexpr>
+    capture_engine(
+src/trader/adapters/paper/state.py:48: in capture_engine
+    snapshot = core.export_state()
+               ^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:1268: in export_state
+    return CoreSnapshot(
+<string>:18: in __init__
+    ???
+src/trader_domain/venue_core.py:189: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:289: in _orders
+    self._request(order)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CoreSnapshot(profile=VenueProfile(profile_id='PUBLIC-E15-INVERSE-FINANCIAL', key=InstrumentKey(segment=<ContractVenue....cimal('19999'), Decimal('100'))), funding_ids=('PUBLIC-POOLED-FUNDING-1',), serial=2, last_time_ns=1800000000000000000)
+row = CoreOrder(order_id='autoclose-PAPER-COIN_M:BTCUSD_PERP-2', request=OrderRequest(scope=VenueScope(book=<RiskBook.PAPER:...=None, ownership=<Ownership.EXCHANGE_LIQUIDATION: 'EXCHANGE_LIQUIDATION'>, model_version=1, calibration='UNCALIBRATED')
+
+    def _request(self, row: CoreOrder | CoreAlgo) -> None:
+        request = row.request
+        if (
+            request.scope != self.profile.capabilities.scope
+            or request.key != self.profile.key
+            or request.envelope is not None
+        ):
+            raise ValueError("snapshot request scope/key/authority changed")
+        _time(row.updated_ns)
+        self._record_tag(row.model_version, row.calibration)
+        if row.updated_ns > self.last_time_ns:
+>           raise ValueError("snapshot order time changed")
+E           ValueError: snapshot order time changed
+
+src/trader_domain/venue_core.py:235: ValueError
+_ test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_or_financia0')
+kind = 'PAPER_TRANSITION_V1'
+
+    @pytest.mark.parametrize("kind", ["PAPER_TRANSITION_V1", "PAPER_FINANCIAL_V1"])
+    def test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen(
+        tmp_path: Path, kind: str
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(tmp_path / kind) as f:
+                await open_position(f)
+                assert f.account().capture().fill_ids
+                f.r.owner.call(
+                    lambda w: w.execute(
+                        "UPDATE event_outbox SET payload_json='{}' WHERE kind=?", (kind,)
+                    )
+                )
+                with pytest.raises(AuditIntegrityError):
+                    f.account().capture()
+                with pytest.raises(AuditIntegrityError):
+                    f.restart()
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_restart.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_financial_restart.py:223: in scenario
+    f.r.owner.call(
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/paper/test_financial_restart.py:224: in <lambda>
+    lambda w: w.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x76675d3b03c0>
+sql = "UPDATE event_outbox SET payload_json='{}' WHERE kind=?"
+params = ('PAPER_TRANSITION_V1',)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: append-only row
+
+src/trader/store/connection.py:371: IntegrityError
+_ test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_or_financia1')
+kind = 'PAPER_FINANCIAL_V1'
+
+    @pytest.mark.parametrize("kind", ["PAPER_TRANSITION_V1", "PAPER_FINANCIAL_V1"])
+    def test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen(
+        tmp_path: Path, kind: str
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(tmp_path / kind) as f:
+                await open_position(f)
+                assert f.account().capture().fill_ids
+                f.r.owner.call(
+                    lambda w: w.execute(
+                        "UPDATE event_outbox SET payload_json='{}' WHERE kind=?", (kind,)
+                    )
+                )
+                with pytest.raises(AuditIntegrityError):
+                    f.account().capture()
+                with pytest.raises(AuditIntegrityError):
+                    f.restart()
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_restart.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_financial_restart.py:223: in scenario
+    f.r.owner.call(
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/paper/test_financial_restart.py:224: in <lambda>
+    lambda w: w.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x76675d238e10>
+sql = "UPDATE event_outbox SET payload_json='{}' WHERE kind=?"
+params = ('PAPER_FINANCIAL_V1',)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: append-only row
+
+src/trader/store/connection.py:371: IntegrityError
+_ test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_synthetic_market_pending_0')
+inverse = False, side = <Side.BUY: 'BUY'>, entry = '105', risk = '15.207'
+
+    @pytest.mark.parametrize(
+        ("inverse", "side", "entry", "risk"),
+        [
+            (False, Side.BUY, "105", "15.207"),
+            (False, Side.SELL, "95", "15.233"),
+            (True, Side.BUY, "21000", "320.84666667"),
+            (True, Side.SELL, "19000", "304.18"),
+        ],
+    )
+    def test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint(
+        tmp_path: Path, inverse: bool, side: Side, entry: str, risk: str
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(
+                tmp_path / "native-pending",
+                inverse=inverse,
+                wallet="1" if inverse else "100000",
+                collateral="0.1" if inverse else "20",
+            ) as f:
+                req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+                f.source.declare(req)
+                if inverse:
+                    f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                        dispatch_key=req.dispatch_key,
+                        is_fast=False,
+                        declared_stop=D(18000) if side is Side.BUY else D(22000),
+                    )
+                await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                cut = f.account().capture()
+                assert cut.fill_ids == ()
+                pending = cut.account.venues[0].pending_entries[0]
+                assert pending.leg.entry_price == D(entry)
+                assert pending.mark_price == (D(20000) if inverse else D(100))
+                assert pending.leg.entry_price != pending.mark_price
+                assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+                assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+                facts = f.account().guard(None).venues[VenueId.BINANCE]
+                assert facts.open_at_risk_usd == D(risk)
+                assert facts.pending_entries == 1
+                if not inverse and side is Side.BUY:
+                    assert Fraction(facts.open_at_risk_usd) - Fraction("10.204") == Fraction("5.003")
+                assert cut.inputs.reservation_ledger.items == ()
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_guard.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "native-pending",
+            inverse=inverse,
+            wallet="1" if inverse else "100000",
+            collateral="0.1" if inverse else "20",
+        ) as f:
+            req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+            f.source.declare(req)
+            if inverse:
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key,
+                    is_fast=False,
+                    declared_stop=D(18000) if side is Side.BUY else D(22000),
+                )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            cut = f.account().capture()
+            assert cut.fill_ids == ()
+            pending = cut.account.venues[0].pending_entries[0]
+            assert pending.leg.entry_price == D(entry)
+            assert pending.mark_price == (D(20000) if inverse else D(100))
+            assert pending.leg.entry_price != pending.mark_price
+            assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+            assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+            facts = f.account().guard(None).venues[VenueId.BINANCE]
+>           assert facts.open_at_risk_usd == D(risk)
+E           AssertionError: assert Decimal('15.297') == Decimal('15.207')
+E            +  where Decimal('15.297') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('15.297'), pending_entries=1, headroom_daily_usd=Decimal('19984.703'), headroom_drawdown_usd=Decimal('24984.703'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1E+4'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd
+E            +  and   Decimal('15.207') = D('15.207')
+
+tests/unit/paper/test_financial_guard.py:269: AssertionError
+_ test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_synthetic_market_pending_1')
+inverse = False, side = <Side.SELL: 'SELL'>, entry = '95', risk = '15.233'
+
+    @pytest.mark.parametrize(
+        ("inverse", "side", "entry", "risk"),
+        [
+            (False, Side.BUY, "105", "15.207"),
+            (False, Side.SELL, "95", "15.233"),
+            (True, Side.BUY, "21000", "320.84666667"),
+            (True, Side.SELL, "19000", "304.18"),
+        ],
+    )
+    def test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint(
+        tmp_path: Path, inverse: bool, side: Side, entry: str, risk: str
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(
+                tmp_path / "native-pending",
+                inverse=inverse,
+                wallet="1" if inverse else "100000",
+                collateral="0.1" if inverse else "20",
+            ) as f:
+                req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+                f.source.declare(req)
+                if inverse:
+                    f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                        dispatch_key=req.dispatch_key,
+                        is_fast=False,
+                        declared_stop=D(18000) if side is Side.BUY else D(22000),
+                    )
+                await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                cut = f.account().capture()
+                assert cut.fill_ids == ()
+                pending = cut.account.venues[0].pending_entries[0]
+                assert pending.leg.entry_price == D(entry)
+                assert pending.mark_price == (D(20000) if inverse else D(100))
+                assert pending.leg.entry_price != pending.mark_price
+                assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+                assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+                facts = f.account().guard(None).venues[VenueId.BINANCE]
+                assert facts.open_at_risk_usd == D(risk)
+                assert facts.pending_entries == 1
+                if not inverse and side is Side.BUY:
+                    assert Fraction(facts.open_at_risk_usd) - Fraction("10.204") == Fraction("5.003")
+                assert cut.inputs.reservation_ledger.items == ()
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_guard.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "native-pending",
+            inverse=inverse,
+            wallet="1" if inverse else "100000",
+            collateral="0.1" if inverse else "20",
+        ) as f:
+            req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+            f.source.declare(req)
+            if inverse:
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key,
+                    is_fast=False,
+                    declared_stop=D(18000) if side is Side.BUY else D(22000),
+                )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            cut = f.account().capture()
+            assert cut.fill_ids == ()
+            pending = cut.account.venues[0].pending_entries[0]
+            assert pending.leg.entry_price == D(entry)
+            assert pending.mark_price == (D(20000) if inverse else D(100))
+            assert pending.leg.entry_price != pending.mark_price
+            assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+            assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+            facts = f.account().guard(None).venues[VenueId.BINANCE]
+>           assert facts.open_at_risk_usd == D(risk)
+E           AssertionError: assert Decimal('15.343') == Decimal('15.233')
+E            +  where Decimal('15.343') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('15.343'), pending_entries=1, headroom_daily_usd=Decimal('19984.657'), headroom_drawdown_usd=Decimal('24984.657'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('1E+4'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd
+E            +  and   Decimal('15.233') = D('15.233')
+
+tests/unit/paper/test_financial_guard.py:269: AssertionError
+_ test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_synthetic_market_pending_2')
+inverse = True, side = <Side.BUY: 'BUY'>, entry = '21000', risk = '320.84666667'
+
+    @pytest.mark.parametrize(
+        ("inverse", "side", "entry", "risk"),
+        [
+            (False, Side.BUY, "105", "15.207"),
+            (False, Side.SELL, "95", "15.233"),
+            (True, Side.BUY, "21000", "320.84666667"),
+            (True, Side.SELL, "19000", "304.18"),
+        ],
+    )
+    def test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint(
+        tmp_path: Path, inverse: bool, side: Side, entry: str, risk: str
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(
+                tmp_path / "native-pending",
+                inverse=inverse,
+                wallet="1" if inverse else "100000",
+                collateral="0.1" if inverse else "20",
+            ) as f:
+                req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+                f.source.declare(req)
+                if inverse:
+                    f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                        dispatch_key=req.dispatch_key,
+                        is_fast=False,
+                        declared_stop=D(18000) if side is Side.BUY else D(22000),
+                    )
+                await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                cut = f.account().capture()
+                assert cut.fill_ids == ()
+                pending = cut.account.venues[0].pending_entries[0]
+                assert pending.leg.entry_price == D(entry)
+                assert pending.mark_price == (D(20000) if inverse else D(100))
+                assert pending.leg.entry_price != pending.mark_price
+                assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+                assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+                facts = f.account().guard(None).venues[VenueId.BINANCE]
+                assert facts.open_at_risk_usd == D(risk)
+                assert facts.pending_entries == 1
+                if not inverse and side is Side.BUY:
+                    assert Fraction(facts.open_at_risk_usd) - Fraction("10.204") == Fraction("5.003")
+                assert cut.inputs.reservation_ledger.items == ()
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_guard.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "native-pending",
+            inverse=inverse,
+            wallet="1" if inverse else "100000",
+            collateral="0.1" if inverse else "20",
+        ) as f:
+            req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+            f.source.declare(req)
+            if inverse:
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key,
+                    is_fast=False,
+                    declared_stop=D(18000) if side is Side.BUY else D(22000),
+                )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            cut = f.account().capture()
+            assert cut.fill_ids == ()
+            pending = cut.account.venues[0].pending_entries[0]
+            assert pending.leg.entry_price == D(entry)
+            assert pending.mark_price == (D(20000) if inverse else D(100))
+            assert pending.leg.entry_price != pending.mark_price
+            assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+            assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+            facts = f.account().guard(None).venues[VenueId.BINANCE]
+>           assert facts.open_at_risk_usd == D(risk)
+E           AssertionError: assert Decimal('2326.74666667') == Decimal('320.84666667')
+E            +  where Decimal('2326.74666667') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('2326.74666667'), pending_entries=1, headroom_daily_usd=Decimal('1673.25333333'), headroom_drawdown_usd=Decimal('2673.25333333'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('2E+3'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd
+E            +  and   Decimal('320.84666667') = D('320.84666667')
+
+tests/unit/paper/test_financial_guard.py:269: AssertionError
+_ test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_synthetic_market_pending_3')
+inverse = True, side = <Side.SELL: 'SELL'>, entry = '19000', risk = '304.18'
+
+    @pytest.mark.parametrize(
+        ("inverse", "side", "entry", "risk"),
+        [
+            (False, Side.BUY, "105", "15.207"),
+            (False, Side.SELL, "95", "15.233"),
+            (True, Side.BUY, "21000", "320.84666667"),
+            (True, Side.SELL, "19000", "304.18"),
+        ],
+    )
+    def test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint(
+        tmp_path: Path, inverse: bool, side: Side, entry: str, risk: str
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(
+                tmp_path / "native-pending",
+                inverse=inverse,
+                wallet="1" if inverse else "100000",
+                collateral="0.1" if inverse else "20",
+            ) as f:
+                req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+                f.source.declare(req)
+                if inverse:
+                    f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                        dispatch_key=req.dispatch_key,
+                        is_fast=False,
+                        declared_stop=D(18000) if side is Side.BUY else D(22000),
+                    )
+                await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                cut = f.account().capture()
+                assert cut.fill_ids == ()
+                pending = cut.account.venues[0].pending_entries[0]
+                assert pending.leg.entry_price == D(entry)
+                assert pending.mark_price == (D(20000) if inverse else D(100))
+                assert pending.leg.entry_price != pending.mark_price
+                assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+                assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+                facts = f.account().guard(None).venues[VenueId.BINANCE]
+                assert facts.open_at_risk_usd == D(risk)
+                assert facts.pending_entries == 1
+                if not inverse and side is Side.BUY:
+                    assert Fraction(facts.open_at_risk_usd) - Fraction("10.204") == Fraction("5.003")
+                assert cut.inputs.reservation_ledger.items == ()
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_guard.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "native-pending",
+            inverse=inverse,
+            wallet="1" if inverse else "100000",
+            collateral="0.1" if inverse else "20",
+        ) as f:
+            req = order(f.r.settings.profiles[0], side=side, quantity="19" if inverse else "1")
+            f.source.declare(req)
+            if inverse:
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key,
+                    is_fast=False,
+                    declared_stop=D(18000) if side is Side.BUY else D(22000),
+                )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            cut = f.account().capture()
+            assert cut.fill_ids == ()
+            pending = cut.account.venues[0].pending_entries[0]
+            assert pending.leg.entry_price == D(entry)
+            assert pending.mark_price == (D(20000) if inverse else D(100))
+            assert pending.leg.entry_price != pending.mark_price
+            assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
+            assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
+            facts = f.account().guard(None).venues[VenueId.BINANCE]
+>           assert facts.open_at_risk_usd == D(risk)
+E           AssertionError: assert Decimal('306.08') == Decimal('304.18')
+E            +  where Decimal('306.08') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('306.08'), pending_entries=1, headroom_daily_usd=Decimal('3693.92'), headroom_drawdown_usd=Decimal('4693.92'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('2E+3'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd
+E            +  and   Decimal('304.18') = D('304.18')
+
+tests/unit/paper/test_financial_guard.py:269: AssertionError
+_ test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding _
+
+tmp_path = PosixPath('/scratch/basetemp/test_one_inverse_contract_cash0')
+
+    def test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding(
+        tmp_path: Path,
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(
+                tmp_path / "exact-cash-parts", inverse=True, wallet="1", collateral="0.01"
+            ) as f:
+                req = order(f.r.settings.profiles[0])
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key,
+                    is_fast=False,
+                    declared_stop=D(18000),
+                )
+                await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+                cut = f.account().capture()
+                pool = cut.pools[0]
+                # Independent algebra: q*CS/(low*L) = 1/1900 under original Core400 math.
+                original_pending = Context(prec=400).divide(D(1), D(1900))
+                expected = Fraction(1) - Fraction(original_pending)
+                terms = pool.available_cash_terms
+                assert terms.fraction() == expected
+                assert pool.pending_margin == original_pending
+                assert terms.root_sha256 == cut.transition_sha256
+                assert terms.utc_ns == cut.inputs.utc_ns
+                assert {p.unit for p in terms.parts} == {"BTC"}
+                assert len(terms.parts) == 4
+                assert sum(p.component_id.startswith("SEED:") for p in terms.parts) == 1
+                assert all(len(p.native_amount.as_tuple().digits) <= 400 for p in terms.parts)
+                assert len(str(expected.numerator)) == 403
+                with pytest.raises(
+                    PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+                ):
+                    _ = pool.available_cash
+                facts = f.account().guard(None).venues[VenueId.BINANCE]
+                assert facts.equity_guard_usd == 20000
+                assert facts.open_at_risk_usd == D("16.88666667")
+                encoded = encode_financial(cut)
+                assert_cash_metadata_refusals(encoded)
+                payloads = [
+                    e.payload
+                    for e in Outbox(f.r.owner).read(after=0, limit=256)
+                    if e.kind == "PAPER_FINANCIAL_V1"
+                ]
+                assert payloads[-1]["cut_json"] == encoded.decode("ascii")
+                f.r.owner.call(lambda w: AuditLog(w, f.r.clock).verify())
+                body = json.loads(encoded)
+                assert "available_cash" not in body["pools"][0]
+                assert "available_cash_terms" in body["pools"][0]
+                f.restart()
+                restored = f.account().capture()
+                assert encode_financial(restored) == encoded
+                assert restored.pools[0].available_cash_terms.fraction() == expected
+                rows = counts(f)
+                with pytest.raises(
+                    PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+                ):
+                    await f.r.venue.balances(deadline_ns=DEADLINE)
+                assert counts(f) == rows
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_guard.py:390: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "exact-cash-parts", inverse=True, wallet="1", collateral="0.01"
+        ) as f:
+            req = order(f.r.settings.profiles[0])
+            f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=req.dispatch_key,
+                is_fast=False,
+                declared_stop=D(18000),
+            )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            cut = f.account().capture()
+            pool = cut.pools[0]
+            # Independent algebra: q*CS/(low*L) = 1/1900 under original Core400 math.
+            original_pending = Context(prec=400).divide(D(1), D(1900))
+            expected = Fraction(1) - Fraction(original_pending)
+            terms = pool.available_cash_terms
+            assert terms.fraction() == expected
+            assert pool.pending_margin == original_pending
+            assert terms.root_sha256 == cut.transition_sha256
+            assert terms.utc_ns == cut.inputs.utc_ns
+            assert {p.unit for p in terms.parts} == {"BTC"}
+            assert len(terms.parts) == 4
+            assert sum(p.component_id.startswith("SEED:") for p in terms.parts) == 1
+            assert all(len(p.native_amount.as_tuple().digits) <= 400 for p in terms.parts)
+            assert len(str(expected.numerator)) == 403
+            with pytest.raises(
+                PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+            ):
+                _ = pool.available_cash
+            facts = f.account().guard(None).venues[VenueId.BINANCE]
+            assert facts.equity_guard_usd == 20000
+>           assert facts.open_at_risk_usd == D("16.88666667")
+E           AssertionError: assert Decimal('2020.98666667') == Decimal('16.88666667')
+E            +  where Decimal('2020.98666667') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('2020.98666667'), pending_entries=1, headroom_daily_usd=Decimal('1979.01333333'), headroom_drawdown_usd=Decimal('2979.01333333'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('2E+3'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0).open_at_risk_usd
+E            +  and   Decimal('16.88666667') = D('16.88666667')
+
+tests/unit/paper/test_financial_guard.py:366: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store
+FAILED tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen
+FAILED tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]
+FAILED tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]
+FAILED tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]
+FAILED tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]
+FAILED tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]
+FAILED tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]
+FAILED tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding
+9 failed, 30 passed in 293.84s (0:04:53)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T08:17:36.546744+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 111356, "steps": {"snapshot": {"exit": 0, "seconds": 16.0, "tail": "{\"files\": 1715, \"directories\": 168, \"skipped\": 0}", "files": 1715, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 295.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 30}, "deselected": 0, "failures": [{"id": "tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store", "kind": "failed", "fingerprint": "a15e995460abbfbc9f95fde7204acfdacb6d411301185794977086d8604360c2", "lines": ["E           AssertionError: assert Decimal('152.97') == Decimal('152.07')", "E            +  where Decimal('152.97') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('152.97'), pending_entries=1, headroom_daily_usd=Decimal('19847.03'), headroom_drawdown_usd=Decimal('24847.03'), daily_latch=F", "E            +  and   Decimal('152.07') = D('152.07')"]}, {"id": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen", "kind": "failed", "fingerprint": "6a1a1626734776509cc4bd3349025fe8e1bdc1921de93f806a50b582915204dc", "lines": ["E           ValueError: snapshot order time changed"]}, {"id": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]", "kind": "failed", "fingerprint": "e63dd9dd16ae76127f400e60b87444e2404e927035ab7a6d0e93a94efda5aaff", "lines": ["E           sqlite3.IntegrityError: append-only row"]}, {"id": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]", "kind": "failed", "fingerprint": "e63dd9dd16ae76127f400e60b87444e2404e927035ab7a6d0e93a94efda5aaff", "lines": ["E           sqlite3.IntegrityError: append-only row"]}, {"id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]", "kind": "failed", "fingerprint": "27e2a1260b290c5ff67f8717c828db517dd808e5930c2c442ec281e8b393c30b", "lines": ["E           AssertionError: assert Decimal('15.297') == Decimal('15.207')", "E            +  where Decimal('15.297') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('15.297'), pending_entries=1, headroom_daily_usd=Decimal('19984.703'), headroom_drawdown_usd=Decimal('24984.703'), daily_latch", "E            +  and   Decimal('15.207') = D('15.207')"]}, {"id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]", "kind": "failed", "fingerprint": "2a9cd097bd50c18e38e14147a2ab446446f9d5af471ec9d65f981c889d552c59", "lines": ["E           AssertionError: assert Decimal('15.343') == Decimal('15.233')", "E            +  where Decimal('15.343') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('1E+5'), day_start_equity_usd=Decimal('1E+5'), hwm_nav=Decimal('1'), nav_units=Decimal('1E+5'), open_at_risk_usd=Decimal('15.343'), pending_entries=1, headroom_daily_usd=Decimal('19984.657'), headroom_drawdown_usd=Decimal('24984.657'), daily_latch", "E            +  and   Decimal('15.233') = D('15.233')"]}, {"id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]", "kind": "failed", "fingerprint": "415a1e0f9fe6c5c7a95ac45c976e9ec6aafe78ed9446e604794c40ef94f4fd0f", "lines": ["E           AssertionError: assert Decimal('2326.74666667') == Decimal('320.84666667')", "E            +  where Decimal('2326.74666667') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('2326.74666667'), pending_entries=1, headroom_daily_usd=Decimal('1673.25333333'), headroom_drawdown_usd=Decimal('2673.2", "E            +  and   Decimal('320.84666667') = D('320.84666667')"]}, {"id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]", "kind": "failed", "fingerprint": "aaab7b3614fbeab5b12ad890f4c38ca3c8c2849ad36b5f2b6355a87b136c2920", "lines": ["E           AssertionError: assert Decimal('306.08') == Decimal('304.18')", "E            +  where Decimal('306.08') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('306.08'), pending_entries=1, headroom_daily_usd=Decimal('3693.92'), headroom_drawdown_usd=Decimal('4693.92'), daily_latch=Fal", "E            +  and   Decimal('304.18') = D('304.18')"]}, {"id": "tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding", "kind": "failed", "fingerprint": "f9ba7e0d0c80c783b1cd749c2ed41775a529f2b1d031c13edbdebe778fc307a1", "lines": ["E           AssertionError: assert Decimal('2020.98666667') == Decimal('16.88666667')", "E            +  where Decimal('2020.98666667') = VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('2E+4'), day_start_equity_usd=Decimal('2E+4'), hwm_nav=Decimal('1'), nav_units=Decimal('2E+4'), open_at_risk_usd=Decimal('2020.98666667'), pending_entries=1, headroom_daily_usd=Decimal('1979.01333333'), headroom_drawdown_usd=Decimal('2979.0", "E            +  and   Decimal('16.88666667') = D('16.88666667')"]}], "skips": {}}}}}

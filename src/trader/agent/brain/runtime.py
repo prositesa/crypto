@@ -409,6 +409,23 @@ class BrainRuntime:
             raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
         return current.record_hash, current.generation
 
+    def _probe_context(self, provider: ProviderId, account: str) -> tuple[str, int]:
+        """A canary verifies the account in effect, or an added one before any switch to it.
+
+        C13 lets a switch target only an OK account, and OK comes only from a passed Core
+        canary, so an added account (after its sign-in) is probed in its own context: its
+        brain.account.add record at generation 0, never an activation. Passing makes it OK
+        and nothing more: it is not made active and its canary admits no DECISION call.
+        """
+        book = AccountBook.of(self.journal)
+        current = book.current(provider, self.clock.now_utc_ns())
+        if current is not None and current.account_id == account:
+            return self._activation(provider, account)
+        row = book.account(provider, account)
+        if row is None or row.removed_utc_ns is not None:
+            raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
+        return row.added_hash, 0
+
     # --- B7 admin effects: called by BrainAdmin only AFTER its durable BRAIN_ADMIN ---
 
     def runner_session(self, provider: ProviderId) -> Session:
@@ -625,7 +642,11 @@ class BrainRuntime:
         ):
             raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
         self._eligible_state(provider, request.account_id)
-        activation, generation = self._activation(provider, request.account_id)
+        activation, generation = (
+            self._probe_context(provider, request.account_id)
+            if request.purpose is CallPurpose.PROBE
+            else self._activation(provider, request.account_id)
+        )
         group = (
             "forecaster"
             if request.role in {Role.FORECASTER, Role.SCREENER}
@@ -921,7 +942,9 @@ class BrainRuntime:
             except ValueError:
                 good = False
         if good:
-            self._canaries.add((result.provider_id, result.account_id, result.model))
+            if pending.debit.context_generation > 0:
+                # Only a canary in an activation's context admits DECISION calls.
+                self._canaries.add((result.provider_id, result.account_id, result.model))
             self._transition(result, ProviderBookState.OK)
 
     def _transition(

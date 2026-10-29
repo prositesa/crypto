@@ -26,6 +26,7 @@ from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from scripts.linux_uid_peer_fixture import Sender, start_sender
@@ -43,7 +44,7 @@ from trader.sys.service import server as native
 from trader_domain.brain_records import (
     AiCallRecord,
     AiDispatchRecord,
-    BrainAdminRecord,
+    BrainAdminRecordV2,
     DayAnchorRecord,
     ProviderBookState,
     ProviderStateRecord,
@@ -298,6 +299,23 @@ def test_missing_native_brainrun_group_refuses_the_production_listener(
     assert not (settings.bootstrap.data_path() / "brain").exists()
 
 
+def test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only the parent branch: the uid and group seams below stand in for an IMAGE that has
+    them, so the missing IMAGE directory is reached. They never replace the real missing-group
+    refusal above, which reads the actual group database."""
+    monkeypatch.setattr(brain, "_CORE_UID", os.geteuid())
+    member = SimpleNamespace(gr_gid=os.getegid())
+    monkeypatch.setattr(brain, "grp", SimpleNamespace(getgrnam=lambda _name: member))
+    missing = tmp_path / "missing"
+    monkeypatch.setattr(brain, "_BRAIN_SOCKET", missing / "brain.sock")
+    with pytest.raises(RuntimeRefusedError) as caught:
+        brain._native_group()
+    assert caught.value.code == "NATIVE_BRAIN_SOCKET_PARENT_REQUIRED"
+    assert not missing.exists()
+
+
 _CHILD = """
 import os, signal, sys
 from pathlib import Path
@@ -370,7 +388,7 @@ def test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_
         tmp_path / "journal", ManualClock(old.AT_NS), state_digest=provider_state_digest
     ) as journal:
         kinds = [type(entry.record) for entry in journal.replay()]
-    assert kinds == [DayAnchorRecord, BrainAdminRecord, ProviderStateRecord]
+    assert kinds == [DayAnchorRecord, BrainAdminRecordV2, ProviderStateRecord]
     killed = _child(tmp_path, "term")
     assert killed.returncode == -signal.SIGTERM, (killed.returncode, killed.stderr)
     damaged = path.read_bytes()

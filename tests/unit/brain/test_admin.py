@@ -34,7 +34,12 @@ from trader.sys.service import brain_admin as admin
 from trader.sys.service.brain_cycle import cycle_policy
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId, VendorPlan
-from trader_domain.brain_records import AdminVerb, BrainAdminRecord, SwitchReason
+from trader_domain.brain_records import (
+    AdminVerb,
+    BrainAdminRecord,
+    BrainAdminRecordV2,
+    SwitchReason,
+)
 from trader_domain.brain_specs import CLAUDE_SPEC, SPECS
 from trader_domain.brain_wire import BrainReason
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
@@ -99,8 +104,13 @@ def request(
     )
 
 
-def rows(journal: BrainJournal) -> tuple[BrainAdminRecord, ...]:
-    return tuple(e.record for e in journal.replay() if type(e.record) is BrainAdminRecord)
+def rows(journal: BrainJournal) -> tuple[BrainAdminRecord | BrainAdminRecordV2, ...]:
+    """Every BRAIN_ADMIN record: version1, and version2 for brain.account.add."""
+    return tuple(
+        e.record
+        for e in journal.replay()
+        if isinstance(e.record, (BrainAdminRecord, BrainAdminRecordV2))
+    )
 
 
 def status(controller: admin.BrainAdmin) -> aw.AdminReply:

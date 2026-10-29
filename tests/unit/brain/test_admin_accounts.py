@@ -1,13 +1,15 @@
 """B7 account, terms and sign-in admin verbs over the actual journal/file/runtime owners.
 
 Synthetic accounts, plans, URLs and codes only. A direct PROVIDER_STATE append stands
-in for the absent canary producer (it is test evidence, never a provider call), and
+in for the absent canary scheduler (it is test evidence, never a provider call; the Core
+canary path of an added account itself runs end to end in one test below), and
 Channel is a synthetic runner seam; the kernel-peer link is tests/integration/brain.
 """
 
 import ast
 import asyncio
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -15,7 +17,15 @@ import pytest
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.test_admin import action, enable_through_admin, owners, request, rows
 from tests.unit.brain.test_budget import DAY, P, debit
-from tests.unit.brain.test_runtime import Channel, activation, answer, connect, hello, probe
+from tests.unit.brain.test_runtime import (
+    TREE,
+    Channel,
+    activation,
+    answer,
+    connect,
+    hello,
+    probe,
+)
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from trader.agent.brain import accounts
 from trader.agent.brain import journal as journal_module
@@ -25,11 +35,18 @@ from trader.config.brain_keys import MODEL_KEYS
 from trader.config.settings import Settings, build_settings
 from trader.sys.service import brain_admin as admin
 from trader_domain import brain_adminwire as aw
-from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
+from trader_domain.brain_catalog import (
+    ProviderId,
+    TermsRecord,
+    TermsStatus,
+    VendorPlan,
+    terms_of,
+)
 from trader_domain.brain_records import (
     AdminVerb,
     AiDispatchRecord,
     BrainAdminRecord,
+    BrainAdminRecordV2,
     ProviderBookState,
     ProviderStateRecord,
     SecurityEventKind,
@@ -41,6 +58,7 @@ from trader_domain.brain_wire import (
     CallOutcome,
     LinkFrame,
     LinkVerb,
+    ProviderStatusReport,
     SignInCancel,
     SignInEvent,
     SignInStart,
@@ -157,6 +175,7 @@ class OrderedChannel(Channel):
         expected = {
             LinkVerb.SIGNIN_START: AdminVerb.SIGNIN_START,
             LinkVerb.SIGNIN_CODE: AdminVerb.SIGNIN_CODE,
+            LinkVerb.SIGNIN_CANCEL: AdminVerb.SIGNIN_CANCEL,
             LinkVerb.SIGNOUT: AdminVerb.ACCOUNT_SIGNOUT,
         }.get(frame.verb)
         if expected is not None:
@@ -182,10 +201,18 @@ def test_add_mints_content_account_records_terms_shown_then_new_state(tmp_path: 
         assert reply.account_id == accounts.account_id_of(P, tip)
         entries = journal.replay()
         record = entries[-2].record
-        assert type(record) is BrainAdminRecord
-        assert record.verb is AdminVerb.ACCOUNT_ADD
+        # The vendor plan of each account lives in the brain journal (record version2).
+        assert type(record) is BrainAdminRecordV2
+        assert (record.verb, record.plan) == (AdminVerb.ACCOUNT_ADD, VendorPlan.CLAUDE_PRO)
         assert record.terms_status is TermsStatus.NOT_ALLOWED
         assert record.account_id == reply.account_id
+        added = book(journal).account(P, reply.account_id)
+        assert added is not None
+        assert (added.plan, added.terms_status, added.added_hash) == (
+            VendorPlan.CLAUDE_PRO,
+            TermsStatus.NOT_ALLOWED,
+            entries[-2].record_hash,
+        )
         assert entries[-2].record_hash == reply.journal_hash
         assert record.before_sha256 != record.after_sha256
         assert record.after_sha256 == reply.accounts_sha256 == book(journal).digest()
@@ -497,6 +524,17 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     runtime_source = (SRC / "trader/agent/brain/runtime.py").read_text(encoding="utf-8")
     for forbidden in ("BrainAdminRecord", "SwitchReason", "ACCOUNT_ACTIVATE"):
         assert forbidden not in runtime_source
+    # Version2 is brain.account.add only (its record validator); one writer, one reader.
+    version2 = {
+        path.relative_to(SRC).as_posix()
+        for path in SRC.rglob("*.py")
+        if "BrainAdminRecordV2" in path.read_text(encoding="utf-8")
+    }
+    assert version2 == {
+        "trader_domain/brain_records.py",
+        "trader/agent/brain/accounts.py",
+        service,
+    }
 
 
 # --- sign-in relay (M62) --------------------------------------------------------------------------
@@ -751,3 +789,317 @@ def test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_
             assert name.split(".")[0] in {"ai", "budget", "episode", "ensemble", "provider"}, name
             assert not any(word in name for word in forbidden), name
     assert set(aw.ACTION_VERBS) | {AdminVerb.SIGNIN_CODE} | admin._SUPPORTED <= set(AdminVerb)
+
+
+# --- review round: order, terms, plan, model and canary of a non-active account ---------------
+
+
+@pytest.mark.parametrize("verb", [AdminVerb.SIGNIN_CODE, AdminVerb.SIGNIN_CANCEL])
+def test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+        account = add(controller)
+        session = runtime.attach(1131, hello(), Channel(journal))
+        start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+        sid = start.session_id
+        assert sid is not None
+        runtime.signin_event(session, event(sid, account))
+        outbox, view = list(runtime._outbox), runtime.signin_view(sid)
+        assert view is not None
+        assert (view.state, view.needs_paste) == (SignInState.WAITING_USER, True)
+        stored = {path: path.read_bytes() for path in (tmp_path / "journal").iterdir()}
+
+        def failed(_fd: int, _data: bytes) -> int:
+            raise OSError("synthetic durable write failure")
+
+        monkeypatch.setattr(journal_module, "_write", failed)
+        message = (
+            code_request(sid)
+            if verb is AdminVerb.SIGNIN_CODE
+            else action(AdminVerb.SIGNIN_CANCEL, session=sid)
+        )
+        refused(controller.handle(message), "PENDING_OR_BROKEN")
+        # No SignInCode or SignInCancel frame waits, and the open sign-in is untouched.
+        assert list(runtime._outbox) == outbox
+        assert runtime.signin_view(sid) == view
+        assert not runtime.available
+        assert {path: path.read_bytes() for path in (tmp_path / "journal").iterdir()} == stored
+
+
+def test_each_admin_effect_starts_only_after_its_record_is_durable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The order seen INSIDE the synchronous handler, not when the pump later sends a frame."""
+    with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+        handling: list[tuple[AdminVerb, int]] = []
+        entered: set[tuple[str, AdminVerb]] = set()
+
+        def durable_first(name: str, effect: Callable[..., object]) -> Callable[..., object]:
+            def checked(*args: object, **kwargs: object) -> object:
+                if handling:
+                    verb, before = handling[-1]
+                    written = rows(journal)
+                    assert len(written) == before + 1, (name, verb)
+                    assert written[-1].verb is verb, (name, verb)
+                    entered.add((name, verb))
+                return effect(*args, **kwargs)
+
+            return checked
+
+        for name in ("_relay", "_set_state", "account_switched", "configure"):
+            monkeypatch.setattr(runtime, name, durable_first(name, getattr(runtime, name)))
+
+        def handle(message: aw.AdminRequest, verb: AdminVerb) -> aw.AdminReply:
+            handling.append((verb, len(rows(journal))))
+            try:
+                return controller.handle(message)
+            finally:
+                handling.pop()
+
+        added = handle(
+            action(AdminVerb.ACCOUNT_ADD, plan=VendorPlan.CLAUDE_TEAM), AdminVerb.ACCOUNT_ADD
+        )
+        account = applied(added).account_id
+        assert account is not None
+        first = action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+        applied(handle(first, AdminVerb.ACCOUNT_ACTIVATE))
+        enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        assert type(handle(enable, AdminVerb.PROVIDER_ENABLE)) is aw.AdminStateV2
+        session = runtime.attach(1131, hello(), Channel(journal))
+        start = applied(
+            handle(action(AdminVerb.SIGNIN_START, account=account), AdminVerb.SIGNIN_START)
+        )
+        sid = start.session_id
+        assert sid is not None
+        runtime.signin_event(session, event(sid, account))
+        applied(handle(code_request(sid), AdminVerb.SIGNIN_CODE))
+        applied(handle(action(AdminVerb.SIGNIN_CANCEL, session=sid), AdminVerb.SIGNIN_CANCEL))
+        signout = action(AdminVerb.ACCOUNT_SIGNOUT, account=account)
+        applied(handle(signout, AdminVerb.ACCOUNT_SIGNOUT))
+        assert entered == {
+            ("_set_state", AdminVerb.ACCOUNT_ADD),
+            ("account_switched", AdminVerb.ACCOUNT_ACTIVATE),
+            ("configure", AdminVerb.PROVIDER_ENABLE),
+            ("_set_state", AdminVerb.SIGNIN_START),
+            ("_relay", AdminVerb.SIGNIN_START),
+            ("_relay", AdminVerb.SIGNIN_CODE),
+            ("_set_state", AdminVerb.SIGNIN_CANCEL),
+            ("_relay", AdminVerb.SIGNIN_CANCEL),
+            ("_set_state", AdminVerb.ACCOUNT_SIGNOUT),
+            ("_relay", AdminVerb.ACCOUNT_SIGNOUT),
+        }
+
+
+def test_every_account_scoped_record_carries_the_terms_chip_shown(tmp_path: Path) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+        first = add(controller, VendorPlan.CLAUDE_TEAM)
+        spare = add(controller, VendorPlan.CLAUDE_PRO)
+        applied(activate(controller, first))
+        session = runtime.attach(1131, hello(), Channel(journal))
+        start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=spare)))
+        sid = start.session_id
+        assert sid is not None
+        runtime.signin_event(session, event(sid, spare))
+        applied(controller.handle(code_request(sid)))
+        applied(controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=sid)))
+        applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=spare)))
+        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        shown = {r.verb: r.terms_status for r in rows(journal) if r.account_id == spare}
+        assert shown == dict.fromkeys(
+            (
+                AdminVerb.ACCOUNT_ADD,
+                AdminVerb.SIGNIN_START,
+                AdminVerb.SIGNIN_CODE,
+                AdminVerb.SIGNIN_CANCEL,
+                AdminVerb.ACCOUNT_SIGNOUT,
+                AdminVerb.ACCOUNT_REMOVE,
+            ),
+            TermsStatus.NOT_ALLOWED,
+        )
+        activated = [r for r in rows(journal) if r.verb is AdminVerb.ACCOUNT_ACTIVATE]
+        assert [(r.account_id, r.terms_status) for r in activated] == [(first, TermsStatus.ALLOWED)]
+
+
+def test_a_code_for_a_removed_account_is_refused_before_the_journal(tmp_path: Path) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+        first, spare = add(controller), add(controller)
+        applied(activate(controller, first))
+        session = runtime.attach(1131, hello(), Channel(journal))
+        start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=spare)))
+        sid = start.session_id
+        assert sid is not None
+        runtime.signin_event(session, event(sid, spare))
+        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        count, outbox = len(journal.replay()), list(runtime._outbox)
+        refused(controller.handle(code_request(sid)), "ACCOUNT_REFUSED")
+        assert len(journal.replay()) == count
+        assert list(runtime._outbox) == outbox
+
+
+def test_enable_shows_the_register_chip_of_the_plan_at_enable_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+        account = add(controller, VendorPlan.CLAUDE_TEAM)
+        assert rows(journal)[-1].terms_status is TermsStatus.ALLOWED
+        applied(activate(controller, account))
+        original = terms_of
+
+        def revised(provider: ProviderId, plan: VendorPlan) -> TermsRecord | None:
+            found = original(provider, plan)
+            return None if found is None else replace(found, status=TermsStatus.UNCLEAR)
+
+        # The register changed between the add and the enable (a later register version).
+        monkeypatch.setattr(admin, "terms_of", revised)
+        enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        assert type(controller.handle(enable)) is aw.AdminStateV2
+        record = rows(journal)[-1]
+        assert (record.verb, record.account_id, record.terms_status) == (
+            AdminVerb.PROVIDER_ENABLE,
+            account,
+            TermsStatus.UNCLEAR,
+        )
+        disable = request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
+        assert type(controller.handle(disable)) is aw.AdminStateV2
+        # A plan the register no longer lists cannot be enabled.
+        monkeypatch.setattr(admin, "terms_of", lambda _provider, _plan: None)
+        before = journal.replay()
+        again = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        refused(controller.handle(again), "TERMS_RECORD_REQUIRED")
+        assert journal.replay() == before
+        assert P not in runtime.settings.enabled
+
+
+def test_a_version1_add_stays_readable_and_shows_its_add_time_chip(tmp_path: Path) -> None:
+    with owners(tmp_path, model_base()) as (_base, clock, journal, _runtime, files, controller):
+        legacy = accounts.account_id_of(P, journal.tip)
+        journal.append(
+            BrainAdminRecord(
+                at_utc_ns=clock.now_utc_ns(),
+                verb=AdminVerb.ACCOUNT_ADD,
+                actor="HUMAN",
+                device_id="synthetic-portal-device",
+                provider_id=P,
+                account_id=legacy,
+                before_sha256=book(journal).digest(),
+                after_sha256="b" * 64,
+                terms_status=TermsStatus.UNCLEAR,
+                switch_reason=None,
+                code_chars=None,
+            )
+        )
+        found = book(journal).account(P, legacy)
+        assert found is not None
+        assert (found.plan, found.terms_status) == (None, TermsStatus.UNCLEAR)
+        applied(activate(controller, legacy))
+        enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        assert type(controller.handle(enable)) is aw.AdminStateV2
+        assert rows(journal)[-1].terms_status is TermsStatus.UNCLEAR
+
+
+def test_roles_set_cannot_unset_the_forecaster_model_of_an_enabled_provider(
+    tmp_path: Path,
+) -> None:
+    with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+        enable_through_admin(controller, files)
+        unset = (aw.SettingChangeV2(key=MODEL_KEYS[(P, "forecaster")].name, value=None),)
+        before = journal.replay()
+        refused(
+            controller.handle(request(files, verb=AdminVerb.ROLES_SET, provider=P, changes=unset)),
+            "MODEL_REQUIRED",
+        )
+        assert journal.replay() == before
+        assert runtime._models[(P, "forecaster")] == old.MODEL
+        disable = request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
+        assert type(controller.handle(disable)) is aw.AdminStateV2
+        # Once the provider is disabled, the same unset applies.
+        cleared = controller.handle(
+            request(files, verb=AdminVerb.ROLES_SET, provider=P, changes=unset)
+        )
+        assert type(cleared) is aw.AdminStateV2, cleared
+        assert (P, "forecaster") not in runtime._models
+
+
+def report(runtime: BrainRuntime, account: str) -> ProviderStatusReport:
+    """The runner's L1 status probe of ``account`` (synthetic; never a provider call)."""
+    return ProviderStatusReport(
+        provider_id=P,
+        account_id=account,
+        installed=True,
+        cli_version="2.1.292",
+        tree_sha256=TREE,
+        version_ok=True,
+        signed_in=True,
+        auth_method="oauth",
+        reason=None,
+        observed_utc_ns=runtime.clock.now_utc_ns(),
+    )
+
+
+def test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies(
+    tmp_path: Path,
+) -> None:
+    """Add, sign in, Core canary, then the switch: no synthetic PROVIDER_STATE append."""
+
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+            first = enable_through_admin(controller, files)
+            spare = add(controller)
+            channel = Channel(journal)
+            session = runtime.attach(1131, hello(), channel)
+            await runtime.start()
+            try:
+                start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=spare)))
+                sid = start.session_id
+                assert sid is not None
+                async with asyncio.timeout(2):
+                    assert (await channel.sent.get()).verb is LinkVerb.SIGNIN_START
+                runtime.signin_event(session, event(sid, spare))
+                applied(controller.handle(code_request(sid)))
+                async with asyncio.timeout(2):
+                    assert (await channel.sent.get()).verb is LinkVerb.SIGNIN_CODE
+                done_ok = event(sid, spare, state=SignInState.DONE_OK, url=None, needs_paste=False)
+                runtime.signin_event(session, done_ok)
+                assert state_of(runtime, spare) is ProviderBookState.CHECKING
+                refused(activate(controller, spare, SwitchReason.BLOCKED), "ACCOUNT_REFUSED")
+                runtime.status(session, report(runtime, spare))
+                job = probe(clock, 0, spare)
+                done = runtime.submit(job)
+                async with asyncio.timeout(2):
+                    assert (await channel.sent.get()).verb is LinkVerb.PROBE_CANARY
+                added = book(journal).account(P, spare)
+                assert added is not None
+                debit_ = [e.record for e in journal.replay() if type(e.record) is AiDispatchRecord]
+                assert [(d.account_id, d.context_ref, d.context_generation) for d in debit_] == [
+                    (spare, "core:" + added.added_hash[:59], 0)
+                ]
+                assert runtime.receive(session, answer(clock, job)) is not None
+                await done
+                assert state_of(runtime, spare) is ProviderBookState.OK
+                # Verified, not activated: its canary admits no DECISION call.
+                assert (P, spare, old.MODEL) not in runtime._canaries
+                current = book(journal).current(P, clock.now_utc_ns())
+                assert current is not None
+                assert current.account_id == first
+                switched = applied(activate(controller, spare, SwitchReason.BLOCKED))
+                assert (switched.state, switched.account_id) == ("APPLIED", spare)
+                current = book(journal).current(P, clock.now_utc_ns())
+                assert current is not None
+                assert current.account_id == spare
+            finally:
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+def test_a_canary_of_a_removed_or_unknown_account_is_refused(tmp_path: Path) -> None:
+    with owners(tmp_path) as (_base, _clock, _journal, runtime, _files, controller):
+        first, spare = add(controller), add(controller)
+        applied(activate(controller, first))
+        assert runtime._probe_context(P, first)[1] == 1
+        assert runtime._probe_context(P, spare)[1] == 0
+        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        for account in (spare, accounts.account_id_of(P, "f" * 64)):
+            with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
+                runtime._probe_context(P, account)

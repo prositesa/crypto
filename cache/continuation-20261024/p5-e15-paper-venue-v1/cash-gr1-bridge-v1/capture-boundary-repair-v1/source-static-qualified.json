@@ -1,0 +1,83 @@
+{
+  "status": "GREEN_BOUNDARY_ONLY_SOURCE_STATIC_PURE_NOT_NATIVE",
+  "parent_head": "3e2e3ef11f4879a4ebed3637149aa80f01ea7106",
+  "original_source_head": "4fdbcd6af96abb6d67c29813309e9f0a3763c728",
+  "before": {
+    "src/trader_domain/paper_financial.py": "c24156d44ffe4dfdae9afbb68d46b6c28e5e2bd371cac41f825d6de032762c9f",
+    "src/trader/store/repos/paper_financial.py": "63b80d030524db04e7ad3adb55a8b15b9009d3d0b96235add9f7c5a82ad7a5db"
+  },
+  "after": {
+    "src/trader_domain/paper_financial.py": "e3b40780c5836308e11b53f4a0293b80cdcad5b419850d0ceb929bd26a42d782",
+    "src/trader/store/repos/paper_financial.py": "e830b803407e23a71bc17a61be26d75c543ddfd451eb74ededebc6956b79b22a"
+  },
+  "domain_whole_module_AST_exact_inverse_only_new_public_clone_and_derive_clone_call": true,
+  "derive_all_math_ledger_model_assignments_AST_exact_after_clone_inverse": true,
+  "Repo_whole_module_AST_exact_inverse_only_capture_and_corresponding_import": true,
+  "all_original_test_function_param_payload_assert_AST_unchanged": true,
+  "actual_capture_AST_pure": "f2af2176fb905db159c6c36b74f44f2e4c459941e4e687643503652bbe3cb665",
+  "pure_recipe": "bd1fc73f0d1d00885a262ecae072bc862e947f4860488f1ef53bd2e6d13afdd8",
+  "static2_green": "ef16dd2fd6882f486e86aac6376774bf67697d841413ec3ac1861c46c4b474e8",
+  "callsite_inventory": "310202e2d53b8c0a6863b2b56c5ada91c471bc5fb8192099a60e6f5ef1d874ed",
+  "architecture_changed_inputs_actual_scanner_results": [
+    {
+      "file": "src/trader_domain/paper_financial.py",
+      "version": "before",
+      "findings": {
+        "clock": [],
+        "encoding": [],
+        "HYG": [],
+        "money": [],
+        "scope": [],
+        "capabilities": [],
+        "suppressions": [],
+        "exec_controls": []
+      }
+    },
+    {
+      "file": "src/trader_domain/paper_financial.py",
+      "version": "current",
+      "findings": {
+        "clock": [],
+        "encoding": [],
+        "HYG": [],
+        "money": [],
+        "scope": [],
+        "capabilities": [],
+        "suppressions": [],
+        "exec_controls": []
+      }
+    },
+    {
+      "file": "src/trader/store/repos/paper_financial.py",
+      "version": "before",
+      "findings": {
+        "clock": [],
+        "encoding": [],
+        "HYG": [],
+        "money": [],
+        "scope": [],
+        "capabilities": [],
+        "suppressions": []
+      }
+    },
+    {
+      "file": "src/trader/store/repos/paper_financial.py",
+      "version": "current",
+      "findings": {
+        "clock": [],
+        "encoding": [],
+        "HYG": [],
+        "money": [],
+        "scope": [],
+        "capabilities": [],
+        "suppressions": []
+      }
+    }
+  ],
+  "previous_A39_RED_unchanged": {
+    "qualified": "5366f4b079f43bf5ed851731bb24cc76cb37374a3d2f05cabef4b4c5faa1396b",
+    "raw": "1c4f06f6337d8f7cd5fc9725934791b1d210c724d66a467c50f27f84e14a97de"
+  },
+  "next": "ONLY original failedA39, firstB110, retained65+21 explicit current-source inputs after peer/source/root release",
+  "whole_PAPER_financial_restored": false
+}

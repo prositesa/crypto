@@ -127,6 +127,7 @@ GUARDED_BRANCHES: Final = frozenset(
         (_EXEC_MACHINE, "_algo_binance_queries"),
         ("src/trader/adapters/binance/trade_face.py", "_number"),
         ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
+        ("src/trader/adapters/binance/trade_face.py", "_gate_shape"),
     }
 )
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
@@ -1087,7 +1088,7 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     found = _typed_margin_branches(tree, _RISK_VERIFY)
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
-    assert len(GUARDED_BRANCHES) == 19
+    assert len(GUARDED_BRANCHES) == 20
 
 
 def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
@@ -1233,6 +1234,7 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         (_EXEC_MACHINE, "_algo_binance_queries"),
         ("src/trader/adapters/binance/trade_face.py", "_number"),
         ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
+        ("src/trader/adapters/binance/trade_face.py", "_gate_shape"),
     } == {
         (_MARKET_ENDPOINTS, "_host_of"),
         (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
@@ -1250,7 +1252,7 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         ("src/trader_domain/market_models.py", "stream_host_for"),
         ("src/trader_domain/funding_history.py", "_instrument"),
     }
-    assert len(GUARDED_BRANCHES) == 19
+    assert len(GUARDED_BRANCHES) == 20
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
         "WRITE_INDETERMINATE_EXTRA",
@@ -1349,7 +1351,7 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         tree = ast.parse(path.read_bytes())
         seen.update((label, scope) for scope, _, _ in _branches(tree))
     assert GUARDED_BRANCHES - seen == set()
-    assert len(GUARDED_BRANCHES) == 19  # original16 sites + E2 guarded algo query
+    assert len(GUARDED_BRANCHES) == 20  # original16 sites + E2 algo query + E8 face
 
 
 def test_the_risk_inputs_branch_on_no_segment() -> None:
@@ -1498,6 +1500,7 @@ def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> No
                 (_EXEC_MACHINE, "_algo_binance_queries"),
                 ("src/trader/adapters/binance/trade_face.py", "_number"),
                 ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
+                ("src/trader/adapters/binance/trade_face.py", "_gate_shape"),
             }
         )
         == 16
@@ -1528,7 +1531,7 @@ def test_e2_query_row_still_requires_its_native_guard(fault: str) -> None:
     assert findings[0].rule == "VEN-1"
 
 
-@pytest.mark.parametrize("function", ["_number", "_amend_params"])
+@pytest.mark.parametrize("function", ["_number", "_amend_params", "_gate_shape"])
 @pytest.mark.parametrize("mutation", ["missing", "wrong-operand", "late"])
 def test_e8_exact_binance_branch_registrations_require_the_early_native_guard(
     function: str,

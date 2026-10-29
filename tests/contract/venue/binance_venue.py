@@ -33,6 +33,8 @@ from tests.contract.venue.wire_facts import (
 )
 from trader_domain.clock import Clock
 
+_API_RESTRICTIONS = "/sapi/v1/account/apiRestrictions"
+
 
 @dataclass(slots=True)
 class Order:
@@ -196,6 +198,7 @@ class FakeBinance:
         self.listenkeys: dict[str, tuple[str, int]] = {}
         self.server_offset_ms = 0
         self.permissions = True
+        self.withdrawals_enabled = False
         self._ban_until_ns = 0
         self._last_mono = -1
 
@@ -254,6 +257,18 @@ class FakeBinance:
         if value not in {"true", "false"}:
             raise ModelRefusalError(-1100, "Illegal boolean text")
         return value == "true"
+
+    @staticmethod
+    def _price_protect(params: dict[str, str]) -> bool:
+        """priceProtect is the STRING "TRUE" or "FALSE" (default FALSE), never true/false.
+
+        The frozen SafeBox algo rows (BN-UM/CM-ALGO-NEW) take exactly this enum, so the fake
+        refuses the lowercase form the gate refuses.
+        """
+        value = params.get("priceProtect", "FALSE")
+        if value not in {"TRUE", "FALSE"}:
+            raise ModelRefusalError(-1100, "Illegal characters found in parameter priceProtect")
+        return value == "TRUE"
 
     @staticmethod
     def _number(params: dict[str, str], name: str, *, optional: bool = False) -> Fraction:
@@ -356,9 +371,7 @@ class FakeBinance:
         headers: tuple[tuple[str, str], ...] = ()
         executed = False
         try:
-            if request.path.startswith("/sapi/") or any(
-                token in request.path.lower() for token in ("withdraw", "transfer")
-            ):
+            if self._forbidden_route(request):
                 response = WireReply(
                     405, json_bytes({"code": -1000, "msg": "Forbidden synthetic route"}), headers
                 )
@@ -373,7 +386,11 @@ class FakeBinance:
                     if not public:
                         self._auth(request, params)
                     headers = self._rate(request)
-                    body, executed = self._route(request, params, fault)
+                    body: object
+                    if request.method == "GET" and request.path == _API_RESTRICTIONS:
+                        body, executed = self._api_restrictions(), False
+                    else:
+                        body, executed = self._route(request, params, fault)
                     response = WireReply(200, json_bytes(body), headers)
         except ModelRefusalError as error:
             status = 400
@@ -386,6 +403,36 @@ class FakeBinance:
             RequestLog(request.method, request.path, cid, "READ", executed, request.params_hash)
         )
         return self._after_fault(response, fault)
+
+    @staticmethod
+    def _forbidden_route(request: WireRequest) -> bool:
+        """PLAN E6: any /sapi write, transfer or withdraw answers 405 (whatever the method).
+
+        A GET under /sapi is not a write: GET apiRestrictions is the permission read the gate
+        polls (si-design 4.5, PLAN 4.5); any other /sapi GET is an unknown synthetic route.
+        """
+        lower = request.path.lower()
+        if any(token in lower for token in ("withdraw", "transfer")):
+            return True
+        return lower.startswith("/sapi/") and request.method != "GET"
+
+    def _api_restrictions(self) -> dict[str, object]:
+        """GET /sapi/v1/account/apiRestrictions (weight 1, signed): synthetic key permissions."""
+        return {
+            "ipRestrict": True,
+            "createTime": 1_789_000_000_000,
+            "enableReading": True,
+            "enableFutures": self.permissions,
+            "enableWithdrawals": self.withdrawals_enabled,
+            "enableInternalTransfer": False,
+            "permitsUniversalTransfer": False,
+            "enableMargin": False,
+            "enableSpotAndMarginTrading": False,
+            "enableVanillaOptions": False,
+            "enablePortfolioMarginTrading": False,
+            "enableFixApiTrade": False,
+            "enableFixReadOnly": False,
+        }
 
     def _pre_fault(self, fault: Fault | None) -> tuple[int, object] | None:
         if fault is None:
@@ -1045,9 +1092,20 @@ class FakeBinance:
             raise ModelRefusalError(-1102, "Synthetic required conditional quantity")
         return qty, close, reduce
 
+    def _algo_filters(
+        self, rule: SymbolRules, kind: str, p: dict[str, str], qty: Fraction, close: bool
+    ) -> None:
+        """BX-FLT at placement: the captured PRICE_FILTER on every given price and the lot
+        filter of the child order type on the quantity, as the triggered child would face."""
+        for name in ("triggerPrice", "price", "activatePrice"):
+            if name in p:
+                rule.check_price(self._number(p, name))
+        if not close and qty > 0:
+            rule.check_quantity(qty, market=kind.endswith("MARKET"))
+
     def _place_algo(self, segment: str, p: dict[str, str]) -> Algo:
         symbol = self._required(p, "symbol")
-        self._rule(segment, symbol)
+        rule = self._rule(segment, symbol)
         if p.get("algoType") != "CONDITIONAL":
             raise ModelRefusalError(-1102, "algoType CONDITIONAL required")
         kind = self._required(p, "type")
@@ -1086,6 +1144,8 @@ class FakeBinance:
         callback = self._number(p, "callbackRate", optional=kind != "TRAILING_STOP_MARKET")
         if kind == "TRAILING_STOP_MARKET" and not number("0.1") <= callback <= number("10"):
             raise ModelRefusalError(-1100, "Invalid callbackRate")
+        price_protect = self._price_protect(p)
+        self._algo_filters(rule, kind, p, qty, close)
         stop = kind in {"STOP", "STOP_MARKET"}
         immediate = (
             (latest >= trigger if side == "BUY" else latest <= trigger)
@@ -1131,7 +1191,7 @@ class FakeBinance:
             working,
             reduce,
             close,
-            self._flag(p, "priceProtect"),
+            price_protect,
             callback,
             activation,
             latest,

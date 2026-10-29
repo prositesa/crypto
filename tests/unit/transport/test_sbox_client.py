@@ -5,8 +5,10 @@ only _roundtrip (no peer claim); real SI5/PA1 positive interop remains a separat
 """
 
 import asyncio
+import contextlib
 import json
 import struct
+from collections.abc import Awaitable
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
@@ -15,6 +17,7 @@ import pytest
 
 from tests.conftest import PROJECT_ROOT
 from tests.unit.config.support import valid_bootstrap
+from trader.adapters.base import sbox_client
 from trader.adapters.base.license import SoftwareAdmission, software_phase_check
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
@@ -297,6 +300,139 @@ def test_actual_unix_kernel_wrong_peer_is_rejected_before_any_bytes(tmp_path: Pa
                 await peer.wait_closed()
             listener.close()
             await listener.wait_closed()
+
+    asyncio.run(check())
+
+
+def test_full_write_path_refuses_a_wrong_peer_before_any_request_byte(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PA1 / ABI v1: SO_PEERCRED is checked before ANY byte is sent, on the real write() path
+    (lock open, complete UID-1010 profile), not only by calling _check_peer directly."""
+
+    async def check() -> None:
+        seen: list[bytes] = []
+        done = asyncio.Event()
+
+        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                seen.append(await reader.read())
+            finally:
+                writer.close()
+                await writer.wait_closed()
+                done.set()
+
+        path = tmp_path / "sbox.sock"
+        listener = await asyncio.start_unix_server(server, path=str(path))
+        monkeypatch.setattr(sbox_client, "_SOCKET_PATH", str(path))
+        profile = ProfileData(
+            ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(100, 1000, 65536))
+        )
+        try:
+            with pytest.raises(ClientRefusedError, match="PEER_REFUSED") as caught:
+                await _client(profile).write(_request(), deadline_ns=2000000000)
+            await asyncio.wait_for(done.wait(), timeout=2)
+            assert seen == [b""]
+            assert profile.calls == 1
+            assert caught.value.__context__ is None
+        finally:
+            listener.close()
+            await listener.wait_closed()
+
+    asyncio.run(check())
+
+
+def test_reply_frame_ceiling_bites_long_before_a_long_caller_deadline(tmp_path: Path) -> None:
+    """ABI v1: a reply frame completes within frame_timeout_ms of its first byte, however far
+    away the caller deadline is (10 ms frame limit against a 30 s caller deadline)."""
+
+    async def check() -> None:
+        release = asyncio.Event()
+        done = asyncio.Event()
+
+        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                size = struct.unpack("!I", await reader.readexactly(4))[0]
+                await reader.readexactly(size)
+                writer.write(b"\x00")
+                await writer.drain()
+                await release.wait()
+            finally:
+                writer.close()
+                await writer.wait_closed()
+                done.set()
+
+        path = tmp_path / "frame.sock"
+        listener = await asyncio.start_unix_server(server, path=str(path))
+        writer: asyncio.StreamWriter | None = None
+        try:
+            reader, writer = await asyncio.open_unix_connection(str(path))
+            data, request_id = request_frame(_request())
+            call = _client()._roundtrip(
+                reader, writer, data, request_id, ChannelLimits(100, 10, 65536), 30000000000
+            )
+            with pytest.raises(ChannelFailureError) as caught:
+                await asyncio.wait_for(call, timeout=3)
+            assert caught.value.phase is ChannelPhase.READ
+            assert caught.value.reason == "DEADLINE"
+        finally:
+            release.set()
+            if writer is not None:
+                writer.close()
+                await writer.wait_closed()
+            await asyncio.wait_for(done.wait(), timeout=2)
+            listener.close()
+            await listener.wait_closed()
+
+    asyncio.run(check())
+
+
+async def _ends_with_timeout_within(seconds: float, call: Awaitable[object]) -> None:
+    """The call itself raised TimeoutError before ``seconds``; an outer wait never decides."""
+    task = asyncio.ensure_future(call)
+    done, _ = await asyncio.wait({task}, timeout=seconds)
+    if not done:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+    assert task in done, "the frame ceiling did not bite"
+    assert isinstance(task.exception(), TimeoutError)
+
+
+def test_reply_frame_ceiling_starts_at_the_first_byte_without_a_socket() -> None:
+    """The same ceiling on _receive alone: one byte arrives, then nothing for 30 s."""
+
+    async def check() -> None:
+        reader = asyncio.StreamReader()
+        reader.feed_data(b"\x00")
+        receive = _client()._receive(reader, ChannelLimits(100, 10, 65536), 30000000000)
+        await _ends_with_timeout_within(3, receive)
+
+    asyncio.run(check())
+
+
+def test_request_frame_ceiling_bites_long_before_a_long_caller_deadline() -> None:
+    """_send has the same min(frame_timeout_ms, remaining) bound: a peer that never drains is
+    cut at 10 ms, not at the 30 s caller deadline."""
+
+    class StalledWriter:
+        def __init__(self) -> None:
+            self.data: list[bytes] = []
+
+        def write(self, data: bytes) -> None:
+            self.data.append(data)
+
+        async def drain(self) -> None:
+            await asyncio.Event().wait()
+
+    async def check() -> None:
+        stalled = StalledWriter()
+        data, _ = request_frame(_request())
+        send = _client()._send(
+            cast("asyncio.StreamWriter", stalled), data, ChannelLimits(100, 10, 65536), 30000000000
+        )
+        await _ends_with_timeout_within(3, send)
+        assert stalled.data == [struct.pack("!I", len(data)) + data]
 
     asyncio.run(check())
 

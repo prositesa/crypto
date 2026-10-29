@@ -317,9 +317,9 @@ def test_claude_judges_on_real_lstat_views(tmp_path: Path) -> None:
     assert claude_prep.auth_file_refusal(claude_prep.view_of(auth), uid=uid) is None
     auth.chmod(0o400)
     assert claude_prep.auth_file_refusal(claude_prep.view_of(auth), uid=uid) is None
+    assert claude_prep.auth_file_refusal(claude_prep.view_of(auth), uid=uid + 1) == "auth_owner"
     auth.chmod(0o644)
     assert claude_prep.auth_file_refusal(claude_prep.view_of(auth), uid=uid) == "auth_mode"
-    assert claude_prep.auth_file_refusal(claude_prep.view_of(auth), uid=uid + 1) == "auth_owner"
     auth.unlink()
     assert claude_prep.auth_file_refusal(claude_prep.view_of(auth), uid=uid) == "auth_missing"
     auth.symlink_to(tmp_path)

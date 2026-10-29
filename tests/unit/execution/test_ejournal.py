@@ -4,6 +4,7 @@ import errno
 import hashlib
 import json
 import os
+import sqlite3
 import stat
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -14,9 +15,10 @@ import pytest
 
 from tests.unit.execution.test_journal_model import make_record as ordinary_record
 from tests.unit.execution.test_journal_model import wire_json
-from trader.execution.ejournal import EmergencyJournal, JournalChain
+from trader.execution.ejournal import ClaimingSink, EmergencyJournal, JournalChain
 from trader.execution.volatile import VolatileJournal
 from trader.store import core_database_settings
+from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
@@ -25,7 +27,6 @@ from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, Dispat
 from trader_domain.exec_journal import (
     DispatchRecord,
     JournalConflictError,
-    JournalSink,
     JournalSource,
     SinkFailureError,
     ej_chain_verify,
@@ -58,6 +59,23 @@ def safety_record(seed: int = 0, /, **changes: object) -> DispatchRecord:
     }
     values.update(changes)
     return ordinary_record(seed, **values)
+
+
+def non_reducing_exit() -> DispatchRecord:
+    """A trusted SYSTEM safety purpose whose actual request is NOT reduce-only."""
+    base = safety_record()
+    request = json.loads(base.canonical_request)
+    request["params"]["reduceOnly"] = "false"
+    encoded = wire_json(request)
+    record = safety_record(
+        reduce_only=False,
+        canonical_request=encoded,
+        request_hash=hashlib.sha256(encoded).hexdigest(),
+    )
+    assert record.key.purpose is DispatchPurpose.EXCESS_CLOSE
+    assert record.safety_exit
+    assert record.origin is GateOrigin.SYSTEM
+    return record
 
 
 def private_directory(tmp_path: Path, name: str = "emergency") -> Path:
@@ -111,12 +129,28 @@ class FaultSink:
         if key not in self.records:
             raise JournalConflictError("TEST_UNRESERVED_KEY")
 
+    def claim_sent(self, rec: DispatchRecord) -> bool:
+        self.calls.append("claim_sent")
+        if self.fail == "claim_sent":
+            raise SinkFailureError("TEST_CLAIM_FAILED")
+        if rec.key not in self.records:
+            raise JournalConflictError("TEST_UNRESERVED_KEY")
+        if rec.key in self.sent:
+            return False
+        self.sent.add(rec.key)
+        return True
+
+    def handed(self, key: DispatchKey) -> bool:
+        if self.fail == "handed":
+            raise SinkFailureError("TEST_HANDED_FAILED")
+        return key in self.sent
+
     def load_keys(self) -> tuple[DispatchKey, ...]:
         return tuple(self.records)
 
 
 def chain(
-    db: FaultSink,
+    db: object,
     emergency: object,
     volatile: object,
     clock: ManualClock | None = None,
@@ -124,9 +158,9 @@ def chain(
     emergency_open: bool = False,
 ) -> JournalChain:
     return JournalChain(
-        db,
-        cast("JournalSink", emergency),
-        cast("JournalSink", volatile),
+        cast("ClaimingSink", db),
+        cast("ClaimingSink", emergency),
+        cast("ClaimingSink", volatile),
         clock or ManualClock(1_000_000_000),
         db_retry_s=30,
         emergency_open=emergency_open,
@@ -162,6 +196,48 @@ def test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness(
         assert (directory / "boot-one.ejl").stat().st_size == 1024 * 1024
         assert stat.S_IMODE(directory.stat().st_mode) == 0o700
         assert stat.S_IMODE((directory / "boot-one.ejl").stat().st_mode) == 0o600
+    finally:
+        journal.close()
+
+
+def test_new_active_journal_entry_is_directory_fsynced_even_when_no_spare_can_allocate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The core.db-full path: the boot journal's directory entry is durable on its own."""
+    directory = private_directory(tmp_path)
+    directory_inode = directory.stat().st_ino
+    events: list[tuple[str, int, bool]] = []
+    native_fsync, native_fallocate = os.fsync, os.posix_fallocate
+
+    def fsync(fd: int) -> None:
+        info = os.fstat(fd)
+        events.append(("fsync", info.st_ino, stat.S_ISDIR(info.st_mode)))
+        native_fsync(fd)
+
+    def fallocate(fd: int, offset: int, length: int) -> None:
+        events.append(("fallocate", os.fstat(fd).st_ino, False))
+        if sum(event[0] == "fallocate" for event in events) > 1:
+            # The active journal took the last free space; the spare cannot allocate.
+            raise OSError(errno.ENOSPC, "synthetic spare allocation full")
+        native_fallocate(fd, offset, length)
+
+    monkeypatch.setattr(os, "fsync", fsync)
+    monkeypatch.setattr(os, "posix_fallocate", fallocate)
+    journal = physical(directory, spares=1)
+    try:
+        active = (directory / "boot-one.ejl").stat().st_ino
+        assert not journal.spares_ready
+        # fallocate(active) -> fsync(active) -> fsync(directory) before any spare work.
+        assert events[:3] == [
+            ("fallocate", active, False),
+            ("fsync", active, False),
+            ("fsync", directory_inode, True),
+        ]
+        constructed = len(events)
+        record = safety_record()
+        journal.reserve(record)
+        assert events[constructed:] == [("fsync", active, False)]
+        assert ej_chain_verify(journal.read_bytes()).verified
     finally:
         journal.close()
 
@@ -303,7 +379,13 @@ def test_short_writes_are_completed_before_a_successful_reservation(
 
 @pytest.mark.parametrize(
     "record",
-    [ordinary_record(), safety_record(origin=GateOrigin.AI), safety_record(safety_exit=False)],
+    [
+        ordinary_record(),
+        safety_record(origin=GateOrigin.AI),
+        safety_record(safety_exit=False),
+        non_reducing_exit(),
+    ],
+    ids=["entry", "ai-exit", "not-safety", "non-reducing-excess-close"],
 )
 def test_entries_and_every_ai_action_never_fall_back(record: DispatchRecord) -> None:
     database = FaultSink("DB")
@@ -459,3 +541,143 @@ def test_real_single_writer_queue_timeout_allows_late_db_commit_without_a_second
         finally:
             release.set()
             owner.close()
+
+
+def test_emergency_claim_is_exclusive_and_a_reloaded_dispatch_is_already_handed(
+    tmp_path: Path,
+) -> None:
+    directory = private_directory(tmp_path)
+    journal = physical(directory)
+    record = safety_record()
+    try:
+        with pytest.raises(JournalConflictError, match="UNRESERVED"):
+            journal.claim_sent(record)
+        journal.reserve(record)
+        assert journal.handed(record.key) is False
+        assert journal.claim_sent(record) is True
+        sent = journal.read_bytes()
+        assert journal.claim_sent(record) is False
+        assert journal.handed(record.key) is True
+        assert journal.read_bytes() == sent
+        assert [row.kind.value for row in ej_chain_verify(sent).rows] == ["INTENT", "DISPATCH"]
+    finally:
+        journal.close()
+    reopened = physical(directory)
+    try:
+        # A restart re-issues the same deterministic key: reserve is idempotent, but the
+        # reloaded DISPATCH row means ALREADY_HANDED, never a second send.
+        reopened.reserve(record)
+        assert reopened.claim_sent(record) is False
+        assert reopened.read_bytes() == sent
+    finally:
+        reopened.close()
+
+
+def test_volatile_claim_is_exclusive_and_safety_only() -> None:
+    volatile = VolatileJournal()
+    record = safety_record(journal_source="VOLATILE")
+    with pytest.raises(JournalConflictError, match="UNRESERVED"):
+        volatile.claim_sent(record)
+    volatile.reserve(record)
+    assert volatile.claim_sent(record) is True
+    assert volatile.claim_sent(record) is False
+    assert volatile.handed(record.key) is True
+    with pytest.raises(JournalConflictError, match="VOLATILE_SAFETY_RECORD_REQUIRED"):
+        volatile.claim_sent(safety_record(1, journal_source="VOLATILE", safety_exit=False))
+
+
+def test_chain_claim_is_exclusive_and_uses_only_the_selected_sink() -> None:
+    database = FaultSink("DB")
+    emergency = FaultSink("EMERGENCY")
+    selected = chain(database, emergency, VolatileJournal())
+    record = safety_record(journal_source="DB")
+    with pytest.raises(JournalConflictError, match="UNRESERVED"):
+        selected.claim_sent(record)
+    selected.reserve(record)
+    assert selected.claim_sent(record) is True
+    assert selected.claim_sent(record) is False
+    assert database.calls == ["reserve", "claim_sent"]
+    assert emergency.calls == []
+    entry = ordinary_record(1)
+    selected.reserve(entry)
+    database.fail = "claim_sent"
+    with pytest.raises(SinkFailureError, match="JOURNAL_CHAIN_UNAVAILABLE"):
+        selected.claim_sent(entry)
+    assert emergency.calls == []
+
+
+def test_key_sent_through_the_emergency_journal_before_a_restart_is_already_handed_after(
+    tmp_path: Path,
+) -> None:
+    directory = private_directory(tmp_path)
+    unavailable = FaultSink("DB")
+    unavailable.fail = "reserve"
+    journal = physical(directory)
+    record = safety_record(journal_source="DB")
+    try:
+        first = chain(unavailable, journal, VolatileJournal())
+        first.reserve(record)
+        assert first.selected_record(record.key).journal_source == "EMERGENCY"
+        assert first.claim_sent(record) is True
+    finally:
+        journal.close()
+    database = FaultSink("DB")
+    reopened = physical(directory)
+    try:
+        # core.db is writable again; the deterministic key re-reserves there as CREATED.
+        second = chain(database, reopened, VolatileJournal())
+        second.reserve(record)
+        assert second.selected_record(record.key).journal_source == "DB"
+        assert second.claim_sent(record) is False
+        assert "claim_sent" not in database.calls
+        assert database.sent == set()
+    finally:
+        reopened.close()
+
+
+def test_rc_ft23_full_core_db_claims_a_safety_exit_once_through_the_emergency_journal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real DbJournal on a full core.db: the protective exit is still claimed exactly once."""
+    directory = tmp_path / "db"
+    directory.mkdir()
+    owner = WriterThread(
+        core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000)
+    )
+    journal = physical(private_directory(tmp_path))
+    events: list[str] = []
+    native_execute = WriterConnection.execute
+
+    def full(self: WriterConnection, sql: str, params: object = ()) -> object:
+        if sql.lstrip().upper().startswith(("INSERT", "UPDATE")):
+            error = sqlite3.OperationalError("database or disk is full")
+            error.sqlite_errorcode = sqlite3.SQLITE_FULL
+            raise error
+        return native_execute(self, sql, params)  # type: ignore[arg-type]
+
+    try:
+        database = DbJournal(owner, timeout_ms=500)
+        selected = JournalChain(
+            database,
+            journal,
+            VolatileJournal(),
+            ManualClock(1_000_000_000),
+            db_retry_s=30,
+            emergency_open=False,
+            observe=lambda event, _record: events.append(event),
+        )
+        record = safety_record(journal_source="DB")
+        with monkeypatch.context() as patch:
+            patch.setattr(WriterConnection, "execute", full)
+            selected.reserve(record)
+            assert selected.selected_record(record.key).journal_source == "EMERGENCY"
+            assert selected.claim_sent(record) is True
+            assert selected.claim_sent(record) is False
+        assert events == ["DB_DEGRADED", "AUDIT_EXIT_VIA_JOURNAL"]
+        replay = ej_replay(journal.read_bytes())
+        assert [item.marked_sent for item in replay.dispatches] == [True]
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(0,)]
+        assert database.handed(record.key) is False
+    finally:
+        journal.close()
+        owner.close()

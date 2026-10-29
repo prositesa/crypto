@@ -7,11 +7,13 @@ from hashlib import sha256
 from typing import TypedDict
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.risk.engine_support import EngineCase, entry_case
 from tests.unit.risk.test_memory_store import _case as legacy_case
 from tests.unit.risk.test_memory_store import _repo as legacy_repo
-from tests.unit.risk.test_paper_native_inputs import native_source, paper_native_case
+from tests.unit.risk.test_paper_native_inputs import native_source
+from tests.unit.risk.test_paper_native_inputs import paper_native_case as _source_paper_native_case
 from tests.unit.sim import frame
 from trader.adapters.paper.state import capture_engine, restore_engine
 from trader.risk import memory_store
@@ -79,6 +81,12 @@ from trader_domain.venues import VenueId
 
 D = Decimal
 RELEASE = "c" * 64
+
+
+def paper_native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> EngineCase:
+    """Fix the original memory-fixture reservation identity before any calculation."""
+    case = _source_paper_native_case(source, serial=serial)
+    return (*case[:5], replace(case[5], reservation_id=f"memory-{serial}"))
 
 
 def native_context(case: EngineCase, *, record_prev_hash: str = GENESIS_HASH) -> DecisionContextV3:
@@ -173,7 +181,9 @@ def pending_native_source(
     )
     accepted = core.accept(request)
     assert accepted.executed_quantity == 0
-    binding = OrderBinding(RiskBook.PAPER, spec.original.key, accepted.order_id, request.client_id)
+    binding = OrderBinding(
+        RiskBook.PAPER, spec.original.key, spec.original.trade_ref, request.client_id
+    )
     dispatch_event = ReservationEvent(
         ReservationEventKind.DISPATCH, "PUBLIC-NATIVE-DISPATCH", binding, None, "a" * 64
     )
@@ -276,6 +286,7 @@ def pending_native_source(
             ),
         ),
         reservation_ledger=ledger,
+        registered_authorities=dict(original.cut.inputs.registered_authorities),
         prices=tuple(
             row.model_copy(update={"utc_ns": clock.now_utc_ns()})
             for row in original.cut.inputs.prices
@@ -286,13 +297,17 @@ def pending_native_source(
         ),
     )
     inputs = PaperFinancialInputs.model_validate(fields, strict=True)
+    assert inputs.registered_authorities == original.cut.inputs.registered_authorities
     cut = derive_financial(original.policy, original.cut, transition, inputs)
-    source = NativePaperSource(
-        version=1,
-        cut_json=encode_financial(cut).decode("utf-8"),
-        policy_json=encode_financial(original.policy).decode("utf-8"),
+    return (
+        NativePaperSource(
+            version=1,
+            cut_json=encode_financial(cut).decode("utf-8"),
+            policy_json=encode_financial(original.policy).decode("utf-8"),
+        ),
+        ledger.items[0],
+        first,
     )
-    return source, ledger.items[0], first
 
 
 def test_actual_native_v3_canonical_replay_and_h1_keep_original_sources() -> None:
@@ -346,20 +361,49 @@ def _legacy_capture(
     )
 
 
+def _assert_native_cash_boundary_refusal(
+    error: ValidationError, *, prefix: tuple[str, ...]
+) -> None:
+    """Pin the first legacy native-account boundary, never an unrelated ValueError."""
+    root = (*prefix, "inputs", "accounts", 0)
+    legacy = "function-after[_one_venue_one_of_each(), AccountState]"
+    native = "function-after[_one_venue_one_of_each(), PaperAccountState]"
+    balances = ("wallet_balance", "margin_balance", "available_balance")
+    expected = (
+        {((*root, legacy, "pools", 0, field), "exact_decimal") for field in balances}
+        | {
+            ((*root, legacy, field), "extra_forbidden")
+            for field in ("native_version", "source_sha256")
+        }
+        | {
+            ((*root, native, "pools", 0, field, part), "tuple_type")
+            for field in balances
+            for part in ("dimensions", "nodes")
+        }
+    )
+    details = error.errors(include_input=False)
+    assert len(details) == len(expected) == 11
+    assert {(tuple(row["loc"]), row["type"]) for row in details} == expected
+
+
 @pytest.mark.parametrize("version", [1, 2])
 def test_direct_legacy_readers_and_captures_refuse_native_data(version: int) -> None:
     case = paper_native_case()
     context = native_context(case)
+    assert context.payload.decision.inputs == case[1]
+    assert case[1].native_paper is not None
     policy = replace(case[5], guard=None, reference_equity=None)
-    with pytest.raises(ValueError, match="native PAPER inputs require decision context v3"):
+    with pytest.raises(ValidationError) as capture_refusal:
         _legacy_capture(version, case, policy)
+    _assert_native_cash_boundary_refusal(capture_refusal.value, prefix=())
     original = plain_object(context.payload.decision)
     original["version"] = 1
     if version == 1:
         digest = content_hash(original)
         document = {"payload": original, "context_hash": digest}
-        with pytest.raises(ValueError, match="native PAPER inputs require decision context v3"):
+        with pytest.raises(ValidationError) as decode_refusal:
             DecisionContext.from_bytes(canonical_bytes(document), expected_context_hash=digest)
+        _assert_native_cash_boundary_refusal(decode_refusal.value, prefix=("payload",))
     else:
         legacy_case = entry_case()
         legacy = capture_decision_context(
@@ -378,10 +422,11 @@ def test_direct_legacy_readers_and_captures_refuse_native_data(version: int) -> 
         legacy_payload["decision"] = original
         digest = content_hash(legacy_payload)
         legacy_document["context_hash"] = digest
-        with pytest.raises(ValueError, match="native PAPER inputs require decision context v3"):
+        with pytest.raises(ValidationError) as decode_refusal:
             DecisionContextV2.from_bytes(
                 canonical_bytes(legacy_document), expected_context_hash=digest
             )
+        _assert_native_cash_boundary_refusal(decode_refusal.value, prefix=("payload", "decision"))
 
 
 @pytest.mark.parametrize("version", [0, 1, 4, True, "3"])

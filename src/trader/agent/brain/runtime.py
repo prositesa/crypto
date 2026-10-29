@@ -4,16 +4,22 @@ Only the privileged native listener supplies sessions. Transport/charter/scanner
 ports are trusted composition seams, not authentication attestations. Production
 composition supplies no charter callback until its real SAFE BOX owner exists.
 No model/account selection by a runner, implicit retry, order or risk authority.
+The active account comes only from the journal's AccountBook (BrainAdmin writes).
+Admin relay frames (sign-in, sign-out) wait in memory for the CURRENT runner only;
+a pasted code is never journaled, logged or kept after its frame is sent.
 """
 
 from __future__ import annotations
 
 import asyncio
 import heapq
+from collections import deque
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Final, Protocol
+from urllib.parse import urlsplit
 
+from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError, CallBudget
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
@@ -24,10 +30,8 @@ from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
 from trader_domain.brain_outputs import Abstain, Parsed
 from trader_domain.brain_records import (
-    AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
-    BrainAdminRecord,
     CheckStatus,
     DisabledReason,
     ProviderBookState,
@@ -35,8 +39,9 @@ from trader_domain.brain_records import (
     SecurityEventKind,
     SecurityEventRecord,
 )
-from trader_domain.brain_specs import ProviderSpec, model_accepted
+from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
 from trader_domain.brain_wire import (
+    SIGNIN_FINAL_STATES,
     BrainCallRequest,
     BrainCallResult,
     BrainReason,
@@ -47,6 +52,12 @@ from trader_domain.brain_wire import (
     LinkVerb,
     ProviderStatusReport,
     RunnerHello,
+    SignInCancel,
+    SignInCode,
+    SignInEvent,
+    SignInStart,
+    SignInState,
+    SignOut,
     StateEffect,
 )
 from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
@@ -60,6 +71,9 @@ if TYPE_CHECKING:
 
 _FAULT_TRIP = 3
 _MODEL_KEY_FIELDS = 2
+_RELAY_VERBS: Final = frozenset(
+    {LinkVerb.SIGNIN_START, LinkVerb.SIGNIN_CODE, LinkVerb.SIGNIN_CANCEL, LinkVerb.SIGNOUT}
+)
 
 # AMENDMENT6 moves brn peers30 above the unchanged provider CLI uid table.
 RUNNER_UID_OF = MappingProxyType({provider: uid + 30 for provider, uid in UID_OF.items()})
@@ -118,6 +132,33 @@ class _Pending:
     check: OutputCheck | None
 
 
+@dataclass(slots=True, repr=False)
+class _SignIn:
+    session_id: str
+    provider_id: ProviderId
+    account_id: str
+    runner: Session
+    state: SignInState
+    url: str | None = None
+    user_code: str | None = None
+    needs_paste: bool = False
+    expires_utc_ns: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SignInView:
+    """What the portal may see of one sign-in: never the code, the PTY or a token."""
+
+    session_id: str
+    provider_id: ProviderId
+    account_id: str
+    state: SignInState
+    url: str | None
+    user_code: str | None
+    needs_paste: bool
+    expires_utc_ns: int | None
+
+
 def _request(value: object) -> BrainCallRequest:
     if type(value) is not BrainCallRequest:
         raise RuntimeRefusedError("NATIVE_V1_REQUEST_REQUIRED")
@@ -155,6 +196,8 @@ class BrainRuntime:
         self._queue: list[tuple[int, int, str, _Queued]] = []
         self._queued: set[str] = set()
         self._pending: dict[str, _Pending] = {}
+        self._outbox: deque[tuple[Session, LinkFrame]] = deque()
+        self._signins: dict[str, _SignIn] = {}
         self._wake = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
         self._closed = False
@@ -327,6 +370,9 @@ class BrainRuntime:
             del self._sessions[session.provider_id]
             self._reports.pop(session.provider_id, None)
             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
+            # Relay frames and sign-ins are bound to this runner; a new one starts over.
+            self._outbox = deque(row for row in self._outbox if row[0] is not session)
+            self._signins = {k: v for k, v in self._signins.items() if v.runner is not session}
             # An uncertain in-flight call keeps its durable slot until its deadline.
             self._wake.set()
 
@@ -352,16 +398,188 @@ class BrainRuntime:
         self._wake.set()
 
     def _activation(self, provider: ProviderId, account: str) -> tuple[str, int]:
-        events = [
-            (entry.record_hash, entry.record)
-            for entry in self.journal.replay()
-            if isinstance(entry.record, BrainAdminRecord)
-            and entry.record.provider_id is provider
-            and entry.record.verb is AdminVerb.ACCOUNT_ACTIVATE
-        ]
-        if not events or events[-1][1].account_id != account:
+        book = AccountBook.of(self.journal)
+        current = book.current(provider, self.clock.now_utc_ns())
+        row = book.account(provider, account)
+        if (
+            current is None
+            or current.account_id != account
+            or (row is not None and row.removed_utc_ns is not None)
+        ):
             raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
-        return events[-1][0], len(events)
+        return current.record_hash, current.generation
+
+    # --- B7 admin effects: called by BrainAdmin only AFTER its durable BRAIN_ADMIN ---
+
+    def runner_session(self, provider: ProviderId) -> Session:
+        session = self._sessions.get(provider)
+        if not self.available or session is None:
+            raise RuntimeRefusedError("RUNNER_UNAVAILABLE")
+        return session
+
+    def wake(self) -> None:
+        self._wake.set()
+
+    def account_switched(self, provider: ProviderId) -> None:
+        """A recorded switch changes the context; every canary of the provider re-runs."""
+        self._canaries = {row for row in self._canaries if row[0] is not provider}
+        self._wake.set()
+
+    def set_account_state(
+        self, provider: ProviderId, account: str, state: ProviderBookState
+    ) -> None:
+        self._set_state(provider, account, state)
+
+    def _relay(self, session: Session, frame: LinkFrame) -> None:
+        if type(frame) is not LinkFrame or frame.verb not in _RELAY_VERBS:
+            raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+        self._outbox.append((session, frame))
+        self._wake.set()
+
+    def check_signin_start(self, provider: ProviderId) -> Session:
+        session = self.runner_session(provider)
+        if any(
+            view.provider_id is provider and view.state not in SIGNIN_FINAL_STATES
+            for view in self._signins.values()
+        ):
+            raise RuntimeRefusedError("SIGNIN_REFUSED")
+        return session
+
+    def signin_start(self, session_id: str, provider: ProviderId, account: str) -> None:
+        session = self.check_signin_start(provider)
+        frame = LinkFrame(
+            LinkVerb.SIGNIN_START, SignInStart(session_id=session_id, account_id=account)
+        )
+        self._signins = {k: v for k, v in self._signins.items() if v.provider_id is not provider}
+        self._signins[session_id] = _SignIn(
+            session_id, provider, account, session, SignInState.STARTING
+        )
+        self._set_state(provider, account, ProviderBookState.SIGNING_IN)
+        self._relay(session, frame)
+
+    def _open_signin(self, provider: ProviderId, session_id: str) -> _SignIn:
+        view = self._signins.get(session_id)
+        if (
+            not self.available
+            or view is None
+            or view.provider_id is not provider
+            or view.state in SIGNIN_FINAL_STATES
+            or self._sessions.get(provider) is not view.runner
+        ):
+            raise RuntimeRefusedError("SIGNIN_REFUSED")
+        return view
+
+    def check_signin_code(self, provider: ProviderId, session_id: str, code: str) -> str:
+        """Pure precheck; the code is only compared with the spec's pattern."""
+        view = self._open_signin(provider, session_id)
+        spec = self._specs.get(provider)
+        if (
+            view.state is not SignInState.WAITING_USER
+            or not view.needs_paste
+            or spec is None
+            or type(code) is not str
+            or not paste_code_accepted(spec, code)
+        ):
+            raise RuntimeRefusedError("SIGNIN_REFUSED")
+        return view.account_id
+
+    def signin_code(self, provider: ProviderId, session_id: str, code: str) -> None:
+        self.check_signin_code(provider, session_id, code)
+        view = self._open_signin(provider, session_id)
+        frame = LinkFrame(LinkVerb.SIGNIN_CODE, SignInCode(session_id=session_id, code=code))
+        view.state, view.needs_paste = SignInState.CODE_SUBMITTED, False
+        self._relay(view.runner, frame)
+
+    def signin_account(self, provider: ProviderId, session_id: str) -> str:
+        return self._open_signin(provider, session_id).account_id
+
+    def signin_cancel(self, provider: ProviderId, session_id: str) -> None:
+        view = self._open_signin(provider, session_id)
+        self._finish_signin(view, SignInState.CANCELLED)
+        self._relay(
+            view.runner, LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=session_id))
+        )
+
+    def signout(self, provider: ProviderId, account: str) -> None:
+        session = self.runner_session(provider)
+        self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
+        self._set_state(provider, account, ProviderBookState.SIGN_IN_NEEDED)
+        self._relay(session, LinkFrame(LinkVerb.SIGNOUT, SignOut(account_id=account)))
+
+    def signin_view(self, session_id: str) -> SignInView | None:
+        view = self._signins.get(session_id)
+        if view is None:
+            return None
+        return SignInView(
+            view.session_id,
+            view.provider_id,
+            view.account_id,
+            view.state,
+            view.url,
+            view.user_code,
+            view.needs_paste,
+            view.expires_utc_ns,
+        )
+
+    def _finish_signin(self, view: _SignIn, state: SignInState) -> None:
+        view.state, view.url, view.user_code, view.needs_paste = state, None, None, False
+        self._set_state(
+            view.provider_id,
+            view.account_id,
+            ProviderBookState.CHECKING
+            if state is SignInState.DONE_OK
+            else ProviderBookState.SIGN_IN_NEEDED,
+        )
+
+    def signin_event(self, session: Session, event: SignInEvent) -> None:
+        """Called only by the native listener for its kernel-checked current runner."""
+        if self._sessions.get(session.provider_id) is not session or type(event) is not SignInEvent:
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        native = SignInEvent.model_validate(
+            {name: getattr(event, name) for name in SignInEvent.model_fields}, strict=True
+        )
+        view = self._signins.get(native.session_id)
+        if (
+            view is None
+            or view.runner is not session
+            or (view.provider_id, view.account_id) != (native.provider_id, native.account_id)
+            or view.state in SIGNIN_FINAL_STATES
+        ):
+            raise RuntimeRefusedError("SIGNIN_EVENT_REFUSED")
+        spec = self._specs.get(session.provider_id)
+        if native.url is not None and (
+            spec is None or urlsplit(native.url).hostname not in spec.login_url_hosts
+        ):
+            # The portal never sees a URL outside the provider spec's exact host allow-list.
+            self.security(
+                SecurityEventKind.SIGNIN_URL_REFUSED,
+                uid=session.peer_uid,
+                provider=session.provider_id,
+            )
+            self._finish_signin(view, SignInState.FAILED)
+            self._relay(
+                session,
+                LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=view.session_id)),
+            )
+            return
+        if native.state in SIGNIN_FINAL_STATES:
+            self._finish_signin(view, native.state)
+            return
+        view.state, view.url, view.user_code = native.state, native.url, native.user_code
+        view.needs_paste, view.expires_utc_ns = native.needs_paste, native.expires_utc_ns
+
+    async def _flush(self) -> None:
+        while self._outbox:
+            session, frame = self._outbox.popleft()
+            if self._sessions.get(session.provider_id) is not session:
+                continue
+            try:
+                await session.channel.send(frame)
+            except (OSError, RuntimeError, TimeoutError):
+                target = getattr(frame.body, "session_id", None)
+                view = None if target is None else self._signins.get(target)
+                if view is not None and view.state not in SIGNIN_FINAL_STATES:
+                    self._finish_signin(view, SignInState.FAILED)
 
     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         if not self.available or type(job) is not BrainJob:
@@ -558,6 +776,7 @@ class BrainRuntime:
         try:
             while not self._closed:
                 self._wake.clear()
+                await self._flush()
                 now = self.clock.now_utc_ns()
                 self._expire(now)
                 retained = []
@@ -714,20 +933,42 @@ class BrainRuntime:
         disabled: DisabledReason | None = None,
         faults: int = 0,
     ) -> None:
+        self._set_state(
+            result.provider_id,
+            result.account_id,
+            state,
+            until=until,
+            disabled=disabled,
+            cause=result.reason,
+            faults=faults,
+        )
+
+    def _set_state(
+        self,
+        provider: ProviderId,
+        account: str,
+        state: ProviderBookState,
+        *,
+        until: int | None = None,
+        disabled: DisabledReason | None = None,
+        cause: BrainReason | None = None,
+        faults: int = 0,
+    ) -> None:
+        """One PROVIDER_STATE record per TRANSITION, never one per failure or admin repeat."""
         self.book.rebuild()
-        old = self.book.state_record(result.provider_id, result.account_id)
+        old = self.book.state_record(provider, account)
         if old is not None and old.state is state:
             return
         self.journal.append(
             ProviderStateRecord(
                 at_utc_ns=self.clock.now_utc_ns(),
-                provider_id=result.provider_id,
-                account_id=result.account_id,
+                provider_id=provider,
+                account_id=account,
                 previous=None if old is None else old.state,
                 state=state,
                 until_utc_ns=until,
                 disabled_reason=disabled,
-                cause=result.reason,
+                cause=cause,
                 consecutive_faults=faults,
             )
         )
@@ -805,6 +1046,8 @@ class BrainRuntime:
             self._refuse(pending.queued, "CORE_STOPPED")
         self._queue.clear()
         self._pending.clear()
+        self._outbox.clear()
+        self._signins.clear()
         self._sessions.clear()
         self._reports.clear()
         self._canaries.clear()

@@ -1,0 +1,79 @@
+{
+  "status": "UNAVAILABLE_BOUNDED_SEARCH",
+  "native": 0,
+  "source_edits": 0,
+  "testing_report_section": "7 FM-01..FM-16",
+  "report_path": null,
+  "report_sha256": null,
+  "checked": [
+    ".cache/p5-design complete122filename inventory including testing/raw, testing/hyp",
+    ".cache/p5-design/testing: bench_oms_stateful.py +hyp +raw captures only",
+    "primary docs and _wf report filenames/text",
+    ".cache/research marketklines",
+    ".cache/design Phase3/publiccaptures",
+    "canonical cache targeted FM01/FM16 report text excluding sourcearchives/runs/worktrees/credentials/transcripts/memory"
+  ],
+  "remaining_logical_reference": ".cache/p5-design/PLAN.md:1610,1617 testing report section7; raw captures 2026-10-15 11:25UTC",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "closed_bar_contract": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "lines": "987-994",
+    "order": [
+      "stop before take-profit",
+      "entry fill then its stop",
+      "gap beyond trigger at bar open",
+      "liquidation before stop if mark crosses first",
+      "funding at funding times"
+    ],
+    "required_flag": "gap_replay = true",
+    "partial_minute_chronology": "NOT_DEFINED_IN_SECTION8",
+    "midnight_or_tie_acceptance_in_FM_report": "UNKNOWN_REPORT_UNAVAILABLE"
+  },
+  "actual_source": {
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader_domain\\paper_gap.py": {
+      "sha256": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d"
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader\\adapters\\paper\\gap_replay.py": {
+      "sha256": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5"
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\paper\\test_gap_replay.py": {
+      "sha256": "dd79edffa74cfb65191ba3aebbe35cfabf04b21a6ef850dfbfcac61cc7cda310"
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\paper\\README.md": {
+      "sha256": "2e3e6c7f4936a75a35ca2afeb5178906a41d5713e3906b90e3ddae59becbab7d"
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader_domain\\venue_core.py": {
+      "sha256": "6757632cd64a30cef79d783a91304237698218af48ba779e3bf40ba2c2c66bf4"
+    }
+  },
+  "fixtures": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\testing\\raw\\depth_btcusdt.json": {
+      "exists": true,
+      "sha256": "c60eecfafc09b60d0337a70ab463fa4a5e2a73b6f944d1fe017ef1146ec2f7ca",
+      "kind": "existing public trimmed capture source, not gap replay golden"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\testing\\raw\\agg_btcusdt.json": {
+      "exists": true,
+      "sha256": "23ef870b10fdd206390d032a1ba541ffbcf3707f3232012cf9bd919c34356598",
+      "kind": "existing public trimmed capture source, not gap replay golden"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\testing\\raw\\agg_xauusdt.json": {
+      "exists": true,
+      "sha256": "42919b58ddea9b8ee97c78267c5b7e517f3d2c56641291e28894cb6aaa1f7785",
+      "kind": "existing public trimmed capture source, not gap replay golden"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\testing\\raw\\agg_btcusd_perp.json": {
+      "exists": true,
+      "sha256": "58c1876e0776283a725f057a321cae2e74432be29ddfc91eb031e8f8da4f17ac",
+      "kind": "existing public trimmed capture source, not gap replay golden"
+    }
+  },
+  "observations": [
+    "PaperGapHistoryLoader is aligned closed historical input only; source doc explicitly leaves adverse matching/funding/settlement consumer dependencies",
+    "PaperGapRange exchange UTC, half-open whole minutes, retains actual last-processed cut; does not claim partial minute or full restart replay",
+    "PaperGapBar contract KlineBar +price-only MarkPriceBar; PaperGapHistory complete contiguous window+bars",
+    "Existing CoreFill fields include utc_ns/model_version/calibration/liquidation_reason/liquidation_price_source but no gap_replay field on inspected source",
+    "No matching gap/paper golden fixture filename under tests/fixtures; current test_gap_replay.py is loader validation not financial catch-up golden",
+    "tests/unit/paper/README.md calls captures/tests synthetic component evidence and leaves full FM/phase acceptance open; this is not substitute for missing report"
+  ]
+}

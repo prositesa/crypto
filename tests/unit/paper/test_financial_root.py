@@ -75,6 +75,12 @@ from trader_domain.venues import InstrumentKey, VenueId
 D = Decimal
 
 
+def expected_up8(amount: Fraction) -> Fraction:
+    """The original GR1 adverse grid, computed with independent integer arithmetic."""
+    scaled = amount * 100_000_000
+    return Fraction(-(-scaled.numerator // scaled.denominator), 100_000_000)
+
+
 class FinancialInputs:
     """Declared test observations, never a producer of native risk authority."""
 
@@ -668,7 +674,10 @@ def test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_sto
             assert pending.leg.contract_size is None
             assert cut.pools[0].pending_margin == 105
             facts = PaperFinancialAccount(repo, policy).guard(None).venues[VenueId.OKX]
-            assert facts.open_at_risk_usd == D("152.07")
+            assert policy.ceilings.f_v[scope.venue_id] == D("0.0006")
+            assert policy.ceilings.slippage_allowance == D("0.002")
+            expected_risk = Fraction(10) * (15 + Fraction(6, 10_000) * 195 + Fraction(2, 1000) * 90)
+            assert Fraction(facts.open_at_risk_usd) == expected_up8(expected_risk)
             saved = encode_financial(cut)
             restored = PaperRepository(r.owner, financial_policy=policy, financial_source=source)
             assert encode_financial(PaperFinancialAccount(restored, policy).capture()) == saved

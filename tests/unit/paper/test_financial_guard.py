@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from decimal import Decimal
+from decimal import Context, Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -17,10 +17,13 @@ from tests.unit.paper.test_financial_root import (
     financial_rig,
     open_position,
 )
+from trader.store.audit_db import AuditLog
+from trader.store.repos.events import Outbox
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import Side
 from trader_domain.paper_financial import (
     FinancialError,
+    PaperCashScalarUnavailableError,
     PaperFinancialCut,
     PaperIntentFinancial,
     PaperPoolPrice,
@@ -298,5 +301,79 @@ def test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units
             assert encode_financial(f.account().capture()) == before
             assert len(f.source.ledger.items[0].events) == 1
             assert f.source.ledger.items[0].events[0].kind.value == "DISPATCH"
+
+    asyncio.run(scenario())
+
+
+def assert_cash_metadata_refusals(encoded: bytes) -> None:
+    for field, value in (
+        ("root_sha256", "f" * 64),
+        ("unit", "USDT"),
+        ("utc_ns", json.loads(encoded)["inputs"]["utc_ns"] + 1),
+    ):
+        body = json.loads(encoded)
+        body["pools"][0]["available_cash_terms"][field] = value
+        with pytest.raises((FinancialError, ValidationError)):
+            decode_financial(canonical_bytes(body))
+
+
+def test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "exact-cash-parts", inverse=True, wallet="1", collateral="0.01"
+        ) as f:
+            req = order(f.r.settings.profiles[0])
+            f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=req.dispatch_key,
+                is_fast=False,
+                declared_stop=D(18000),
+            )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            cut = f.account().capture()
+            pool = cut.pools[0]
+            # Independent algebra: q*CS/(low*L) = 1/1900 under original Core400 math.
+            original_pending = Context(prec=400).divide(D(1), D(1900))
+            expected = Fraction(1) - Fraction(original_pending)
+            terms = pool.available_cash_terms
+            assert terms.fraction() == expected
+            assert pool.pending_margin == original_pending
+            assert terms.root_sha256 == cut.transition_sha256
+            assert terms.utc_ns == cut.inputs.utc_ns
+            assert {p.unit for p in terms.parts} == {"BTC"}
+            assert len(terms.parts) == 4
+            assert sum(p.component_id.startswith("SEED:") for p in terms.parts) == 1
+            assert all(len(p.native_amount.as_tuple().digits) <= 400 for p in terms.parts)
+            assert len(str(expected.numerator)) == 403
+            with pytest.raises(
+                PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+            ):
+                _ = pool.available_cash
+            facts = f.account().guard(None).venues[VenueId.BINANCE]
+            assert facts.equity_guard_usd == 20000
+            assert facts.open_at_risk_usd == D("16.88666667")
+            encoded = encode_financial(cut)
+            assert_cash_metadata_refusals(encoded)
+            payloads = [
+                e.payload
+                for e in Outbox(f.r.owner).read(after=0, limit=256)
+                if e.kind == "PAPER_FINANCIAL_V1"
+            ]
+            assert payloads[-1]["cut_json"] == encoded.decode("ascii")
+            f.r.owner.call(lambda w: AuditLog(w, f.r.clock).verify())
+            body = json.loads(encoded)
+            assert "available_cash" not in body["pools"][0]
+            assert "available_cash_terms" in body["pools"][0]
+            f.restart()
+            restored = f.account().capture()
+            assert encode_financial(restored) == encoded
+            assert restored.pools[0].available_cash_terms.fraction() == expected
+            rows = counts(f)
+            with pytest.raises(
+                PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+            ):
+                await f.r.venue.balances(deadline_ns=DEADLINE)
+            assert counts(f) == rows
 
     asyncio.run(scenario())

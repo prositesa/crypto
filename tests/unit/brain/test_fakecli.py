@@ -521,8 +521,9 @@ def test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config(tmp_pat
         "ready_fd": None,
     }
     assert Path(sys.executable).is_absolute()
+    assert LAUNCHER_MODE == 0o755
     if LINUX:
-        assert launcher.stat().st_mode & 0o777 == LAUNCHER_MODE
+        assert launcher.stat().st_mode & 0o777 == 0o755  # the plan's mode, not the constant
 
 
 def test_the_allow_list_is_the_base_environment_and_the_provider_names() -> None:
@@ -548,6 +549,7 @@ def test_the_allow_list_is_the_base_environment_and_the_provider_names() -> None
         (_AGY, "S01", {"sleep_s": -1}, "sleep_s has the wrong type"),
         (_AGY, "S01", {"sleep_s": True}, "sleep_s has the wrong type"),
         (_AGY, "S01", {"stderr_flood_bytes": 1.5}, "stderr_flood_bytes has the wrong type"),
+        (_AGY, "S01", {"stdout_flood_bytes": -1}, "stdout_flood_bytes has the wrong type"),
         (_AGY, "S01", {"raise_signal": 0}, "raise_signal has the wrong type"),
         (_AGY, "S18", {}, "waits to be stopped: give it a sleep_s"),
         (_AGY, "S11", {"sleep_s": 0}, "waits to be stopped: give it a sleep_s"),
@@ -616,6 +618,28 @@ def test_the_driver_refuses_a_config_write_fake_never_writes(
     config.write_text(json.dumps(body), encoding="utf-8")
     with pytest.raises(fake_cli.FakeConfigError):
         fake_cli.main(["fake_cli.py", "--config", str(config)])
+
+
+BAD_RAISE_SIGNALS: Final = (-15, "15", True) if LINUX else (-15, "15")
+"""``True`` runs on Linux only: on Windows ``os.kill(pid, 1)`` is a console CTRL_BREAK, which a
+driver that did not refuse it would send to every process of the console, the test runner too."""
+
+
+@pytest.mark.parametrize("value", BAD_RAISE_SIGNALS, ids=repr)
+def test_the_driver_refuses_a_raise_signal_that_is_no_signal_number(
+    tmp_path: Path, value: object
+) -> None:
+    """Run as its own process: a driver that did not refuse would signal or end its caller."""
+    places = _places(tmp_path)
+    launcher = write_fake(tmp_path, _AGY, "S01")
+    config = launcher.with_name(launcher.name + ".json")
+    body = json.loads(config.read_text(encoding="utf-8"))
+    body["behaviour"] = {"raise_signal": value}
+    config.write_text(json.dumps(body), encoding="utf-8")
+    run = _run(launcher, [], _env(_AGY, places), places.cwd, stdin=None)
+    assert run.returncode == 1
+    assert b"FakeConfigError: raise_signal must be a signal number" in run.stderr
+    assert run.stdout == b""
 
 
 def test_the_driver_refuses_a_fixture_that_is_not_a_process_run(tmp_path: Path) -> None:

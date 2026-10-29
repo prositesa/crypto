@@ -1866,7 +1866,7 @@ class _GateRun:
                 manual=context.manual,
                 fast=_NO_FAST
                 if context.fast is None
-                else _fast_budget_within(context.fast, self.intent, self.policy.fast_limits),
+                else fast_budget_within(context.fast, self.intent, self.policy.fast_limits),
             )
         except (AggregateError, BookError):
             self.codes.add(RiskCode.CALC_FAILURE)
@@ -1950,7 +1950,7 @@ class _GateRun:
         return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
 
 
-def _fast_budget_within(
+def fast_budget_within(
     budget: FastBudget, intent: TradeIntent, limits: FastLimits | None
 ) -> FastBudget:
     """The aggregate FAST budget (MV14) never looser than the user's FAST hard limits (OP2):

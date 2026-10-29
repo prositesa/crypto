@@ -8,6 +8,10 @@ stop). Their books are built by construction on one to three venues (``strategie
 of 10 to 1,000,000 USD, a multiplier coin, stale venues) and judged against the Fraction oracle
 of ``strategies.oracle_rows`` (P4 R7 rows from the raw facts); no engine helper supplies an
 expected value. The RK-T06 variant on three venues is in test_engine_evaluate.py.
+
+Phase 10 task OP2 appends its four properties at the end (the FAST share, the size factor, the
+LOWER_BOUND depth metamorphic and the kept leverage); its examples and boundary goldens are in
+test_op2_fast_budget.py.
 """
 
 import hashlib
@@ -32,6 +36,7 @@ from tests.unit.risk.input_support import (
     make_reservation,
     make_vau,
 )
+from tests.unit.risk.op2_support import authorised, with_partial_depth
 from tests.unit.risk.strategies import (
     CanaryDraw,
     CeilingDraw,
@@ -103,7 +108,14 @@ from trader_domain.risk_inputs import (
     VenueActivationFacts,
     VenueStateName,
 )
-from trader_domain.risk_intent import IntentAction, LiveStage, OrderKind, RiskBook, TradeIntent
+from trader_domain.risk_intent import (
+    AuthorityKind,
+    IntentAction,
+    LiveStage,
+    OrderKind,
+    RiskBook,
+    TradeIntent,
+)
 from trader_domain.risk_limits import LIMIT_FAMILIES, LimitSetStatus, RiskLimitSet, family_key
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_sizing import kelly_cap, kelly_start, kelly_terms
@@ -2163,3 +2175,114 @@ def test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account(
     crossed = 292 + usd <= 480
     assert (transition.state.trip(TripKind.TOTAL_LOSS) is not None) is crossed
     assert any(command.kind is KillCommand.FLATTEN for command in transition.commands) is crossed
+
+
+# --- Phase 10 task OP2 (.cache/p10-design/PLAN.md: "Properties added to P4's existing files") ---
+# The case is op2_support.authorised: engine_support.entry_case as an AI ENTER_LONG under a brain
+# PLAN (NORMAL) or ARMING (FAST) authority, with the FAST limits 0.5, 2 and 0.005. Expected values
+# come from Fraction oracles stated here (the step parity of a half, the guard's leverage line).
+
+_OP2_ENTRY: Final = Fraction("82760.00")
+_OP2_BEST_ASK: Final = Fraction("82784.40")
+_OP2_M_EFF: Final = Fraction("0.010")
+_OP2_APPROVED: Final = frozenset({VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED})
+
+
+def _op2_quantity(answer: GateAnswer) -> Fraction:
+    return Fraction(answer.verdict.approved_quantity or D(0))
+
+
+@settings(max_examples=mv_examples(4))
+@given(value=st.integers(min_value=1, max_value=200).map(lambda bp: D(bp).scaleb(-4)))
+@example(value=D("0.005"))
+@example(value=D("0.0001"))
+@example(value=D("0.02"))
+def test_op2_a_fast_approval_risks_at_most_half_of_the_normal_one(value: Decimal) -> None:
+    """OP2: for the same inputs, the FAST approved risk is at most 0.5 x the NORMAL approved risk
+    (the risk budget sets both sizes here; a half floored to the step never exceeds half of the
+    floored whole). A refusal approves nothing."""
+    normal = evaluate(*authorised(AuthorityKind.PLAN, value=format(value, "f")))
+    fast = evaluate(*authorised(AuthorityKind.ARMING, value=format(value, "f")))
+    if normal.approval is None:
+        assert normal.verdict.reason_codes == (RiskCode.SIZE_BELOW_MINIMUM,)
+    else:
+        assert normal.verdict.binding_constraint in {None, RiskCode.LIMIT_RISK_PER_TRADE}
+    assert _op2_quantity(fast) <= _op2_quantity(normal) / 2
+    normal_risk = Fraction(normal.verdict.max_loss_fraction or D(0))
+    fast_risk = Fraction(fast.verdict.max_loss_fraction or D(0))
+    assert fast_risk <= normal_risk / 2
+    event("fast refused" if fast.approval is None else "fast approved")
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    factor=st.integers(min_value=1, max_value=100).map(lambda pc: D(pc).scaleb(-2)),
+    registered=st.sampled_from((D(1), D("0.75"), D("0.5"))),
+)
+@example(factor=D(1), registered=D(1))
+@example(factor=D("0.01"), registered=D("0.5"))
+def test_op2_a_size_factor_below_one_never_enlarges_an_approval(
+    factor: Decimal, registered: Decimal
+) -> None:
+    """OP2: an approval with authority_size_factor f <= 1 is never larger than with 1."""
+    whole = evaluate(*authorised(registered_factor=registered, recorded_factor="1"))
+    part = evaluate(*authorised(registered_factor=registered, recorded_factor=format(factor, "f")))
+    assert _op2_quantity(part) <= _op2_quantity(whole)
+    event("shrunk" if _op2_quantity(part) < _op2_quantity(whole) else "unchanged")
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    bound=st.integers(min_value=1, max_value=400).map(lambda hundreds: D(hundreds * 100)),
+    extra=st.integers(min_value=0, max_value=400).map(lambda hundreds: D(hundreds * 100)),
+    exact_truth=st.booleans(),
+)
+@example(bound=D(5000), extra=D(0), exact_truth=True)
+@example(bound=D(500), extra=D(4500), exact_truth=False)
+def test_op2_lower_bound_metamorphic_more_true_depth_never_shrinks_an_approval(
+    bound: Decimal, extra: Decimal, exact_truth: bool
+) -> None:
+    """OP2 LOWER_BOUND: for any true depth D >= the lower bound d, approved(d) <= approved(D),
+    whether D is read exact or as a larger lower bound; and approved(d) never exceeds the cap
+    10% x d at the best ask (the bound is used as it is, never extrapolated)."""
+    low = evaluate(*with_partial_depth(authorised(), ask_usd=bound))
+    true = evaluate(*with_partial_depth(authorised(), ask_usd=bound + extra, exact=exact_truth))
+    assert _op2_quantity(low) <= _op2_quantity(true)
+    assert _op2_quantity(low) * _OP2_BEST_ASK <= Fraction(bound) / 10
+    event("depth binds" if low.verdict.binding_constraint is RiskCode.DEPTH_TOO_THIN else "free")
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    in_force=st.integers(min_value=1, max_value=10),
+    stop=st.integers(min_value=790, max_value=820).map(lambda hundreds: D(hundreds * 100)),
+)
+@example(in_force=5, stop=D(79000))
+@example(in_force=4, stop=D(79000))
+@example(in_force=3, stop=D(82000))
+def test_op2_the_kept_leverage_never_breaks_the_liquidation_rule_or_exceeds_l_hi(
+    in_force: int, stop: Decimal
+) -> None:
+    """OP2 item 6 (Q10): the FAST approval keeps the leverage in force or L*, with the same size
+    as without one; its liquidation lies at least the required distance away; and it never
+    exceeds L_hi, which is at most the family cap 5 and the guard's line
+    floor((1 - 4d) / (4d + m_eff)) for d = (entry - stop) / entry (B = 3, m_eff = 0.010)."""
+    protection = {
+        "stop": {"trigger_price": format(stop, "f"), "working_type": "MARK_PRICE"},
+        "take_profits": [],
+        "trailing": None,
+    }
+    plain = evaluate(*authorised(protection=protection))
+    kept = evaluate(*authorised(protection=protection, leverage_in_force=in_force))
+    assert plain.verdict.decision in _OP2_APPROVED, plain.verdict.reason_codes
+    assert kept.verdict.approved_quantity == plain.verdict.approved_quantity
+    leverage = kept.verdict.effective_leverage
+    assert leverage in {plain.verdict.effective_leverage, in_force}
+    d = (_OP2_ENTRY - Fraction(stop)) / _OP2_ENTRY
+    line = (1 - 4 * d) // (4 * d + _OP2_M_EFF)
+    assert leverage is not None
+    assert leverage <= min(5, line)
+    event("kept" if leverage == in_force != plain.verdict.effective_leverage else "L*")
+    distance, required = kept.verdict.liq_distance_fraction, kept.verdict.liq_required_fraction
+    assert required is not None
+    assert distance is None or distance >= required

@@ -3,9 +3,18 @@
 from collections.abc import Mapping
 from dataclasses import fields, is_dataclass
 from decimal import Decimal
-from typing import Literal, Protocol, Self
+from typing import Final, Literal, Protocol, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    field_validator,
+    model_validator,
+)
 
 from trader_domain.canonical_json import loads_strict
 from trader_domain.contract_family import QuantityUnit
@@ -13,7 +22,7 @@ from trader_domain.exchange_models import Side, WorkingType
 from trader_domain.exec_ids import DispatchKey, Ownership
 from trader_domain.paper_money import paper_decimal_text
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import canonical_json, plain_object
+from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
 from trader_domain.user_events import UserEvent
 from trader_domain.venue_core import (
     CoreAlgo,
@@ -26,6 +35,8 @@ from trader_domain.venue_core import (
 from trader_domain.venue_models import AlgoType, Text, VenueAlgo, VenueFill, VenueOrder, VenueScope
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey
+
+PAPER_GAP_FORMAT: Final = 2
 
 Money = Decimal
 Count = StrictInt
@@ -40,6 +51,7 @@ Operation = Literal[
     "LEVERAGE",
     "MARGIN_TYPE",
     "FUNDING",
+    "GAP_REPLAY",
 ]
 ReplyKind = Literal["NONE", "ORDER", "ALGO", "CONFIG", "INCOME"]
 
@@ -48,6 +60,13 @@ class _Facts(BaseModel):
     model_config = ConfigDict(
         extra="forbid", frozen=True, strict=True, revalidate_instances="always", allow_inf_nan=False
     )
+
+    @field_validator("format_version", mode="before", check_fields=False)
+    @classmethod
+    def native_format(cls, value: object) -> object:
+        if type(value) is not int or value not in {1, 2}:
+            raise ValueError("native supported PAPER format version required")
+        return value
 
 
 class PaperIntentContext(_Facts):
@@ -129,7 +148,7 @@ class PaperDelivery(_Facts):
 
 
 class PaperState(_Facts):
-    format_version: Literal[1]
+    format_version: Literal[1, 2]
     fill_model_version: Literal[1]
     calibration: Literal["UNCALIBRATED"]
     scope: VenueScope
@@ -139,6 +158,10 @@ class PaperState(_Facts):
 
     @model_validator(mode="after")
     def own_scope(self) -> Self:
+        if self.format_version == 1 and any(
+            fill.gap_replay for engine in self.engines for fill in engine.fills
+        ):
+            raise ValueError("outage fill provenance requires PAPER state format2")
         if (
             self.scope.book is not RiskBook.PAPER
             or not self.engines
@@ -187,10 +210,11 @@ class PaperOrderFacts(_Facts):
 class PaperFillFacts(_Facts):
     fill: VenueFill
     utc_ns: StrictInt = Field(ge=0)
+    gap_replay: StrictBool = False
 
 
 class PaperTransition(_Facts):
-    format_version: Literal[1]
+    format_version: Literal[1, 2]
     scope: VenueScope
     operation_id: Text
     operation: Operation
@@ -214,6 +238,10 @@ class PaperTransition(_Facts):
 
     @model_validator(mode="after")
     def scope_matches(self) -> Self:
+        if self.format_version != self.state.format_version or (
+            self.operation == "GAP_REPLAY" and self.format_version != PAPER_GAP_FORMAT
+        ):
+            raise ValueError("transition and state format must bind explicit outage provenance")
         if self.scope != self.state.scope or self.scope.book is not RiskBook.PAPER:
             raise ValueError("transition is not this PAPER state")
         if any(row.fill.scope != self.scope for row in self.fills) or any(
@@ -270,6 +298,28 @@ def _derived_money_values(value: object) -> None:
             _derived_money_values(item)
 
 
+def _serialized_rows(value: JsonValue) -> list[JsonObject]:
+    if not isinstance(value, list) or any(not isinstance(row, dict) for row in value):
+        raise ValueError("complete serialized PAPER row list required")
+    return [row for row in value if isinstance(row, dict)]
+
+
+def _legacy_fill_payload(fill: JsonObject) -> None:
+    # Only the new false field has an exact old-format inverse. Never erase a
+    # true outage flag into an old unlabelled fill.
+    if fill.pop("gap_replay") is not False:
+        raise ValueError("outage fill cannot be represented by PAPER format1")
+
+
+def _legacy_state_payload(state: JsonObject) -> None:
+    for engine in _serialized_rows(state["engines"]):
+        for fill in _serialized_rows(engine["fills"]):
+            _legacy_fill_payload(fill)
+        for order in _serialized_rows(engine["orders"]):
+            for fill in _serialized_rows(order["fills"]):
+                _legacy_fill_payload(fill)
+
+
 def _canonical_model(value: BaseModel) -> bytes:
     kind = type(value)
     if (
@@ -283,7 +333,17 @@ def _canonical_model(value: BaseModel) -> bytes:
     fresh = kind.model_validate(dict(vars(value)), strict=True)
     _derived_money_values(fresh)
     raw = fresh.model_dump_json(warnings="error").encode("utf-8")
-    return canonical_json(plain_object(loads_strict(raw))).encode("ascii")
+    payload = plain_object(loads_strict(raw))
+    if isinstance(fresh, PaperState) and fresh.format_version == 1:
+        _legacy_state_payload(payload)
+    elif isinstance(fresh, PaperTransition) and fresh.format_version == 1:
+        state = payload["state"]
+        if not isinstance(state, dict):
+            raise ValueError("complete serialized PAPER state required")
+        _legacy_state_payload(state)
+        for fill in _serialized_rows(payload["fills"]):
+            _legacy_fill_payload(fill)
+    return canonical_json(payload).encode("ascii")
 
 
 def encode_state(value: PaperState) -> bytes:
@@ -457,7 +517,9 @@ def native_facts(
         )
         fills.extend(
             PaperFillFacts(
-                fill=project_fill(core.profile, row, index, core.orders), utc_ns=row.utc_ns
+                fill=project_fill(core.profile, row, index, core.orders),
+                utc_ns=row.utc_ns,
+                gap_replay=row.gap_replay,
             )
             for index, row in enumerate(core.fills, start=1)
         )

@@ -111,6 +111,7 @@ def test_every_execution_package_is_covered(root: str) -> None:
         "src/trader_domain/exec_ids.py",
         "src/trader_domain/venue_ports.py",
         "src/trader_domain/paper_financial.py",
+        "src/trader_domain/venue_gap.py",
     ],
 )
 def test_l0_execution_vocabulary_is_covered(label: str) -> None:

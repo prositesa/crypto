@@ -1,11 +1,13 @@
 """sbox.sock and root.sock on real Linux sockets with real kernel uids (SI5 server, rootsock).
 
 Peers are child processes with a real uid (scripts/linux_uid_peer_fixture.py); the server checks
-SO_PEERCRED at accept. A child only sends, so the reply bytes themselves are checked by the
-framing tests; here the effects are the dispatcher calls, the journal and the ledger rows.
+SO_PEERCRED at accept. A child only sends, so its effects are the dispatcher calls, the journal and
+the ledger rows; the replies core reads back are checked on a socketpair-backed lease.
 """
 
+import dataclasses
 import json
+import os
 import socket
 import sys
 import tempfile
@@ -28,8 +30,8 @@ from tests.safebox.gate.fakes import (
     reduce_close,
 )
 from trader_safebox import wire
-from trader_safebox.gate.admission import AcceptedConnection
-from trader_safebox.gate.journal import Journal, WriteKey, WriteState
+from trader_safebox.gate.admission import AcceptedConnection, Admission
+from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
 from trader_safebox.gate.rootsock import root_handlers, serve_root
 from trader_safebox.gate.server import (
     AcceptRefusals,
@@ -159,8 +161,8 @@ def test_the_protect_phase_resolves_covers_and_runs_b2_before_any_listen(tmp_pat
     journal = Journal(tmp_path, boot_id=BOOT_A, clock=FakeClock())
     unclear = WriteKey("BINANCE", "USD_M", "BTCUSDT", own_id("cls", 1))
     elsewhere = WriteKey("BYBIT", "BYBIT_LINEAR", "BTCUSDT", own_id("cls", 2))
-    journal.record(unclear, "r", WriteState.INTENT, cancel=False)
-    journal.record(elsewhere, "r", WriteState.FAULT, cancel=False)
+    journal.record(unclear, "r", WriteState.INTENT, action=WriteAction.PLACE)
+    journal.record(elsewhere, "r", WriteState.FAULT, action=WriteAction.PLACE)
     for steps, message in (
         (Steps(resolve=None), "unresolved"),
         (Steps(cover=False), "uncovered"),
@@ -236,6 +238,53 @@ def test_core_frames_are_served_one_after_another(tmp_path: Path) -> None:
         "newClientOrderId=" + first.client_id
     )
     assert gate.journal.status(second.client_id, BOOT_A).kind.value == "SENT"
+
+
+def read_reply(stream: socket.socket) -> dict[str, object]:
+    def exact(count: int) -> bytes:
+        data = b""
+        while len(data) < count:
+            part = stream.recv(count - len(data))
+            assert part, "the gate closed before its reply"
+            data += part
+        return data
+
+    outer = json.loads(exact(int.from_bytes(exact(4), "big")))
+    assert (outer["v"], outer["verb"]) == (1, "gate.write")
+    payload: dict[str, object] = outer["payload"]
+    return payload
+
+
+def test_core_reads_each_reply_frame_back_in_order(tmp_path: Path) -> None:
+    """The child peers only send; here core's end of a socketpair-backed lease reads replies."""
+    gate = make_gate(tmp_path)
+    admission = Admission("sbox.sock", peer_auth="uid")
+    core_end, gate_end = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    lease = admission._reserve(gate_end, admission.policy.peers[1001], os.getpid())
+    assert lease.role == "core"
+    first = dataclasses.replace(reduce_close(own_id("cls", 1)), request_id="R-FIRST")
+    second = dataclasses.replace(limit_entry(), request_id="R-SECOND")
+    served = threading.Thread(target=serve_gate(gate.pipeline, CLOCK), args=(lease,))
+    served.start()
+    core_end.settimeout(10)
+    try:
+        core_end.sendall(write_frame(first) + write_frame(second))
+        replies = [read_reply(core_end) for _ in range(2)]
+    finally:
+        core_end.close()
+        served.join(10)
+        lease.close()
+    assert not served.is_alive()
+    assert [(reply["request_id"], reply["outcome"]) for reply in replies] == [
+        ("R-FIRST", "SENT"),
+        ("R-SECOND", "REFUSED"),
+    ]
+    assert replies[1]["refusal"] == {
+        "code": "GUARD.LIVE_OFF",
+        "kind": "RACE",
+        "retry_after_ms": None,
+    }
+    assert len(gate.dispatcher.sent) == 1
 
 
 def test_a_risk_increasing_frame_from_core_sends_zero_bytes(tmp_path: Path) -> None:

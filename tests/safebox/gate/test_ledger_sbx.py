@@ -1,5 +1,6 @@
 """The sbox.db ledger, SBOX_UNSTABLE, the start self-test and the sbx entry point (SI5)."""
 
+import dataclasses
 import json
 import sqlite3
 import sys
@@ -12,7 +13,8 @@ import pytest
 
 from tests.safebox.gate.fakes import BOOT_A, FakeClock, own_id
 from trader_safebox import sbx, selftest
-from trader_safebox.gate.journal import Journal, WriteKey, WriteState
+from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.server import ProtectError, UnreachableVenues
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
 
 MINUTE = 60_000_000_000
@@ -40,7 +42,7 @@ def test_two_unclean_exits_within_ten_minutes_latch_sbox_unstable(tmp_path: Path
     clock = FakeClock()
     ledger = Ledger(tmp_path / "sbox.db", clock=clock)
     assert not ledger.start_run(boot_id=BOOT_A)
-    ledger.stop_run()
+    ledger.stop_run(clean=True)
     assert not ledger.start_run(boot_id=BOOT_A)  # clean before
     clock.advance(MINUTE)
     assert not ledger.start_run(boot_id=BOOT_A)  # one unclean exit
@@ -75,10 +77,13 @@ def test_the_self_test_passes_on_the_image_and_reports_fixed_codes(tmp_path: Pat
     journal_dir.mkdir()
     journal = Journal(journal_dir, boot_id=BOOT_A, clock=clock)
     journal.record(
-        WriteKey("BINANCE", "USD_M", "BTCUSDT", own_id()), "r", WriteState.INTENT, cancel=False
+        WriteKey("BINANCE", "USD_M", "BTCUSDT", own_id()),
+        "r",
+        WriteState.INTENT,
+        action=WriteAction.PLACE,
     )
     journal.close()
-    (path,) = journal_dir.iterdir()
+    (path,) = journal_dir.glob("*.jsonl")
     path.write_bytes(path.read_bytes() + b'{"half')
     report = selftest.run(journal_dir=journal_dir)
     assert (report.ok, report.notices) == (True, ("JOURNAL_TAIL_CUT",))  # a notice, not a failure
@@ -152,8 +157,61 @@ def test_serve_composes_listens_after_protect_and_stops_clean() -> None:
         1,
         1,
     ]
+    assert [fields for _, fields in ledger.rows(LedgerKind.SBOX_STOP)] == [{"clean": True}]
     ledger.close()
     assert (layout.state / "journal").is_dir()
+
+
+class NoB2(UnreachableVenues):
+    """A protect phase whose B2 step fails: every start exits by ProtectError."""
+
+    def drawdown_b2(self) -> bool:
+        return False
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets and /proc")
+def test_exception_exits_are_unclean_and_two_within_ten_minutes_latch() -> None:
+    root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+    (root / "state").mkdir()
+    (root / "run").mkdir()
+    layout = sbx.Layout(
+        state=root / "state",
+        local_run=root / "run",
+        gate_address="\0si5-peer-" + uuid.uuid4().hex,
+        root_address="\0si5-peer-" + uuid.uuid4().hex,
+    )
+    clock = FakeClock()
+    seams = dataclasses.replace(sbx.default_seams(), steps=NoB2())
+    latched: list[bool] = []
+    for _ in range(3):
+        with pytest.raises(ProtectError):
+            sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=threading.Event(), seams=seams)
+        ledger = Ledger(layout.state / "sbox.db", clock=clock)
+        latched.append(ledger.unstable())
+        ledger.close()
+        clock.advance(MINUTE)
+    assert latched == [False, False, True]  # the third start follows two unclean exits
+    ledger = Ledger(layout.state / "sbox.db", clock=clock)
+    assert [fields for _, fields in ledger.rows(LedgerKind.SBOX_STOP)] == [{"clean": False}] * 3
+    assert len(ledger.rows(LedgerKind.SBOX_UNSTABLE)) == 1
+    assert ledger.rows(LedgerKind.ROLLBACK_S1) != []
+    ledger.close()
+
+
+def test_a_clean_stop_between_unclean_exits_resets_the_run(tmp_path: Path) -> None:
+    clock = FakeClock()
+    ledger = Ledger(tmp_path / "sbox.db", clock=clock)
+    ledger.start_run(boot_id=BOOT_A)
+    ledger.stop_run(clean=False)
+    clock.advance(MINUTE)
+    assert not ledger.start_run(boot_id=BOOT_A)  # one unclean exit
+    ledger.stop_run(clean=True)
+    clock.advance(MINUTE)
+    assert not ledger.start_run(boot_id=BOOT_A)  # the last exit was clean
+    ledger.stop_run(clean=False)
+    clock.advance(MINUTE)
+    assert ledger.start_run(boot_id=BOOT_A)  # two unclean exits within 10 minutes
+    ledger.close()
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Linux /proc")

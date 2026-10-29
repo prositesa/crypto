@@ -3,6 +3,7 @@
 import json
 import sys
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -16,13 +17,15 @@ from tests.safebox.gate.fakes import (
     make_gate,
     own_id,
     reduce_close,
+    write_request,
 )
 from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode, RefusalKind
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.conn import decode_write, encode_reply
-from trader_safebox.gate.journal import Journal, StatusKind, WriteKey, WriteState
+from trader_safebox.gate.journal import Journal, StatusKind, WriteAction, WriteKey, WriteState
 from trader_safebox.gate.server import (
+    CANCEL_ROWS,
     RESPONSE_BODY_CAP_BYTES,
     Delivered,
     GateWriteAbortedError,
@@ -47,7 +50,7 @@ def numbered_id(number: int, role: str = "ent") -> str:
 
 def rows(directory: Path) -> list[dict[str, object]]:
     found: list[dict[str, object]] = []
-    for path in sorted(directory.iterdir()):
+    for path in sorted(directory.glob("*.jsonl")):
         found.extend(json.loads(line) for line in path.read_bytes().splitlines())
     return found
 
@@ -157,6 +160,108 @@ def test_the_stub_refuses_every_risk_increasing_request_with_zero_bytes(tmp_path
     )
     assert gate.dispatcher.sent == []
     assert rows(tmp_path) == []
+
+
+def test_the_stub_refuses_a_reduce_only_amend_and_every_setting(tmp_path: Path) -> None:
+    """An amend's reduceOnly says nothing about the order it changes (SI5 behaviour, G3)."""
+    gate = make_gate(tmp_path)
+    resting = own_id("ent", 1)
+    amend = write_request(
+        "BN-UM-ORDER-AMEND",
+        {
+            "symbol": "BTCUSDT",
+            "side": "BUY",
+            "quantity": "5",
+            "price": "99000",
+            "origClientOrderId": resting,
+            "reduceOnly": "true",
+        },
+        client_id=resting,
+    )
+    for request in (amend, leverage(own_id("lgu", 1))):
+        assert refusal(gate.pipeline.handle(request, role="core")) == (
+            GuardCode.LIVE_OFF,
+            RefusalKind.RACE,
+            None,
+        )
+    assert gate.dispatcher.sent == []
+    assert rows(tmp_path) == []
+
+
+def kraken_build(
+    venue: Venue,  # noqa: ARG001
+    segment: str,
+    endpoint_id: str,
+    params: object,  # noqa: ARG001
+    *,
+    minter: object,  # noqa: ARG001
+) -> venues.CanonicalRequest:
+    return venues.CanonicalRequest(
+        method="POST",
+        host="futures.kraken.com",
+        path="/derivatives/api/v3/" + endpoint_id,
+        query="",
+        body=b"",
+        nonsecret_headers=(),
+        row_id=endpoint_id,
+        segment=segment,
+        kind=venues.Kind.WRITE,
+        pool="IP",
+        weight=10,
+    )
+
+
+def kraken(endpoint_id: str, client_id: str) -> wire.WriteRequest:
+    return write_request(
+        endpoint_id,
+        {"cliOrdId": client_id},
+        client_id=client_id,
+        segment="KRAKEN_PF",
+        venue=Venue.KRAKEN,
+    )
+
+
+def test_kraken_edits_and_cancels_take_the_placements_symbol(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The Kraken rows stay disabled until KR15: the allow-list is stood in for to reach the key.
+    monkeypatch.setattr(venues, "build", kraken_build)
+    placed, unclear, missing, twice = (own_id("ent", n) for n in range(1, 5))
+    view = View({unclear: OrderFacts("FILLED", risk_increasing_entry=True)})
+    gate = make_gate(tmp_path, guard=ReducingGuard(), view=view)
+    for cid, symbol, state in (
+        (placed, "PF_XBTUSD", WriteState.SENT),
+        (unclear, "PF_ETHUSD", WriteState.INTENT),
+        (twice, "PF_XBTUSD", WriteState.SENT),
+        (twice, "PF_ETHUSD", WriteState.SENT),
+    ):
+        gate.journal.record(
+            WriteKey("KRAKEN", "KRAKEN_PF", symbol, cid), "p", state, action=WriteAction.PLACE
+        )
+    assert gate.pipeline.handle(kraken("KR-W3", placed), role="core").outcome is (
+        GateOutcomeKind.SENT
+    )
+    # Never CANCEL_TERMINAL while the placement's outcome is UNKNOWN.
+    assert gate.pipeline.handle(kraken("KR-W3", unclear), role="core").outcome is (
+        GateOutcomeKind.SENT
+    )
+    for cid in (missing, twice):  # no placement, or one on two symbols
+        assert refusal(gate.pipeline.handle(kraken("KR-W3", cid), role="core")) == (
+            GuardCode.CANCEL_UNKNOWN,
+            RefusalKind.CATEGORICAL,
+            None,
+        )
+    assert refusal(gate.pipeline.handle(kraken("KR-W2", missing), role="core"))[0] is (
+        GuardCode.ALLOWLIST
+    )
+    written = [cast("dict[str, object]", row["row"]) for row in rows(tmp_path)]
+    cancels = [
+        (fields["client_id"], fields["symbol"])
+        for fields in written
+        if (fields["action"], fields["state"]) == ("CANCEL", "INTENT")
+    ]
+    assert cancels == [(placed, "PF_XBTUSD"), (unclear, "PF_ETHUSD")]
+    assert len(gate.dispatcher.sent) == 2
 
 
 def test_no_signer_is_not_ready_key_missing_before_any_row(tmp_path: Path) -> None:
@@ -272,17 +377,79 @@ def test_a_body_over_the_cap_or_not_utf8_is_a_read_fault(tmp_path: Path, body: b
     assert states(tmp_path) == ["INTENT", "FAULT"]
 
 
-def test_a_429_answer_pauses_cores_weight_bearing_lanes(tmp_path: Path) -> None:
+class SplitGuard:
+    """A test guard (SI6 stand-in): cancels and reduce-only orders reduce, the rest increases."""
+
+    def decide(
+        self, request: wire.WriteRequest, canonical: venues.CanonicalRequest
+    ) -> tuple[GateEffect, GuardCode | None]:
+        if canonical.row_id in CANCEL_ROWS or request.params.get("reduceOnly") == "true":
+            return GateEffect.RISK_REDUCING, None
+        return GateEffect.RISK_INCREASING, None
+
+
+def leverage(client_id: str) -> wire.WriteRequest:
+    """A leverage setting: core's other weight-bearing writes, the CORE lane at weight 1."""
+    return write_request(
+        "BN-UM-LEVERAGE", {"symbol": "BTCUSDT", "leverage": "5"}, client_id=client_id
+    )
+
+
+def test_a_429_answer_pauses_core_and_its_cancels_never_reduce_only_placements(
+    tmp_path: Path,
+) -> None:
     gate = make_gate(
-        tmp_path, dispatcher=RecordingDispatcher(answer=Delivered(429, {"Retry-After": "3"}, b"{}"))
+        tmp_path,
+        guard=SplitGuard(),
+        dispatcher=RecordingDispatcher(answer=Delivered(429, {"Retry-After": "3"}, b"{}")),
+    )
+    resting = own_id("ent", 9)
+    gate.journal.record(
+        WriteKey("BINANCE", "USD_M", "BTCUSDT", resting),
+        "p",
+        WriteState.SENT,
+        action=WriteAction.PLACE,
     )
     first = gate.pipeline.handle(reduce_close(own_id("cls", 1)), role="core")
     assert first.outcome is GateOutcomeKind.SENT
     assert "HOLD_429" in gate.events.kinds()
+    # G18: core's reduce-only placements are costed but never refused, dapi weight 1 included.
     coin = gate.pipeline.handle(reduce_close(own_id("cls", 2), segment="COIN_M"), role="core")
-    assert refusal(coin)[0] is GuardCode.WEIGHT  # dapi weight 1, in the one Binance pool
+    assert coin.outcome is GateOutcomeKind.SENT
     zero = gate.pipeline.handle(reduce_close(own_id("cls", 3)), role="core")
-    assert zero.outcome is GateOutcomeKind.SENT  # weight-0 reduce-only placements continue
+    assert zero.outcome is GateOutcomeKind.SENT
+    now_ms = gate.clock.monotonic_ns() // 1_000_000
+    assert gate.weights._use(Venue.BINANCE, now_ms).used == 1  # the dapi close was costed
+    # CORE_REDUCE (a weight-bearing cancel) and CORE stay refused until the hold ends.
+    assert refusal(gate.pipeline.handle(cancel(resting), role="core"))[0] is GuardCode.WEIGHT
+    assert refusal(gate.pipeline.handle(leverage(own_id("lgu", 4)), role="core"))[0] is (
+        GuardCode.WEIGHT
+    )
+    assert len(gate.dispatcher.sent) == 3
+
+
+def test_the_lane_follows_the_row_a_cancel_is_core_reduce_whatever_its_effect(
+    tmp_path: Path,
+) -> None:
+    gate = make_gate(
+        tmp_path,
+        guard=IncreasingGuard(),
+        dispatcher=RecordingDispatcher(answer=Delivered(200, {}, b"{}")),
+    )
+    resting = own_id("ent", 1)
+    gate.journal.record(
+        WriteKey("BINANCE", "USD_M", "BTCUSDT", resting),
+        "p",
+        WriteState.SENT,
+        action=WriteAction.PLACE,
+    )
+    assert gate.pipeline.handle(cancel(resting), role="core").outcome is GateOutcomeKind.SENT
+    assert gate.pipeline.handle(leverage(own_id("lgu", 2)), role="core").outcome is (
+        GateOutcomeKind.SENT
+    )
+    now_ms = gate.clock.monotonic_ns() // 1_000_000
+    use = gate.weights._use(Venue.BINANCE, now_ms)
+    assert (use.used, use.core_reduce_used) == (2, 1)  # the cancel in CORE_REDUCE, the entry not
 
 
 def test_an_offset_lost_after_the_row_is_not_ready_clock_and_not_sent(tmp_path: Path) -> None:
@@ -339,7 +506,9 @@ def test_cancel_unknown_terminal_rate_and_unknown_outcomes(tmp_path: Path) -> No
         (filled, WriteState.SENT),
         (unclear, WriteState.INTENT),
     ):
-        gate.journal.record(WriteKey("BINANCE", "USD_M", "BTCUSDT", cid), "p", state, cancel=False)
+        gate.journal.record(
+            WriteKey("BINANCE", "USD_M", "BTCUSDT", cid), "p", state, action=WriteAction.PLACE
+        )
     assert refusal(gate.pipeline.handle(cancel(never), role="core")) == (
         GuardCode.CANCEL_UNKNOWN,
         RefusalKind.CATEGORICAL,
@@ -370,7 +539,10 @@ def test_terminal_cancel_loops_cost_nothing_and_core_reduce_caps_fapi_plus_dapi(
         segment = "USD_M" if number % 2 else "COIN_M"
         symbol = "BTCUSDT" if segment == "USD_M" else "BTCUSD_PERP"
         gate.journal.record(
-            WriteKey("BINANCE", segment, symbol, cid), "p", WriteState.SENT, cancel=False
+            WriteKey("BINANCE", segment, symbol, cid),
+            "p",
+            WriteState.SENT,
+            action=WriteAction.PLACE,
         )
         facts[cid] = OrderFacts("CANCELED", risk_increasing_entry=False)
         targets.append((cid, segment))

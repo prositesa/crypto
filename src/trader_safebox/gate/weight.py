@@ -13,9 +13,10 @@ Owner document: .cache/si-design/PLAN.md 4.5 G13 (buckets per (venue, pool) mirr
 The arithmetic of G18 is SI1's ``trader_safebox.guard.rules.weight_check``; this module keeps the
 sliding sums, the last weight header and the after-429 hold that feed it. Every check is a pure
 look (``check_*``); the caller charges (``charge``) only once every check of a request passed, so
-a request refused anywhere costs nothing. Bucket values not pinned by the plan (OKX's per-endpoint
-counters, Bybit's setting endpoints) are absent on purpose: core is refused GUARD.RATE there until
-their DOC values are pinned (fail closed).
+a request refused anywhere costs nothing. OKX's order rows count per (row, instId), as its DOC
+states (``g13_pool``); a request without its instId has no bucket. Bucket values not pinned yet
+(the Bybit and OKX setting endpoints) are absent on purpose: core is refused GUARD.RATE there until
+their DOC values are pinned (fail closed; SI5 verification debt, settings only).
 """
 
 import threading
@@ -117,6 +118,22 @@ G13_BUCKETS: Final[Mapping[str, tuple[str, tuple[Bucket, ...]]]] = MappingProxyT
         "KR-W5": _KRAKEN_DERIVATIVES,
     }
 )
+OKX_DOC: Final = (
+    "okx-docs-v5-en.txt sha256 bb863fc767303c52d6029a004b8b6ed9cbb8c82f3f1598d86e466f2456aaffbe"
+)
+"""Where the OKX values come from (.cache/mv-design/okx-v5): Place order :10715, Cancel order
+:11318 and Amend order :11520, 60 requests per 2 s; Place algo order :16531 and Cancel algo order
+:16895, 20 per 2 s; each "User ID + Instrument ID" (except Options)."""
+OKX_BUCKETS: Final[Mapping[str, tuple[Bucket, ...]]] = MappingProxyType(
+    {
+        "OK-ORDER": (Bucket(60, 2_000),),
+        "OK-AMEND": (Bucket(60, 2_000),),
+        "OK-CANCEL": (Bucket(60, 2_000),),
+        "OK-ALGO": (Bucket(20, 2_000),),
+        "OK-CANCEL-ALGOS": (Bucket(20, 2_000),),
+    }
+)
+OKX_INSTRUMENT_PARAM: Final = "instId"
 G13_IP_ONLY: Final = frozenset(
     {
         "BN-UM-ORDER-CANCEL", "BN-UM-ALGO-CANCEL", "BN-UM-LEVERAGE", "BN-UM-MARGIN-TYPE",
@@ -133,10 +150,33 @@ CANCEL_TERMINAL_STATES: Final = frozenset(
 ALGO_TERMINAL_STATES: Final = frozenset({"CANCELED", "EXPIRED", "REJECTED", "FINISHED"})
 
 
+def g13_pool(row_id: str, params: Mapping[str, str]) -> tuple[str, tuple[Bucket, ...]] | None:
+    """The G13 pool of one request: OKX per (row, instId), every other row by its row id."""
+    okx = OKX_BUCKETS.get(row_id)
+    if okx is None:
+        return G13_BUCKETS.get(row_id)
+    instrument = params.get(OKX_INSTRUMENT_PARAM)
+    if not instrument:
+        return None
+    return (f"{row_id}|{instrument}", okx)
+
+
 def _window_sum(entries: deque[tuple[int, int]], now_ms: int, window_ms: int) -> int:
+    """Prune and sum one deque that is only ever summed over ``window_ms``."""
     while entries and entries[0][0] <= now_ms - window_ms:
         entries.popleft()
     return sum(cost for _, cost in entries)
+
+
+def _sum_within(entries: deque[tuple[int, int]], now_ms: int, window_ms: int) -> int:
+    """Sum the last ``window_ms`` without removing anything (a lane is summed over two windows)."""
+    return sum(cost for at_ms, cost in entries if at_ms > now_ms - window_ms)
+
+
+def _prune(entries: deque[tuple[int, int]], now_ms: int) -> None:
+    """Drop what no lane window can see any more (WINDOW_MS is every lane's longest window)."""
+    while entries and entries[0][0] <= now_ms - WINDOW_MS:
+        entries.popleft()
 
 
 def _retry_after(entries: deque[tuple[int, int]], now_ms: int, window_ms: int) -> int:
@@ -167,10 +207,12 @@ class WeightBook:
     def _use(self, venue: Venue, now_ms: int) -> WeightUse:
         pool = self._pools[venue]
         window = POOL_WINDOW_MS.get(venue, WINDOW_MS)
-        total = sum(_window_sum(entries, now_ms, window) for entries in pool.lanes.values())
+        for entries in pool.lanes.values():
+            _prune(entries, now_ms)
+        total = sum(_sum_within(entries, now_ms, window) for entries in pool.lanes.values())
         if pool.header is not None and now_ms - pool.header[1] < WINDOW_MS:
             total = max(total, pool.header[0])
-        reduce = _window_sum(pool.lanes[Lane.CORE_REDUCE], now_ms, WINDOW_MS)
+        reduce = _sum_within(pool.lanes[Lane.CORE_REDUCE], now_ms, WINDOW_MS)
         return WeightUse(used=total, core_reduce_used=reduce, hold_until_ms=pool.hold_until_ms)
 
     def check(
@@ -182,12 +224,13 @@ class WeightBook:
         hold = use.hold_until_ms
         if (
             venue not in WEIGHT_POOLS
-            and lane in {Lane.CORE, Lane.CORE_REDUCE}
+            and lane is Lane.CORE
             and hold is not None
             and now_ms < hold
             and not open_entry_cancel
         ):
-            # Kraken and OKX carry no IP pool here; the after-429 rule still holds (6.D G18).
+            # Kraken and OKX carry no IP pool here; the after-429 rule refuses their CORE lane
+            # only (6.D G18), never core's cancels or its reduce-only placements.
             return GuardCode.WEIGHT, hold - now_ms
         return weight_check(
             venue=venue,
@@ -205,10 +248,11 @@ class WeightBook:
         with self._lock:
             entries = self._pools[venue].lanes[lane]
             entries.append((now_ms, cost))
+            _prune(entries, now_ms)
             if (
                 lane is Lane.BACKSTOP
                 and venue is Venue.BINANCE
-                and _window_sum(entries, now_ms, WINDOW_MS) > BACKSTOP_LANE_MAX
+                and _sum_within(entries, now_ms, WINDOW_MS) > BACKSTOP_LANE_MAX
             ):
                 return (WeightEvent.BACKSTOP_OVER,)
         return ()
@@ -216,7 +260,9 @@ class WeightBook:
     def guard_room(self, venue: Venue, *, now_ms: int) -> int:
         """What the GUARD lane may still draw this minute on Binance (at most 240)."""
         with self._lock:
-            used = _window_sum(self._pools[venue].lanes[Lane.GUARD], now_ms, WINDOW_MS)
+            entries = self._pools[venue].lanes[Lane.GUARD]
+            _prune(entries, now_ms)
+            used = _sum_within(entries, now_ms, WINDOW_MS)
         return max(0, GUARD_LANE_MAX - used)
 
     def note_response(

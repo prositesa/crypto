@@ -1,7 +1,7 @@
 # Login-screen corpus of the brain (task B6, sign-in relay)
 
 One JSON file per provider and cell, `tests/fixtures/brain/<provider>/login/lNN-<slug>.json`, for
-`claude_cli` and `agy_cli`, cells L01 to L21. Each cell is a sign-in screen as the CLI's official
+`claude_cli` and `agy_cli`, cells L01 to L26. Each cell is a sign-in screen as the CLI's official
 sign-in shows it in a PTY, and what the sign-in screen reader `trader_domain.brain_cli.extract_login`
 must make of it. `tests/unit/brain/test_login_corpus.py` runs every cell through it. The corpus is
 the parity oracle of the sign-in relay's own detectors under brain AMENDMENT 6 (attestd's input
@@ -19,8 +19,12 @@ S01-S26 conformance run does not read them.
   login transcript settles them), so every Claude cell says so in its derivation. Each refusal
   cell holds one kind of hostile screen: a look-alike, sub-domain, suffix-attached or
   trailing-dot host, a user part, a scheme, a port, a hidden OSC-8 link target, a password or
-  passphrase prompt (English and both Arabic words), and token-shaped text, including long runs
-  that each lack one character class and therefore are NOT token-shaped.
+  passphrase prompt (English, its plural and both Arabic words), and token-shaped text, including
+  long runs that each lack one character class and therefore are NOT token-shaped. L22 to L26 pin
+  the bounds: a 40-character mixed run is token-shaped and a 39-character one is not, a notice
+  that says "passwordless" is no password prompt, a plural "Passwords:" prompt is one, and a
+  token-shaped run inside an allowed URL is not reported (the URLs are left out of the token
+  check).
 
 The tests never read `.cache`.
 
@@ -44,5 +48,9 @@ A secret-shaped input is never stored literally: the corpus is scanned with the 
 token, long base64 run and the rest). Such an input is a named slot in `pty_lines`, written
 `{name}` and listed in `slots`; the test expands it at run time from parts held in the test
 module. The slots are `{userinfo_url}` (an allowed host as the user part of another host, which
-reads as an e-mail address), `{token_prefixed}` (a vendor-prefixed token) and `{token_long_run}`
-(a long run with digits, lower and upper case letters).
+reads as an e-mail address), `{token_prefixed}` (a vendor-prefixed token), `{token_long_run}`
+(a long run with digits, lower and upper case letters) and `{token_run_forty}` (the first 40
+characters of that run, the shortest token-shaped length).
+
+File names avoid the word "password": `.gitignore` hides files named `*password*.[jtyic]*` (JSON
+among them), so such cells say `pw` instead (L11, L24, L25).

@@ -4,9 +4,11 @@ Every cell of ``tests/fixtures/brain/<provider>/login/`` (README: ``tests/fixtur
 runs through ``brain_cli.extract_login`` with its provider's spec and must give the view it names.
 Each detector branch has a cell that tells the original from a mutant: exact host equality (a
 look-alike, a sub-domain, a suffix-attached and a trailing-dot host), the user part, the scheme,
-the port, the OSC-8 link target, the password prompt in English and in each Arabic form, and the
-token shape with one cell per character class. Secret-shaped inputs are slots expanded here, and
-no corpus file holds any shape the B5 secret scan forbids (mutations M61 and M68, design P78-2 T2).
+the port, the OSC-8 link target, the password prompt in English (whole words, the plural too)
+and in each Arabic form, and the token shape with one cell per character class, both sides of
+its 40-character bound and a token-shaped run inside an allowed URL (the URLs are left out of
+the token check). Secret-shaped inputs are slots expanded here, and no corpus file holds any
+shape the B5 secret scan forbids (mutations M61 and M68, design P78-2 T2).
 """
 
 import json
@@ -25,7 +27,8 @@ from trader_domain.brain_cli import LoginView, UrlRefusal, extract_login
 from trader_domain.brain_specs import SPECS
 
 LOGIN_PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI)
-CELLS: Final = tuple(f"L{number:02d}" for number in range(1, 22))
+CELL_COUNT: Final = 26
+CELLS: Final = tuple(f"L{number:02d}" for number in range(1, CELL_COUNT + 1))
 README: Final = FIXTURES / "LOGIN.md"
 PTY_NEWLINE: Final = "\r\n"
 PROVENANCES: Final = frozenset({"CAPTURED", "SYNTHETIC"})
@@ -54,6 +57,8 @@ _USERINFO_PARTS: Final = {
 _TOKEN_PREFIXED_PARTS: Final = ("s", "k-", "ant-oat01-", "AbCdEfGhIjKlMnOp")
 _LONG_RUN_PART: Final = "aB1"
 _LONG_RUN_REPEAT: Final = 16
+_TOKEN_RUN_MIN_CHARS: Final = 40
+"""The shortest mixed run ``brain_cli`` calls token-shaped (its docstring: "40 or more")."""
 
 
 def slot_value(provider: ProviderId, name: str) -> str:
@@ -64,10 +69,12 @@ def slot_value(provider: ProviderId, name: str) -> str:
         return "".join(_TOKEN_PREFIXED_PARTS)
     if name == "token_long_run":
         return _LONG_RUN_PART * _LONG_RUN_REPEAT
+    if name == "token_run_forty":
+        return (_LONG_RUN_PART * _LONG_RUN_REPEAT)[:_TOKEN_RUN_MIN_CHARS]
     raise ValueError(f"no slot called {name}")
 
 
-SLOT_NAMES: Final = ("userinfo_url", "token_prefixed", "token_long_run")
+SLOT_NAMES: Final = ("userinfo_url", "token_prefixed", "token_long_run", "token_run_forty")
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,12 +145,27 @@ def _view_fields(view: LoginView) -> dict[str, object]:
     }
 
 
-def test_the_corpus_has_l01_to_l21_for_claude_and_agy_and_nothing_else() -> None:
+def test_the_corpus_has_every_cell_for_claude_and_agy_and_nothing_else() -> None:
     cells = [load_cell(path) for path in PATHS]
     found = sorted((cell.provider.value, cell.scenario) for cell in cells)
     expected = sorted((provider.value, cell) for provider in LOGIN_PROVIDERS for cell in CELLS)
     assert found == expected
-    assert len(PATHS) == 2 * 21
+    assert len(PATHS) == 2 * CELL_COUNT
+
+
+def test_the_forty_character_slot_is_mixed_and_exactly_forty_long() -> None:
+    """L22 and L23 sit on both sides of the token-shaped bound only if this holds."""
+    run = slot_value(ProviderId.AGY_CLI, "token_run_forty")
+    assert len(run) == _TOKEN_RUN_MIN_CHARS
+    assert re.search("[0-9]", run)
+    assert re.search("[a-z]", run)
+    assert re.search("[A-Z]", run)
+    (short,) = [
+        load_cell(path)
+        for path in PATHS
+        if path.parents[1].name == ProviderId.AGY_CLI.value and path.name.startswith("l23-")
+    ]
+    assert short.pty_lines == (f"Code: {run[:-1]}",)
 
 
 @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parents[1].name}/{path.stem}")
@@ -236,6 +258,7 @@ def test_no_login_file_holds_an_email_a_token_an_id_or_a_cost(name: str) -> None
         (ProviderId.AGY_CLI, "userinfo_url", "e-mail"),
         (ProviderId.CLAUDE_CLI, "token_prefixed", "prefixed token"),
         (ProviderId.CLAUDE_CLI, "token_long_run", "long base64 run"),
+        (ProviderId.CLAUDE_CLI, "token_run_forty", "long base64 run"),
     ],
 )
 def test_each_slot_would_be_caught_by_the_scan_if_it_were_stored(
@@ -256,6 +279,7 @@ def test_the_readme_names_the_slot_rule_and_the_provenance() -> None:
         "{userinfo_url}",
         "{token_prefixed}",
         "{token_long_run}",
+        "{token_run_forty}",
         "FORBIDDEN_SHAPES",
         "CAPTURED",
         "SYNTHETIC",

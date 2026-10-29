@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-29",
+  "owner": "ROOT Codex 01a187fc-7bd0-75a0-b2c4-d07af93e2528",
+  "machine": "win-naji",
+  "phase": 7,
+  "status": "ACTIVE_PREFLIGHT_FULL_PHASE_OPEN",
+  "coordination_base": "e4f3c3191373ffcdc14d16d4abaee12de7800093",
+  "plans_sha256": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/fv-design/PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "existing_reviewed_heads": {
+    "PR42": "a551ce7b6a523ab5319b07447065160e46ba2d5c",
+    "PR46": "7c1629f526fe30769be9646127033b062c1fe426"
+  },
+  "preserve_existing_evidence": [
+    "P7113 native prep proof",
+    "P78-1-docs",
+    "P78-2-design",
+    "P78-3-r2",
+    "P78-3-r2-verify"
+  ],
+  "dependencies": {
+    "Kimi Phase6": "runner R12, attestd R7, helper R5/R6/R11, B10 production image",
+    "Claude router runner": "scripts/linux_gate.py target-hardware runner",
+    "PR31": "B7/B8/B9 core cycle and discussion",
+    "portal": "L12/B11 provider tiles and sign-in"
+  },
+  "checks_run": [],
+  "next": "Qualify actual P7 source at retained reviewed heads; continue existing branches with disjoint leases; do not replay qualified GREEN.",
+  "claim_commit": "f905b4f0483b3ef3ba8808f8e945db10c571b8e0",
+  "sync": "LOCK_BUSY respected; claim/decision pushed to GitHub main; no product source or native checks started"
+}

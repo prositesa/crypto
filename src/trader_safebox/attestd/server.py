@@ -104,6 +104,9 @@ async def read_call(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -> C
 def _checked_frame(call: BoundCall, value: wire.AttestFrame) -> wire.AttestFrame:
     if type(value) is not wire.AttestFrame:
         raise ServiceRefusedError("invalid backend result")
+    if not call.request.attested:
+        # P78-2 R1: a FORECASTER/ADVISOR/PROBE/STATUS/VERSION run never reaches attest.sock.
+        raise ServiceRefusedError("a non-attested call kind has no attest frame")
     frame = wire.decode(wire.AttestFrame, wire.encode(value))
     request = call.request
     if (

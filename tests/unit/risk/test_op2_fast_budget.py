@@ -20,6 +20,7 @@ from typing import Final
 
 import pytest
 
+from tests.unit.risk.family_support import FamilyCase
 from tests.unit.risk.input_support import NOW_UTC_NS, make_position
 from tests.unit.risk.op2_support import (
     DAY_NS,
@@ -74,12 +75,12 @@ RELEASE: Final = "a" * 64
 GENESIS: Final = "0" * 64
 
 
-def _codes(case: tuple[object, ...]) -> tuple[RiskCode, ...]:
-    return decide(*case).verdict.reason_codes  # type: ignore[arg-type]
+def _codes(case: FamilyCase) -> tuple[RiskCode, ...]:
+    return decide(*case).verdict.reason_codes
 
 
-def _quantity(case: tuple[object, ...]) -> Decimal | None:
-    return decide(*case).verdict.approved_quantity  # type: ignore[arg-type]
+def _quantity(case: FamilyCase) -> Decimal | None:
+    return decide(*case).verdict.approved_quantity
 
 
 def _midnight() -> int:
@@ -87,11 +88,11 @@ def _midnight() -> int:
     return NOW_UTC_NS - NOW_UTC_NS % DAY_NS
 
 
-def _long_ages(case: tuple[object, ...]) -> tuple[object, ...]:
+def _long_ages(case: FamilyCase) -> FamilyCase:
     """``case`` whose account and intent ages admit facts and stamps of the previous UTC day."""
     intent, inputs, limits, state, derived, policy = case
-    terms = replace(policy.book_terms, max_account_age_ns=DAY_NS)  # type: ignore[attr-defined]
-    policy = replace(policy, book_terms=terms, intent_ttl_ns=DAY_NS)  # type: ignore[type-var]
+    terms = replace(policy.book_terms, max_account_age_ns=DAY_NS)
+    policy = replace(policy, book_terms=terms, intent_ttl_ns=DAY_NS)
     return intent, inputs, limits, state, derived, policy
 
 
@@ -491,7 +492,7 @@ def test_item4_a_normal_entry_never_reads_the_fast_budget() -> None:
     assert _quantity(authorised(PLAN, limits=None, use=exhausted)) == NORMAL_QUANTITY
 
 
-def _reduction(action: str) -> tuple[object, ...]:
+def _reduction(action: str) -> FamilyCase:
     """A risk-reducing ``action`` of the held FAST trade under its arming, with every FAST
     budget fact exhausted and no FAST limits known."""
     intent, inputs, limits, state, derived, policy = authorised(
@@ -548,7 +549,7 @@ def _reduction(action: str) -> tuple[object, ...]:
 def test_item4_inverse_every_reduction_close_and_tightening_passes_an_exhausted_fast_budget(
     action: str,
 ) -> None:
-    answer = decide(*_reduction(action))  # type: ignore[arg-type]
+    answer = decide(*_reduction(action))
     assert answer.verdict.effect is IntentEffect.RISK_REDUCING
     assert answer.verdict.decision is VerdictDecision.APPROVED
     assert answer.verdict.reason_codes == ()
@@ -669,14 +670,17 @@ def test_item6_a_leverage_above_l_hi_is_never_kept() -> None:
     """A stop at 79,000.00 lies d = 3,760 / 82,760 (about 4.54%) away; the guard's leverage line
     G7 allows floor((1 - 4d) / (4d + 0.010)) = 4, so L_hi = 4 while the family cap is 5: a
     leverage of 4 in force is kept, a leverage of 5 is not (L* = 1 again, same quantity)."""
-    stop = {"stop": {"trigger_price": "79000.00", "working_type": "MARK_PRICE"}}
-    common = {"protection": stop | {"take_profits": [], "trailing": None}}
+    protection: dict[str, object] = {
+        "stop": {"trigger_price": "79000.00", "working_type": "MARK_PRICE"},
+        "take_profits": [],
+        "trailing": None,
+    }
     d = Fraction(3760, 82760)
     assert (1 - 4 * d) // (4 * d + Fraction("0.010")) == 4
-    kept = decide(*authorised(leverage_in_force=4, **common))
+    kept = decide(*authorised(leverage_in_force=4, protection=protection))
     assert kept.verdict.decision in APPROVED
     assert kept.verdict.effective_leverage == 4
-    above = decide(*authorised(leverage_in_force=5, **common))
+    above = decide(*authorised(leverage_in_force=5, protection=protection))
     assert above.verdict.decision in APPROVED
     assert above.verdict.effective_leverage == 1
     assert above.verdict.approved_quantity == kept.verdict.approved_quantity
@@ -701,10 +705,10 @@ def test_item7_the_ai_unavailable_gate_is_unchanged(kind: AuthorityKind) -> None
 def test_a_fast_decision_replays_from_its_v2_context_with_its_limits_and_partial_age() -> None:
     case = with_partial_depth(authorised(), ask_usd=D(5000))
     policy = case[5]
-    answer = decide(*case)  # type: ignore[arg-type]
+    answer = decide(*case)
     assert answer.verdict.approved_quantity == D("0.006")
     context = DecisionContextV2.capture(
-        *case,  # type: ignore[arg-type]
+        *case,
         original_ceiling=policy.ceiling,
         original_guard=policy.guard,
         expected_answer=answer,
@@ -728,15 +732,15 @@ def test_a_phase_4_context_keeps_its_bytes() -> None:
     """Without the OP2 operands the v2 payload names none of them (LEGACY BYTES)."""
     case = authorised(budget=False, limits=None)
     policy = case[5]
-    answer = decide(*case)  # type: ignore[arg-type]
+    answer = decide(*case)
     inputs = case[1].model_copy(update={"fast_use": None})
     context = DecisionContextV2.capture(
         case[0],
         inputs,
-        *case[2:],  # type: ignore[arg-type]
+        *case[2:],
         original_ceiling=policy.ceiling,
         original_guard=policy.guard,
-        expected_answer=decide(case[0], inputs, *case[2:]),  # type: ignore[arg-type]
+        expected_answer=decide(case[0], inputs, *case[2:]),
         release_sha256=RELEASE,
         record_prev_hash=GENESIS,
         record_at_utc_ns=NOW_UTC_NS,

@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, localcontext
+from enum import StrEnum
 from fractions import Fraction
 from hashlib import sha256
 from types import MappingProxyType
@@ -471,10 +472,59 @@ def _numbers(value: object) -> None:
             _numbers(item)
 
 
+def _codec_key(value: object) -> str:
+    name=value.value if isinstance(value,StrEnum) else value
+    if type(name) is not str:
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_TEXT_CODEC_KEY_REQUIRED")
+    return name
+
+
+def _codec_mapping(value: Mapping[object,object]) -> dict[str,object]:
+    result = {}
+    for key,item in value.items():
+        name=_codec_key(key)
+        if name in result:
+            raise FinancialError("PAPER_FINANCIAL_CODEC_KEY_COLLISION")
+        result[name]=_codec_value(item)
+    return result
+
+
+def _codec_leaf(value: object) -> object:
+    if value is None or type(value) in (str,int,bool):
+        return value
+    if isinstance(value,StrEnum):
+        return value.value
+    if type(value) in (Decimal,Fraction):
+        # Preserve both native typed leaf contracts. Fractions occur only in the
+        # ORIGINAL reservation ledger; derived cash is always original Decimal DAG nodes.
+        result=TypeAdapter(type(value)).dump_python(value,mode="json",warnings="error")
+        if type(result) is not str:
+            raise FinancialError("PAPER_FINANCIAL_NATIVE_TYPED_NUMBER_CODEC_REQUIRED")
+        return result
+    raise FinancialError("PAPER_FINANCIAL_UNSUPPORTED_CODEC_VALUE")
+
+
+def _codec_value(value: object) -> object:
+    """Complete current typed PAPER schema, including immutable maps; never repr/drop/Any."""
+    if isinstance(value,BaseModel):
+        return {name:_codec_value(getattr(value,name)) for name in type(value).model_fields}
+    if is_dataclass(value) and not isinstance(value,type):
+        return {item.name:_codec_value(getattr(value,item.name)) for item in fields(value)}
+    if isinstance(value,Mapping):
+        if type(value) not in (dict,MappingProxyType):
+            raise FinancialError("PAPER_FINANCIAL_UNSUPPORTED_CODEC_VALUE")
+        return _codec_mapping(value)
+    if isinstance(value,tuple):
+        return tuple(_codec_value(item) for item in value)
+    return _codec_leaf(value)
+
+
+
 def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
+    if type(value) not in (PaperFinancialCut, PaperFinancialPolicy):
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
     _numbers(value)
-    data = TypeAdapter(type(value)).dump_json(value, warnings="error")
-    return canonical_bytes(loads_strict(data))
+    return canonical_bytes(_codec_value(value))
 
 
 def decode_financial(data: bytes) -> PaperFinancialCut:

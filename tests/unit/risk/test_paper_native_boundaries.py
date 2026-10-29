@@ -14,9 +14,10 @@ from hashlib import sha256
 import pytest
 
 from tests.unit.risk.test_paper_native_inputs import native_source, paper_native_case
-from tests.unit.sim import frame, order, profile
+from tests.unit.sim import frame, profile
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.paper_cash import PaperCashAmount, PaperCashScalarUnavailableError
 from trader_domain.paper_financial import (
     PaperCashFlow,
@@ -60,7 +61,7 @@ from trader_domain.risk_inputs import (
     RiskInputs,
     working_price,
 )
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_records import GENESIS_HASH, canonical_json
 from trader_domain.risk_replay import (
     DecisionContextV3,
@@ -69,7 +70,13 @@ from trader_domain.risk_replay import (
 )
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venue_core import CoreOrder, VenueCore
-from trader_domain.venue_models import OrderRequest, VenueCapabilities, VenueScope
+from trader_domain.venue_models import (
+    OrderRequest,
+    RespType,
+    StpMode,
+    VenueCapabilities,
+    VenueScope,
+)
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
 
@@ -99,6 +106,38 @@ def _second_profile(original: VenueProfile) -> VenueProfile:
             "brackets": bracket,
         },
         strict=True,
+    )
+
+
+def _paper_order(
+    p: VenueProfile,
+    *,
+    serial: int = 1,
+    price: str | None = None,
+    tif: TimeInForce | None = None,
+) -> OrderRequest:
+    """The shared synthetic request shape under the PAPER profile's own book.
+
+    The dispatch key is the shared public synthetic one. The client id comes from
+    the original producer with the PAPER book letter, so OrderRequest's same-book
+    rule holds; the SIMULATION helper's id is never reused under a PAPER scope.
+    """
+    dispatch = DispatchKey("ti_" + "0" * 25 + str(serial), DispatchPurpose.PRIMARY, 0, 0)
+    return OrderRequest(
+        scope=p.capabilities.scope,
+        key=p.key,
+        dispatch_key=dispatch,
+        envelope=None,
+        client_id=client_id(dispatch, ClientIdRole.ENT, BookLetter.PAPER, p.key.segment, 0),
+        side=Side.BUY,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        order_type=OrderKind.MARKET if price is None else OrderKind.LIMIT,
+        quantity=D(1),
+        price=None if price is None else D(price),
+        tif=tif,
+        good_till_date_ms=None,
+        reduce_only=False,
     )
 
 
@@ -278,9 +317,11 @@ def _scenario(
     return result
 
 
-def _roundtrip(source: NativePaperSource) -> DecisionContextV3:
+def _roundtrip(
+    source: NativePaperSource, *, target_key: InstrumentKey | None = None
+) -> DecisionContextV3:
     projection = native_paper_projection(source)
-    case = paper_native_case(source)
+    case = paper_native_case(source, target_key=target_key)
     intent, inputs, _, _, _, policy = case
     assert inputs.native_paper == source
     assert inputs.accounts == projection.accounts
@@ -356,7 +397,7 @@ def test_priced_inverse_pending_preserves_exact403_available_cash_and_working_id
             asks=(("20000", "100"),),
         )
     )
-    payload = order(core.profile, price="19000", tif=TimeInForce.GTC)
+    payload = _paper_order(core.profile, price="19000", tif=TimeInForce.GTC)
     pending = scenario.submit(0, payload, D(18000))
     assert pending.status is OrderStatus.NEW
     assert pending.executed_quantity == 0
@@ -418,12 +459,13 @@ def test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3() -
         )
         assert (
             scenario.submit(
-                index, order(core.profile, serial=index + 1), D(18000)
+                index, _paper_order(core.profile, serial=index + 1), D(18000)
             ).executed_quantity
             == 1
         )
     for index, core in enumerate(scenario.cores):
-        scenario.clock.advance_ns(1)
+        # Whole milliseconds: the shared risk fixture retimes only on an exact ms clock.
+        scenario.clock.advance_ns(1_000_000)
         income = core.funding(
             "PUBLIC-POOLED-FUNDING-" + str(index + 1),
             D("1.9995"),
@@ -466,7 +508,7 @@ def test_original_flow_retains_nonterminating_nav_without_scalar_proxy_in_gr1_an
     scenario = _scenario(wallet="100000", collateral="20")
     core = scenario.cores[0]
     core.observe(frame(now=scenario.clock.now_utc_ns()))
-    assert scenario.submit(0, order(core.profile), D(90)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile), D(90)).executed_quantity == 1
     scenario.flows = (
         PaperCashFlow(
             flow_id="PUBLIC-NONTERMINATING-NAV-FLOW",
@@ -497,7 +539,7 @@ def test_original_healthy_negative_collateral_and_complete_position_survive_nati
     scenario = _scenario(wallet="10.1", collateral="10.1")
     core = scenario.cores[0]
     core.observe(frame(now=scenario.clock.now_utc_ns(), asks=(("100", "100"),)))
-    assert scenario.submit(0, order(core.profile), D(90)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile), D(90)).executed_quantity == 1
     core.observe(
         frame(
             sequence=2,
@@ -545,7 +587,7 @@ def test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
             asks=(("20000", "100"),),
         )
     )
-    assert scenario.submit(0, order(core.profile), D(18000)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile), D(18000)).executed_quantity == 1
     core.observe(
         frame(
             sequence=2,
@@ -556,7 +598,7 @@ def test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
             asks=(("21000", "100"),),
         )
     )
-    assert scenario.submit(0, order(core.profile, serial=2), D(18000)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile, serial=2), D(18000)).executed_quantity == 1
     assert core.entry_price is not None
     arithmetic = Context(prec=400)
     expected_entry = arithmetic.divide(
@@ -581,19 +623,25 @@ def test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
 
 
 def _pending_market_source() -> tuple[_Scenario, OrderRequest, CoreOrder, NativePaperSource]:
-    """The original pending native MARKET setup, shared without changing its payload."""
-    scenario = _scenario(wallet="1", collateral="0.01", inverse=True, latency_ns=1000)
-    core = scenario.cores[0]
-    core.observe(
-        frame(
-            now=scenario.clock.now_utc_ns(),
-            mark="20000",
-            contract="20000",
-            bids=(("19999", "100"),),
-            asks=(("20000", "100"),),
+    """The original pending native MARKET setup, shared without changing its payload.
+
+    The pooled second instrument holds no order. It lets a risk-increasing intent on
+    another symbol reach the calculation: an entry on the pending symbol itself is
+    refused earlier by the target conflict (POSITION_CONFLICT), before any sizing.
+    """
+    scenario = _scenario(wallet="1", collateral="0.01", inverse=True, pooled=True, latency_ns=1000)
+    for observed in scenario.cores:
+        observed.observe(
+            frame(
+                now=scenario.clock.now_utc_ns(),
+                mark="20000",
+                contract="20000",
+                bids=(("19999", "100"),),
+                asks=(("20000", "100"),),
+            )
         )
-    )
-    payload = order(core.profile)
+    core = scenario.cores[0]
+    payload = _paper_order(core.profile)
     assert payload.price is None
     pending = scenario.submit(0, payload, D(18000))
     assert pending.ready_ns == scenario.clock.now_utc_ns() + 1000
@@ -645,7 +693,7 @@ def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_
         book_exposures(case[1], case[5].book_terms)
     assert refused.value.code is RiskCode.CALC_FAILURE
     assert matcher_calls == 0
-    restored = _roundtrip(source)
+    restored = _roundtrip(source, target_key=scenario.cores[1].profile.key)
     assert matcher_calls == 0
     assert RiskCode.CALC_FAILURE in restored.payload.expected_answer.verdict.reason_codes
     assert restored.payload.expected_answer.approval is None

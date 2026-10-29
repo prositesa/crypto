@@ -1,5 +1,8 @@
 """Scrub canaries for the secret headers of Bybit and OKX (multi-venue plan MV5, mutation M5-1).
 
+The Kraken headers and JSON fields (Kraken plan KR4) have their own file,
+tests/unit/transport/test_scrub_kraken.py; the pin of the header table below names them too.
+
 Each canary is a short synthetic value that the scrubber does not know (not registered) and that
 no other pattern catches (no secret-looking ``name=`` word, fewer than 40 characters, no
 ``signature=``): only the header rule can remove it, so a header left out of the rule fails its
@@ -40,6 +43,9 @@ def test_the_secret_headers_are_exactly_the_planned_ones() -> None:
         "ok-access-key",
         "ok-access-sign",
         "ok-access-passphrase",
+        "apikey",
+        "authent",
+        "nonce",
     )
 
 

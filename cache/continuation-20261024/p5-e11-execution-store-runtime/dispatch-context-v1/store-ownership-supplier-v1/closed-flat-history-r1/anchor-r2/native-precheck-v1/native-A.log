@@ -1,0 +1,1669 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_restored_store_empty_observation_is_read_only tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner tests/unit/execution/test_ownership_supplier.py::test_missing_actual_state_account_or_clock_refuses_instead_of_empty tests/unit/execution/test_ownership_supplier.py::test_actual_age_policy_and_current_clock_are_read_afresh tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order tests/unit/execution/test_ownership_supplier.py::test_nonflat_position_without_explicit_entry_lineage_is_not_assumed_manual tests/unit/execution/test_ownership_supplier.py::test_closed_writer_and_changed_financial_predecessor_never_return_empty tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder
+.FFFFFFFFFF....FF..FFFFFFFFFF..........                                  [100%]
+=================================== FAILURES ===================================
+________ test_actual_native_working_order_preserves_explicit_owner[AI] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_working_ord0')
+origin = <IntentOrigin.AI: 'AI'>
+
+    @pytest.mark.parametrize("origin", [IntentOrigin.AI, IntentOrigin.MANUAL])
+    def test_actual_native_working_order_preserves_explicit_owner(
+        tmp_path: Path, origin: IntentOrigin
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=origin)
+>           result = rig.source.occupied(rig.world.intents[0])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '0fcd5dc67c9ec2f9eca036e2bd4953084d091ce0b0d0970aac7354b1cd0804b3', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+______ test_actual_native_working_order_preserves_explicit_owner[MANUAL] _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_working_ord1')
+origin = <IntentOrigin.MANUAL: 'MANUAL'>
+
+    @pytest.mark.parametrize("origin", [IntentOrigin.AI, IntentOrigin.MANUAL])
+    def test_actual_native_working_order_preserves_explicit_owner(
+        tmp_path: Path, origin: IntentOrigin
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=origin)
+>           result = rig.source.occupied(rig.world.intents[0])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_______ test_unknown_order_and_filled_quantity_cannot_become_unoccupied ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_unknown_order_and_filled_0')
+
+    def test_unknown_order_and_filled_quantity_cannot_become_unoccupied(tmp_path: Path) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig)
+            repository = Repository(
+                rig.runtime.journal.owner, AuditContext("AI", "ownership.fixture", RiskBook.LIVE)
+            )
+            row = repository.get(OrderRow, record.client_id)
+            assert row is not None
+            unknown = OrderRow.model_validate(
+                {**vars(row), "state": "UNKNOWN", "revision": 2}, strict=True
+            )
+            repository.replace(unknown, expected_revision=1, event_kind=None)
+>           assert rig.source.occupied(rig.world.intents[0]).owner(record.instrument) is IntentOrigin.AI
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '0fcd5dc67c9ec2f9eca036e2bd4953084d091ce0b0d0970aac7354b1cd0804b3', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_native_financial_full_fill_retains_ownership_without_working_remainder __
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_financial_full_fil0')
+
+    def test_native_financial_full_fill_retains_ownership_without_working_remainder(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            intent = rig.risk.world.intents[0]
+            assert intent.origin is IntentOrigin.MANUAL
+            balance(rig.risk.runtime, intent)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            event = fill_evidence(rig.fill, OrderStatus.FILLED, rig.fill.order.quantity)
+            result = rig.publisher.fill(rig.fill.dispatch.key, rig.fill.order, event)
+            assert result.order.cumulative_quantity == result.order.quantity
+>           assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '3c3d695ccbd37d03277ed514aa642bcd55ed64e8d84d73e0694e9295cfbaf217', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 15, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner[AI] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_system_reduce_reco0')
+owner_origin = <IntentOrigin.AI: 'AI'>
+
+    @pytest.mark.parametrize("owner_origin", [IntentOrigin.AI, IntentOrigin.MANUAL])
+    def test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner(
+        tmp_path: Path, owner_origin: IntentOrigin
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            entry = working(rig, origin=owner_origin)
+            native_trade(rig, entry)
+            system = descriptor(seed=1, system_trade=TRADE_ID)
+            rig.runtime.journal.reserve(system)
+>           assert rig.source.occupied(rig.world.intents[0]).owner(entry.instrument) is owner_origin
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '0fcd5dc67c9ec2f9eca036e2bd4953084d091ce0b0d0970aac7354b1cd0804b3', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner[MANUAL] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_system_reduce_reco1')
+owner_origin = <IntentOrigin.MANUAL: 'MANUAL'>
+
+    @pytest.mark.parametrize("owner_origin", [IntentOrigin.AI, IntentOrigin.MANUAL])
+    def test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner(
+        tmp_path: Path, owner_origin: IntentOrigin
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            entry = working(rig, origin=owner_origin)
+            native_trade(rig, entry)
+            system = descriptor(seed=1, system_trade=TRADE_ID)
+            rig.runtime.journal.reserve(system)
+>           assert rig.source.occupied(rig.world.intents[0]).owner(entry.instrument) is owner_origin
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_system_actor_or_unproven_lineage_never_supplies_an_owner[missing-journal] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_system_actor_or_unproven_0')
+fault = 'missing-journal'
+
+    @pytest.mark.parametrize(
+        "fault", ["missing-journal", "missing-trade", "wire-risk-increase", "system-entry"]
+    )
+    def test_system_actor_or_unproven_lineage_never_supplies_an_owner(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            entry = working(rig)
+            system = descriptor(
+                seed=1,
+                system_trade="absent-trade" if fault == "missing-trade" else TRADE_ID,
+                wire_reduce=fault != "wire-risk-increase",
+            )
+            native_trade(rig, entry, leg_client=system.client_id if fault == "system-entry" else None)
+            if fault == "missing-journal":
+                repository = Repository(
+                    rig.runtime.journal.owner,
+                    AuditContext("SYSTEM", "ownership.fixture", RiskBook.LIVE),
+                )
+                repository.insert(rig.runtime.journal.initial_order(system), event_kind=None)
+            else:
+                rig.runtime.journal.reserve(system)
+            with pytest.raises(OwnershipUnavailableError):
+>               rig.source.occupied(rig.world.intents[0])
+
+tests/unit/execution/test_ownership_supplier.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '0fcd5dc67c9ec2f9eca036e2bd4953084d091ce0b0d0970aac7354b1cd0804b3', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_system_actor_or_unproven_lineage_never_supplies_an_owner[missing-trade] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_system_actor_or_unproven_1')
+fault = 'missing-trade'
+
+    @pytest.mark.parametrize(
+        "fault", ["missing-journal", "missing-trade", "wire-risk-increase", "system-entry"]
+    )
+    def test_system_actor_or_unproven_lineage_never_supplies_an_owner(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            entry = working(rig)
+            system = descriptor(
+                seed=1,
+                system_trade="absent-trade" if fault == "missing-trade" else TRADE_ID,
+                wire_reduce=fault != "wire-risk-increase",
+            )
+            native_trade(rig, entry, leg_client=system.client_id if fault == "system-entry" else None)
+            if fault == "missing-journal":
+                repository = Repository(
+                    rig.runtime.journal.owner,
+                    AuditContext("SYSTEM", "ownership.fixture", RiskBook.LIVE),
+                )
+                repository.insert(rig.runtime.journal.initial_order(system), event_kind=None)
+            else:
+                rig.runtime.journal.reserve(system)
+            with pytest.raises(OwnershipUnavailableError):
+>               rig.source.occupied(rig.world.intents[0])
+
+tests/unit/execution/test_ownership_supplier.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '0fcd5dc67c9ec2f9eca036e2bd4953084d091ce0b0d0970aac7354b1cd0804b3', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_system_actor_or_unproven_lineage_never_supplies_an_owner[wire-risk-increase] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_system_actor_or_unproven_2')
+fault = 'wire-risk-increase'
+
+    @pytest.mark.parametrize(
+        "fault", ["missing-journal", "missing-trade", "wire-risk-increase", "system-entry"]
+    )
+    def test_system_actor_or_unproven_lineage_never_supplies_an_owner(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            entry = working(rig)
+            system = descriptor(
+                seed=1,
+                system_trade="absent-trade" if fault == "missing-trade" else TRADE_ID,
+                wire_reduce=fault != "wire-risk-increase",
+            )
+            native_trade(rig, entry, leg_client=system.client_id if fault == "system-entry" else None)
+            if fault == "missing-journal":
+                repository = Repository(
+                    rig.runtime.journal.owner,
+                    AuditContext("SYSTEM", "ownership.fixture", RiskBook.LIVE),
+                )
+                repository.insert(rig.runtime.journal.initial_order(system), event_kind=None)
+            else:
+                rig.runtime.journal.reserve(system)
+            with pytest.raises(OwnershipUnavailableError):
+>               rig.source.occupied(rig.world.intents[0])
+
+tests/unit/execution/test_ownership_supplier.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '0fcd5dc67c9ec2f9eca036e2bd4953084d091ce0b0d0970aac7354b1cd0804b3', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_system_actor_or_unproven_lineage_never_supplies_an_owner[system-entry] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_system_actor_or_unproven_3')
+fault = 'system-entry'
+
+    @pytest.mark.parametrize(
+        "fault", ["missing-journal", "missing-trade", "wire-risk-increase", "system-entry"]
+    )
+    def test_system_actor_or_unproven_lineage_never_supplies_an_owner(
+        tmp_path: Path, fault: str
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            entry = working(rig)
+            system = descriptor(
+                seed=1,
+                system_trade="absent-trade" if fault == "missing-trade" else TRADE_ID,
+                wire_reduce=fault != "wire-risk-increase",
+            )
+            native_trade(rig, entry, leg_client=system.client_id if fault == "system-entry" else None)
+            if fault == "missing-journal":
+                repository = Repository(
+                    rig.runtime.journal.owner,
+                    AuditContext("SYSTEM", "ownership.fixture", RiskBook.LIVE),
+                )
+                repository.insert(rig.runtime.journal.initial_order(system), event_kind=None)
+            else:
+                rig.runtime.journal.reserve(system)
+            with pytest.raises(OwnershipUnavailableError):
+>               rig.source.occupied(rig.world.intents[0])
+
+tests/unit/execution/test_ownership_supplier.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '0fcd5dc67c9ec2f9eca036e2bd4953084d091ce0b0d0970aac7354b1cd0804b3', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+________ test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_paper_or_foreign_real_ful0')
+
+    def test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts(tmp_path: Path) -> None:
+>       with ownership_rig(tmp_path / "one") as one, ownership_rig(tmp_path / "two") as two:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_ownership_supplier.py:89: in ownership_rig
+    runtime.open_writer(
+src/trader/store/runtime.py:89: in open_writer
+    owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:48: in __init__
+    self.schema = self._executor.submit(self._open).result()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:57: in _open
+    writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:175: in open_writer
+    volume = self._precheck(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.store.Store object at 0x708bc4e68a10>
+settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_paper_or_foreign_real_ful0/one/core.db'), synchronous=<SynchronousMode.FULL: 'FULL'>, busy_timeout_ms=500, wal_autocheckpoint_pages=1000)
+
+    def _precheck(self, settings: DatabaseSettings) -> VolumeAssessment:
+        """Refusals that need no file handle: release, path, volume. Returns the volume grade."""
+        version_text = measured_sqlite_version()
+        parsed = parse_sqlite_version(version_text)
+        if parsed is None:
+            record = grade_release(
+                version_text=version_text,
+                invariants=(),
+                planned_writers_per_file=self._planned_writers,
+                ts_utc_ns=self._clock.now_utc_ns(),
+            )
+            self._latest_grade = record
+            raise SqliteGradeBlockerError(f"SQLite version unreadable: {version_text!r}", record)
+        if parsed < MIN_STRICT_RELEASE:
+            raise StoreError(
+                StoreRefusal.SQLITE_TOO_OLD,
+                f"SQLite {version_text} is older than {MIN_STRICT_RELEASE}: STRICT tables "
+                "(DB-08) are unavailable",
+            )
+        path = settings.path
+        if path.is_dir():
+            raise StoreError(StoreRefusal.PATH_INVALID, f"{path} is a directory")
+        if not path.parent.is_dir():
+>           raise StoreError(StoreRefusal.PATH_INVALID, f"directory {path.parent} does not exist")
+E           trader.store.errors.StoreError: PATH_INVALID: directory /scratch/basetemp/test_paper_or_foreign_real_ful0/one does not exist
+
+src/trader/store/store.py:315: StoreError
+_______ test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_book_intent_canno0')
+
+    def test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order(tmp_path: Path) -> None:
+        with ownership_rig(tmp_path) as rig:
+            paper = make_intent(book=RiskBook.PAPER)
+            rig.runtime.intents.receive(paper)
+            # The native dispatch is LIVE, while its explicit intent record belongs to PAPER.
+            record = descriptor(paper)
+            rig.runtime.journal.reserve(record)
+            with pytest.raises(OwnershipUnavailableError):
+>               rig.source.occupied(rig.world.intents[0])
+
+tests/unit/execution/test_ownership_supplier.py:378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '18a3854765cbf26642b8a94f91bba6b11873396bb276da714ea9b1680a8e022a', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_____ test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_reopen_keeps_owner0')
+
+    def test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe(tmp_path: Path) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=IntentOrigin.MANUAL)
+            assert (
+>               rig.source.occupied(rig.world.intents[0]).owner(record.instrument)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                is IntentOrigin.MANUAL
+            )
+
+tests/unit/execution/test_ownership_supplier.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_terminal_filled_re0')
+
+    def test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            intent = rig.risk.world.intents[0]
+            balance(rig.risk.runtime, intent)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            event = fill_evidence(rig.fill, OrderStatus.FILLED, rig.fill.order.quantity)
+            rig.publisher.fill(rig.fill.dispatch.key, rig.fill.order, event)
+>           assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:571: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '3c3d695ccbd37d03277ed514aa642bcd55ed64e8d84d73e0694e9295cfbaf217', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 15, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[missing-flat] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_ambiguous_or_active_close0')
+fault = 'missing-flat'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["missing-flat", "stale-flat", "nonflat", "incomplete", "missing-close-time", "working"],
+    )
+    def test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary(
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, record, TRADE_ID, fault=fault, flat=fault != "nonflat")
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           occupied = rig.source.occupied(candidate)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[stale-flat] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_ambiguous_or_active_close1')
+fault = 'stale-flat'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["missing-flat", "stale-flat", "nonflat", "incomplete", "missing-close-time", "working"],
+    )
+    def test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary(
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, record, TRADE_ID, fault=fault, flat=fault != "nonflat")
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           occupied = rig.source.occupied(candidate)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[nonflat] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_ambiguous_or_active_close2')
+fault = 'nonflat'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["missing-flat", "stale-flat", "nonflat", "incomplete", "missing-close-time", "working"],
+    )
+    def test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary(
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, record, TRADE_ID, fault=fault, flat=fault != "nonflat")
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           occupied = rig.source.occupied(candidate)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[incomplete] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_ambiguous_or_active_close3')
+fault = 'incomplete'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["missing-flat", "stale-flat", "nonflat", "incomplete", "missing-close-time", "working"],
+    )
+    def test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary(
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, record, TRADE_ID, fault=fault, flat=fault != "nonflat")
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           occupied = rig.source.occupied(candidate)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[missing-close-time] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_ambiguous_or_active_close4')
+fault = 'missing-close-time'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["missing-flat", "stale-flat", "nonflat", "incomplete", "missing-close-time", "working"],
+    )
+    def test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary(
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, record, TRADE_ID, fault=fault, flat=fault != "nonflat")
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           occupied = rig.source.occupied(candidate)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[working] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_ambiguous_or_active_close5')
+fault = 'working'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["missing-flat", "stale-flat", "nonflat", "incomplete", "missing-close-time", "working"],
+    )
+    def test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary(
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            record = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, record, TRADE_ID, fault=fault, flat=fault != "nonflat")
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           occupied = rig.source.occupied(candidate)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:606: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement _
+
+tmp_path = PosixPath('/scratch/basetemp/test_consecutive_origins_prese0')
+
+    def test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement(
+        tmp_path: Path,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            first = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, first, TRADE_ID)
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           assert rig.source.occupied(candidate).owner(candidate.instrument_key) is None
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:620: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': 'db330bab41c6bfe364ab2b19dbbe58a9a72e88bde611543a19a310b31149911c', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 9, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+_ test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_fresh_terminal_met0')
+
+    def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            original = rig.risk.world.intents[0]
+            balance(rig.risk.runtime, original)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            filled = rig.publisher.fill(
+                rig.fill.dispatch.key,
+                rig.fill.order,
+                fill_evidence(rig.fill, delta=rig.fill.order.quantity / 2),
+            )
+            canceled = rig.publisher.outcome(
+                rig.fill.dispatch.key,
+                filled.order,
+                native(
+                    filled.order,
+                    OrderStatus.CANCELED,
+                    filled.order.cumulative_quantity,
+                    exchange_ms=1200,
+                ),
+            )
+            assert canceled.order.state is OrderState.CANCELED
+            _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID, preserve_terminal=True)
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           assert source.occupied(candidate).owner(candidate.instrument_key) is None
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:670: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:459: in occupied
+    rows = self._query(intent.book, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:971: in ownership_snapshot
+    result = owner.call(read)
+             ^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:947: in read
+    position_history, order_economic_sequences = _ownership_history(
+src/trader/store/repos/execution.py:269: in _ownership_history
+    _ownership_order_projection(payload, book, sequence, projections)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+payload = {'after': {'algo_id': None, 'attempt': 0, 'avg_price': None, 'book': 'LIVE', ...}, 'effect_hash': '3c3d695ccbd37d03277ed514aa642bcd55ed64e8d84d73e0694e9295cfbaf217', 'table': 'order'}
+book = <RiskBook.LIVE: 'LIVE'>, sequence = 15, previous = {}
+
+    def _ownership_order_projection(
+        payload: JsonObject,
+        book: RiskBook,
+        sequence: int,
+        previous: dict[str, tuple[OrderRow, int, int]],
+    ) -> None:
+        after = payload.get("after")
+        if type(after) is not dict:
+            raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+        row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+        if (
+            row.book is not book
+            or plain_object(row) != after
+            or payload.get("effect_hash") != effect_hash(row)
+            or payload.get("key") != [row.client_id]
+        ):
+>           raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED
+
+src/trader/store/repos/execution.py:230: RepositoryConflictError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner[AI]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner[MANUAL]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied
+FAILED tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner[AI]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner[MANUAL]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[missing-journal]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[missing-trade]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[wire-risk-increase]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[system-entry]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts
+FAILED tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat
+FAILED tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[missing-flat]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[stale-flat]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[nonflat]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[incomplete]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[missing-close-time]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[working]
+FAILED tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do
+22 failed, 17 passed in 118.48s (0:01:58)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T06:15:35.949828+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152944, "steps": {"snapshot": {"exit": 0, "seconds": 18.8, "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}", "files": 1705, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 120.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 22, "passed": 17}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner[AI]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner[MANUAL]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner[AI]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner[MANUAL]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[missing-journal]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[missing-trade]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[wire-risk-increase]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner[system-entry]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts", "kind": "failed", "fingerprint": "35346aa3933d8bf9d932aa6094adc6ab2b0a38e2438add647b13b52961dd46dd", "lines": ["E           trader.store.errors.StoreError: PATH_INVALID: directory <tmp> does not exist"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[missing-flat]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[stale-flat]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[nonflat]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[incomplete]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[missing-close-time]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary[working]", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do", "kind": "failed", "fingerprint": "410b93136b96fa7165b5c545b2ca5a1dd4516494ab067b52f7eb1ca03be793e5", "lines": ["E           trader.store.repos.base.RepositoryConflictError: OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"]}], "skips": {}}}}}

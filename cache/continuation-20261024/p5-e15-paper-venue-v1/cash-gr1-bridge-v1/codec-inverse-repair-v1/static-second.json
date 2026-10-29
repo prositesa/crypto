@@ -1,0 +1,40 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_root.py"
+    ],
+    "exit": 1,
+    "stdout": "unnecessary-collection-call: Unnecessary `dict()` call (rewrite as a literal)\n    --> src\\trader_domain\\paper_financial.py:1831:13\n     |\n1829 |       cut = PaperFinancialCut.model_validate_json(\n1830 |           _codec_data(\n1831 | /             dict(\n1832 | |                 version=1,\n1833 | |                 revision=account.facts_seq,\n1834 | |                 previous_sha256=\"0\" * 64\n1835 | |                 if previous is None\n1836 | |                 else sha256(encode_financial(previous)).hexdigest(),\n1837 | |                 policy_sha256=policy_hash(policy),\n1838 | |                 transition_sha256=sha256(encode_transition(transition)).hexdigest(),\n1839 | |                 inputs=inputs,\n1840 | |                 states=states,\n1841 | |                 account_graph=account,\n1842 | |                 genesis_utc_ns=genesis,\n1843 | |                 pools=ledgers,\n1844 | |                 instruments=tuple(\n1845 | |                     (\n1846 | |                         PaperInstrumentLedger(\n1847 | |                             key=key,\n1848 | |                             signed_collateral=core.collateral,\n1849 | |                             posted_collateral=core.collateral\n1850 | |                             if core.quantity and core.collateral > 0\n1851 | |                             else Decimal(0),\n1852 | |                             isolated_debt=core.collateral.copy_negate()\n1853 | |                             if core.collateral < 0\n1854 | |                             else Decimal(0),\n1855 | |                         )\n1856 | |                         for key, core in cores.items()\n1857 | |                     )\n1858 | |                 ),\n1859 | |                 settlements=_settlements(states, inputs),\n1860 | |                 fill_ids=tuple(\n1861 | |                     (\n1862 | |                         f\"PAPERF-{key.text}-{i}\"\n1863 | |                         for key, c in cores.items()\n1864 | |                         for i, _ in enumerate(c.fills, 1)\n1865 | |                     )\n1866 | |                 ),\n1867 | |                 income_ids=tuple(\n1868 | |                     (f\"{key.text}:{r.transaction_id}\" for key, c in cores.items() for r in c.income)\n1869 | |                 ),\n1870 | |                 unpublished_scopes=tuple(\n1871 | |                     sorted(\n1872 | |                         _scope_set(policy) - {s.scope for s in states},\n1873 | |                         key=lambda s: (s.venue_id.value, s.segment.value),\n1874 | |                     )\n1875 | |                 ),\n1876 | |                 day_start_utc_ns=day,\n1877 | |             )\n     | |_____________^\n1878 |           ),\n1879 |           strict=True,\n     |\nhelp: Rewrite as a literal\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_root.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\mypy-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_root.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

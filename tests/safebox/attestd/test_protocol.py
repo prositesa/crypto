@@ -314,6 +314,7 @@ def test_the_schema_fields_travel_together_as_text(body: object) -> None:
         '{"pad":"' + "x" * (32 * 1024) + '"}',
         "",
     ],
+    ids=["array", "string", "two", "duplicate", "nan", "inf", "non-ascii", "deep", "pad", "empty"],
 )
 def test_schema_bytes_must_be_one_strict_ascii_object_within_the_bound(schema: str) -> None:
     with pytest.raises(ProtocolError):

@@ -1998,7 +1998,7 @@ def _native_paper_instrument(
                 quantity=remaining,
                 native_order_kind="MARKET" if request.price is None else "LIMIT",
                 price_basis="NATIVE_MARKET_BOUND" if request.price is None else "ORDER_LIMIT",
-                exposure_price=reference,
+                native_price_bound=reference,
                 price=request.price,
                 stop_price=term.declared_stop,
                 client_order_id=request.client_id,

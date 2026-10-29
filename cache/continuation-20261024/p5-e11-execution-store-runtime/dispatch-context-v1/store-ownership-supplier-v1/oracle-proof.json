@@ -1,0 +1,43 @@
+{
+  "status": "UNRUN_NEW_SUPPLIER_ORACLE_CORRECTED_BEFORE_FIRST_NATIVE",
+  "file": "tests/unit/execution/test_ownership_supplier.py",
+  "before_sha256": "1e72d78313fb57ff59c6fb4cff9b7c8cfcd6be2de6fcfce75ee0649abb52e9c6",
+  "after_sha256": "1321b75b2e8c31481f4c40dca1da08f1b02bcff9bb09bff12b32729878cbb3ae",
+  "cause": "Originalentry_case originMANUAL; on_book preservesorigin; native_fill_rig usesit. ExplicitbaselineMANUAL+returnedStoreowner comparedtoactualnativeorigin; hardcodedAIwaswrongdraftoracle.",
+  "AI_and_MANUAL_distinct_new_positive_cases_retained": true,
+  "all_product_source_unchanged": true,
+  "currentA31immutablec5archive_and_all21testAST_unchanged": true,
+  "native_supplier_cases": 0,
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ]
+}

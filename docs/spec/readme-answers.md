@@ -1229,6 +1229,59 @@ User: «دايما ارفع عالراوتر من حالك ووافق على ك�
 Continue implementation, ordinary commits and pushes, required reviews, verified merges and release work autonomously without routine hand-over questions. Deploy eligible components to the router only through `scripts/sync_state.py deploy` after their required scope, authoritative checks, independent integrated review and release prerequisites are complete, with the existing self-check and rollback evidence. Do not infer permission for unqualified final deployment, LIVE trading, paid provider calls, secret access, lock breaking, destructive shortcuts, gate waivers or bypassing mandatory human risk decisions. This decision changes no acceptance requirement and authorizes no deployment by itself.
 
 
+## 2026-10-28 — Resume and close all phases in order, 1–20
+
+User: «كمل من اخر توقف وركز على اغلاق المراحل المفتوحه بالتسلسل من 1 - 20 لابد نغلق كل شئ».
+
+Continue from the latest saved checkpoint and close every open phase in dependency order. Reuse the accepted Phases1–4 and all qualified component evidence; Phase5 then6 remain the next full closure targets, followed by7–20. Preserve current disjoint ownership and unfinished branches. Completion still requires actual full scope, authoritative acceptance, independent integrated review, verified merges, required release/deployment and current HANDOFF/shared memory. This grants no gate waiver, LIVE/paid requests or credential access.
+
+
+## 2026-10-28 — Codex and Kimi continue Phase 5 in parallel with mutual checkpoints
+
+User: «كمل من نطاق كيمي من الخمسه اشتغلو بالتوازي انت وياه حط بالذاكره انكم شغالين بالتوازي خله يشوف انت وين وقفت وانت شوف هو وين وقف».
+
+Codex and Kimi work in parallel within Phase5 with disjoint file ownership and current shared HANDOFF/memory checkpoints. Read the other assistant's latest few assistant messages safely and compare the result to HANDOFF; record each assistant/session, owned files, actual last result, remaining work and exact NEXT after every meaningful step. Kimi keeps the already claimed IntentIntake files; Codex takes disjoint E2 timing preflight and the acceptance/integration queue. Neither may overwrite or edit the other's active files. Shared files must be re-read immediately before edits. Existing scope, acceptance, independent integrated review, verified merge and release rules remain.
+
+
+## 2026-10-28 — Stop all work, then resume only Phases 5 and 6
+
+User: «كلام واضح وضوح الشمس كمل مرحله ٥ و٦ وقفلها بشكل تام كل شغلك عليهم».
+
+The earlier stop was executed: Kimi's goal was paused, its app closed, SI2's container paused and its host controller stopped, preserving work and evidence. ROOT and the existing team now resume ONLY to finish Phases5 and6 completely. Later branches remain preserved and inactive. ROOT succeeds stopped Kimi on existing PR20 and preserves its uncommitted bytes before repair; Kimi stays closed.
+
+This changes workflow, ownership and priority only. Product scope, limits, test profiles, finite catalogues, authoritative acceptance, integrated independent review, verified merges and qualified release/deployment remain unchanged. Reuse valid results and record the pause and incomplete qualification honestly. Continue without routine permission questions. No LIVE/paid calls, credential access or gate waiver is authorized.
+
+
+## 2026-10-28 — P5 development property-file duration: three seconds
+
+User approved «اعتمد ٣ ثوانٍ» after the explicit question whether to use3seconds instead of1.5 for the development test file, keeping all tests and trading protections.
+
+Change ONLY P5 E2 P-file1 literal whole-pytest dev summary duration to strictly below3seconds. Keep all8 current tests, dev100 examples, assertions, seeds/profile/deadlines, financial limits, exchange order timeouts and trading guards unchanged. The retained actual Linux8PASS in2.06seconds satisfies this user criterion; do not rerun unchanged tests merely to compare the new number. Preserve the original1.5 RED as historical evidence. Whole E2/Phase5 still need their remaining actual scope and acceptance. P-file2's existing at-or-under3seconds is unchanged.
+
+## 2026-10-28 — Report decision blockers before additional test cycles
+
+User: «لكا تواجه مشكله مره ثانيه زي كذا كلمني بدل ماتعيد وتزيد بالفحوص عالفاضي».
+
+When a similar acceptance-duration or design-choice blocker needs the user's decision, report the actual problem and options BEFORE more exploratory native/diagnostic cycles. Do not replay unchanged GREEN tests. New runs need a source change, failure or concrete affected concern. Continue necessary already-authorized functional repairs and their meaningful focused checks; do not ask routine permission for every repair.
+
+
+## 2026-10-28 — Expand synthetic liquidation for funding bankruptcy
+
+User chose «وسّع نموذج التصفية لمعالجتها» when asked how to handle a simulation case whose funding debit leaves no positive computed liquidation price.
+
+Expand P5 E10's synthetic model instead of rejecting that whole class or guessing a funding-rate cap. Normal positive computed-boundary liquidation stays. For funding-caused insolvency with no positive boundary, execute the synthetic close at the injected current observed mark, with explicit SYNTHETIC_FUNDING_BANKRUPTCY/UNCALIBRATED provenance. Preserve funding, realizedPnL, liquidation commissions and any negative virtual balance/debt; do not fabricate insurance credit or exchange-verified facts. Orders/algos/position, income/deduplication/identity and emitted projections change atomically, with full rollback on validation or recording failure. This grants no LIVE/paid request or financial/risk-limit change. The source owner implements only new/affected cases, followed by one integrated source/finite-catalogue review and the required acceptance.
+
+
+### User decision 2026-10-29: reject the ARM fixture leverage1 proposal
+
+رد المستخدم على اقتراح طلب رافعة1 في بيانات شاهدي التعبئة والإرسال لفحص ARM:
+«لا قليله الرافعه ١x». الاقتراح مرفوض ولم يُطبق؛ تبقى بيانات الشاهدين وطلب
+الرافعة الأصلي وحسابات المخاطر وحدود المنتج والتأكيدات كما هي. تُحفظ نتيجة
+المهلة الأصلية90دقيقة/exit137 دون تحويلها إلى نجاح أو عدّ النقاط اختبارات ناجحة.
+أي تشخيص لاحق يحافظ على الرافعة الأصلية، ويُعرض العائق الفعلي قبل دورة تنفيذ
+استكشافية أخرى؛ لا إعادة للفحص الكامل نفسه ولا تخفيض ضمني للرافعة.
+
+
 ### User decision 2026-10-29: exact derived PAPER money persistence (P5 E15)
 
 قال المستخدم: «اعتمد الحفظ الدقيق المخصص».

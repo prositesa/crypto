@@ -1,5 +1,5 @@
 {
-  "status": "PREPARED_AFFECTED15_EACH_A_B_ARM_NATIVE0_ROOT_RELEASE_PENDING",
+  "status": "PREPARED_AFFECTED15_EXACT_CLAIM_APPEND_ROOT_GUARDS_NATIVE0",
   "source": {
     "source_head": "ab84768914b0b3120daced38d6c08e8e6b8527da",
     "source_files": 1562,
@@ -10,7 +10,7 @@
     "source_product_tests_all64bb_exact": true,
     "native_runs": 0
   },
-  "adapter_sha256": "3c77eea7949126db47e5d344b16fcb67e12ea7f07df95602b49cea77d9f4d61e",
+  "adapter_sha256": "da5b26eecc23366f0ebf276bb6be643740d3738cf46d1c92c79134a63744a570",
   "original_adapter_sha256": "9f7ef7f4e201f3a5fc8d3b6f67520a591b062beda2b693b948259ecd0cfe73bd",
   "diff_sha256": "c7ae5d0b8cfa857df473fa90b001d065356eb812b3c38cbd4fb670155744fff3",
   "selection_plan_sha256": "3d8616334a0e6e0ebf778c8b51a27165e58312aa3f9ecd92aa6e18b75e6e8c82",
@@ -20,5 +20,10 @@
   "affected_registration_cases": 15,
   "profile_gate_UID_bootstrap_limits_judge_argv_unchanged": true,
   "old17_runtime_old42mutants_old72intake_not_replayed": true,
-  "native_runs": 0
+  "native_runs": 0,
+  "append_input_qualification_sha256": "090655fc08bba1b078bec5c87850c7afc2c61541bced64920f1affa5a28fe25a",
+  "original_claim_sha256": "8bbabf576d0528700046723737da4cca3ea48271a69a007acf02de8f4a89fced",
+  "pure_host_preflight_callable": "preflight(); CLI preflight never imports gate/tests or calls Docker",
+  "required_execution_argv": "execute --release ROOT-release.json --release-sha exact_ROOT_published_SHA",
+  "root_release_before_import_each_leg_after_final_required": true
 }

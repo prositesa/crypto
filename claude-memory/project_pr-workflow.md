@@ -790,3 +790,13 @@ review/focused/mutation evidence; do not replay unchanged GREEN. No P8 takeover 
 P7 final acceptance still needs Kimi's runner/attestd/helper/B10, PR31 B7/B8/B9 and L12/B11 portal.
 Native target checks run on router, never ARM emulation. Current HANDOFF row is the live source.
 Manual sync at this takeover encountered LOCK_BUSY; do not break the watcher lock.
+
+
+P7 current checkpoint after user «ابدا»: existing PR46 resumed; main45829001e + PR42aa4a0dd06 ordinary integrated.
+Frozen cf392a11f/1631files/ZIP581eeba0, all664 old product+brain fixture/test blobs held; added doc test exact PR42.
+First whole-map proof FAILED on the intentional added test, retained UNQUALIFIED; corrected source proof qualified.
+Integrated review d09832f4 CLOSED0 with retained evidence input qualification, no repeat GREEN. Branch docs c63d125c3.
+Focused native architecture/doc-input B is INFLIGHT under P7-INTEGRATED-ARCH-cf392; no acceptance until its actual result.
+Existing named Claude2.1.292 router binary matches vendor raw hash24caa9e6 and size250798072 read-only, no call/install.
+Full foundation gate, target hardware/UID equivalence and complete P7 runtime/core/portal/router acceptance OPEN.
+Canonical sync completed exit0/no conflicts, refuses18442 deletions as already known; never --allow-deletions.

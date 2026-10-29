@@ -3,3 +3,46 @@
 ===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q -p no:cacheprovider tests/unit/execution/test_dispatch.py tests/unit/execution/test_dispatch_runtime.py tests/unit/execution/test_intake.py tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_ownership_supplier.py tests/unit/execution/test_rate_governor.py tests/unit/execution/test_oms.py tests/unit/execution/test_oms_fills.py tests/unit/execution/test_oms_properties.py tests/unit/adapters/binance/test_trade_face.py tests/unit/adapters/binance/test_trade_face_gate_conformance.py tests/unit/adapters/binance/test_parse_trade.py tests/unit/transport/test_ratelimit_headers.py tests/unit/service/test_trade_rates.py tests/unit/bus/test_outbox.py tests/unit/store/test_e4_journal.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/security/test_write_path_confinement.py
 ........................................................................ [  8%]
 ........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 42%]
+..................................................................F..... [ 50%]
+........................................................................ [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 92%]
+..............................................................           [100%]
+=================================== FAILURES ===================================
+____________ test_a_sequence_gap_is_never_delivered_or_acknowledged ____________
+
+runtime = <trader.store.runtime.ExecutionStoreRuntime object at 0x7097aba38e50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7097aaa818c0>
+
+    def test_a_sequence_gap_is_never_delivered_or_acknowledged(
+        runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A missing outbox row (a read that skips after+1) stops delivery before any consumer
+        call or cursor move (mutation M20)."""
+        events = runtime.outbox.read(after=0, limit=10)
+        assert len(events) == 2
+        original = runtime.outbox.read
+    
+        def gapped(*, after: int, limit: int) -> tuple[OutboxEvent, ...]:
+            rows = original(after=after, limit=limit)
+            return tuple(event for event in rows if event.sequence != after + 1)
+    
+        monkeypatch.setattr(runtime.outbox, "read", gapped)
+        seen: list[OutboxEvent] = []
+>       with pytest.raises(RepositoryConflictError, match="OUTBOX_DELIVERY_SEQUENCE_GAP"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RepositoryConflictError
+
+tests/unit/bus/test_outbox.py:169: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/bus/test_outbox.py::test_a_sequence_gap_is_never_delivered_or_acknowledged
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T19:04:24.857176+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 164008, "steps": {"snapshot": {"exit": 0, "seconds": 20.2, "tail": "{\"files\": 1753, \"directories\": 171, \"skipped\": 0}", "files": 1753, "directories": 171, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1361.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 853}, "deselected": 0, "failures": [{"id": "tests/unit/bus/test_outbox.py::test_a_sequence_gap_is_never_delivered_or_acknowledged", "kind": "failed", "fingerprint": "ec580c80b00d7b0a6570bbbe7ee4f242eab795c5b5adf69ab90c66aa1673deab", "lines": ["E       Failed: DID NOT RAISE RepositoryConflictError"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/bus/test_outbox.py::test_a_sequence_gap_is_never_delivered_or_acknowledged
+RED e11-final-legA: pytest-A: 2 finding(s)

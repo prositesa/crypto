@@ -1,0 +1,21 @@
+{
+  "status": "QUALIFIED_SOURCE_INTEGRATION_ONLY",
+  "head": "aa4a0dd0638d21d3ef976e5324f742d186b6322f",
+  "main_merge": "45829001ead4d4018a4b39197978e4aa7a1607d6",
+  "pr42": "a551ce7b6a523ab5319b07447065160e46ba2d5c",
+  "all_existing_664_held": true,
+  "allowed_added_test": {
+    "path": "tests/unit/brain/test_provider_doc_alignment.py",
+    "blob": "caa7dc72b50189cfebbc67c032efef45ce9c9c5c",
+    "exact_pr42": true,
+    "ast_test_definitions": 4,
+    "reserved_request_names": []
+  },
+  "failed_proof_preserved": "pr42-into-pr46-initial-proof-UNQUALIFIED.json",
+  "checks_run": [
+    "Git blob identity/allowed added path",
+    "AST-only selector and literal parametrize preflight"
+  ],
+  "acceptance": "No native pass or full phase/PR acceptance from this proof",
+  "handoff_commit": "cf392a11f70ccb5f878c2f87557748a3e440a536"
+}

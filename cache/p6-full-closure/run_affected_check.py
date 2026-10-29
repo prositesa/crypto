@@ -10,11 +10,12 @@ archive = Path(sys.argv[1]).resolve()
 label, leg, tree = sys.argv[2:5]
 tree = Path(tree).resolve()
 evidence = root / ".cache/p6-full-closure"
+ready_name = sys.argv[5] if len(sys.argv) > 5 else "ready-arch.json"
 assert archive.is_relative_to(root / ".cache/continuation-20261024/linux-archives")
 assert tree.is_relative_to(root)
 assert label.replace("-", "").isalnum() and leg in ("A", "B")
 manifest = json.loads((archive / "manifest.json").read_text(encoding="utf-8"))
-ready = json.loads((evidence / "ready-arch.json").read_text(encoding="utf-8"))
+ready = json.loads((evidence / ready_name).read_text(encoding="utf-8"))
 source = archive / "source"
 pins = manifest["files"]
 selectors = ready["selectors"]

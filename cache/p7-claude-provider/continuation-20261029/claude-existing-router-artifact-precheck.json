@@ -1,0 +1,19 @@
+{
+  "purpose": "read-only check of exact documented official Claude executable for reuse; no credentials or router changes",
+  "command": [
+    "sha256sum",
+    "stat"
+  ],
+  "exit": 0,
+  "stdout": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0  /home/trader/.local/share/claude/versions/2.1.292\n250798072 755 trader\n",
+  "stderr": "",
+  "expected_sha256": "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0",
+  "expected_size": 250798072,
+  "status": "VENDOR_BYTE_PIN_CONFIRMED_READ_ONLY",
+  "version": "2.1.292",
+  "source": "existing named router executable; expected hash/size from existing approved .cache/ai-tools/install-ai-tools.sh lines68-79",
+  "source_script_sha256": "e40451d71ae4527928f5c61737d516c92ef83934b317d10b138608fd89f2d1e0",
+  "bytes_copied": false,
+  "no_version_process_or_provider_call_run": true,
+  "authority": "No B10 bundle/tree/root-custody or runtime acceptance from a matching vendor binary"
+}

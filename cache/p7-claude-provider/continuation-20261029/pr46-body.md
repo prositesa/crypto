@@ -1,0 +1,9 @@
+The provider foundation for Phases 7 and 8 now includes the reviewed owner-document alignment from PR #42, the fake official-CLI corpus, account metadata oracle, strict canary parsing and M§80 probe/status mappings. This is a bounded foundation delivery; full provider execution, phase acceptance and router release remain open.
+
+Current candidate: `cf392a11f70ccb5f878c2f87557748a3e440a536`. Ordinary merges preserve the reviewed history: main in `45829001e`, PR #42 in `aa4a0dd06`. All 664 existing product/brain-fixture/brain-test blobs match reviewed `7c1629f52`; the added `test_provider_doc_alignment.py` matches PR #42 exactly. The original overbroad map-equality assertion failed on that intended addition; its UNQUALIFIED receipt and the corrected source-only proof are both preserved.
+
+Validation: retained focused Linux/Windows, mutation and independent-review evidence under `.cache/claude-85437152/p7-p10/` is reused only where its source and inputs match. One integrated review qualifies the merged candidate. Required architecture/doc-input precheck, first authoritative combined-source gate, native target-hardware/UID checks and verified merge remain OPEN. No passing PR or phase acceptance is inferred from prior focused runs.
+
+Ownership: Codex01a187fc owns Phase 7; shared Phase 8 contents are preserved. Kimi owns Phase 6 runner/attestd/helper/brain-image work; Claude owns Phase 5 and the router test runner. Actual end-to-end S01-S26, portal/core-cycle integration, B12 rollout and complete Phase 7 acceptance wait for their named producers. No LIVE activation or secret access.
+
+The previous PR #42 stays open until its complete head is proven contained in an actually merged result. Evidence and exact next step are in current HANDOFF and `.cache/p7-claude-provider/continuation-20261029/`.

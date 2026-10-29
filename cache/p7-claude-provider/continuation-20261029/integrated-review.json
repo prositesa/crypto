@@ -1,0 +1,150 @@
+{
+  "review": "ONE independent integrated batch review of existing PR46 provider foundation with PR42 owner-doc dependency and current main",
+  "reviewer": "Codex subagent /root/p7_integrated_review; independent of root integration edits",
+  "written_utc": "2026-10-29T19:24:40.654501+00:00",
+  "status": "REVIEW_CLOSED_NO_BLOCKING_FINDINGS",
+  "merge_readiness": "NOT_READY_PENDING_MERGED_SOURCE_AUTHORITATIVE_GATE",
+  "full_phase7_acceptance": "OPEN; this review accepts only the bounded foundation review scope",
+  "frozen_source": {
+    "candidate": "cf392a11f70ccb5f878c2f87557748a3e440a536",
+    "retained_pr46": "7c1629f526fe30769be9646127033b062c1fe426",
+    "pr42": "a551ce7b6a523ab5319b07447065160e46ba2d5c",
+    "coordination_main": "f905b4f0483b3ef3ba8808f8e945db10c571b8e0",
+    "main_merge": "45829001ead4d4018a4b39197978e4aa7a1607d6",
+    "dependency_merge": "aa4a0dd0638d21d3ef976e5324f742d186b6322f"
+  },
+  "source_identity": {
+    "all_existing_664_product_brain_test_fixture_blobs_exact": true,
+    "added_path": "tests/unit/brain/test_provider_doc_alignment.py",
+    "added_git_blob": "caa7dc72b50189cfebbc67c032efef45ce9c9c5c",
+    "added_test_sha256": "88506b13ab1a7a29a96686cbe2f3f556ff4ee774342d35de27a83edc61565105",
+    "added_test_exact_c779_a551": true,
+    "seven_owner_documents_exact_c779_a551": true,
+    "final_cf392_delta_from_aa4": "HANDOFF and append-only readme-answers continuation authorization only"
+  },
+  "effective_inputs": {
+    "unchanged_whole_files_since_doc_test_evidence": {
+      "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "docs/spec/gemini-priority-2026-10-23.md": "0836274f980ff3bcb67adaee4390eff7a12a1b5c1cd4bb97ae257eab3d687238",
+      "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+      "src/trader/config/keys.py": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+      "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "unchanged_imported_assignment_asts": [
+      "src/trader_domain/brain_cli.py:ACCEPTED_AUTH_METHODS",
+      "src/trader_domain/brain_specs.py:AGY_ARGV"
+    ],
+    "plan_hashes": {
+      ".cache/brain-design/PLAN.md": {
+        "expected": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+        "actual": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+      },
+      ".cache/linux-design/PLAN.md": {
+        "expected": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+        "actual": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+      },
+      ".cache/si-design/PLAN.md": {
+        "expected": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+        "actual": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+      },
+      ".cache/fv-design/PLAN.md": {
+        "expected": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+        "actual": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35"
+      },
+      "docs/spec/RULES-PRECEDENCE.md": {
+        "expected": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+        "actual": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+      }
+    },
+    "package_grants_config": "src inventory, pyproject.toml, requirements locks, tests/architecture and tests/conftest unchanged by main/PR42 integration; docs are test inputs and were qualified separately"
+  },
+  "checks_performed_here": [
+    "read-only Git parent/diff/blob identity",
+    "read-only AST review of full 924-line added test; four test definitions, 18 checks, 47 self-check mutations; all 47 current-doc anchors occur exactly once; no test imports executed",
+    "comparison of retained mutation source/restoration SHA256 and FAILED-test receipts",
+    "qualification of retained doc-test effective symbol/spec inputs",
+    "review of integration/UNQUALIFIED-proof disposition and current scope/dependencies"
+  ],
+  "native_tests_or_docker_run_here": false,
+  "findings": [],
+  "retained_evidence_disposition": [
+    {
+      "scope": "PR46 r2 provider foundation",
+      "usable": "source/test/fixture blobs held; Linux focused 1201 and broad 5530 passes remain bounded component evidence; neither is the authoritative full gate",
+      "path": "P78-3-r2/linux-focused.log; P78-3-r2/linux-broad.log"
+    },
+    {
+      "scope": "PR46 review-strength fixes",
+      "usable": "all r1 own review mutant findings have corresponding killed r2 receipts; RL2-long-run-20 is retained as RL2b-long-run-20; RSC1 is resolved by version refusal leaving auth UNKNOWN, with inverse/combined mutants killed",
+      "path": "P78-3-review/review-mutations.json; P78-3-r2/mutations.json"
+    },
+    {
+      "scope": "r2 mutation totals",
+      "usable": "120 KILLED, 2 EQUIVALENT, 1 LINUX_ONLY are runner-receipt counts, not 120 unique product mutants; every killed receipt has FAILED test lines and exact restoration; all mutated source hashes match candidate; F3 has separate Linux kill; SC-order equivalent has combined guard kill",
+      "path": "P78-3-r2/mutations.json"
+    },
+    {
+      "scope": "independent status verification",
+      "usable": "172 Linux baseline pass and six RSG Windows mutations killed with original Gemini status SHA restored",
+      "path": "P78-3-r2-verify/linux-focused.log; P78-3-r2-verify/rsg-windows.json"
+    },
+    {
+      "scope": "PR42 doc alignment",
+      "usable": "test and seven owner docs match c779/a551 exactly; imported constants/specs qualified; 180 Linux doc+catalog and 8281 broader prior passes reusable as bounded evidence",
+      "path": "P78-1-docs/verify-c77997d1b/linux-legB-newtest-catalog.log; P78-1-docs/round2/linux-legB-broad.log"
+    },
+    {
+      "scope": "initial integration proof",
+      "usable": "original whole-map equality failed because of one legitimate added doc test; correctly retained UNQUALIFIED, corrected allowed-addition proof does not claim native acceptance",
+      "path": ".cache/p7-claude-provider/continuation-20261029/pr42-into-pr46-initial-proof-UNQUALIFIED.json; pr42-into-pr46-integration.json"
+    }
+  ],
+  "required_before_foundation_merge": [
+    "Run affected architecture/doc-input integration precheck on frozen source before the expensive authoritative gate, per AGENTS dependency-integration rule; do not separately replay retained 113 native prep or old focused provider cohorts.",
+    "Obtain required authoritative Linux full gate GREEN on this frozen merged source (both required pytest legs plus gate tools/identity checks); prior Linux leg-B focused/broad passes and empty GitHub CI are insufficient.",
+    "Keep exact source/archive identity before and after execution; preserve any RED/interrupted result. Verify expected PR head at ordinary merge; record actual GitHub merge and update HANDOFF/shared memory/sync.",
+    "Close PR42 as superseded only after the verified main merge contains its complete changes and source history; do not close it merely because the branch integration is clean."
+  ],
+  "full_phase7_dependencies_not_foundation_findings": [
+    {
+      "owner": "Kimi Phase6",
+      "remaining": "R12 concrete runner; R7 attestd sign-in relay; helper R5/R6/R11/RootPolicy and production B10 image/UID/process/service wiring. D1-D4 runtime proposals require responsible-owner disposition and implementation proof."
+    },
+    {
+      "owner": "Claude router test runner",
+      "remaining": "target-hardware scripts/linux_gate.py runner and actual CCR2116 arm64 acceptance, no emulation"
+    },
+    {
+      "owner": "PR31 core-cycle",
+      "remaining": "B7/B8/B9 integration, after-sign-in canary, strict core nonce/canary parser wiring, applicable repair-policy findings/U9 and shared authority/cycle inputs"
+    },
+    {
+      "owner": "portal L12/B11",
+      "remaining": "provider tiles, M80 status and sign-in relay UI wiring"
+    },
+    {
+      "owner": "Phase7 root",
+      "remaining": "S01-S26/HB native end-to-end under both required UID/kernel harnesses; account oracle/helper parity and credential-literal boundary enforcement; actual official CLI/version/tree/sign-in capture, B10/B12 router rollout, all phase gates/mutations/integrated acceptance, exit registration/user acceptance and verified deployment"
+    }
+  ],
+  "evidence_sha256": {
+    ".cache/claude-85437152/p7-p10/P78-3-review/review-mutations.json": "dede0dd8636ed9d03e0769440c842504783d4ff2f47a95232e31151bac70a05c",
+    ".cache/claude-85437152/p7-p10/P78-3-r2/mutations.json": "ff48131515cd08bcf1f67a6dc9f91533e3001faf9a7855bf3a3549b51087f6c6",
+    ".cache/claude-85437152/p7-p10/P78-3-r2/pr-body.md": "1627d4967f5896288510d852a8446dab6a9df7b7ee6a531a7bc0a764c4d63bd0",
+    ".cache/claude-85437152/p7-p10/P78-3-r2/linux-focused.log": "b7902210c19c80b1e66e3dbf27bfd87a7dd829614647625d46f934ae97aa6a94",
+    ".cache/claude-85437152/p7-p10/P78-3-r2/linux-broad.log": "7dc85d8865c24b592e4511d85b6604d3436f046094ef77e88547e34e9e2783dd",
+    ".cache/claude-85437152/p7-p10/P78-3-r2-verify/linux-focused.log": "b253d5cafe91b0384b0e42af28a9bdaf756bee44a495e2d39abed94a7c0a42a2",
+    ".cache/claude-85437152/p7-p10/P78-3-r2-verify/rsg-windows.json": "63e2cd556885eaf3ca0cba49e0988c83fd8358d06ba4d9ead64065e7d9a379bd",
+    ".cache/claude-85437152/p7-p10/P78-1-docs/round2/linux-legB-broad.log": "5201d7eb132e3bf0a42017bbd1ed48c3c3234513715357fde537d5990f14376e",
+    ".cache/claude-85437152/p7-p10/P78-1-docs/verify-c77997d1b/linux-legB-newtest-catalog.log": "070e50b5519af462c553abfeb9582aadb0665ef3aeb9280976d800176701fe7c",
+    ".cache/claude-85437152/p7-p10/P78-1-docs/verify-c77997d1b/mutation-run.log": "cdedd071262c16279e11b443862e0c1e06cfdcf4a784d6114cb4a450b27b425b",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+  },
+  "limitations": [
+    "No product source edits, native tests, Docker, router actions, credentials, sync, commits or shared-document edits performed by this reviewer.",
+    "Retained Windows collection/hang/platform failures and earlier contaminated/infra mutation attempts stay historical; they were not relabeled as GREEN.",
+    "No claim that the existing foundation implements the production P7 runtime or closes Phase7."
+  ]
+}

@@ -1,0 +1,24 @@
+E4-E5 review fixes on codex/p5-e2-order-state (Claude 85437152 subagent, 2026-10-29)
+
+Reused the earlier unmerged attempt origin/sync-backup/win-naji/fix-e45-14 (78b1318ca, 8299260a0,
+60a98d228; findings 1, 2 journal part, 4-13) by an ordinary merge, reviewed its source and test diffs,
+then added:
+  222192051 fix(wlw-3)   - the 11 RED WLW tests (3 new WLW-3 sites of c976382a6)
+  5f7e6437b fix(e5)      - finding 2 remaining part: face context supplier serves EJ/volatile-claimed exits
+  4bb63ace0 perf(e4)     - finding 3 hot-path part: incremental audit/publication verification
+
+Linux runs (paths: tests/unit/store tests/unit/execution tests/unit/service tests/architecture
+tests/unit/bus/test_outbox.py tests/unit/risk/test_memory_store.py
+tests/unit/risk/test_memory_publication_capture.py tests/unit/risk/test_cash_memory.py):
+  legA.log  (head 4bb63ace0, before merging origin 9542f5e86): 3633 passed, 0 failed
+  legB.log  (after merging origin E6-E8 fixes):               3656 passed, 0 failed
+  postmerge-legA.log: focused OMS/journal tests after merging origin E2/E3 fixes
+Windows: ruff check + format --check clean (src tests); mypy clean on the 27 touched files.
+
+Left (needs a P4/R8 design decision, not done here): finding 3 storage part. Each
+risk_publication row still stores the cumulative NativeFinancialState (records, receipts, contexts
+and ledger grow with every decision in the P4 in-memory root, memory_store.py), so bytes per row
+and encode/decode per decision stay O(history). Delta storage alone would not bound the per-decision
+work. Also still linear (not quadratic) per call: RiskAuditSink.records() in SqlRiskStore.save and
+the ownership history scan of the book's audit rows.
+  postmerge-legA.log result: 186 passed, 0 failed (test_oms, test_oms_fills, test_oms_properties, test_native_oms_outcome, test_journal_model, test_ejournal)

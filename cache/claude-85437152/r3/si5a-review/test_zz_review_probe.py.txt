@@ -1,0 +1,140 @@
+"""TEMPORARY review probes (not for commit): each asserts the behaviour the reviewer suspects."""
+
+import sys
+import tempfile
+import threading
+import uuid
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from tests.safebox.gate.fakes import (
+    BOOT_A,
+    NOW_UTC_NS,
+    FakeClock,
+    RecordingDispatcher,
+    ReducingGuard,
+    make_gate,
+    own_id,
+    reduce_close,
+)
+from trader_safebox import sbx, wire
+from trader_safebox.gate.conn import FrameError, encode_reply
+from trader_safebox.gate.journal import Journal, JournalError, StatusKind, WriteKey, WriteState
+from trader_safebox.gate.server import Delivered, GateWrite, ProtectError, UnreachableVenues
+from trader_safebox.gate.weight import WeightBook
+from trader_safebox.guard.rules import Lane
+from trader_safebox.ledger import Ledger, LedgerKind
+from trader_safebox.wire import Venue
+
+pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="probe")
+DAY_NS = 86_400 * 1_000_000_000
+
+
+def test_probe1_cancel_row_hides_a_sent_placement_from_write_status(tmp_path: Path) -> None:
+    journal = Journal(tmp_path, boot_id=BOOT_A, clock=FakeClock())
+    placed = WriteKey("BINANCE", "USD_M", "BTCUSDT", own_id("ent", 1))
+    journal.record(placed, "p", WriteState.SENT, cancel=False, status=200, body="{}")
+    assert journal.status(placed.client_id, BOOT_A).kind is StatusKind.SENT
+    journal.record(placed, "c", WriteState.NOT_SENT, cancel=True)
+    print("PROBE1 status after cancel NOT_SENT:", journal.status(placed.client_id, BOOT_A))
+    assert journal.status(placed.client_id, BOOT_A).kind is StatusKind.NEVER_SENT  # the defect
+
+
+def test_probe1b_unresolved_placement_hidden_by_a_later_cancel_row(tmp_path: Path) -> None:
+    journal = Journal(tmp_path, boot_id=BOOT_A, clock=FakeClock())
+    placed = WriteKey("BINANCE", "USD_M", "BTCUSDT", own_id("ent", 1))
+    journal.record(placed, "p", WriteState.FAULT, cancel=False, phase="READ")
+    assert journal.unresolved() == (placed,)
+    journal.record(placed, "c", WriteState.SENT, cancel=True, status=400, body="{}")
+    print("PROBE1b unresolved after cancel SENT:", journal.unresolved())
+    assert journal.unresolved() == ()  # the FAULT placement is no longer resolved before listen
+
+
+def test_probe2_backward_wall_clock_step_across_midnight_bricks_the_journal(tmp_path: Path) -> None:
+    clock = FakeClock(utc_ns=NOW_UTC_NS + DAY_NS - 2_000_000_000)
+    journal = Journal(tmp_path, boot_id=BOOT_A, clock=clock)
+    journal.record(WriteKey("BINANCE", "USD_M", "X", own_id("cls", 1)), "r1", WriteState.INTENT, cancel=False)
+    clock.advance(4_000_000_000)  # next UTC day
+    journal.record(WriteKey("BINANCE", "USD_M", "X", own_id("cls", 2)), "r2", WriteState.INTENT, cancel=False)
+    clock.utc_ns -= 4_000_000_000  # NTP steps the wall clock back over midnight
+    journal.record(WriteKey("BINANCE", "USD_M", "X", own_id("cls", 3)), "r3", WriteState.INTENT, cancel=False)
+    journal.close()
+    print("PROBE2 files:", sorted(p.name for p in tmp_path.iterdir()))
+    with pytest.raises(JournalError, match="corrupt"):
+        Journal(tmp_path, boot_id=BOOT_A, clock=clock)
+
+
+def test_probe3_bybit_core_reduce_60s_sum_is_cut_to_5s() -> None:
+    book = WeightBook()
+    for venue in (Venue.BINANCE, Venue.BYBIT):
+        book.charge(venue, Lane.CORE_REDUCE, 300, now_ms=1_000_000)
+    binance = book.check(Venue.BINANCE, Lane.CORE_REDUCE, 1, now_ms=1_006_000, open_entry_cancel=False)
+    bybit = book.check(Venue.BYBIT, Lane.CORE_REDUCE, 1, now_ms=1_006_000, open_entry_cancel=False)
+    print("PROBE3 binance:", binance, "bybit:", bybit)
+    assert binance[0] is not None
+    assert bybit == (None, None)  # the defect: 300 drawn 6 s ago no longer counts on Bybit
+
+
+def test_probe4_exception_exit_is_recorded_clean() -> None:
+    root = Path(tempfile.mkdtemp(prefix="si5-probe-"))
+    (root / "state").mkdir()
+    (root / "run").mkdir()
+    layout = sbx.Layout(
+        state=root / "state",
+        local_run=root / "run",
+        gate_address="\0si5-probe-" + uuid.uuid4().hex,
+        root_address="\0si5-probe-" + uuid.uuid4().hex,
+    )
+
+    class NoB2(UnreachableVenues):
+        def drawdown_b2(self) -> bool:
+            return False
+
+    clock = FakeClock()
+    seams = sbx.Seams(
+        dispatcher=RecordingDispatcher(is_ready=False),
+        guard=ReducingGuard(),
+        view=SimpleNamespace(order=lambda key: None),  # type: ignore[arg-type]
+        steps=NoB2(),
+        probe=lambda venue: None,
+        root_handlers={},
+    )
+    for _ in range(3):
+        with pytest.raises(ProtectError):
+            sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=threading.Event(), seams=seams)
+        clock.advance(60_000_000_000)
+    ledger = Ledger(layout.state / "sbox.db", clock=clock)
+    stops = ledger.rows(LedgerKind.SBOX_STOP)
+    print("PROBE4 stops:", stops, "unstable:", ledger.unstable())
+    assert [fields for _, fields in stops] == [{"clean": True}] * 3
+    assert ledger.rows(LedgerKind.SBOX_UNSTABLE) == []
+    ledger.close()
+
+
+def test_probe5_kraken_cancel_key_never_matches_its_placement() -> None:
+    cid = own_id("ent", 1)
+    place = wire.WriteRequest(
+        request_id="P", venue=Venue.KRAKEN, segment="KRAKEN_PERP", endpoint_id="KR-W1",
+        params={"symbol": "PF_XBTUSD", "cliOrdId": cid}, client_id=cid, intent_id=None,
+        envelope=None,
+    )  # fmt: skip
+    cancel = wire.WriteRequest(
+        request_id="C", venue=Venue.KRAKEN, segment="KRAKEN_PERP", endpoint_id="KR-W3",
+        params={"cliOrdId": cid}, client_id=cid, intent_id=None, envelope=None,
+    )  # fmt: skip
+    k1 = GateWrite._key(place, SimpleNamespace(row_id="KR-W1"))  # type: ignore[arg-type]
+    k2 = GateWrite._key(cancel, SimpleNamespace(row_id="KR-W3"))  # type: ignore[arg-type]
+    print("PROBE5", k1, k2)
+    assert k1 is not None and k2 is not None and k1 != k2
+
+
+def test_probe6_non_ascii_body_is_sent_but_the_reply_is_never_framed(tmp_path: Path) -> None:
+    body = ("é" * 16_000).encode("utf-8")  # 32,000 bytes, under the 32 KiB body cap
+    gate = make_gate(tmp_path, dispatcher=RecordingDispatcher(answer=Delivered(200, {}, body)))
+    outcome = gate.pipeline.handle(reduce_close(), role="core")
+    print("PROBE6 outcome:", outcome.outcome)
+    assert outcome.outcome is wire.GateOutcomeKind.SENT
+    with pytest.raises(FrameError):
+        encode_reply(outcome)

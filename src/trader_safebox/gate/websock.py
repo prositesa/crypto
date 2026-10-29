@@ -41,7 +41,9 @@ from websockets.sync.client import ClientConnection, connect
 from trader_safebox.gate.http import EgressError, Origins, egress
 from trader_safebox.gate.listenkey import KEEPALIVE_S, ListenKey, ListenKeys
 from trader_safebox.gate.relay import Relay
-from trader_safebox.gate.senders import KeySource, VenueKey
+from trader_safebox.gate.senders import KeySource, Opener, SenderPool, VenueKey
+from trader_safebox.gate.server import Events
+from trader_safebox.gate.weight import WeightBook
 from trader_safebox.sign import SigningRefusedError, wsauth
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.errors import VaultError
@@ -522,3 +524,36 @@ class Streams:
         self._stop.set()
         for thread in self._threads:
             thread.join(join_s)
+
+
+def private_streams(  # noqa: PLR0913 - every seam explicit
+    *,
+    keys: KeySource,
+    relay: Relay,
+    context: ssl.SSLContext,
+    origins: Origins,
+    clock: Clock,
+    opener: Opener,
+    pool: SenderPool,
+    weights: WeightBook,
+    events: Events,
+) -> Streams:
+    """sbx's composition: sbox's own listenKeys and the private session of every venue whose key
+    the vault holds, relayed to stream.attach (4.4)."""
+    listen = ListenKeys(
+        keys=keys, opener=opener, pool=pool, weights=weights, events=events, clock=clock
+    )
+    return Streams(
+        PrivateSession(
+            spec,
+            keys=keys,
+            relay=relay,
+            context=context,
+            origins=origins,
+            stamp_ms=lambda: clock.now_utc_ns() // _NS_PER_MS,
+            clock=clock,
+            listen_keys=listen,
+        )
+        for spec in STREAMS
+        if keys.key(spec.venue) is not None
+    )

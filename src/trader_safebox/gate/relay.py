@@ -27,7 +27,8 @@ connection or a stream connection.
 import socket
 import threading
 from collections import deque
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from types import MappingProxyType
 from typing import Final
 
 from trader_safebox import wire
@@ -38,7 +39,7 @@ from trader_safebox.gate.conn import (
     encode_answer,
     read_any,
     read_request,
-    read_write,
+    send_answer,
     send_reply,
 )
 from trader_safebox.gate.server import ConnectionHandler, GateWrite
@@ -230,30 +231,52 @@ def _drain(bell: socket.socket) -> None:
         return
 
 
-def _serve_writes(
-    lease: AcceptedConnection, pipeline: GateWrite, clock: Clock, first: wire.WriteRequest
+VerbHandler = Callable[[AcceptedConnection, Mapping[str, object]], Mapping[str, object] | None]
+
+
+def _serve_requests(
+    lease: AcceptedConnection,
+    pipeline: GateWrite,
+    verbs: Mapping[str, VerbHandler],
+    clock: Clock,
+    first: wire.WriteRequest | Request,
 ) -> None:
+    """A request connection: gate.write frames and the generic verbs, one after another.
+
+    A verb with no handler, a stream.attach frame or a payload its handler refuses (None)
+    closes the connection with no answer."""
     request = first
     while True:
-        outcome = pipeline.handle(request, role=lease.role)
-        try:
-            send_reply(lease, outcome)
-            request = read_write(lease, clock=clock)
-        except (FrameError, AdmissionError):
-            return
+        if isinstance(request, wire.WriteRequest):
+            send_reply(lease, pipeline.handle(request, role=lease.role))
+        else:
+            handler = verbs.get(request.verb)
+            answer = None if handler is None else handler(lease, request.payload)
+            if answer is None:
+                lease.close()
+                return
+            send_answer(lease, request.verb, answer)
+        request = read_any(lease, clock=clock)
 
 
-def serve_sbox(pipeline: GateWrite, relay: Relay, clock: Clock) -> ConnectionHandler:
-    """sbox.sock: by its first frame a connection carries gate.write frames or a stream."""
+def serve_sbox(
+    pipeline: GateWrite,
+    relay: Relay,
+    clock: Clock,
+    verbs: Mapping[str, VerbHandler] | None = None,
+) -> ConnectionHandler:
+    """sbox.sock: by its first frame a connection is a request connection or a stream."""
+    table = MappingProxyType(dict(verbs or {}))
+    if STREAM_VERB in table:
+        raise ValueError("stream.attach is the relay's")
 
     def handle(lease: AcceptedConnection) -> None:
         try:
             first = read_any(lease, clock=clock)
-            if isinstance(first, wire.WriteRequest):
-                _serve_writes(lease, pipeline, clock, first)
-            elif first.verb == STREAM_VERB:
+            if isinstance(first, Request) and first.verb == STREAM_VERB:
                 _StreamConnection(lease, relay, clock).run(first)
-            # any other verb: this build does not serve it yet; closed, nothing answered
+            else:
+                _serve_requests(lease, pipeline, table, clock, first)
         except (FrameError, AdmissionError):
             return
         finally:

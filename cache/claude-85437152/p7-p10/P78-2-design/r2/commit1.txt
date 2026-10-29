@@ -1,0 +1,16 @@
+tests: pin the token-shape classes, special-bit ancestors and the agy root uid
+
+P78-2 review round 2 (reviewer rv23 findings R06 and R09, plus the gemini uid 0
+asymmetry). Three B6 oracles had behaviour no test pinned:
+
+- brain_cli._token_shaped: a long run counts only with a digit AND lower AND upper
+  case; dropping any one class survived the old suite (R06 and two siblings).
+- claude prep.ancestor_refusal: setuid, setgid and sticky bits on an ancestor whose
+  traverse bit is set; the old special-bit cells lacked that bit and refused anyway.
+- gemini prep.call_refusal accepted uid 0 as the account owner while Claude's refuses
+  it; the agy account uid is 1102 (AMENDMENT 6), never root, so both now refuse it.
+
+Mutants on a scratch copy: all five KILLED by the new tests, all five SURVIVED the
+old ones (evidence .cache/claude-85437152/p7-p10/P78-2-design/r2/).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

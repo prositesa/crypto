@@ -1,0 +1,102 @@
+[
+ {
+  "id": "R06-digit-new",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "_DIGIT.search(run) and _LOWER",
+  "new": "_LOWER",
+  "desc": "token-shaped run no longer needs a digit",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py"
+  ]
+ },
+ {
+  "id": "R06-digit-orig",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "_DIGIT.search(run) and _LOWER",
+  "new": "_LOWER",
+  "desc": "token-shaped run no longer needs a digit",
+  "tests": [
+   "tests/unit/brain/test_orig_cli_parsers.py"
+  ]
+ },
+ {
+  "id": "R06b-lower-new",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "_DIGIT.search(run) and _LOWER.search(run) and",
+  "new": "_DIGIT.search(run) and",
+  "desc": "token-shaped run no longer needs a lower-case letter",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py"
+  ]
+ },
+ {
+  "id": "R06b-lower-orig",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "_DIGIT.search(run) and _LOWER.search(run) and",
+  "new": "_DIGIT.search(run) and",
+  "desc": "token-shaped run no longer needs a lower-case letter",
+  "tests": [
+   "tests/unit/brain/test_orig_cli_parsers.py"
+  ]
+ },
+ {
+  "id": "R06c-upper-new",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "and _LOWER.search(run) and _UPPER.search(run)",
+  "new": "and _LOWER.search(run)",
+  "desc": "token-shaped run no longer needs an upper-case letter",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py"
+  ]
+ },
+ {
+  "id": "R06c-upper-orig",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "and _LOWER.search(run) and _UPPER.search(run)",
+  "new": "and _LOWER.search(run)",
+  "desc": "token-shaped run no longer needs an upper-case letter",
+  "tests": [
+   "tests/unit/brain/test_orig_cli_parsers.py"
+  ]
+ },
+ {
+  "id": "R09-special-new",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "view.mode & (ANCESTOR_WRITABLE | SPECIAL_MODE_BITS)",
+  "new": "view.mode & ANCESTOR_WRITABLE",
+  "desc": "claude ancestor setuid/setgid/sticky accepted",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py"
+  ]
+ },
+ {
+  "id": "R09-special-orig",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "view.mode & (ANCESTOR_WRITABLE | SPECIAL_MODE_BITS)",
+  "new": "view.mode & ANCESTOR_WRITABLE",
+  "desc": "claude ancestor setuid/setgid/sticky accepted",
+  "tests": [
+   "tests/unit/brain/test_orig_prep_claude.py"
+  ]
+ },
+ {
+  "id": "G0-uid0-new",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "uid <= ROOT_UID",
+  "new": "uid < ROOT_UID",
+  "desc": "gemini account uid 0 (root) accepted",
+  "tests": [
+   "tests/unit/brain/test_prep_gemini.py"
+  ]
+ },
+ {
+  "id": "G0-uid0-orig",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "uid <= ROOT_UID",
+  "new": "uid < ROOT_UID",
+  "desc": "gemini account uid 0 (root) accepted",
+  "tests": [
+   "tests/unit/brain/test_orig_prep_gemini.py"
+  ]
+ }
+]

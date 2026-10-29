@@ -1,0 +1,14 @@
+﻿e-mail shape on a userinfo URL: ['claude.ai@evil.example']
+claude hosts: ['claude.ai', 'claude.com']
+agy hosts: ['accounts.google.com']
+https://www.claude.ai/x                       -> HOST                 endswith-mutant accepts: True
+https://sub.accounts.google.com/x             -> HOST                 endswith-mutant accepts: True
+https://evilclaude.ai/x                       -> HOST                 endswith-mutant accepts: True
+https://notaccounts.google.com/x              -> HOST                 endswith-mutant accepts: True
+https://claude.ai./x                          -> HOST                 endswith-mutant accepts: False
+https://accounts.google.com.evil.example/x    -> HOST                 endswith-mutant accepts: False
+https://claude.ai.evil.example/x              -> HOST                 endswith-mutant accepts: False
+javascript:alert(1)                           -> SCHEME               endswith-mutant accepts: False
+OSC-8 hidden link target: HOST
+Arabic kalimat al-sirr: True
+no-digit 50-char run token_shaped: False

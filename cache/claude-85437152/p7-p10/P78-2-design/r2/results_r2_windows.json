@@ -1,0 +1,111 @@
+{
+ "R06-digit-new": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[Code: aBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaB-False]",
+   "1 failed, 229 passed in 1.51s"
+  ],
+  "desc": "token-shaped run no longer needs a digit"
+ },
+ "R06-digit-orig": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "226 passed in 0.88s"
+  ],
+  "desc": "token-shaped run no longer needs a digit"
+ },
+ "R06b-lower-new": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[Code: AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12-False]",
+   "1 failed, 229 passed in 0.97s"
+  ],
+  "desc": "token-shaped run no longer needs a lower-case letter"
+ },
+ "R06b-lower-orig": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "226 passed in 0.87s"
+  ],
+  "desc": "token-shaped run no longer needs a lower-case letter"
+ },
+ "R06c-upper-new": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[Code: ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12-False]",
+   "1 failed, 229 passed in 0.93s"
+  ],
+  "desc": "token-shaped run no longer needs an upper-case letter"
+ },
+ "R06c-upper-orig": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "226 passed in 0.88s"
+  ],
+  "desc": "token-shaped run no longer needs an upper-case letter"
+ },
+ "R09-special-new": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_a_special_bit_refuses_a_traversable_ancestor[0-1005]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_a_special_bit_refuses_a_traversable_ancestor[0-1517]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_a_special_bit_refuses_a_traversable_ancestor[0-2541]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_a_special_bit_refuses_a_traversable_ancestor[1101-960]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_a_special_bit_refuses_a_traversable_ancestor[1101-1472]",
+   "FAILED tests/unit/brain/test_prep_claude.py::test_a_special_bit_refuses_a_traversable_ancestor[1101-2496]"
+  ],
+  "desc": "claude ancestor setuid/setgid/sticky accepted"
+ },
+ "R09-special-orig": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "112 passed in 0.63s"
+  ],
+  "desc": "claude ancestor setuid/setgid/sticky accepted"
+ },
+ "G0-uid0-new": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "evidence": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_invalid_identity_refuses_before_filesystem[0]",
+   "1 failed, 76 passed in 0.25s"
+  ],
+  "desc": "gemini account uid 0 (root) accepted"
+ },
+ "G0-uid0-orig": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "evidence": [
+   "76 passed in 0.16s"
+  ],
+  "desc": "gemini account uid 0 (root) accepted"
+ }
+}

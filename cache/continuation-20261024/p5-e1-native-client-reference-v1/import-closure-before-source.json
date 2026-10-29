@@ -1,0 +1,30 @@
+{
+  "modules": {
+    "trader_domain.exec_ids": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "trader_domain.contract_family": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "trader_domain.exchange_models": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "trader_domain.clock": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "trader_domain.canonical_json": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+  },
+  "edges": {
+    "trader_domain.exec_ids": [
+      "trader_domain.canonical_json",
+      "trader_domain.contract_family"
+    ],
+    "trader_domain.contract_family": [
+      "trader_domain.exchange_models"
+    ],
+    "trader_domain.exchange_models": [
+      "trader_domain.clock"
+    ],
+    "trader_domain.clock": [],
+    "trader_domain.canonical_json": [
+      "trader_domain.contract_family",
+      "trader_domain.exchange_models"
+    ]
+  },
+  "risk_intent_reachable": false,
+  "route": "reuse original OWN_CLIENT_ID_RE via top-level import; static runtime dependency closure is acyclic to consumer",
+  "functional": false,
+  "native": false
+}

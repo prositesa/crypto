@@ -1,0 +1,37 @@
+﻿ALL_PROXY                                B5=True  attestd_refuses=True
+ANTHROPIC_BASE_URL                       B5=True  attestd_refuses=True
+CLAUDE_CODE_OAUTH_TOKEN                  B5=True  attestd_refuses=True
+CODEX_API_KEY                            B5=True  attestd_refuses=True
+COPILOT_GITHUB_TOKEN                     B5=True  attestd_refuses=True
+DBUS_SESSION_BUS_ADDRESS                 B5=True  attestd_refuses=True
+DEEPSEEK_API_KEY                         B5=True  attestd_refuses=True
+DISPLAY                                  B5=True  attestd_refuses=True
+GEMINI_API_KEY                           B5=True  attestd_refuses=True
+GH_TOKEN                                 B5=True  attestd_refuses=True
+GITHUB_TOKEN                             B5=True  attestd_refuses=True
+GOOGLE_API_KEY                           B5=True  attestd_refuses=True
+GOOGLE_APPLICATION_CREDENTIALS           B5=True  attestd_refuses=True
+HTTPS_PROXY                              B5=True  attestd_refuses=True
+HTTP_PROXY                               B5=True  attestd_refuses=True
+KIMI_API_KEY                             B5=True  attestd_refuses=True
+LD_LIBRARY_PATH                          B5=True  attestd_refuses=True
+LD_PRELOAD                               B5=True  attestd_refuses=True
+MISTRAL_API_KEY                          B5=True  attestd_refuses=True
+MOONSHOT_API_KEY                         B5=True  attestd_refuses=True
+NODE_OPTIONS                             B5=True  attestd_refuses=True
+OPENAI_BASE_URL                          B5=True  attestd_refuses=True
+PYTHONPATH                               B5=True  attestd_refuses=True
+SSH_AUTH_SOCK                            B5=True  attestd_refuses=True
+XAI_API_KEY                              B5=True  attestd_refuses=True
+ANTHROPIC_SAMPLE                         B5=True  attestd_refuses=False
+OPENAI_SAMPLE                            B5=True  attestd_refuses=False
+CLAUDE_CODE_USE_SAMPLE                   B5=True  attestd_refuses=False
+XDG_SAMPLE                               B5=True  attestd_refuses=False
+TRADER_VAULT_KEYSAMPLE                   B5=True  attestd_refuses=False
+SAMPLE_API_KEY                           B5=True  attestd_refuses=True
+SAMPLE_AUTH_TOKEN                        B5=True  attestd_refuses=True
+SAMPLE_OAUTH_TOKEN                       B5=True  attestd_refuses=True
+http_proxy                               B5=True  attestd_refuses=True
+anthropic_api_key                        B5=True  attestd_refuses=True
+B5-forbidden but accepted by attestd: ['ANTHROPIC_SAMPLE', 'OPENAI_SAMPLE', 'CLAUDE_CODE_USE_SAMPLE', 'XDG_SAMPLE', 'TRADER_VAULT_KEYSAMPLE']
+refused by attestd but allowed by B5 (attestd stricter): ['SOME_TOKEN', 'lower_case']

@@ -12,8 +12,10 @@ import subprocess
 import sys
 import threading
 import tomllib
-from collections.abc import Callable
+import uuid
+from collections.abc import Callable, Mapping
 from pathlib import Path
+from urllib.parse import urlencode
 
 import pytest
 
@@ -86,7 +88,7 @@ FIXTURE_UIDS = (0, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1012, 1120, 1
 
 
 def address() -> str:
-    return "\0si5-peer-" + os.urandom(8).hex()
+    return "\0si5-peer-" + uuid.uuid4().hex  # the uid fixture's target form
 
 
 def empty_journal(directory: Path) -> Journal:
@@ -167,9 +169,9 @@ def test_halt_and_venue_stop_work_while_2000_connections_arrive(  # noqa: PLR091
     sbox_listener.start(proof)
     web_listener.start(proof)
     pool = SenderPool("flood", threads=12, per_host=3, reserved=2)
+    holders: list[socket.socket] = []
     try:
         # Core holds its whole quota of 6 connections, each streaming a partial frame.
-        holders = []
         for _ in range(6):
             core_end, gate_end = socket.socketpair()
             policy = sbox_listener._admission.policy.peers[1001]
@@ -218,9 +220,9 @@ def test_halt_and_venue_stop_work_while_2000_connections_arrive(  # noqa: PLR091
         assert stops.switch(Venue.OKX).value == "STOPPED"
         refusals = sbox_listener.refusals._windows
         assert refusals[os.getuid()][1] >= 2_000
+    finally:
         for holder in holders:
             holder.close()
-    finally:
         pool.stop()
         sbox_listener.stop()
         web_listener.stop()
@@ -259,8 +261,8 @@ def test_kill_9_at_each_step_then_write_status_gives_the_right_class(
         stdout=subprocess.PIPE,
         cwd=ROOT,
     )
+    assert child.stdout is not None
     try:
-        assert child.stdout is not None
         assert child.stdout.readline() == b"READY\n"
         os.kill(child.pid, signal.SIGKILL)
         child.wait(10)
@@ -268,6 +270,7 @@ def test_kill_9_at_each_step_then_write_status_gives_the_right_class(
         if child.poll() is None:
             child.kill()
             child.wait(10)
+        child.stdout.close()
     assert child.returncode == -signal.SIGKILL
     journal = Journal(tmp_path, boot_id=BOOT_A, clock=CLOCK)  # sbox starts after the kill
     assert journal.status(cid, BOOT_A).kind is same_boot
@@ -466,9 +469,33 @@ def kraken_model(
     return answer
 
 
+def kraken_canonical(params: Mapping[str, str], row: str = "KR-W1") -> venues.CanonicalRequest:
+    return venues.CanonicalRequest(
+        method="POST",
+        host="futures.kraken.com",
+        path="/derivatives/api/v3/sendorder",
+        query="",
+        body=urlencode(sorted(params.items())).encode(),
+        nonsecret_headers=(("Content-Type", "application/x-www-form-urlencoded"),),
+        row_id=row,
+        segment="KRAKEN_PF",
+        kind=venues.Kind.WRITE,
+        pool="KRAKEN",
+        weight=10,
+    )
+
+
+def kraken_build(
+    venue: Venue, segment: str, endpoint_id: str, params: Mapping[str, str], *, minter: object
+) -> venues.CanonicalRequest:
+    del venue, segment, minter
+    return kraken_canonical(params, endpoint_id)
+
+
 def test_kraken_reducing_requests_are_signed_at_once_during_a_1015(  # noqa: PLR0915
-    tmp_path: Path, certs: Certs
+    tmp_path: Path, certs: Certs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(venues, "build", kraken_build)
     paths: list[str] = []
     server = HttpsFake(certs, kraken_model(paths))
     server.delay_s = 0.05
@@ -484,7 +511,6 @@ def test_kraken_reducing_requests_are_signed_at_once_during_a_1015(  # noqa: PLR
         weights=weights,
         events=events,
         clock=clock,
-        spawn=lambda work: work(),
     )
     clocks = ExchangeClocks(clock, probe)
     probe.attach(clocks)
@@ -512,14 +538,14 @@ def test_kraken_reducing_requests_are_signed_at_once_during_a_1015(  # noqa: PLR
         outcome = gate(RiskIncreasingRefused()).handle(close, role="core")
         assert outcome.outcome is GateOutcomeKind.SENT, outcome
         assert CLOCK.monotonic_ns() - started < 1_500_000_000  # no 2,000 ms hold
-        assert any(p.startswith("/derivatives/api/v3/tickers") for p in paths)  # the 1015 probe
-        stp = venues.build(
-            Venue.KRAKEN, "KRAKEN_PF", "KR-W1",
+        probed = wait_until(lambda: any(p.startswith("/derivatives/api/v3/tickers") for p in paths))
+        assert probed  # the keyless read was tried and met the 1015
+        assert wait_until(lambda: clocks._venues[Venue.KRAKEN].quiet_until_ns is not None)
+        stp = kraken_canonical(
             {"orderType": "stp", "symbol": "PF_XBTUSD", "side": "sell", "size": "1",
              "cliOrdId": own_id("gps", 2), "stopPrice": "50000", "triggerSignal": "mark",
-             "reduceOnly": "true"},
-            minter=venues.Minter.GUARD,
-        )  # fmt: skip
+             "reduceOnly": "true"}
+        )  # fmt: skip  # B1's stp (role gps, minted by sbox's guard)
         started = CLOCK.monotonic_ns()
         placed = dispatcher.send(
             Venue.KRAKEN, stp, sign_basis_ms=clocks.sign_basis_ms(Venue.KRAKEN), protect=True

@@ -136,10 +136,16 @@ def test_context_error_releases_exactly_one_slot(failure: type[BaseException]) -
     assert pool.connection_count == 0
 
 
-@pytest.mark.parametrize("mode", ["key", "tls", "PA-2", "PA-3", "", None, True])
+@pytest.mark.parametrize("mode", ["tls", "PA-2", "PA-3", "KEY", "", None, True])
 def test_unsupported_modes_are_refused_without_a_fallback(mode: object) -> None:
     with pytest.raises(AdmissionError, match="unsupported peer authentication"):
         Admission("sbox.sock", peer_auth=cast("str", mode))
+
+
+def test_the_key_mode_never_starts_without_its_pin_table_and_socket_path() -> None:
+    """PA-2 (si-design 4.4) is the image switch's second mode: never a fallback."""
+    with pytest.raises(AdmissionError, match="PA-2 needs the pin table"):
+        Admission("sbox.sock", peer_auth="key")
 
 
 def test_a_tcp_or_listening_socket_cannot_be_admitted() -> None:

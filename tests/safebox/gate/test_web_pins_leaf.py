@@ -184,6 +184,7 @@ def test_portal_core_and_deploy_are_refused_and_root_once_a_day(ledger: Ledger) 
         peer, lease = lease_for("sbox.sock", role)
         with pytest.raises(AdmissionError):
             lease.require_verb("tls.portal_leaf")
+        lease.close()
         peer.close()
     clock = FakeClock(utc_ns=1_798_761_600_000_000_000)
     handler = PortalLeaf(make_ca(), ledger, clock)
@@ -378,8 +379,10 @@ def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() ->
         last[0] = now
 
     decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause)
-    assert held, "the decoder never yielded"
-    assert max(held) < 5_000_000  # each GIL hold is bounded (PC2-12), far below a json.loads
+    assert len(held) > 10, "the decoder never yielded"
+    # The first interval holds the plan's gc.collect before a reload; every later one is
+    # pure decoding between two yields: each GIL hold stays bounded (PC2-12).
+    assert max(held[1:]) < 5_000_000
 
 
 @pytest.mark.parametrize(

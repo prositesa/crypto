@@ -26,8 +26,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Self
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode
 from trader_safebox.gate.admission import Admission
@@ -76,6 +74,8 @@ class _SignOnly:
     def __init__(self) -> None:
         self._key = HmacSigningKey(Secret(b"bench-binance-secret"), "BENCHKEY", None)
         self._nonces = Nonces()
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
         self._ed25519 = Ed25519PrivateKey.generate()
         self._count = 0
 
@@ -237,6 +237,7 @@ def _percentile(values: Sequence[float], fraction: float) -> float:
 def run(directory: Path, *, writes: int = WRITES, clock: Clock | None = None) -> Report:
     """Measure ``writes`` gate.writes over a real socket; see the module text."""
     the_clock = clock or SystemClock()
+    (directory / "journal").mkdir(mode=0o700, exist_ok=True)
     journal = Journal(directory / "journal", boot_id=BENCH_BOOT, clock=the_clock)
     ledger = Ledger(directory / "sbox.db", clock=the_clock)
     clocks = ExchangeClocks(the_clock, lambda _venue: None)

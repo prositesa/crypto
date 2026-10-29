@@ -20,16 +20,15 @@ import ipaddress
 import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Final
-
-from cryptography import x509
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+from typing import TYPE_CHECKING, Final
 
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.vault.clock import Clock
+
+if TYPE_CHECKING:
+    from cryptography import x509
+    from cryptography.hazmat.primitives.asymmetric import ec
 
 PORTAL_CN: Final = "trader-portal"
 PORTAL_IP: Final = ipaddress.IPv4Address("172.31.0.2")
@@ -50,8 +49,8 @@ class PortalLeafError(ValueError):
 class PortalCa:
     """The name-constrained CA (4.8 trust store): its signing key and certificate."""
 
-    key: ec.EllipticCurvePrivateKey
-    certificate: x509.Certificate
+    key: "ec.EllipticCurvePrivateKey"
+    certificate: "x509.Certificate"
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,7 +60,10 @@ class Leaf:
     not_after_ns: int
 
 
-def _csr_key(csr_pem: str) -> ec.EllipticCurvePublicKey:
+def _csr_key(csr_pem: str) -> "ec.EllipticCurvePublicKey":
+    from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
     if (
         type(csr_pem) is not str
         or not csr_pem.isascii()
@@ -84,6 +86,10 @@ def _csr_key(csr_pem: str) -> ec.EllipticCurvePublicKey:
 
 def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
     """The leaf sbox builds: nothing of the CSR is used but its proven public key."""
+    from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
     key = _csr_key(csr_pem)
     now = datetime.datetime.fromtimestamp(now_ns / _NS_PER_S, tz=datetime.UTC)
     not_before = now - BACKDATE

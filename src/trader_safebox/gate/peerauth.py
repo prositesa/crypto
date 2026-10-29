@@ -32,10 +32,6 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final, cast
 
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-
 from trader_safebox import fsio
 
 PEER_AUTH: Final[str] = "uid"
@@ -76,6 +72,33 @@ class PeerAuthError(ValueError):
 
 class PeerPinsError(ValueError):
     """sictl's refusal of a PEER_PINS statement (bad signature, lower seq or a bad form)."""
+
+
+def _new_key() -> tuple[bytes, bytes]:
+    """A fresh Ed25519 pair: (raw private 32 bytes, raw public 32 bytes)."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
+    private = Ed25519PrivateKey.generate()
+    public = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    return private.private_bytes_raw(), public
+
+
+def _sign(private_key: bytes, message: bytes) -> bytes:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
+    return Ed25519PrivateKey.from_private_bytes(private_key).sign(message)
+
+
+def _verified(public_key: bytes, signature: bytes, message: bytes) -> bool:
+    from cryptography.exceptions import InvalidSignature  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
+    try:
+        Ed25519PublicKey.from_public_bytes(public_key).verify(signature, message)
+    except (InvalidSignature, ValueError):
+        return False
+    return True
 
 
 def fingerprint8(key_hex: str) -> str:
@@ -163,8 +186,7 @@ def write_offer(
         raise PeerAuthError("offer refused")
     entries: dict[str, str] = {}
     for peer_id, home in sorted(homes.items()):
-        private = Ed25519PrivateKey.generate()
-        raw = private.private_bytes_raw()
+        raw, public = _new_key()
         fsio.write_atomic(
             home,
             KEY_NAME,
@@ -173,7 +195,6 @@ def write_offer(
             temp_name=KEY_NAME + ".new",
             security_event=security_event,
         )
-        public = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
         entries[peer_id] = public.hex()
     offer = Offer(container, MappingProxyType(entries))
     data = _canonical({"container": container, "entries": entries, "format": 1})
@@ -369,8 +390,7 @@ def hello(private_key: bytes, nonce: bytes, path: str, peer_id: str) -> bytes:
     """The peer's answer: one length byte, the peer id, the 64-byte signature."""
     if len(nonce) != NONCE_BYTES or _PEER_ID.fullmatch(peer_id) is None:
         raise PeerAuthError("hello refused")
-    signer = Ed25519PrivateKey.from_private_bytes(private_key)
-    signature = signer.sign(_message(nonce, path, peer_id))
+    signature = _sign(private_key, _message(nonce, path, peer_id))
     return bytes([len(peer_id)]) + peer_id.encode("ascii") + signature
 
 
@@ -392,12 +412,8 @@ def verify_hello(table: PinTable, nonce: bytes, path: str, data: bytes) -> str:
     key = table.key(peer_id) if _PEER_ID.fullmatch(peer_id) else None
     if key is None:
         raise PeerAuthError("hello refused")
-    try:
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(key)).verify(
-            data[1 + data[0] :], _message(nonce, path, peer_id)
-        )
-    except InvalidSignature:
-        raise PeerAuthError("hello refused") from None
+    if not _verified(bytes.fromhex(key), data[1 + data[0] :], _message(nonce, path, peer_id)):
+        raise PeerAuthError("hello refused")
     return peer_id
 
 
@@ -439,12 +455,10 @@ def verify_peer_pins(data: bytes, approval_key: bytes, last_seq: int) -> PinTabl
         or re.fullmatch(r"[0-9a-f]{128}", signature) is None
     ):
         raise PeerPinsError("statement refused")
-    try:
-        Ed25519PublicKey.from_public_bytes(approval_key).verify(
-            bytes.fromhex(signature), _canonical(statement)
-        )
-    except (InvalidSignature, ValueError):
-        raise PeerPinsError("bad signature") from None
+    if type(approval_key) is not bytes or not _verified(
+        approval_key, bytes.fromhex(signature), _canonical(statement)
+    ):
+        raise PeerPinsError("bad signature")
     seq, entries = statement.get("seq"), statement.get("entries")
     if (
         set(statement) != {"entries", "kind", "seq"}

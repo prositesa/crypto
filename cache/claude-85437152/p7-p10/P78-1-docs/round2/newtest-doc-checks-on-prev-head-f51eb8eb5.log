@@ -1,0 +1,102 @@
+﻿..FFF.FF...F..F......                                                    [100%]
+================================== FAILURES ===================================
+__________ test_the_owner_documents_pass_the_check[amendment_record] __________
+
+check = 'amendment_record'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["SECURITY.md...-29' section"] == []
+E         
+E         Left contains 2 more items, first extra item: "SECURITY.md: no '## Amendments 2026-10-29' section"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+______________ test_the_owner_documents_pass_the_check[ar_d_05] _______________
+
+check = 'ar_d_05'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AR-D-05 dec...ks 'RD-Q-02'"] == []
+E         
+E         Left contains 2 more items, first extra item: "AR-D-05 decision lacks 'adds the local model'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[brain_rule] _____________
+
+check = 'brain_rule'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["GL seat fal... back always'] == []
+E         
+E         Left contains 3 more items, first extra item: "GL seat fallback lacks 'so the opportunity is not lost'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[exit_names] _____________
+
+check = 'exit_names'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['| AR-P-07 |...it names yet'] == []
+E         
+E         Left contains 2 more items, first extra item: '| AR-P-07 | does not say that phase 7 has no exit names yet'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[local_model] _____________
+
+check = 'local_model'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ['ARCHITECTUR... force'", ...] == []
+E         
+E         Left contains 11 more items, first extra item: 'ARCHITECTURE.md: the Phase 8 name lacks the local model'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+___________ test_the_owner_documents_pass_the_check[probe_wording] ____________
+
+check = 'probe_wording'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['AI_PROVIDER...y before use'] == []
+E         
+E         Left contains 5 more items, first extra item: 'AI_PROVIDERS.md: waits for no probe'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[stale_state] _____________
+
+check = 'stale_state'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['AI_PROVIDER... replie', ...] == []
+E         
+E         Left contains 15 more items, first extra item: 'AI_PROVIDERS.md:459: | OQ-AP-09 | May the Claude account that also builds this software carry the trader, or should the t'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[amendment_record]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[ar_d_05]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[brain_rule]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[exit_names]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[local_model]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[probe_wording]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[stale_state]
+7 failed, 14 passed, 47 deselected in 1.79s

@@ -1,0 +1,18 @@
+..............F......                                                    [100%]
+================================== FAILURES ===================================
+____________ test_the_owner_documents_pass_the_check[stale_state] _____________
+
+check = 'stale_state'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['AI_PROVIDER...should the t'] == []
+E         
+E         Left contains one more item: 'AI_PROVIDERS.md:459: | OQ-AP-09 | May the Claude account that also builds this software carry the trader, or should the t'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[stale_state]
+1 failed, 20 passed, 47 deselected in 0.93s

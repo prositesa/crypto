@@ -1,0 +1,876 @@
+﻿F.FFF.FF.F.FF.FFFF...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.     [100%]
+================================== FAILURES ===================================
+______________ test_the_owner_documents_pass_the_check[agy_argv] ______________
+
+check = 'agy_argv'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GLOSSARY.md...1.2 agy rows'] == []
+E         
+E         Left contains one more item: 'GLOSSARY.md: 0 GL 1.2 agy rows'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+__________ test_the_owner_documents_pass_the_check[amendment_record] __________
+
+check = 'amendment_record'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AI_PROVIDER...section", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "AI_PROVIDERS.md: no '## Amendments 2026-10-29' section"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+______________ test_the_owner_documents_pass_the_check[ar_d_05] _______________
+
+check = 'ar_d_05'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AR-D-05 dec...mes DISABLED'] == []
+E         
+E         Left contains 3 more items, first extra item: "AR-D-05 decision lacks 'as a real, connected provider'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[brain_rule] _____________
+
+check = 'brain_rule'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ['GL canary l...r call'", ...] == []
+E         
+E         Left contains 8 more items, first extra item: 'GL canary line lacks the B6 schema'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[exit_names] _____________
+
+check = 'exit_names'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['| AR-P-07 |...it names yet'] == []
+E         
+E         Left contains 2 more items, first extra item: '| AR-P-07 | does not say that phase 7 has no exit names yet'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[local_model] _____________
+
+check = 'local_model'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['README.md: ... local model'] == []
+E         
+E         Left contains one more item: 'README.md: the Phase 8 name lacks the local model'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[phase_row] ______________
+
+check = 'phase_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['ARCHITECTUR..._prb12`', ...] == []
+E         
+E         Left contains 11 more items, first extra item: 'ARCHITECTURE.md: | AR-P-07 | PRB-01'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+___________ test_the_owner_documents_pass_the_check[probe_wording] ____________
+
+check = 'probe_wording'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GL 1.2 clau...y before use'] == []
+E         
+E         Left contains 2 more items, first extra item: 'GL 1.2 claude_cli: no status probe and canary before use'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+___________ test_the_owner_documents_pass_the_check[register_chip] ____________
+
+check = 'register_chip'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['AI_PROVIDER...e is missing'] == []
+E         
+E         Left contains one more item: 'AI_PROVIDERS.md: the Claude or Gemini chip sentence is missing'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[stale_state] _____________
+
+check = 'stale_state'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['ARCHITECTUR...nly if ', ...] == []
+E         
+E         Left contains 45 more items, first extra item: 'ARCHITECTURE.md:357: | AR-P-07 | 7 Claude provider | `providers/claude`; flag sets for Form A and T | PRB-01..07, 18; VP-'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[status_probe] ____________
+
+check = 'status_probe'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GLOSSARY.md...o authMethod'] == []
+E         
+E         Left contains one more item: 'GLOSSARY.md: the status probe names no authMethod'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[terms_chip] _____________
+
+check = 'terms_chip'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GLOSSARY.md... status list'] == []
+E         
+E         Left contains one more item: 'GLOSSARY.md: no terms chip line with a status list'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[voided_row] _____________
+
+check = 'voided_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AI_PROVIDER...ption provi'"] == []
+E         
+E         Left contains 2 more items, first extra item: "AI_PROVIDERS.md: | AP-40 | opens with 'Provider rules gate. A subscription prov'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+________________ test_the_check_finds_a_changed_document[MA1] _________________
+
+mutant = Mutant(name='MA1', document='ARCHITECTURE.md', old='VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDENCE.md`...1..07, PRB-18 and VP-01 must pass; exit keys `lockdown_violations` = 0 and `auth_soak_days` = 14 |', check='phase_row')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDENCE.md`: provider-specific lockdown probes, the PRB-nn pro..., PRB-18 and VP-01 and the former keys `lockdown_violations` = 0 (counted by those probes) and `auth_soak_days` = 14 |')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   'VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDENCE.md`: provider-specific lockdown probes, the PRB-nn pro..., PRB-18 and VP-01 and the former keys `lockdown_violations` = 0 (counted by those probes) and `auth_soak_days` = 14 |' = Mutant(name='MA1', document='ARCHITECTURE.md', old='VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDENCE.md`...1..07, PRB-18 and VP-01 must pass; exit keys `lockdown_violations` = 0 and `auth_soak_days` = 14 |', check='phase_row').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_____________ test_the_check_finds_a_changed_document[MA1-clause] _____________
+
+mutant = Mutant(name='MA1-clause', document='ARCHITECTURE.md', old='VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDE..., PRB-18 and VP-01 must pass; exit keys `lockdown_violations` = 0 and `auth_soak_days` = 14 |', check='aligned_clause')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDENCE.md`: provider-specific lockdown probes, the PRB-nn pro..., PRB-18 and VP-01 and the former keys `lockdown_violations` = 0 (counted by those probes) and `auth_soak_days` = 14 |')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   'VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDENCE.md`: provider-specific lockdown probes, the PRB-nn pro..., PRB-18 and VP-01 and the former keys `lockdown_violations` = 0 (counted by those probes) and `auth_soak_days` = 14 |' = Mutant(name='MA1-clause', document='ARCHITECTURE.md', old='VOID as product rules since 2026-10-10 (`spec/RULES-PRECEDE..., PRB-18 and VP-01 must pass; exit keys `lockdown_violations` = 0 and `auth_soak_days` = 14 |', check='aligned_clause').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MA2] _________________
+
+mutant = Mutant(name='MA2', document='ARCHITECTURE.md', old='a real, connected provider, not a DISABLED slot (decision of 2026-10-23)', new='a DISABLED slot until PRB-12 (RD-Q-24)', check='phase_row')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('a real, connected provider, not a DISABLED slot (decision of 2026-10-23)')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   'a real, connected provider, not a DISABLED slot (decision of 2026-10-23)' = Mutant(name='MA2', document='ARCHITECTURE.md', old='a real, connected provider, not a DISABLED slot (decision of 2026-10-23)', new='a DISABLED slot until PRB-12 (RD-Q-24)', check='phase_row').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MA3] _________________
+
+mutant = Mutant(name='MA3', document='ARCHITECTURE.md', old='Phase 8 builds the Gemini provider (`agy_cli`, `providers/gemini`)...hase 8 keeps the Gemini provider (`agy_cli`, `providers/gemini`) DISABLED in v1 until PRB-12 passes,', check='ar_d_05')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('Phase 8 builds the Gemini provider (`agy_cli`, `providers/gemini`) as a real, connected provider,')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   'Phase 8 builds the Gemini provider (`agy_cli`, `providers/gemini`) as a real, connected provider,' = Mutant(name='MA3', document='ARCHITECTURE.md', old='Phase 8 builds the Gemini provider (`agy_cli`, `providers/gemini`)...hase 8 keeps the Gemini provider (`agy_cli`, `providers/gemini`) DISABLED in v1 until PRB-12 passes,', check='ar_d_05').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MA4] _________________
+
+mutant = Mutant(name='MA4', document='ARCHITECTURE.md', old='(`keys.PHASE_EXIT_NAMES` has no entry for phase 7)', new='(`keys.PHASE_EXIT_NAMES` holds phases 1, 4, 7 and 8)', check='exit_names')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('(`keys.PHASE_EXIT_NAMES` has no entry for phase 7)')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   '(`keys.PHASE_EXIT_NAMES` has no entry for phase 7)' = Mutant(name='MA4', document='ARCHITECTURE.md', old='(`keys.PHASE_EXIT_NAMES` has no entry for phase 7)', new='(`keys.PHASE_EXIT_NAMES` holds phases 1, 4, 7 and 8)', check='exit_names').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MA5] _________________
+
+mutant = Mutant(name='MA5', document='ARCHITECTURE.md', old='`spec/gemini-priority-2026-10-23.md`: remove DISABLED', new='`spec/gemini-priority-2026-10-32.md`: remove DISABLED', check='spec_reference')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('`spec/gemini-priority-2026-10-23.md`: remove DISABLED')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   '`spec/gemini-priority-2026-10-23.md`: remove DISABLED' = Mutant(name='MA5', document='ARCHITECTURE.md', old='`spec/gemini-priority-2026-10-23.md`: remove DISABLED', new='`spec/gemini-priority-2026-10-32.md`: remove DISABLED', check='spec_reference').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MA6] _________________
+
+mutant = Mutant(name='MA6', document='ARCHITECTURE.md', old='shown as Connected, Authentication Required, Unavailable, Rate Lim...in logs', new='shown as Connected, Authentication Required, Unavailable or Error, with no secret in logs', check='m80')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('shown as Connected, Authentication Required, Unavailable, Rate Limited or Error, with no secret in logs')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   'shown as Connected, Authentication Required, Unavailable, Rate Limited or Error, with no secret in logs' = Mutant(name='MA6', document='ARCHITECTURE.md', old='shown as Connected, Authentication Required, Unavailable, Rate Lim...in logs', new='shown as Connected, Authentication Required, Unavailable or Error, with no secret in logs', check='m80').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MP1] _________________
+
+mutant = Mutant(name='MP1', document='AI_PROVIDERS.md', old='| AP-40 | VOID since 2026-10-10', new='| AP-40 | A subscription provider is READY only if its probes pass and its terms gate is OPEN. VOID since 2026-10-10', check='voided_row')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('| AP-40 | VOID since 2026-10-10')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   '| AP-40 | VOID since 2026-10-10' = Mutant(name='MP1', document='AI_PROVIDERS.md', old='| AP-40 | VOID since 2026-10-10', new='| AP-40 | A subscription provider is READY only if its probes pass and its terms gate is OPEN. VOID since 2026-10-10', check='voided_row').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MP2] _________________
+
+mutant = Mutant(name='MP2', document='AI_PROVIDERS.md', old='- Current state: `agy_cli` is a real provider.', new='- Shipped: a...e` returns DISABLED (POLICY, `PROV.TERMS_BLOCKED`), `run_episode` raises, nothing invokes `agy`.', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('- Current state: `agy_cli` is a real provider.')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   '- Current state: `agy_cli` is a real provider.' = Mutant(name='MP2', document='AI_PROVIDERS.md', old='- Current state: `agy_cli` is a real provider.', new='- Shipped: a...e` returns DISABLED (POLICY, `PROV.TERMS_BLOCKED`), `run_episode` raises, nothing invokes `agy`.', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MP3] _________________
+
+mutant = Mutant(name='MP3', document='AI_PROVIDERS.md', old='(`trader_domain.brain_catalog.TERMS_REGISTER`), and enabling', new='(`trader_domain.brain_catalog.TERMS_REGISTRY`), and enabling', check='code_reference')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('(`trader_domain.brain_catalog.TERMS_REGISTER`), and enabling')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   '(`trader_domain.brain_catalog.TERMS_REGISTER`), and enabling' = Mutant(name='MP3', document='AI_PROVIDERS.md', old='(`trader_domain.brain_catalog.TERMS_REGISTER`), and enabling', new='(`trader_domain.brain_catalog.TERMS_REGISTRY`), and enabling', check='code_reference').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MP4] _________________
+
+mutant = Mutant(name='MP4', document='AI_PROVIDERS.md', old='the Claude Pro and Max chip is NOT_ALLOWED, Consumer Terms s.3', new='the Claude Pro and Max chip is ALLOWED, Consumer Terms s.3', check='register_chip')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('the Claude Pro and Max chip is NOT_ALLOWED, Consumer Terms s.3')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   'the Claude Pro and Max chip is NOT_ALLOWED, Consumer Terms s.3' = Mutant(name='MP4', document='AI_PROVIDERS.md', old='the Claude Pro and Max chip is NOT_ALLOWED, Consumer Terms s.3', new='the Claude Pro and Max chip is ALLOWED, Consumer Terms s.3', check='register_chip').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MP5] _________________
+
+mutant = Mutant(name='MP5', document='AI_PROVIDERS.md', old='(Free, AI Plus, AI Pro, AI Ultra) is therefore NOT_ALLOWED', new='(Free, AI Plus, AI Pro, AI Ultra) is therefore UNCLEAR', check='register_chip')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('(Free, AI Plus, AI Pro, AI Ultra) is therefore NOT_ALLOWED')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   '(Free, AI Plus, AI Pro, AI Ultra) is therefore NOT_ALLOWED' = Mutant(name='MP5', document='AI_PROVIDERS.md', old='(Free, AI Plus, AI Pro, AI Ultra) is therefore NOT_ALLOWED', new='(Free, AI Plus, AI Pro, AI Ultra) is therefore UNCLEAR', check='register_chip').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MP7] _________________
+
+mutant = Mutant(name='MP7', document='AI_PROVIDERS.md', old='a schema-breaking answer gets at most one repair call (brain plan C24)', new='a schema-breaking answer gets at most three repair calls (brain plan C24)', check='brain_rule')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('a schema-breaking answer gets at most one repair call (brain plan C24)')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   'a schema-breaking answer gets at most one repair call (brain plan C24)' = Mutant(name='MP7', document='AI_PROVIDERS.md', old='a schema-breaking answer gets at most one repair call (brain plan C24)', new='a schema-breaking answer gets at most three repair calls (brain plan C24)', check='brain_rule').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MG2] _________________
+
+mutant = Mutant(name='MG2', document='GLOSSARY.md', old='(ALLOWED, UNCLEAR, NOT_ALLOWED or UNAVAILABLE)', new='(ALLOWED, UNCLEAR or NOT_ALLOWED)', check='terms_chip')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>('(ALLOWED, UNCLEAR, NOT_ALLOWED or UNAVAILABLE)')
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   '(ALLOWED, UNCLEAR, NOT_ALLOWED or UNAVAILABLE)' = Mutant(name='MG2', document='GLOSSARY.md', old='(ALLOWED, UNCLEAR, NOT_ALLOWED or UNAVAILABLE)', new='(ALLOWED, UNCLEAR or NOT_ALLOWED)', check='terms_chip').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MG3] _________________
+
+mutant = Mutant(name='MG3', document='GLOSSARY.md', old='headless `agy -p` with `--output-format json` and `--json-schema`', new='headless `agy -p` with `--output-format stream-json` and `--sandbox`', check='agy_argv')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>('headless `agy -p` with `--output-format json` and `--json-schema`')
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   'headless `agy -p` with `--output-format json` and `--json-schema`' = Mutant(name='MG3', document='GLOSSARY.md', old='headless `agy -p` with `--output-format json` and `--json-schema`', new='headless `agy -p` with `--output-format stream-json` and `--sandbox`', check='agy_argv').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MG4] _________________
+
+mutant = Mutant(name='MG4', document='GLOSSARY.md', old='(brain plan 5.2, `brain_specs.AGY_ARGV`)', new='(brain plan 5.2, `brain_specs.AGY_ARGS`)', check='code_reference')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>('(brain plan 5.2, `brain_specs.AGY_ARGV`)')
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   '(brain plan 5.2, `brain_specs.AGY_ARGV`)' = Mutant(name='MG4', document='GLOSSARY.md', old='(brain plan 5.2, `brain_specs.AGY_ARGV`)', new='(brain plan 5.2, `brain_specs.AGY_ARGS`)', check='code_reference').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MG5] _________________
+
+mutant = Mutant(name='MG5', document='GLOSSARY.md', old='{"ok": true, "echo": "<nonce>"}, run after sign-in', new='{"ok": true}, run after sign-in', check='brain_rule')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>('{"ok": true, "echo": "<nonce>"}, run after sign-in')
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   '{"ok": true, "echo": "<nonce>"}, run after sign-in' = Mutant(name='MG5', document='GLOSSARY.md', old='{"ok": true, "echo": "<nonce>"}, run after sign-in', new='{"ok": true}, run after sign-in', check='brain_rule').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MG6] _________________
+
+mutant = Mutant(name='MG6', document='GLOSSARY.md', old='no brain, Gemini included, ever decides alone,', new='Gemini may decide alone when every other brain abstains,', check='brain_rule')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>('no brain, Gemini included, ever decides alone,')
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   'no brain, Gemini included, ever decides alone,' = Mutant(name='MG6', document='GLOSSARY.md', old='no brain, Gemini included, ever decides alone,', new='Gemini may decide alone when every other brain abstains,', check='brain_rule').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MG7] _________________
+
+mutant = Mutant(name='MG7', document='GLOSSARY.md', old='whose `authMethod` must be `claude.ai`); agy has none.', new='whose `authMethod` must be `oauth_token`); agy has none.', check='status_probe')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>('whose `authMethod` must be `claude.ai`); agy has none.')
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   'whose `authMethod` must be `claude.ai`); agy has none.' = Mutant(name='MG7', document='GLOSSARY.md', old='whose `authMethod` must be `claude.ai`); agy has none.', new='whose `authMethod` must be `oauth_token`); agy has none.', check='status_probe').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MD1] _________________
+
+mutant = Mutant(name='MD1', document='DEPLOYMENT_DESKTOP.md', old='| Card state: Connected, Authentication Required, Unavailabl...)', new='| Card state: Connected, Authentication Required, Unavailable or Error (M§80). Was (2026-10-09)', check='m80')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0679C0>('| Card state: Connected, Authentication Required, Unavailable, Rate Limited or Error (M§80). Was (2026-10-09)')
+E        +    where <built-in method count of str object at 0x000002E70D0679C0> = '# DEPLOYMENT_DESKTOP - Linux router deployment, first run, dashboard, operations\n\n## Current deployment target (bin...ts of DP-AL10 to DP-AL12 that the README alignment status table lists as aligned; what remains open is listed there.\n'.count
+E        +    and   '| Card state: Connected, Authentication Required, Unavailable, Rate Limited or Error (M§80). Was (2026-10-09)' = Mutant(name='MD1', document='DEPLOYMENT_DESKTOP.md', old='| Card state: Connected, Authentication Required, Unavailabl...)', new='| Card state: Connected, Authentication Required, Unavailable or Error (M§80). Was (2026-10-09)', check='m80').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MD2] _________________
+
+mutant = Mutant(name='MD2', document='DEPLOYMENT_DESKTOP.md', old='sees the NOT_ALLOWED terms chip beside Enable and enables kn...st', new='sees UNAVAILABLE (POLICY) with the M§4 sentence and no enable control; presses Test', check='aligned_clause')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0679C0>('sees the NOT_ALLOWED terms chip beside Enable and enables knowingly; presses Test')
+E        +    where <built-in method count of str object at 0x000002E70D0679C0> = '# DEPLOYMENT_DESKTOP - Linux router deployment, first run, dashboard, operations\n\n## Current deployment target (bin...ts of DP-AL10 to DP-AL12 that the README alignment status table lists as aligned; what remains open is listed there.\n'.count
+E        +    and   'sees the NOT_ALLOWED terms chip beside Enable and enables knowingly; presses Test' = Mutant(name='MD2', document='DEPLOYMENT_DESKTOP.md', old='sees the NOT_ALLOWED terms chip beside Enable and enables kn...st', new='sees UNAVAILABLE (POLICY) with the M§4 sentence and no enable control; presses Test', check='aligned_clause').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MD3] _________________
+
+mutant = Mutant(name='MD3', document='DEPLOYMENT_DESKTOP.md', old="the wizard shows the provider's terms chip beside Enable as information", new='the wizard blocks Enable until the terms-gate acceptance is recorded', check='aligned_clause')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0679C0>("the wizard shows the provider's terms chip beside Enable as information")
+E        +    where <built-in method count of str object at 0x000002E70D0679C0> = '# DEPLOYMENT_DESKTOP - Linux router deployment, first run, dashboard, operations\n\n## Current deployment target (bin...ts of DP-AL10 to DP-AL12 that the README alignment status table lists as aligned; what remains open is listed there.\n'.count
+E        +    and   "the wizard shows the provider's terms chip beside Enable as information" = Mutant(name='MD3', document='DEPLOYMENT_DESKTOP.md', old="the wizard shows the provider's terms chip beside Enable as information", new='the wizard blocks Enable until the terms-gate acceptance is recorded', check='aligned_clause').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MS1] _________________
+
+mutant = Mutant(name='MS1', document='SECURITY.md', old='superseded on 2026-10-15 and 2026-10-23, Gemini is connected and enabled only by the user (ALIGNED 2026-10-29).', new='re-enabling needs PRB-12.', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0BFDB0>('superseded on 2026-10-15 and 2026-10-23, Gemini is connected and enabled only by the user (ALIGNED 2026-10-29).')
+E        +    where <built-in method count of str object at 0x000002E70D0BFDB0> = '# SECURITY - threat model, secrets, isolation, authority, audit\n\n**Historical platform record (Windows-specific mec...is not a tamperproof external\naudit anchor. This amendment neither sends an e-mail nor claims operational delivery.\n'.count
+E        +    and   'superseded on 2026-10-15 and 2026-10-23, Gemini is connected and enabled only by the user (ALIGNED 2026-10-29).' = Mutant(name='MS1', document='SECURITY.md', old='superseded on 2026-10-15 and 2026-10-23, Gemini is connected and enabled only by the user (ALIGNED 2026-10-29).', new='re-enabling needs PRB-12.', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MS2] _________________
+
+mutant = Mutant(name='MS2', document='SECURITY.md', old='the lockdown is a tested property of the shipped argv and environment ...ped argv and environment (brain plan B6), proven again by PRB-03 and PRB-13 before enabling |', check='aligned_clause')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0BFDB0>('the lockdown is a tested property of the shipped argv and environment (brain plan B6) |')
+E        +    where <built-in method count of str object at 0x000002E70D0BFDB0> = '# SECURITY - threat model, secrets, isolation, authority, audit\n\n**Historical platform record (Windows-specific mec...is not a tamperproof external\naudit anchor. This amendment neither sends an e-mail nor claims operational delivery.\n'.count
+E        +    and   'the lockdown is a tested property of the shipped argv and environment (brain plan B6) |' = Mutant(name='MS2', document='SECURITY.md', old='the lockdown is a tested property of the shipped argv and environment ...ped argv and environment (brain plan B6), proven again by PRB-03 and PRB-13 before enabling |', check='aligned_clause').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MR1] _________________
+
+mutant = Mutant(name='MR1', document='README.md', old="VOID since 2026-10-10 (RULES-PRECEDENCE) and superseded by the amendment...beside its Enable switch and gates nothing. The 2026-10-09 text follows as history only: ", new='', check='voided_row')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FBD8AA0>("VOID since 2026-10-10 (RULES-PRECEDENCE) and superseded by the amendment of M§4 and M§80 (2026-10-15), ALIGNED 2026-1...der's terms status is a chip beside its Enable switch and gates nothing. The 2026-10-09 text follows as history only: ")
+E        +    where <built-in method count of str object at 0x000002E70FBD8AA0> = '> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in...).\n\nNot settled by the answers and therefore not decided here: follow-ups RD-Q-48 to RD-Q-57 in the final section.\n'.count
+E        +    and   "VOID since 2026-10-10 (RULES-PRECEDENCE) and superseded by the amendment of M§4 and M§80 (2026-10-15), ALIGNED 2026-1...der's terms status is a chip beside its Enable switch and gates nothing. The 2026-10-09 text follows as history only: " = Mutant(name='MR1', document='README.md', old="VOID since 2026-10-10 (RULES-PRECEDENCE) and superseded by the amendment...beside its Enable switch and gates nothing. The 2026-10-09 text follows as history only: ", new='', check='voided_row').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MR2] _________________
+
+mutant = Mutant(name='MR2', document='README.md', old="B12 router acceptance. Exit names await the user's approval. VOID since ...ter acceptance. Exit keys: `lockdown_violations` = 0, `auth_soak_days` = 14. VOID since 2026-10-10', check='phase_row')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FBD8AA0>("B12 router acceptance. Exit names await the user's approval. VOID since 2026-10-10")
+E        +    where <built-in method count of str object at 0x000002E70FBD8AA0> = '> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in...).\n\nNot settled by the answers and therefore not decided here: follow-ups RD-Q-48 to RD-Q-57 in the final section.\n'.count
+E        +    and   "B12 router acceptance. Exit names await the user's approval. VOID since 2026-10-10" = Mutant(name='MR2', document='README.md', old="B12 router acceptance. Exit names await the user's approval. VOID since ...ter acceptance. Exit keys: `lockdown_violations` = 0, `auth_soak_days` = 14. VOID since 2026-10-10', check='phase_row').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________________ test_the_check_finds_a_changed_document[MX1] _________________
+
+mutant = Mutant(name='MX1', document='AI_PROVIDERS.md', old='ALIGNED 2026-10-29 (phases 7 and 8). Since 2026-10-10 the PRB-nn probe plan', new='ALIGNED 2026-10-29 (phases 7 and 8). Since 2026-10-01 the PRB-nn probe plan', check='precedence_date')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('ALIGNED 2026-10-29 (phases 7 and 8). Since 2026-10-10 the PRB-nn probe plan')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   'ALIGNED 2026-10-29 (phases 7 and 8). Since 2026-10-10 the PRB-nn probe plan' = Mutant(name='MX1', document='AI_PROVIDERS.md', old='ALIGNED 2026-10-29 (phases 7 and 8). Since 2026-10-10 the PRB-nn probe plan', new='ALIGNED 2026-10-29 (phases 7 and 8). Since 2026-10-01 the PRB-nn probe plan', check='precedence_date').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+___________ test_the_check_finds_a_changed_document[N1-bare-probe] ____________
+
+mutant = Mutant(name='N1-bare-probe', document='AI_PROVIDERS.md', old='`claude_cli` waits for no PRB-nn probe,', new='`claude_cli` waits for no probe,', check='probe_wording')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('`claude_cli` waits for no PRB-nn probe,')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   '`claude_cli` waits for no PRB-nn probe,' = Mutant(name='N1-bare-probe', document='AI_PROVIDERS.md', old='`claude_cli` waits for no PRB-nn probe,', new='`claude_cli` waits for no probe,', check='probe_wording').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+__________ test_the_check_finds_a_changed_document[N2-ready-dropped] __________
+
+mutant = Mutant(name='N2-ready-dropped', document='AI_PROVIDERS.md', old='acceptance; a provider becomes READY after its offici... for agy) and one canary (brain plan B6); the terms status', new='acceptance; the terms status', check='probe_wording')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>('acceptance; a provider becomes READY after its official sign-in, its status probe (none for agy) and one canary (brain plan B6); the terms status')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   'acceptance; a provider becomes READY after its official sign-in, its status probe (none for agy) and one canary (brain plan B6); the terms status' = Mutant(name='N2-ready-dropped', document='AI_PROVIDERS.md', old='acceptance; a provider becomes READY after its offici... for agy) and one canary (brain plan B6); the terms status', new='acceptance; the terms status', check='probe_wording').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_________ test_the_check_finds_a_changed_document[N3-glossary-claude] _________
+
+mutant = Mutant(name='N3-glossary-claude', document='GLOSSARY.md', old="the status probe and one canary (brain plan B6), and the user's explicit enable;", new="and the user's explicit enable;", check='probe_wording')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>("the status probe and one canary (brain plan B6), and the user's explicit enable;")
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   "the status probe and one canary (brain plan B6), and the user's explicit enable;" = Mutant(name='N3-glossary-claude', document='GLOSSARY.md', old="the status probe and one canary (brain plan B6), and the user's explicit enable;", new="and the user's explicit enable;", check='probe_wording').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+__________ test_the_check_finds_a_changed_document[N4-ar-p-08-name] ___________
+
+mutant = Mutant(name='N4-ar-p-08-name', document='ARCHITECTURE.md', old='| AR-P-08 | 8 Gemini provider, local model |', new='| AR-P-08 | 8 Gemini provider |', check='local_model')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('| AR-P-08 | 8 Gemini provider, local model |')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   '| AR-P-08 | 8 Gemini provider, local model |' = Mutant(name='N4-ar-p-08-name', document='ARCHITECTURE.md', old='| AR-P-08 | 8 Gemini provider, local model |', new='| AR-P-08 | 8 Gemini provider |', check='local_model').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+___________ test_the_check_finds_a_changed_document[N5-readme-name] ___________
+
+mutant = Mutant(name='N5-readme-name', document='README.md', old='| 8 | Gemini provider and local model |', new='| 8 | Gemini provider (local model: placement open) |', check='local_model')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FBD8AA0>('| 8 | Gemini provider and local model |')
+E        +    where <built-in method count of str object at 0x000002E70FBD8AA0> = '> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in...).\n\nNot settled by the answers and therefore not decided here: follow-ups RD-Q-48 to RD-Q-57 in the final section.\n'.count
+E        +    and   '| 8 | Gemini provider and local model |' = Mutant(name='N5-readme-name', document='README.md', old='| 8 | Gemini provider and local model |', new='| 8 | Gemini provider (local model: placement open) |', check='local_model').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+___________ test_the_check_finds_a_changed_document[N6-open-again] ____________
+
+mutant = Mutant(name='N6-open-again', document='ARCHITECTURE.md', old='and the local model stays in Phase 8 per RD-Q-02, which is in force;', new="and the local model's phase is open again;", check='local_model')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('and the local model stays in Phase 8 per RD-Q-02, which is in force;')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   'and the local model stays in Phase 8 per RD-Q-02, which is in force;' = Mutant(name='N6-open-again', document='ARCHITECTURE.md', old='and the local model stays in Phase 8 per RD-Q-02, which is in force;', new="and the local model's phase is open again;", check='local_model').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+__________ test_the_check_finds_a_changed_document[N7-ar-d-05-local] __________
+
+mutant = Mutant(name='N7-ar-d-05-local', document='ARCHITECTURE.md', old=' provider, and adds the local model because M§84 has no phase for it (RD-Q-02, 2026-10-09, in force). ALIGNED', new=' provider. ALIGNED', check='ar_d_05')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>(' provider, and adds the local model because M§84 has no phase for it (RD-Q-02, 2026-10-09, in force). ALIGNED')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   ' provider, and adds the local model because M§84 has no phase for it (RD-Q-02, 2026-10-09, in force). ALIGNED' = Mutant(name='N7-ar-d-05-local', document='ARCHITECTURE.md', old=' provider, and adds the local model because M§84 has no phase for it (RD-Q-02, 2026-10-09, in force). ALIGNED', new=' provider. ALIGNED', check='ar_d_05').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_________ test_the_check_finds_a_changed_document[N8-security-record] _________
+
+mutant = Mutant(name='N8-security-record', document='SECURITY.md', old='## Amendments 2026-10-29 (phases 7 and 8: owner-document alignment)', new='## Notes of 2026-10-29', check='amendment_record')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0BFDB0>('## Amendments 2026-10-29 (phases 7 and 8: owner-document alignment)')
+E        +    where <built-in method count of str object at 0x000002E70D0BFDB0> = '# SECURITY - threat model, secrets, isolation, authority, audit\n\n**Historical platform record (Windows-specific mec...is not a tamperproof external\naudit anchor. This amendment neither sends an e-mail nor claims operational delivery.\n'.count
+E        +    and   '## Amendments 2026-10-29 (phases 7 and 8: owner-document alignment)' = Mutant(name='N8-security-record', document='SECURITY.md', old='## Amendments 2026-10-29 (phases 7 and 8: owner-document alignment)', new='## Notes of 2026-10-29', check='amendment_record').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+___________ test_the_check_finds_a_changed_document[N9-seat-reason] ___________
+
+mutant = Mutant(name='N9-seat-reason', document='GLOSSARY.md', old='so the opportunity is not lost; no brain', new='so no brain', check='brain_rule')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>('so the opportunity is not lost; no brain')
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   'so the opportunity is not lost; no brain' = Mutant(name='N9-seat-reason', document='GLOSSARY.md', old='so the opportunity is not lost; no brain', new='so no brain', check='brain_rule').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+___________ test_the_check_finds_a_changed_document[N10-seat-must] ____________
+
+mutant = Mutant(name='N10-seat-must', document='ARCHITECTURE.md', old='and the seat may fall back to the next brain', new='and the seat falls back to the next brain', check='brain_rule')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F758040>('and the seat may fall back to the next brain')
+E        +    where <built-in method count of str object at 0x000002E70F758040> = '# ARCHITECTURE - system architecture\n\nDocument ID: AR. Date: 2026-10-08; revised 2026-10-09 (review round: SQLite g...R, RK and MI carry their Amendments sections, and `research/binance.md` carries an Amendments note (finding DA-12) |\n'.count
+E        +    and   'and the seat may fall back to the next brain' = Mutant(name='N10-seat-must', document='ARCHITECTURE.md', old='and the seat may fall back to the next brain', new='and the seat falls back to the next brain', check='brain_rule').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_____________ test_the_check_finds_a_changed_document[N11-sc-t18] _____________
+
+mutant = Mutant(name='N11-sc-t18', document='SECURITY.md', old=" ALIGNED 2026-10-29: the terms-change DISABLE PROVIDER and the ...-10-10); a terms change updates the provider's chip (13), and the account risk stays |", new=' |', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0BFDB0>(" ALIGNED 2026-10-29: the terms-change DISABLE PROVIDER and the vendor-no rule are void with AP-40 and the PRB-nn plan (RULES-PRECEDENCE, 2026-10-10); a terms change updates the provider's chip (13), and the account risk stays |")
+E        +    where <built-in method count of str object at 0x000002E70D0BFDB0> = '# SECURITY - threat model, secrets, isolation, authority, audit\n\n**Historical platform record (Windows-specific mec...is not a tamperproof external\naudit anchor. This amendment neither sends an e-mail nor claims operational delivery.\n'.count
+E        +    and   " ALIGNED 2026-10-29: the terms-change DISABLE PROVIDER and the vendor-no rule are void with AP-40 and the PRB-nn plan (RULES-PRECEDENCE, 2026-10-10); a terms change updates the provider's chip (13), and the account risk stays |" = Mutant(name='N11-sc-t18', document='SECURITY.md', old=" ALIGNED 2026-10-29: the terms-change DISABLE PROVIDER and the ...-10-10); a terms change updates the provider's chip (13), and the account risk stays |", new=' |', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+______________ test_the_check_finds_a_changed_document[N12-d-34] ______________
+
+mutant = Mutant(name='N12-d-34', document='GLOSSARY.md', old="moves to DISABLED. ALIGNED 2026-10-29: the re-check is informatio...NCE, 2026-10-10); a terms change updates the provider's chip (O-02) |", new='moves to DISABLED |', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FC1C960>("moves to DISABLED. ALIGNED 2026-10-29: the re-check is information and the move to DISABLED on changed terms is void with AP-40 and the PRB-nn plan (RULES-PRECEDENCE, 2026-10-10); a terms change updates the provider's chip (O-02) |")
+E        +    where <built-in method count of str object at 0x000002E70FC1C960> = '# GLOSSARY - binding vocabulary and decisions\n\nDocument ID: GL. Date: 2026-10-08; revision 2: 2026-10-09; revision ...departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.\n'.count
+E        +    and   "moves to DISABLED. ALIGNED 2026-10-29: the re-check is information and the move to DISABLED on changed terms is void with AP-40 and the PRB-nn plan (RULES-PRECEDENCE, 2026-10-10); a terms change updates the provider's chip (O-02) |" = Mutant(name='N12-d-34', document='GLOSSARY.md', old="moves to DISABLED. ALIGNED 2026-10-29: the re-check is informatio...NCE, 2026-10-10); a terms change updates the provider's chip (O-02) |", new='moves to DISABLED |', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_________ test_the_check_finds_a_changed_document[N13-risk-portfolio] _________
+
+mutant = Mutant(name='N13-risk-portfolio', document='RISK_PORTFOLIO.md', old='; status 2026-10-29: superseded, Gemini is connected since 2026-10-15 and 2026-10-23, `spec/gemini-priority-2026-10-23.md`)', new=')', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70F79E020>('; status 2026-10-29: superseded, Gemini is connected since 2026-10-15 and 2026-10-23, `spec/gemini-priority-2026-10-23.md`)')
+E        +    where <built-in method count of str object at 0x000002E70F79E020> = '# RISK_PORTFOLIO - Risk Engine, limits, sizing, portfolio, benchmarks, no-trade gates\n\n> **Current runtime placemen...ive gate passed") reads when LEARNING_RESEARCH defines its tiers without CONTROLLED_LIVE. RK-52 is unchanged here.\n\n'.count
+E        +    and   '; status 2026-10-29: superseded, Gemini is connected since 2026-10-15 and 2026-10-23, `spec/gemini-priority-2026-10-23.md`)' = Mutant(name='N13-risk-portfolio', document='RISK_PORTFOLIO.md', old='; status 2026-10-29: superseded, Gemini is connected since 2026-10-15 and 2026-10-23, `spec/gemini-priority-2026-10-23.md`)', new=')', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________ test_the_check_finds_a_changed_document[N14-security-go-live] ________
+
+mutant = Mutant(name='N14-security-go-live', document='SECURITY.md', old='protection does not depend on a provider (status 2026...2026-10-10; the accepted account risk stays) |', new='protection does not depend on a provider |', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0BFDB0>('protection does not depend on a provider (status 2026-10-29: the terms gate and the vendor-"no" disable are void with AP-40, RULES-PRECEDENCE, 2026-10-10; the accepted account risk stays) |')
+E        +    where <built-in method count of str object at 0x000002E70D0BFDB0> = '# SECURITY - threat model, secrets, isolation, authority, audit\n\n**Historical platform record (Windows-specific mec...is not a tamperproof external\naudit anchor. This amendment neither sends an e-mail nor claims operational delivery.\n'.count
+E        +    and   'protection does not depend on a provider (status 2026-10-29: the terms gate and the vendor-"no" disable are void with AP-40, RULES-PRECEDENCE, 2026-10-10; the accepted account risk stays) |' = Mutant(name='N14-security-go-live', document='SECURITY.md', old='protection does not depend on a provider (status 2026...2026-10-10; the accepted account risk stays) |', new='protection does not depend on a provider |', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_________ test_the_check_finds_a_changed_document[N16-readme-rd-q-22] _________
+
+mutant = Mutant(name='N16-readme-rd-q-22', document='README.md', old=' (status 2026-10-29: the closed-until-replies-or-acceptan...S-PRECEDENCE; the Codex Form T part rests on PRB-08 and is left to the Phase 6 lane) |', new=' |', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FBD8AA0>(' (status 2026-10-29: the closed-until-replies-or-acceptance rule and the vendor-no disable are void with AP-40 since 2026-10-10, RULES-PRECEDENCE; the Codex Form T part rests on PRB-08 and is left to the Phase 6 lane) |')
+E        +    where <built-in method count of str object at 0x000002E70FBD8AA0> = '> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in...).\n\nNot settled by the answers and therefore not decided here: follow-ups RD-Q-48 to RD-Q-57 in the final section.\n'.count
+E        +    and   ' (status 2026-10-29: the closed-until-replies-or-acceptance rule and the vendor-no disable are void with AP-40 since 2026-10-10, RULES-PRECEDENCE; the Codex Form T part rests on PRB-08 and is left to the Phase 6 lane) |' = Mutant(name='N16-readme-rd-q-22', document='README.md', old=' (status 2026-10-29: the closed-until-replies-or-acceptan...S-PRECEDENCE; the Codex Form T part rests on PRB-08 and is left to the Phase 6 lane) |', new=' |', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+________ test_the_check_finds_a_changed_document[N17-security-line-6] _________
+
+mutant = Mutant(name='N17-security-line-6', document='SECURITY.md', old=' (status 2026-10-29: void with AP-40 and with the long GO LIVE package, RULES-PRECEDENCE, 2026-10-10) |', new=' |', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70D0BFDB0>(' (status 2026-10-29: void with AP-40 and with the long GO LIVE package, RULES-PRECEDENCE, 2026-10-10) |')
+E        +    where <built-in method count of str object at 0x000002E70D0BFDB0> = '# SECURITY - threat model, secrets, isolation, authority, audit\n\n**Historical platform record (Windows-specific mec...is not a tamperproof external\naudit anchor. This amendment neither sends an e-mail nor claims operational delivery.\n'.count
+E        +    and   ' (status 2026-10-29: void with AP-40 and with the long GO LIVE package, RULES-PRECEDENCE, 2026-10-10) |' = Mutant(name='N17-security-line-6', document='SECURITY.md', old=' (status 2026-10-29: void with AP-40 and with the long GO LIVE package, RULES-PRECEDENCE, 2026-10-10) |', new=' |', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_________ test_the_check_finds_a_changed_document[N18-readme-rd-l-06] _________
+
+mutant = Mutant(name='N18-readme-rd-l-06', document='README.md', old='; status 2026-10-29: void with AP-40 since 2026-10-10, RULES-PRECEDENCE; the account risk stays);', new=');', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FBD8AA0>('; status 2026-10-29: void with AP-40 since 2026-10-10, RULES-PRECEDENCE; the account risk stays);')
+E        +    where <built-in method count of str object at 0x000002E70FBD8AA0> = '> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in...).\n\nNot settled by the answers and therefore not decided here: follow-ups RD-Q-48 to RD-Q-57 in the final section.\n'.count
+E        +    and   '; status 2026-10-29: void with AP-40 since 2026-10-10, RULES-PRECEDENCE; the account risk stays);' = Mutant(name='N18-readme-rd-l-06', document='README.md', old='; status 2026-10-29: void with AP-40 since 2026-10-10, RULES-PRECEDENCE; the account risk stays);', new=');', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+____________ test_the_check_finds_a_changed_document[N19-oq-ap-09] ____________
+
+mutant = Mutant(name='N19-oq-ap-09', document='AI_PROVIDERS.md', old=' no API key in v1 (status 2026-10-29: the "closed until a... acceptance" part is void with AP-40, RULES-PRECEDENCE, 2026-10-10) |', new=' no API key in v1 |', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FB70C10>(' no API key in v1 (status 2026-10-29: the "closed until a reply or acceptance" part is void with AP-40, RULES-PRECEDENCE, 2026-10-10) |')
+E        +    where <built-in method count of str object at 0x000002E70FB70C10> = '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use...lly supported route shows "Subscription integration unavailable through an officially supported mechanism." (M§4). |\n'.count
+E        +    and   ' no API key in v1 (status 2026-10-29: the "closed until a reply or acceptance" part is void with AP-40, RULES-PRECEDENCE, 2026-10-10) |' = Mutant(name='N19-oq-ap-09', document='AI_PROVIDERS.md', old=' no API key in v1 (status 2026-10-29: the "closed until a... acceptance" part is void with AP-40, RULES-PRECEDENCE, 2026-10-10) |', new=' no API key in v1 |', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+_________ test_the_check_finds_a_changed_document[N20-readme-rd-q-04] _________
+
+mutant = Mutant(name='N20-readme-rd-q-04', document='README.md', old=' (status 2026-10-29: the soaks are void as product rules since 2026-10-10, RULES-PRECEDENCE; M§84 and M§85 remain the development method) |', new=' |', check='stale_state')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[mutant.name for mutant in MUTANTS])
+    def test_the_check_finds_a_changed_document(mutant: Mutant) -> None:
+        texts = dict(documents())
+>       assert texts[mutant.document].count(mutant.old) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x000002E70FBD8AA0>(' (status 2026-10-29: the soaks are void as product rules since 2026-10-10, RULES-PRECEDENCE; M§84 and M§85 remain the development method) |')
+E        +    where <built-in method count of str object at 0x000002E70FBD8AA0> = '> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in...).\n\nNot settled by the answers and therefore not decided here: follow-ups RD-Q-48 to RD-Q-57 in the final section.\n'.count
+E        +    and   ' (status 2026-10-29: the soaks are void as product rules since 2026-10-10, RULES-PRECEDENCE; M§84 and M§85 remain the development method) |' = Mutant(name='N20-readme-rd-q-04', document='README.md', old=' (status 2026-10-29: the soaks are void as product rules since 2026-10-10, RULES-PRECEDENCE; M§84 and M§85 remain the development method) |', new=' |', check='stale_state').old
+
+tests\unit\brain\test_provider_doc_alignment.py:922: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[agy_argv]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[amendment_record]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[ar_d_05]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[brain_rule]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[exit_names]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[local_model]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[phase_row]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[probe_wording]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[register_chip]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[stale_state]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[status_probe]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[terms_chip]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[voided_row]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA1]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA1-clause]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA2]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA3]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA4]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA5]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MA6]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MP1]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MP2]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MP3]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MP4]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MP5]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MP7]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MG2]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MG3]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MG4]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MG5]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MG6]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MG7]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MD1]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MD2]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MD3]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MS1]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MS2]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MR1]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MR2]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[MX1]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N1-bare-probe]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N2-ready-dropped]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N3-glossary-claude]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N4-ar-p-08-name]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N5-readme-name]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N6-open-again]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N7-ar-d-05-local]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N8-security-record]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N9-seat-reason]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N10-seat-must]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N11-sc-t18]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N12-d-34]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N13-risk-portfolio]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N14-security-go-live]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N16-readme-rd-q-22]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N17-security-line-6]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N18-readme-rd-l-06]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N19-oq-ap-09]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_check_finds_a_changed_document[N20-readme-rd-q-04]
+59 failed, 9 passed in 2.45s

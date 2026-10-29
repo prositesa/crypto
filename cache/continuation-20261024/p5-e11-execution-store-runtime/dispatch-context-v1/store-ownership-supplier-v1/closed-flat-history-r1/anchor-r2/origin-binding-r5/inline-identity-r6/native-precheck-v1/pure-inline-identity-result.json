@@ -1,0 +1,31 @@
+{
+  "status": "PURE_TWO_ACTUAL_INLINE_NATIVE_INTENT_IDENTITIES_PASS",
+  "source_pins": {
+    "tests/unit/execution/test_ownership_supplier.py": "7147d571cdd2cbcfeeaae3a30f01e88d1571ede7c4c3203b502eedbe9f5fe29c",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+  },
+  "cases": [
+    {
+      "function": "test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+      "strict_native_model": true,
+      "old_collision_reproduced": true,
+      "new_distinct_native_id": true,
+      "leg0": true,
+      "only_two_identity_fields_changed": true,
+      "existing_time_and_all_other_fields_held": true
+    },
+    {
+      "function": "test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+      "strict_native_model": true,
+      "old_collision_reproduced": true,
+      "new_distinct_native_id": true,
+      "leg0": true,
+      "only_two_identity_fields_changed": true,
+      "existing_time_and_all_other_fields_held": true
+    }
+  ],
+  "actual_Store_Risk_pytest_Docker_calls": 0,
+  "Store_runtime_imported": false,
+  "test_modules_imported": false,
+  "native_runs": 0
+}

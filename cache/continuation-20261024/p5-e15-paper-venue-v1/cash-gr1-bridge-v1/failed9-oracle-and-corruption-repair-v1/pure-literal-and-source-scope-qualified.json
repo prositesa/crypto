@@ -1,0 +1,73 @@
+{
+  "status": "GREEN_CHANGED_TEST_LITERAL_FRACTION_AND_AST_SCOPE_ONLY_NOT_NATIVE",
+  "source_base": "02494205eb004e8b34df14c79e85acb2685c75ec",
+  "current3pins": {
+    "tests/unit/paper/test_financial_root.py": "5efd17aef16fb0c01bdd43c1f1d781febbe1b3072b3b9b422d717266d103d4ac",
+    "tests/unit/paper/test_financial_guard.py": "3ba3c9572995cffe2d40bcd1197f83b7e3425d1f2350332e1aac5ce0ae9d52fc",
+    "tests/unit/paper/test_financial_restart.py": "2ea4c2a962d5c92e8d3bac6d7bf79fd1e27be690ec3f9e9a5909cf11c78e32d9"
+  },
+  "six_actual_source_oracle_expressions_match_independent_receipt73e788": [
+    {
+      "case": "contract_linear",
+      "exact_fraction": "15297/100",
+      "original_up8_fraction": "15297/100"
+    },
+    {
+      "case": "market_linear_BUY",
+      "exact_fraction": "15297/1000",
+      "original_up8_fraction": "15297/1000"
+    },
+    {
+      "case": "market_linear_SELL",
+      "exact_fraction": "15343/1000",
+      "original_up8_fraction": "15343/1000"
+    },
+    {
+      "case": "market_inverse_BUY",
+      "exact_fraction": "174506/75",
+      "original_up8_fraction": "232674666667/100000000"
+    },
+    {
+      "case": "market_inverse_SELL",
+      "exact_fraction": "7652/25",
+      "original_up8_fraction": "7652/25"
+    },
+    {
+      "case": "inverse_exact403_BUY",
+      "exact_fraction": "151574/75",
+      "original_up8_fraction": "202098666667/100000000"
+    }
+  ],
+  "baseline_exact": "10.294",
+  "endpoint_difference_held": "5.003",
+  "param_ID_mapping": {
+    "0": {
+      "old_data_AST": "(False, Side.BUY, '105', '15.207')",
+      "new_semantic_id": "linear-buy",
+      "unchanged_input3_ASTs": true
+    },
+    "1": {
+      "old_data_AST": "(False, Side.SELL, '95', '15.233')",
+      "new_semantic_id": "linear-sell",
+      "unchanged_input3_ASTs": true
+    },
+    "2": {
+      "old_data_AST": "(True, Side.BUY, '21000', '320.84666667')",
+      "new_semantic_id": "inverse-buy",
+      "unchanged_input3_ASTs": true
+    },
+    "3": {
+      "old_data_AST": "(True, Side.SELL, '19000', '304.18')",
+      "new_semantic_id": "inverse-sell",
+      "unchanged_input3_ASTs": true
+    }
+  },
+  "case_count": 54,
+  "all_other_test_fn_payload_assert_AST_held_by_wholemoduleinverse": true,
+  "changed_test_actualinputs_order_contexts_price_side_quantity_and_403graph_assertions_held": true,
+  "corruption_original_two_AuditIntegrityError_contexts_and_updatepayload_AST_held": true,
+  "production_source_changes": 0,
+  "new_trigger_restore_finally_and_positive_appendonly_guard": true,
+  "all_postfirstfailure_tails_native_UNRUN": true,
+  "native": 0
+}

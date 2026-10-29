@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "steps": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\origin-binding-r5\\inline-identity-r6\\pure_inline_identity.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\"status\": \"PURE_TWO_ACTUAL_INLINE_NATIVE_INTENT_IDENTITIES_PASS\", \"report_sha256\": \"5d2d498ae584bd54c355571770702828bb389cdf313bd9fd062c3513a012b89d\"}\n",
+      "stderr": ""
+    }
+  ]
+}

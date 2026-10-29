@@ -132,15 +132,23 @@ def test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline() -> N
                 for item in node.body
                 if isinstance(item, ast.FunctionDef) and item.name == "capture"
             )
-            # The only V1 change is explicit refusal of policy the frozen schema cannot retain.
-            guard = ast.parse(
+            # The only V1 changes are explicit refusals of policy the frozen schema cannot
+            # retain: KR12's settlement policy and Phase 10 OP2's FAST limits and partial age.
+            guards = ast.parse(
                 "if policy.settlement_limits is not None "
                 "or policy.settlement_total_loss_fraction is not None:\n"
-                '    raise ValueError("v1 cannot store configured settlement policy; use v2")'
-            ).body[0]
+                '    raise ValueError("v1 cannot store configured settlement policy; use v2")\n'
+                "if policy.fast_limits is not None or ("
+                "policy.gate_policy is not None "
+                "and policy.gate_policy.partial_depth_max_age_ns is not None):\n"
+                "    raise ValueError("
+                '"v1 cannot store the FAST limits or the partial-depth age; use v2")'
+            ).body
             assert ast.get_docstring(capture) is not None
-            assert ast.dump(capture.body[1]) == ast.dump(guard)
-            del capture.body[1]
+            assert [ast.dump(item) for item in capture.body[1:3]] == [
+                ast.dump(item) for item in guards
+            ]
+            del capture.body[1:3]
         if name in _V1_NAMES:
             nodes[name] = hashlib.sha256(ast.dump(node).encode()).hexdigest()
     assert set(nodes) == set(_V1_NAMES)

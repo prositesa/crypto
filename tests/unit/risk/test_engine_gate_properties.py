@@ -36,6 +36,7 @@ from tests.unit.risk.input_support import (
     make_venue_operating,
     make_working_entry,
 )
+from tests.unit.risk.op2_support import fast_limits, fast_use
 from tests.unit.risk.strategies import (
     MvDraw,
     MvRow,
@@ -527,7 +528,16 @@ def ai_entry(
     intent = TradeIntent.model_validate(document)
     assert policy.guard is not None
     registry = {CONTROL_REF[kind]: registered_for(intent)}
-    policy = replace(policy, guard=replace(policy.guard, registered_authorities=registry))
+    # Phase 10 task OP2 (K38): an ARMING entry, and the lab's assumption of one, draws on the
+    # user's FAST hard limits, whatever the intent records. Every control carries them (at the
+    # whole share of the normal risk, so every size is the one approved before OP2) and the
+    # book's FAST facts (a brain PLAN never reads them), so a flaw can only add its own refusal.
+    policy = replace(
+        policy,
+        guard=replace(policy.guard, registered_authorities=registry),
+        fast_limits=fast_limits(risk_fraction_of_normal=D(1)),
+    )
+    inputs = inputs.model_copy(update={"fast_use": fast_use()})
     return on_book((intent, inputs, limits, state, derived, policy), book)
 
 

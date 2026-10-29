@@ -103,6 +103,7 @@ class CoreFill:
 
     liquidation_reason: LiquidationReason | None = None
     liquidation_price_source: LiquidationPriceSource | None = None
+    gap_replay: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -317,7 +318,9 @@ class CoreSnapshot:
         for fill in self.fills:
             _time(fill.utc_ns)
             self._fill_provenance(fill)
-            self._native_flags(fill.maker, fill.liquidation, fill.adl)
+            self._native_flags(fill.maker, fill.liquidation, fill.adl, fill.gap_replay)
+            if fill.gap_replay and self.profile.capabilities.scope.book is not RiskBook.PAPER:
+                raise ValueError("outage replay provenance is PAPER only")
             self._record_tag(fill.model_version, fill.calibration)
             for value in (fill.quantity, fill.price, fill.commission, fill.realized_pnl):
                 if type(value) is not Decimal or not value.is_finite():
@@ -725,7 +728,12 @@ class VenueCore:
         liquidation: bool = False,
         liquidation_reason: LiquidationReason | None = None,
         liquidation_price_source: LiquidationPriceSource | None = None,
+        gap_replay: bool = False,
     ) -> CoreOrder:
+        if type(gap_replay) is not bool or (
+            gap_replay and self.profile.capabilities.scope.book is not RiskBook.PAPER
+        ):
+            raise ValueError("native PAPER outage fill provenance required")
         with localcontext(_MATH):
             fee = self.margin_value(quantity, price) * (
                 self.profile.liquidation_fee
@@ -749,6 +757,7 @@ class VenueCore:
                 liquidation,
                 liquidation_reason=liquidation_reason,
                 liquidation_price_source=liquidation_price_source,
+                gap_replay=gap_replay,
             )
             self.fills.append(fill)
             row = replace(
@@ -1055,7 +1064,7 @@ class VenueCore:
         self._triggers()
         self.advance()
 
-    def _check_liquidation(self, *, funding: bool = False) -> None:
+    def _check_liquidation(self, *, funding: bool = False, gap_replay: bool = False) -> None:
         if self.frame is None:
             return
         frame = self.frame
@@ -1070,6 +1079,7 @@ class VenueCore:
                         boundary,
                         reason="SYNTHETIC_COMPUTED_BOUNDARY",
                         price_source="COMPUTED_BOUNDARY",
+                        gap_replay=gap_replay,
                     )
                 elif funding:
                     # Explicit user expansion: funding insolvency with no positive
@@ -1079,6 +1089,7 @@ class VenueCore:
                         frame.mark_price,
                         reason="SYNTHETIC_FUNDING_BANKRUPTCY",
                         price_source="INJECTED_OBSERVED_MARK",
+                        gap_replay=gap_replay,
                     )
                 else:
                     raise ValueError(
@@ -1086,7 +1097,12 @@ class VenueCore:
                     )
 
     def _liquidate(
-        self, price: Decimal, *, reason: LiquidationReason, price_source: LiquidationPriceSource
+        self,
+        price: Decimal,
+        *,
+        reason: LiquidationReason,
+        price_source: LiquidationPriceSource,
+        gap_replay: bool = False,
     ) -> None:
         for identity in tuple(self.orders):
             self.cancel(identity)
@@ -1106,6 +1122,7 @@ class VenueCore:
             liquidation=True,
             liquidation_reason=reason,
             liquidation_price_source=price_source,
+            gap_replay=gap_replay,
         )
 
     def _close_row(self, quantity: Decimal, prefix: str) -> CoreOrder:
@@ -1216,7 +1233,13 @@ class VenueCore:
                 self._budget.clear()
                 self._budget.update(budget)
 
-    def funding(self, transaction_id: str, rate: Decimal, *, utc_ns: int) -> CoreIncome:
+    def funding(
+        self, transaction_id: str, rate: Decimal, *, utc_ns: int, gap_replay: bool = False
+    ) -> CoreIncome:
+        if type(gap_replay) is not bool or (
+            gap_replay and self.profile.capabilities.scope.book is not RiskBook.PAPER
+        ):
+            raise ValueError("native PAPER outage funding provenance required")
         _money(rate)
         _time(utc_ns)
         if type(transaction_id) is not str or not transaction_id or utc_ns != self._now():
@@ -1236,7 +1259,7 @@ class VenueCore:
             row = CoreIncome(transaction_id, amount, utc_ns, "FUNDING_FEE")
             self._funding_ids.add(transaction_id)
             self.income.append(row)
-            self._check_liquidation(funding=True)
+            self._check_liquidation(funding=True, gap_replay=gap_replay)
             return row
 
     def export_state(self) -> CoreSnapshot:

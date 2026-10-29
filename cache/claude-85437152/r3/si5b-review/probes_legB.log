@@ -1,0 +1,286 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-si5b-review/test_si5b_probe.py -q -p no:randomly
+FFFEF                                                                    [100%]
+==================================== ERRORS ====================================
+__ ERROR at setup of test_probe_listen_key_requests_honour_a_binance_429_hold __
+
+self = <Thread(Thread-8 (run), stopped daemon 128021415581376)>
+
+    def _bootstrap_inner(self):
+        try:
+            self._set_ident()
+            if _HAVE_THREAD_NATIVE_ID:
+                self._set_native_id()
+            self._set_os_name()
+            self._started.set()
+            with _active_limbo_lock:
+                _active[self._ident] = self
+                del _limbo[self]
+    
+            if _trace_hook:
+                _sys.settrace(_trace_hook)
+            if _profile_hook:
+                _sys.setprofile(_profile_hook)
+    
+            try:
+>               self._context.run(self.run)
+
+/usr/local/lib/python3.14/threading.py:1082: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/threading.py:1024: in run
+    self._target(*self._args, **self._kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.gate.senders.SenderPool object at 0x746f9585f4d0>
+host = 'A', protect = True
+work = <function test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host.<locals>.<lambda> at 0x746f95e6c9e0>
+
+    def run[T](self, host: str, *, protect: bool, work: Callable[[], T]) -> T:
+        """Run ``work`` on a pool thread when the caps allow it; wait for its result."""
+        job = _Job(host, protect, work)
+        with self._cond:
+            if self._stopping:
+                raise PoolStoppedError("sender pool stopped")
+            (self._protect if protect else self._general).append(job)
+            self._cond.notify_all()
+        job.done.wait()
+        if job.error is not None:
+>           raise job.error
+E           trader_safebox.gate.senders.PoolStoppedError: sender pool stopped
+
+src/trader_safebox/gate/senders.py:223: PoolStoppedError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x746f95f03cc0>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:858: in pytest_runtest_setup
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:895: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/threadexception.py:142: in pytest_runtest_setup
+    collect_thread_exception(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/threadexception.py:70: in collect_thread_exception
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x746f993e4ec0>
+
+    def collect_thread_exception(config: Config) -> None:
+        pop_thread_exception = config.stash[thread_exceptions].pop
+        errors: list[pytest.PytestUnhandledThreadExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_thread_exception()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process thread exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+E                   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-8 (run)
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+/opt/venv/lib/python3.14/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning
+=================================== FAILURES ===================================
+________ test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took ________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5b-probe0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5b-probe0/chain.pem'), key=PosixPath('/scratch/basetemp/si5b-probe0/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x746f9585d7f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x746f95e5e3f0>
+
+    def test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took(
+        certs: Certs, plain: HttpsFake, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        plain.delay_s = 0.5
+        spares = Spares(
+            opener_for(certs, {FAPI: plain.port}), hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock()
+        )
+        spares.start(maintain=False)
+        signed = sign_request(
+            Venue.BINANCE, write(Venue.BINANCE, FAPI), binance_key(), basis_ms=1, nonces=Nonces()
+        )
+        outcome: dict[str, object] = {}
+        original = Spares._usable
+    
+        def racing(self: Spares, connection: object) -> bool:
+            if "worker" not in outcome:
+                taken = self.take(FAPI, protect=False)  # a write takes the spare mid-pass
+                assert taken is not None
+    
+                def send() -> None:
+                    outcome["result"] = taken.exchange(signed, timeout_s=5, body_cap=65_536)
+    
+                worker = threading.Thread(target=send, daemon=True)
+                outcome["worker"] = worker
+                worker.start()
+                assert wait_until(lambda: len(plain.requests()) == 1)
+            return original(self, connection)  # type: ignore[arg-type]
+    
+        try:
+            assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+            monkeypatch.setattr(Spares, "_usable", racing)
+>           spares.refresh()  # one maintainer pass
+            ^^^^^^^^^^^^^^^^
+
+.tmp-si5b-review/test_si5b_probe.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/gate/senders.py:349: in refresh
+    if not self._usable(connection):
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+.tmp-si5b-review/test_si5b_probe.py:65: in racing
+    taken = self.take(FAPI, protect=False)  # a write takes the spare mid-pass
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/senders.py:367: in take
+    if self._usable(connection):
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.gate.senders.Spares object at 0x746f9585ea50>
+connection = Connection(BINANCE,fapi.binance.com)
+
+    def racing(self: Spares, connection: object) -> bool:
+        if "worker" not in outcome:
+            taken = self.take(FAPI, protect=False)  # a write takes the spare mid-pass
+>           assert taken is not None
+E           assert None is not None
+
+.tmp-si5b-review/test_si5b_probe.py:66: AssertionError
+__ test_probe_a_private_session_refuses_a_context_without_certificate_checks ___
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5b-probe0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5b-probe0/chain.pem'), key=PosixPath('/scratch/basetemp/si5b-probe0/leaf.key'))
+
+    def test_probe_a_private_session_refuses_a_context_without_certificate_checks(
+        certs: Certs,
+    ) -> None:
+        unverified = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        unverified.check_hostname = False
+        unverified.verify_mode = ssl.CERT_NONE
+        spec = next(spec for spec in STREAMS if spec.venue is Venue.BYBIT)
+>       with pytest.raises((SessionError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (SessionError, ValueError)
+
+.tmp-si5b-review/test_si5b_probe.py:96: Failed
+_ test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host _
+
+    def test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host() -> None:
+        pool = SenderPool("probe", threads=12, per_host=3, reserved=2)
+        release = threading.Event()
+        started: list[str] = []
+        try:
+            for index in range(3):
+                threading.Thread(
+                    target=pool.run,
+                    args=("A",),
+                    kwargs={"protect": False, "work": lambda i=index: (started.append(f"e{i}"), release.wait(10))},
+                    daemon=True,
+                ).start()
+            assert wait_until(lambda: pool.in_flight("A") == 3)
+            threading.Thread(
+                target=pool.run,
+                args=("A",),
+                kwargs={"protect": True, "work": lambda: started.append("protect")},
+                daemon=True,
+            ).start()
+>           assert wait_until(lambda: "protect" in started, timeout_s=1.0), started
+E           AssertionError: ['e0', 'e1', 'e2']
+E           assert False
+E            +  where False = wait_until(<function test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host.<locals>.<lambda> at 0x746f95e6cb40>, timeout_s=1.0)
+
+.tmp-si5b-review/test_si5b_probe.py:127: AssertionError
+___ test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book ____
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5b-probe0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5b-probe0/chain.pem'), key=PosixPath('/scratch/basetemp/si5b-probe0/leaf.key'))
+
+    def test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book(certs: Certs) -> None:
+        server = HttpsFake(certs, lambda _seen: json_answer({"code": -1003}, status=418))
+        clock = VenueClock(utc_ns=FB_UTC_NS)
+        weights = WeightBook()
+        pool = read_pool()
+        try:
+            keys = ListenKeys(
+                keys=StaticKeys({Venue.BINANCE: binance_key()}),
+                opener=Connector(
+                    context=certs.client(),
+                    origins=rehearsal_origins({FAPI: (LOOPBACK, server.port)}),
+                    clock=clock,
+                ),
+                pool=pool,
+                weights=weights,
+                clock=clock,
+            )
+            assert keys.create("USD_M") is None
+            now_ms = clock.monotonic_ns() // 1_000_000
+            code, _ = weights.check(Venue.BINANCE, Lane.CORE, 1, now_ms=now_ms, open_entry_cancel=False)
+>           assert code is not None, "a 418 on a listenKey request set no G18 hold"
+E           AssertionError: a 418 on a listenKey request set no G18 hold
+E           assert None is not None
+
+.tmp-si5b-review/test_si5b_probe.py:180: AssertionError
+=========================== short test summary info ============================
+ERROR .tmp-si5b-review/test_si5b_probe.py::test_probe_listen_key_requests_honour_a_binance_429_hold
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_private_session_refuses_a_context_without_certificate_checks
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:48:57.686040+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96188, "steps": {"snapshot": {"exit": 0, "seconds": 17.4, "tail": "{\"files\": 1738, \"directories\": 169, \"skipped\": 0}", "files": 1738, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 4}, "deselected": 0, "failures": [{"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_private_session_refuses_a_context_without_certificate_checks", "kind": "failed", "fingerprint": "90fcef187407e1d355deda856860bbd34a4a987e30e5999883e40f4bbaefccc5", "lines": ["E       Failed: DID NOT RAISE any of (SessionError, ValueError)"]}, {"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host", "kind": "failed", "fingerprint": "a2a84800c60342e27a5b768f424f2013ab515c1cf1f8379559452131452fc770", "lines": ["E           AssertionError: ['e0', 'e1', 'e2']", "E           assert False", "E            +  where False = wait_until(<function test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host.<locals>.<lambda> at 0x?>, timeout_s=1.0)"]}, {"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_listen_key_requests_honour_a_binance_429_hold", "kind": "error", "fingerprint": "12f1c7151f900e716c8bf4f5d3639147eb530460c950ff5b6be47b3958af6eea", "lines": ["E           trader_safebox.gate.senders.PoolStoppedError: sender pool stopped", "E                   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-8 (run)", "E                   Enable tracemalloc to get traceback where the object was allocated.", "E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info."]}, {"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book", "kind": "failed", "fingerprint": "71f6a5b2455857ed61420eda5b8eb28378a57a50ffc318b3c7bc3d3b06285956", "lines": ["E           AssertionError: a 418 on a listenKey request set no G18 hold", "E           assert None is not None"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_private_session_refuses_a_context_without_certificate_checks
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host
+  - error: .tmp-si5b-review/test_si5b_probe.py::test_probe_listen_key_requests_honour_a_binance_429_hold
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book
+RED adhoc: pytest-B: 7 finding(s)

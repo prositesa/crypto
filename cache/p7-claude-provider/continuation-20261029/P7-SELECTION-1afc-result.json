@@ -1,0 +1,77 @@
+{
+  "head": "1afc31585666d576a4ca342a287f08d7b030d2cb",
+  "archive_sha256": "f30765d384e1a7cf75be2f0f5866604f4f78cabaff1532becd891587ca2c189a",
+  "file_count": 1632,
+  "label": "P7-SELECTION-1afc",
+  "selectors": [
+    "tests/unit/scaffold/test_hypothesis.py::test_the_seeded_run_keeps_properties_and_excludes_ordinary_and_external_tests",
+    "tests/unit/scaffold/test_hypothesis.py::test_the_seeded_run_reports_a_failing_property",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "leg": "B",
+  "before": [],
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261029\\source-1afc31585\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P7-SELECTION-1afc",
+    "--",
+    "tests/unit/scaffold/test_hypothesis.py::test_the_seeded_run_keeps_properties_and_excludes_ordinary_and_external_tests",
+    "tests/unit/scaffold/test_hypothesis.py::test_the_seeded_run_reports_a_failing_property",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_passed": 4,
+  "exit": 0,
+  "seconds": 42.44669780001277,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P7-SELECTION-1afc",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-29T21:57:02.358234+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 77988,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.0,
+        "tail": "{\"files\": 1632, \"directories\": 165, \"skipped\": 0}",
+        "files": 1632,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 19.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "57ad758fb5ac420a027280fa30c80e975608bcf049431fb8f0c927429b4a6fdb"
+}

@@ -1,0 +1,55 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-si5b-review/test_si5b_probe.py::test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took -q -p no:randomly
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took ________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5b-probe0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5b-probe0/chain.pem'), key=PosixPath('/scratch/basetemp/si5b-probe0/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7f5f38a717f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5f38ac63f0>
+
+    def test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took(
+        certs: Certs, plain: HttpsFake, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        plain.delay_s = 0.5
+        spares = Spares(
+            opener_for(certs, {FAPI: plain.port}), hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock()
+        )
+        spares.start(maintain=False)
+        signed = sign_request(
+            Venue.BINANCE, write(Venue.BINANCE, FAPI), binance_key(), basis_ms=1, nonces=Nonces()
+        )
+        outcome: dict[str, object] = {}
+        original = Spares._usable
+    
+        def racing(self: Spares, connection: object) -> bool:
+            if "fired" not in outcome:
+                outcome["fired"] = True
+                taken = self.take(FAPI, protect=False)  # a write takes the spare mid-pass
+                assert taken is not None
+                with taken._lock:
+                    taken._carried = True  # exchange()'s first step; its bytes are not written yet
+                outcome["taken"] = taken
+            return original(self, connection)  # type: ignore[arg-type]
+    
+        try:
+            assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+            monkeypatch.setattr(Spares, "_usable", racing)
+            spares.refresh()  # one maintainer pass
+            taken = outcome["taken"]
+            result = taken._exchange(signed, timeout_s=5, body_cap=65_536)  # the write goes on
+>           assert isinstance(result, Delivered), result
+E           AssertionError: Undelivered(phase=<FaultPhase.WRITE: 'WRITE'>)
+E           assert False
+E            +  where False = isinstance(Undelivered(phase=<FaultPhase.WRITE: 'WRITE'>), Delivered)
+
+.tmp-si5b-review/test_si5b_probe.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:50:34.017941+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95108, "steps": {"snapshot": {"exit": 0, "seconds": 15.8, "tail": "{\"files\": 1738, \"directories\": 169, \"skipped\": 0}", "files": 1738, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took", "kind": "failed", "fingerprint": "b430c005f6a5811a044d0c41eeb4f83e68178b5df0f0ba0fd9d4ab15af36b856", "lines": ["E           AssertionError: Undelivered(phase=<FaultPhase.WRITE: 'WRITE'>)", "E           assert False", "E            +  where False = isinstance(Undelivered(phase=<FaultPhase.WRITE: 'WRITE'>), Delivered)"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_maintainer_pass_never_closes_a_spare_a_write_took
+RED adhoc: pytest-B: 3 finding(s)

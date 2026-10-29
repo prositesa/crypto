@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_websock.py -q -x -p no:randomly
+...................F
+=================================== FAILURES ===================================
+_______________ test_the_venues_control_answers_are_not_relayed ________________
+
+    def test_the_venues_control_answers_are_not_relayed() -> None:
+        assert not relayable(Venue.OKX, "pong")
+        assert not relayable(Venue.BYBIT, '{"success":true,"op":"auth","conn_id":"c"}')
+        assert not relayable(Venue.BYBIT, '{"success":true,"ret_msg":"pong","op":"ping"}')
+>       assert not relayable(Venue.KRAKEN, '{"event":"challenge","message":"m"}')
+E       assert not True
+E        +  where True = relayable(<Venue.KRAKEN: 'KRAKEN'>, '{"event":"challenge","message":"m"}')
+E        +    where <Venue.KRAKEN: 'KRAKEN'> = Venue.KRAKEN
+
+tests/safebox/gate/test_websock.py:223: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_websock.py::test_the_venues_control_answers_are_not_relayed
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:47:19.504886+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 296996, "steps": {"snapshot": {"exit": 0, "seconds": 15.9, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 19}, "deselected": 0, "failures": [{"id": "gate/test_websock.py::test_the_venues_control_answers_are_not_relayed", "kind": "failed", "fingerprint": "ad5a6eb17289ab057a2d40bef620e3e111d87960de3c9bb2f3400878bd61d641", "lines": ["E       assert not True", "E        +  where True = relayable(<Venue.KRAKEN: 'KRAKEN'>, '{\"event\":\"challenge\",\"message\":\"m\"}')", "E        +    where <Venue.KRAKEN: 'KRAKEN'> = Venue.KRAKEN"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_websock.py::test_the_venues_control_answers_are_not_relayed
+RED adhoc: pytest-B: 2 finding(s)

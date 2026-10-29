@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_websock.py -q -x -p no:randomly
+...F
+=================================== FAILURES ===================================
+_ test_order_operations_and_other_frames_are_never_allowed[BYBIT-{"op":"subscribe","args":["order","orderbook.1.BTCUSDT"]}] _
+
+venue = <Venue.BYBIT: 'BYBIT'>
+frame = '{"op":"subscribe","args":["order","orderbook.1.BTCUSDT"]}'
+
+    @pytest.mark.parametrize(
+        ("venue", "frame"),
+        [
+            (Venue.BYBIT, '{"op":"order.create","args":[{"symbol":"BTCUSDT"}]}'),
+            (Venue.BYBIT, '{"op":"unsubscribe","args":["order"]}'),
+            (Venue.BYBIT, '{"op":"subscribe","args":["order","orderbook.1.BTCUSDT"]}'),
+            (Venue.BYBIT, '{"op":"ping","op":"order.create"}'),
+            (Venue.BYBIT, '{"op":"auth","args":["k",1,"s"],"reqId":"x"}'),
+            (Venue.OKX, '{"op":"order","args":[{"instId":"BTC-USDT-SWAP"}]}'),
+            (Venue.OKX, '{"id":"1","op":"batch-orders","args":[]}'),
+            (Venue.OKX, '{"op":"cancel-order","args":[{"clOrdId":"x"}]}'),
+            (Venue.OKX, ('{"op":"login","args":[{"apiKey":"k","passphrase":"p","timestamp":"1",'
+                         '"sign":"s","extra":"x"}]}')),
+            (Venue.OKX, "pong"),
+            (Venue.KRAKEN, ('{"event":"unsubscribe","feed":"fills","api_key":"k",'
+                            '"original_challenge":"c","signed_challenge":"s"}')),
+            (Venue.KRAKEN, ('{"event":"subscribe","feed":"book","api_key":"k",'
+                            '"original_challenge":"c","signed_challenge":"s"}')),
+            (Venue.KRAKEN, '{"event":"sendorder","api_key":"k"}'),
+            (Venue.BINANCE, '{"method":"SUBSCRIBE","params":["btcusdt@aggTrade"],"id":1}'),
+            (Venue.BINANCE, '{"method":"order.place","params":{}}'),
+            (Venue.BYBIT, "not json"),
+            (Venue.BYBIT, '{"op":"ping","x":NaN}'),
+        ],
+    )  # fmt: skip
+    def test_order_operations_and_other_frames_are_never_allowed(venue: Venue, frame: str) -> None:
+>       assert not outbound_allowed(venue, frame)
+E       assert not True
+E        +  where True = outbound_allowed(<Venue.BYBIT: 'BYBIT'>, '{"op":"subscribe","args":["order","orderbook.1.BTCUSDT"]}')
+
+tests/safebox/gate/test_websock.py:191: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_websock.py::test_order_operations_and_other_frames_are_never_allowed[BYBIT-{"op":"subscribe","args":["order","orderbook.1.BTCUSDT"]}]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:46:55.052229+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91528, "steps": {"snapshot": {"exit": 0, "seconds": 17.8, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "gate/test_websock.py::test_order_operations_and_other_frames_are_never_allowed[BYBIT-{\"op\":\"subscribe\",\"args\":[\"order\",\"orderbook.1.BTCUSDT\"]}]", "kind": "failed", "fingerprint": "789d5813cbc84e065ba05b6997008f07203b48e45cc9f01b8e9d00557c30c408", "lines": ["E       assert not True", "E        +  where True = outbound_allowed(<Venue.BYBIT: 'BYBIT'>, '{\"op\":\"subscribe\",\"args\":[\"order\",\"orderbook.1.BTCUSDT\"]}')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_websock.py::test_order_operations_and_other_frames_are_never_allowed[BYBIT-{"op":"subscribe","args":["order","orderbook.1.BTCUSDT"]}]
+RED adhoc: pytest-B: 2 finding(s)

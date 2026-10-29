@@ -1,0 +1,20 @@
+{"mutant": "M01 http: reused connection (single-use check removed)", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_http.py::test_a_connection_carries_one_request_only"]}
+{"mutant": "M02 http: request for another host written", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_http.py::test_a_request_for_another_host_is_not_written"]}
+{"mutant": "M03 http: response cap removed", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_http.py::test_a_body_over_the_cap_is_a_read_fault"]}
+{"mutant": "M04 http: peer-closed connection not stale", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_http.py::test_a_connection_the_peer_closed_is_stale"]}
+{"mutant": "M05 http: non-loopback rehearsal origin accepted", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_http.py::test_rehearsal_origins_are_loopback_and_allow_listed_only"]}
+{"mutant": "M06 senders: entry takes the PROTECT spare", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_senders.py::test_an_entry_never_takes_the_protect_spare"]}
+{"mutant": "M07 senders: replacement spare not started at take", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_senders.py::test_a_taken_spare_is_replaced_at_once_before_its_write"]}
+{"mutant": "M08 senders: PROTECT reservation ignored (general cap)", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_senders.py::test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect"]}
+{"mutant": "M09 senders: per-host cap not applied to PROTECT", "verdict": "SURVIVED", "exit": 0, "restored": true, "failed": []}
+{"mutant": "M10 senders: a single sender thread", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_senders.py::test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect"]}
+{"mutant": "M11 senders: retry on a WRITE/READ fault", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_senders.py::test_a_read_fault_is_never_retried"]}
+{"mutant": "M12 senders: dispatcher sends a non-WRITE row", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_senders.py::test_every_dispatcher_and_reader_refusal_sends_zero_bytes"]}
+{"mutant": "M13 senders: Kraken nonce without high-water mark", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_senders.py::test_kraken_nonces_only_increase"]}
+{"mutant": "M14 listenkey: G18 GUARD lane not costed", "verdict": "SURVIVED", "exit": 0, "restored": true, "failed": []}
+{"mutant": "M15 listenkey: keepalive always reports extended", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_listenkey.py::test_a_lapsed_key_is_reported_gone"]}
+{"mutant": "M16 websock: send without the outbound grammar check", "verdict": "SURVIVED", "exit": 0, "restored": true, "failed": []}
+{"mutant": "M17 websock: Bybit subscribe accepts any topic list", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_websock.py::test_order_operations_and_other_frames_are_never_allowed[BYBIT-{\"op\":\"subscribe\",\"args\":[\"order\",\"orderbook.1.BTCUSDT\"]}]"]}
+{"mutant": "M18 websock: Kraken challenge answer relayed to core", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_websock.py::test_the_venues_control_answers_are_not_relayed"]}
+{"mutant": "M19 websock: failed listenKey keepalive ignored", "verdict": "SURVIVED", "exit": 0, "restored": true, "failed": []}
+{"mutant": "M20 relay: overflow drops the oldest frame without a gap", "verdict": "KILLED", "exit": 1, "restored": true, "failed": ["FAILED tests/safebox/gate/test_relay.py::test_an_overflow_or_an_ended_session_becomes_exactly_one_gap"]}

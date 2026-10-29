@@ -1,0 +1,24 @@
+{
+  "reviewer": "/root/p7_integrated_review",
+  "head": "1afc31585666d576a4ca342a287f08d7b030d2cb",
+  "state": "SOURCE_REVIEW_CLOSED0",
+  "findings": [],
+  "file": "tests/unit/scaffold/test_hypothesis.py",
+  "git_blob": "a6fe57c9296cb2102ce6bc0d5ab7c118485de8fe",
+  "sha256": "567b9df409b22894d8292cabaffd262ab3503328f0d8b6a69ce959977426456b",
+  "old_test_asts": "all unchanged",
+  "helper_delta": "docstring and nested marker conjunction only",
+  "invariants_held": [
+    "SEEDS1,2",
+    "dev100",
+    "nested600s",
+    "gate7200s",
+    "outer suite coverage",
+    "default external exclusions",
+    "generated stateful runTest inclusion"
+  ],
+  "regression": "real given+stateful positives and deliberately failing ordinary/probe/soak exclusions under strict ini; existing planted-property failure retained",
+  "retained_prior_review": "owner-doc/catalog/config/spec review inputs unchanged; existing integrated-review.json remains separately qualified",
+  "native": "mandatory and not accepted by this source review",
+  "original_infra": "7200 timeout preserved, not upgraded"
+}

@@ -1,0 +1,158 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-si5b-review/test_si5b_probe.py -q -p no:randomly
+.FFFF                                                                    [100%]
+=================================== FAILURES ===================================
+__ test_probe_a_private_session_refuses_a_context_without_certificate_checks ___
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5b-probe0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5b-probe0/chain.pem'), key=PosixPath('/scratch/basetemp/si5b-probe0/leaf.key'))
+
+    def test_probe_a_private_session_refuses_a_context_without_certificate_checks(
+        certs: Certs,
+    ) -> None:
+        unverified = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        unverified.check_hostname = False
+        unverified.verify_mode = ssl.CERT_NONE
+        spec = next(spec for spec in STREAMS if spec.venue is Venue.BYBIT)
+>       with pytest.raises((SessionError, ValueError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (SessionError, ValueError)
+
+.tmp-si5b-review/test_si5b_probe.py:97: Failed
+_ test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host _
+
+    def test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host() -> None:
+        pool = SenderPool("probe", threads=12, per_host=3, reserved=2)
+        release = threading.Event()
+        started: list[str] = []
+        try:
+            def quiet(protect: bool, work: object) -> None:
+                try:
+                    pool.run("A", protect=protect, work=work)  # type: ignore[arg-type]
+                except PoolStoppedError:
+                    return
+    
+            for index in range(3):
+                threading.Thread(
+                    target=quiet,
+                    args=(False, lambda i=index: (started.append(f"e{i}"), release.wait(10))),
+                    daemon=True,
+                ).start()
+            assert wait_until(lambda: pool.in_flight("A") == 3)
+            threading.Thread(
+                target=quiet, args=(True, lambda: started.append("protect")), daemon=True
+            ).start()
+>           assert wait_until(lambda: "protect" in started, timeout_s=1.0), started
+E           AssertionError: ['e0', 'e1', 'e2']
+E           assert False
+E            +  where False = wait_until(<function test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host.<locals>.<lambda> at 0x70c2a74bc3b0>, timeout_s=1.0)
+
+.tmp-si5b-review/test_si5b_probe.py:130: AssertionError
+___________ test_probe_listen_key_requests_honour_a_binance_429_hold ___________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5b-probe0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5b-probe0/chain.pem'), key=PosixPath('/scratch/basetemp/si5b-probe0/leaf.key'))
+
+    def test_probe_listen_key_requests_honour_a_binance_429_hold(certs: Certs) -> None:
+        clock = VenueClock(utc_ns=FB_UTC_NS)
+        venue = fake_binance(clock)
+        server = HttpsFake(certs, binance_model(venue))
+        weights = WeightBook()
+        now_ms = clock.monotonic_ns() // 1_000_000
+        weights.note_response(Venue.BINANCE, status=429, headers={}, now_ms=now_ms)
+        pool = read_pool()
+        try:
+            keys = ListenKeys(
+                keys=StaticKeys({Venue.BINANCE: binance_key()}),
+                opener=Connector(
+                    context=certs.client(),
+                    origins=rehearsal_origins({FAPI: (LOOPBACK, server.port)}),
+                    clock=clock,
+                ),
+                pool=pool,
+                weights=weights,
+                clock=clock,
+            )
+            keys.create("USD_M")
+>           assert server.requests() == [], "a listenKey POST left during the after-429 hold"
+E           AssertionError: a listenKey POST left during the after-429 hold
+E           assert [Seen(method='POST', path='/fapi/v1/listenKey', query='', body=b'', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '0')), at_ns=14202037264692)] == []
+E             
+E             Left contains one more item: Seen(method='POST', path='/fapi/v1/listenKey', query='', body=b'', headers=(('Host', 'fapi.binance.com'), ('Accept-Enc...MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '0')), at_ns=14202037264692)
+E             
+E             Full diff:
+E             - []
+E             + [
+E             +     Seen(
+E             +         method='POST',
+E             +         path='/fapi/v1/listenKey',
+E             +         query='',
+E             +         body=b'',
+E             +         headers=(
+E             +                     (
+E             +                         'Host',
+E             +                         'fapi.binance.com',
+E             +                     ),
+E             +                     (
+E             +                         'Accept-Encoding',
+E             +                         'identity',
+E             +                     ),
+E             +                     (
+E             +                         'X-MBX-APIKEY',
+E             +                         'SYNTHETIC_E6_ONLY_API_FIXTURE',
+E             +                     ),
+E             +                     (
+E             +                         'Connection',
+E             +                         'close',
+E             +                     ),
+E             +                     (
+E             +                         'Content-Length',
+E             +                         '0',
+E             +                     ),
+E             +                 ),
+E             +         at_ns=14202037264692,
+E             +     ),
+E             + ]
+
+.tmp-si5b-review/test_si5b_probe.py:157: AssertionError
+___ test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book ____
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5b-probe0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5b-probe0/chain.pem'), key=PosixPath('/scratch/basetemp/si5b-probe0/leaf.key'))
+
+    def test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book(certs: Certs) -> None:
+        server = HttpsFake(certs, lambda _seen: json_answer({"code": -1003}, status=418))
+        clock = VenueClock(utc_ns=FB_UTC_NS)
+        weights = WeightBook()
+        pool = read_pool()
+        try:
+            keys = ListenKeys(
+                keys=StaticKeys({Venue.BINANCE: binance_key()}),
+                opener=Connector(
+                    context=certs.client(),
+                    origins=rehearsal_origins({FAPI: (LOOPBACK, server.port)}),
+                    clock=clock,
+                ),
+                pool=pool,
+                weights=weights,
+                clock=clock,
+            )
+            assert keys.create("USD_M") is None
+            now_ms = clock.monotonic_ns() // 1_000_000
+            code, _ = weights.check(Venue.BINANCE, Lane.CORE, 1, now_ms=now_ms, open_entry_cancel=False)
+>           assert code is not None, "a 418 on a listenKey request set no G18 hold"
+E           AssertionError: a 418 on a listenKey request set no G18 hold
+E           assert None is not None
+
+.tmp-si5b-review/test_si5b_probe.py:183: AssertionError
+=========================== short test summary info ============================
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_private_session_refuses_a_context_without_certificate_checks
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_listen_key_requests_honour_a_binance_429_hold
+FAILED .tmp-si5b-review/test_si5b_probe.py::test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:49:39.262494+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95428, "steps": {"snapshot": {"exit": 0, "seconds": 15.4, "tail": "{\"files\": 1738, \"directories\": 169, \"skipped\": 0}", "files": 1738, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1}, "deselected": 0, "failures": [{"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_private_session_refuses_a_context_without_certificate_checks", "kind": "failed", "fingerprint": "90fcef187407e1d355deda856860bbd34a4a987e30e5999883e40f4bbaefccc5", "lines": ["E       Failed: DID NOT RAISE any of (SessionError, ValueError)"]}, {"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host", "kind": "failed", "fingerprint": "a2a84800c60342e27a5b768f424f2013ab515c1cf1f8379559452131452fc770", "lines": ["E           AssertionError: ['e0', 'e1', 'e2']", "E           assert False", "E            +  where False = wait_until(<function test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host.<locals>.<lambda> at 0x?>, timeout_s=1.0)"]}, {"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_listen_key_requests_honour_a_binance_429_hold", "kind": "failed", "fingerprint": "1d9acd683a05df6407cfa2c52ae432a9801a9706e7877c13ff5c7e9ee817a743", "lines": ["E           AssertionError: a listenKey POST left during the after-429 hold", "E           assert [Seen(method='POST', path='/fapi/v1/listenKey', query='', body=b'', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '0')), at_ns=14202037264692)] == []", "E", "E             Left contains one more item: Seen(method='POST', path='/fapi/v1/listenKey', query='', body=b'', headers=(('Host', 'fapi.binance.com'), ('Accept-Enc...MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '0')), at_ns=14202037264692)", "E", "E             Full diff:", "E             - []", "E             + [", "E             +     Seen(", "E             +         method='POST',", "E             +         path='/fapi/v1/listenKey',", "E             +         query='',", "E             +         body=b'',", "E             +         headers=(", "E             +                     (", "E             +                         'Host',", "E             +                         'fapi.binance.com',", "E             +                     ),", "E             +                     (", "E             +                         'Accept-Encoding',", "E             +                         'identity',", "E             +                     ),", "E             +                     (", "E             +                         'X-MBX-APIKEY',", "E             +                         'SYNTHETIC_E6_ONLY_API_FIXTURE',", "E             +                     ),", "E             +                     (", "E             +                         'Connection',", "E             +                         'close',", "E             +                     ),", "E             +                     (", "E             +                         'Content-Length',", "E             +                         '0',", "E             +                     ),", "E             +                 ),", "E             +         at_ns=14202037264692,", "E             +     ),", "E             + ]"]}, {"id": ".tmp-si5b-review/test_si5b_probe.py::test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book", "kind": "failed", "fingerprint": "71f6a5b2455857ed61420eda5b8eb28378a57a50ffc318b3c7bc3d3b06285956", "lines": ["E           AssertionError: a 418 on a listenKey request set no G18 hold", "E           assert None is not None"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_private_session_refuses_a_context_without_certificate_checks
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_protect_write_is_not_queued_behind_three_held_entries_on_its_host
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_listen_key_requests_honour_a_binance_429_hold
+  - failed: .tmp-si5b-review/test_si5b_probe.py::test_probe_a_418_answer_to_a_listen_key_request_reaches_the_weight_book
+RED adhoc: pytest-B: 5 finding(s)

@@ -1,0 +1,18 @@
+{
+  "state": "AST_PREFLIGHT_GREEN_NOT_NATIVE",
+  "source_sha256": "567b9df409b22894d8292cabaffd262ab3503328f0d8b6a69ce959977426456b",
+  "selectors_valid": [
+    "test_the_seeded_run_keeps_properties_and_excludes_ordinary_and_external_tests",
+    "test_the_seeded_run_reports_a_failing_property",
+    "test_every_property_test_passes_under_a_fixed_seed"
+  ],
+  "reserved_request_absent": true,
+  "all_old_test_functions_unchanged": true,
+  "only_old_function_changed": "run_under_seed",
+  "seeds": [
+    1,
+    2
+  ],
+  "nested_timeout_s": 600,
+  "dev_examples": 100
+}

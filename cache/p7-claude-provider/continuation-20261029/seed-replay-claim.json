@@ -1,0 +1,36 @@
+{
+  "owner": "ROOT Codex 01a187fc-7bd0-75a0-b2c4-d07af93e2528",
+  "machine": "win-naji",
+  "date": "2026-10-30",
+  "status": "CLAIMED_BEFORE_SOURCE_EDIT",
+  "branch": "claude/p7-p8-providers",
+  "pr": 46,
+  "scope": [
+    "tests/unit/scaffold/test_hypothesis.py"
+  ],
+  "coordination": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/report.md"
+  ],
+  "effective_scope": "Existing P7 AMENDMENT6 claim; M84/M85/SWSC-03 fixed-seed reproducibility. Direct blocked-foundation-gate prerequisite only, not a product expansion.",
+  "preflight": "All original plan/precedence hashes held. No active shared-harness claim found in current canonical HANDOFF.",
+  "evidence": "AST inventory:57 modules,210 given definitions plus stateful case;943 ordinary definitions also replayed by whole-file selection. Timeout sole cause remains unproven.",
+  "required_invariants": [
+    "every existing real Hypothesis property including generated stateful runTest",
+    "both seeds1/2",
+    "dev100 examples",
+    "nested600s timeout",
+    "whole-suite outer coverage",
+    "default probes/soak exclusions",
+    "gate7200s limit"
+  ],
+  "excluded": [
+    "all production/risk code",
+    "scripts/linux_gate.py owned by Claude PR50",
+    "P5/P6 source",
+    "P8 expansion",
+    "gate/profile/financial/security limit relaxation"
+  ],
+  "next": "Verify pinned plugin marker ordering/stateful behavior, then minimal nested property selection and meaningful inclusion/exclusion/failure regression; integrated review and authoritative gates still required.",
+  "claim_commit": "147405a362510c2b52aeeba06b22b15d24c4ce5c"
+}

@@ -1,0 +1,32 @@
+{
+  "state": "SOURCE_AUDIT_NOT_GATE_ACCEPTANCE",
+  "reviewer": "/root/p7_integrated_review",
+  "hypothesis_version": "6.168.5",
+  "plugin_sha256": "5b8df643a5394e86bfe608b710ff2534ac74f7192f4f81faa091356ad426f182",
+  "selection": "hypothesis and not probes and not soak",
+  "source_findings": [
+    "Hypothesis registers marker in pytest_configure155-156 and adds it in collection430-440 before builtin marker selection",
+    "stateful.py506-510 marks generated runTest; TestCaseFunction subclasses pytest.Function and method unwrapping preserves detection"
+  ],
+  "ast_inventory": {
+    "modules": 57,
+    "given_definitions": 210,
+    "given_parameter_variants": 250,
+    "stateful_runTest": 1,
+    "ordinary_definitions_replayed_per_seed_before_fix": 943,
+    "ordinary_cases_statically_resolved": 2468,
+    "dynamic_ordinary_paramsets_not_counted": 23
+  },
+  "timeout_findings": [
+    "A/B each had3 faulthandler dumps: risk at68%, then two nested seeds at85%",
+    "dots advanced to94% after both nested seeds; no F/E status symbols found",
+    "nested runs each >120s but <600s, not final hang or proven sole/dominant7200s cause"
+  ],
+  "static_checks": {
+    "AST": "PASS",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS"
+  },
+  "native": "NOT_RUN_ON_NEW_DELTA",
+  "new_delta_integrated_review": "OPEN"
+}

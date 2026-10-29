@@ -2270,7 +2270,13 @@ def scan_state(ctx: Context, base: Base, *, store: bool) -> Scan:
         if io_path(folder.root, windows=ctx.windows).is_dir():
             walk_folder(folder, walk, windows=ctx.windows)
     remote_versions = remote.versions(lambda path: owned(path) and path not in blocked)
-    unblocked = {key: value for key, value in base.entries.items() if key not in blocked}
+    # An unsafe base path (an older filter took a copied worktree's ".git" file; git never
+    # stored it in the state) is in neither side: it is dropped, so the next base forgets it.
+    unblocked = {
+        key: value
+        for key, value in base.entries.items()
+        if key not in blocked and not unsafe_path(key)
+    }
     # A base the remote history no longer holds is not a common ancestor: without one, a
     # difference is a conflict (both kept), never an overwrite or a trash move.
     in_history, extra_parent = base_in_history(ctx, base, remote)

@@ -398,6 +398,25 @@ def test_a_copied_worktree_does_not_stop_the_state_round(world: World) -> None:
     assert (cloud.path / ".cache" / "copy" / "kept.txt").read_text(encoding="utf-8") == "kept\n"
 
 
+def test_an_unsafe_path_left_in_the_base_is_dropped_without_touching_the_file(
+    world: World,
+) -> None:
+    """2026-10-29: an older filter took a copied worktree's ".git" file into base.json (git kept
+    it out of the state); every later round then failed with "refused an unsafe state path"."""
+    laptop = world.clone("laptop")
+    laptop.write(".cache/copy/kept.txt", "kept\n")
+    laptop.sync()
+    pointer = laptop.write(".cache/copy/.git", "gitdir: C:/elsewhere/.git/worktrees/x\n")
+    base_path = laptop.state_dir / "base.json"
+    document = json.loads(base_path.read_text(encoding="utf-8"))
+    document["entries"]["cache/copy/.git"] = document["entries"]["cache/copy/kept.txt"]
+    base_path.write_text(json.dumps(document), encoding="utf-8")
+    assert "conflicts 0" in laptop.sync()
+    assert "cache/copy/.git" not in json.loads(base_path.read_text(encoding="utf-8"))["entries"]
+    assert pointer.read_text(encoding="utf-8") == "gitdir: C:/elsewhere/.git/worktrees/x\n"
+    assert "cache/copy/kept.txt" in world.state_files()
+
+
 @pytest.mark.parametrize(("label", "text"), sorted(FAKE_SECRETS.items()))
 def test_every_content_pattern_is_found(label: str, text: str) -> None:
     assert (

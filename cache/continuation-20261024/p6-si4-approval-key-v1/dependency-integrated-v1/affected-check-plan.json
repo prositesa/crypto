@@ -1,0 +1,168 @@
+{
+  "status": "PREPARED_CURRENT_AFFECTED_ONLY_A_B_ARM_NATIVE0_ROOT_RELEASE_PENDING",
+  "source": {
+    "source_head": "ab84768914b0b3120daced38d6c08e8e6b8527da",
+    "source_files": 1562,
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-APPROVAL-KEY-UNION-SOURCE-20261029",
+    "source_zip_sha256": "ed90c7c7add8e086b1a71ccb46ce8ee6ed5b895c21ab1ca350a517a669706bbd",
+    "source_manifest_sha256": "dedf766a7f5f82713ef56a57f4a2fb6e18572a93d884dd35128005abef21fe33",
+    "sourceproof_sha256": "c748dd10ca86f49b0ab9235ed7c227acd2e08bc23d1d8864a7f6591bf4fc2b1e",
+    "source_product_tests_all64bb_exact": true,
+    "native_runs": 0
+  },
+  "selection_by_kind": {
+    "A": [
+      "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+      "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+      "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+      "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+      "tests/safebox/frozen/test_boundary.py::test_ar_sb_01_keeps_the_safe_box_off_every_trader_package",
+      "tests/safebox/frozen/test_boundary.py::test_ar_sb_02_keeps_every_trader_package_off_the_safe_box",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan",
+      "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+      "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+      "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap",
+      "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command",
+      "tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment"
+    ],
+    "B": [
+      "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+      "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+      "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+      "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+      "tests/safebox/frozen/test_boundary.py::test_ar_sb_01_keeps_the_safe_box_off_every_trader_package",
+      "tests/safebox/frozen/test_boundary.py::test_ar_sb_02_keeps_every_trader_package_off_the_safe_box",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan",
+      "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+      "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+      "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap",
+      "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command",
+      "tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment"
+    ],
+    "ARM": [
+      "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+      "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+      "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+      "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+      "tests/safebox/frozen/test_boundary.py::test_ar_sb_01_keeps_the_safe_box_off_every_trader_package",
+      "tests/safebox/frozen/test_boundary.py::test_ar_sb_02_keeps_every_trader_package_off_the_safe_box",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan",
+      "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+      "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers",
+      "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap",
+      "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command",
+      "tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment"
+    ]
+  },
+  "expected_counts": {
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files": 1,
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256": 1,
+    "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock": 1,
+    "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package": 1,
+    "tests/safebox/frozen/test_boundary.py::test_ar_sb_01_keeps_the_safe_box_off_every_trader_package": 1,
+    "tests/safebox/frozen/test_boundary.py::test_ar_sb_02_keeps_every_trader_package_off_the_safe_box": 1,
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src": 1,
+    "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan": 1,
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants": 1,
+    "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan": 1,
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist": 1,
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers": 1,
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap": 1,
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command": 1,
+    "tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment": 1
+  },
+  "expected_each": 15,
+  "function_count": 15,
+  "origins": {
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files": {
+      "AST_sha256": "37184e97af1fbc2780a94ee4d3fbc6c4d1eb6380f8ba59fadb657f5e3ad37d83",
+      "source_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "count": 1
+    },
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256": {
+      "AST_sha256": "a72d0c90eb2ff7e692866082dd00931a084213d0acd4f908e1bb7e96b2e605bb",
+      "source_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "count": 1
+    },
+    "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock": {
+      "AST_sha256": "e24ed3bc7ab5c2171075124c6a999fcd27573e1942e214f7301821a57be43095",
+      "source_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "count": 1
+    },
+    "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package": {
+      "AST_sha256": "e254b21d9614730c6527b277bb708f29014ed3a5a177cff36367daa4cb5cc561",
+      "source_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "count": 1
+    },
+    "tests/safebox/frozen/test_boundary.py::test_ar_sb_01_keeps_the_safe_box_off_every_trader_package": {
+      "AST_sha256": "8250e28fb4788963e7093fc1720172d10f55f92205668f66f14052c8f40f9df7",
+      "source_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "count": 1
+    },
+    "tests/safebox/frozen/test_boundary.py::test_ar_sb_02_keeps_every_trader_package_off_the_safe_box": {
+      "AST_sha256": "a077df3204130ea929750aa9067ee6723d85ec171cdede3ec1d2d05ac1f01f99",
+      "source_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "count": 1
+    },
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src": {
+      "AST_sha256": "b5c9ff9c0da081c2e1438d98ebcf19ee8f5429eb7ebb269025985f857eb5511a",
+      "source_sha256": "8067da5449b520694490ac7f31dc898b24b794cf6aa0a3c2e120905db5ce1c34",
+      "count": 1
+    },
+    "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan": {
+      "AST_sha256": "bb92052e472cbd3e0b5c2751deb18c9ffde375aadd4b6673ff2130a9a425800d",
+      "source_sha256": "8067da5449b520694490ac7f31dc898b24b794cf6aa0a3c2e120905db5ce1c34",
+      "count": 1
+    },
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants": {
+      "AST_sha256": "ba43142d4d1e0d64fd3d85844e25e6a4317945a9ba3d18c5b4f4d3580d1c3027",
+      "source_sha256": "8067da5449b520694490ac7f31dc898b24b794cf6aa0a3c2e120905db5ce1c34",
+      "count": 1
+    },
+    "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan": {
+      "AST_sha256": "21b04eabbd1ac1086c6699bf0450c45cfdaf13c78a35ef116a06e9428194f3bf",
+      "source_sha256": "8067da5449b520694490ac7f31dc898b24b794cf6aa0a3c2e120905db5ce1c34",
+      "count": 1
+    },
+    "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist": {
+      "AST_sha256": "d7d81456cb6b7b6b301f6463cd2331f75f42400d3292b861f1037f2ad1c8ec52",
+      "source_sha256": "4743c75b920111dbd16270c8e62979111247a2cbd0983d6e6778e2f77b7f2653",
+      "count": 1
+    },
+    "tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers": {
+      "AST_sha256": "3f2b63c3942dcd7f7d735309c319f4243dd2ade521e6c5f5414922a04a277708",
+      "source_sha256": "4743c75b920111dbd16270c8e62979111247a2cbd0983d6e6778e2f77b7f2653",
+      "count": 1
+    },
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_preserves_every_original_spec_field_except_bootstrap": {
+      "AST_sha256": "c648ffdc13eb315a954325d5bf9ad2623606fc0d53e2f4f2df333d836289bb03",
+      "source_sha256": "4743c75b920111dbd16270c8e62979111247a2cbd0983d6e6778e2f77b7f2653",
+      "count": 1
+    },
+    "tests/unit/scaffold/test_linux_gate.py::test_uid_fixture_leaves_tools_at_original_uid_and_command": {
+      "AST_sha256": "bde2496af36cf78fd8ca7539ce3ac51a786f2c6d75d93e313328d28d38ba4e59",
+      "source_sha256": "4743c75b920111dbd16270c8e62979111247a2cbd0983d6e6778e2f77b7f2653",
+      "count": 1
+    },
+    "tests/unit/scaffold/test_linux_gate.py::test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment": {
+      "AST_sha256": "4b7a3f9b7543d91f34d207a91a13f66104caa8c7296b91009fefc8568e397bae",
+      "source_sha256": "4743c75b920111dbd16270c8e62979111247a2cbd0983d6e6778e2f77b7f2653",
+      "count": 1
+    }
+  },
+  "retained_approval17_not_replayed": true,
+  "old42mutants_not_replayed": true,
+  "old_intake72_not_replayed": true,
+  "affected_reason": "Current package/manifest/grant+PIN/ARM47/mandatoryoriginalUID/profile/sourcecross-import behavior checks after actualdependency merge; no blanketwholeScope credit.",
+  "parametrize_reserved_request_absent": true,
+  "native_runs": 0
+}

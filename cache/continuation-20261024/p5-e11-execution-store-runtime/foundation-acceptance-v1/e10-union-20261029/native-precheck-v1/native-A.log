@@ -1,0 +1,160 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256 tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant tests/architecture/test_tripwires.py::test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes tests/architecture/test_tripwires.py::test_e10_sim_expiry_data_context_is_exact tests/architecture/test_tripwires.py::test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use tests/unit/boundary/test_scope_sim_rule.py::test_exact_sim_grants_do_not_follow_copied_source tests/unit/boundary/test_scope_sim_rule.py::test_sim_metadata_has_only_exact_literal_class_write_and_expiry_data_rows tests/unit/boundary/test_scope_sim_rule.py::test_budget_legacy_aliases_and_ten_post_construction_module_identities tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+................F....................                                    [100%]
+=================================== FAILURES ===================================
+________ test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant _________
+
+    def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+        """Retain Kraken identity, guarded Phase5 rows and exact SI4 signing rows."""
+        exempt = pinned_kraken_stream_grants()
+        phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+        assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/order'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/order'",
+            ),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+            ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+            ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        )
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        _assert_e1_expiry_notification_context(_e1_expiry_source())
+>       _assert_e3_expiry_consumer_context(
+            (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+        )
+
+tests/architecture/test_tripwires.py:1039: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = '"""Pure reconciliation evidence and decisions (Phase 5 E3; RECONCILIATION RC-01..RC-Q06).\n\nReads are supplied nativ...LE_POSITION_COVER_FORM")\n    return ProtectiveFieldAssessment(ProtectiveFieldState.UNKNOWN, tuple(sorted(missing)))\n'
+
+    def _assert_e3_expiry_consumer_context(source: str) -> None:
+        """An exact DATA name grant cannot hide constructing or executing an expiry payload."""
+        module = ast.parse(source)
+        expected = ast.parse("""
+    from trader_domain.user_events import ListenKeyExpired
+    type BufferedNativeEvent = (
+        OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent |
+        TradeLiteHint | ListenKeyExpired | StreamState
+    )
+    _BUFFER_EVENT_TYPES: Final = (
+        OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent,
+        TradeLiteHint, ListenKeyExpired, StreamState
+    )
+    def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> None:
+        event = buffered.event
+        issue = _event_problem(join.packet, buffered, join.now, join.limits)
+        if issue is not None:
+            join.note(issue, buffered, None)
+        elif isinstance(event, OrderEvent):
+            _apply_buffered_order(join, buffered, event)
+        elif isinstance(event, AlgoEvent):
+            _apply_buffered_algo(join, buffered, event)
+        else:
+            code = (
+                StreamJoinCode.FULL_RESYNC
+                if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))
+                else StreamJoinCode.UNSUPPORTED_PROJECTION
+            )
+            join.note(code, buffered, None)
+    """)
+        imports = [
+            (node, alias)
+            for node in ast.walk(module)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            for alias in node.names
+            if alias.name == "ListenKeyExpired" or alias.asname == "ListenKeyExpired"
+        ]
+        assert len(imports) == 1, "one canonical notification import"
+        statement, alias = imports[0]
+        assert statement in module.body
+        assert isinstance(statement, ast.ImportFrom)
+        assert statement.level == 0
+        assert statement.module == "trader_domain.user_events"
+        assert alias.asname is None
+        assert alias.name == "ListenKeyExpired"
+        selected: list[ast.AST] = [alias]
+        for template in expected.body[1:]:
+            assert isinstance(template, (ast.TypeAlias, ast.AnnAssign, ast.FunctionDef))
+            if isinstance(template, ast.TypeAlias):
+                name = template.name.id
+            elif isinstance(template, ast.AnnAssign):
+                assert isinstance(template.target, ast.Name)
+                name = template.target.id
+            else:
+                name = template.name
+            nodes = [
+                node
+                for node in module.body
+                if (isinstance(node, ast.TypeAlias) and node.name.id == name)
+                or (
+                    isinstance(node, ast.AnnAssign)
+                    and isinstance(node.target, ast.Name)
+                    and node.target.id == name
+                )
+                or (isinstance(node, ast.FunctionDef) and node.name == name)
+            ]
+            assert len(nodes) == 1, "one canonical consumer context"
+>           assert ast.dump(nodes[0]) == ast.dump(template), "exact inert type or resync context"
+E           AssertionError: exact inert type or resync context
+E           assert "FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store())], value=Call(func=Name(id='len', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='reducer_effects', ctx=Load())])), Assign(targets=[Name(id='issue', ctx=Store())], value=Call(func=Name(id='_event_problem', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='packet', ctx=Load()), Name(id='buffered', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='now', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='limits', ctx=Load())])), If(test=Compare(left=Name(id='issue', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)]), body=[Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='issue', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)])), Return(value=Constant(value=False))]), If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='OrderEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_order', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='AlgoEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_algo', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[Assign(targets=[Name(id='code', ctx=Store())], value=IfExp(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Tuple(elts=[Name(id='StreamState', ctx=Load()), Name(id='ListenKeyExpired', ctx=Load()), Name(id='MarginCallEvent', ctx=Load())], ctx=Load())]), body=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='FULL_RESYNC', ctx=Load()), orelse=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='UNSUPPORTED_PROJECTION', ctx=Load()))), Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='code', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)])), Return(value=Constant(value=True))])]), Return(value=Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='reducer_effects', ctx=Load())]), ops=[Gt()], comparators=[Name(id='previous_effects', ctx=Load())]))], returns=Name(id='bool', ctx=Load()))" == "FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='issue', ctx=Store())], value=Call(func=Name(id='_event_problem', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='packet', ctx=Load()), Name(id='buffered', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='now', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='limits', ctx=Load())])), If(test=Compare(left=Name(id='issue', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)]), body=[Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='issue', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)]))], orelse=[If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='OrderEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_order', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='AlgoEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_algo', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[Assign(targets=[Name(id='code', ctx=Store())], value=IfExp(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Tuple(elts=[Name(id='StreamState', ctx=Load()), Name(id='ListenKeyExpired', ctx=Load()), Name(id='MarginCallEvent', ctx=Load())], ctx=Load())]), body=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='FULL_RESYNC', ctx=Load()), orelse=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='UNSUPPORTED_PROJECTION', ctx=Load()))), Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='code', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)]))])])])], returns=Constant(value=None))"
+E             
+E             - FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='issue', ctx=Store())], value=Call(func=Name(id='_event_problem', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='packet', ctx=Load()), Name(id='buffered', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='now', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='limits', ctx=Load())])), If(test=Compare(left=Name(id='issue', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)]), body=[Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='issue', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)]))], orelse=[If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='OrderEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_order', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='AlgoEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_algo', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[Assign(targets=[Name(id='code', ctx=Store())], value=IfExp(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Tuple(elts=[Name(id='StreamState', ctx=Load()), Name(id='ListenKeyExpired', ctx=Load()), Name(id='MarginCallEvent', ctx=Load())], ctx=Load())]), body=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='FULL_RESYNC', ctx=Load()), orelse=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='UNSUPPORTED_PROJECTION', ctx=Load()))), Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='code', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)]))])])])], returns=Constant(value=None))
+E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             + FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store())], value=Call(func=Name(id='len', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='reducer_effects', ctx=Load())])), Assign(targets=[Name(id='issue', ctx=Store())], value=Call(func=Name(id='_event_problem', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='packet', ctx=Load()), Name(id='buffered', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='now', ctx=Load()), Attribute(value=Name(id='join', ctx=Load()), attr='limits', ctx=Load())])), If(test=Compare(left=Name(id='issue', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)]), body=[Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='issue', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)])), Return(value=Constant(value=False))]), If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='OrderEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_order', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[If(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Name(id='AlgoEvent', ctx=Load())]), body=[Expr(value=Call(func=Name(id='_apply_buffered_algo', ctx=Load()), args=[Name(id='join', ctx=Load()), Name(id='buffered', ctx=Load()), Name(id='event', ctx=Load())]))], orelse=[Assign(targets=[Name(id='code', ctx=Store())], value=IfExp(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Name(id='event', ctx=Load()), Tuple(elts=[Name(id='StreamState', ctx=Load()), Name(id='ListenKeyExpired', ctx=Load()), Name(id='MarginCallEvent', ctx=Load())], ctx=Load())]), body=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='FULL_RESYNC', ctx=Load()), orelse=Attribute(value=Name(id='StreamJoinCode', ctx=Load()), attr='UNSUPPORTED_PROJECTION', ctx=Load()))), Expr(value=Call(func=Attribute(value=Name(id='join', ctx=Load()), attr='note', ctx=Load()), args=[Name(id='code', ctx=Load()), Name(id='buffered', ctx=Load()), Constant(value=None)])), Return(value=Constant(value=True))])]), Return(value=Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Attribute(value=Name(id='join', ctx=Load()), attr='reducer_effects', ctx=Load())]), ops=[Gt()], comparators=[Name(id='previous_effects', ctx=Load())]))], returns=Name(id='bool', ctx=Load()))
+E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^^^^^^^^^^^^               +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               +++++++++++++++++++++++++++++++++++++ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ++++++++++++++++++++++++++++++++++++    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++  +++++++++++   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/architecture/test_tripwires.py:1999: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+1 failed, 36 passed in 42.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:51:35.825173+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 110596, "steps": {"snapshot": {"exit": 0, "seconds": 11.6, "tail": "{\"files\": 1700, \"directories\": 167, \"skipped\": 0}", "files": 1700, "directories": 167, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 44.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant", "kind": "failed", "fingerprint": "b78dc8c6598358078967ddb4a2d3a1d1ba934d1b31a06590cfe205debedc881d", "lines": ["E           AssertionError: exact inert type or resync context", "E           assert \"FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store(", "E", "E             - FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='issue', ctx=Store())], value=Call", "E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^                          ", "E             + FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store())],", "E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^^^^^^^^^^^^               "]}], "skips": {}}}}}

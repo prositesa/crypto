@@ -1,0 +1,129 @@
+{
+  "source_head": "d1ffd5caf04b4df741fb5d0a23f1eb5a9f4ed09d",
+  "source_manifest_sha256": "aebb928ddcaa8afd01af89905353942e47ffbcec8a529102c8ba65b48cf7a5ac",
+  "source_zip_sha256": "e18dc2e3c19066a7488b8f346787f1fffa69d5ed51c1fb47f2f66d4d50592f98",
+  "files": 1700,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-29T00:51:35.825173+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 110596,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 11.6,
+            "tail": "{\"files\": 1700, \"directories\": 167, \"skipped\": 0}",
+            "files": 1700,
+            "directories": 167,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.5,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 44.0,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 36
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+                  "kind": "failed",
+                  "fingerprint": "b78dc8c6598358078967ddb4a2d3a1d1ba934d1b31a06590cfe205debedc881d",
+                  "lines": [
+                    "E           AssertionError: exact inert type or resync context",
+                    "E           assert \"FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store(",
+                    "E",
+                    "E             - FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='issue', ctx=Store())], value=Call",
+                    "E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^                          ",
+                    "E             + FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store())],",
+                    "E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^^^^^^^^^^^^               "
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "ea258adc9d46cf64179a4ad0d5fdc64577f422225da7613c1838723a4ae30250"
+    },
+    "B": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-29T00:51:35.638570+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 110712,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 11.7,
+            "tail": "{\"files\": 1700, \"directories\": 167, \"skipped\": 0}",
+            "files": 1700,
+            "directories": 167,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.5,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 1,
+            "seconds": 44.2,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 36
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+                  "kind": "failed",
+                  "fingerprint": "b78dc8c6598358078967ddb4a2d3a1d1ba934d1b31a06590cfe205debedc881d",
+                  "lines": [
+                    "E           AssertionError: exact inert type or resync context",
+                    "E           assert \"FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store(",
+                    "E",
+                    "E             - FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='issue', ctx=Store())], value=Call",
+                    "E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^                          ",
+                    "E             + FunctionDef(name='_join_event', args=arguments(args=[arg(arg='join', annotation=Name(id='_BufferJoin', ctx=Load())), arg(arg='buffered', annotation=Name(id='BufferedEvent', ctx=Load()))]), body=[Assign(targets=[Name(id='event', ctx=Store())], value=Attribute(value=Name(id='buffered', ctx=Load()), attr='event', ctx=Load())), Assign(targets=[Name(id='previous_effects', ctx=Store())],",
+                    "E             ?                                                                                                                                                                                                                                                                                                                                                                ^^^^^^^^^^^^^^^^^^               "
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "f9ad41dda66937d2daf6bea3c79d5bc611d9c925782317ea826757519d674978"
+    }
+  },
+  "issues": [
+    "A failed/infra",
+    "B failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

@@ -388,6 +388,16 @@ class DbJournal:
 
         return self._io(claim)
 
+    def handed(self, key: DispatchKey) -> bool:
+        """Whether the committed dispatch row already left CREATED (handed or settled)."""
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> bool:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return row is not None and row.state != "CREATED"
+
+        return self._io(read)
+
     def note_pending(
         self, writer: WriterConnection, key: DispatchKey, evidence: JournalEvidence
     ) -> bool:

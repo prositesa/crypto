@@ -25,8 +25,15 @@ from tests.unit.risk.support import TRADE_ID, ULID_B, make_intent
 from trader.execution.intake import _ownership_refusal
 from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditContext
-from trader.store.repos.base import Repository, RepositoryConflictError
+from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.repos.base import (
+    Repository,
+    RepositoryConflictError,
+    effect_hash,
+    insert_pending,
+    load_row,
+    replace_pending,
+)
 from trader.store.repos.models import OrderRow, PositionRow, TradeLegRow, TradeRow
 from trader.store.repos.portfolio import PortfolioRepository
 from trader.store.runtime import ExecutionStoreRuntime
@@ -42,6 +49,7 @@ from trader_domain.guard_wire import decode as decode_write
 from trader_domain.guard_wire import encode as encode_write
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_records import plain_object
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.risk_state import establish_restored, transition_records
 from trader_domain.venue_models import VenueBalance, VenueScope
@@ -51,8 +59,44 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from tests.unit.risk.test_engine_evaluate import World
+    from trader.store.connection import WriterConnection
     from trader.store.repos.execution import IntentRepository
+    from trader.store.writer_thread import WriterThread
     from trader_domain.exec_journal import DispatchRecord
+
+
+def project_order(
+    owner: WriterThread,
+    context: AuditContext,
+    row: OrderRow,
+    *,
+    expected_revision: int | None,
+) -> None:
+    """Synthetic exchange projection of an OMS-owned order row.
+
+    The generic Repository refuses order rows (they keep their own writers). This
+    fixture writes the same audited ROW_INSERT/ROW_REPLACE shape with the native row
+    primitives, still under the SQL order progression guard.
+    """
+
+    def write(writer: WriterConnection) -> None:
+        with writer.transaction():
+            if expected_revision is None:
+                payload = {
+                    "table": "order",
+                    "key": (row.client_id,),
+                    "after": plain_object(row),
+                    "effect_hash": effect_hash(row),
+                }
+                audit = AuditLog(writer, owner.clock).append_pending("ROW_INSERT", payload, context)
+                insert_pending(writer, row, audit.sequence)
+                return
+            previous = load_row(writer, OrderRow, (row.client_id,), owner.clock)
+            assert previous is not None
+            assert previous.revision == expected_revision
+            replace_pending(writer, row, previous, owner.clock, context, "ROW_REPLACE")
+
+    owner.call(write)
 
 
 @dataclass
@@ -264,12 +308,12 @@ def test_unknown_order_and_filled_quantity_cannot_become_unoccupied(tmp_path: Pa
         unknown = OrderRow.model_validate(
             {**vars(row), "state": "UNKNOWN", "revision": 2}, strict=True
         )
-        repository.replace(unknown, expected_revision=1, event_kind=None)
+        project_order(repository.owner, repository.context, unknown, expected_revision=1)
         assert rig.source.occupied(rig.world.intents[0]).owner(record.instrument) is IntentOrigin.AI
         filled = OrderRow.model_validate(
             {**vars(unknown), "state": "FILLED", "cum_qty": Decimal(1), "revision": 3}, strict=True
         )
-        repository.replace(filled, expected_revision=2, event_kind=None)
+        project_order(repository.owner, repository.context, filled, expected_revision=2)
         assert rig.source.occupied(rig.world.intents[0]).owner(record.instrument) is IntentOrigin.AI
 
 
@@ -316,11 +360,12 @@ def test_system_actor_or_unproven_lineage_never_supplies_an_owner(
         )
         native_trade(rig, entry, leg_client=system.client_id if fault == "system-entry" else None)
         if fault == "missing-journal":
-            repository = Repository(
+            project_order(
                 rig.runtime.journal.owner,
                 AuditContext("SYSTEM", "ownership.fixture", RiskBook.LIVE),
+                rig.runtime.journal.initial_order(system),
+                expected_revision=None,
             )
-            repository.insert(rig.runtime.journal.initial_order(system), event_kind=None)
         else:
             rig.runtime.journal.reserve(system)
         with pytest.raises(OwnershipUnavailableError):
@@ -466,7 +511,9 @@ def _project_history(
         assert order.state in {"CANCELED", "EXPIRED"}
         quantity = order.cum_qty
     elif order.state != "FILLED" or order.cum_qty != quantity or fault == "working":
-        repository.replace(
+        project_order(
+            repository.owner,
+            repository.context,
             OrderRow.model_validate(
                 {
                     **vars(order),
@@ -477,7 +524,6 @@ def _project_history(
                 strict=True,
             ),
             expected_revision=order.revision,
-            event_kind=None,
         )
     stamp = runtime.journal.owner.clock.now_utc_ns()
 
@@ -749,13 +795,14 @@ def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_econo
             changed_value = (
                 latest.cum_qty + Decimal(1) if field == "cum_qty" else "foreign-reservation"
             )
-            repository.replace(
+            project_order(
+                repository.owner,
+                repository.context,
                 OrderRow.model_validate(
                     {**vars(latest), field: changed_value, "revision": latest.revision + 1},
                     strict=True,
                 ),
                 expected_revision=latest.revision,
-                event_kind=None,
             )
             observation = rig.risk.runtime.intents.ownership_snapshot(
                 RiskBook.LIVE, rig.risk.durable.repository.financial_snapshot()

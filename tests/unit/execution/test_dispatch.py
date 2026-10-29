@@ -138,6 +138,9 @@ def test_unbacked_materialized_row_change_is_rejected_by_actual_audit(tmp_path: 
 
         def tamper(writer: WriterConnection) -> None:
             with writer.transaction():
+                # Model raw-file tampering below the SQL progression guard (0004), so
+                # this downstream audit-binding layer is still exercised on its own.
+                writer.execute("DROP TRIGGER dispatch_progression_guard")
                 writer.execute(
                     "UPDATE dispatch SET symbol=? WHERE dk=?",
                     ("ETHUSDT", key_text(current.record.key)),
@@ -169,6 +172,8 @@ def test_even_audited_row_cannot_rebind_original_dispatch_record(tmp_path: Path)
                     },
                     AuditContext("SYSTEM", "synthetic.dispatch.test", old.book),
                 )
+                # Below the SQL progression guard (0004): the record binding check stands alone.
+                writer.execute("DROP TRIGGER dispatch_progression_guard")
                 writer.execute(
                     "UPDATE dispatch SET symbol=?,audit_seq=? WHERE dk=?",
                     (changed.symbol, head.sequence, changed.dk),

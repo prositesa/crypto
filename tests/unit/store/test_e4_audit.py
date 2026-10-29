@@ -3,6 +3,7 @@
 import hashlib
 import os
 import sqlite3
+import stat
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,7 @@ from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest
 from trader.admin.audit import anchor
 from trader.admin.audit.anchor import Anchor
 from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError
-from trader.store import StatementRefusedError, Store, WriterConnection
+from trader.store import StatementRefusedError, Store, WriterConnection, core_database_settings
 from trader.store.migrate import migrate, paper_database_settings
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
@@ -89,6 +90,37 @@ def test_gap_or_bad_payload_never_verifies(owner: WriterThread) -> None:
         owner.call(lambda writer: Audit(writer, owner.clock).verify())
 
 
+@pytest.mark.parametrize("column", ["action", "row_hash"])
+def test_tampered_head_row_body_or_hash_never_verifies(owner: WriterThread, column: str) -> None:
+    """The last row has no successor link: only its own row_hash check can see a rewrite."""
+
+    def append(action: str) -> None:
+        owner.call(
+            lambda writer: Audit(writer, owner.clock).append(
+                action, {"v": action}, AuditContext("SYSTEM", "test.head_tamper")
+            )
+        )
+
+    append("ONE")
+    append("TWO")
+    head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+    assert head.sequence == 2
+    # An independent SQLite connection has no Store WriterAuthorizer; dropping the
+    # append-only trigger models raw-file tampering of the newest (unlinked) row.
+    raw = sqlite3.connect(owner.settings.path, timeout=1, autocommit=True)
+    try:
+        raw.execute("DROP TRIGGER audit_log_no_update")
+        if column == "action":
+            raw.execute("UPDATE audit_log SET action='forged' WHERE seq=2")
+        else:
+            raw.execute("UPDATE audit_log SET row_hash=? WHERE seq=2", ("1" * 64,))
+        assert raw.execute("SELECT COUNT(*) FROM audit_log").fetchall() == [(2,)]
+    finally:
+        raw.close()
+    with pytest.raises(AuditIntegrityError, match=r"^AUDIT_ROW_CHANGED$"):
+        owner.call(lambda writer: Audit(writer, owner.clock).verify())
+
+
 def test_paper_chain_is_separate_and_cannot_name_live(data_dir: Path, clock: ManualClock) -> None:
     with Store(clock) as store:
         writer = store.open_writer(paper_database_settings(data_dir, busy_timeout_ms=500))
@@ -109,8 +141,32 @@ def test_external_anchor_is_real_fsynced_bytes_bound_to_database_head(
     directory = tmp_path / "anchors"
     directory.mkdir(mode=0o700)
     repository(owner).insert(job(), event_kind="GUARD_JOB_CREATED")
-    receipt = Anchor(owner, directory).save()
-    data = (directory / "core.db.audit-anchor.jsonl").read_bytes()
+    synced: list[tuple[int, int, bool, int]] = []
+    native_fsync = os.fsync
+    # fsync runs on the writer thread; an independent reader observes committed SQL.
+    raw = sqlite3.connect(owner.settings.path, timeout=1, autocommit=True, check_same_thread=False)
+
+    def witness(fd: int) -> None:
+        info = os.fstat(fd)
+        rows = raw.execute("SELECT COUNT(*) FROM audit_anchor").fetchall()
+        synced.append((info.st_dev, info.st_ino, stat.S_ISDIR(info.st_mode), rows[0][0]))
+        native_fsync(fd)
+
+    try:
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(os, "fsync", witness)
+            receipt = Anchor(owner, directory).save()
+    finally:
+        raw.close()
+    path = directory / "core.db.audit-anchor.jsonl"
+    file_info, directory_info = path.stat(), directory.stat()
+    # Both the anchor file inode and its parent directory entry are fsynced, in that
+    # order, while no audit_anchor SQL receipt exists yet (evidence before receipt).
+    assert synced == [
+        (file_info.st_dev, file_info.st_ino, False, 0),
+        (directory_info.st_dev, directory_info.st_ino, True, 0),
+    ]
+    data = path.read_bytes()
     assert receipt.sequence == 1
     assert receipt.database_name == "core.db"
     assert hashlib.sha256(data).hexdigest() == receipt.file_sha256
@@ -120,6 +176,50 @@ def test_external_anchor_is_real_fsynced_bytes_bound_to_database_head(
         )
     ) == [(1, receipt.row_hash, receipt.file_sha256)]
     assert (directory / "core.db.audit-anchor.jsonl").stat().st_mode & 0o077 == 0
+
+
+def test_anchor_detects_a_swapped_database_history_and_writes_no_receipt(
+    tmp_path: Path, clock: ManualClock
+) -> None:
+    """Every carried anchor line must still name this database's own audit row hash."""
+    directory = tmp_path / "anchors"
+    directory.mkdir(mode=0o700)
+    first_dir, second_dir = tmp_path / "first", tmp_path / "second"
+    first_dir.mkdir()
+    second_dir.mkdir()
+    first = WriterThread(core_database_settings(first_dir, busy_timeout_ms=500), clock)
+    try:
+        first.call(
+            lambda writer: Audit(writer, first.clock).append(
+                "FIRST_HISTORY", {"v": "first"}, AuditContext("SYSTEM", "test.anchor")
+            )
+        )
+        receipt = Anchor(first, directory).save()
+        assert receipt.sequence == 1
+    finally:
+        first.close()
+    path = directory / "core.db.audit-anchor.jsonl"
+    anchored = path.read_bytes()
+    second = WriterThread(core_database_settings(second_dir, busy_timeout_ms=500), clock)
+    try:
+        second.call(
+            lambda writer: Audit(writer, second.clock).append(
+                "SECOND_HISTORY", {"v": "second"}, AuditContext("SYSTEM", "test.anchor")
+            )
+        )
+        head = second.call(lambda writer: Audit(writer, second.clock).verify())
+        # Same file name, same sequence, a different database history: never re-anchored.
+        assert head.sequence == receipt.sequence
+        assert head.row_hash != receipt.row_hash
+        with pytest.raises(AuditIntegrityError, match=r"^ANCHOR_DATABASE_HISTORY_CHANGED$"):
+            Anchor(second, directory).save()
+        assert second.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_anchor")) == [
+            (0,)
+        ]
+        assert second.call(lambda writer: Audit(writer, second.clock).verify()) == head
+    finally:
+        second.close()
+    assert path.read_bytes() == anchored
 
 
 def test_anchor_refuses_symlink_and_partial_file_without_sql_ack(

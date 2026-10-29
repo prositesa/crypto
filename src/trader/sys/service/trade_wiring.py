@@ -1,0 +1,339 @@
+"""Actual audited Store ownership facts for E11 intake, never trading authority.
+
+The native financial owner and the fixed Store query share their original FULL
+writer. A result is one coherent past observation; Engine still needs its own
+admission ordering/CAS, actual risk decision and reconciliation. Missing lineage,
+clock/account freshness or a restored financial book raises instead of returning
+an empty ownership map. No ID spelling is used as ownership evidence.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from trader.execution.intake import OccupiedInstruments
+from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.durable_state import encode_root
+from trader.store.repos.execution import IntentRepository, OwnershipSnapshot, intent_row
+from trader.store.repos.native import intent_copy
+from trader.store.repos.reservations import _row as reservation_row
+from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader_domain.clock import ClockOffsetState
+from trader_domain.exec_machine import AlgoState, OrderState, TradeState
+from trader_domain.risk_book import BookTerms
+from trader_domain.risk_intent import NEW_TRADE, IntentOrigin, TradeIntent, parse_intent_json
+from trader_domain.risk_state import StateStatus
+from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from trader.store.repos.models import (
+        OrderRow,
+        PositionRow,
+        RiskReservationRow,
+        TradeIntentRow,
+        TradeLegRow,
+        TradeRow,
+    )
+    from trader_domain.risk_reservations import ReservationLedger
+
+
+class OwnershipUnavailableError(ValueError):
+    """A complete current native ownership observation cannot be established."""
+
+
+def _require(*, value: bool, reason: str) -> None:
+    if not value:
+        raise OwnershipUnavailableError(reason)
+
+
+def _present[T](value: T | None, reason: str) -> T:
+    if value is None:
+        raise OwnershipUnavailableError(reason)
+    return value
+
+
+def _key(
+    row: OrderRow | PositionRow | TradeRow | TradeLegRow | RiskReservationRow,
+) -> InstrumentKey:
+    key = InstrumentKey(row.venue, row.symbol)
+    _require(value=row.venue_id is key.venue, reason="OWNERSHIP_LISTING_ACCOUNT_CHANGED")
+    return key
+
+
+def _intents(rows: tuple[TradeIntentRow, ...]) -> dict[str, TradeIntent]:
+    result = {}
+    for row in rows:
+        intent = parse_intent_json(row.intent_json)
+        _require(value=type(intent) is TradeIntent, reason="OWNERSHIP_NATIVE_INTENT_REQUIRED")
+        expected = intent_row(intent, row.ts_utc_ns)
+        ignored = {"state", "revision", "ts_utc_ns"}
+        _require(
+            value=row.model_dump(exclude=ignored) == expected.model_dump(exclude=ignored),
+            reason="OWNERSHIP_INTENT_NATIVE_PROJECTION_CHANGED",
+        )
+        _require(value=row.intent_id not in result, reason="OWNERSHIP_INTENT_REPEATED")
+        result[row.intent_id] = intent
+    return result
+
+
+def _add(
+    owners: dict[InstrumentKey, IntentOrigin], key: InstrumentKey, origin: IntentOrigin
+) -> None:
+    previous = owners.get(key)
+    _require(
+        value=previous is None or previous is origin, reason="OWNERSHIP_CONFLICTING_NATIVE_ORIGINS"
+    )
+    owners[key] = origin
+
+
+def _provenance(
+    snapshot: OwnershipSnapshot,
+) -> tuple[dict[str, TradeIntent], dict[str, TradeRow], dict[str, IntentOrigin]]:
+    intents = _intents(snapshot.intents)
+    orders = {row.client_id: row for row in snapshot.orders}
+    trades = {row.trade_id: row for row in snapshot.trades}
+    for row in snapshot.orders:
+        intent = _present(intents.get(row.intent_id), "OWNERSHIP_ORDER_INTENT_MISSING_OR_FOREIGN")
+        _require(
+            value=row.book is intent.book
+            and _key(row) == intent.instrument_key
+            and row.origin == intent.origin.value,
+            reason="OWNERSHIP_ORDER_PROVENANCE_CHANGED",
+        )
+        _require(value=row.cum_qty >= 0, reason="OWNERSHIP_ORDER_QUANTITY_REFUSED")
+
+    lineage: dict[str, IntentOrigin] = {}
+    for leg in snapshot.trade_legs:
+        trade = _present(trades.get(leg.trade_id), "OWNERSHIP_TRADE_LEG_PARENT_MISSING_OR_FOREIGN")
+        _require(value=_key(leg) == _key(trade), reason="OWNERSHIP_TRADE_LEG_LISTING_CHANGED")
+        if leg.kind != "ENTRY":
+            continue
+        order = orders.get(leg.client_id) if leg.client_id is not None else None
+        order = _present(order, "OWNERSHIP_ENTRY_LEG_ORDER_MISSING")
+        _require(value=_key(order) == _key(trade), reason="OWNERSHIP_ENTRY_LEG_ORDER_CHANGED")
+        origin = intents[order.intent_id].origin
+        previous = lineage.get(trade.trade_id)
+        _require(
+            value=previous is None or previous is origin, reason="OWNERSHIP_TRADE_ORIGIN_CONFLICT"
+        )
+        lineage[trade.trade_id] = origin
+
+    return intents, trades, lineage
+
+
+def _working(row: OrderRow) -> bool:
+    normal_terminal = {
+        OrderState.FILLED,
+        OrderState.CANCELED,
+        OrderState.EXPIRED,
+        OrderState.REJECTED,
+        OrderState.ABSENT,
+    }
+    algo_terminal = {AlgoState.FILLED, AlgoState.CANCELED, AlgoState.EXPIRED, AlgoState.REJECTED}
+    if row.kind == "NORMAL":
+        return OrderState(row.state) not in normal_terminal
+    if row.kind == "ALGO":
+        return AlgoState(row.state) not in algo_terminal
+    raise OwnershipUnavailableError("OWNERSHIP_UNKNOWN_ORDER_KIND")
+
+
+def _owners(snapshot: OwnershipSnapshot, ledger: ReservationLedger) -> OccupiedInstruments:
+    intents, trades, lineage = _provenance(snapshot)
+
+    def origin(intent: TradeIntent) -> IntentOrigin:
+        if intent.trade_ref == NEW_TRADE:
+            return intent.origin
+        parent = trades.get(intent.trade_ref)
+        owner = lineage.get(intent.trade_ref)
+        _require(
+            value=parent is not None
+            and owner is not None
+            and _key(parent) == intent.instrument_key,
+            reason="OWNERSHIP_NATIVE_TRADE_PROVENANCE_MISSING",
+        )
+        owner = _present(owner, "OWNERSHIP_NATIVE_ORIGIN_MISSING")
+        _require(
+            value=intent.origin is owner or intent.origin is IntentOrigin.SYSTEM,
+            reason="OWNERSHIP_NATIVE_TRADE_OWNER_CONFLICT",
+        )
+        return owner
+
+    owners: dict[InstrumentKey, IntentOrigin] = {}
+    native_items = {item.spec.original.reservation_id: item for item in ledger.items}
+    _require(
+        value=set(native_items) == {row.reservation_id for row in snapshot.reservations},
+        reason="OWNERSHIP_MATERIALIZED_LEDGER_INVENTORY_CHANGED",
+    )
+    for row in snapshot.reservations:
+        item = native_items[row.reservation_id]
+        _require(
+            value=row == reservation_row(item, ledger.revision, row.revision, row.ts_utc_ns),
+            reason="OWNERSHIP_MATERIALIZED_RESERVATION_CHANGED",
+        )
+        original = item.spec.original
+        intent = intents.get(original.intent_id)
+        _require(
+            value=intent is not None
+            and intent.book is ledger.book
+            and intent.instrument_key == original.key,
+            reason="OWNERSHIP_RESERVATION_INTENT_MISSING_OR_FOREIGN",
+        )
+        intent = _present(intent, "OWNERSHIP_NATIVE_INTENT_MISSING")
+        # Filled exposure stays occupied even if an unfilled remainder was released.
+        if item.retained_units > 0 or item.known_filled_units > 0:
+            _add(owners, original.key, origin(intent))
+
+    for row in snapshot.orders:
+        if _working(row) or row.cum_qty > 0:
+            _add(owners, _key(row), origin(intents[row.intent_id]))
+
+    for trade in snapshot.trades:
+        state = TradeState(trade.state)
+        _require(
+            value=0 <= trade.closed_qty <= trade.opened_qty,
+            reason="OWNERSHIP_TRADE_QUANTITY_REFUSED",
+        )
+        if state is not TradeState.CLOSED or trade.closed_qty < trade.opened_qty:
+            owner = lineage.get(trade.trade_id)
+            _require(value=owner is not None, reason="OWNERSHIP_OPEN_TRADE_ORIGIN_MISSING")
+            owner = _present(owner, "OWNERSHIP_NATIVE_ORIGIN_MISSING")
+            _add(owners, _key(trade), owner)
+    for position in snapshot.positions:
+        if position.owned_trade_id is not None:
+            trade = trades.get(position.owned_trade_id)
+            _require(
+                value=trade is not None and _key(trade) == _key(position),
+                reason="OWNERSHIP_POSITION_TRADE_MISSING_OR_FOREIGN",
+            )
+        if position.signed_qty != 0:
+            owner = lineage.get(position.owned_trade_id) if position.owned_trade_id else None
+            _require(value=owner is not None, reason="OWNERSHIP_POSITION_ORIGIN_MISSING")
+            owner = _present(owner, "OWNERSHIP_NATIVE_ORIGIN_MISSING")
+            _add(owners, _key(position), owner)
+    return OccupiedInstruments(owners)
+
+
+class StoreOccupiedInstruments:
+    """The same native financial writer supplies actual book-scoped ownership facts."""
+
+    def __init__(
+        self, intents: IntentRepository, financial: DurableRiskPublication, *, book_terms: BookTerms
+    ) -> None:
+        if (
+            type(intents) is not IntentRepository
+            or type(financial) is not DurableRiskPublication
+            or type(financial.repository) is not DurableRiskRepository
+            or type(book_terms) is not BookTerms
+            or type(book_terms.max_account_age_ns) is not int
+            or book_terms.max_account_age_ns < 0
+        ):
+            raise TypeError("actual native ownership collaborators and BookTerms required")
+        self._intents = intents
+        self._financial = financial
+        self._repository = financial.repository
+        self._store = self._repository._store  # noqa: SLF001 - fixed native owner binding
+        self._writer = self._store._writer  # noqa: SLF001 - original writer identity
+        self._clock = self._repository.clock_source()
+        self._capture = self._clock.capture
+        self._capture_function = type(self._clock).capture
+        self._owned_clock = self._clock._clock  # noqa: SLF001 - fixed native clock port
+        self._query = intents.ownership_snapshot
+        self._query_function = IntentRepository.ownership_snapshot
+        self._max_age_ns = book_terms.max_account_age_ns
+        self._check()
+
+    def _check(self) -> None:
+        if (
+            self._financial.repository is not self._repository
+            or self._repository._store is not self._store  # noqa: SLF001 - native owner binding
+            or self._store._writer is not self._writer  # noqa: SLF001 - original writer identity
+            or self._intents.owner is not self._writer
+            or self._repository.clock_source() is not self._clock
+            or not native_method_matches(
+                self._intents.ownership_snapshot, self._intents, self._query_function
+            )
+            or self._clock._clock is not self._owned_clock  # noqa: SLF001 - original clock identity
+            or not native_method_matches(self._clock.capture, self._clock, self._capture_function)
+        ):
+            raise OwnershipUnavailableError("OWNERSHIP_ORIGINAL_NATIVE_OWNER_CHANGED")
+        self._store._check()  # noqa: SLF001 - original FULL Store verification
+
+    def occupied(self, intent: TradeIntent) -> OccupiedInstruments:
+        intent = intent_copy(intent)
+        self._check()
+        captured = self._capture()
+        with self._repository._publication:  # noqa: SLF001 - native publication/read lock order
+            self._check()
+            root = self._repository._root  # noqa: SLF001 - same coherent native root
+            book = root.books.get(intent.book)
+            _require(value=book is not None, reason="OWNERSHIP_DURABLE_BOOK_UNAVAILABLE")
+            book = _present(book, "OWNERSHIP_DURABLE_BOOK_UNAVAILABLE")
+            _require(
+                value=root.clock.snapshot == captured.snapshot
+                and captured.source is intent.instrument_key.venue,
+                reason="OWNERSHIP_CLOCK_SOURCE_CHANGED_OR_FOREIGN",
+            )
+            expected = encode_root(root)
+            rows = self._query(intent.book, expected)
+            _require(
+                value=type(rows) is OwnershipSnapshot,
+                reason="OWNERSHIP_NATIVE_OBSERVATION_REQUIRED",
+            )
+            self._check()
+            _require(
+                value=self._repository._root is root  # noqa: SLF001 - same native predecessor
+                and rows.book is intent.book
+                and rows.publication.snapshot == expected,
+                reason="OWNERSHIP_OBSERVATION_PREDECESSOR_CHANGED",
+            )
+            monotonic = self._owned_clock.monotonic_ns()
+            now = self._owned_clock.now_utc_ns()
+            _require(
+                value=type(now) is int and 0 <= now - rows.observed_utc_ns <= self._max_age_ns,
+                reason="OWNERSHIP_OBSERVATION_CLOCK_OR_AGE_CHANGED",
+            )
+            estimate = captured.snapshot.project(host_utc_ns=now, monotonic_ns=monotonic).estimate
+            _require(
+                value=estimate.state is not ClockOffsetState.NO_TRADE
+                and estimate.samples_usable > 0,
+                reason="OWNERSHIP_CURRENT_CLOCK_UNAVAILABLE",
+            )
+            _require(
+                value=bool(book.states)
+                and all(
+                    state.book is intent.book
+                    and state.durable
+                    and state.status is StateStatus.RESTORED
+                    and 0 <= now - state.last_observed_ns <= self._max_age_ns
+                    for state in book.states
+                ),
+                reason="OWNERSHIP_NATIVE_ACCOUNT_UNRESTORED_OR_STALE",
+            )
+            covered = {state.scope.venue for state in book.states if state.scope.venue is not None}
+            _require(
+                value=intent.instrument_key.venue in covered,
+                reason="OWNERSHIP_ACCOUNT_SCOPE_UNAVAILABLE",
+            )
+            latest = {}
+            for row in rows.accounts:
+                key = (row.venue_id, row.venue, row.margin_asset)
+                prior = latest.get(key)
+                if prior is None or row.ts_utc_ns > prior.ts_utc_ns:
+                    latest[key] = row
+                elif row.ts_utc_ns == prior.ts_utc_ns:
+                    ignored = {"snapshot_id"}
+                    _require(
+                        value=row.model_dump(exclude=ignored) == prior.model_dump(exclude=ignored),
+                        reason="OWNERSHIP_AMBIGUOUS_ACCOUNT_OBSERVATION",
+                    )
+            _require(
+                value=set(covered) <= {row.venue_id for row in latest.values()}
+                and all(0 <= now - row.ts_utc_ns <= self._max_age_ns for row in latest.values()),
+                reason="OWNERSHIP_ACCOUNT_OBSERVATION_MISSING_OR_STALE",
+            )
+            result = _owners(rows, book.ledger)
+            _require(
+                value={key.venue for key in result.owners} <= covered,
+                reason="OWNERSHIP_EXPOSURE_ACCOUNT_SCOPE_UNAVAILABLE",
+            )
+            return result

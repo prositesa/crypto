@@ -44,6 +44,7 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
@@ -135,10 +136,12 @@ def _unit(
         record = to_record(state, at_utc_ns=case[1].now_utc_ns, prev_hash=previous)
         records.append(record)
         previous = record.record_hash
+    legacy_guard = case[5].guard
+    assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
     context = DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=legacy_guard,
         expected_answer=answer,
         release_sha256=RELEASE,
         record_prev_hash=previous,
@@ -246,10 +249,12 @@ def _ordinary(
     answer = evaluate(*case)
     binding = None
     if full_context:
+        legacy_guard = case[5].guard
+        assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
         context = DecisionContextV2.capture(
             *case,
             original_ceiling=case[5].ceiling,
-            original_guard=case[5].guard,
+            original_guard=legacy_guard,
             expected_answer=answer,
             release_sha256=RELEASE,
             record_prev_hash=snapshot.stamp.audit_head,

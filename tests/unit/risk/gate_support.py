@@ -146,6 +146,13 @@ def _retimed[T: BaseModel](row: T, delta_ns: int) -> T:
     return type(row).model_validate(data)
 
 
+def _legacy_decimal(value: object) -> Decimal:
+    """These original fixture/oracle operations accept their original Decimal operands."""
+    if not isinstance(value, Decimal):
+        raise TypeError("the original fixture requires a legacy Decimal balance")
+    return value
+
+
 def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
     """Rebuild a flat synthetic PAPER control at a replay clock, before projection.
 
@@ -307,7 +314,9 @@ def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
         )
         for pool in account.pools
     )
-    equity = sum((pool.margin_balance * pool.usd_price for pool in pools), Decimal(0))
+    equity = sum(
+        (_legacy_decimal(pool.margin_balance) * pool.usd_price for pool in pools), Decimal(0)
+    )
     own = PaperAccount(
         book=retimed.book,
         as_of_ns=now_utc_ns,

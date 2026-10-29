@@ -1202,40 +1202,55 @@ def _check_context(
         if canonical_bytes(plain_object(replayed.answer)) != canonical_bytes(plain_object(answer)):
             raise InvalidCommit("context answer differs from candidate")
         if executable:
-            data = context.payload.decision
-            local = next((state for state in states if state.scope == data.pre_state.scope), None)
-            if local is None or canonical_bytes(plain_object(local)) != canonical_bytes(
-                plain_object(data.pre_state)
-            ):
-                raise InvalidCommit("context pre-state differs from its local CAS state slot")
-            projection = reservation_views(ledger)
-            if projection.blocks_new_increases:
-                raise InvalidCommit("unresolved H1 commitments block a new risk increase")
-            expected = data.inputs.model_copy(update={"reservations": projection.views})
-            if canonical_bytes(plain_object(data.inputs.canonical_snapshot())) != canonical_bytes(
-                plain_object(expected.canonical_snapshot())
-            ):
-                raise InvalidCommit("context omits or changes the complete base book reservations")
-            if answer.approval is not None:
-                produced = reservation_spec_from_context(
-                    binding.context_bytes,
-                    expected_context_hash=binding.context_hash,
-                    expected_release_sha256=binding.release_sha256,
-                    expected_record_bytes=final.to_json().encode("ascii"),
-                )
-                # Inspect the detached graph actually prepared for publication;
-                # never re-read the caller's mutable specification after reserve.
-                specs = tuple(
-                    item.spec
-                    for item in installed.items
-                    if item.spec.original.reservation_id == answer.approval.reservation_id
-                )
-                if len(specs) != 1 or specs[0] != produced:
-                    raise InvalidCommit(
-                        "installed reservation differs from full verified entry spec"
-                    )
+            _check_executable_context(context, binding, final, answer, states, ledger, installed)
     except (ValueError, TypeError) as exc:
         raise InvalidCommit("invalid full context association or local binding") from exc
+
+
+def _check_executable_context(
+    context: DecisionContextV2 | DecisionContextV3,
+    binding: ContextBinding,
+    final: AuditItem,
+    answer: GateAnswer,
+    states: tuple[RiskState, ...],
+    ledger: ReservationLedger,
+    installed: ReservationLedger,
+) -> None:
+    if isinstance(context, DecisionContextV3):
+        # Structural, so it precedes every state-dependent rule (pre-state, Phase 4 H1,
+        # reservations): no executable native PAPER context publishes until its native
+        # publication owner exists (the later source-binding refusal stays as well).
+        raise InvalidCommit("native PAPER publication owner is not installed")
+    data = context.payload.decision
+    local = next((state for state in states if state.scope == data.pre_state.scope), None)
+    if local is None or canonical_bytes(plain_object(local)) != canonical_bytes(
+        plain_object(data.pre_state)
+    ):
+        raise InvalidCommit("context pre-state differs from its local CAS state slot")
+    projection = reservation_views(ledger)
+    if projection.blocks_new_increases:
+        raise InvalidCommit("unresolved H1 commitments block a new risk increase")
+    expected = data.inputs.model_copy(update={"reservations": projection.views})
+    if canonical_bytes(plain_object(data.inputs.canonical_snapshot())) != canonical_bytes(
+        plain_object(expected.canonical_snapshot())
+    ):
+        raise InvalidCommit("context omits or changes the complete base book reservations")
+    if answer.approval is not None:
+        produced = reservation_spec_from_context(
+            binding.context_bytes,
+            expected_context_hash=binding.context_hash,
+            expected_release_sha256=binding.release_sha256,
+            expected_record_bytes=final.to_json().encode("ascii"),
+        )
+        # Inspect the detached graph actually prepared for publication;
+        # never re-read the caller's mutable specification after reserve.
+        specs = tuple(
+            item.spec
+            for item in installed.items
+            if item.spec.original.reservation_id == answer.approval.reservation_id
+        )
+        if len(specs) != 1 or specs[0] != produced:
+            raise InvalidCommit("installed reservation differs from full verified entry spec")
 
 
 def _owned_requirement(

@@ -52,7 +52,7 @@ from trader_domain.risk_inputs import ReservationView, RiskInputs
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, plain_object
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import DecisionContextV2, decode_decision_context
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
@@ -350,6 +350,44 @@ def test_executable_increase_cannot_ignore_native_pending_or_conflict_hold(confl
         repo.commit(unit)
     assert _snapshot(repo) == before
     assert repo.lookup(unit.request) is None
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+@pytest.mark.parametrize("path", ["entry", "protection"])
+def test_h1_refusal_still_fires_for_every_executable_non_v3_context(
+    path: str, conflict: bool
+) -> None:
+    """The structural native-PAPER (V3) refusal precedes H1 only for V3: every executable
+    path with a complete V2 context (an entry approval, a protection widening) still meets
+    the Phase 4 H1 block, with its exact message and nothing published."""
+    ledger = _native_ledger(conflict=conflict, units=Fraction(1, 4))
+    assert reservation_views(ledger).blocks_new_increases
+    if path == "entry":
+        case = _case()
+        approved_case(case)
+        repo = _repo(case, ledger)
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+    else:
+        case = management_case()
+        repo = _repo(case, ledger)
+        unit = _ordinary(repo, case, full_context=True)
+        assert unit.answer.approval is None
+        assert unit.answer.protection_approval is not None
+    assert unit.answer.verdict.effect is IntentEffect.RISK_INCREASING
+    assert unit.context is not None
+    decoded = decode_decision_context(
+        unit.context.context_bytes, expected_context_hash=unit.context.context_hash
+    )
+    assert type(decoded) is DecisionContextV2
+    before = _snapshot(repo)
+    with pytest.raises(
+        InvalidCommit, match=r"^unresolved H1 commitments block a new risk increase$"
+    ):
+        repo.commit(unit)
+    assert _snapshot(repo) == before
+    assert repo.lookup(unit.request) is None
+    assert repo.load_context(unit.records[-1].record_hash) is None
 
 
 def test_executable_increase_refuses_nonterminating_native_projection() -> None:

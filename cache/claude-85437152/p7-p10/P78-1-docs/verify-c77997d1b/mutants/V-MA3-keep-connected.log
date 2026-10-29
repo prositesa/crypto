@@ -1,0 +1,18 @@
+...F.................                                                    [100%]
+================================== FAILURES ===================================
+______________ test_the_owner_documents_pass_the_check[ar_d_05] _______________
+
+check = 'ar_d_05'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['AR-D-05 dec...mes DISABLED'] == []
+E         
+E         Left contains one more item: 'AR-D-05 decision names DISABLED'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[ar_d_05]
+1 failed, 20 passed, 47 deselected in 0.84s

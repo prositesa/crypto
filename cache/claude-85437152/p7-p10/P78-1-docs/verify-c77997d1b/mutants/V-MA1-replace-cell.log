@@ -1,0 +1,46 @@
+......F..F....F......                                                    [100%]
+================================== FAILURES ===================================
+_____________ test_the_owner_documents_pass_the_check[exit_names] _____________
+
+check = 'exit_names'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['| AR-P-07 |...it names yet'] == []
+E         
+E         Left contains one more item: '| AR-P-07 | does not say that phase 7 has no exit names yet'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[phase_row] ______________
+
+check = 'phase_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['ARCHITECTUR...h_soak_days`'] == []
+E         
+E         Left contains 4 more items, first extra item: 'ARCHITECTURE.md: | AR-P-07 | PRB-01'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[stale_state] _____________
+
+check = 'stale_state'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['ARCHITECTUR... on the user'] == []
+E         
+E         Left contains one more item: 'ARCHITECTURE.md:357: | AR-P-07 | 7 Claude provider | `providers/claude` for `claude_cli`: the Claude Code CLI on the user'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[exit_names]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[phase_row]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[stale_state]
+3 failed, 18 passed, 47 deselected in 1.63s

@@ -1,0 +1,32 @@
+..............F..F...                                                    [100%]
+================================== FAILURES ===================================
+____________ test_the_owner_documents_pass_the_check[stale_state] _____________
+
+check = 'stale_state'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['README.md:1... and its ter'] == []
+E         
+E         Left contains one more item: 'README.md:157: | RD-P-07 | Terms gate (AP-40). A subscription provider is READY only if its probes pass and its ter'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[voided_row] _____________
+
+check = 'voided_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["README.md: ...ption provi'"] == []
+E         
+E         Left contains one more item: "README.md: | RD-P-07 | opens with 'Terms gate (AP-40). A subscription provi'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[stale_state]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[voided_row]
+2 failed, 19 passed, 47 deselected in 0.91s

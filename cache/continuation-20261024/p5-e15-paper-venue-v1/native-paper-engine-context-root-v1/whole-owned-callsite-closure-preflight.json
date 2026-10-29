@@ -1,0 +1,128 @@
+{
+  "qualification": "SOURCE_PREFLIGHT_ONLY_CURRENT_WIP_NOT_ACCEPTANCE",
+  "callsite_inventory": {
+    "src/trader_domain/risk_replay.py": {
+      "remaining_direct_class_calls": [
+        {
+          "line": 1263,
+          "class": "DecisionContextV2",
+          "method": "capture"
+        },
+        {
+          "line": 747,
+          "class": "DecisionContext",
+          "method": "capture"
+        },
+        {
+          "line": 1222,
+          "class": "DecisionContextV2",
+          "method": "from_bytes"
+        },
+        {
+          "line": 1224,
+          "class": "DecisionContextV3",
+          "method": "from_bytes"
+        },
+        {
+          "line": 1246,
+          "class": "DecisionContextV3",
+          "method": "capture"
+        }
+      ],
+      "versioned_dispatch": []
+    },
+    "src/trader/risk/engine.py": {
+      "remaining_direct_class_calls": [],
+      "versioned_dispatch": [
+        {
+          "line": 792,
+          "call": "decode_decision_context"
+        },
+        {
+          "line": 1423,
+          "call": "capture_decision_context"
+        }
+      ]
+    },
+    "src/trader/risk/stage_a.py": {
+      "remaining_direct_class_calls": [],
+      "versioned_dispatch": [
+        {
+          "line": 270,
+          "call": "decode_decision_context"
+        }
+      ]
+    },
+    "src/trader/risk/inputs.py": {
+      "remaining_direct_class_calls": [],
+      "versioned_dispatch": [
+        {
+          "line": 199,
+          "call": "decode_decision_context"
+        }
+      ]
+    },
+    "src/trader/risk/reservations.py": {
+      "remaining_direct_class_calls": [],
+      "versioned_dispatch": [
+        {
+          "line": 147,
+          "call": "decode_decision_context"
+        }
+      ]
+    },
+    "src/trader/risk/cash.py": {
+      "remaining_direct_class_calls": [
+        {
+          "line": 387,
+          "class": "DecisionContextV3",
+          "method": "from_bytes"
+        }
+      ],
+      "versioned_dispatch": [
+        {
+          "line": 163,
+          "call": "decode_decision_context"
+        },
+        {
+          "line": 336,
+          "call": "decode_decision_context"
+        },
+        {
+          "line": 339,
+          "call": "decode_decision_context"
+        }
+      ]
+    },
+    "src/trader/risk/memory_store.py": {
+      "remaining_direct_class_calls": [],
+      "versioned_dispatch": [
+        {
+          "line": 1575,
+          "call": "decode_decision_context"
+        },
+        {
+          "line": 819,
+          "call": "decode_decision_context"
+        },
+        {
+          "line": 1197,
+          "call": "decode_decision_context"
+        },
+        {
+          "line": 1334,
+          "call": "decode_decision_context"
+        }
+      ]
+    },
+    "src/trader/risk/durable_state.py": {
+      "remaining_direct_class_calls": [],
+      "versioned_dispatch": [
+        {
+          "line": 109,
+          "call": "decode_decision_context"
+        }
+      ]
+    }
+  }
+}

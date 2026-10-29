@@ -1,0 +1,37 @@
+[
+  {
+    "args": [
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I",
+      "tests\\unit\\risk\\test_paper_native_engine_context.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "warning: Failed to lint tests\\unit\\risk\\test_paper_native_engine_context.py: Access is denied. (os error 5)\n  Cause: Access is denied. (os error 5)\n"
+  },
+  {
+    "args": [
+      "format",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/risk/test_paper_native_engine_context.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "stdin formatted without atomic rename",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "check",
+      "--no-cache",
+      "tests\\unit\\risk\\test_paper_native_engine_context.py"
+    ],
+    "exit": 1,
+    "stdout": "import-outside-top-level: `import` should be at the top-level of a file\n  --> tests\\unit\\risk\\test_paper_native_engine_context.py:89:5\n   |\n87 | def native_case(tmp_path: Path) -> EngineCase:\n88 |     \"\"\"Read a committed native cut once; keep the calculation owner unpublished.\"\"\"\n89 |     from tests.unit.paper.test_financial_root import financial_rig\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n90 |     from tests.unit.paper import DEADLINE\n91 |     from tests.unit.risk.test_paper_native_inputs import paper_native_case\n   |\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\risk\\test_paper_native_engine_context.py:89:5\n   |\n87 |   def native_case(tmp_path: Path) -> EngineCase:\n88 |       \"\"\"Read a committed native cut once; keep the calculation owner unpublished.\"\"\"\n89 | /     from tests.unit.paper.test_financial_root import financial_rig\n90 | |     from tests.unit.paper import DEADLINE\n91 | |     from tests.unit.risk.test_paper_native_inputs import paper_native_case\n92 | |     from trader.risk.paper_financial import PaperNativeAccountReader\n   | |____________________________________________________________________^\n93 |\n94 |       async def capture() -> EngineCase:\n   |\nhelp: Organize imports\n   |\n88 |     \"\"\"Read a committed native cut once; keep the calculation owner unpublished.\"\"\"\n89 +     from tests.unit.paper import DEADLINE\n90 |     from tests.unit.paper.test_financial_root import financial_rig\n   -     from tests.unit.paper import DEADLINE\n91 |     from tests.unit.risk.test_paper_native_inputs import paper_native_case\n   |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n  --> tests\\unit\\risk\\test_paper_native_engine_context.py:90:5\n   |\n88 |     \"\"\"Read a committed native cut once; keep the calculation owner unpublished.\"\"\"\n89 |     from tests.unit.paper.test_financial_root import financial_rig\n90 |     from tests.unit.paper import DEADLINE\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n91 |     from tests.unit.risk.test_paper_native_inputs import paper_native_case\n92 |     from trader.risk.paper_financial import PaperNativeAccountReader\n   |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n  --> tests\\unit\\risk\\test_paper_native_engine_context.py:91:5\n   |\n89 |     from tests.unit.paper.test_financial_root import financial_rig\n90 |     from tests.unit.paper import DEADLINE\n91 |     from tests.unit.risk.test_paper_native_inputs import paper_native_case\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n92 |     from trader.risk.paper_financial import PaperNativeAccountReader\n   |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n  --> tests\\unit\\risk\\test_paper_native_engine_context.py:92:5\n   |\n90 |     from tests.unit.paper import DEADLINE\n91 |     from tests.unit.risk.test_paper_native_inputs import paper_native_case\n92 |     from trader.risk.paper_financial import PaperNativeAccountReader\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n93 |\n94 |     async def capture() -> EngineCase:\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_paper_native_engine_context.py:109:5\n    |\n107 |     spec = case[1].instruments[0]\n108 |     market = case[1].market(spec.key)\n109 |     assert market is not None and market.last_price is not None\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n110 |     assert spec.underlying_type is not None\n111 |     clock = BarClock(exchange_now_ms=case[1].now_utc_ns // 1_000_000, uncertainty_ms=0)\n    |\nhelp: Break down assertion into multiple parts\n    |\n108 |     market = case[1].market(spec.key)\n    -     assert market is not None and market.last_price is not None\n109 +     assert market is not None\n110 +     assert market.last_price is not None\n111 |     assert spec.underlying_type is not None\n    |\n\nunused-method-argument: Unused method argument: `intent`\n   --> tests\\unit\\risk\\test_paper_native_engine_context.py:172:29\n    |\n171 | class _NoRecapture:\n172 |     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:\n    |                             ^^^^^^\n173 |         raise AssertionError(\"context capture must retain its original same-cut inputs\")\n    |\n\nunused-method-argument: Unused method argument: `expected`\n   --> tests\\unit\\risk\\test_paper_native_engine_context.py:172:50\n    |\n171 | class _NoRecapture:\n172 |     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:\n    |                                                  ^^^^^^^^\n173 |         raise AssertionError(\"context capture must retain its original same-cut inputs\")\n    |\n\nFound 8 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

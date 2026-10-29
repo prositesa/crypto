@@ -1,0 +1,18 @@
+.................F...                                                    [100%]
+================================== FAILURES ===================================
+_____________ test_the_owner_documents_pass_the_check[voided_row] _____________
+
+check = 'voided_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AI_PROVIDER...ADY only if'"] == []
+E         
+E         Left contains one more item: "AI_PROVIDERS.md: | AP-40 | opens with 'A subscription provider is READY only if'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[voided_row]
+1 failed, 20 passed, 47 deselected in 0.87s

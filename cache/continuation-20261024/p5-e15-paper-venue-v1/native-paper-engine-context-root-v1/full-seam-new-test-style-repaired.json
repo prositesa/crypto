@@ -1,0 +1,24 @@
+[
+  {
+    "args": [
+      "format",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/risk/test_paper_native_engine_context.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "stdin formatted",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "check",
+      "--no-cache",
+      "tests\\unit\\risk\\test_paper_native_engine_context.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

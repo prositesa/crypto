@@ -1,0 +1,18 @@
+.F...................                                                    [100%]
+================================== FAILURES ===================================
+___________ test_the_owner_documents_pass_the_check[aligned_clause] ___________
+
+check = 'aligned_clause'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['ARCHITECTUR...P-01 to pass'] == []
+E         
+E         Left contains one more item: 'ARCHITECTURE.md:357: the exit still needs PRB-01..07 and VP-01 to pass'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[aligned_clause]
+1 failed, 20 passed, 47 deselected in 0.87s

@@ -1,0 +1,62 @@
+{
+  "status": "SOURCE_STATIC_PURE_READY_NATIVE0",
+  "claim_sha256": "107453aa9597e4a68210fb47ede8bd562831002525114dd48f3854595b4ad193",
+  "source_parent_claim_commit": "239ae5e0590605858b151ca87e2ead6932c86037",
+  "source_pins": {
+    "src/trader/store/repos/execution.py": "ba343be27ecb7baa3c41a9aa78b64c5826b76d01d2cdaf34dd690523d3d085e9",
+    "src/trader/sys/service/trade_wiring.py": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b",
+    "tests/unit/execution/test_ownership_supplier.py": "41cb57e0a94153204eff3a517cd577a0169fe9ad0d85090fe1a7cf974b7bbb55"
+  },
+  "source_delta": {
+    "changed_definitions": [
+      "_ownership_order_projection"
+    ],
+    "added_definitions": [
+      "_ownership_sent_projection"
+    ],
+    "all_other_old_definitions_AST_held": true,
+    "byte_inverse_remove_only_SENT_helper_action_dispatch_returns_R3": true
+  },
+  "protected_ownership_test_functions": [
+    "test_actual_fresh_restored_store_empty_observation_is_read_only",
+    "test_actual_native_working_order_preserves_explicit_owner",
+    "test_unknown_order_and_filled_quantity_cannot_become_unoccupied",
+    "test_native_financial_full_fill_retains_ownership_without_working_remainder",
+    "test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner",
+    "test_system_actor_or_unproven_lineage_never_supplies_an_owner",
+    "test_missing_actual_state_account_or_clock_refuses_instead_of_empty",
+    "test_actual_age_policy_and_current_clock_are_read_afresh",
+    "test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+    "test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+    "test_nonflat_position_without_explicit_entry_lineage_is_not_assumed_manual",
+    "test_closed_writer_and_changed_financial_predecessor_never_return_empty",
+    "test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe",
+    "test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+    "test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+    "test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+    "test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do"
+  ],
+  "protected_case_count": 29,
+  "original_execution10_AST_held": true,
+  "service_bytes_held": true,
+  "all_producers_unchanged": true,
+  "native_actions": [
+    "ORDER_CREATED",
+    "ORDER_SENT_TO_GATE",
+    "ROW_INSERT",
+    "ROW_REPLACE",
+    "OMS_ORDER_ACKNOWLEDGED",
+    "OMS_ORDER_FILLED",
+    "OMS_ORDER_OUTCOME_STATE"
+  ],
+  "native_payload_and_position_schema_proof_sha256": "d9cab9050c37ac62655a7a04b8550e7fa4a7a323f763f58f71404c584b1a7787",
+  "pure_actual_all7_sha256": "9a4adac9833dad991f4075fbfa5cae15943fd5a2a82afe9ec66c97899e25b73c",
+  "pure_script_sha256": "9ecff167fa6294b108fc94e41acb3c2a8fa62089b64eb1b8be2835d6208022c5",
+  "static_sha256": "ab5452c4e765ae021edda3b63cba812e189933ae0a59c20b08b6de81df0a9e5f",
+  "SENT_constraints": "Actual keyless exact3 only, real prior, strictly increasing sequence, revision+1, SENT, all fields except state/revision/ts byte-canonical equal; no invented prior OrderRow state restriction; missing before_hash always resets anchor. Existing keyed ROW/OMS require exact client key. SQL current projection reconciliation unchanged.",
+  "R3_ECCA_UNRUN_HOLD": true,
+  "old_actual_A39_result": "551968690fae05035bd76313d5668ad056c6c7fa9a265485bf714ccb33ab90b2",
+  "retained_A17": "10 actual selected architecture +7 nonorder supplier cases; not rerun",
+  "next_native_scope": "12 literal failed functions /22 cases A, then first B17functions/29cases only if strict A green; exact new Root review+release required. No17/31/ARM/full/diag replay",
+  "native_runs": 0
+}

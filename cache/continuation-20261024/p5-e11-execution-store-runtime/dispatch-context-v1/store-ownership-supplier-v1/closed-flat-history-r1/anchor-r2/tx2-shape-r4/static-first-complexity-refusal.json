@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "src/trader/store/repos/execution.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/store/repos/execution.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 1,
+      "stdout": "complex-structure: `_ownership_order_projection` is too complex (14 > 12)\n   --> src\\trader\\store\\repos\\execution.py:214:5\n    |\n214 | def _ownership_order_projection(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n215 |     payload: JsonObject,\n216 |     action: str,\n    |\n\ntoo-many-branches: Too many branches (13 > 12)\n   --> src\\trader\\store\\repos\\execution.py:214:5\n    |\n214 | def _ownership_order_projection(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n215 |     payload: JsonObject,\n216 |     action: str,\n    |\n\nFound 2 errors.\n",
+      "stderr": ""
+    }
+  ],
+  "status": "INCOMPLETE_OR_RED"
+}

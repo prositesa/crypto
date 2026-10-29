@@ -1,0 +1,59 @@
+{
+  "steps": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "src/trader/store/repos/execution.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/store/repos/execution.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/store/repos/execution.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "src/trader/store/repos/execution.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\anchor-r2\\tx2-shape-r4\\pure_projector.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\"status\": \"PURE_ALL_SEVEN_NATIVE_ORDER_PRODUCERS_PROJECTOR_PASS\", \"report_sha256\": \"9a4adac9833dad991f4075fbfa5cae15943fd5a2a82afe9ec66c97899e25b73c\", \"positive\": 11, \"negative\": 28}\n",
+      "stderr": ""
+    }
+  ],
+  "status": "PASS"
+}

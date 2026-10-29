@@ -1,0 +1,282 @@
+{
+  "status": "PURE_ALL_SEVEN_NATIVE_ORDER_PRODUCERS_PROJECTOR_PASS",
+  "source_pins": {
+    "src\\trader\\store\\repos\\models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src\\trader\\store\\repos\\base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+    "src\\trader\\store\\journal_db.py": "1f203b3ec23c212509bcf61f60a6dd11c6a8201da39fe0550199d91076f6bbeb",
+    "src\\trader\\execution\\oms.py": "fe6354fc9998f14a46846c997250197275631b20ed1d6ee191258854d3efb353",
+    "src\\trader\\store\\repos\\portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "src\\trader\\store\\repos\\execution.py": "ba343be27ecb7baa3c41a9aa78b64c5826b76d01d2cdaf34dd690523d3d085e9"
+  },
+  "projector_ast_sha256": "422597a93c97a960f19746ef6f7acfd84f5d60c89fb54189bdee640d6a00d291",
+  "sent_projection_ast_sha256": "06f1a3d2fcb9df7d6bd55bb530d792f2b921ef19dc33f1bdd9948bff56ff1928",
+  "producer_payload_ast_sha256": {
+    "ORDER_CREATED": "a7a4d919d61c40639b066d05b1c6f2c30a1493ef3761a7c67501998112ee1809",
+    "ORDER_SENT_TO_GATE": "d74893a5643dbcfb8d61383ba21fca25bbfd138f945b413fb138ac59a89369e2",
+    "ROW_INSERT": "6943c87b94f253b879f1ac80e17fcfe16500f56586e28fdd3334742bc9a38fa4",
+    "ROW_REPLACE": "ddca31fb40b8b17c174d237ec5a4050518059f76922c671ac284fa2177d0ec91",
+    "OMS": "fb8fd9a8322535e8201556aa21de8d307a16bcded70f9b05646df4d7319ebfd9"
+  },
+  "native_TX2_updated_row_ast_sha256": "55089b53b10d03625684b419290dea13aa66485fb6d2d2a05fd6d912d21d08e1",
+  "actions": [
+    "OMS_ORDER_ACKNOWLEDGED",
+    "OMS_ORDER_FILLED",
+    "OMS_ORDER_OUTCOME_STATE",
+    "ORDER_CREATED",
+    "ORDER_SENT_TO_GATE",
+    "ROW_INSERT",
+    "ROW_REPLACE"
+  ],
+  "positive_controls": [
+    {
+      "action": "ORDER_CREATED",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "effect_hash",
+        "table"
+      ]
+    },
+    {
+      "action": "ORDER_SENT_TO_GATE",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "effect_hash",
+        "table"
+      ]
+    },
+    {
+      "action": "ORDER_SENT_TO_GATE",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "effect_hash",
+        "table"
+      ]
+    },
+    {
+      "action": "ROW_INSERT",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "effect_hash",
+        "key",
+        "table"
+      ]
+    },
+    {
+      "action": "ROW_REPLACE",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "before_hash",
+        "effect_hash",
+        "expected_revision",
+        "key",
+        "table"
+      ]
+    },
+    {
+      "action": "OMS_ORDER_ACKNOWLEDGED",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "before_hash",
+        "effect_hash",
+        "key",
+        "table"
+      ]
+    },
+    {
+      "action": "OMS_ORDER_FILLED",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "before_hash",
+        "effect_hash",
+        "key",
+        "table"
+      ]
+    },
+    {
+      "action": "OMS_ORDER_OUTCOME_STATE",
+      "accepted": true,
+      "payload_fields": [
+        "after",
+        "before_hash",
+        "effect_hash",
+        "key",
+        "table"
+      ]
+    },
+    {
+      "action": "ROW_REPLACE",
+      "control": "economic_resets_anchor",
+      "accepted": true
+    },
+    {
+      "action": "ROW_REPLACE",
+      "control": "linkage_resets_anchor",
+      "accepted": true
+    },
+    {
+      "action": "ROW_REPLACE",
+      "control": "unproven_predecessor_resets_anchor",
+      "accepted": true
+    }
+  ],
+  "negative_controls": [
+    {
+      "case": "present_wrong_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_SHAPE_CHANGED"
+    },
+    {
+      "case": "present_correct_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_SHAPE_CHANGED"
+    },
+    {
+      "case": "extra_before_hash",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_SHAPE_CHANGED"
+    },
+    {
+      "case": "extra_field",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_SHAPE_CHANGED"
+    },
+    {
+      "case": "effect",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "case": "table",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "case": "book",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "case": "state",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_TRANSITION_CHANGED"
+    },
+    {
+      "case": "revision",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_TRANSITION_CHANGED"
+    },
+    {
+      "case": "quantity",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_TRANSITION_CHANGED"
+    },
+    {
+      "case": "identity",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_SHAPE_CHANGED"
+    },
+    {
+      "case": "linkage",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_TRANSITION_CHANGED"
+    },
+    {
+      "case": "missing_real_prior",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_SHAPE_CHANGED"
+    },
+    {
+      "case": "nonincreasing_sequence",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_SENT_TRANSITION_CHANGED"
+    },
+    {
+      "case": "unknown_action_keyless",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED"
+    },
+    {
+      "case": "ROW_INSERT_missing_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "ROW_INSERT_foreign_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "ROW_REPLACE_missing_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "ROW_REPLACE_foreign_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "OMS_ORDER_ACKNOWLEDGED_missing_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "OMS_ORDER_ACKNOWLEDGED_foreign_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "OMS_ORDER_FILLED_missing_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "OMS_ORDER_FILLED_foreign_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "OMS_ORDER_OUTCOME_STATE_missing_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "OMS_ORDER_OUTCOME_STATE_foreign_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "creation_extra_key",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    },
+    {
+      "case": "creation_extra_extra",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    },
+    {
+      "case": "creation_existing_prior",
+      "refused": true,
+      "reason": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    }
+  ],
+  "R3_actual_SENT_refusal_reproduced": true,
+  "Portfolio_position_actual_actions": [
+    "ROW_INSERT",
+    "ROW_REPLACE"
+  ],
+  "Portfolio_position_AST_sha256": "4d42d8b08eab321a385a6b4a69263ba68147f09415aba85516db210e26c1da3e",
+  "native_runs": 0,
+  "Store_runtime_imported": false,
+  "Store_databases_opened": 0,
+  "pytest_Docker_Risk_calls": 0,
+  "platform_shim_or_source_modification": false
+}

@@ -1,0 +1,51 @@
+{
+  "source_head": "36cf35e140933fbfa6d4a182bccdaa60047492d5",
+  "source_count": 1705,
+  "source_manifest_sha256": "d7012367b3df8dc488541ff10e71d9af33cabb046ee97f31255c28c315842df9",
+  "source_zip_sha256": "65edcebf52bc35bf05d79558420f85a96939a912e6f291d858fac5d59a01d161",
+  "gate_sha256": "d3db352491b5258363abb8ce94065f44fef1ad70527f3c870720ef23a9072687",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "selectors_A": [
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner",
+    "tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied",
+    "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner",
+    "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner",
+    "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+    "tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+    "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+    "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_restored_store_empty_observation_is_read_only",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner",
+    "tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied",
+    "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner",
+    "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner",
+    "tests/unit/execution/test_ownership_supplier.py::test_missing_actual_state_account_or_clock_refuses_instead_of_empty",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_age_policy_and_current_clock_are_read_afresh",
+    "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+    "tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+    "tests/unit/execution/test_ownership_supplier.py::test_nonflat_position_without_explicit_entry_lineage_is_not_assumed_manual",
+    "tests/unit/execution/test_ownership_supplier.py::test_closed_writer_and_changed_financial_predecessor_never_return_empty",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+    "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+    "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do"
+  ],
+  "expected_counts": {
+    "A": 22,
+    "B": 29
+  },
+  "method": "Failed22Aonly fromactualfirstA39RED; preserve17passedbyinputproof. FIRSTB29ONLYafterstrictA22GREEN. Originalstockleg_spec/UID/offline/B04/Python3.14.8/env/profiles/timeouts/judge andperleg sourceZIPimage/Rootauthorization beforeafter; noA17/31/ARM/full/diag replays.",
+  "label_prefix": "P5-E11-OWNERSHIP-TX2-R4-",
+  "label_date_suffix": "-20261029",
+  "gate_delta_qualification": "gate-top-level-delta.json"
+}

@@ -1,0 +1,54 @@
+{
+  "status": "PURE_ACTUAL_AUTHORIZE_AST_ONE_POSITIVE_EIGHT_NEGATIVES_PASS",
+  "helper_sha256": "c6230fb7003707f5fc998b8d8d75f22005aeb227196e9117581ed976a691320c",
+  "cases": [
+    {
+      "case": "synthetic_exact_binding",
+      "accepted": true
+    },
+    {
+      "case": "control_bytes",
+      "accepted": false,
+      "exception": "ValueError"
+    },
+    {
+      "case": "ready_controls",
+      "accepted": false,
+      "exception": "ValueError"
+    },
+    {
+      "case": "ready_pins_sha",
+      "accepted": false,
+      "exception": "ValueError"
+    },
+    {
+      "case": "release_status",
+      "accepted": false,
+      "exception": "ValueError"
+    },
+    {
+      "case": "release_source",
+      "accepted": false,
+      "exception": "ValueError"
+    },
+    {
+      "case": "release_ready_sha",
+      "accepted": false,
+      "exception": "ValueError"
+    },
+    {
+      "case": "release_pins_sha",
+      "accepted": false,
+      "exception": "ValueError"
+    },
+    {
+      "case": "missing_release",
+      "accepted": false,
+      "exception": "FileNotFoundError"
+    }
+  ],
+  "synthetic_only_not_a_Root_release": true,
+  "gate_imports": 0,
+  "Docker_calls": 0,
+  "native_runs": 0
+}

@@ -1,0 +1,768 @@
+{
+  "status": "READ_ONLY_GATE_READ_PREREQUISITE_PREFLIGHT_NO_SOURCE_CLAIM_NATIVE0",
+  "owner": "Codex01a18144/si4_acceptance_audit/win-naji; ROOT requested disjoint preflight while PR40 review pending",
+  "canonical_main": "398bb352b15dd1c65855156f2e962eebeb3b6363",
+  "canonical_HANDOFF": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+    "sha256": "432327d2cd7eb59c8b70b142d8712c4b7dbc75291cb393f79c4c455093c4e4e9"
+  },
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "queued_inputs": {
+    "PR39": "Owner source fe2/1559 plus sourcebridge94c21; final actualmain398 doc-only integration/verifiedmerge Root+agent1 ownership, not presumed merged by this preflight",
+    "PR20": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+      "current_head": "1c82050fb2cbdcc81d584dfd23d8ba35c96f04a5",
+      "tested_source": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+      "reused_readonly_preflight": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\engine-dispatch-next-preflight-20261029.json",
+        "sha256": "675dc4917dae20edaffcb17d1cc1954fb8443746b983a979bda5fafc1612e1ba"
+      },
+      "read_supplier_paths_not_currently_edited_by_agent1": "Agent1 direct reply confirms no current read-client/conn/admission/recon_reads source lease; Root allocates any exact claim. Agent1 owns46dd PR39 final docs integration only at this checkpoint."
+    }
+  },
+  "effective_owner_and_precedence": {
+    "SI5": "SIplan1879-1938 owns authenticated process/RPC, peer, signed read send, weight, clock, HTTP and service; PR38 closes only peer/frame gate.write prerequisite",
+    "P5_E8": "P5plan1374-1409 +AMEND5 lines2247-2251 owns BinanceReconReads VenueReads consumer and Core channel method/servicecomposition; construction only tests/trader.sys.service",
+    "A3": "readme800-808 is interim separate Linux program vault custody until SI9 only; no directCore signer/secret/write transport, no crossimport or LOCKED waiver",
+    "SI4": "PR37 frozen actual KeyManager+opaque signers; new PR39 sealed intake and PR40 approval producer do not provide venue-read activation/service readiness. Approval key must never replace venue credential.",
+    "SI6_SI8_SI9": "Venue permission/Guard readiness/backstops SI6; human sealed intake/check/save/activate flow and device authority SI8; CA/migration/deployed secret custody SI9. No caller bool/ready authority invented."
+  },
+  "spec_exact_evidence": {
+    "SI4.4_gate_read_line499": "| gate.read {venue, segment, read_id or path, params} | core | sbox builds the request itself: method GET, params in the query, empty body. The method never comes from the caller and never from a WRITE row. The only non-GET reads are exact READ rows with closed schemas (today only Kraken POST /derivatives/api/v3/orders/status, cliOrdId or orderId). An endpoint_id that names a WRITE row, or a non-GET read that is not an exact READ row, is REFUSED GUARD.ALLOWLIST with zero bytes (categorical: SUSPECT, GUARD_DISAGREE and an e-mail). Costed and capped by G18 (CORE lane); at most 4 frames in flight per peer (ATK-02, ATK-05) |",
+    "SI5_lines1879_1893": [
+      "**SI5 The sbox process and gate I/O (L; gate a, b, c).** Slot: after SI1, SI2 and SI4, and after P5-E6 (#74, FakeBinance); before P5-E7 (#75).",
+      "- **Files:**",
+      "  - src/trader_safebox/gate/{server.py, admission.py, peers.py, websock.py, rootsock.py, http.py, conn.py, senders.py, weight.py, clock.py, journal.py, listenkey.py, relay.py};",
+      "  - src/trader_safebox/fsio.py (SF-1);",
+      "  - sbx.py; ledger.py; selftest.py;",
+      "  - the benchmark `python -I -m trader_safebox.gate.bench`;",
+      "  - tests/safebox/gate/*;",
+      "  - minimal loopback fakes for Bybit and OKX, until MV11 and MV16 land.",
+      "- **Behaviour:**",
+      "  - the sbox.sock verbs of 4.4 (tls.portal_leaf included), with the peer checked at accept (admission rules 1-6), the PA-1 and PA-2 peer modes behind one image-pinned switch PEER_AUTH={uid,key}, the PA-2 pin table and the signed PEER_PINS export (PC2-13);",
+      "  - web.sock and root.sock (4.4): human-act verbs only there, uid 1012 (or 0) and pid ≠ 0 only; web.sock's view, halt, venue.stop, si.freeze and release.rollback_parent (PC2-04);",
+      "  - the market view's bounded incremental decoder and sys.setswitchinterval(0.001) (4.4; PC2-12);",
+      "  - gate.write in this order: allow-list, guard (a stub that refuses every risk-increasing request until SI6 lands), journal write(2), sign, send;",
+      "  - fdatasync every 1 s; write.status with the boot-id rule; JOURNAL_TAIL_CUT after an unclean start;",
+      "  - gate.read GET-only (exact READ rows excepted), costed by G18;"
+    ],
+    "SI5_tests1904_1907": [
+      "  - loopback runs for every outcome phase;",
+      "  - a recording server sees zero bytes on every refusal, and when gate.read is given a WRITE endpoint_id or a non-GET method;",
+      "  - the peer matrix on a real socket (container); a uid outside the matrix is closed with zero bytes read;",
+      "  - core holds its full quota and streams partial frames while 2,000 other connections arrive: sbox's memory stays bounded, a backstop write still leaves, HALT works from the portal and from web.sock; halt and venue.stop from web.sock with a valid device succeed while core floods sbox.sock (PC2-04);"
+    ],
+    "SI5_mutation_gate_read_line1935": "  - gate.read not costed; the CORE lane not paused after a 429; the BACKSTOP lane refused by G18; B1 drawn from core's G13 tier; cancels counted in the Binance ORDERS pool; core allowed into the SBOX tier;",
+    "G18_exact_line642": "| G18 IP WEIGHT | ALL requests on a venue's IP pool | Every allow-list row carries its DOC weight; a read row without one is costed at the venue's highest documented read weight (Binance 200). Used weight = max(sbox's 60 s sliding sum of everything it sent on that pool, the last X-MBX-USED-WEIGHT-1M seen; Bybit: the X-Bapi-Limit headers). On Binance, fapi and dapi form ONE IP pool of 2,400 (BX-RL-01): used weight, the lanes and every threshold count both hosts together. Lanes (QR2-10, PC2-01): GUARD (its own reads, at most 240 a minute on Binance); BACKSTOP (B1-B4 and sbox's own place and cancel inside gate.replace_stop, G14 (6): costed, never refused; their weight-bearing part is a frozen constant of at most 120 a minute on Binance, and sbox exceeding it is SBOX_UNSTABLE); CORE_REDUCE (core's risk-reducing requests that carry IP weight: DELETE /fapi/v1/order, DELETE /dapi/v1/order and DELETE algoOrder): refused GUARD.WEIGHT (race, retry_after_ms) with zero bytes when CORE_REDUCE's own 60 s sum plus the cost exceeds a frozen 300, except a cancel of a RISK_INCREASING resting order that sbox's own view shows OPEN, which is always admitted (bounded by G8: at most 10 pending entries × 3 a minute = 30); CORE (gate.read and core's other weight-bearing writes): refused GUARD.WEIGHT with zero bytes when used + cost > rate.ip_weight_fraction 0.5 × the documented pool (Binance 1,200 of 2,400 a minute; Bybit 300 of 600 per 5 s). Core's reduce-only placements and amends cost IP weight 0 on Binance (BX-RL-04): they are bounded only by G13's reduce-only share and never refused by G18. Unfiltered reads are allowed at their DOC weight (40), since P5 recon needs them. After any 429: CORE and CORE_REDUCE (except cancels of OPEN risk-increasing resting entries) are refused until Retry-After + 10 s (60 s when none is given); the GUARD lane drops to positionRisk and openAlgoOrders of held symbols; core's weight-0 reduce-only placements and BACKSTOP continue. After a 418, or a Bybit 403: an URGENT e-mail. KRAKEN: no weight header and no public cost; its CORE lane is the G13 pool, and the after-429 rule covers a Cloudflare 429, a 1015 page or an HTTP 403 on a signed Kraken call (6.D G18). Bound by construction on Binance (fapi + dapi): CORE 1,200 + GUARD 240 + CORE_REDUCE 300 + open-entry cancels 30 + BACKSTOP 120 = 1,890 < 2,400, independent of the round-trip time and of the sender's concurrency (ATK-05) | race-prone |",
+    "P5_AMEND5_request_shape_line2160": "- **Requests are structured.** Core builds every write and every signed read as a WriteRequest {venue, segment, endpoint_id, params, client_id, intent_id, envelope}, never as a URL, a query or bytes. sbox builds the canonical bytes from its row schema, signs exactly those and sends them itself. Signed reads are GET-only: gate.read never builds a WRITE row and takes no method from the caller.",
+    "P5_AMEND5_read_reply_line2181": "- **Signed reads:** gate.read, one call, returning status, rate headers and body; costed by the gate's IP-weight lanes (G18).",
+    "P5_AMEND5_E8_line2248": "  - BinanceTradeFace and BinanceReconReads (and the MV17 and MV18 faces) build WriteRequests and call the gate; signed reads go through gate.read by read_id or path, never naming a WRITE row;",
+    "E7_SI5_initial_ABI_write_only": [
+      "",
+      "The initial RPC supports exactly gate.write. Its canonical JSON outer object",
+      "has EXACT fields {\"v\":1,\"verb\":\"gate.write\",\"payload\":<record object>}.",
+      "Request payload is the existing public trader_domain.guard_wire.WriteRequest",
+      "codec; reply payload is the existing GateOutcome codec. Existing v1 payload",
+      "bytes/types stay unchanged. There is no duplicate outer request id. The reply's",
+      "inner request_id MUST equal the captured request_id. A boolean version, other",
+      "version/verb, duplicate key, missing/unknown field or peer/actor claim in the",
+      "outer body is refused. Peer identity comes from the channel, never the body.",
+      "Shared synthetic DATA-only golden: tests/fixtures/sbox_gate_write_v1.json;",
+      "its ALLOWLIST refusal is not evidence of an authenticated peer or live guard.",
+      "",
+      "A frame has a four-byte big-endian length prefix. Request frame maximum is",
+      "64 KiB; each frame must finish within 1 s of its first byte (SI4.4). All caller",
+      "budgets are explicit; no timeout/readiness/schema/trading defaults are invented.",
+      "The reply cap is REQUIRED from the trusted channel/producer profile. The",
+      "initial Core client also refuses any reply allocation above 64 KiB as a",
+      "conservative CLIENT allocation guard only; this is not claimed to be SI5's",
+      "server/endpoint response cap. Larger reply compatibility remains unqualified.",
+      "Missing limits, image-owned peer pin or real profile producer is REFUSED",
+      "before I/O. PA1 checks actual SO_PEERCRED against the image-owned pin before",
+      "sending any byte. Unsupported PA2/PA3 or unknown context is refused until its",
+      "real producer/authentication implementation is independently qualified.",
+      ""
+    ]
+  },
+  "actual_reusable_source": [
+    {
+      "path": "src/trader_safebox/venues/__init__.py",
+      "sha256": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d",
+      "definitions": {
+        "build_read": {
+          "line_start": 95,
+          "line_end": 104,
+          "AST_sha256": "8863e0f826d7b01af5738ac537febb87298bc685fec944dca8dd34b03261d6c7"
+        }
+      }
+    },
+    {
+      "path": "src/trader_safebox/venues/common.py",
+      "sha256": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+      "definitions": {
+        "Row": {
+          "line_start": 539,
+          "line_end": 570,
+          "AST_sha256": "7df4a5efeb45b03472279d1b849941aa5431ee903675069d3e169792d4e9a89d"
+        },
+        "CanonicalRequest": {
+          "line_start": 677,
+          "line_end": 698,
+          "AST_sha256": "7b6125d8307bc11f1466c239ab650828f6546c556f1890faca1f65c7112ace8e"
+        },
+        "cost": {
+          "line_start": 918,
+          "line_end": 925,
+          "AST_sha256": "5649d8e4e91961393f5a56405d36ba35498ddca796f1d51b0d0adf67c592ca55"
+        },
+        "build_read": {
+          "line_start": 1033,
+          "line_end": 1077,
+          "AST_sha256": "b7b0b16f810c88baf8548efcb415245a3cf2de182e88666de5a91ed454fc0d8b"
+        },
+        "_read_path": {
+          "line_start": 1079,
+          "line_end": 1092,
+          "AST_sha256": "7ca490c7bcb47d434aed137e92ac07fe4fa69dcc718866035297e662e2b07cf9"
+        }
+      }
+    },
+    {
+      "path": "src/trader_safebox/gate/conn.py",
+      "sha256": "c072e756aaa063d2888d068e4f024dfc669e4ea712bee252e5708cec0246c955",
+      "definitions": {
+        "decode_write": {
+          "line_start": 29,
+          "line_end": 38,
+          "AST_sha256": "0e4ee8903c645b4d3599bd2bdd2db75473109bfaea4241ab53cc553882c240c8"
+        },
+        "_decode": {
+          "line_start": 41,
+          "line_end": 61,
+          "AST_sha256": "7f4accad88ab58ae523de034988b550cd1745fae56aa7a3ea1e434771b930b65"
+        },
+        "read_write": {
+          "line_start": 71,
+          "line_end": 89,
+          "AST_sha256": "a18eb72ac813bc13b5596481ce763c2c6fb1afe2df1b6ada9a36e34a909dd2fe"
+        },
+        "_read_frame": {
+          "line_start": 92,
+          "line_end": 121,
+          "AST_sha256": "9aa1ab1774bb13e1e01cbcd8580501c9e7349990ccef18b21f1a652f162cf2ea"
+        }
+      }
+    },
+    {
+      "path": "src/trader_safebox/gate/admission.py",
+      "sha256": "148b3c1c3da323381dea6dfbe0038f7b8304f30aabc4cd4f2b9af7772eab1fe7",
+      "definitions": {
+        "AcceptedConnection": {
+          "line_start": 26,
+          "line_end": 97,
+          "AST_sha256": "73a6cb0f760fc611ed5a97125f4aa2a3c1425de28e2b405dcf3091041e7b5a2d"
+        },
+        "Admission": {
+          "line_start": 100,
+          "line_end": 189,
+          "AST_sha256": "bf91cb61068b869bcfadf8952507286b75ba189133fa52b1b958d512de952777"
+        }
+      }
+    },
+    {
+      "path": "src/trader_safebox/vault/keys.py",
+      "sha256": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+      "definitions": {
+        "SigningKey": {
+          "line_start": 317,
+          "line_end": 357,
+          "AST_sha256": "8e80ab4f428e916a6a769d932b29c6853057eea056223f91c48453e9de8201a1"
+        },
+        "KeyManager": {
+          "line_start": 360,
+          "line_end": 538,
+          "AST_sha256": "099e38db7e76b9d2e40bb0e7214aba65202a7727f0f4ab13447eb10e0aafe932"
+        },
+        "HmacSigningKey": {
+          "line_start": 541,
+          "line_end": 616,
+          "AST_sha256": "60d1df20bb4813054318b63eb6dcbaabaad1cb41eeb7339f0c740ea597d218df"
+        }
+      }
+    },
+    {
+      "path": "src/trader_safebox/sign/binance.py",
+      "sha256": "f02b76426fef4bd085de79c0cdb22cac7db96c540e71718810393ffa31b4cb5f",
+      "definitions": {
+        "sign": {
+          "line_start": 21,
+          "line_end": 60,
+          "AST_sha256": "5982cb4efc0726484345917e6bd227abaf50ebb8844d2155ddbfe1e00c837cc3"
+        }
+      }
+    },
+    {
+      "path": "src/trader_safebox/wire.py",
+      "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+      "definitions": {
+        "WriteRequest": {
+          "line_start": 495,
+          "line_end": 505,
+          "AST_sha256": "e7502a64b4e0fa6a9483e9225cb6391605a2733866a3070545f29bb6f3191926"
+        },
+        "SentAnswer": {
+          "line_start": 524,
+          "line_end": 530,
+          "AST_sha256": "8a2a0de434fb8c80eaf34d6f0eb62d13ee92b9e1dfaf7166abbb1a96b9283278"
+        },
+        "GateOutcome": {
+          "line_start": 534,
+          "line_end": 552,
+          "AST_sha256": "d5f6f27c01cb74815ef56a1a33db89891c5f6bcf09210e482e932b1fb5b33d04"
+        }
+      }
+    },
+    {
+      "path": "src/trader/adapters/base/sbox_client.py",
+      "sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054",
+      "definitions": {
+        "request_frame": {
+          "line_start": 120,
+          "line_end": 135,
+          "AST_sha256": "3990fb4e091ac60dad71ce0a1761f5d32c287a7590c1901f2a44695da8bf37a9"
+        },
+        "decode_reply": {
+          "line_start": 138,
+          "line_end": 157,
+          "AST_sha256": "d9f38b1fe4bb3ebab4a23e8b030cf0682d1e872d6be644baec2b0ee80b2adcfc"
+        },
+        "SignedVenueClient": {
+          "line_start": 160,
+          "line_end": 346,
+          "AST_sha256": "867cc6f2eda5eea3403d7e3f02fdbe78b10a59de6a36ff5266764754c849fbc4"
+        }
+      }
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "definitions": {
+        "WriteRequest": {
+          "line_start": 616,
+          "line_end": 626,
+          "AST_sha256": "80bfd28612247ca97f90c6659097449e257be5640761617ce4c8229fdb23d6ed"
+        },
+        "SentAnswer": {
+          "line_start": 645,
+          "line_end": 651,
+          "AST_sha256": "8a2a0de434fb8c80eaf34d6f0eb62d13ee92b9e1dfaf7166abbb1a96b9283278"
+        },
+        "GateOutcome": {
+          "line_start": 655,
+          "line_end": 673,
+          "AST_sha256": "d5f6f27c01cb74815ef56a1a33db89891c5f6bcf09210e482e932b1fb5b33d04"
+        }
+      }
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "definitions": {
+        "VenueReads": {
+          "line_start": 59,
+          "line_end": 147,
+          "AST_sha256": "7325ff0e7cf611ff7ccb73f02c6623e826cdaabb15e66c6353f949c551d6c937"
+        }
+      }
+    }
+  ],
+  "data_pins": {
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+    "src/trader_safebox/data/allowlist/binance.json": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+    "src/trader_safebox/data/MANIFEST.toml": "cee2c78849a629bd3b4c94f5b11f8ae3ce1155f52be034d027af4d67f4dc9889",
+    "tests/architecture/rules/scope_sb.py": "5a6547936036923ab66928446d13e05315ce9094ee7eaf618bf561ac6b44333a"
+  },
+  "existing_bounded_components_frozen": {
+    "PR35": "Allowlist/build_read already builds canonical READ request by read_id/path, ignores caller HTTP method, rejects WRITE IDs, pins host/prefix/schema, returns weight/pool. Reuse directly, do not implement another builder.",
+    "PR37": "KeyManager.signer(label) returns actual pair-checked opaque signer; api_key_id comes from authenticated key record; Binance signer adds timestamp/recvWindow/signature internally. KeyManager has no production fixed per-venue active label mapping nor service/permission authority. No create/read of actualproduction keys in this preflight.",
+    "PR38": "AcceptedConnection is actual kernel PA1/quota lease. require_verb already allows gate.read only for core1001 via immutable peers matrix. conn.decode_write/_decode/read_write intentionally exact gate.write only; metadata-refusal tests explicitly refuse gate.read. No read RPC, listener, send or readiness is implemented."
+  },
+  "actual_consumer_gap": {
+    "VenueReads_exact18_queries": [
+      "order_by_client_id",
+      "algo_by_client_id",
+      "working_orders",
+      "working_algos",
+      "positions",
+      "balances",
+      "fills_since",
+      "orders_since",
+      "algos_since",
+      "liquidations_since",
+      "income_window",
+      "symbol_config",
+      "account_config",
+      "position_mode",
+      "asset_mode",
+      "trading_status",
+      "brackets",
+      "commission"
+    ],
+    "BinanceReconReads_exists": false,
+    "SignedVenueClient": "Existing class exposes write only. request_frame/decode_reply hardcode v1 gate.write; cannot call it with fabricated read URL or new ReadRequest. Native channels still require actual image peer profile; no producer in current service.",
+    "request_schema": "Use existing WriteRequest in Domain and SafeBox, with exact request_id/venue/segment/endpoint_id/params/client_id/intent_id/envelope fields. Treat endpoint_id as read_id/path through existing build_read; never carry caller method/host/URL/rawquery/signature/keylabel. Initial engineering ABI v1 is explicitly gate.write only. A narrow gate.read ABI extension and explicit meaning/validation of write-specific fields must be frozen before implementation, not filled with silent defaults.",
+    "reply_schema": "Existing SentAnswer carries status/rate_headers/body/sign_ts within GateOutcome, but current doc/client decoder says gate.write only. Narrow engineering binding for read may reuse these DATA records; no new read DTO or status semantics assumed by this preflight. Never return SignedRequest/signature/signedquery/api id/key material."
+  },
+  "present_binance_READ_rows": [
+    {
+      "id": "BN-UM-R-ORDER",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/order",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-ALGO-ORDER",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/algoOrder",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-OPEN-ORDERS",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/openOrders",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": 40
+    },
+    {
+      "id": "BN-UM-R-OPEN-ALGO-ORDERS",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/openAlgoOrders",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": 40
+    },
+    {
+      "id": "BN-UM-R-ALL-ORDERS",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/allOrders",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-ALL-ALGO-ORDERS",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/allAlgoOrders",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-USER-TRADES",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/userTrades",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-FORCE-ORDERS",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/forceOrders",
+      "pool": "IP",
+      "weight": 20,
+      "weight_without_symbol": 50
+    },
+    {
+      "id": "BN-UM-R-INCOME",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/income",
+      "pool": "IP",
+      "weight": 30,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-SYMBOL-CONFIG",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/symbolConfig",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-ACCOUNT-CONFIG",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/accountConfig",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-POSITION-SIDE-DUAL",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/positionSide/dual",
+      "pool": "IP",
+      "weight": 30,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-MULTI-ASSETS-MARGIN",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/multiAssetsMargin",
+      "pool": "IP",
+      "weight": 30,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-API-TRADING-STATUS",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/apiTradingStatus",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": 10
+    },
+    {
+      "id": "BN-UM-R-LEVERAGE-BRACKET",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/leverageBracket",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-COMMISSION-RATE",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/commissionRate",
+      "pool": "IP",
+      "weight": 20,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-ORDER-AMENDMENT",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v1/orderAmendment",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-POSITION-RISK",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v3/positionRisk",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-BALANCE",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v3/balance",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-UM-R-ACCOUNT",
+      "method": "GET",
+      "segments": [
+        "USD_M"
+      ],
+      "path": "/fapi/v3/account",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-ORDER",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/order",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-OPEN-ORDERS",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/openOrders",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": 40
+    },
+    {
+      "id": "BN-CM-R-OPEN-ALGO-ORDERS",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/openAlgoOrders",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-ALL-ORDERS",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/allOrders",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-USER-TRADES",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/userTrades",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-FORCE-ORDERS",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/forceOrders",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-INCOME",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/income",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-POSITION-RISK",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/positionRisk",
+      "pool": "IP",
+      "weight": 5,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-BALANCE",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/balance",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-ACCOUNT",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/account",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-LEVERAGE-BRACKET",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v2/leverageBracket",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-CM-R-COMMISSION-RATE",
+      "method": "GET",
+      "segments": [
+        "COIN_M"
+      ],
+      "path": "/dapi/v1/commissionRate",
+      "pool": "IP",
+      "weight": null,
+      "weight_without_symbol": null
+    },
+    {
+      "id": "BN-R-API-RESTRICTIONS",
+      "method": "GET",
+      "segments": [
+        "USD_M",
+        "COIN_M"
+      ],
+      "path": "/sapi/v1/account/apiRestrictions",
+      "pool": "IP",
+      "weight": 1,
+      "weight_without_symbol": null
+    }
+  ],
+  "fallback_unknown_read_weight": 200,
+  "missing_source_verified": {
+    "SafeBox": [
+      "src/trader_safebox/gate/server.py",
+      "src/trader_safebox/gate/http.py",
+      "src/trader_safebox/gate/senders.py",
+      "src/trader_safebox/gate/weight.py",
+      "src/trader_safebox/gate/clock.py",
+      "src/trader_safebox/gate/journal.py",
+      "src/trader_safebox/gate/listenkey.py",
+      "src/trader_safebox/gate/relay.py",
+      "src/trader_safebox/sbx.py"
+    ],
+    "Core_PR20": [
+      "src/trader/adapters/binance/recon_reads.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "src/trader/sys/control/authority.py",
+      "src/trader/sys/control/live_gate.py"
+    ]
+  },
+  "claim_and_path_boundaries": {
+    "existing_SafeBox_gate_conn_admission_peers": "Closed PR38 source under Root future SI5 ownership, no new edit lease granted. Any gate.read framing/dispatch extension needs exact amended claim +same original write semantics/tests retained; cannot silently reopen frozen frame/UID algorithms.",
+    "new_gate_weight_http_clock_server_senders": "Absent on currentmain and no exact active Now/board path claim observed; candidate only, Root must publish actual scope before author starts.",
+    "Core_existing_sbox_client_and_NEW_recon_reads_servicewiring": "P5 E8/E11 owner agent1/Root. Disjoint SB implementation must not edit these consumer files concurrently.",
+    "metadata": "New exactFILE rows in existing MANIFEST and only concrete needed scope import/context grants require claimed ownership before edit; all old PIN/INVARIANT/LOCKED/matrix bytes held. Existing scope has native admission socket grant, no generic gate HTTP writer grant."
+  },
+  "actual_missing_producer_order": [
+    {
+      "order": 1,
+      "producer": "One genuine G18 weight governor consumed by signed read/send",
+      "paths_candidate": [
+        "NEW src/trader_safebox/gate/weight.py",
+        "NEW tests/safebox/gate/test_weight.py",
+        "src/trader_safebox/data/MANIFEST.toml ONLY2newFILE rows plus ownHANDOFF"
+      ],
+      "why_smallest": "This is the smallest new concrete independent supplier before actual gate.read. build_read already returns immutable weight/pool; no SB weight state exists. A fake callback or private unaccounted read counter would fail G18.",
+      "required_scope": "Actual project Clock, shared fapi+dapi IPpool, sliding60s sum +header feedback max, CORE cap/after429or418 pause and internal lane separation with GUARD/BACKSTOP/CORE_REDUCE preserved. Derive literal rules from exactline642, not caller lane or bool. No network/signing/key access. This bounded producer does not close gate.read or wholeG18/runtime by itself."
+    },
+    {
+      "order": 2,
+      "producer": "Actual corrected exchange clock +active credential binding +bounded in-box HTTP read sender",
+      "candidate_plan_paths": [
+        "src/trader_safebox/gate/clock.py",
+        "src/trader_safebox/gate/http.py",
+        "src/trader_safebox/gate/senders.py",
+        "src/trader_safebox/sbx.py"
+      ],
+      "limits": "Reuse KeyManager/sign.binance and only actual active trusted venue-slot mapping; no default label/temporary key/auto create. Trusted transport must use pinned allowlist host/TLS/response cap/deadline, apply G18 cost before bytes, incorporate actual rateheaders/backoff, return only public response DATA. No realkeys/network calls during preparation/tests; offline publicfixtures/loopback only. These source paths are not claimed by this receipt."
+    },
+    {
+      "order": 3,
+      "producer": "Actual read RPC and per-peer in-flight admission",
+      "candidate_paths": [
+        "src/trader_safebox/gate/server.py",
+        "src/trader_safebox/gate/conn.py necessary narrowly claimed read framing/dispatch extension",
+        "tests/safebox/gate/test_reads.py"
+      ],
+      "scope": "Existing actual AcceptedConnection.require_verb(gate.read), at most4frames in flight perpeer, exact64KiB/absolute1s framing, canonicalexistingWriteRequest, read_id/path existingbuild_read, zero outboundbytes onmetadata/WRITE-ID/method/credential/clock/weight refusal; real sender returns correlated bounded response. No listen-before-protect or ready=True service stub. Preserve originalgate.write/peer quotas and data.",
+      "source_proofs_needed": "Actual Linux rawsocket UID/core-only/zero-read and original frame invariants retained; new causal positive read/zero-byte refusal/weightpool/429-418/cleanup/responsecaps/concurrency native tests, finite mutations and integrated review/fullgate only on finalsource."
+    },
+    {
+      "order": 4,
+      "producer": "P5 E8 BinanceReconReads18 +Core read method +service composition",
+      "paths": [
+        "src/trader/adapters/binance/recon_reads.py",
+        "src/trader/adapters/base/sbox_client.py",
+        "tests/unit/adapters/binance/test_recon_reads.py",
+        "src/trader/sys/service planned composition path"
+      ],
+      "scope": "Exactly existing VenueReads18; paths/params/readid builders+native parsers; same actual RateGovernor/ExchangeTimeSource as service; builds existing WriteRequest and calls gate.read. Core never signs/holds credentials/sends signed HTTP or imports trader_safebox. Existing pinned BinanceAdapter/ExchangeAdapter/READ_METHODS/ReadOnlyAdapterView unchanged. Reconciliation/adoption/Guard/LiveGate/authority remain separate runtime consumers."
+    }
+  ],
+  "open_agreements_not_silently_invented": [
+    "Freeze gate.read engineering ABI over existing WriteRequest/GateOutcome and explicit metadata meaning before source. Current gate.write ABI does not yet define read handling.",
+    "Bind trusted per-venue active label/API-id source and actual corrected clock; caller cannot choose staged credentials/readiness/authority.",
+    "Trusted server/endpoint response-cap source is still missing; existing client64KiB guard is explicitly not a server limit. No invented production timeout or cap.",
+    "Production listener/service readiness depends on required Guard/protect/permission/authority inputs. Readonly component tests cannot declare fullSI5 READY."
+  ],
+  "no_source_or_tests_Git_native_network_secret_changes": true,
+  "PR40": "Unchanged64bb source/frozen finite21 bundle3b876; switch back immediately on Root exactrelease. This preflight grants no mutation execution or source claim."
+}

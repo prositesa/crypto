@@ -1,0 +1,45 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE",
+  "owner": "ROOT01a18144/si2_acceptance_audit/win-naji",
+  "same_branch": "codex/p5-e15-paper-venue",
+  "same_worktree": "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO",
+  "preflight_sha256": "8c16ba36e0f70b4e267715d7655f5c4279ad47b38369193f7f3b88d18f5d0530",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "goal": "Actual audited durable PAPER financial settlement/account and GR-1 producer from committed Paper transitions, atomic with existing FULL writer commit, real close/reopen/restore/dedupe/debt and per-venue/per-collateral pooling.",
+  "owned_new": [
+    "src/trader_domain/paper_financial.py",
+    "src/trader/risk/paper_financial.py",
+    "src/trader/store/repos/paper_financial.py",
+    "tests/unit/paper/test_financial_root.py",
+    "tests/unit/paper/test_financial_restart.py",
+    "tests/unit/paper/test_financial_guard.py"
+  ],
+  "owned_existing": [
+    "src/trader/store/repos/paper.py",
+    "src/trader/risk/virtual_account.py",
+    "src/trader/risk/paper_config.py",
+    "src/trader/risk/paper_guard.py",
+    "src/trader/adapters/paper/venue.py",
+    "src/trader/adapters/paper/settings.py",
+    "src/trader/adapters/paper/state.py"
+  ],
+  "metadata": "Only exact existing architecture/home/manifest registration if required by effective named ownership; no new grants/waiver.",
+  "numeric_disposition": "Reuse approved exact derived PAPER400/1024 codec and explicit existing PaperAccount/PaperVenueAccount non-LIVE financial graph for actual durable account/Guard publication. Preserve complete negative debt, fees/PnL/funding/cash/NAV/day/flows/pending/reservation lineage. No silent rounding/None, no model_construct or validation bypass, no global AccountState/Number40/30 relaxation. Native AccountReader/Engine exact derived-input bridge is explicit later dependency, not implied ready.",
+  "unclaimed_shared": [
+    "src/trader_domain/risk_inputs.py",
+    "src/trader_domain/risk_records.py",
+    "src/trader_domain/risk_replay.py",
+    "src/trader/risk/engine.py",
+    "src/trader/risk/prepared.py",
+    "src/trader/risk/memory_store.py"
+  ],
+  "source_changes_now": 0,
+  "gate_rules": "Reuse sourceed696f/codecA31B53 andMarkA142; only new/affected meaningful checks, one integrated review before finalmerge; no wholeE15/PAPERfinancialRESTORED until actual invariants/gates.",
+  "cross_plan": "P5section8/E13/S9/E15/AMEND4/5 +P4AMEND8/R10; PAPER uses P4 guardfacts and no safebox path, no Core signedwrites.",
+  "source_start_requires": "Claim committed/pushed on canonicalmain, then author updates SAME branchclaim before source; no concurrentRoot3gapfiles orMark6."
+}

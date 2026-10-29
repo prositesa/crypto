@@ -1,0 +1,24 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE",
+  "owner": "ROOT01a18144/win-naji",
+  "same_branch": "codex/p5-e15-paper-venue",
+  "same_worktree": "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "goal": "Actual aligned closed1m contract+mark history supplier through existing public reads and anL0history port, a concrete outage catch-up prerequisite; no new exchange route, synthetic price/book/volume or ready flag.",
+  "owned_new": [
+    "src/trader_domain/paper_gap.py",
+    "src/trader/adapters/paper/gap_replay.py",
+    "tests/unit/paper/test_gap_replay.py"
+  ],
+  "existing_source_edits": 0,
+  "context": "P5section8:987-994 andE15:1603-1627; reuse originalfetch_klines plus Root-qualifiedONEfetch_mark_price_klines/WeightBudget/error/ownedclock. No trader.adapters.binance import inPaper adapter.",
+  "preflight_read": "Actual PaperPorts/CoreFill/MarketFrame/PaperMarket/PaperVenue refresh+persist interfaces read. Current CoreFill has no gap_replay flag; native replay/matching, funding, atomic financial settlement and service wiring are separate integration work withinwholeE15, not implicitly complete with loader.",
+  "constraints": "Validate actual native immutable contract andprice-onlymark bars, instrument/interval/endcut/source windows, chronological complete alignment and regression/duplicates/missing-history refusal. Keep real transport/sharedbudget through injectedL0port; no fabricatedprices/depth/volume, credentials, POST or LIVE.",
+  "phase_acceptance": false,
+  "source_changes_now": 0
+}

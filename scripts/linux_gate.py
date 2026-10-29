@@ -229,6 +229,7 @@ ARM64_SPOT_TESTS: Final = (
     "tests/safebox/sign/test_okx.py",
     "tests/safebox/sign/test_wsauth.py",
     "tests/safebox/vault/test_atomic_batch.py",
+<<<<<<< HEAD
     "tests/unit/execution/test_journal_sink_contract.py",
     "tests/unit/execution/test_ejournal.py",
     "tests/unit/execution/test_ej_replay.py",
@@ -239,6 +240,9 @@ ARM64_SPOT_TESTS: Final = (
     "tests/unit/execution/test_dispatch_runtime.py",
     "tests/unit/transport/test_sbox_client.py",
     "tests/unit/adapters/binance/test_trade_face.py",
+=======
+    "tests/safebox/vault/test_intake.py",
+>>>>>>> c186ea76088d4b1193836a7b8f7d9009798d6d82
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------

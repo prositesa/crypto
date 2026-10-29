@@ -15,6 +15,7 @@ from tests.unit.paper.test_financial_root import (
     FinancialRig,
     bind_original_reservation,
     counts,
+    expected_up8,
     financial_rig,
     open_position,
 )
@@ -232,14 +233,39 @@ def test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income(
 @pytest.mark.parametrize(
     ("inverse", "side", "entry", "risk"),
     [
-        (False, Side.BUY, "105", "15.207"),
-        (False, Side.SELL, "95", "15.233"),
-        (True, Side.BUY, "21000", "320.84666667"),
-        (True, Side.SELL, "19000", "304.18"),
+        pytest.param(
+            False,
+            Side.BUY,
+            "105",
+            Fraction(15) + Fraction(6, 10_000) * 195 + Fraction(2, 1000) * 90,
+            id="linear-buy",
+        ),
+        pytest.param(
+            False,
+            Side.SELL,
+            "95",
+            Fraction(15) + Fraction(6, 10_000) * 205 + Fraction(2, 1000) * 110,
+            id="linear-sell",
+        ),
+        pytest.param(
+            True,
+            Side.BUY,
+            "21000",
+            19 * 100 * (Fraction(3000, 18_000) + 2 * Fraction(6, 10_000) + Fraction(2, 1000))
+            + (20_000 - 18_000) * (1 + Fraction(2, 1000)),
+            id="inverse-buy",
+        ),
+        pytest.param(
+            True,
+            Side.SELL,
+            "19000",
+            19 * 100 * (Fraction(3000, 19_000) + 2 * Fraction(6, 10_000) + Fraction(2, 1000)),
+            id="inverse-sell",
+        ),
     ],
 )
 def test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint(
-    tmp_path: Path, inverse: bool, side: Side, entry: str, risk: str
+    tmp_path: Path, inverse: bool, side: Side, entry: str, risk: Fraction
 ) -> None:
     async def scenario() -> None:
         with financial_rig(
@@ -266,10 +292,15 @@ def test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint
             assert cut.pools[0].pending_margin == (D("0.01") if inverse else D("10.5"))
             assert cut.pools[0].available_cash == (D("0.99") if inverse else D("99989.5"))
             facts = f.account().guard(None).venues[VenueId.BINANCE]
-            assert facts.open_at_risk_usd == D(risk)
+            assert f.policy.ceilings.f_v[VenueId.BINANCE] == D("0.0006")
+            assert f.policy.ceilings.slippage_allowance == D("0.002")
+            assert Fraction(facts.open_at_risk_usd) == expected_up8(risk)
             assert facts.pending_entries == 1
             if not inverse and side is Side.BUY:
-                assert Fraction(facts.open_at_risk_usd) - Fraction("10.204") == Fraction("5.003")
+                baseline = Fraction(10) + Fraction(6, 10_000) * 190 + Fraction(2, 1000) * 90
+                assert Fraction(facts.open_at_risk_usd) - expected_up8(baseline) == Fraction(
+                    "5.003"
+                )
             assert cut.inputs.reservation_ledger.items == ()
 
     asyncio.run(scenario())
@@ -363,7 +394,12 @@ def test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rou
                 _ = pool.available_cash
             facts = f.account().guard(None).venues[VenueId.BINANCE]
             assert facts.equity_guard_usd == 20000
-            assert facts.open_at_risk_usd == D("16.88666667")
+            assert f.policy.ceilings.f_v[VenueId.BINANCE] == D("0.0006")
+            assert f.policy.ceilings.slippage_allowance == D("0.002")
+            expected_risk = 100 * (
+                Fraction(3000, 18_000) + 2 * Fraction(6, 10_000) + Fraction(2, 1000)
+            ) + (20_000 - 18_000) * (1 + Fraction(2, 1000))
+            assert Fraction(facts.open_at_risk_usd) == expected_up8(expected_risk)
             encoded = encode_financial(cut)
             assert_cash_metadata_refusals(encoded)
             payloads = [

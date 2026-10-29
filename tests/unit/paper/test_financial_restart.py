@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import sqlite3
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
@@ -14,6 +15,7 @@ from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.venue import PaperVenue
 from trader.adapters.paper.wire import PaperWire
 from trader.store.audit_db import AuditIntegrityError, AuditLog
+from trader.store.connection import WriterConnection
 from trader.store.repos.events import Outbox
 from trader.store.repos.paper import PaperRepository
 from trader_domain.clock import ClockOffsetEstimator, OffsetSample
@@ -220,11 +222,36 @@ def test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen(
         with financial_rig(tmp_path / kind) as f:
             await open_position(f)
             assert f.account().capture().fill_ids
-            f.r.owner.call(
-                lambda w: w.execute(
-                    "UPDATE event_outbox SET payload_json='{}' WHERE kind=?", (kind,)
-                )
-            )
+
+            def corrupt(writer: WriterConnection) -> None:
+                schema = writer.execute(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' "
+                    "AND name='event_outbox_no_update'"
+                ).fetchone()
+                assert schema is not None
+                definition = schema[0]
+                assert type(definition) is str
+                with writer.transaction():
+                    with pytest.raises(sqlite3.IntegrityError, match="append-only row"):
+                        writer.execute(
+                            "UPDATE event_outbox SET payload_json='{}' WHERE kind=?", (kind,)
+                        )
+                    # Existing E4 test-only media-fault pattern; production stays append-only.
+                    writer.execute("DROP TRIGGER event_outbox_no_update")
+                    try:
+                        writer.execute(
+                            "UPDATE event_outbox SET payload_json='{}' WHERE kind=?", (kind,)
+                        )
+                    finally:
+                        writer.execute(definition)
+                restored = writer.execute(
+                    "SELECT sql FROM sqlite_master WHERE type='trigger' "
+                    "AND name='event_outbox_no_update'"
+                ).fetchone()
+                assert restored is not None
+                assert restored[0] == definition
+
+            f.r.owner.call(corrupt)
             with pytest.raises(AuditIntegrityError):
                 f.account().capture()
             with pytest.raises(AuditIntegrityError):

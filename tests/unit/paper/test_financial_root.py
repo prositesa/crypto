@@ -415,7 +415,7 @@ def test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut(
     async def scenario() -> None:
         with financial_rig(tmp_path / "reservation") as f:
             await f.r.venue.balances(deadline_ns=DEADLINE)
-            req = order(f.r.settings.profiles[0])
+            req = order(f.r.settings.profiles[0], price="101")
             view = make_reservation(
                 quantity=D(1), margin=D(100), entry_price=D(101), stop_price=D(90)
             )

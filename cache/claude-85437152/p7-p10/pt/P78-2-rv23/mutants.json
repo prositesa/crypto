@@ -1,0 +1,821 @@
+[
+ {
+  "id": "T2-M61",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "(parts.hostname not in hosts, UrlRefusal.HOST),",
+  "new": "(False, UrlRefusal.HOST),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M61 L0 side: host allow-list removed in check_login_url"
+ },
+ {
+  "id": "T2-M68",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "r\"(?i)\\b(?:password|passphrase)\\b\"\n    \"|كلمة المرور\"\n    \"|كلمة السر\"",
+  "new": "r\"(?!x)x\"",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M68 L0 side: every _PASSWORD_PROMPT alternative emptied"
+ },
+ {
+  "id": "T2-endswith",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "(parts.hostname not in hosts, UrlRefusal.HOST),",
+  "new": "(not any((parts.hostname or '').endswith(h) for h in hosts), UrlRefusal.HOST),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "host equality changed to endswith"
+ },
+ {
+  "id": "T2-ar1",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    \"|كلمة المرور\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "Arabic alternative 1 removed"
+ },
+ {
+  "id": "T2-ar2",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    \"|كلمة السر\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "Arabic alternative 2 removed"
+ },
+ {
+  "id": "T3-claude-bittest",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    if view.mode != ACCOUNT_DIR_MODE:",
+  "new": "    if view.mode is None or view.mode & ACCOUNT_DIR_MODE != ACCOUNT_DIR_MODE:",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "account dir mode != changed to a bit test"
+ },
+ {
+  "id": "T3-claude-dirowner",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"",
+  "new": "    if False:\n        return \"account_dir_owner\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "account dir owner check removed"
+ },
+ {
+  "id": "T3-claude-authowner",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"",
+  "new": "    if False:\n        return \"auth_owner\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "auth file owner check removed"
+ },
+ {
+  "id": "T3-claude-dirsymlink",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    if view.is_symlink:\n        return \"account_dir_symlink\"",
+  "new": "    if False:\n        return \"account_dir_symlink\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "account dir symlink check removed"
+ },
+ {
+  "id": "T3-claude-authsymlink",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    if view.is_symlink:\n        return \"auth_symlink\"",
+  "new": "    if False:\n        return \"auth_symlink\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "auth symlink check removed"
+ },
+ {
+  "id": "T3-claude-0644",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400})",
+  "new": "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400, 0o644})",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "0644 auth file accepted"
+ },
+ {
+  "id": "T3-gemini-bittest",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    if view.mode != ACCOUNT_DIR_MODE:",
+  "new": "    if view.mode is None or view.mode & ACCOUNT_DIR_MODE != ACCOUNT_DIR_MODE:",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "account dir mode != changed to a bit test"
+ },
+ {
+  "id": "T3-gemini-dirowner",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"",
+  "new": "    if False:\n        return \"account_dir_owner\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "account dir owner check removed"
+ },
+ {
+  "id": "T3-gemini-authowner",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"",
+  "new": "    if False:\n        return \"auth_owner\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "auth file owner check removed"
+ },
+ {
+  "id": "T3-gemini-dirsymlink",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    if view.is_symlink:\n        return \"account_dir_symlink\"",
+  "new": "    if False:\n        return \"account_dir_symlink\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "account dir symlink check removed"
+ },
+ {
+  "id": "T3-gemini-authsymlink",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    if view.is_symlink:\n        return \"auth_symlink\"",
+  "new": "    if False:\n        return \"auth_symlink\"",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "auth symlink check removed"
+ },
+ {
+  "id": "T3-gemini-0644",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400})",
+  "new": "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400, 0o644})",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "0644 auth file accepted"
+ },
+ {
+  "id": "T6-M01",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):",
+  "new": "if stop is None and signal is None and _answered(spec, parse):",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M01 a non-zero exit with valid JSON is OK"
+ },
+ {
+  "id": "T6-M02",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE",
+  "new": "reading.final_ok = subtype == _SUCCESS_SUBTYPE",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M02 is_error ignored"
+ },
+ {
+  "id": "T6-M03",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if not seen:\n        reading.refuse(ParseFault.EMPTY, None)\n    elif reading.finals == 0:",
+  "new": "    if not seen:\n        reading.finals = 1\n        reading.final_ok = True\n        reading.init_seen = True\n        reading.structured_output_json = '{\"decision\":\"HOLD\"}'\n    elif reading.finals == 0:",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M03 empty claude output becomes a HOLD answer"
+ },
+ {
+  "id": "T6-M04",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if \"structured_output\" not in final:\n        return\n",
+  "new": "    if \"structured_output\" not in final:\n        text = final.get(\"result\", final.get(\"response\"))\n        if isinstance(text, str) and text.strip().startswith(\"{\"):\n            reading.structured_output_json = text.strip().splitlines()[0]\n        return\n",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M04 the result/response text parsed when structured_output is missing"
+ },
+ {
+  "id": "T6-M23a",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if parse.init_unreported:\n        return code_of(",
+  "new": "    if False:\n        return code_of(",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M23 init event lockdown fields not reported is ignored"
+ },
+ {
+  "id": "T6-M23b",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    extra_tools = [tool for tool in parse.tools if tool not in spec.lockdown_tools]",
+  "new": "    extra_tools: list[str] = []",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M23 init event tools list ignored"
+ },
+ {
+  "id": "T6-M27a",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    return None if method in ACCEPTED_AUTH_METHODS else BrainReason.AUTH_METHOD_REFUSED",
+  "new": "    return None if method in ACCEPTED_AUTH_METHODS | {\"api_key\"} else BrainReason.AUTH_METHOD_REFUSED",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M27 authMethod api_key accepted (status probe)"
+ },
+ {
+  "id": "T6-M27b",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if parse.api_key_source is not None and parse.api_key_source != _NO_KEY_SOURCE:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M27 apiKeySource in the init event ignored"
+ },
+ {
+  "id": "T6-M31",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "        r\"Server is temporarily limiting requests \\(not your usage limit\\)\",\n        BrainReason.SERVER_THROTTLED,",
+  "new": "        r\"Server is temporarily limiting requests \\(not your usage limit\\)\",\n        BrainReason.QUOTA_EXHAUSTED,",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M31 server throttle taken as QUOTA"
+ },
+ {
+  "id": "T6-M19",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "\"GOOGLE_APPLICATION_CREDENTIALS\", \"GH_TOKEN\", \"GITHUB_TOKEN\",",
+  "new": "\"GOOGLE_APPLICATION_CREDENTIALS\", \"GITHUB_TOKEN\",",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M19 GH_TOKEN allowed"
+ },
+ {
+  "id": "T6-M22",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "    \"{system_file}\",\n    \"--tools\",\n    \"\",\n    \"--disallowedTools\",",
+  "new": "    \"{system_file}\",\n    \"--disallowedTools\",",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M22 --tools \"\" dropped"
+ },
+ {
+  "id": "T6-M24c",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "        (\"DISABLE_AUTOUPDATER\", \"1\"),\n        (\"ENABLE_CLAUDEAI_MCP_SERVERS\", \"false\"),",
+  "new": "        (\"ENABLE_CLAUDEAI_MCP_SERVERS\", \"false\"),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M24 claude auto-update env removed"
+ },
+ {
+  "id": "T6-M24a",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "    env_required=((\"AGY_CLI_DISABLE_AUTO_UPDATE\", \"1\"),),",
+  "new": "    env_required=((\"AGY_CLI_DISABLE_AUTO_UPDATE\", \"0\"),),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M24 agy auto-update env value flipped"
+ },
+ {
+  "id": "T6-M28",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "CLAUDE_ARGV: Final[tuple[str, ...]] = (\n    \"-p\",",
+  "new": "CLAUDE_ARGV: Final[tuple[str, ...]] = (\n    \"-p\",\n    \"--bare\",",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M28 --bare added"
+ },
+ {
+  "id": "T6-M29",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "    upper = name.upper()\n    return (\n",
+  "new": "    upper = name.upper()\n    if upper == \"CLAUDE_CODE_OAUTH_TOKEN\":\n        return False\n    return (\n",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "M29 CLAUDE_CODE_OAUTH_TOKEN allowed"
+ },
+ {
+  "id": "R01-port",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "(port is not None and port != _HTTPS_PORT, UrlRefusal.PORT),",
+  "new": "(port is not None and port not in (_HTTPS_PORT, 8443), UrlRefusal.PORT),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "port 8443 accepted"
+ },
+ {
+  "id": "R02-userinfo",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "(\"@\" in parts.netloc, UrlRefusal.USERINFO),",
+  "new": "(False, UrlRefusal.USERINFO),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "userinfo check removed"
+ },
+ {
+  "id": "R03-scheme",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "(parts.scheme.lower() != _HTTPS, UrlRefusal.SCHEME),",
+  "new": "(parts.scheme.lower() not in (_HTTPS, \"http\"), UrlRefusal.SCHEME),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "http scheme accepted"
+ },
+ {
+  "id": "R04-url-when-refused",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "url=urls[0] if urls and refusal is None else None,",
+  "new": "url=urls[0] if urls else None,",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "URL handed out even when a URL on the screen was refused"
+ },
+ {
+  "id": "R05-no-break",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "            refused_host = _host_of(url)\n            break\n",
+  "new": "            refused_host = _host_of(url)\n",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "later URLs overwrite the first refusal"
+ },
+ {
+  "id": "R06-token-classes",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "_DIGIT.search(run) and _LOWER.search(run) and _UPPER.search(run)",
+  "new": "_LOWER.search(run) and _UPPER.search(run)",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "token-shaped run no longer needs a digit"
+ },
+ {
+  "id": "R07-urls-in-token",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        token_shaped=_token_shaped(rest),",
+  "new": "        token_shaped=_token_shaped(clean),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "URLs included in the token-shaped check"
+ },
+ {
+  "id": "R08-success-anchor",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "def _starts_line(patterns: Iterable[str], lines: Sequence[str]) -> bool:\n    return any(re.match(",
+  "new": "def _starts_line(patterns: Iterable[str], lines: Sequence[str]) -> bool:\n    return any(re.search(",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "success/paste detectors no longer anchored at line start"
+ },
+ {
+  "id": "R09-anc-special",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "view.mode & (ANCESTOR_WRITABLE | SPECIAL_MODE_BITS)",
+  "new": "view.mode & ANCESTOR_WRITABLE",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "claude ancestor setuid/sticky bits accepted"
+ },
+ {
+  "id": "R10-anc-exec",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "        or not view.mode & execute\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "claude ancestor traverse bit not required"
+ },
+ {
+  "id": "R11-anc-exec-owner",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "execute = OWNER_EXECUTE if view.uid == uid else OTHER_EXECUTE",
+  "new": "execute = OWNER_EXECUTE",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "root-owned ancestor checked for owner-execute only"
+ },
+ {
+  "id": "R12-cfgdir",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": " or env.get(\"CLAUDE_CONFIG_DIR\") != f\"{home}/.claude\":",
+  "new": ":",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "CLAUDE_CONFIG_DIR not checked"
+ },
+ {
+  "id": "R13-toggles",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    if any(env.get(name) != value for name, value in STATIC_ENV):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "static toggles not checked"
+ },
+ {
+  "id": "R14-home-skip",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    for directory in (home, home / ACCOUNT_DIR_NAME):",
+  "new": "    for directory in (home / ACCOUNT_DIR_NAME,):",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "account home itself not checked"
+ },
+ {
+  "id": "R15-uid0",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    if type(uid) is not int or uid <= ROOT_UID:",
+  "new": "    if type(uid) is not int or uid < ROOT_UID:",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "claude uid 0 accepted"
+ },
+ {
+  "id": "R16-dotdot",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "        or \"..\" in home.parts\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "home with .. accepted"
+ },
+ {
+  "id": "R17-env-order",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "old": "    refusal = environment_refusal(home, env)\n    if refusal is not None:\n        return refusal\n    for ancestor",
+  "new": "    for ancestor",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "environment check skipped in call_refusal"
+ },
+ {
+  "id": "R18-merge-overwrite",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    merged = dict(existing)\n    merged.update(SETTINGS_OVERRIDES)",
+  "new": "    merged = dict(SETTINGS_OVERRIDES)\n    merged.update(existing)",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "user settings win over the overrides"
+ },
+ {
+  "id": "R19-settings-type",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "        if type(value) is not type(expected) or value != expected:",
+  "new": "        if value != expected:",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "integer 0 accepted as boolean false"
+ },
+ {
+  "id": "R20-settings-key",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    if any(type(key) is not str for key in existing):\n        raise",
+  "new": "    if False:\n        raise",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "non-string settings key accepted"
+ },
+ {
+  "id": "R21-gem-dir2",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "old": "    for part in ACCOUNT_DIR_PARTS:",
+  "new": "    for part in ACCOUNT_DIR_PARTS[:1]:",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "gemini antigravity-cli dir not checked"
+ },
+ {
+  "id": "R22-env-prefix-xdg",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "    \"XDG_\",\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "XDG_ prefix no longer forbidden (R4 oracle)"
+ },
+ {
+  "id": "R23-env-upper",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "    upper = name.upper()\n    return (\n",
+  "new": "    upper = name\n    return (\n",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "env name compared case-sensitively (R4 oracle)"
+ },
+ {
+  "id": "R24-output-limit",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        RunnerStop.OUTPUT_LIMIT: BrainReason.OUTPUT_TOO_LARGE,",
+  "new": "        RunnerStop.OUTPUT_LIMIT: BrainReason.CLI_ERROR,",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "output cap stop mapped to CLI_ERROR"
+ },
+ {
+  "id": "R25-status-api",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if api is not None and api != _FIRST_PARTY:\n        return BrainReason.AUTH_METHOD_REFUSED",
+  "new": "    if False:\n        return BrainReason.AUTH_METHOD_REFUSED",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "third-party apiProvider accepted in status"
+ },
+ {
+  "id": "R26-version",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if parse.cli_version is not None and parse.cli_version != spec.version_pin:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "init-event CLI version not compared (M26 L0 side)"
+ },
+ {
+  "id": "R27-lockdown-tooluse",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    used = [tool for tool in parse.tool_uses if tool not in spec.lockdown_tools]",
+  "new": "    used: list[str] = []",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/brain/test_outputs.py",
+   "-k",
+   "not owned_s09 and not controlled_non_events and not documented"
+  ],
+  "desc": "tool_use during the call ignored"
+ }
+]

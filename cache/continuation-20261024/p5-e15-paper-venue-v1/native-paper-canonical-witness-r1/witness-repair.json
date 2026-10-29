@@ -1,0 +1,26 @@
+{
+  "status": "NEW_WITNESS_CANONICAL_API_REPAIR_STATIC_GREEN",
+  "file": "tests/unit/risk/test_paper_native_inputs.py",
+  "before_sha256": "d4d8e003caeded09c60b764fb30174150140507352f9ff14b9d7941db96d9b28",
+  "after_sha256": "fd8daf42d7944d2b9cab5807e860f2081a6ba25bf83545dc635d28ace387e88f",
+  "literal_before": "RiskInputs.model_validate_json(inputs.model_dump_json(), strict=True)",
+  "literal_after": "RiskInputs.model_validate_json(canonical_json(inputs.model_dump(exclude_computed_fields=True, warnings=\"error\")), strict=True)",
+  "original_api": "risk_records.canonical_json -> plain finiteDecimal -> contract_family.decimal_text (plain noexponent); RiskInputs.canonical_snapshot Pythonmodeldump normalform kept",
+  "logs": [
+    {
+      "kind": "ruff_failed_witness_only",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_failed_witness_only",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "production_edits": false,
+  "functional": false,
+  "native": false
+}

@@ -150,3 +150,90 @@
 ........................................................................ [ 86%]
 ........................................................................ [ 87%]
 ........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+________________ test_verifier_uses_no_risk_calculation_imports ________________
+
+    def test_verifier_uses_no_risk_calculation_imports() -> None:
+        source = PROJECT_ROOT / "src/trader_domain/risk_verify.py"
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+        permitted = {
+            "risk_evaluate": {"DerivedInputs", "EvaluationPolicy"},
+            "risk_inputs": {
+                "AccountState",
+                "CanaryOtherVenues",
+                "CanarySource",
+                "CoinMatch",
+                "GuardSource",
+                "MarketFacts",
+                "ReconciliationStatus",
+                "TradeOutcome",
+                "VenueStateName",
+                "PoolBalance",
+                "BracketBasis",
+                "BracketSource",
+                "BracketTable",
+                "BracketTier",
+                "InstrumentRiskSpec",
+                "RiskInputs",
+                "SettlementPool",
+            },
+            "risk_intent": {
+                "IntentAction",
+                "IntentEffect",
+                "IntentOrigin",
+                "OrderKind",
+                "RiskBook",
+                "TradeIntent",
+            },
+            "risk_limits": {"RiskLimitSet"},
+            "risk_ports": {"GateAnswer"},
+            "risk_sizing": {"KellyPhase"},
+            "risk_state": {"RiskState", "StateStatus"},
+            "risk_verdict": {"VerdictDecision"},
+        }
+        imports = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            and node.module is not None
+            and node.module.startswith("trader_domain.risk_")
+        ]
+        assert imports
+        for node in imports:
+            assert node.module is not None
+            names = permitted[node.module.rsplit(".", 1)[-1]]
+>           assert {alias.name for alias in node.names} <= names
+E           AssertionError: assert {'InstrumentRiskSpec', 'BracketTable', 'AccountState', 'PoolBalance', 'CanarySource', 'BracketSource', 'CoinMatch', 'LiquidityFacts', 'BracketTier', 'TradeOutcome', 'VenueStateName', 'ReconciliationStatus', 'GuardSource', 'BracketBasis', 'RiskInputs', 'CanaryOtherVenues', 'SettlementPool'} <= {'InstrumentRiskSpec', 'BracketTable', 'AccountState', 'CanarySource', 'TradeOutcome', 'GuardSource', 'BracketBasis', 'SettlementPool', 'RiskInputs', 'PoolBalance', 'CoinMatch', 'BracketSource', 'BracketTier', 'VenueStateName', 'ReconciliationStatus', 'MarketFacts', 'CanaryOtherVenues'}
+E             
+E             Extra items in the left set:
+E             'LiquidityFacts'
+
+tests/unit/risk/test_verify_independence.py:496: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T10:53:07.449387+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 375480, "steps": {"snapshot": {"exit": 0, "seconds": 19.5, "tail": "{\"files\": 1566, \"directories\": 161, \"skipped\": 0}", "files": 1566, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2711.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 12233}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports", "kind": "failed", "fingerprint": "475bba74f666c9d196fe54be7132dafbbf08ac87eeadf894824dec9ce1d63531", "lines": ["E           AssertionError: assert {'InstrumentRiskSpec', 'BracketTable', 'AccountState', 'PoolBalance', 'CanarySource', 'BracketSource', 'CoinMatch', 'LiquidityFacts', 'BracketTier', 'TradeOutcome', 'VenueStateName', 'ReconciliationStatus', 'GuardSource', 'BracketBasis', 'RiskInputs', 'CanaryOtherVenues', 'SettlementPool'} <= {'InstrumentRiskSpec', 'BracketTable', 'AccountState', 'CanarySource', ", "E", "E             Extra items in the left set:", "E             'LiquidityFacts'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports
+RED P10-2-OP2-broad: pytest-B: 2 finding(s)

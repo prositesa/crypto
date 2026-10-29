@@ -1,0 +1,70 @@
+{
+  "status": "AUTHOR_EXACT_TEST_JSON_ROUNDTRIP_FIX_STATIC_GREEN_FUNCTIONAL_UNRUN",
+  "file": "tests/unit/risk/test_paper_native_boundaries.py",
+  "preimage_sha256": "eef89a239dfb66192449084e20b1a62a68244d21f30aa98363c1b0b9a0f1f7f2",
+  "source_sha256": "ae30a7a5531e4bf60f93f6894a52208ce431ff68c94cc2c59e1e2b1ea6ce5200",
+  "change": "Only canonical_json import and original canonical encoder on inputs.model_dump(exclude_computed_fields=True,warnings=error) replacing Pydantic default exponent-string serializer; explicit strict JSON decoder retained.",
+  "whole_module_AST_inverse": true,
+  "six_cases_original_payload_assert_expected_ASTs_otherwise_held": true,
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "owned source stdin",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-boundary-test-v1\\roundtrip-json-repair-v1\\mypy-cache",
+        "tests/unit/risk/test_paper_native_boundaries.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "product_Git_HANDOFF_edits": 0,
+  "functional_or_native_runs": 0,
+  "whole_strict_replay": 0,
+  "prior_author_receipt_preserved": "author-source-static-qualified.json; simpler equivalent wrapper was not functionally run or reviewed before explicit declared-fields/warnings strict alignment",
+  "next": "Source quiet; Root reviews own test delta and performs integrated control window."
+}

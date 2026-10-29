@@ -1,0 +1,69 @@
+{
+  "status": "AUTHOR_TEST_DELTA_STATIC_READY_FUNCTIONAL_UNRUN",
+  "file": "tests/unit/risk/test_paper_native_boundaries.py",
+  "preimage_sha256": "eef89a239dfb66192449084e20b1a62a68244d21f30aa98363c1b0b9a0f1f7f2",
+  "source_sha256": "9fd4ffc3b12b5f44e5e3c43ff2aff35ab6c5810d28783e977f2143cd57005ca6",
+  "exact_delta": "One existing canonical_json import + one model_validate_json(canonical_json(inputs),strict=True) call replacing Pydantic exponent-producing model_dump_json; all six test/assert/payload/expected/param ASTs otherwise exact by inverse.",
+  "API": "risk_records.canonical_json calls plain(value): Decimal -> original contract_family.decimal_text fixed notation, then sole canonical_bytes. Existing canonical_snapshot remains same typed Python revalidation. No REAL40/regex/source/math change.",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "owned source via supported stdin",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-boundary-test-v1\\roundtrip-json-repair-v1\\mypy-cache",
+        "tests/unit/risk/test_paper_native_boundaries.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "whole_module_AST_inverse": true,
+  "source_Git_HANDOFF_or_native_changes": 0,
+  "functional_replays": 0,
+  "whole_strict_replay": 0,
+  "next": "Root reviews own test delta; source quiet for integrated control window."
+}

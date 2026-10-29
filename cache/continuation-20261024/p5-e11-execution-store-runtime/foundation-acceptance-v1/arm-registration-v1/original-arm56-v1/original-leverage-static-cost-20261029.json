@@ -1,0 +1,72 @@
+{
+  "status": "READ_ONLY_ORIGINAL_LEVERAGE_COST_MAP_PARTIAL_NO_EXECUTION_PROPOSAL_RELEASE",
+  "source_current": "d1ffd5caf04b4df741fb5d0a23f1eb5a9f4ed09d",
+  "original_failure": {
+    "result": "d7d592ad",
+    "observation": "615164241483d04349c448a6063221d976e76bd82ec1208cc4b0737d42da489b",
+    "stock_timeout_s": 5400,
+    "exit": 137,
+    "formalpassed": "UNAVAILABLE",
+    "active_native_Risk_math": "notproven deadlock"
+  },
+  "all9_risk_math_and_native_fixture_inputs_exact_old_e589": true,
+  "pins": {
+    "src/trader_domain/risk_evaluate.py": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+    "src/trader_domain/risk_book.py": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47",
+    "src/trader_domain/risk_replay.py": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+    "src/trader/risk/cash.py": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+    "src/trader/risk/reservations.py": "32d9e2f8bc851d3495a8a9f166bbaae2a802900563e4874c3e869b55d99eefe7",
+    "src/trader/risk/durable_state.py": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+    "src/trader/store/repos/risk_publication.py": "28eb958c2d07284f5f4694b99fa0010e5ab880c9a3bc13a2fbc35c611ffce9c8",
+    "tests/unit/execution/test_reservations_handoff.py": "84ccee96a075cf71f37f0433ff6de09699a4e227a175ce399f3785d922afc9c1",
+    "tests/unit/execution/test_native_oms_outcome.py": "7a5b31bfadfd86352d11e83918e88b7beadd0f77b41978bee96dc6cf82d090c5"
+  },
+  "static_facts": [
+    {
+      "path": "risk_evaluate._Context.search:3664",
+      "fact": "enumeratesallallowedleveragelevels; None request preservesglobal/family/boundmax5; no skippedlevelsproposed"
+    },
+    {
+      "path": "risk_evaluate._sized_at:3694",
+      "fact": "eachlevelcomputesnativecaps thenvenuefence/liquidationbinarysearch; no modelortradeguardbypass"
+    },
+    {
+      "path": "risk_book.cap_candidate:1334",
+      "fact": "calls candidate_unit ->_unit_stress_and_margin andcalls samekernel againfor exactUnitUses; roundedExposurecannotreplaceexactFractionuses"
+    },
+    {
+      "path": "risk.cash._derive:146",
+      "fact": "publicv2 replay andreservation_spec_from_context eachrevalidatecanonicaloriginals; repeatedfullreplayisactualcostpath, notdeadlockproof andnotremovablewithoutdesignqualification"
+    },
+    {
+      "path": "durable_state.decode_state:268",
+      "fact": "strictTypeAdapter invokesCashContext postinit/fromstoredoriginals beforeindependentvalidate+byteparity; originalSQLpublication decodesproposed/prior snapshots"
+    }
+  ],
+  "smallest_local_arithmetic_candidate": {
+    "scope": "PROPOSAL_ONLY onefunction src/trader_domain/risk_book.py::_unit_stress_and_margin",
+    "source_AST_sha256": "34226da291e0798e588b5edfd7031184dfa20272d0e6b08249396e8058ec39eb",
+    "change": "Retainallguardcalls/formulas/levels; bindprivate local margin=size/lever once afteroriginalsize/movevalidated andusebothisolatedmin andreturnedmargin. No cache/trust/bypass/floats/rounding/fixtures/leveragechange.",
+    "bounded_effect": "EliminatesoneidenticalFractiondivisionperisolatedkernelcall; duplicatedkernelstillcalledtwicepercapcandidate. No evidenceitmateriallyreduces90minuteQEMUdeadline; notsufficienttojustifyanotherARMcyclealone.",
+    "equivalence_risk": "ProveexactnativeFraction/intlocaltypesandnonzero_positivelever; preserveallfailureguardorder, exactreturntype/value, isolated/crossed/rebate/inversegoldens. No sourceclaimmade."
+  },
+  "bigger_option_not_qualified": "Shareexactpurecandidatefactsbetweencandidate_unitandcap_candidatewithoutusingroundedExposure; requiresfiniteextrahelper/APIvalidation-orderreview. Notimplemented/recommendedfornativeyet.",
+  "existing_witnesses_not_replayed": [
+    "tests/unit/risk/test_book.py::test_a_crossed_candidate_has_its_full_stress_move",
+    "tests/unit/risk/test_book.py::test_the_total_stress_and_pool_rows_do_not_depend_on_the_candidate_leverage",
+    "tests/unit/risk/test_book.py::test_the_total_stress_cap_holds_whatever_leverage_is_chosen_after_it",
+    "tests/unit/risk/test_book.py::test_a_taker_rebate_never_lowers_risk_or_stress",
+    "tests/unit/risk/test_cash_pool_cost.py::test_inverse_native_coin_is_rounded_per_unit_before_usd_and_quantity_scaling"
+  ],
+  "future_failing_node": {
+    "selector": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+    "literal_cases": [
+      "False",
+      "True"
+    ],
+    "actual_timedout_paramID": "NOTREPORTED; do notinventcasecredit"
+  },
+  "user_L1": "REJECTED_NEVER_APPLIED",
+  "next": "No furthernative/profiling/full/ARM untilconcretereview+userdecision. PreservepartialmapwhilepriorityPR40rawauditproceeds.",
+  "native_processes": 0
+}

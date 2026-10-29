@@ -1,0 +1,62 @@
+{
+  "status": "ROOT3_GAP_HISTORY_SOURCE_STATIC_GREEN_NATIVE0",
+  "utc": "2026-10-29T00:37:28.080123+00:00",
+  "claim_sha256": "0d11e791a990ff6f932c27225f5276fb85dae36111430db98a27bbe5bb764d40",
+  "branch_claim_publish": "dfca313e9485eb9f8e51f73c556b8761c72cf785",
+  "source_pins": {
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+    "src/trader/adapters/paper/gap_replay.py": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+    "tests/unit/paper/test_gap_replay.py": "dd79edffa74cfb65191ba3aebbe35cfabf04b21a6ef850dfbfcac61cc7cda310"
+  },
+  "static_receipt_sha256": "5577bf7812a519a8babc724eafcdf6688e53257f115f386f1b128a4091817535",
+  "selectors": [
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_gap_history_uses_both_original_unsigned_reads_and_real_shared_budget",
+      "cases": 2,
+      "AST_sha256": "22897365bb26f909273d1e9cc2d882f0d58c3afe4cdc8944425f922e3288a19c"
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_gap_history_pages_backwards_without_skipping_the_boundary_minute",
+      "cases": 1,
+      "AST_sha256": "eb8c6f85d71412f0137ae057ba52008d517b981e71954900edcc10ba779765a6"
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_empty_gap_window_needs_no_transport_or_budget",
+      "cases": 1,
+      "AST_sha256": "397268adf9f3f58bba83d97dcd2595cffdd125c3ba2ec98fbb128a660474730d"
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_non_native_negative_or_partial_minute_range_is_refused",
+      "cases": 4,
+      "AST_sha256": "b4b21c2f01874e8dd36d63f6c7fc9a1ca9272ca0cb31934da240e0da68f521fa"
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_missing_contract_minute_never_becomes_a_shortened_success_or_mark_retry",
+      "cases": 1,
+      "AST_sha256": "ceae296fcadfe786bd64a5f1184259a426c8683b282e923b7e3022a721b96230"
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_missing_mark_history_does_not_use_contract_prices_or_invent_mark_volume",
+      "cases": 1,
+      "AST_sha256": "da9bcfea14f49ab39df324835b5336a27fe3b1310df591e041c06abd04e4b21f"
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_forming_mark_bar_at_owned_uncertainty_cut_remains_unavailable",
+      "cases": 1,
+      "AST_sha256": "865f2fd2c3d07af291cbe384ca2342c20137a071dc03f77e332f06d64ebe6aaa"
+    },
+    {
+      "selector": "tests/unit/paper/test_gap_replay.py::test_final_aligned_history_rejects_regression_and_a_detached_changed_bar",
+      "cases": 1,
+      "AST_sha256": "70705b4acd0ce9955f0473fb8009cb6b56744cb6c17bed54fa2401e8a3385a0d"
+    }
+  ],
+  "literal_native_cases": 12,
+  "source_fields": "Whole-minute half-open range, distinct exactnativecontract/mark OHLC bars andcompletealignedwindow; no financialready/fill authority.",
+  "real_GET_path": "Injected L0existing reads,499backpages/endTime/nativepageidentity/ownedclosedcuts/sharedWeightBudget/error mapping; no retry/shortenedwindow/contract-as-mark/markvolume/depth fabrication.",
+  "Root_existing_product_files_edited": 0,
+  "native_runs": 0,
+  "prior_failures": "Staticcomplexity/Errorname/lineformat held, refactorednewscopeonly. Ruffatomic-write accessdenied held; supportedstdinformat/Pythonbytewrites, no ACL/rulechange. Host literal_eval refused enumattribute values; corrected only literalouterlist length count without imports/evaluation.",
+  "scope_limits": "Inputsupplieronly; nativeadversegapmatching/gap_replayfillmarker/funding/atomicsettlement/servicewiring/wholeE15/P5 stillOPEN.",
+  "next": "Scopedownercommit exactRoot3+Handoff excluding financialWIP, frozenGitarchive beforefirstnew12originalstocknative."
+}

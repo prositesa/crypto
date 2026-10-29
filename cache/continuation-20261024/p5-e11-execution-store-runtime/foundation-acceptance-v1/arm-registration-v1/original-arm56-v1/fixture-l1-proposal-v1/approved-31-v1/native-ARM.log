@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors
+ERROR: found no collectors for /work/tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors
+
+
+==================================== ERRORS ====================================
+_______ ERROR collecting tests/unit/execution/test_native_oms_outcome.py _______
+ImportError while importing test module '/work/tests/unit/execution/test_native_oms_outcome.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/execution/test_native_oms_outcome.py:17: in <module>
+    from tests.unit.execution.test_native_tx1 import dispatch_data, publication
+tests/unit/execution/test_native_tx1.py:15: in <module>
+    from tests.unit.execution.test_reservations_handoff import (
+tests/unit/execution/test_reservations_handoff.py:44: in <module>
+    from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
+src/trader/store/repos/risk_publication.py:24: in <module>
+    from trader.store.repos.execution import IntentRepository
+src/trader/store/repos/execution.py:43: in <module>
+    from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
+E   ImportError: cannot import name 'FinancialPublication' from partially initialized module 'trader.store.repos.risk_publication' (most likely due to a circular import) (/work/src/trader/store/repos/risk_publication.py)
+=========================== short test summary info ============================
+ERROR tests/unit/execution/test_native_oms_outcome.py
+1 error in 37.91s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T02:56:15.200175+00:00", "machine": "aarch64", "python": "3.14.8", "max_rss_kib": 178636, "steps": {"snapshot": {"exit": 0, "seconds": 35.2, "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}", "files": 1702, "directories": 167, "skipped": 0}, "install": {"exit": 0, "seconds": 34.1, "tail": ""}, "pytest-B": {"exit": 4, "seconds": 68.6, "tail": "", "report": {"exit_status": 4, "outcomes": {"collect": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_oms_outcome.py", "kind": "collect", "fingerprint": "7f17db5de6db0c4f677abbd9968f7b9017f1d408602acee5cc8c96762591cc65", "lines": ["E   ImportError: cannot import name 'FinancialPublication' from partially initialized module 'trader.store.repos.risk_publication' (most likely due to a circular import) (/work/src/trader/store/repos/risk_publication.py)"]}], "skips": {}}}}}

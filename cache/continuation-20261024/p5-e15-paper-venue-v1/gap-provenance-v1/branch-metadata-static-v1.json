@@ -1,0 +1,50 @@
+{
+  "status": "METADATA_STATIC_ONLY_NATIVE0",
+  "pins": {
+    "tests/architecture/rules/exec_static.py": "0015e74685d2a06a5b1e45ed1e4c74dbfd1f42bd82c799afbaed08b5ea4ab372",
+    "tests/architecture/test_exec_static.py": "b37066ee0fabe0700ac56315002dce78381a87ab1c5e1bf62814b5f1b6a35276"
+  },
+  "results": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\gap-provenance-v1\\mypy-e0",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/test_exec_static.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

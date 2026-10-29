@@ -1,0 +1,49 @@
+{
+  "name": "trader-linux-slot-2",
+  "exit_code": 1,
+  "timed_out": false,
+  "result": {
+    "started_utc": "2026-10-29T02:56:15.200175+00:00",
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "max_rss_kib": 178636,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 35.2,
+        "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}",
+        "files": 1702,
+        "directories": 167,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 34.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 4,
+        "seconds": 68.6,
+        "tail": "",
+        "report": {
+          "exit_status": 4,
+          "outcomes": {
+            "collect": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/execution/test_native_oms_outcome.py",
+              "kind": "collect",
+              "fingerprint": "7f17db5de6db0c4f677abbd9968f7b9017f1d408602acee5cc8c96762591cc65",
+              "lines": [
+                "E   ImportError: cannot import name 'FinancialPublication' from partially initialized module 'trader.store.repos.risk_publication' (most likely due to a circular import) (/work/src/trader/store/repos/risk_publication.py)"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  }
+}

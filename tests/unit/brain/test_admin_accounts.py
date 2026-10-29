@@ -29,7 +29,7 @@ from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
 from trader_domain.brain_records import (
     AdminVerb,
     AiDispatchRecord,
-    BrainAdminRecord,
+    BrainAdminRecordV2,
     ProviderBookState,
     ProviderStateRecord,
     SecurityEventKind,
@@ -157,6 +157,7 @@ class OrderedChannel(Channel):
         expected = {
             LinkVerb.SIGNIN_START: AdminVerb.SIGNIN_START,
             LinkVerb.SIGNIN_CODE: AdminVerb.SIGNIN_CODE,
+            LinkVerb.SIGNIN_CANCEL: AdminVerb.SIGNIN_CANCEL,
             LinkVerb.SIGNOUT: AdminVerb.ACCOUNT_SIGNOUT,
         }.get(frame.verb)
         if expected is not None:
@@ -182,10 +183,18 @@ def test_add_mints_content_account_records_terms_shown_then_new_state(tmp_path: 
         assert reply.account_id == accounts.account_id_of(P, tip)
         entries = journal.replay()
         record = entries[-2].record
-        assert type(record) is BrainAdminRecord
-        assert record.verb is AdminVerb.ACCOUNT_ADD
+        # The vendor plan of each account lives in the brain journal (record version2).
+        assert type(record) is BrainAdminRecordV2
+        assert (record.verb, record.plan) == (AdminVerb.ACCOUNT_ADD, VendorPlan.CLAUDE_PRO)
         assert record.terms_status is TermsStatus.NOT_ALLOWED
         assert record.account_id == reply.account_id
+        added = book(journal).account(P, reply.account_id)
+        assert added is not None
+        assert (added.plan, added.terms_status, added.added_hash) == (
+            VendorPlan.CLAUDE_PRO,
+            TermsStatus.NOT_ALLOWED,
+            entries[-2].record_hash,
+        )
         assert entries[-2].record_hash == reply.journal_hash
         assert record.before_sha256 != record.after_sha256
         assert record.after_sha256 == reply.accounts_sha256 == book(journal).digest()
@@ -497,6 +506,17 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     runtime_source = (SRC / "trader/agent/brain/runtime.py").read_text(encoding="utf-8")
     for forbidden in ("BrainAdminRecord", "SwitchReason", "ACCOUNT_ACTIVATE"):
         assert forbidden not in runtime_source
+    # Version2 is brain.account.add only (its record validator); one writer, one reader.
+    version2 = {
+        path.relative_to(SRC).as_posix()
+        for path in SRC.rglob("*.py")
+        if "BrainAdminRecordV2" in path.read_text(encoding="utf-8")
+    }
+    assert version2 == {
+        "trader_domain/brain_records.py",
+        "trader/agent/brain/accounts.py",
+        service,
+    }
 
 
 # --- sign-in relay (M62) --------------------------------------------------------------------------

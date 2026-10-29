@@ -6,7 +6,10 @@ BRAIN_ADMIN is durable before the file and in-memory effect. A missing, stale,
 tampered or uncertain materialization refuses rather than inventing a replay.
 B7 account/sign-in actions follow the same order: every check is pure and runs
 first, then the fsynced BRAIN_ADMIN record, then the effect (journal state, relay).
-Only brain.provider.enable writes true, after the terms/account/model checks.
+Every account-scoped record carries the terms chip shown for that account's plan;
+brain.account.add journals the plan itself (record version2).
+Only brain.provider.enable writes true, after the terms/account/model checks, and
+no brain.roles.set may leave an enabled provider without its forecaster model.
 brain.test (canary contract absent from L0/runner), brain.cli.activate (B10
 release owner) and the B8/B11 read views remain explicit unavailable capabilities.
 """
@@ -59,6 +62,7 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
     BrainAdminRecord,
+    BrainAdminRecordV2,
     ProviderBookState,
     SwitchReason,
     read_entry,
@@ -69,6 +73,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from pathlib import Path
 
+    from trader.agent.brain.accounts import AccountRow
     from trader.config.registry import AnyKey, Key, Registry
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -96,6 +101,8 @@ _GENERIC_ACTIONS = frozenset(
         AdminVerb.SIGNIN_CANCEL,
     }
 )
+# Settings verbs after which an enabled provider must still name its forecaster model.
+_MODEL_BOUND = frozenset({AdminVerb.PROVIDER_ENABLE, AdminVerb.ROLES_SET})
 _SWITCH_TARGET_STATES = frozenset({ProviderBookState.OK, ProviderBookState.OK_WARN})
 _UNUSABLE_STATES = frozenset(
     {ProviderBookState.DISABLED, ProviderBookState.NOT_INSTALLED, ProviderBookState.UNAVAILABLE}
@@ -631,6 +638,17 @@ class SettingsFile:
             os.close(fd)
 
 
+def _shown_terms(row: AccountRow) -> TermsStatus | None:
+    """The terms chip the portal shows for this account now: its plan's register row.
+
+    A version1 add journaled no plan, and a plan the register no longer lists has no
+    row: what was shown at the add is then all there is (brain.provider.enable refuses
+    that second case itself). Shown, never a gate on its value (AP-40).
+    """
+    register = None if row.plan is None else terms_of(row.provider_id, row.plan)
+    return row.terms_status if register is None else register.status
+
+
 class BrainAdmin:
     """Synchronous event-loop transaction: native portal listener is its sole IPC caller."""
 
@@ -735,8 +753,13 @@ class BrainAdmin:
         account, terms = None, None
         if native.verb is AdminVerb.PROVIDER_ENABLE and native.provider_id is not None:
             account, terms = self._enable_terms(native.provider_id)
-            if (native.provider_id, "forecaster") not in models:
-                raise ActionRefusedError("MODEL_REQUIRED")
+        if (
+            native.verb in _MODEL_BOUND
+            and native.provider_id in policy.enabled
+            and (native.provider_id, "forecaster") not in models
+        ):
+            # Section 5.4: set before enable, and never unset while enabled.
+            raise ActionRefusedError("MODEL_REQUIRED")
         record = BrainAdminRecord(
             at_utc_ns=self._runtime.clock.now_utc_ns(),
             verb=native.verb,
@@ -758,18 +781,24 @@ class BrainAdmin:
         return self._state(native.request_id, version=native.v, applied=True)
 
     def _enable_terms(self, provider: ProviderId) -> tuple[str, TermsStatus]:
-        """The terms chip of the active account's plan, as shown when it was added.
+        """The terms chip of the active account's plan, read from the register NOW.
 
-        A provider whose active account has no register row recorded (no account,
-        a legacy activation without brain.account.add, a removed account) cannot be
-        enabled (brain plan B7). The chip is shown, never a gate on its value (AP-40).
+        A provider whose active account has no register row (no account, a legacy
+        activation without brain.account.add, a removed account, a plan the register
+        no longer lists) cannot be enabled (brain plan B7). The chip is shown, never
+        a gate on its value (AP-40).
         """
         book = AccountBook.of(self._runtime.journal)
         active = book.current(provider, self._runtime.clock.now_utc_ns())
         row = None if active is None else book.account(provider, active.account_id)
         if row is None or row.removed_utc_ns is not None or row.terms_status is None:
             raise ActionRefusedError("TERMS_RECORD_REQUIRED")
-        return row.account_id, row.terms_status
+        if row.plan is not None and terms_of(provider, row.plan) is None:
+            raise ActionRefusedError("TERMS_RECORD_REQUIRED")
+        shown = _shown_terms(row)
+        if shown is None:
+            raise ActionRefusedError("TERMS_RECORD_REQUIRED")
+        return row.account_id, shown
 
     def _action_reply(
         self,
@@ -816,6 +845,7 @@ class BrainAdmin:
         row = book.account(provider, account)
         if row is None or row.removed_utc_ns is not None:
             raise ActionRefusedError("ACCOUNT_REFUSED")
+        terms = _shown_terms(row)
         if native.verb is AdminVerb.ACCOUNT_REMOVE:
             # The history stays forever; an account in effect or waiting cannot leave.
             bound = (book.current(provider, now), book.waiting(provider, now))
@@ -826,7 +856,7 @@ class BrainAdmin:
         elif native.verb is AdminVerb.SIGNIN_START:
             runtime.check_signin_start(provider)
             session_id = signin_session_id_of(provider, account, runtime.journal.tip)
-        return account, None, session_id
+        return account, terms, session_id
 
     def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:
         if native.verb is AdminVerb.ACCOUNT_ACTIVATE:
@@ -838,7 +868,7 @@ class BrainAdmin:
         now = runtime.clock.now_utc_ns()
         book = AccountBook.of(runtime.journal)
         account, terms, session_id = self._action_target(native, book, now)
-        candidate = BrainAdminRecord(
+        candidate: BrainAdminRecord | BrainAdminRecordV2 = BrainAdminRecord(
             at_utc_ns=now,
             verb=native.verb,
             actor="HUMAN",
@@ -851,13 +881,19 @@ class BrainAdmin:
             switch_reason=None,
             code_chars=None,
         )
+        if native.verb is AdminVerb.ACCOUNT_ADD:
+            # The vendor plan of each account lives in the brain journal (brain plan B0).
+            candidate = BrainAdminRecordV2.model_validate(
+                {**candidate.model_dump(mode="python", exclude={"kind", "v"}), "plan": native.plan},
+                strict=True,
+            )
         record = candidate.model_copy(
             update={
                 "before_sha256": book.digest(),
                 "after_sha256": book.with_record(candidate).digest(),
             }
         )
-        entry = runtime.journal.append(BrainAdminRecord.model_validate(record.body(), strict=True))
+        entry = runtime.journal.append(type(record).model_validate(record.body(), strict=True))
         # Effects only after the durable record; each is synchronous on this event loop.
         if native.verb is AdminVerb.ACCOUNT_ADD:
             runtime.set_account_state(provider, account, ProviderBookState.NEW)
@@ -915,7 +951,7 @@ class BrainAdmin:
             account_id=account,
             before_sha256=GENESIS_HASH,
             after_sha256=GENESIS_HASH,
-            terms_status=row.terms_status,
+            terms_status=_shown_terms(row),
             switch_reason=reason,
             code_chars=None,
         )
@@ -944,7 +980,11 @@ class BrainAdmin:
         self._files.check()
         runtime, provider = self._runtime, native.provider_id
         account = runtime.check_signin_code(provider, native.session_id, native.code)
-        digest = AccountBook.of(runtime.journal).digest()
+        book = AccountBook.of(runtime.journal)
+        row = book.account(provider, account)
+        if row is None or row.removed_utc_ns is not None:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        digest = book.digest()
         entry = runtime.journal.append(
             BrainAdminRecord(
                 at_utc_ns=runtime.clock.now_utc_ns(),
@@ -955,7 +995,7 @@ class BrainAdmin:
                 account_id=account,
                 before_sha256=digest,
                 after_sha256=digest,
-                terms_status=None,
+                terms_status=_shown_terms(row),
                 switch_reason=None,
                 code_chars=len(native.code),
             )

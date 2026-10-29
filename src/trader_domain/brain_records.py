@@ -80,7 +80,14 @@ from pydantic import (
 )
 
 from trader_domain.brain_calibration import CalibrationSnapshot
-from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, Role, TermsStatus
+from trader_domain.brain_catalog import (
+    API_KEY_PROVIDERS,
+    PLANS_OF,
+    ProviderId,
+    Role,
+    TermsStatus,
+    VendorPlan,
+)
 from trader_domain.brain_ensemble import (
     Candidate,
     DecisionSource,
@@ -1299,6 +1306,54 @@ class BrainAdminRecord(BrainRecord):
         return self
 
 
+class BrainAdminRecordV2(JournalRecord):
+    """Version2 BRAIN_ADMIN: brain.account.add with the account's vendor plan (brain plan B0, B7).
+
+    The vendor plan of each account lives in the brain journal; provider.enable re-reads the
+    register chip of that plan when it is enabled. Only brain.account.add is written at
+    version2; every other verb, and every version1 add written before, stays version1
+    (``BrainAdminRecord``), whose fields and rules this record shares unchanged.
+    """
+
+    kind: Literal[RecordKind.BRAIN_ADMIN] = RecordKind.BRAIN_ADMIN
+    v: Literal[2] = 2
+    verb: AdminVerb
+    actor: Literal["HUMAN"]
+    device_id: DeviceId
+    provider_id: ProviderId | None
+    account_id: AccountId | None
+    before_sha256: Sha256Hex
+    after_sha256: Sha256Hex
+    terms_status: TermsStatus | None
+    switch_reason: SwitchReason | None
+    code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
+    plan: VendorPlan
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("an account plan requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse version1's native rules without changing them.
+        BrainAdminRecord.model_validate(
+            {name: getattr(self, name) for name in BrainAdminRecord.model_fields if name != "v"},
+            strict=True,
+        )
+        if self.verb is not AdminVerb.ACCOUNT_ADD:
+            raise ValueError("only brain.account.add records a vendor plan")
+        if (
+            self.provider_id is None
+            or self.account_id is None
+            or self.plan not in PLANS_OF[self.provider_id]
+        ):
+            raise ValueError("the plan is one of the added account's provider plans")
+        return self
+
+
 class SecurityEventRecord(BrainRecord):
     """A security event: what happened, who it concerns, never a value of the event."""
 
@@ -1437,9 +1492,10 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 3
+RECORD_READER_REVISION: Final = 4
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision4 also reads BRAIN_ADMIN/version2 (brain.account.add with its vendor plan).
 Revision3 also reads CYCLE_STARTED/version2 with original pool policy.
 Revision2 reads the18old kind/version1 pairs, CYCLE_FINISHED/version2 and CHECKPOINT/version2.
 A revision2 reader refuses BAD_RECORD (unsupported native kind/version pair); rollback is HOLD.
@@ -1451,9 +1507,10 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         **{(kind, model.model_fields["v"].default): model for kind, model in RECORD_MODELS.items()},
         (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
         (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
+        (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
     }
 )
-"""Exact closed native pairs; only CHECKPOINT and CYCLE_STARTED gain version2."""
+"""Exact closed native pairs; only CHECKPOINT, CYCLE_STARTED and BRAIN_ADMIN gain version2."""
 
 
 def record_capability_sha256() -> str:

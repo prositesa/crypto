@@ -8,10 +8,14 @@ from pydantic import ValidationError
 from tests.unit.brain.record_builders import AT_NS, sample_records
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
-from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
 from trader_domain.brain_records import (
     GENESIS_HASH,
     RECORD_PAIRS,
+    RECORD_READER_REVISION,
+    AdminVerb,
+    BrainAdminRecord,
+    BrainAdminRecordV2,
     BrainRecord,
     ChainError,
     CheckpointRecord,
@@ -28,6 +32,69 @@ from trader_domain.brain_records import (
 )
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY, ManualClock
+
+
+ADDED = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
+
+
+def account_add(**changes: object) -> dict[str, object]:
+    """A brain.account.add body of version2: the version1 fields plus the vendor plan."""
+    fields: dict[str, object] = {
+        "kind": RecordKind.BRAIN_ADMIN,
+        "v": 2,
+        "at_utc_ns": AT_NS,
+        "verb": AdminVerb.ACCOUNT_ADD,
+        "actor": "HUMAN",
+        "device_id": "synthetic-portal-device",
+        "provider_id": ProviderId.CLAUDE_CLI,
+        "account_id": ADDED,
+        "before_sha256": "a" * 64,
+        "after_sha256": "b" * 64,
+        "terms_status": TermsStatus.NOT_ALLOWED,
+        "switch_reason": None,
+        "code_chars": None,
+        "plan": VendorPlan.CLAUDE_PRO,
+    }
+    fields.update(changes)
+    return fields
+
+
+def test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable() -> None:
+    record = BrainAdminRecordV2.model_validate(account_add(), strict=True)
+    entry = JournalEntry.seal(GENESIS_HASH, record)
+    assert read_entry(entry.line()) == entry
+    assert type(read_entry(entry.line()).record) is BrainAdminRecordV2
+    assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 2] is BrainAdminRecordV2
+    assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 1] is BrainAdminRecord
+    assert RECORD_READER_REVISION == 4
+    legacy = BrainAdminRecord.model_validate(
+        {k: v for k, v in account_add(v=1).items() if k != "plan"}, strict=True
+    )
+    old = JournalEntry.seal(GENESIS_HASH, legacy)
+    assert type(read_entry(old.line()).record) is BrainAdminRecord
+    assert BrainRecord not in type(record).__mro__
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"verb": AdminVerb.ACCOUNT_REMOVE},
+        {"verb": AdminVerb.PROVIDER_ENABLE, "account_id": None},
+        {"plan": VendorPlan.GEMINI_FREE},
+        {"plan": None},
+        {"provider_id": None},
+        {"account_id": None},
+        {"actor": "SYSTEM"},
+        {"code_chars": 12},
+        {"v": 1},
+        {"v": True},
+    ],
+)
+def test_v2_brain_admin_refuses_a_plan_outside_an_add_or_its_provider(
+    changes: dict[str, object],
+) -> None:
+    with pytest.raises(ValidationError):
+        BrainAdminRecordV2.model_validate(account_add(**changes), strict=True)
 
 
 def terminal(at: int = 100) -> CycleFinishedRecord:
@@ -47,7 +114,7 @@ def test_v2_terminal_has_an_independent_literal_golden_and_exact_pair() -> None:
     entry = JournalEntry.seal(GENESIS_HASH, record)
     assert entry.record_hash == "3527fd4fd0f173f95087a59b5d911b04ce81952b23d1fdbe4eb9afe020037b6e"
     assert read_entry(entry.line()) == entry
-    assert len(RECORD_PAIRS) == 21
+    assert len(RECORD_PAIRS) == 22
     assert RECORD_PAIRS[RecordKind.CYCLE_FINISHED, 2] is CycleFinishedRecord
     assert (RecordKind.CYCLE_FINISHED, 1) not in RECORD_PAIRS
     assert BrainRecord not in type(record).__mro__

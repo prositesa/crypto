@@ -43,7 +43,7 @@ from trader.sys.service import server as native
 from trader_domain.brain_records import (
     AiCallRecord,
     AiDispatchRecord,
-    BrainAdminRecord,
+    BrainAdminRecordV2,
     DayAnchorRecord,
     ProviderBookState,
     ProviderStateRecord,
@@ -370,7 +370,7 @@ def test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_
         tmp_path / "journal", ManualClock(old.AT_NS), state_digest=provider_state_digest
     ) as journal:
         kinds = [type(entry.record) for entry in journal.replay()]
-    assert kinds == [DayAnchorRecord, BrainAdminRecord, ProviderStateRecord]
+    assert kinds == [DayAnchorRecord, BrainAdminRecordV2, ProviderStateRecord]
     killed = _child(tmp_path, "term")
     assert killed.returncode == -signal.SIGTERM, (killed.returncode, killed.stderr)
     damaged = path.read_bytes()

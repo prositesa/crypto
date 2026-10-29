@@ -240,6 +240,10 @@ def test_each_action_carries_exactly_its_fields_and_roundtrips(
         action(verb, **fields, **extra)
     with pytest.raises(ValidationError):
         action(verb)
+    for missing in fields:
+        # A non-empty SUBSET of the verb's fields is refused too, one field at a time.
+        with pytest.raises(ValidationError):
+            action(verb, **{name: value for name, value in fields.items() if name != missing})
 
 
 @pytest.mark.parametrize(

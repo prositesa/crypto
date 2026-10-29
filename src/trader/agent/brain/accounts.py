@@ -2,8 +2,9 @@
 
 "Which accounts does a provider have, which one is active now, and when does a
 recorded switch take effect?" Accounts (``acc_`` ids minted once by BrainAdmin on
-brain.account.add) and their activations live only in BRAIN_ADMIN records (brain
-plan C5). This is a projection: never a second account registry and never a writer.
+brain.account.add, with the account's vendor plan since record version2) and their
+activations live only in BRAIN_ADMIN records (brain plan B0, C5). This is a
+projection: never a second account registry and never a writer.
 
 C13: a BLOCKED switch takes effect at once. Any other reason recorded while the
 active account is in QUOTA takes effect only at that account's quota reset or,
@@ -24,6 +25,7 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
     BrainAdminRecord,
+    BrainAdminRecordV2,
     JournalEntry,
     ProviderBookState,
     ProviderStateRecord,
@@ -34,7 +36,10 @@ from trader_domain.canonical_json import canonical_sha256, content_id
 from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
-    from trader_domain.brain_catalog import ProviderId, TermsStatus
+    from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
+
+type _Admin = BrainAdminRecord | BrainAdminRecordV2
+_ADMIN_TYPES: Final = (BrainAdminRecord, BrainAdminRecordV2)
 
 SWITCH_MIN_NS: Final = 24 * 3600 * NS_PER_S
 """C13: at least 24 h between recorded switches of one provider, except BLOCKED."""
@@ -47,6 +52,10 @@ class AccountRow:
     account_id: str
     terms_status: TermsStatus | None
     """The register chip of the plan shown at brain.account.add; None: never added."""
+    plan: VendorPlan | None
+    """The vendor plan journaled with the add; None: a version1 add, written before it was."""
+    added_hash: str
+    """The record hash of the brain.account.add: the context of a canary before activation."""
     added_utc_ns: int
     removed_utc_ns: int | None
 
@@ -124,21 +133,28 @@ class _Projection:
         if pending.effective_utc_ns is None and not _quota(rows, old, record.at_utc_ns)[0]:
             self.activations[provider][index] = replace(pending, effective_utc_ns=record.at_utc_ns)
 
-    def account(self, record: BrainAdminRecord, provider: ProviderId) -> None:
+    def account(self, entry: JournalEntry, record: _Admin, provider: ProviderId) -> None:
         key = (provider, _account(record))
         row = self.accounts.get(key)
         if record.verb is AdminVerb.ACCOUNT_ADD:
             if row is not None:
                 raise JournalBrokenError
+            plan = record.plan if type(record) is BrainAdminRecordV2 else None
             self.accounts[key] = AccountRow(
-                provider, key[1], record.terms_status, record.at_utc_ns, None
+                provider,
+                key[1],
+                record.terms_status,
+                plan,
+                entry.record_hash,
+                record.at_utc_ns,
+                None,
             )
         else:
             if row is None or row.removed_utc_ns is not None:
                 raise JournalBrokenError
             self.accounts[key] = replace(row, removed_utc_ns=record.at_utc_ns)
 
-    def activate(self, entry: JournalEntry, record: BrainAdminRecord, provider: ProviderId) -> None:
+    def activate(self, entry: JournalEntry, record: _Admin, provider: ProviderId) -> None:
         at, reason = record.at_utc_ns, record.switch_reason
         if reason is None:
             raise JournalBrokenError
@@ -178,9 +194,13 @@ class AccountBook:
             record = entry.record
             if isinstance(record, ProviderStateRecord):
                 projection.state(record)
-            elif type(record) is BrainAdminRecord and record.provider_id is not None:
+            elif (
+                isinstance(record, _ADMIN_TYPES)
+                and type(record) in _ADMIN_TYPES
+                and record.provider_id is not None
+            ):
                 if record.verb in {AdminVerb.ACCOUNT_ADD, AdminVerb.ACCOUNT_REMOVE}:
-                    projection.account(record, record.provider_id)
+                    projection.account(entry, record, record.provider_id)
                 elif record.verb is AdminVerb.ACCOUNT_ACTIVATE:
                     projection.activate(entry, record, record.provider_id)
         self._accounts = dict(
@@ -197,7 +217,7 @@ class AccountBook:
             raise JournalBrokenError
         return cls(tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal)))
 
-    def with_record(self, record: BrainAdminRecord) -> AccountBook:
+    def with_record(self, record: BrainAdminRecord | BrainAdminRecordV2) -> AccountBook:
         """The projection after appending ``record`` (pure; nothing is written)."""
         tip = self._entries[-1].record_hash if self._entries else GENESIS_HASH
         return AccountBook((*self._entries, JournalEntry.seal(tip, record)))
@@ -257,6 +277,7 @@ class AccountBook:
                         row.provider_id.value,
                         row.account_id,
                         None if row.terms_status is None else row.terms_status.value,
+                        None if row.plan is None else row.plan.value,
                         row.added_utc_ns,
                         row.removed_utc_ns,
                     )
@@ -278,7 +299,7 @@ class AccountBook:
         )
 
 
-def _account(record: BrainAdminRecord) -> str:
+def _account(record: _Admin) -> str:
     if record.account_id is None:
         raise JournalBrokenError
     return record.account_id

@@ -55,6 +55,7 @@ from tests.unit.risk.test_virtual_account import _coin_row, _usd_row
 from trader.risk.inputs import CollectorUnavailable, RiskCollector, VenueSources
 from trader.risk.memory_store import MemoryRiskRepository
 from trader.risk.portfolio import Portfolio
+from trader_domain.risk_inputs import AccountState
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_book import (
@@ -305,6 +306,7 @@ def test_metrics_read_the_asked_book_only() -> None:
     collected for SIMULATION; PAPER's metrics still hold the reservation."""
     case, ledger = _held_case()
     paper = case[1].accounts[0]
+    assert type(paper) is AccountState
     simulation = paper.model_copy(update={"working_entries": ()})
     clock = ControlledClock()
     time_source = ControlledSource(clock)

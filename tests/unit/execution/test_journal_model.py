@@ -319,6 +319,13 @@ def test_sequence_gap_and_duplicate_are_breaks_even_with_individually_valid_hash
     gap = independent_row(3, json.loads(one)["row_hash"], payload)
     assert not journal.ej_chain_verify(one + b"\n" + gap + b"\n").verified
     assert not journal.ej_chain_verify(one + b"\n" + one + b"\n").verified
+    # SC9.2: a correctly numbered, individually sealed row spliced from another chain.
+    linked = independent_row(2, json.loads(one)["row_hash"], payload)
+    assert journal.ej_chain_verify(one + b"\n" + linked + b"\n").verified
+    spliced = independent_row(2, "f" * 64, payload)
+    checked = journal.ej_chain_verify(one + b"\n" + spliced + b"\n")
+    assert not checked.verified
+    assert checked.problems == ("EJ_CHAIN_BREAK",)
 
 
 def test_only_an_incomplete_final_append_is_a_torn_tail() -> None:
@@ -424,6 +431,26 @@ def test_conflicting_late_commit_is_halted_without_losing_the_key_fence() -> Non
     assert replay.halted
     assert replay.keys == frozenset({first.key})
     assert replay.dispatches[0].record == first
+
+
+def test_one_client_id_on_two_dispatch_keys_halts_replay() -> None:
+    """The duplicate-order fence also holds in replay, not only in the journal sink."""
+    first = make_record()
+    other_slice = replace(
+        first,
+        key=DispatchKey(
+            first.key.intent_id, first.key.purpose, first.key.attempt, first.key.slice + 1
+        ),
+    )
+    assert first.client_id is not None
+    assert other_slice.client_id == first.client_id
+    clean = journal.ej_replay(b"", (first,))
+    assert not clean.halted
+    assert clean.problems == ()
+    replay = journal.ej_replay(b"", (first, other_slice))
+    assert replay.halted
+    assert replay.problems == ("EJ_CLIENT_ID_CONFLICT",)
+    assert replay.keys == frozenset({first.key, other_slice.key})
 
 
 def test_payload_key_disagreement_preserves_both_readable_keys_and_cannot_be_verified() -> None:

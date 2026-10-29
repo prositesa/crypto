@@ -1,0 +1,72 @@
+{
+  "status": "PREPARED_ONLY_FAILED_A39_THEN_FIRST_B110_NATIVE0",
+  "labels": {
+    "A": "P5-E15-CODEC-INVERSE-FAILED39-A-20261029",
+    "B": "P5-E15-INTEGRATED-FIRST-B110-20261029"
+  },
+  "selectors_by_leg": {
+    "A": [
+      "tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+      "tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+      "tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+      "tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+      "tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+      "tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+      "tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+      "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+      "tests/unit/paper/test_financial_restart.py::test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+      "tests/unit/paper/test_financial_restart.py::test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+      "tests/unit/paper/test_financial_restart.py::test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+      "tests/unit/paper/test_financial_restart.py::test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+      "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]",
+      "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]",
+      "tests/unit/paper/test_financial_restart.py::test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal",
+      "tests/unit/paper/test_financial_restart.py::test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping",
+      "tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[wallet]",
+      "tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[window]",
+      "tests/unit/paper/test_financial_restart.py::test_same_day_cuts_cannot_rewrite_the_original_opening_quote",
+      "tests/unit/paper/test_financial_restart.py::test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening",
+      "tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+      "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[partial_reduce]",
+      "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[liquidation]",
+      "tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+      "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[None]",
+      "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[True]",
+      "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[2]",
+      "tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income",
+      "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]",
+      "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]",
+      "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]",
+      "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]",
+      "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[market-PAPER_RESERVATION_PRICED_LIMIT_REQUIRED]",
+      "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[cap-PAPER_RESERVATION_ORIGINAL_PRICE_CAP_EXCEEDED]",
+      "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[stop-PAPER_RESERVATION_ORIGINAL_STOP_CHANGED]",
+      "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[quantity-PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED]",
+      "tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+      "tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[fast]",
+      "tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[stop]"
+    ],
+    "B": [
+      "tests/unit/paper/test_gap_matching.py",
+      "tests/unit/paper/test_gap_provenance.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 39,
+    "B": 110
+  },
+  "A_components": {
+    "original_official_failed_financial": 39
+  },
+  "B_components": {
+    "FIRST_gap": 56,
+    "FIRST_financial": 54
+  },
+  "no_passed_old_codec_mark_history_whole8_replay": true,
+  "fail_fast": true,
+  "whole_E15_or_native_PAPER_financial_restored": false,
+  "retained_A86": "Current65 plus prior21 exact rule/behavior input-qualified; original A104RED preserved."
+}

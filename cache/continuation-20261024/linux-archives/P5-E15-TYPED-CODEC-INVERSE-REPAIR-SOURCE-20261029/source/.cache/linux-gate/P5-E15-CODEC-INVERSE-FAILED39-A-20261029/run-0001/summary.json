@@ -1,0 +1,394 @@
+{
+ "label": "P5-E15-CODEC-INVERSE-FAILED39-A-20261029",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+  "failed: tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+  "failed: tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+  "failed: tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+  "failed: tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+  "failed: tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+  "failed: tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+  "failed: tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+  "failed: tests/unit/paper/test_financial_restart.py::test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+  "failed: tests/unit/paper/test_financial_restart.py::test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+  "failed: tests/unit/paper/test_financial_restart.py::test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+  "failed: tests/unit/paper/test_financial_restart.py::test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+  "failed: tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]",
+  "failed: tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]",
+  "failed: tests/unit/paper/test_financial_restart.py::test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal",
+  "failed: tests/unit/paper/test_financial_restart.py::test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping",
+  "failed: tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[wallet]",
+  "failed: tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[window]",
+  "failed: tests/unit/paper/test_financial_restart.py::test_same_day_cuts_cannot_rewrite_the_original_opening_quote",
+  "failed: tests/unit/paper/test_financial_restart.py::test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening",
+  "failed: tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+  "failed: tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[partial_reduce]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[liquidation]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+  "failed: tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[None]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[True]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[2]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[market-PAPER_RESERVATION_PRICED_LIMIT_REQUIRED]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[cap-PAPER_RESERVATION_ORIGINAL_PRICE_CAP_EXCEEDED]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[stop-PAPER_RESERVATION_ORIGINAL_STOP_CHANGED]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[quantity-PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+  "failed: tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[fast]",
+  "failed: tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[stop]"
+ ],
+ "started_utc": "2026-10-29T07:59:17.504679+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111500,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.3,
+   "tail": "{\"files\": 1715, \"directories\": 168, \"skipped\": 0}",
+   "files": 1715,
+   "directories": 168,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 9.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 39
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[wallet]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[window]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_same_day_cuts_cannot_rewrite_the_original_opening_quote",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_restart.py::test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[partial_reduce]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[liquidation]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[None]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[True]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[2]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[market-PAPER_RESERVATION_PRICED_LIMIT_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[cap-PAPER_RESERVATION_ORIGINAL_PRICE_CAP_EXCEEDED]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[stop-PAPER_RESERVATION_ORIGINAL_STOP_CHANGED]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[quantity-PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[fast]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[stop]",
+      "kind": "failed",
+      "fingerprint": "2f55cf6a716979b732ac5ef8dd1ce0ffe1155857ea0deddba1c40a7d9c8176c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.PydanticSerializationError: Unable to serialize unknown type: <class 'mappingproxy'>"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

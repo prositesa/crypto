@@ -1,0 +1,156 @@
+{
+  "status": "EXPLICIT_CURRENT_INPUT_QUALIFICATION_NOT_FRESH_NATIVE_OR_RED_UPGRADE",
+  "current_source_head": "4fdbcd6af96abb6d67c29813309e9f0a3763c728",
+  "current_ZIP": "73a4f55cb3ab09d8334e2afa0f8e2057626a3f0f5832c04942d3473ed3a2dcb6",
+  "current_manifest_sha256": "0371e9260fde7043b843822ebc17d78382df36a709ca940b5037b897758d8131",
+  "old_actual_A104": {
+    "head": "eb2a8fd5a2e9d594772952e87b3b6206f11eb0ae",
+    "ZIP": "90053dcf98cdaa87d2831755af34f33d1bf31e6bd86171bbdbc309e41b75921b",
+    "qualified_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v2\\native-A-qualified.json",
+    "qualified_sha256": "28dbc4a6cae19def7f4adb9c55367e0630f1dcb5a59349af5aa2b45e72db1559",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v2\\native-A.log",
+    "raw_sha256": "4af18e883e5d9e93912729b2be1ff460b27d5bd9cdb1378d04aaec0d069e3f5b",
+    "official_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-INTEGRATED-BANKRUPTCY-FIX-SOURCE-20261029\\source\\.cache\\linux-gate\\P5-E15-INTEGRATED-REPAIRED-A-20261029\\run-0001\\summary.json",
+    "official_sha256": "c5d8100487fe00b1eb993841bc637c65cd9e127f6fa63e6e687bd79027c9a779",
+    "actual_outcomes": {
+      "failed": 39,
+      "passed": 65
+    },
+    "original_whole_result_remains_RED": true,
+    "B_NOTRUN": true
+  },
+  "exact_input_delta": {
+    "docs/HANDOFF.md": {
+      "before": "f398b87ef32a9d54d064fd587919c16af3b84884f4cbf511dd8e36fb7d720ec2",
+      "after": "1f7c706732a3e363154db4acafc4858ecef8e0dfc2efd6abf7a6988b390d4c88"
+    },
+    "src/trader_domain/paper_financial.py": {
+      "before": "18c3c3b301ef5535477cbab122af5c1585af846f9a759ba7a6034bb39ac87907",
+      "after": "c24156d44ffe4dfdae9afbb68d46b6c28e5e2bd371cac41f825d6de032762c9f"
+    },
+    "tests/unit/paper/test_financial_root.py": {
+      "before": "687c22691d0878ec18f0912bc7c944207118032108e6f55272f58ece68739878",
+      "after": "742ae9a9660f70e47a2d6be9c25028bc7c369470965690ce6873e0910518ed71"
+    }
+  },
+  "fresh_A39_original_failure_ids": [
+    "tests/unit/paper/test_financial_root.py::test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+    "tests/unit/paper/test_financial_root.py::test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+    "tests/unit/paper/test_financial_root.py::test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+    "tests/unit/paper/test_financial_root.py::test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+    "tests/unit/paper/test_financial_root.py::test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+    "tests/unit/paper/test_financial_root.py::test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+    "tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+    "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+    "tests/unit/paper/test_financial_restart.py::test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+    "tests/unit/paper/test_financial_restart.py::test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+    "tests/unit/paper/test_financial_restart.py::test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+    "tests/unit/paper/test_financial_restart.py::test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+    "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1]",
+    "tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1]",
+    "tests/unit/paper/test_financial_restart.py::test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal",
+    "tests/unit/paper/test_financial_restart.py::test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping",
+    "tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[wallet]",
+    "tests/unit/paper/test_financial_restart.py::test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[window]",
+    "tests/unit/paper/test_financial_restart.py::test_same_day_cuts_cannot_rewrite_the_original_opening_quote",
+    "tests/unit/paper/test_financial_restart.py::test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening",
+    "tests/unit/paper/test_financial_guard.py::test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+    "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[partial_reduce]",
+    "tests/unit/paper/test_financial_guard.py::test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen[liquidation]",
+    "tests/unit/paper/test_financial_guard.py::test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+    "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[None]",
+    "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[True]",
+    "tests/unit/paper/test_financial_guard.py::test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version[2]",
+    "tests/unit/paper/test_financial_guard.py::test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income",
+    "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-BUY-105-15.207]",
+    "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[False-SELL-95-15.233]",
+    "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-BUY-21000-320.84666667]",
+    "tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[True-SELL-19000-304.18]",
+    "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[market-PAPER_RESERVATION_PRICED_LIMIT_REQUIRED]",
+    "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[cap-PAPER_RESERVATION_ORIGINAL_PRICE_CAP_EXCEEDED]",
+    "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[stop-PAPER_RESERVATION_ORIGINAL_STOP_CHANGED]",
+    "tests/unit/paper/test_financial_guard.py::test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units[quantity-PAPER_RESERVATION_APPROVED_UNITS_EXCEEDED]",
+    "tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+    "tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[fast]",
+    "tests/unit/paper/test_financial_guard.py::test_original_financial_intent_cannot_reclassify_a_committed_dispatch[stop]"
+  ],
+  "current_retained65_components": {
+    "gap_matching34": 34,
+    "architecture15": 15,
+    "unbound_Store_provenance1": 1,
+    "standalone_financial15": 15
+  },
+  "architecture15_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v3\\architecture-rule-input-qualified.json",
+  "architecture15_proof_sha256": "f10117ea6ec4e72ba5d30bc4f798c0ca94581cb520a96cda21b74a9a645c55bb",
+  "unbound_Store1": {
+    "selector": "tests/unit/paper/test_gap_provenance.py::test_gap_v2_survives_actual_full_store_audit_and_restart",
+    "proof": "Actual native PASS in A104; unchanged source/test/fixture/repo/state/Core/ports/shared Store pins. rig(tmp_path) has no financial_policy/source; PaperRepository.__init__ sets financial=None, capture/propose/publish/read financial branches guarded by financial is not None. Thus current encoder never executes. Full actual v2/copy/400 paper_money codec/Repo generic audit/restart path unchanged; imports load unchanged financial classes but do not call changed functions.",
+    "independent_root3_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\gap-provenance-v1\\independent-root3-review-by-si4.json",
+    "independent_root3_review_sha256": "2c2ceff851d3576dc31668fdd63195968b1b7a0159d30a1a04ae68ad4c40d775"
+  },
+  "standalone_financial15": {
+    "groups": [
+      {
+        "file": "tests/unit/paper/test_financial_guard.py",
+        "function": "test_derived400_storage_does_not_widen_external_price40_inputs",
+        "cases": 1
+      },
+      {
+        "file": "tests/unit/paper/test_financial_guard.py",
+        "function": "test_paper_exact_ratio_retains_originals_and_refuses_nonterminating_scalar",
+        "cases": 1
+      },
+      {
+        "file": "tests/unit/paper/test_financial_guard.py",
+        "function": "test_exact_cash_graph_refuses_foreign_operations_units_and_original_metadata",
+        "cases": 10
+      },
+      {
+        "file": "tests/unit/paper/test_financial_guard.py",
+        "function": "test_exact_paper_components_cannot_cross_native_book_boundary",
+        "cases": 3
+      }
+    ],
+    "proof": "PaperPoolPrice validator, PaperCashAmount/metadata/refusal/Fraction serializer and standalone PaperAccount/paper_guard_facts/P4 converter. No encode_financial/_codec_*/derive_financial use; original domain classes and validators AST exact, cash/risk_ceilings/virtual_account/paper_guard/fixture dependency pins exact. Changed configure_inverse_market helper is never called by these four groups."
+  },
+  "prior_retained21": {
+    "prior_input_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v2\\retained-A-input-qualified.json",
+    "prior_input_proof_sha256": "1e4bc49cdd3582dfe7cf4dadc86319779b6fe3b39024a0bbc3a12934accfd6a2",
+    "actual_old_gap_qualified_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\gap-matching-v1\\first-native56-v1\\native-A-qualified.json",
+    "actual_old_gap_qualified_sha256": "2af62bc026fef2a791ac7b38958ce92c43ceae08f929453813886d12b3d2d714",
+    "pure_dependency_pins": {
+      "src/trader_domain/venue_core.py": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+      "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+      "src/trader_domain/paper_money.py": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+      "src/trader_domain/venue_gap.py": "4732da0cee5a5936cfc585335973203cae72be837fd56efdae947e578ff884af",
+      "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+      "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+      "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "src/trader/adapters/paper/state.py": "3fda6f509cd4cbe1f4b69a1bf562d61962a36eb0580ef0900f68a9ce1002fcf3",
+      "tests/unit/paper/test_gap_provenance.py": "9ed60537c0aea2a06b955d208ba0b464be79c6cea33dff48bb2ed057cba36a69",
+      "tests/unit/paper/__init__.py": "7b13fa4761ce063b4bdadd0c59bbc692f5bc0dc1d57531c37688db2b21dfe143",
+      "tests/unit/sim/__init__.py": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79"
+    },
+    "proof": "19 pure provenance +2 clone/refusal matching. Whole root3/provenance fixtures and imported native financial-independent Core/ports/wire/gap/types pins exact since eb2; unchanged prior qualified package/newcash/type input bridge retained. Exact model class definitions still same; no financial codec call. Do not credit old8architecture or oldStore1 twice."
+  },
+  "all_110_original_test_function_param_assert_ASTs_exact": true,
+  "financial_case_counts": {
+    "tests/unit/paper/test_financial_root.py": 8,
+    "tests/unit/paper/test_financial_restart.py": 12,
+    "tests/unit/paper/test_financial_guard.py": 34
+  },
+  "gap_case_counts": {
+    "tests/unit/paper/test_gap_matching.py": 36,
+    "tests/unit/paper/test_gap_provenance.py": 20
+  },
+  "retained_A65_plus_prior21": 86,
+  "fresh_A": 39,
+  "distinct_A_if_fresh39_GREEN": 125,
+  "FIRST_B": 110,
+  "no_raw_hash_aliases_or_native_exit_synthesis": true,
+  "mandatory_open": "actual scalar/nativeEngine/AccountReader/GuardOrigin/S9/ordered historicalFX/fullgap/wholegates/ARM/release/phaseacceptance",
+  "whole_E15_or_native_PAPER_financial_restored": false
+}

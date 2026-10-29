@@ -1,0 +1,98 @@
+{
+  "source_head": "36cf35e140933fbfa6d4a182bccdaa60047492d5",
+  "source_manifest_sha256": "d7012367b3df8dc488541ff10e71d9af33cabb046ee97f31255c28c315842df9",
+  "source_zip_sha256": "65edcebf52bc35bf05d79558420f85a96939a912e6f291d858fac5d59a01d161",
+  "files": 1705,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-29T07:55:48.636491+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 136212,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 27.7,
+            "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}",
+            "files": 1705,
+            "directories": 168,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.1,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 58.3,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 5,
+                "passed": 17
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder",
+                  "kind": "failed",
+                  "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620",
+                  "lines": [
+                    "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+                  "kind": "failed",
+                  "fingerprint": "1bed8204b13ecd6a5f38d31180c64d761d2efcd2d1e786d333c7b32d15a837f4",
+                  "lines": [
+                    "E               Failed: DID NOT RAISE OwnershipUnavailableError"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+                  "kind": "failed",
+                  "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620",
+                  "lines": [
+                    "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+                  "kind": "failed",
+                  "fingerprint": "f59d04153d70b59c3c249ddf72ef075d0c223d2b92b15bbcf87c380fc54ee388",
+                  "lines": [
+                    "E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+                  "kind": "failed",
+                  "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620",
+                  "lines": [
+                    "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "f3858f5ccceb84eb43d4208f7f27c2520a38d21bc33c921df8e167feecfae7fb"
+    }
+  },
+  "issues": [
+    "A failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

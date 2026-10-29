@@ -1,0 +1,219 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do
+...F......F..F......FF                                                   [100%]
+=================================== FAILURES ===================================
+_ test_native_financial_full_fill_retains_ownership_without_working_remainder __
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_financial_full_fil0')
+
+    def test_native_financial_full_fill_retains_ownership_without_working_remainder(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            intent = rig.risk.world.intents[0]
+            assert intent.origin is IntentOrigin.MANUAL
+            balance(rig.risk.runtime, intent)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            event = fill_evidence(rig.fill, OrderStatus.FILLED, rig.fill.order.quantity)
+            result = rig.publisher.fill(rig.fill.dispatch.key, rig.fill.order, event)
+            assert result.order.cumulative_quantity == result.order.quantity
+>           assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:516: in occupied
+    result = _owners(rows, book.ledger)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/trade_wiring.py:322: in _owners
+    intents, trades, lineage, systems = _provenance(snapshot)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/trade_wiring.py:156: in _provenance
+    _require(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, reason = 'OWNERSHIP_ORDER_PROVENANCE_CHANGED'
+
+    def _require(*, value: bool, reason: str) -> None:
+        if not value:
+>           raise OwnershipUnavailableError(reason)
+E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED
+
+src/trader/sys/service/trade_wiring.py:59: OwnershipUnavailableError
+________ test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_paper_or_foreign_real_ful0')
+
+    def test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts(tmp_path: Path) -> None:
+        with ownership_rig(tmp_path / "one") as one, ownership_rig(tmp_path / "two") as two:
+            with pytest.raises(OwnershipUnavailableError):
+                StoreOccupiedInstruments(
+                    one.runtime.intents, two.financial, book_terms=one.world.policy.book_terms
+                )
+            paper = make_intent(book=RiskBook.PAPER)
+            with pytest.raises(OwnershipUnavailableError):
+                one.source.occupied(paper)
+            original = one.runtime.intents.owner
+            try:
+                one.runtime.intents.owner = two.runtime.intents.owner
+>               with pytest.raises(OwnershipUnavailableError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE OwnershipUnavailableError
+
+tests/unit/execution/test_ownership_supplier.py:365: Failed
+_ test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_terminal_filled_re0')
+
+    def test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            intent = rig.risk.world.intents[0]
+            balance(rig.risk.runtime, intent)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            event = fill_evidence(rig.fill, OrderStatus.FILLED, rig.fill.order.quantity)
+            rig.publisher.fill(rig.fill.dispatch.key, rig.fill.order, event)
+>           assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:572: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:516: in occupied
+    result = _owners(rows, book.ledger)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/trade_wiring.py:322: in _owners
+    intents, trades, lineage, systems = _provenance(snapshot)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/trade_wiring.py:156: in _provenance
+    _require(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, reason = 'OWNERSHIP_ORDER_PROVENANCE_CHANGED'
+
+    def _require(*, value: bool, reason: str) -> None:
+        if not value:
+>           raise OwnershipUnavailableError(reason)
+E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED
+
+src/trader/sys/service/trade_wiring.py:59: OwnershipUnavailableError
+_ test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement _
+
+tmp_path = PosixPath('/scratch/basetemp/test_consecutive_origins_prese0')
+
+    def test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement(
+        tmp_path: Path,
+    ) -> None:
+        with ownership_rig(tmp_path) as rig:
+            first = working(rig, origin=IntentOrigin.MANUAL)
+            _project_history(rig.runtime, first, TRADE_ID)
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+            assert rig.source.occupied(candidate).owner(candidate.instrument_key) is None
+>           rig.runtime.intents.receive(candidate)
+
+tests/unit/execution/test_ownership_supplier.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/execution.py:360: in receive
+    return Repository(self.owner, AuditContext(row.origin, "intent.receive", row.book)).insert(
+src/trader/store/repos/base.py:322: in insert
+    return self.owner.call(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+writer = <trader.store.connection.WriterConnection object at 0x798c88843950>
+
+    def apply(writer: WriterConnection) -> R:
+        require_full(writer)
+        with writer.transaction():
+            prior = load_row(writer, type(record), key, self.clock)
+            if prior is not None:
+                if prior != record:
+>                   raise RepositoryConflictError("ROW_CONTENT_CONFLICT")
+E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT
+
+src/trader/store/repos/base.py:304: RepositoryConflictError
+_ test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_fresh_terminal_met0')
+
+    def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            original = rig.risk.world.intents[0]
+            balance(rig.risk.runtime, original)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            filled = rig.publisher.fill(
+                rig.fill.dispatch.key,
+                rig.fill.order,
+                fill_evidence(rig.fill, delta=rig.fill.order.quantity / 2),
+            )
+            canceled = rig.publisher.outcome(
+                rig.fill.dispatch.key,
+                filled.order,
+                native(
+                    filled.order,
+                    OrderStatus.CANCELED,
+                    filled.order.cumulative_quantity,
+                    exchange_ms=1200,
+                ),
+            )
+            assert canceled.order.state is OrderState.CANCELED
+            _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID, preserve_terminal=True)
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+>           assert source.occupied(candidate).owner(candidate.instrument_key) is None
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:516: in occupied
+    result = _owners(rows, book.ledger)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/trade_wiring.py:322: in _owners
+    intents, trades, lineage, systems = _provenance(snapshot)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/trade_wiring.py:156: in _provenance
+    _require(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, reason = 'OWNERSHIP_ORDER_PROVENANCE_CHANGED'
+
+    def _require(*, value: bool, reason: str) -> None:
+        if not value:
+>           raise OwnershipUnavailableError(reason)
+E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED
+
+src/trader/sys/service/trade_wiring.py:59: OwnershipUnavailableError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder
+FAILED tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat
+FAILED tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do
+5 failed, 17 passed in 56.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T07:55:48.636491+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 136212, "steps": {"snapshot": {"exit": 0, "seconds": 27.7, "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}", "files": 1705, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 58.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 17}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder", "kind": "failed", "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620", "lines": ["E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts", "kind": "failed", "fingerprint": "1bed8204b13ecd6a5f38d31180c64d761d2efcd2d1e786d333c7b32d15a837f4", "lines": ["E               Failed: DID NOT RAISE OwnershipUnavailableError"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat", "kind": "failed", "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620", "lines": ["E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement", "kind": "failed", "fingerprint": "f59d04153d70b59c3c249ddf72ef075d0c223d2b92b15bbcf87c380fc54ee388", "lines": ["E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do", "kind": "failed", "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620", "lines": ["E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"]}], "skips": {}}}}}

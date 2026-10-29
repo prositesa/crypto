@@ -14,9 +14,10 @@ from hashlib import sha256
 import pytest
 
 from tests.unit.risk.test_paper_native_inputs import native_source, paper_native_case
-from tests.unit.sim import frame, order, profile
+from tests.unit.sim import frame, profile
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.paper_cash import PaperCashAmount, PaperCashScalarUnavailableError
 from trader_domain.paper_financial import (
     PaperCashFlow,
@@ -60,7 +61,7 @@ from trader_domain.risk_inputs import (
     RiskInputs,
     working_price,
 )
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_records import GENESIS_HASH, canonical_json
 from trader_domain.risk_replay import (
     DecisionContextV3,
@@ -69,7 +70,13 @@ from trader_domain.risk_replay import (
 )
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venue_core import CoreOrder, VenueCore
-from trader_domain.venue_models import OrderRequest, VenueCapabilities, VenueScope
+from trader_domain.venue_models import (
+    OrderRequest,
+    RespType,
+    StpMode,
+    VenueCapabilities,
+    VenueScope,
+)
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
 
@@ -99,6 +106,38 @@ def _second_profile(original: VenueProfile) -> VenueProfile:
             "brackets": bracket,
         },
         strict=True,
+    )
+
+
+def _paper_order(
+    p: VenueProfile,
+    *,
+    serial: int = 1,
+    price: str | None = None,
+    tif: TimeInForce | None = None,
+) -> OrderRequest:
+    """The shared synthetic request shape under the PAPER profile's own book.
+
+    The dispatch key is the shared public synthetic one. The client id comes from
+    the original producer with the PAPER book letter, so OrderRequest's same-book
+    rule holds; the SIMULATION helper's id is never reused under a PAPER scope.
+    """
+    dispatch = DispatchKey("ti_" + "0" * 25 + str(serial), DispatchPurpose.PRIMARY, 0, 0)
+    return OrderRequest(
+        scope=p.capabilities.scope,
+        key=p.key,
+        dispatch_key=dispatch,
+        envelope=None,
+        client_id=client_id(dispatch, ClientIdRole.ENT, BookLetter.PAPER, p.key.segment, 0),
+        side=Side.BUY,
+        stp=StpMode.NONE,
+        resp_type=RespType.RESULT,
+        order_type=OrderKind.MARKET if price is None else OrderKind.LIMIT,
+        quantity=D(1),
+        price=None if price is None else D(price),
+        tif=tif,
+        good_till_date_ms=None,
+        reduce_only=False,
     )
 
 
@@ -356,7 +395,7 @@ def test_priced_inverse_pending_preserves_exact403_available_cash_and_working_id
             asks=(("20000", "100"),),
         )
     )
-    payload = order(core.profile, price="19000", tif=TimeInForce.GTC)
+    payload = _paper_order(core.profile, price="19000", tif=TimeInForce.GTC)
     pending = scenario.submit(0, payload, D(18000))
     assert pending.status is OrderStatus.NEW
     assert pending.executed_quantity == 0
@@ -418,7 +457,7 @@ def test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3() -
         )
         assert (
             scenario.submit(
-                index, order(core.profile, serial=index + 1), D(18000)
+                index, _paper_order(core.profile, serial=index + 1), D(18000)
             ).executed_quantity
             == 1
         )
@@ -466,7 +505,7 @@ def test_original_flow_retains_nonterminating_nav_without_scalar_proxy_in_gr1_an
     scenario = _scenario(wallet="100000", collateral="20")
     core = scenario.cores[0]
     core.observe(frame(now=scenario.clock.now_utc_ns()))
-    assert scenario.submit(0, order(core.profile), D(90)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile), D(90)).executed_quantity == 1
     scenario.flows = (
         PaperCashFlow(
             flow_id="PUBLIC-NONTERMINATING-NAV-FLOW",
@@ -497,7 +536,7 @@ def test_original_healthy_negative_collateral_and_complete_position_survive_nati
     scenario = _scenario(wallet="10.1", collateral="10.1")
     core = scenario.cores[0]
     core.observe(frame(now=scenario.clock.now_utc_ns(), asks=(("100", "100"),)))
-    assert scenario.submit(0, order(core.profile), D(90)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile), D(90)).executed_quantity == 1
     core.observe(
         frame(
             sequence=2,
@@ -545,7 +584,7 @@ def test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
             asks=(("20000", "100"),),
         )
     )
-    assert scenario.submit(0, order(core.profile), D(18000)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile), D(18000)).executed_quantity == 1
     core.observe(
         frame(
             sequence=2,
@@ -556,7 +595,7 @@ def test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
             asks=(("21000", "100"),),
         )
     )
-    assert scenario.submit(0, order(core.profile, serial=2), D(18000)).executed_quantity == 1
+    assert scenario.submit(0, _paper_order(core.profile, serial=2), D(18000)).executed_quantity == 1
     assert core.entry_price is not None
     arithmetic = Context(prec=400)
     expected_entry = arithmetic.divide(
@@ -593,7 +632,7 @@ def _pending_market_source() -> tuple[_Scenario, OrderRequest, CoreOrder, Native
             asks=(("20000", "100"),),
         )
     )
-    payload = order(core.profile)
+    payload = _paper_order(core.profile)
     assert payload.price is None
     pending = scenario.submit(0, payload, D(18000))
     assert pending.ready_ns == scenario.clock.now_utc_ns() + 1000

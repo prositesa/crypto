@@ -1029,6 +1029,7 @@ def test_arm64_spot_list_pins_atomic_batch_keys_and_signers() -> None:
         "tests/safebox/sign/test_okx.py",
         "tests/safebox/sign/test_wsauth.py",
         "tests/safebox/vault/test_atomic_batch.py",
+        "tests/safebox/vault/test_intake.py",
         "tests/unit/execution/test_journal_sink_contract.py",
         "tests/unit/execution/test_ejournal.py",
         "tests/unit/execution/test_ej_replay.py",
@@ -1041,7 +1042,7 @@ def test_arm64_spot_list_pins_atomic_batch_keys_and_signers() -> None:
         "tests/unit/adapters/binance/test_trade_face.py",
     )
     assert expected == ARM64_SPOT_TESTS
-    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 56
+    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 57
     for name in expected:
         assert (PROJECT_ROOT / name).is_file(), name
 

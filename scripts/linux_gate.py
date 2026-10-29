@@ -229,6 +229,7 @@ ARM64_SPOT_TESTS: Final = (
     "tests/safebox/sign/test_okx.py",
     "tests/safebox/sign/test_wsauth.py",
     "tests/safebox/vault/test_atomic_batch.py",
+    "tests/safebox/vault/test_intake.py",
     "tests/unit/execution/test_journal_sink_contract.py",
     "tests/unit/execution/test_ejournal.py",
     "tests/unit/execution/test_ej_replay.py",

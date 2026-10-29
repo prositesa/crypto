@@ -1,0 +1,62 @@
+{
+ "label": "P6-TRANSPORT-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/brain/test_attest_transport.py::test_a_real_descriptor_and_frame_are_received_without_blocking_the_loop",
+  "failed: tests/unit/brain/test_attest_transport.py::test_a_foreign_prespawn_identity_cannot_be_mapped"
+ ],
+ "started_utc": "2026-10-29T20:30:13.967798+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 107472,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.9,
+   "tail": "{\"files\": 1580, \"directories\": 161, \"skipped\": 0}",
+   "files": 1580,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 36.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 107
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_attest_transport.py::test_a_real_descriptor_and_frame_are_received_without_blocking_the_loop",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_attest_transport.py::test_a_foreign_prespawn_identity_cannot_be_mapped",
+      "kind": "failed",
+      "fingerprint": "e9458b7a760ab493e77e44397b9f108eb80b2c9aa18c6094de1ebc1a7c7b310e",
+      "lines": [
+       "E       Failed: DID NOT RAISE ClientHeldError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

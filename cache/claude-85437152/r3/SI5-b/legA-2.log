@@ -1,0 +1,441 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_http.py tests/safebox/gate/test_senders.py tests/safebox/gate/test_listenkey.py tests/safebox/gate/test_websock.py tests/safebox/gate/test_relay.py -q
+..............F........FFFFF..........................................FF [ 91%]
+FFFFF..                                                                  [100%]Traceback (most recent call last):
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    gc.collect()
+    ~~~~~~~~~~^^
+ResourceWarning: unclosed <socket.socket fd=30, family=1, type=1, proto=0>
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9, in <module>
+    raise SystemExit(_console_main())
+                     ~~~~~~~~~~~~~^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229, in _main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 372, in wrap_session
+    config._ensure_unconfigure()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1212, in _ensure_unconfigure
+    self.hook.pytest_unconfigure(config=self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 173, in pytest_unconfigure
+    collect_unraisable(config)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 79, in collect_unraisable
+    raise errors[0]
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=30, family=1, type=1, proto=0>: None
+
+
+=================================== FAILURES ===================================
+__________________ test_a_connection_the_peer_closed_is_stale __________________
+
+pyfuncitem = <Function test_a_connection_the_peer_closed_is_stale>
+
+    @hookimpl(trylast=True)
+    def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+        testfunction = pyfuncitem.obj
+        if is_async_function(testfunction):
+            async_fail(pyfuncitem.nodeid)
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+>       result = testfunction(**testargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ResourceWarning: unclosed <ssl.SSLSocket fd=13, family=2, type=1, proto=6, laddr=('127.0.0.1', 46982), raddr=('127.0.0.1', 47625)>
+
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:167: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7b149d05cf60>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7b14a0878ec0>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <ssl.SSLSocket fd=13, family=2, type=1, proto=6, laddr=('127.0.0.1', 46982), raddr=('127.0.0.1', 47625)>: None
+
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+___________ test_a_taken_spare_is_replaced_at_once_before_its_write ____________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs1/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs1/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs1/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7b149cfe5490>
+
+    def test_a_taken_spare_is_replaced_at_once_before_its_write(certs: Certs, plain: HttpsFake) -> None:
+        spares = Spares(
+            opener_for(certs, {FAPI: plain.port}), hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock()
+        )
+        spares.start(maintain=False)
+        try:
+            assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+            taken = spares.take(FAPI, protect=False)
+>           assert taken is not None
+E           assert None is not None
+
+tests/safebox/gate/test_senders.py:422: AssertionError
+_________________ test_an_entry_never_takes_the_protect_spare __________________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs1/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs1/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs1/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7b149cfe5550>
+
+    def test_an_entry_never_takes_the_protect_spare(certs: Certs, plain: HttpsFake) -> None:
+        opener = Delayed(opener_for(certs, {FAPI: plain.port}), 0)
+        spares = Spares(opener, hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock())
+        spares.start(maintain=False)
+        try:
+            assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+            opener.gate.clear()  # no replacement completes from here on
+>           assert spares.take(FAPI, protect=False) is not None
+E           AssertionError: assert None is not None
+E            +  where None = take('fapi.binance.com', protect=False)
+E            +    where take = <trader_safebox.gate.senders.Spares object at 0x7b149d088410>.take
+
+tests/safebox/gate/test_senders.py:438: AssertionError
+_________________ test_an_aged_spare_is_closed_and_never_used __________________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs1/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs1/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs1/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7b149cfce8e0>
+
+    def test_an_aged_spare_is_closed_and_never_used(certs: Certs, plain: HttpsFake) -> None:
+        clock = FakeClock()
+        spares = Spares(
+            opener_for(certs, {FAPI: plain.port}, clock),
+            hosts=[(Venue.BINANCE, FAPI)],
+            clock=clock,
+            max_age_s=30,
+        )
+        spares.start(maintain=False)
+        try:
+            assert wait_until(lambda: spares.ready(FAPI, SpareKind.GENERAL))
+            clock.advance(31 * 1_000_000_000)
+            assert spares.take(FAPI, protect=False) is None
+            assert wait_until(lambda: spares.ready(FAPI, SpareKind.GENERAL))
+            fresh = spares.take(FAPI, protect=False)
+>           assert fresh is not None
+E           assert None is not None
+
+tests/safebox/gate/test_senders.py:463: AssertionError
+____ test_a_protect_write_190_ms_after_an_entry_leaves_on_the_protect_spare ____
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs1/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs1/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs1/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7b149cfcf800>
+
+    def test_a_protect_write_190_ms_after_an_entry_leaves_on_the_protect_spare(
+        certs: Certs, plain: HttpsFake
+    ) -> None:
+        plain.delay_s = 0.15  # the injected round trip; a fresh handshake costs two (0.3 s)
+        opener = Delayed(opener_for(certs, {FAPI: plain.port}), 0.3)
+        spares = Spares(opener, hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock())
+        spares.start(maintain=False)
+        pool = write_pool()
+        try:
+            assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+            dispatcher = GateDispatcher(
+                keys=keys(), opener=opener, spares=spares, pool=pool, nonces=Nonces()
+            )
+            request = write(Venue.BINANCE, FAPI)
+            entry = threading.Thread(
+                target=dispatcher.send,
+                args=(Venue.BINANCE, request),
+                kwargs={"sign_basis_ms": 1, "protect": False},
+                daemon=True,
+            )
+            entry.start()
+            assert wait_until(lambda: len(plain.requests()) == 1)
+            assert spares.ready(FAPI, SpareKind.PROTECT)
+            pause(0.19)
+            result, elapsed = timed(
+                lambda: dispatcher.send(Venue.BINANCE, request, sign_basis_ms=1, protect=True)
+            )
+            assert isinstance(result, Delivered)
+>           assert elapsed < 0.3, elapsed  # no handshake was waited for
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: 0.459074396
+E           assert 0.459074396 < 0.3
+
+tests/safebox/gate/test_senders.py:497: AssertionError
+_____ test_ten_protect_writes_across_five_hosts_never_wait_for_each_other ______
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs1/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs1/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs1/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7b149cfce4c0>
+
+    def test_ten_protect_writes_across_five_hosts_never_wait_for_each_other(
+        certs: Certs, plain: HttpsFake
+    ) -> None:
+        plain.delay_s = 0.15
+        opener = Delayed(opener_for(certs, all_hosts(plain.port)), 0.3)
+        spares = Spares(opener, hosts=WRITE_HOSTS, clock=FakeClock())
+        spares.start(maintain=False)
+        pool = write_pool()
+        try:
+            assert wait_until(
+                lambda: all(spares.ready(host, kind) for _, host in WRITE_HOSTS for kind in SpareKind),
+                timeout_s=10,
+            )
+            dispatcher = GateDispatcher(
+                keys=keys(), opener=opener, spares=spares, pool=pool, nonces=Nonces()
+            )
+            elapsed: list[float] = []
+            lock = threading.Lock()
+    
+            def one(venue: Venue, host: str) -> None:
+                result, seconds = timed(
+                    lambda: dispatcher.send(venue, write(venue, host), sign_basis_ms=1, protect=True)
+                )
+                assert isinstance(result, Delivered)
+                with lock:
+                    elapsed.append(seconds)
+    
+            threads = [
+                threading.Thread(target=one, args=(venue, host), daemon=True)
+                for venue, host in WRITE_HOSTS
+                for _ in range(2)
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(10)
+            assert len(elapsed) == 10
+>           assert max(elapsed) < 0.3, elapsed  # none waited for another write's answer
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: [0.457394021, 0.455839833, 0.462233693, 0.464152703, 0.470638485, 0.468841974, ...]
+E           assert 1.476472994 < 0.3
+E            +  where 1.476472994 = max([0.457394021, 0.455839833, 0.462233693, 0.464152703, 0.470638485, 0.468841974, 0.466121043, 0.469907488, 0.466769126, 1.476472994])
+
+tests/safebox/gate/test_senders.py:541: AssertionError
+___________ test_a_silent_connection_is_closed_after_the_idle_limit ____________
+
+core = Core(sock=<socket.socket fd=25, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149d2...x.gate.fakes.FakeClock object at 0x7b149d69d6a0>, thread=<Thread(Thread-169 (handle), stopped daemon 135328327243456)>)
+
+    @linux_only
+    def test_a_silent_connection_is_closed_after_the_idle_limit(core: Core) -> None:
+        core.send(STREAM_VERB, {"venue": "OKX"})
+        assert core.payload() == {"attached": "OKX"}
+        core.clock.advance(301 * SECOND_NS)
+>       assert core.closed()
+E       assert False
+E        +  where False = closed()
+E        +    where closed = Core(sock=<socket.socket fd=25, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149d2946e0>, clock=<tests.safebox.gate.fakes.FakeClock object at 0x7b149d69d6a0>, thread=<Thread(Thread-169 (handle), stopped daemon 135328327243456)>).closed
+
+tests/safebox/gate/test_relay.py:196: AssertionError
+_____ test_any_other_frame_from_core_closes_and_reaches_no_venue[payload0] _____
+
+core = Core(sock=<socket.socket fd=20, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149d2...x.gate.fakes.FakeClock object at 0x7b149d1bbbd0>, thread=<Thread(Thread-170 (handle), stopped daemon 135328245479104)>)
+payload = {'venue': 'BYBIT', 'op': 'order'}
+
+    @linux_only
+    @pytest.mark.parametrize(
+        "payload",
+        [{"venue": "BYBIT", "op": "order"}, {"venue": "NOWHERE"}, {"frame": "x"}, {"venue": 1}],
+    )
+    def test_any_other_frame_from_core_closes_and_reaches_no_venue(
+        core: Core, payload: dict[str, object]
+    ) -> None:
+        core.send(STREAM_VERB, {"venue": "BYBIT"})
+        assert core.payload() == {"attached": "BYBIT"}
+        core.send(STREAM_VERB, payload)
+>       assert core.closed()
+E       assert False
+E        +  where False = closed()
+E        +    where closed = Core(sock=<socket.socket fd=20, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149d2784b0>, clock=<tests.safebox.gate.fakes.FakeClock object at 0x7b149d1bbbd0>, thread=<Thread(Thread-170 (handle), stopped daemon 135328245479104)>).closed
+
+tests/safebox/gate/test_relay.py:211: AssertionError
+_____ test_any_other_frame_from_core_closes_and_reaches_no_venue[payload1] _____
+
+core = Core(sock=<socket.socket fd=25, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149c3...x.gate.fakes.FakeClock object at 0x7b149d1bac10>, thread=<Thread(Thread-171 (handle), stopped daemon 135328245479104)>)
+payload = {'venue': 'NOWHERE'}
+
+    @linux_only
+    @pytest.mark.parametrize(
+        "payload",
+        [{"venue": "BYBIT", "op": "order"}, {"venue": "NOWHERE"}, {"frame": "x"}, {"venue": 1}],
+    )
+    def test_any_other_frame_from_core_closes_and_reaches_no_venue(
+        core: Core, payload: dict[str, object]
+    ) -> None:
+        core.send(STREAM_VERB, {"venue": "BYBIT"})
+        assert core.payload() == {"attached": "BYBIT"}
+        core.send(STREAM_VERB, payload)
+>       assert core.closed()
+E       assert False
+E        +  where False = closed()
+E        +    where closed = Core(sock=<socket.socket fd=25, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149c35c670>, clock=<tests.safebox.gate.fakes.FakeClock object at 0x7b149d1bac10>, thread=<Thread(Thread-171 (handle), stopped daemon 135328245479104)>).closed
+
+tests/safebox/gate/test_relay.py:211: AssertionError
+_____ test_any_other_frame_from_core_closes_and_reaches_no_venue[payload2] _____
+
+core = Core(sock=<socket.socket fd=27, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149d3...x.gate.fakes.FakeClock object at 0x7b149d1b9320>, thread=<Thread(Thread-172 (handle), stopped daemon 135328245479104)>)
+payload = {'frame': 'x'}
+
+    @linux_only
+    @pytest.mark.parametrize(
+        "payload",
+        [{"venue": "BYBIT", "op": "order"}, {"venue": "NOWHERE"}, {"frame": "x"}, {"venue": 1}],
+    )
+    def test_any_other_frame_from_core_closes_and_reaches_no_venue(
+        core: Core, payload: dict[str, object]
+    ) -> None:
+        core.send(STREAM_VERB, {"venue": "BYBIT"})
+        assert core.payload() == {"attached": "BYBIT"}
+        core.send(STREAM_VERB, payload)
+>       assert core.closed()
+E       assert False
+E        +  where False = closed()
+E        +    where closed = Core(sock=<socket.socket fd=27, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149d33b520>, clock=<tests.safebox.gate.fakes.FakeClock object at 0x7b149d1b9320>, thread=<Thread(Thread-172 (handle), stopped daemon 135328245479104)>).closed
+
+tests/safebox/gate/test_relay.py:211: AssertionError
+_____ test_any_other_frame_from_core_closes_and_reaches_no_venue[payload3] _____
+
+core = Core(sock=<socket.socket fd=29, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149c3...x.gate.fakes.FakeClock object at 0x7b14a0303a10>, thread=<Thread(Thread-173 (handle), stopped daemon 135328245479104)>)
+payload = {'venue': 1}
+
+    @linux_only
+    @pytest.mark.parametrize(
+        "payload",
+        [{"venue": "BYBIT", "op": "order"}, {"venue": "NOWHERE"}, {"frame": "x"}, {"venue": 1}],
+    )
+    def test_any_other_frame_from_core_closes_and_reaches_no_venue(
+        core: Core, payload: dict[str, object]
+    ) -> None:
+        core.send(STREAM_VERB, {"venue": "BYBIT"})
+        assert core.payload() == {"attached": "BYBIT"}
+        core.send(STREAM_VERB, payload)
+>       assert core.closed()
+E       assert False
+E        +  where False = closed()
+E        +    where closed = Core(sock=<socket.socket fd=29, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149c338f50>, clock=<tests.safebox.gate.fakes.FakeClock object at 0x7b14a0303a10>, thread=<Thread(Thread-173 (handle), stopped daemon 135328245479104)>).closed
+
+tests/safebox/gate/test_relay.py:211: AssertionError
+___________ test_a_gate_write_frame_on_a_stream_connection_closes_it ___________
+
+core = Core(sock=<socket.socket fd=31, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149c3...x.gate.fakes.FakeClock object at 0x7b149d1b81a0>, thread=<Thread(Thread-174 (handle), stopped daemon 135328245479104)>)
+
+    @linux_only
+    def test_a_gate_write_frame_on_a_stream_connection_closes_it(core: Core) -> None:
+        core.send(STREAM_VERB, {"venue": "BYBIT"})
+        assert core.payload() == {"attached": "BYBIT"}
+        core.raw(b'{"payload":' + wire.encode(reduce_close()) + b',"v":1,"verb":"gate.write"}')
+>       assert core.closed()
+E       assert False
+E        +  where False = closed()
+E        +    where closed = Core(sock=<socket.socket fd=31, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149c339850>, clock=<tests.safebox.gate.fakes.FakeClock object at 0x7b149d1b81a0>, thread=<Thread(Thread-174 (handle), stopped daemon 135328245479104)>).closed
+
+tests/safebox/gate/test_relay.py:220: AssertionError
+________________ test_a_frame_over_the_reply_cap_becomes_a_gap _________________
+
+core = Core(sock=<socket.socket fd=22, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7b149c2...x.gate.fakes.FakeClock object at 0x7b149d1ba970>, thread=<Thread(Thread-175 (handle), started daemon 135327322707648)>)
+
+    @linux_only
+    def test_a_frame_over_the_reply_cap_becomes_a_gap(core: Core) -> None:
+        core.send(STREAM_VERB, {"venue": "BINANCE"})
+        assert core.payload() == {"attached": "BINANCE"}

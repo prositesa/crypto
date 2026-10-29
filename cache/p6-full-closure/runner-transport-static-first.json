@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "first and followup static checks of R12 transport; no native authenticated exchange or phase acceptance",
+  "first": {
+    "ruff_findings": 8,
+    "mypy_findings": 6,
+    "causes": [
+      "socket boolean positional and suppression idiom",
+      "execute complexity/statement/branch limits",
+      "execute override return type and fault variable type unification",
+      "reply type Any and test fixture/import issues"
+    ]
+  },
+  "followup": {
+    "ruff_findings": 1,
+    "mypy_findings": 2,
+    "causes": [
+      "formatting",
+      "typeshed rejected setblocking keyword and runner narrowing"
+    ]
+  },
+  "repair": "share the widened execute result type, split request admission from exchange, use settimeout(0.0), use isinstance narrowing, cast reply type, close descriptors with suppress, format, and instantiate BrainRunner directly; no noqa, gate waiver, credential change or production call",
+  "final": "Ruff, format and strict mypy GREEN on all four changed files",
+  "result_builder_native": {
+    "A": "5 PASS on8747fb3e6/1579/ZIP3c2ce6ce",
+    "between_legs": "orchestration interrupted because the live worktree changed before B; not a test failure",
+    "B": "5 PASS from clean detached review at the same commit, no A replay"
+  }
+}

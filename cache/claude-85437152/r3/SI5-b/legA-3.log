@@ -1,0 +1,42 @@
+﻿all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_http.py tests/safebox/gate/test_senders.py tests/safebox/gate/test_listenkey.py tests/safebox/gate/test_websock.py tests/safebox/gate/test_relay.py -q -p no:randomly
+........................................................................ [ 91%]
+....F..                                                                  [100%]
+=================================== FAILURES ===================================
+________________ test_a_frame_over_the_reply_cap_becomes_a_gap _________________
+
+core = Core(sock=<socket.socket fd=27, family=1, type=1, proto=0>, relay=<trader_safebox.gate.relay.Relay object at 0x7ce301f...x.gate.fakes.FakeClock object at 0x7ce3020298d0>, thread=<Thread(Thread-152 (handle), started daemon 137314290345664)>)
+
+    @linux_only
+    def test_a_frame_over_the_reply_cap_becomes_a_gap(core: Core) -> None:
+        core.send(STREAM_VERB, {"venue": "BINANCE"})
+        assert core.payload() == {"attached": "BINANCE"}
+        core.relay.publish(Venue.BINANCE, '"' * 40_000)  # escaped, it is over 65,536 bytes
+        core.relay.publish(Venue.BINANCE, "small")
+>       assert core.payload() == {"gap": "BINANCE", "seq": 1}
+E       AssertionError: assert {'gap': 'BINANCE', 'seq': 2} == {'gap': 'BINANCE', 'seq': 1}
+E         
+E         Common items:
+E         {'gap': 'BINANCE'}
+E         Differing items:
+E         {'seq': 2} != {'seq': 1}
+E         
+E         Full diff:
+E           {
+E               'gap': 'BINANCE',
+E         -     'seq': 1,
+E         ?            ^
+E         +     'seq': 2,
+E         ?            ^
+E           }
+
+tests/safebox/gate/test_relay.py:229: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_relay.py::test_a_frame_over_the_reply_cap_becomes_a_gap
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T20:40:49.877229+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 305492, "steps": {"snapshot": {"exit": 0, "seconds": 28.0, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 29.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 78}, "deselected": 0, "failures": [{"id": "gate/test_relay.py::test_a_frame_over_the_reply_cap_becomes_a_gap", "kind": "failed", "fingerprint": "48518bf220e4dc4656fb3ddb231f7e301026608271540d7914a1f2db5a46c9b2", "lines": ["E       AssertionError: assert {'gap': 'BINANCE', 'seq': 2} == {'gap': 'BINANCE', 'seq': 1}", "E", "E         Common items:", "E         {'gap': 'BINANCE'}", "E         Differing items:", "E         {'seq': 2} != {'seq': 1}", "E", "E         Full diff:", "E           {", "E               'gap': 'BINANCE',", "E         -     'seq': 1,", "E         ?            ^", "E         +     'seq': 2,", "E         ?            ^", "E           }"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: gate/test_relay.py::test_a_frame_over_the_reply_cap_becomes_a_gap
+RED adhoc: pytest-A: 2 finding(s)

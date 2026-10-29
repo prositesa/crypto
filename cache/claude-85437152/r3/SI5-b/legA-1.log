@@ -1,0 +1,43 @@
+﻿all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_http.py tests/safebox/gate/test_senders.py -q -x
+......Exception occurred during processing of request from ('127.0.0.1', 44508)
+F
+=================================== FAILURES ===================================
+______ test_a_context_without_certificate_or_host_name_checks_is_refused _______
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs0/leaf.key'))
+
+    def test_a_context_without_certificate_or_host_name_checks_is_refused(certs: Certs) -> None:
+        unchecked = certs.client()
+        unchecked.check_hostname = False
+        origins = rehearsal_origins({HOST: (LOOPBACK, 1)})
+        with pytest.raises(EgressError):
+            Connector(context=unchecked, origins=origins, clock=FakeClock())
+        old = certs.client()
+>       old.minimum_version = ssl.TLSVersion.TLSv1_1
+        ^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_http.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ssl.SSLContext object at 0x7e1e10c26a50>
+value = <TLSVersion.TLSv1_1: 770>
+
+    @minimum_version.setter
+    def minimum_version(self, value):
+        if value == TLSVersion.SSLv3:
+            self.options &= ~Options.OP_NO_SSLv3
+>       super(SSLContext, SSLContext).minimum_version.__set__(self, value)
+E       DeprecationWarning: ssl.TLSVersion.TLSv1_1 is deprecated
+
+/usr/local/lib/python3.14/ssl.py:559: DeprecationWarning
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_http.py::test_a_context_without_certificate_or_host_name_checks_is_refused
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T20:33:17.806330+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94416, "steps": {"snapshot": {"exit": 0, "seconds": 50.9, "tail": "{\"files\": 1734, \"directories\": 168, \"skipped\": 0}", "files": 1734, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 5.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 6}, "deselected": 0, "failures": [{"id": "gate/test_http.py::test_a_context_without_certificate_or_host_name_checks_is_refused", "kind": "failed", "fingerprint": "7f4c392d75e7be4aa513a299467007117af43ea8fd830db07d10dd3f3602ce94", "lines": ["E       DeprecationWarning: ssl.TLSVersion.TLSv1_1 is deprecated"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: gate/test_http.py::test_a_context_without_certificate_or_host_name_checks_is_refused
+RED adhoc: pytest-A: 2 finding(s)

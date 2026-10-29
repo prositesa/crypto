@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
-from trader_domain.clock import Clock
+from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord
@@ -49,6 +49,40 @@ class DispatchJournal(Protocol):
     """
 
     def claim_sent(self, record: DispatchRecord) -> bool: ...
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptanceBounds:
+    """The service's explicit bounds between the TX2 handoff and the stored horizon.
+
+    P5 section 6: horizon_local = sign_local + recvWindow + uncertainty_at_sign + acceptance
+    margin, and ABSENT is never decided before it (T3). AMENDMENT 5: the gate may sign up to its
+    write timeout after the handoff. So the last signing time the stored horizon still covers is
+    ``horizon - recvWindow - uncertainty - margin``, and the last handoff is that minus the gate
+    timeout. The horizon itself is never a send deadline.
+    """
+
+    clock_uncertainty_ns: int
+    acceptance_margin_ns: int
+    gate_timeout_ns: int
+
+    def __post_init__(self) -> None:
+        for value in (self.clock_uncertainty_ns, self.acceptance_margin_ns, self.gate_timeout_ns):
+            if type(value) is not int or value < 0:
+                raise DispatchBindingError("DISPATCH_ACCEPTANCE_BOUNDS_REFUSED")
+
+
+def send_window(record: DispatchRecord, bounds: AcceptanceBounds) -> tuple[int, int]:
+    """(last handoff, last signing) local monotonic times the stored horizon still covers."""
+    if type(bounds) is not AcceptanceBounds:
+        raise DispatchBindingError("DISPATCH_ACCEPTANCE_BOUNDS_REFUSED")
+    latest_sign = (
+        record.horizon_local_ns
+        - record.recv_window_ms * NS_PER_MS
+        - bounds.clock_uncertainty_ns
+        - bounds.acceptance_margin_ns
+    )
+    return latest_sign - bounds.gate_timeout_ns, latest_sign
 
 
 class DispatchStage(StrEnum):
@@ -199,10 +233,12 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     *,
     boot_id: str,
     deadline_ns: int,
+    bounds: AcceptanceBounds,
 ) -> DispatchObservation:
     """Claim actual TX2 once, then invoke exactly one native token-first write.
 
-    The actual service supplies current kernel boot data, not a readiness flag.
+    The actual service supplies current kernel boot data, not a readiness flag, and
+    the AcceptanceBounds that turn the stored horizon into the earlier send cutoff.
     Native VenueWrites independently binds the compiled request to its stored
     canonical frame. No retry, fallback, query or exchange-state guess is made.
     Cancellation/process exit propagates, leaving durable SENT for reconciliation.
@@ -214,8 +250,10 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     started = _now(clock)
     if type(deadline_ns) is not int or deadline_ns < 0:
         raise DispatchBindingError("DISPATCH_DEADLINE_REFUSED")
-    deadline = min(deadline_ns, record.horizon_local_ns)
-    if deadline <= started:
+    cutoff, latest_sign = send_window(record, bounds)
+    # The write deadline never passes the last signing time the stored horizon covers.
+    deadline = min(deadline_ns, latest_sign)
+    if started >= cutoff or deadline <= started:
         return _not_sent(record)
     claimed = journal.claim_sent(record)
     if type(claimed) is not bool:
@@ -225,7 +263,7 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     after = _now(clock)
     if after < started:
         raise DispatchBindingError("DISPATCH_CLOCK_REWOUND")
-    if after >= deadline:
+    if after >= cutoff or after >= deadline:
         return _not_sent(record)
     token = DispatchToken(record.key)
     try:

@@ -96,7 +96,7 @@ def test_missing_and_created_dispatch_never_become_sendable_context(tmp_path: Pa
         assert row.sent_utc_ns is None
 
 
-@pytest.mark.parametrize("fault", ["boot", "horizon"])
+@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
 def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
     tmp_path: Path, fault: str
 ) -> None:
@@ -105,8 +105,13 @@ def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
         current.journal.mark_sent(current.record.key)
         if fault == "boot":
             source = StoreDispatchContexts(current.journal, boot_id="next-boot")
-        else:
+        elif fault == "horizon":
             current.clock.advance_ns(current.record.horizon_local_ns)
+            source = current.source
+        else:
+            # Signed now, it could still be accepted after the stored horizon.
+            window = current.record.recv_window_ms * 1_000_000
+            current.clock.advance_ns(current.record.horizon_local_ns - window)
             source = current.source
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
             asyncio.run(source.context(current.record.key, deadline_ns=10_000_000_000))

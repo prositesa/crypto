@@ -17,6 +17,7 @@ from trader.store.repos.base import load_row
 from trader.store.repos.models import DispatchRow
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.guard_wire import WriteRequest, decode, encode
 from trader_domain.risk_records import canonical_json
@@ -118,7 +119,10 @@ class StoreDispatchContexts:
             if row.sent_utc_ns is None or row.revision < MIN_SENT_REVISION:
                 raise DispatchContextError("DISPATCH_CONTEXT_TX2_MISSING")
             record = _bound_record(row)
-            if record.tx2_boot_id != self._boot_id or record.horizon_local_ns <= before:
+            # The stored horizon is never a signing deadline: a request signed later than
+            # horizon - recvWindow could still be accepted after the horizon (P5 6, T3).
+            latest_sign = record.horizon_local_ns - record.recv_window_ms * NS_PER_MS
+            if record.tx2_boot_id != self._boot_id or latest_sign <= before:
                 raise DispatchContextError("DISPATCH_CONTEXT_STALE_TX2")
             wire = decode(WriteRequest, record.canonical_request)
             if (
@@ -138,7 +142,7 @@ class StoreDispatchContexts:
                     envelope=wire.envelope,
                     gate_request_sha256=record.gate_request_sha256,
                 ),
-                record.horizon_local_ns,
+                latest_sign,
             )
 
         try:
@@ -150,7 +154,7 @@ class StoreDispatchContexts:
             raise DispatchContextError("DISPATCH_CONTEXT_DEADLINE_REFUSED")
         if result is None:
             return None
-        context, horizon_ns = result
-        if finished >= horizon_ns:
+        context, latest_sign_ns = result
+        if finished >= latest_sign_ns:
             raise DispatchContextError("DISPATCH_CONTEXT_STALE_TX2")
         return context

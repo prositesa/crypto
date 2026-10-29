@@ -4,9 +4,10 @@ import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
+from typing import Final
 
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, TradeIntent
+from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentAction, IntentOrigin, TradeIntent
 from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.venues import InstrumentKey
 
@@ -131,13 +132,23 @@ class IntentIntake:
         return IntakeResult(intent, answer=answer)
 
 
+MANUAL_ON_AI_ACTIONS: Final = frozenset(
+    {IntentAction.CLOSE, IntentAction.REDUCE, IntentAction.CANCEL_ENTRY}
+)
+"""What his MANUAL intent may do on an AI-owned instrument (readme Q17, p17 PLAN 1055: he may
+close a brain-managed position; widening its stop stays impossible). Only the actions that
+``classify_effect`` always calls RISK_REDUCING pass to the RiskGate. Every entry, ADD, entry
+replacement and MOVE_PROTECTION is refused here: intake holds no protection facts, so it cannot
+tell a tightening move from a widening one."""
+
+
 def _ownership_refusal(intent: TradeIntent, owner: IntentOrigin | None) -> RiskCode | None:
     if owner is None:
         return None
     if intent.origin is IntentOrigin.AI and owner is IntentOrigin.MANUAL:
         return RiskCode.SYMBOL_LOCKED_MANUAL
     if intent.origin is IntentOrigin.MANUAL and owner is IntentOrigin.AI:
-        return RiskCode.POSITION_CONFLICT
+        return None if intent.action in MANUAL_ON_AI_ACTIONS else RiskCode.POSITION_CONFLICT
     if intent.action in NEW_TRADE_ACTIONS:
         return RiskCode.POSITION_CONFLICT
     return None

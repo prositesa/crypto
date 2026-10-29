@@ -15,16 +15,19 @@ from typing import cast
 import pytest
 
 from tests.unit.execution.test_dispatch import ContextRig, context_rig
+from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_native_tx1 import dispatch_data, publication
 from tests.unit.execution.test_reservations_handoff import handoff_rig
 from tests.unit.execution.test_venue_models import algo, order
 from trader.execution.dispatch import (
+    AcceptanceBounds,
     DispatchBindingError,
     DispatchObservation,
     DispatchStage,
     NativeResult,
     NativeWrite,
     dispatch,
+    send_window,
 )
 from trader.risk.prepared import EntryCommitted
 from trader.store import core_database_settings
@@ -53,6 +56,13 @@ from trader_domain.venue_models import (
 )
 from trader_domain.venue_ports import DispatchToken, VenueWrites
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
+
+BOUNDS = AcceptanceBounds(
+    clock_uncertainty_ns=500_000_000,
+    acceptance_margin_ns=1_000_000_000,
+    gate_timeout_ns=2_000_000_000,
+)
+"""Synthetic service bounds: the record's 9 s horizon and 3 s recvWindow leave a 2.5 s cutoff."""
 
 
 class ObservedWrites:
@@ -176,7 +186,11 @@ def native_row(current: ContextRig) -> WriteRow:
 
 
 async def handoff(
-    current: ContextRig, ports: ObservedWrites, *, record: DispatchRecord | None = None
+    current: ContextRig,
+    ports: ObservedWrites,
+    *,
+    record: DispatchRecord | None = None,
+    deadline_ns: int = 1_000_000_000,
 ) -> DispatchObservation:
     return await dispatch(
         current.journal,
@@ -187,7 +201,8 @@ async def handoff(
         current.record if record is None else record,
         current.clock,
         boot_id=current.record.tx2_boot_id,
-        deadline_ns=1_000_000_000,
+        deadline_ns=deadline_ns,
+        bounds=BOUNDS,
     )
 
 
@@ -225,6 +240,7 @@ def test_two_actual_journal_facades_and_twenty_callers_handoff_only_once(tmp_pat
                         current.clock,
                         boot_id=current.record.tx2_boot_id,
                         deadline_ns=1_000_000_000,
+                        bounds=BOUNDS,
                     )
                     for index in range(20)
                 )
@@ -314,6 +330,7 @@ def test_native_binding_faults_refuse_before_actual_tx2(tmp_path: Path, fault: s
                     current.clock,
                     boot_id=boot,
                     deadline_ns=1_000_000_000,
+                    bounds=BOUNDS,
                 )
             )
         assert ports.calls == []
@@ -330,6 +347,122 @@ def test_expired_local_horizon_emits_zero_calls_and_no_tx2(tmp_path: Path) -> No
         assert result.stage is DispatchStage.NOT_SENT
         assert ports.calls == []
         assert stored(current).state == "CREATED"
+
+
+def test_send_window_keeps_the_stored_horizon_after_any_possible_acceptance() -> None:
+    record = make_record()
+    cutoff, latest_sign = send_window(record, BOUNDS)
+    assert latest_sign - cutoff == BOUNDS.gate_timeout_ns
+    assert (
+        latest_sign
+        + record.recv_window_ms * 1_000_000
+        + BOUNDS.clock_uncertainty_ns
+        + BOUNDS.acceptance_margin_ns
+        == record.horizon_local_ns
+    )
+    assert cutoff + record.recv_window_ms * 1_000_000 < record.horizon_local_ns
+    assert (cutoff, latest_sign) == (2_500_000_000, 4_500_000_000)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"clock_uncertainty_ns": -1},
+        {"acceptance_margin_ns": True},
+        {"gate_timeout_ns": 1.0},
+    ],
+)
+def test_acceptance_bounds_must_be_explicit_non_negative_integers(
+    fields: dict[str, object],
+) -> None:
+    values: dict[str, object] = {
+        "clock_uncertainty_ns": 0,
+        "acceptance_margin_ns": 0,
+        "gate_timeout_ns": 0,
+        **fields,
+    }
+    with pytest.raises(DispatchBindingError, match="DISPATCH_ACCEPTANCE_BOUNDS_REFUSED"):
+        AcceptanceBounds(**cast("dict[str, int]", values))
+    with pytest.raises(DispatchBindingError, match="DISPATCH_ACCEPTANCE_BOUNDS_REFUSED"):
+        send_window(make_record(), cast("AcceptanceBounds", object()))
+
+
+@pytest.mark.parametrize("offset_ns", [0, 1, 1_000_000_000])
+def test_handoff_at_or_after_the_send_cutoff_is_not_sent_without_tx2(
+    tmp_path: Path, offset_ns: int
+) -> None:
+    """The horizon is not the send deadline: a handoff at the cutoff could still be accepted
+    after the horizon, so nothing is claimed and no byte is offered."""
+    with context_rig(tmp_path) as original:
+        current = ready(original)
+        current.journal.reserve(current.record)
+        cutoff, _ = send_window(current.record, BOUNDS)
+        assert cutoff < current.record.horizon_local_ns
+        current.clock.advance_ns(cutoff + offset_ns)
+        ports = ObservedWrites(current)
+        result = asyncio.run(handoff(current, ports, deadline_ns=current.record.horizon_local_ns))
+        assert result.stage is DispatchStage.NOT_SENT
+        assert result.result is not None
+        assert result.result.outcome.outcome_class is OutcomeClass.NOT_SENT
+        assert ports.calls == []
+        assert stored(current).state == "CREATED"
+
+
+def test_handoff_before_the_cutoff_writes_with_a_deadline_inside_the_signing_window(
+    tmp_path: Path,
+) -> None:
+    with context_rig(tmp_path) as original:
+        current = ready(original)
+        current.journal.reserve(current.record)
+        cutoff, latest_sign = send_window(current.record, BOUNDS)
+        current.clock.advance_ns(cutoff - 1)
+        seen: list[int] = []
+
+        class Recording(ObservedWrites):
+            async def observed(
+                self, verb: str, token: DispatchToken, command: NativeWrite, deadline_ns: int
+            ) -> NativeResult:
+                seen.append(deadline_ns)
+                return await super().observed(verb, token, command, deadline_ns)
+
+        ports = Recording(current)
+        result = asyncio.run(handoff(current, ports, deadline_ns=current.record.horizon_local_ns))
+        assert result.stage is DispatchStage.OBSERVED
+        assert len(ports.calls) == 1
+        assert seen == [latest_sign]
+        assert seen[0] < current.record.horizon_local_ns - current.record.recv_window_ms * 1_000_000
+        assert stored(current).state == "SENT"
+
+
+def test_claim_that_ends_at_the_cutoff_offers_no_byte(tmp_path: Path) -> None:
+    with context_rig(tmp_path) as original:
+        current = ready(original)
+        current.journal.reserve(current.record)
+        cutoff, _ = send_window(current.record, BOUNDS)
+        ports = ObservedWrites(current)
+
+        class SlowClaim:
+            def claim_sent(self, value: DispatchRecord) -> bool:
+                result = current.journal.claim_sent(value)
+                current.clock.advance_ns(cutoff)
+                return result
+
+        result = asyncio.run(
+            dispatch(
+                SlowClaim(),
+                cast("VenueWrites", ports),
+                WriteOperation.ORDER_NEW,
+                native_row(current),
+                command(current),
+                current.record,
+                current.clock,
+                boot_id=current.record.tx2_boot_id,
+                deadline_ns=current.record.horizon_local_ns,
+                bounds=BOUNDS,
+            )
+        )
+        assert result.stage is DispatchStage.NOT_SENT
+        assert ports.calls == []
 
 
 def test_actual_slow_tx2_expires_before_any_native_write(tmp_path: Path) -> None:
@@ -355,6 +488,7 @@ def test_actual_slow_tx2_expires_before_any_native_write(tmp_path: Path) -> None
                 current.clock,
                 boot_id=current.record.tx2_boot_id,
                 deadline_ns=1_000_000_000,
+                bounds=BOUNDS,
             )
         )
         assert result.stage is DispatchStage.NOT_SENT
@@ -471,6 +605,7 @@ def test_all_seven_native_verbs_handoff_only_after_actual_tx2(
                 current.clock,
                 boot_id=record.tx2_boot_id,
                 deadline_ns=1_000_000_000,
+                bounds=BOUNDS,
             )
         )
         expected = {
@@ -533,6 +668,7 @@ def test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff(tmp_
                 clock,
                 boot_id=record.tx2_boot_id,
                 deadline_ns=1_000_000_000,
+                bounds=BOUNDS,
             )
         )
         assert result.stage is DispatchStage.OBSERVED

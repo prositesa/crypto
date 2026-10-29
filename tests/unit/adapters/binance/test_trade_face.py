@@ -15,7 +15,12 @@ import pytest
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.execution.test_venue_models import algo, dispatch_key, order, scope
 from trader.adapters.base.license import software_phase_check
-from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, SignedVenueClient
+from trader.adapters.base.sbox_client import (
+    ChannelFailureError,
+    ChannelPhase,
+    ClientRefusedError,
+    SignedVenueClient,
+)
 from trader.adapters.binance.license import software_live_lock
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
 from trader.adapters.binance.trade_face import (
@@ -129,14 +134,31 @@ class RateData:
         self.allowed = True
         self.mutate: GateEnvelope | None = None
         self.calls = 0
+        self.effects: list[GateEffect | None] = []
+        self.released: list[object] = []
+        self.settled: list[tuple[object, GateOutcome | None]] = []
+        self.fail_accounting = False
 
-    async def acquire(self, row: WriteRow, *, deadline_ns: int) -> bool:
+    async def acquire(
+        self, row: WriteRow, *, effect: GateEffect | None, deadline_ns: int
+    ) -> object | None:
         assert deadline_ns > 0
         assert row.endpoint_id
         self.calls += 1
+        self.effects.append(effect)
         if self.mutate is not None:
             object.__setattr__(self.mutate, "authority_ref", "SYNTHETIC_MUTATED")
-        return self.allowed
+        return ("permit", self.calls) if self.allowed else None
+
+    def release(self, permit: object) -> None:
+        self.released.append(permit)
+        if self.fail_accounting:
+            raise RuntimeError("synthetic accounting fault")
+
+    def settle(self, permit: object, reply: GateOutcome | None) -> None:
+        self.settled.append((permit, reply))
+        if self.fail_accounting:
+            raise RuntimeError("synthetic accounting fault")
 
 
 class GateData:
@@ -383,6 +405,7 @@ def test_whole_position_algo_omits_quantity_and_reduce_only() -> None:
     assert dict(data.gate.calls[0].params) == params
     assert "quantity" not in data.gate.calls[0].params
     assert "reduceOnly" not in data.gate.calls[0].params
+    assert data.rates.effects == [GateEffect.RISK_REDUCING]
 
 
 def test_paper_book_cannot_construct_production_trade_face() -> None:
@@ -712,3 +735,82 @@ def test_amend_detaches_and_checks_native_nested_scope_before_any_rpc() -> None:
     outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
     assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT
     assert data.gate.calls == []
+
+
+def test_every_gate_answer_settles_its_rate_admission_once() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.rates.effects == [GateEffect.RISK_INCREASING]
+    assert data.rates.released == []
+    assert len(data.rates.settled) == 1
+    permit, reply = data.rates.settled[0]
+    assert permit == ("permit", 1)
+    assert reply is not None
+    assert reply.outcome is GateOutcomeKind.REFUSED
+
+
+def test_lost_gate_answer_settles_as_unknown_and_local_refusal_releases() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.gate.error = ChannelFailureError(ChannelPhase.READ, "IO")
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert data.rates.settled == [(("permit", 1), None)]
+    assert data.rates.released == []
+    refused = rig(proposed, expected_order())
+    refused.gate.error = ClientRefusedError("synthetic local precondition")
+    result = asyncio.run(refused.face.submit_order(refused.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert refused.rates.released == [("permit", 1)]
+    assert refused.rates.settled == []
+
+
+def test_refused_admission_has_nothing_to_hand_back() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.rates.allowed = False
+    asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert data.rates.released == []
+    assert data.rates.settled == []
+
+
+def test_rate_accounting_fault_never_changes_the_classified_answer() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.rates.fail_accounting = True
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert len(data.gate.calls) == 1
+    assert len(data.rates.settled) == 1
+
+
+def test_deadline_lost_after_admission_releases_it_before_any_rpc() -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    clock = ManualClock(0)
+
+    class LateRates(RateData):
+        async def acquire(
+            self, row: WriteRow, *, effect: GateEffect | None, deadline_ns: int
+        ) -> object | None:
+            permit = await super().acquire(row, effect=effect, deadline_ns=deadline_ns)
+            clock.advance_ns(deadline_ns)
+            return permit
+
+    rates = LateRates()
+    face = BinanceTradeFace(
+        proposed.scope,
+        clock,
+        rows=WRITE_TABLE,
+        gate=data.gate,
+        registry=RegistryInput(data.registry, PIN),
+        contexts=data.contexts,
+        rates=rates,
+    )
+    result = asyncio.run(face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert rates.released == [("permit", 1)]
+    assert rates.settled == []

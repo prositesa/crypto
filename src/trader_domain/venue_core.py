@@ -58,6 +58,19 @@ def _time(value: int) -> None:
         raise ValueError("time is native nonnegative integer nanoseconds")
 
 
+class VenueRefusal(ValueError):  # noqa: N818 - a venue answer, kept a ValueError for callers
+    """A refusal that carries the native venue code a real exchange gives for it.
+
+    -4116 a client id still in use, -2011 a target that is no longer working, -5025 an amend
+    of a non-LIMIT order, -5027 an amend that changes nothing. It stays a ValueError so every
+    existing caller that treats a refused request as a local refusal keeps working.
+    """
+
+    def __init__(self, code: int, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
 @dataclass(frozen=True, slots=True)
 class LiquidityLevel:
     price: Decimal
@@ -457,9 +470,12 @@ class VenueCore:
         wallet: Decimal,
         isolated_collateral: Decimal,
         leverage: int,
+        closed_client_id_reusable: bool = False,
     ) -> None:
         if type(profile) is not VenueProfile:
             raise TypeError("profile must be the native immutable data contract")
+        if type(closed_client_id_reusable) is not bool:
+            raise TypeError("the client id reuse switch is an explicit native boolean")
         self.profile = VenueProfile.model_validate(profile, strict=True)
         if profile.capabilities.scope.book not in {
             RiskBook.SIMULATION,
@@ -490,6 +506,11 @@ class VenueCore:
         self._funding_ids: set[str] = set()
         self._serial = 0
         self._last_time = self._now()
+        # Same switch as FakeBinance: False refuses every earlier own id with -4116; True
+        # refuses only an id whose order is still working, so a resend after a terminal
+        # order executes again (a duplicate-order defect stays visible).
+        self.closed_client_id_reusable = closed_client_id_reusable
+        self._trigger_refusals: set[str] = set()
 
     def _now(self) -> int:
         value = self.clock.now_utc_ns()
@@ -533,6 +554,10 @@ class VenueCore:
                 else abs(self.quantity)
             )
             tier = next((tier for tier in table.tiers if tier.floor <= size < tier.cap), None)
+            if tier is None and size >= table.tiers[-1].cap:
+                # As P4 liquidation_price: a size that a mark move carries at or above the last
+                # cap is measured on the last tier; the table never refuses an open position.
+                tier = table.tiers[-1]
             if tier is None:
                 raise ValueError("position exceeds the explicitly supplied bracket table")
             amount = max(
@@ -599,8 +624,12 @@ class VenueCore:
             raise TypeError("order requires its exact native request model")
         request = OrderRequest.model_validate(request, strict=True)
         self._check_request(request)
-        if any(row.request.client_id == request.client_id for row in self.orders.values()):
-            raise ValueError("duplicate client id never re-executes")
+        if any(
+            row.request.client_id == request.client_id
+            and (row.status in _ACTIVE or not self.closed_client_id_reusable)
+            for row in self.own_orders()
+        ):
+            raise VenueRefusal(-4116, "duplicate client id never re-executes")
         now = self._now()
         row = CoreOrder(
             self._identity("SIM"),
@@ -617,6 +646,10 @@ class VenueCore:
         self.advance()
         return self.orders[row.order_id]
 
+    def own_orders(self) -> tuple[CoreOrder, ...]:
+        """Orders this account sent; exchange liquidation/ADL rows never answer a client id."""
+        return tuple(row for row in self.orders.values() if row.ownership is Ownership.OWN)
+
     def cancel(self, order_id: str) -> CoreOrder:
         row = self.orders[order_id]
         if row.status in _ACTIVE:
@@ -624,12 +657,24 @@ class VenueCore:
             self.orders[order_id] = row
         return row
 
+    def _post_only_crosses(self, request: OrderRequest) -> bool:
+        frame = self.frame
+        if frame is None or request.tif is not TimeInForce.GTX or request.price is None:
+            return False
+        side = frame.asks if request.side is Side.BUY else frame.bids
+        if not side:
+            return False
+        best = side[0].price
+        return best <= request.price if request.side is Side.BUY else best >= request.price
+
     def revise(
         self, order_id: str, *, quantity: Decimal | None, price: Decimal | None
     ) -> CoreOrder:
         row = self.orders[order_id]
-        if row.status not in _ACTIVE or row.request.order_type is not OrderKind.LIMIT:
-            raise ValueError("only a working LIMIT can be amended")
+        if row.status not in _ACTIVE:
+            raise VenueRefusal(-2011, "only a working order can be amended")
+        if row.request.order_type is not OrderKind.LIMIT:
+            raise VenueRefusal(-5025, "only a working LIMIT can be amended")
         data = {name: getattr(row.request, name) for name in OrderRequest.model_fields}
         if quantity is not None:
             data["quantity"] = quantity
@@ -637,14 +682,22 @@ class VenueCore:
             data["price"] = price
         request = OrderRequest.model_validate(data, strict=True)
         self._check_request(request)
-        if request.quantity <= row.executed_quantity:
-            raise ValueError("amended quantity must exceed already executed quantity")
+        if (request.quantity, request.price) == (row.request.quantity, row.request.price):
+            raise VenueRefusal(-5027, "an amend must change quantity or price")
+        now = self._now()
+        if request.quantity <= row.executed_quantity or self._post_only_crosses(request):
+            # Binance modify: a new quantity at or below the executed one, or a GTX price
+            # that would execute at once, cancels the working order (FakeBinance _modify).
+            row = replace(row, request=request, status=OrderStatus.CANCELED, updated_ns=now)
+            self.orders[order_id] = row
+            return row
         row = replace(
             row,
             request=request,
-            ready_ns=self._now() + self.profile.latency_ns,
-            resting=False,
-            updated_ns=self._now(),
+            ready_ns=now + self.profile.latency_ns,
+            # A post-only order checked at the amend never takes later: it rests as maker.
+            resting=request.tif is TimeInForce.GTX,
+            updated_ns=now,
         )
         self.orders[order_id] = row
         self.advance()
@@ -929,8 +982,12 @@ class VenueCore:
             raise ValueError("conditional GTD is not supported by the supplied profile")
         if request.tif is TimeInForce.GTX and caps.post_only_tif is not TimeInForce.GTX:
             raise ValueError("conditional post-only is not supported by the supplied profile")
-        if any(row.request.client_id == request.client_id for row in self.algos.values()):
-            raise ValueError("duplicate conditional id never re-executes")
+        if any(
+            row.request.client_id == request.client_id and row.status is AlgoStatus.NEW
+            for row in self.algos.values()
+        ):
+            # FakeBinance _place_algo: only a working conditional holds its client algo id.
+            raise VenueRefusal(-4116, "duplicate conditional id never re-executes")
         row = CoreAlgo(
             self._identity("ALGO"),
             request,
@@ -950,6 +1007,12 @@ class VenueCore:
             row = replace(row, status=AlgoStatus.CANCELED, updated_ns=self._now())
             self.algos[algo_id] = row
         return row
+
+    def refuse_when_triggered(self, algo_id: str) -> None:
+        """Scripted fault: this working conditional is REJECTED when it triggers (no child)."""
+        if self.algos[algo_id].status is not AlgoStatus.NEW:
+            raise ValueError("only a working conditional can be refused at its trigger")
+        self._trigger_refusals.add(algo_id)
 
     def _triggered(self, row: CoreAlgo, mark: Decimal) -> tuple[CoreAlgo, bool]:
         request = row.request
@@ -1012,28 +1075,38 @@ class VenueCore:
                         > self.profile.trigger_protect
                     ):
                         continue
+            if identity in self._trigger_refusals:
+                self._trigger_refusals.discard(identity)
+                self.algos[identity] = replace(row, status=AlgoStatus.REJECTED, updated_ns=now)
+                continue
             quantity = self.quantity.copy_abs() if request.close_position else request.quantity
             if quantity is None or not quantity:
                 self.algos[identity] = replace(row, status=AlgoStatus.EXPIRED, updated_ns=now)
                 continue
             limit = request.limit_price is not None
-            child = OrderRequest(
-                scope=request.scope,
-                key=request.key,
-                dispatch_key=request.dispatch_key,
-                envelope=request.envelope,
-                client_id=request.client_id,
-                side=request.side,
-                stp=request.stp,
-                resp_type=request.resp_type,
-                order_type=OrderKind.LIMIT if limit else OrderKind.MARKET,
-                quantity=quantity,
-                price=request.limit_price,
-                tif=request.tif,
-                good_till_date_ms=request.good_till_date_ms,
-                reduce_only=True,
-            )
-            accepted = self.accept(child)
+            try:
+                child = OrderRequest(
+                    scope=request.scope,
+                    key=request.key,
+                    dispatch_key=request.dispatch_key,
+                    envelope=request.envelope,
+                    client_id=request.client_id,
+                    side=request.side,
+                    stp=request.stp,
+                    resp_type=request.resp_type,
+                    order_type=OrderKind.LIMIT if limit else OrderKind.MARKET,
+                    quantity=quantity,
+                    price=request.limit_price,
+                    tif=request.tif,
+                    good_till_date_ms=request.good_till_date_ms,
+                    reduce_only=True,
+                )
+                accepted = self.accept(child)
+            except ValueError:
+                # FakeBinance _activate: a refused child placement (its client id still in
+                # use, a filter) leaves the conditional REJECTED; the frame still applies.
+                self.algos[identity] = replace(row, status=AlgoStatus.REJECTED, updated_ns=now)
+                continue
             self.algos[identity] = replace(
                 row, status=AlgoStatus.TRIGGERED, child_order_id=accepted.order_id, updated_ns=now
             )
@@ -1059,15 +1132,62 @@ class VenueCore:
             raise ValueError("a frame must describe the injected clock's exact current instant")
         if self.frame is not None and frame.sequence <= self.frame.sequence:
             raise ValueError("book updates must advance; one update cannot refill its budget")
-        self.frame = frame
-        self._budget = {
-            (side, row.price): row.quantity
-            for side, levels in ((Side.BUY, frame.asks), (Side.SELL, frame.bids))
-            for row in levels
-        }
-        self._check_liquidation()
-        self._triggers()
-        self.advance()
+        # A frame applies whole or not at all: a refusal while it is applied (a synthetic table
+        # with no liquidation boundary) restores the previous frame, budget and every record.
+        with self._atomic():
+            self.frame = frame
+            self._budget = {
+                (side, row.price): row.quantity
+                for side, levels in ((Side.BUY, frame.asks), (Side.SELL, frame.bids))
+                for row in levels
+            }
+            self._check_liquidation()
+            self._triggers()
+            self.advance()
+
+    @contextmanager
+    def _atomic(self) -> Iterator[None]:
+        scalars = (
+            self.quantity,
+            self.entry_price,
+            self.wallet,
+            self.collateral,
+            self.leverage,
+            self.frame,
+            self._serial,
+            self._last_time,
+        )
+        orders, algos = (self.orders.copy(), self.algos.copy())
+        fills, income = (self.fills[:], self.income[:])
+        funding_ids, budget = (self._funding_ids.copy(), self._budget.copy())
+        refusals = self._trigger_refusals.copy()
+        committed = False
+        try:
+            yield
+            committed = True
+        finally:
+            if not committed:
+                (
+                    self.quantity,
+                    self.entry_price,
+                    self.wallet,
+                    self.collateral,
+                    self.leverage,
+                    self.frame,
+                    self._serial,
+                    self._last_time,
+                ) = scalars
+                self.orders.clear()
+                self.orders.update(orders)
+                self.algos.clear()
+                self.algos.update(algos)
+                self.fills[:] = fills
+                self.income[:] = income
+                self._funding_ids.clear()
+                self._funding_ids.update(funding_ids)
+                self._budget = budget
+                self._trigger_refusals.clear()
+                self._trigger_refusals.update(refusals)
 
     def _check_liquidation(self, *, funding: bool = False, gap_replay: bool = False) -> None:
         if self.frame is None:
@@ -1118,7 +1238,7 @@ class VenueCore:
             if reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
             else "autoclose-PAPER"
         )
-        row = self._close_row(self.quantity.copy_abs(), prefix)
+        row = self._close_row(self.quantity.copy_abs(), prefix, Ownership.EXCHANGE_LIQUIDATION)
         self.orders[row.order_id] = self._fill(
             row,
             price,
@@ -1129,7 +1249,9 @@ class VenueCore:
             gap_replay=gap_replay,
         )
 
-    def _close_row(self, quantity: Decimal, prefix: str) -> CoreOrder:
+    def _close_row(self, quantity: Decimal, prefix: str, ownership: Ownership) -> CoreOrder:
+        # The request is only a typed template (key, scope, dispatch data); the row is owned by
+        # the exchange, so own_orders() and every client-id lookup never return it.
         source = next((row.request for row in reversed(tuple(self.orders.values()))), None)
         if source is None:
             raise ValueError("an open simulated position must have a recorded originating order")
@@ -1155,6 +1277,7 @@ class VenueCore:
             resting=False,
             expiry_reason=None,
             rejection_code=None,
+            ownership=ownership,
         )
 
     def delever(self, quantity: Decimal, price: Decimal, commission: Decimal) -> CoreOrder:
@@ -1173,7 +1296,7 @@ class VenueCore:
         with localcontext(_MATH):
             if quantity % self.profile.quantity_step:
                 raise ValueError("ADL quantity must follow the explicit native step")
-        row = self._close_row(quantity, "adl-SIM")
+        row = self._close_row(quantity, "adl-SIM", Ownership.EXCHANGE_ADL)
         with localcontext(_MATH):
             signed = -quantity if self.quantity > 0 else quantity
             new, entry, change = self._booking(signed, price, commission)

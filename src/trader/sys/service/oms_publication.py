@@ -13,7 +13,7 @@ from trader.risk.memory_store import Stale
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.exec_ids import DispatchKey
-from trader_domain.exec_machine import OrderEvidence, OrderRecord
+from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
 from trader_domain.exec_publication import FillDisposition, OutcomeDisposition
 
 
@@ -65,9 +65,13 @@ class NativeOmsPublication:
         return returned
 
     def outcome(
-        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
     ) -> OrderOutcomeTransition:
-        """Return only after native financial/order/outbox commit; run no effects."""
+        """Return only after native financial/order/outbox commit; run no effects.
+
+        A never-sent LocalEvidence on a CREATED order is O2 (REJECTED, dispatch NOT_SENT,
+        whole reservation released) through the same one-FULL publisher.
+        """
         if self._repository._store._writer is not self._writer:  # noqa: SLF001 - same native writer/publication boundary
             raise OmsConflictError("OMS_NATIVE_FINANCIAL_WRITER_CHANGED")
         self._order_outcome.check(self._writer)

@@ -34,7 +34,7 @@ def test_actual_runtime_exposes_observed_schema_and_one_owner_for_existing_ports
 ) -> None:
     fact = runtime.open_writer(core_settings, wait_for_dead_holder=True)
     assert fact.database_name == "core.db"
-    assert fact.version == 3
+    assert fact.version == migration(SchemaKind.CORE).version
     assert fact.checksum == migration(SchemaKind.CORE).checksum
     assert fact == runtime.core_schema_fact()
     assert fact.observed_utc_ns == clock.now_utc_ns()
@@ -101,7 +101,10 @@ def test_competing_runtime_cannot_acquire_a_second_writer_and_closed_owner_relea
         with pytest.raises(WriterLockHeldError):
             second.open_writer(core_settings, wait_for_dead_holder=True)
         first.close()
-        assert second.open_writer(core_settings, wait_for_dead_holder=True).version == 3
+        assert (
+            second.open_writer(core_settings, wait_for_dead_holder=True).version
+            == migration(SchemaKind.CORE).version
+        )
     finally:
         first.close()
         second.close()
@@ -117,7 +120,7 @@ def test_paper_version_is_observed_only_after_explicit_same_home_full_open(
     assert fact.version == 2
     assert fact.checksum == migration(SchemaKind.PAPER).checksum
     assert runtime.paper_schema_fact() == fact
-    assert runtime.core_schema_fact().version == 3
+    assert runtime.core_schema_fact().version == migration(SchemaKind.CORE).version
     with pytest.raises(ValueError, match="PAPER_DATABASE_HOME"):
         runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))
 
@@ -209,7 +212,10 @@ def test_startup_audit_failure_releases_actual_writer_without_publishing_runtime
         assert AuditLog.append is original
         with pytest.raises(WriterClosedError):
             first.core_schema_fact()
-        assert second.open_writer(core_settings, wait_for_dead_holder=True).version == 3
+        assert (
+            second.open_writer(core_settings, wait_for_dead_holder=True).version
+            == migration(SchemaKind.CORE).version
+        )
     finally:
         first.close()
         second.close()

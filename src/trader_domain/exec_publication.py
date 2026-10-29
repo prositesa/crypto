@@ -10,7 +10,14 @@ from typing import ClassVar, Final
 from pydantic import ConfigDict, TypeAdapter
 
 from trader_domain.exec_ids import DispatchKey  # noqa: TC001 - runtime Pydantic data schema
-from trader_domain.exec_machine import OrderEffect, OrderEvidence, OrderRecord, OrderState
+from trader_domain.exec_machine import (
+    LocalAction,
+    LocalEvidence,
+    OrderEffect,
+    OrderEvidence,
+    OrderRecord,
+    OrderState,
+)
 from trader_domain.outcomes import ClassifiedOutcome, ClassifiedWriteOutcome
 from trader_domain.risk_reservations import (
     ReservationEvent,
@@ -109,6 +116,10 @@ def _issue_prepared_fill(writer: object, data: FillPublicationData) -> PreparedF
 _OUTCOME_SEAL: Final = object()
 
 
+NEVER_SENT_ACTIONS: Final = frozenset({LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2})
+"""The local facts (O2) that end a CREATED order with no byte handed to the gate."""
+
+
 class OutcomeDisposition(StrEnum):
     FRESH = "FRESH"
     RETAINED = "RETAINED"
@@ -127,7 +138,7 @@ class OrderOutcomeData:
     key: DispatchKey
     before: OrderRecord
     after: OrderRecord
-    evidence: OrderEvidence
+    evidence: OrderEvidence | LocalEvidence
     effects: tuple[OrderEffect, ...]
     ledger_before: ReservationLedger
     ledger_after: ReservationLedger
@@ -144,6 +155,12 @@ class OrderOutcomeData:
             or type(self.disposition) is not OutcomeDisposition
         ):
             raise ValueError("exact native order outcome kind and disposition required")
+        if type(self.evidence) is LocalEvidence and (
+            self.evidence.action not in NEVER_SENT_ACTIONS
+            or self.before.state is not OrderState.CREATED
+            or self.kind is not OrderOutcomeKind.REJECTED
+        ):
+            raise ValueError("local order outcome is only a never-sent CREATED rejection")
         expected = {
             OrderOutcomeKind.CANCELED: OrderState.CANCELED,
             OrderOutcomeKind.REJECTED: OrderState.REJECTED,
@@ -169,7 +186,7 @@ class OrderOutcomeData:
 def _outcome_bytes(data: OrderOutcomeData) -> bytes:
     if type(data) is not OrderOutcomeData:
         raise ValueError("exact native order outcome data required")
-    observed = data.evidence.result
+    observed = data.evidence.result if type(data.evidence) is OrderEvidence else None
     if observed is not None and type(observed.outcome) not in {
         ClassifiedOutcome,
         ClassifiedWriteOutcome,
@@ -219,8 +236,12 @@ class PreparedOrderOutcome:
         copied = data_adapter.validate_json(
             data_adapter.dump_json(self._data, warnings="error"), strict=True
         )
-        original = self._data.evidence.result
-        if original is not None:
+        if type(copied.evidence) is not type(self._data.evidence):
+            raise ValueError("native order outcome evidence kind changed during copy")
+        original = (
+            self._data.evidence.result if type(self._data.evidence) is OrderEvidence else None
+        )
+        if original is not None and type(copied.evidence) is OrderEvidence:
             target = copied.evidence.result
             if target is None:
                 raise ValueError("native order outcome disappeared during copy")
@@ -233,9 +254,10 @@ class PreparedOrderOutcome:
                     copied,
                     evidence=replace(copied.evidence, result=replace(target, outcome=classified)),
                 )
-            if copied.evidence.result is None or type(copied.evidence.result.outcome) is not type(
-                original.outcome
-            ):
+            copied_result = (
+                copied.evidence.result if type(copied.evidence) is OrderEvidence else None
+            )
+            if copied_result is None or type(copied_result.outcome) is not type(original.outcome):
                 raise ValueError("native order outcome type changed during copy")
         if _outcome_bytes(copied) != raw:
             raise ValueError("native order outcome full payload changed during copy")

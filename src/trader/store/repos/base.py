@@ -5,12 +5,12 @@ from __future__ import annotations
 import hashlib
 from decimal import Decimal
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, now
 from trader.store.audit_db import AuditLog as Audit
 from trader.store.migrate import require_full
-from trader.store.repos.models import ROW_TABLES, ConfigRow, PaperFillRow, PaperOrderRow, Record
+from trader.store.repos.models import ROW_TABLES, PaperFillRow, PaperOrderRow, Record
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.contract_family import ContractFamily, ContractVenue, decimal_text
 from trader_domain.paper_money import (
@@ -37,6 +37,41 @@ class RepositoryError(ValueError):
 
 class RepositoryConflictError(RepositoryError):
     """A content id already names different bytes, or CAS did not own its revision."""
+
+
+# The generic Repository is an ALLOW-LIST of observation, mirror and job rows that have
+# no state machine or authority of their own. Every other table keeps its own writer and
+# is refused here, fail closed for any table added later: trade_intent (IntentRepository),
+# dispatch/order/order_event (DbJournal, OMS), protection_check (Guard), risk_* and
+# scenario_set (P4 risk repositories), and phase_gate, live_authorization, config,
+# ntc_window, security_event and system_state_log (future authenticated AdminApi/SysControl
+# producers). An AuditContext actor string is never authority for those rows.
+GENERIC_WRITE_TABLES: Final = frozenset(
+    {
+        "fill",
+        "position",
+        "account_snapshot",
+        "income",
+        "guard_job",
+        "quarantine",
+        "exchange_cursor",
+        "reconciliation_run",
+        "recon_finding",
+        "trade",
+        "trade_leg",
+        "paper_order",
+        "paper_fill",
+        "paper_trade",
+    }
+)
+
+
+def generic_table(record: Record) -> tuple[str, tuple[str, ...], bool]:
+    """The row's table definition, only when no dedicated writer owns that table."""
+    table, primary, append_only = ROW_TABLES[type(record)]
+    if table not in GENERIC_WRITE_TABLES:
+        raise RepositoryError("OWNED_WRITER_REQUIRED")
+    return table, primary, append_only
 
 
 def native[R: Record](record: R) -> R:
@@ -397,24 +432,9 @@ class Repository:
 
     def insert[R: Record](self, proposed: R, *, event_kind: str | None) -> R:
         record = native(proposed)
-        table, primary, _ = ROW_TABLES[type(record)]
+        table, primary, _ = generic_table(record)
         if getattr(record, "book", self.context.book) is not self.context.book:
             raise RepositoryError("ROW_AUDIT_BOOK_REFUSED")
-        if table in {
-            "risk_state",
-            "risk_reservation",
-            "risk_limit_set",
-            "risk_check",
-            "risk_event",
-            "scenario_set",
-        }:
-            raise RepositoryError("OWNED_RISK_REPOSITORY_REQUIRED")
-        if (
-            isinstance(record, ConfigRow)
-            and record.class_tag == "H"
-            and self.context.actor != "HUMAN"
-        ):
-            raise RepositoryError("HUMAN_CONFIG_HISTORY_REQUIRED")
         values = sql_values(record, money_codec=self.money_codec)
         key = tuple(values[name] for name in primary)
 
@@ -451,10 +471,10 @@ class Repository:
         self, proposed: R, *, expected_revision: int, event_kind: str | None
     ) -> R:
         record = native(proposed)
-        table, primary, append_only = ROW_TABLES[type(record)]
+        table, primary, append_only = generic_table(record)
         if getattr(record, "book", self.context.book) is not self.context.book:
             raise RepositoryError("ROW_AUDIT_BOOK_REFUSED")
-        if append_only or table in {"risk_state", "risk_reservation"}:
+        if append_only:
             raise RepositoryError("ROW_NOT_MUTABLE_HERE")
         if type(expected_revision) is not int or expected_revision < 1:
             raise RepositoryError("CAS_REVISION_REFUSED")

@@ -468,9 +468,6 @@ class NativeRiskRepository(Protocol):
     def expire_due(self, book: RiskBook, now_utc_ns: int) -> LifecycleApplied | None: ...
 
 
-type _StateCopy = Callable[[RiskState], RiskState]
-
-
 def _same_shape(left: object, right: object) -> bool:
     if type(left) is not type(right):
         return False
@@ -894,7 +891,9 @@ def _cash_copy(
     )
 
 
-def _receipt(value: DecisionReceipt, *, state_copy: _StateCopy | None = None) -> DecisionReceipt:
+def _receipt(
+    value: DecisionReceipt, *, state_copy: Callable[[RiskState], RiskState] | None = None
+) -> DecisionReceipt:
     request, _, content = _request(value.request)
     return DecisionReceipt(
         request,
@@ -976,7 +975,7 @@ def _states(
     updates: tuple[RiskState, ...],
     audited: tuple[AuditItem, ...],
     *,
-    state_copy: _StateCopy | None = None,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
 ) -> tuple[RiskState, ...]:
     """The book's states with ``updates`` applied, each paired with its one state record among
     ``audited``: a decision's records before its check record, or a state unit's records."""
@@ -989,11 +988,8 @@ def _states(
     for record in audited:
         if isinstance(record, RiskStateRecord):
             try:
-                recorded = (
-                    _state(RiskState.model_validate(record.state))
-                    if state_copy is None
-                    else state_copy(RiskState.model_validate(record.state))
-                )
+                parsed = RiskState.model_validate(record.state)
+                recorded = _state(parsed) if state_copy is None else state_copy(parsed)
             except (ValueError, TypeError, InvalidCommit) as exc:
                 raise AuditWriteError("invalid recorded state") from exc
             if recorded.scope in state_records:
@@ -1949,7 +1945,7 @@ class MemoryRiskRepository:
         content: bytes,
         expected: AdmissionStamp,
         *,
-        state_copy: _StateCopy | None = None,
+        state_copy: Callable[[RiskState], RiskState] | None = None,
     ) -> tuple[_Root | None, Committed | CashBudgetRejected]:
         book = base.books[key[0]]
         answer = _model(GateAnswer, unit.answer)

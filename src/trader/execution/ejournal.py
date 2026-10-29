@@ -16,7 +16,7 @@ import stat
 import threading
 from contextlib import suppress
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import (
@@ -62,6 +62,19 @@ SAFETY_PURPOSES = frozenset(
         DispatchPurpose.CANCEL_ENTRY,
     }
 )
+
+
+class ClaimingSink(JournalSink, Protocol):
+    """A JournalSink that also offers the dispatcher's exclusive TX2 CAS.
+
+    claim_sent returns True only to the one call that durably marks the key handed
+    in THIS sink; an already handed key (this boot or reloaded) answers False, never
+    permission to resend. handed reports that durable fact without changing it.
+    mark_sent remains the idempotent replay/migration operation.
+    """
+
+    def claim_sent(self, record: DispatchRecord) -> bool: ...
+    def handed(self, key: DispatchKey) -> bool: ...
 
 
 def copied(record: DispatchRecord) -> DispatchRecord:
@@ -431,6 +444,30 @@ class EmergencyJournal:
                 self._append(EjKind.DISPATCH, key, record_payload(record))
                 self._sent.add(key)
 
+    def claim_sent(self, record: DispatchRecord) -> bool:
+        """Exclusive TX2: True only when THIS call fsynced the key's DISPATCH row."""
+        record = copied(record)
+        if record.journal_source != self.name or not safety_record(record):
+            raise JournalConflictError("EMERGENCY_SAFETY_RECORD_REQUIRED")
+        with self._mutex:
+            old = self._records.get(record.key)
+            if old is None:
+                raise JournalConflictError("JOURNAL_UNRESERVED_KEY")
+            if not same_record(old, record):
+                raise JournalConflictError("JOURNAL_KEY_CONFLICT")
+            if record.key in self._sent:
+                return False  # Durable DISPATCH row, this boot or reloaded after a restart.
+            self._append(EjKind.DISPATCH, record.key, record_payload(old))
+            self._sent.add(record.key)
+            return True
+
+    def handed(self, key: DispatchKey) -> bool:
+        key = copied_key(key)
+        with self._mutex:
+            if self._closed:
+                raise SinkFailureError("JOURNAL_CLOSED")
+            return key in self._sent
+
     def note(self, key: DispatchKey, evidence: JournalEvidence) -> None:
         payload = note_payload(key, evidence)
         with self._mutex:
@@ -464,9 +501,9 @@ class JournalChain:
 
     def __init__(
         self,
-        database: JournalSink,
-        emergency: JournalSink,
-        volatile: JournalSink,
+        database: ClaimingSink,
+        emergency: ClaimingSink,
+        volatile: ClaimingSink,
         clock: Clock,
         *,
         db_retry_s: int,
@@ -486,7 +523,14 @@ class JournalChain:
             raise ValueError("journal sink order refused")
         self._selected: dict[DispatchKey, tuple[int, DispatchRecord]] = {}
         self._sent: set[DispatchKey] = set()
+        # The sink index whose claim_sent returned True to THIS chain (this boot only).
+        self._claimed: dict[DispatchKey, int] = {}
         self._mutex = threading.RLock()
+
+    @property
+    def database(self) -> ClaimingSink:
+        """The injected DB sink, so a reader can prove it serves the same core.db journal."""
+        return self._sinks[0]
 
     def _time(self) -> int:
         mono = self.clock.monotonic_ns()
@@ -554,6 +598,75 @@ class JournalChain:
                     continue
                 self._sent.add(key)
                 return
+
+    def _handed_elsewhere(self, key: DispatchKey, selected: int, record: DispatchRecord) -> bool:
+        """Whether a sink other than the selected one already durably handed this key."""
+        if not safety_record(record):
+            return False  # Entries never leave the DB sink, so no other sink can hold them.
+        for index, sink in enumerate(self._sinks):
+            if index == selected:
+                continue
+            try:
+                if sink.handed(key):
+                    return True
+            except SinkFailureError:
+                # An unreadable sink cannot veto a protective exit (M§54/INV-20). The
+                # failure is reported; a durable copy it holds is replayed on recovery.
+                self._failed(index, record)
+        return False
+
+    def claim_sent(self, record: DispatchRecord) -> bool:
+        """The dispatcher's exclusive TX2 CAS across DB -> EJ -> volatile.
+
+        True only to the one call whose selected sink durably marks the key handed.
+        False when ANY sink already handed it (this boot or, for the DB and the
+        physical EJ, before a restart): ALREADY_HANDED, never permission to resend.
+        A failing selected sink moves a safety record on, as mark_sent does.
+        """
+        record = copied(record)
+        key = record.key
+        with self._mutex:
+            selected = self._selected.get(key)
+            if selected is None:
+                raise JournalConflictError("JOURNAL_UNRESERVED_KEY")
+            index, routed = selected
+            if not same_record(routed, record):
+                raise JournalConflictError("JOURNAL_KEY_CONFLICT")
+            if key in self._sent or self._handed_elsewhere(key, index, routed):
+                self._sent.add(key)
+                return False
+            while True:
+                try:
+                    claimed = self._sinks[index].claim_sent(routed)
+                except SinkFailureError:
+                    self._failed(index, routed)
+                    index, routed = self._reserve(routed, index + 1)
+                    self._selected[key] = index, routed
+                    continue
+                if type(claimed) is not bool:
+                    raise JournalConflictError("JOURNAL_NATIVE_CLAIM_REQUIRED")
+                self._sent.add(key)
+                if claimed:
+                    self._claimed[key] = index
+                return claimed
+
+    def fallback_handed(self, key: DispatchKey) -> DispatchRecord | None:
+        """The safety record THIS chain claimed through the EJ or the volatile sink, else None.
+
+        The trade face's context supplier serves such a key without core.db, which may be
+        unwritable or timing out (M§54/INV-20, RC-FT23). A key claimed through the DB sink is
+        served from core.db by its own reader; a key another sink had already handed
+        (ALREADY_HANDED) was never claimed here and is never served.
+        """
+        key = copied_key(key)
+        with self._mutex:
+            index = self._claimed.get(key)
+            if not index:
+                return None
+            selected, record = self._selected[key]
+            if selected < index or not safety_record(record):
+                raise JournalConflictError("JOURNAL_CLAIM_ROUTE_CHANGED")
+            return copied(record)
 
     def note(self, key: DispatchKey, evidence: JournalEvidence) -> None:
         note_payload(key, evidence)  # Validate before selecting or writing any sink.

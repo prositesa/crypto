@@ -96,7 +96,7 @@ def test_missing_and_created_dispatch_never_become_sendable_context(tmp_path: Pa
         assert row.sent_utc_ns is None
 
 
-@pytest.mark.parametrize("fault", ["boot", "horizon"])
+@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
 def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
     tmp_path: Path, fault: str
 ) -> None:
@@ -105,8 +105,13 @@ def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
         current.journal.mark_sent(current.record.key)
         if fault == "boot":
             source = StoreDispatchContexts(current.journal, boot_id="next-boot")
-        else:
+        elif fault == "horizon":
             current.clock.advance_ns(current.record.horizon_local_ns)
+            source = current.source
+        else:
+            # Signed now, it could still be accepted after the stored horizon.
+            window = current.record.recv_window_ms * 1_000_000
+            current.clock.advance_ns(current.record.horizon_local_ns - window)
             source = current.source
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
             asyncio.run(source.context(current.record.key, deadline_ns=10_000_000_000))
@@ -138,6 +143,9 @@ def test_unbacked_materialized_row_change_is_rejected_by_actual_audit(tmp_path: 
 
         def tamper(writer: WriterConnection) -> None:
             with writer.transaction():
+                # Model raw-file tampering below the SQL progression guard (0004), so
+                # this downstream audit-binding layer is still exercised on its own.
+                writer.execute("DROP TRIGGER dispatch_progression_guard")
                 writer.execute(
                     "UPDATE dispatch SET symbol=? WHERE dk=?",
                     ("ETHUSDT", key_text(current.record.key)),
@@ -169,6 +177,8 @@ def test_even_audited_row_cannot_rebind_original_dispatch_record(tmp_path: Path)
                     },
                     AuditContext("SYSTEM", "synthetic.dispatch.test", old.book),
                 )
+                # Below the SQL progression guard (0004): the record binding check stands alone.
+                writer.execute("DROP TRIGGER dispatch_progression_guard")
                 writer.execute(
                     "UPDATE dispatch SET symbol=?,audit_seq=? WHERE dk=?",
                     (changed.symbol, head.sequence, changed.dk),
@@ -242,3 +252,40 @@ def test_deadline_expiring_in_actual_writer_queue_refuses_without_context(tmp_pa
                 await blocked
 
         asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("closed", ["NOT_SENT", "OUTCOME"])
+def test_closed_dispatch_row_is_never_handed_to_the_face(tmp_path: Path, closed: str) -> None:
+    """A row closed by the OMS outcome (O2 NOT_SENT, or OUTCOME after a terminal answer) is
+    no SENT context: the face can never compile or re-send it."""
+    with context_rig(tmp_path) as current:
+        current.journal.reserve(current.record)
+        if closed == "OUTCOME":
+            current.journal.mark_sent(current.record.key)
+
+        def close(writer: WriterConnection) -> None:
+            with writer.transaction():
+                current.journal.close_pending(
+                    writer,
+                    current.record.key,
+                    state=closed,
+                    outcome_class="NOT_SENT" if closed == "NOT_SENT" else "REJECTED",
+                    exchange_id=None,
+                )
+
+        current.journal.owner.call(close)
+        assert context(current) is None
+
+
+def test_stale_signing_window_refuses_before_the_stored_request_is_decoded(
+    tmp_path: Path,
+) -> None:
+    """Past horizon - recvWindow the row is refused as stale first; its request is never
+    decoded or compared (mutation M18)."""
+    with context_rig(tmp_path, wrong_gate_hash=True) as current:
+        current.journal.reserve(current.record)
+        current.journal.mark_sent(current.record.key)
+        window = current.record.recv_window_ms * 1_000_000
+        current.clock.advance_ns(current.record.horizon_local_ns - window)
+        with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
+            context(current, deadline_ns=current.record.horizon_local_ns)

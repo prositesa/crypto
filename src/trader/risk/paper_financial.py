@@ -12,6 +12,8 @@ from trader_domain.paper_financial import (
     FinancialError,
     PaperFinancialCut,
     PaperFinancialPolicy,
+    PaperNativeProjection,
+    native_paper_projection,
     PaperFinancialStore,
     decode_financial,
     encode_financial,
@@ -20,6 +22,7 @@ from trader_domain.paper_financial import (
 )
 from trader_domain.risk_ceilings import GuardFacts, PaperAccount
 from trader_domain.venues import VenueId
+from trader_domain.risk_inputs import NativePaperSource
 
 
 class PaperFinancialAccount:
@@ -47,3 +50,22 @@ class PaperFinancialAccount:
 
     def guard(self, canary: Mapping[VenueId, CanaryFacts] | None) -> GuardFacts:
         return financial_guard(self.capture(), self.policy, canary)
+
+
+class PaperNativeAccountReader:
+    """Capture one financial owner's actual committed cut for pure native consumers."""
+
+    def __init__(self, account: PaperFinancialAccount) -> None:
+        if type(account) is not PaperFinancialAccount:
+            raise TypeError("native PAPER reader requires the existing exact financial owner")
+        self._account = account
+
+    def capture(self) -> PaperNativeProjection:
+        cut = self._account.capture()
+        return native_paper_projection(
+            NativePaperSource(
+                version=1,
+                cut_json=encode_financial(cut).decode("utf-8"),
+                policy_json=encode_financial(self._account.policy).decode("utf-8"),
+            )
+        )

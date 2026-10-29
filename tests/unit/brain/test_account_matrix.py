@@ -228,7 +228,7 @@ def test_the_matrix_covers_every_metadata_refusal_code_of_both_prep_modules() ->
 def test_the_states_the_design_names_are_rows(provider: ProviderId) -> None:
     """Design P78-2 T3: passing 0600 and 0400, the special bits and a missing traverse bit on an
     ancestor, group or other write, an account-owned ancestor, the home at 0700/0710/0755, and
-    the account uid 0."""
+    the account uid 0 (plus -1 and a bool, which the prep tests also refuse)."""
     states = {
         (row["entry"], row["state"]["mode"], row["state"]["owner"])  # type: ignore[index]
         for row in ROWS
@@ -252,7 +252,11 @@ def test_the_states_the_design_names_are_rows(provider: ProviderId) -> None:
     uid_rows = [
         row for row in ROWS if row["provider"] == provider.value and row["entry"] == "account_uid"
     ]
-    assert [row["owner_uid"] for row in uid_rows] == [0]
+    assert [(type(row["owner_uid"]), row["owner_uid"]) for row in uid_rows] == [
+        (int, 0),
+        (int, -1),
+        (bool, True),
+    ]
 
 
 @pytest.mark.parametrize("provider", list(ACCOUNT_UID))

@@ -8,7 +8,7 @@
   "dir1": "the first private directory below the home (claude .claude, agy .gemini)",
   "dir2": "agy's second private directory (.gemini/antigravity-cli)",
   "auth": "the sign-in entry below the last private directory",
-  "account_uid": "the declared account owner itself (uid 0 is refused before any lstat)"
+  "account_uid": "the declared account owner itself (uid 0, a negative uid and a bool are refused before any lstat)"
  },
  "owners": {
   "account": "owner_uid",
@@ -1077,6 +1077,28 @@
    "provider": "claude_cli",
    "entry": "account_uid",
    "owner_uid": 0,
+   "state": null,
+   "expect": {
+    "oracle": "account_uid",
+    "helper": "account_uid"
+   }
+  },
+  {
+   "id": "c-account-uid-negative",
+   "provider": "claude_cli",
+   "entry": "account_uid",
+   "owner_uid": -1,
+   "state": null,
+   "expect": {
+    "oracle": "account_uid",
+    "helper": "account_uid"
+   }
+  },
+  {
+   "id": "c-account-uid-bool",
+   "provider": "claude_cli",
+   "entry": "account_uid",
+   "owner_uid": true,
    "state": null,
    "expect": {
     "oracle": "account_uid",
@@ -2346,6 +2368,28 @@
    "provider": "agy_cli",
    "entry": "account_uid",
    "owner_uid": 0,
+   "state": null,
+   "expect": {
+    "oracle": "account_uid",
+    "helper": "account_uid"
+   }
+  },
+  {
+   "id": "g-account-uid-negative",
+   "provider": "agy_cli",
+   "entry": "account_uid",
+   "owner_uid": -1,
+   "state": null,
+   "expect": {
+    "oracle": "account_uid",
+    "helper": "account_uid"
+   }
+  },
+  {
+   "id": "g-account-uid-bool",
+   "provider": "agy_cli",
+   "entry": "account_uid",
+   "owner_uid": true,
    "state": null,
    "expect": {
     "oracle": "account_uid",

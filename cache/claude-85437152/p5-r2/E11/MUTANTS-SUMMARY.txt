@@ -38,3 +38,14 @@ Tests added for the survivors (commit 850d9e5d8):
 AFTER (tree 850d9e5d8, survivors re-run): M09, M17, M18, M20 all KILLED, each by its new test.
 => 20/20 KILLED, 0 SURVIVED.
 log: mutants-after-legB.log
+
+CORRECTION for M20: in the first AFTER run the new outbox test failed on the pristine tree too
+(ExecutionStoreRuntime.outbox returns a fresh Outbox per access, so the patch never reached the Bus;
+seen in legA-final.log), so that kill was not valid. Fixed in e8d0f8d61; re-run outbox-m20-legB.log:
+pristine tests/unit/bus/test_outbox.py 6 passed in the same container, then M20 KILLED by the fixed test.
+M09/M17/M18 tests passed on the pristine tree in legA-final/legB-final, so their kills stand.
+FINAL: 20 mutants, 20 KILLED, 0 SURVIVED (before: 16 killed / 4 survived).
+
+Final Linux runs (merged tree incl. origin a31abf790):
+  legA-final.log: 853 passed, 1 failed (the M20 test before e8d0f8d61); outbox-legA.log after the fix: 6 passed
+  legB-final.log: 854 passed, 0 failed; outbox-m20-legB.log: 6 outbox passed + driver

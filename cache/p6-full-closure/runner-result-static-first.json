@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "scope": "first static check of attest_result and its tests; no native result or acceptance",
+  "initial": {
+    "ruff_exit": 1,
+    "mypy_exit": 2,
+    "findings": [
+      "missing closing parenthesis in the attested-digest test",
+      "four over-length test lines"
+    ]
+  },
+  "followup": {
+    "ruff_exit": 1,
+    "finding": "pytest match pattern contained unescaped alternation metacharacters"
+  },
+  "repair": "close the parenthesis, apply the project formatter, and use the plain 'result mapping' match; no production assertion or contract change",
+  "final": "Ruff, format and strict mypy GREEN on both files",
+  "prespawn_native": "two new parity cases PASS in each of A and B on9b83b0925/1577/ZIP8570befd; previous121 retained without replay",
+  "gate_coordination": {
+    "pr46": "P7-FOUNDATION-497b on497b58d6d is running concurrently by Codex7 coordination; do not stop PR48",
+    "pr48_history_fixture": "blob623f54eb74c48d79e4b7d6bfa789b39cdc83279d is the original stale fixture and PR36 is not an ancestor of22267eeb5",
+    "required": "PR48 result is not final acceptance until PR36 1ae52788d/blob3b3233c2/fileSHA d0b0a97f is integrated and affected history is qualified; any identical no-sigma failure is preserved and not retried before that integration"
+  }
+}

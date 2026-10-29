@@ -796,7 +796,7 @@ P7 current checkpoint after user «ابدا»: existing PR46 resumed; main458290
 Frozen cf392a11f/1631files/ZIP581eeba0, all664 old product+brain fixture/test blobs held; added doc test exact PR42.
 First whole-map proof FAILED on the intentional added test, retained UNQUALIFIED; corrected source proof qualified.
 Integrated review d09832f4 CLOSED0 with retained evidence input qualification, no repeat GREEN. Branch docs c63d125c3.
-Focused native architecture/doc-input B is INFLIGHT under P7-INTEGRATED-ARCH-cf392; no acceptance until its actual result.
+Focused native architecture/doc-input B oncf392 QUALIFIED1303PASS0other/raw40821191. Exact PR36 fixture integrated497b; only two affected CLK/ENC nodes freshly passed, original1303 retained by input projection, no replay. First full foundation gate P7-FOUNDATION-497b RUNNING on frozen497b/1631files/ZIPd7a0ce25; tools exit0/format1193/mypy1167/contracts/locksGREEN, wholeA/B no result yet. No wholephase7 or readiness claim. Current branch07fdbac37, docs/evidence/phase-7/report.md OPEN. All1631 Git blobs match ZIP commit497b; current branch adds only HANDOFF/evidence-report docs. Kimi6 dependency/R12 coordination delivered GUI22:58; preserve PR41 GuardFacts hunk.
 Existing named Claude2.1.292 router binary matches vendor raw hash24caa9e6 and size250798072 read-only, no call/install.
 Full foundation gate, target hardware/UID equivalence and complete P7 runtime/core/portal/router acceptance OPEN.
 Canonical sync completed exit0/no conflicts, refuses18442 deletions as already known; never --allow-deletions.

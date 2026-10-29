@@ -1,0 +1,27 @@
+{
+  "head": "9b83b0925568b2e54904c9463a1aa20ed68921e0",
+  "archive_sha256": "8570befd7d7cfb8a77b7cdc53b32bba9a8aa4898ac3abb1beaf5c0d3154c2196",
+  "files": 1577,
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_attest_output.py::test_prespawn_admission_refusal_is_byte_identical_and_has_no_call_identity",
+    "tests/unit/brain/test_attest_output.py::test_prespawn_call_refusal_preserves_the_bound_identity"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-RUNNER-PRESPAWN\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-PRESPAWN-B",
+    "--",
+    "tests/unit/brain/test_attest_output.py::test_prespawn_admission_refusal_is_byte_identical_and_has_no_call_identity",
+    "tests/unit/brain/test_attest_output.py::test_prespawn_call_refusal_preserves_the_bound_identity"
+  ],
+  "literal_nodes_preflighted": true,
+  "reserved_request_absent": true,
+  "autoretry": false,
+  "scope": "only the two new call.refused parity cases; retain previous 121 qualified cases without replay; not a full gate or phase acceptance"
+}

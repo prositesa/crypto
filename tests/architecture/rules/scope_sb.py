@@ -87,6 +87,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         "Generate/sign only inside vault-owned holders; no Core import, network or key export.",
     ),
     Grant(
+        "src/trader_safebox/vault/intake.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI4; MV4.6 sealed intake; Q-SI3-1/A3 separate vault",
+        "One-use in-vault ECDH/HKDF/AEAD intake; no network, persistence or key export.",
+    ),
+    Grant(
         "src/trader_safebox/sign/__init__.py",
         "SCOPE-STREAM",
         "literal 'DELETE'",
@@ -165,6 +172,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
     ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/vault/intake.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),

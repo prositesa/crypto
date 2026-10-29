@@ -746,6 +746,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
         ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/vault/intake.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
         ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
         ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),

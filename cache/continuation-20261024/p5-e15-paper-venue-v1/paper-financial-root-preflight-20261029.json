@@ -1,0 +1,270 @@
+{
+  "status": "READ_ONLY_FINITE_PREFLIGHT_COMPLETE_NO_SOURCE_CLAIM_OR_ACCEPTANCE",
+  "owner": "ROOT/si2_acceptance_audit/win-naji",
+  "branch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO",
+    "head": "95528c0859448e9df41e95b88600d71837afec34",
+    "clean": true,
+    "qualified_product": "ed696f3692fd779505b0633b891fab627bc4d2c8"
+  },
+  "effective_inputs": {
+    ".cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache\\p4-design\\PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    "docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc"
+  },
+  "plan_obligations": [
+    "P5 section8 lines985/997-1000: actual paper.db FULL durable-before-reply, separated PAPER financial account restored at S9 and automatic non-LIVE resume.",
+    "P5 E13 lines1542-1549/section7 S9: RiskState restore each durable book including PAPER; midnight-spanning income rebuild.",
+    "P5 AMEND4 E15 per VenueId keyless; AMEND5 line2276 PAPER uses P4 PaperGuardFacts, no safe-box path.",
+    "P4 AMEND8 R10 lines1653/1766: own E_v/NAV/day/flow/hwm/cash/reservation/pending/gap/fast/funding ledger, ceiling/steps mirror and canary-only copy; no LIVE switches/latches/headroom/open counts.",
+    "FV scope remains futures now; production venue profiles, new product families and exchange/network authority not implicitly granted."
+  ],
+  "foundation": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-FOUNDATION-RC12-AUDIT-TRIGGER-SOURCE-20261029",
+    "head": "e5890fde2b365bc8543c86a7b6e2e6280dee8dfc",
+    "files": 1685,
+    "ZIP": "ded14de0cd15931973107ca6021305bdbfdfb03a1c6e1e1c7c5c222f8613db3b",
+    "manifest_sha256": "3e945ec4a6645215744438648fc71eb78e4a00d5a1ed3c97a930bb8250498e01",
+    "all_12_relevant_product_files_equal_previous_6bf_review": true,
+    "native_or_phase_acceptance_inferred": false
+  },
+  "actual_boundaries": [
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "lines": [
+        205,
+        215,
+        238,
+        260,
+        315,
+        354
+      ],
+      "fact": "Exact MemoryRiskRepository-only owner; account is configured ephemeral genesis/static-book projection; initialization directly publishes only in-memory root."
+    },
+    {
+      "path": "src/trader_domain/virtual_account.py",
+      "lines": [
+        375,
+        486,
+        533,
+        555
+      ],
+      "fact": "Current genesis/account/states durable=False; paper_account_of rejects dispatched reservations because no actual settled/pending native order projection exists."
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "lines": [
+        1477,
+        1598,
+        1600
+      ],
+      "fact": "Memory is intentionally not durable and cannot establish durable RESTORED baseline; preserve that guard."
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "source": "foundation_e589",
+      "lines": [
+        395,
+        419,
+        463,
+        476
+      ],
+      "fact": "Actual native FULL root admits exactly LIVE; returns no VirtualAccount/PaperConfiguration/PaperGuard owner."
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "source": "foundation_e589",
+      "lines": [
+        195,
+        197,
+        278,
+        300
+      ],
+      "fact": "Version1 snapshot/restore confines LIVE and virtual=None; cannot alias/copy it into PAPER by relabel."
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "source": "foundation_e589",
+      "lines": [
+        861,
+        869
+      ],
+      "fact": "Native prepare_entry exact-type confinement to DurableRiskRepository. A standalone PAPER read adapter is insufficient for actual sealed dispatch; future integration must preserve exact native issuance."
+    },
+    {
+      "path": "src/trader/store/migrations/0002_paper.sql",
+      "fact": "Eight tables: schema_migrations/audit_log/event_outbox/event_cursor/audit_anchor/paper_order/paper_fill/paper_trade. No risk_state, reservation or risk_publication table. Existing SqlRiskStore queries risk_state; is_durable FULL alone does not create a PAPER root."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "lines": [
+        343,
+        412
+      ],
+      "fact": "Complete PaperTransition/mirrors/outbox are actual one FULL writer commit. Financial publication must share that native transaction, not a later second-commit callback."
+    }
+  ],
+  "concrete_numeric_boundary": {
+    "path": "src/trader_domain/risk_inputs.py",
+    "lines": [
+      193,
+      226,
+      906,
+      919,
+      999,
+      1019,
+      1213,
+      1232
+    ],
+    "fact": "AccountState pools/held positions consume Number/Positive with global coefficient40 and adjusted exponent30. Approved derived400 Paper state cannot be projected losslessly into those original inputs by rounding, None placeholders or global relaxation.",
+    "retained_actual_cause": "Existing native test_durable_before_reply.py::test_mark_liquidation_candidate_is_discarded_when_actual_fill_commit_fails exercises genuine computed400 price and generic Store/audit/restart; source lines143-224. No new experiment.",
+    "guard_existing_capability": "PaperAccount/PaperVenueAccount in risk_ceilings.py are explicit non-LIVE finite Decimal graphs; paper_guard_facts is already Fraction-based and independent of LIVE latches. This does not itself settle/import actual order/income state or grant Engine source authority.",
+    "disposition_required": "Root must select/claim an explicit PAPER-only derived-money reader/replay context before implementing native AccountReader/Engine binding. Keep original LIVE/exchange40/30/default records unchanged; do not invent a numerical cap or silently round."
+  },
+  "one_concrete_next_goal": {
+    "name": "Actual audited durable PAPER settlement/GR-1 account producer from committed Paper transitions",
+    "inputs": "Original explicit PaperCapital/profile/provenance + complete committed PaperState/contexts/fills/income and owned corrected-clock cut; same native paper.db WriterThread.",
+    "state": "Persist per-venue pooled cash/debt, actual positions and dispatched pending commitments, settlement/dedupe cursors and economic identifiers, day-start/flows/NAV-units/E_v HWM/latches/funding, reservation/cash bindings and replay lineage. Preserve negative debt and exact current computed400 values.",
+    "publication": "Validate complete candidate first; append actual financial snapshot/audit/effects and PaperTransition in one FULL transaction; reply/event/Guard-read publication only after commit. Restore verified history/cursors first, remain UNRESTORED until exact reconciliation/day-window prerequisites finish.",
+    "why_bounded": "A real durable financial producer and Guard source is concrete; complete native Engine dispatch/approval/S9 authority requires explicit foundation dependency integration and the exact shared issuer lease. No standalone ready flag or memory audit tap passes this goal."
+  },
+  "proposed_paths_NOT_A_CLAIM": {
+    "new": [
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "src/trader/store/repos/paper_financial.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "existing_necessarily_shared": [
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/virtual_account.py",
+      "src/trader/risk/paper_config.py",
+      "src/trader/risk/paper_guard.py"
+    ],
+    "foundation_issuer_integration_later_exact_lease": [
+      "src/trader/risk/memory_store.py",
+      "src/trader/risk/engine.py",
+      "src/trader/risk/prepared.py"
+    ],
+    "numeric_context_paths_REQUIRE_ROOT_DISPOSITION": [
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/risk_records.py",
+      "src/trader_domain/risk_replay.py"
+    ],
+    "metadata_only_if_new_named_home_or_declaration_requires_it": [
+      "src/trader_common/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/boundary/test_scope_paper_rule.py",
+      "MANIFEST.md"
+    ],
+    "not_authorized_now": "No code/schema/LIVE owner/edit/branch/integration/native performed. Purely new files alone cannot fulfill native owner and atomic transaction constraints."
+  },
+  "reuse": {
+    "codec_bounded_qualified_sha256": "1bdad33ab6836a8f5a6de5802abf9a802b4476796f47826f86b8e2c21274595e",
+    "actual_fresh_A31_first_B53": "Preserve and requalify only exact affected input graph after future source delta; no routine replay.",
+    "retained_A22": "3c9330706609e12d1ddc6c4257731ed5a04b3f5ce014354c27b855c7314b6a55",
+    "Root_mark_A142": "f109a17d3ea3e28e55b6c7b2d66f9eceb448a5a17cdc1c945ae13aba0c80cdb2 separate catalog; fullgap/contract producer still open.",
+    "foundation_review": "foundation-e4-e5-independent-review.json 0c38d24355a1f1984a560e674394d1446691ef37a20f4d20a53d398be68201fe source/API reuse only on matching pins; foundation ARM timeout remains incomplete.",
+    "functional_future_controls": "Real file close/reopen and midnight rebuild; same operation/content idempotency and conflicting replay refusal; SQL/effect/finalization/cancellation rollback with no partial financial publication; dispatched/pending filled/terminal reservation exclusion; coin pool and multiple venue scope; PAPER Guard cannot consume LIVE switches/latches/headroom or issue LIVE authority; real current400 audit/replay/reader consistency."
+  },
+  "sync": {
+    "session": 7946,
+    "result": "LOCK_BUSY_EXIT1",
+    "action": "Respected existing canonical sync lock; no override/deletion propagation."
+  },
+  "native_runs": 0,
+  "source_edits": 0,
+  "test_edits": 0,
+  "whole_E15_P5_P6_or_financial_RESTORED": false,
+  "sampled_source_identities": {
+    "src/trader/risk/durable_repository.py": {
+      "E15": null,
+      "foundation_e589": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f",
+      "previous_review_6bf": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f"
+    },
+    "src/trader/risk/durable_state.py": {
+      "E15": null,
+      "foundation_e589": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+      "previous_review_6bf": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649"
+    },
+    "src/trader/risk/virtual_account.py": {
+      "E15": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+      "foundation_e589": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+      "previous_review_6bf": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    "src/trader/risk/paper_guard.py": {
+      "E15": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "foundation_e589": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "previous_review_6bf": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f"
+    },
+    "src/trader/risk/paper_config.py": {
+      "E15": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+      "foundation_e589": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+      "previous_review_6bf": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461"
+    },
+    "src/trader/risk/memory_store.py": {
+      "E15": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "foundation_e589": "83e6c6818b01e331edb17e30671fb4506d79cc6c3803c2ca5a96a40257c50b1d",
+      "previous_review_6bf": "83e6c6818b01e331edb17e30671fb4506d79cc6c3803c2ca5a96a40257c50b1d"
+    },
+    "src/trader/risk/engine.py": {
+      "E15": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "foundation_e589": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+      "previous_review_6bf": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c"
+    },
+    "src/trader/risk/prepared.py": {
+      "E15": null,
+      "foundation_e589": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+      "previous_review_6bf": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2"
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "E15": null,
+      "foundation_e589": "28eb958c2d07284f5f4694b99fa0010e5ab880c9a3bc13a2fbc35c611ffce9c8",
+      "previous_review_6bf": "28eb958c2d07284f5f4694b99fa0010e5ab880c9a3bc13a2fbc35c611ffce9c8"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "E15": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "foundation_e589": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "previous_review_6bf": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "E15": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "foundation_e589": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "previous_review_6bf": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    "src/trader/store/migrations/0002_paper.sql": {
+      "E15": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+      "foundation_e589": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+      "previous_review_6bf": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d"
+    },
+    "src/trader_domain/virtual_account.py": {
+      "E15": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "foundation_e589": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "previous_review_6bf": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268"
+    },
+    "src/trader_domain/paper_ports.py": {
+      "E15": "45f27f1f276cec7595ba68598c0c35426f22e48987abd007d39f5e3c8bf73220",
+      "foundation_e589": null,
+      "previous_review_6bf": null
+    },
+    "src/trader/store/repos/paper.py": {
+      "E15": "40086e893f4bff65afb8b8ab444da2124abad30a66b272af1d98fb4014f6ffbf",
+      "foundation_e589": null,
+      "previous_review_6bf": null
+    },
+    "src/trader/adapters/paper/settings.py": {
+      "E15": "0c1e21093322ffabc2201b8ebfb2cf73923a0d9adaea08ccfa6f4b1b2f882262",
+      "foundation_e589": null,
+      "previous_review_6bf": null
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "E15": "cb5a0d5412bdb59b6a3c51df771503681c2748252ac2d48a4901e3109da5f229",
+      "foundation_e589": null,
+      "previous_review_6bf": null
+    }
+  },
+  "sampled_source_before_after_exact": true
+}

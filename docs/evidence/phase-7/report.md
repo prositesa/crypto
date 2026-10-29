@@ -46,7 +46,14 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   with251 property nodes. Seeds1/2, dev100, nested600s, outer suite and gate7200s remain.
   One real nested inclusion/exclusion regression was added; the original failing-property
   negative and every old test function AST are unchanged. AST/Ruff check/format pass;
-  native validation and integrated review of this new delta are **OPEN**.
+  independent source review on1afc31585 is **CLOSED0** (`seed-replay-integrated-review.json`,
+  SHA256 `10070ade…`). Native x86 B `P7-SELECTION-1afc`: **4 passed**, no other outcomes,
+  42.45s, raw SHA256 `57ad758f…`. These are the new real selection regression, the unchanged
+  planted-failing-property negative and the two affected CLK/ENC scans. All1632 tracked files,
+  ZIP `f30765d3…` and image identity held before/after; the added existing report accounts for
+  the file-count increase from the earlier497b archive. Actual full property replay under both
+  original seeds is **RUNNING**, `P7-SEEDS-1afc`, on the same frozen source. The original whole
+  gate remains INFRA and no whole-gate/phase/merge acceptance is asserted.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=ebe8da1a68125b58d81f5a828057f94351fd80d3c97cd362a6cc4d54485e28d5 tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_explicit_create_persists_fixed_ed25519_identity_across_reopen ______
+
+world = World(directory=PosixPath('/scratch/basetemp/test_explicit_create_persists_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7cd0d0135a90>, vault=<FileVault>)
+
+    def test_explicit_create_persists_fixed_ed25519_identity_across_reopen(world: World) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        generation = world.vault.generation()
+        public = producer.create()
+        assert public.label == _LABEL
+        assert public.algorithm is KeyAlgorithm.ED25519
+        assert public.generation == generation + 1
+>       assert world.vault.names() == (_META, _PRIVATE)
+E       AssertionError: assert ('key_approval_meta_next', 'key_approval_private_next') == ('key_approval_meta', 'key_approval_private')
+E         
+E         At index 0 diff: 'key_approval_meta_next' != 'key_approval_meta'
+E         
+E         Full diff:
+E           (
+E         -     'key_approval_meta',
+E         +     'key_approval_meta_next',
+E         ?                       +++++
+E         -     'key_approval_private',
+E         +     'key_approval_private_next',
+E         ?                          +++++
+E           )
+
+tests/safebox/vault/test_approval_keys.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen
+1 failed in 1.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:20:56.437407+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86328, "steps": {"snapshot": {"exit": 0, "seconds": 15.3, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen", "kind": "failed", "fingerprint": "7c67c5e6839c13e2eada2f369b95da9d7810999c3e618f9faac4ab9a295795ef", "lines": ["E       AssertionError: assert ('key_approval_meta_next', 'key_approval_private_next') == ('key_approval_meta', 'key_approval_private')", "E", "E         At index 0 diff: 'key_approval_meta_next' != 'key_approval_meta'", "E", "E         Full diff:", "E           (", "E         -     'key_approval_meta',", "E         +     'key_approval_meta_next',", "E         ?                       +++++", "E         -     'key_approval_private',", "E         +     'key_approval_private_next',", "E         ?                          +++++", "E           )"]}], "skips": {}}}}}

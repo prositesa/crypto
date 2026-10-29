@@ -1,0 +1,51 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\A-NEW-APK-07-UNCERTAIN-RETRY\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:22:35.517039+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86292,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 14.9,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+              "kind": "failed",
+              "fingerprint": "2a22be344d6f0d3c8599b92a09e767c0384c2cb25fb8851daf4e808de058eee1",
+              "lines": [
+                "E       AssertionError: assert False",
+                "E        +  where False = isinstance(KeyExistsError('key pair already exists'), VaultCommitUncertainError)"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

@@ -1,0 +1,78 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=d7ad83abad22dce8607e157ca793515afb429ac2467b8278ec4ed714492ec292 tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both] tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private] tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_existing_or_partial_identity_refuses_create_without_overwrite[both] ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_existing_or_partial_ident0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7293ffe4dbe0>, vault=<FileVault>)
+remaining = 'both'
+
+    @pytest.mark.parametrize("remaining", ["both", "private", "meta"])
+    def test_existing_or_partial_identity_refuses_create_without_overwrite(
+        world: World, remaining: str
+    ) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        producer.create()
+        if remaining == "private":
+            world.vault.delete(_META)
+        elif remaining == "meta":
+            world.vault.delete(_PRIVATE)
+        before = (world.directory / "vault.tv1").read_bytes()
+        error = refusal(producer.create)
+>       assert isinstance(error, KeyExistsError)
+E       assert False
+E        +  where False = isinstance(None, KeyExistsError)
+
+tests/safebox/vault/test_approval_keys.py:123: AssertionError
+_ test_existing_or_partial_identity_refuses_create_without_overwrite[private] __
+
+world = World(directory=PosixPath('/scratch/basetemp/test_existing_or_partial_ident1/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7293ffe55bd0>, vault=<FileVault>)
+remaining = 'private'
+
+    @pytest.mark.parametrize("remaining", ["both", "private", "meta"])
+    def test_existing_or_partial_identity_refuses_create_without_overwrite(
+        world: World, remaining: str
+    ) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        producer.create()
+        if remaining == "private":
+            world.vault.delete(_META)
+        elif remaining == "meta":
+            world.vault.delete(_PRIVATE)
+        before = (world.directory / "vault.tv1").read_bytes()
+        error = refusal(producer.create)
+>       assert isinstance(error, KeyExistsError)
+E       assert False
+E        +  where False = isinstance(None, KeyExistsError)
+
+tests/safebox/vault/test_approval_keys.py:123: AssertionError
+___ test_existing_or_partial_identity_refuses_create_without_overwrite[meta] ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_existing_or_partial_ident2/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7293fe8d5590>, vault=<FileVault>)
+remaining = 'meta'
+
+    @pytest.mark.parametrize("remaining", ["both", "private", "meta"])
+    def test_existing_or_partial_identity_refuses_create_without_overwrite(
+        world: World, remaining: str
+    ) -> None:
+        producer = ApprovalKeyProducer(KeyManager(world.vault, world.clock))
+        producer.create()
+        if remaining == "private":
+            world.vault.delete(_META)
+        elif remaining == "meta":
+            world.vault.delete(_PRIVATE)
+        before = (world.directory / "vault.tv1").read_bytes()
+        error = refusal(producer.create)
+>       assert isinstance(error, KeyExistsError)
+E       assert False
+E        +  where False = isinstance(None, KeyExistsError)
+
+tests/safebox/vault/test_approval_keys.py:123: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]
+FAILED tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]
+FAILED tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]
+3 failed in 2.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:21:44.971974+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86180, "steps": {"snapshot": {"exit": 0, "seconds": 13.6, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]", "kind": "failed", "fingerprint": "2d05af8ee6dbf4d5b30b71fb44e2e2fc5891c5d87650bb8bbfc50ce223748cd3", "lines": ["E       assert False", "E        +  where False = isinstance(None, KeyExistsError)"]}, {"id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]", "kind": "failed", "fingerprint": "2d05af8ee6dbf4d5b30b71fb44e2e2fc5891c5d87650bb8bbfc50ce223748cd3", "lines": ["E       assert False", "E        +  where False = isinstance(None, KeyExistsError)"]}, {"id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]", "kind": "failed", "fingerprint": "2d05af8ee6dbf4d5b30b71fb44e2e2fc5891c5d87650bb8bbfc50ce223748cd3", "lines": ["E       assert False", "E        +  where False = isinstance(None, KeyExistsError)"]}], "skips": {}}}}}

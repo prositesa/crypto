@@ -1,0 +1,51 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\A-NEW-APK-06-CAS-RETRY\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:22:10.423712+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86300,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 14.7,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+              "kind": "failed",
+              "fingerprint": "bd68b915ade810f98f477a738e00c6620e48f69cb8ecbe4d2fd950af3d7b2b7b",
+              "lines": [
+                "E       assert 2 == 1",
+                "E        +  where 2 = len([1, 2])"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

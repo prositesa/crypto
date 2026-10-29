@@ -1,0 +1,70 @@
+{
+  "collected": [
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair"
+  ],
+  "node_origins": {
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair": {
+      "path": "tests/safebox/vault/test_approval_keys.py",
+      "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+    }
+  },
+  "phases": [
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+      "phase": "setup",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+      "phase": "call",
+      "outcome": "failed",
+      "predicate": "AssertionError",
+      "exception_type": "AssertionError",
+      "exception_fqcn": "builtins.AssertionError",
+      "project_frames": [
+        {
+          "path": "tests/safebox/vault/test_approval_keys.py",
+          "function": "test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+          "line": 195,
+          "sha256": "672cb22afe14acbcaa4d1ca3bf0a43e995da83db20b434fb49aeb13c658d9a54"
+        }
+      ]
+    },
+    {
+      "id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+      "phase": "teardown",
+      "outcome": "passed",
+      "predicate": null,
+      "exception_type": null,
+      "exception_fqcn": null,
+      "project_frames": []
+    }
+  ],
+  "actual_worker_uid_gid_groups": {
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "gid": [
+      1000,
+      1000,
+      1000
+    ],
+    "groups": []
+  },
+  "WORK_before_collection_exact": true,
+  "pytest_root": ".",
+  "pytest_config": {
+    "path": "pyproject.toml",
+    "sha256": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "WORK_expected_before_and_after_tests": true,
+  "source_ZIP_controls_release_exact": true,
+  "WORK_final_pristine_restored": true,
+  "exit_status": 1
+}

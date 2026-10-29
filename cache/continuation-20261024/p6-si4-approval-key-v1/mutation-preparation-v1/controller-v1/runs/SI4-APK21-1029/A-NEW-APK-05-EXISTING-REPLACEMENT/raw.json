@@ -1,0 +1,69 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\A-NEW-APK-05-EXISTING-REPLACEMENT\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:21:44.971974+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86180,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 13.6,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 4.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+              "kind": "failed",
+              "fingerprint": "2d05af8ee6dbf4d5b30b71fb44e2e2fc5891c5d87650bb8bbfc50ce223748cd3",
+              "lines": [
+                "E       assert False",
+                "E        +  where False = isinstance(None, KeyExistsError)"
+              ]
+            },
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+              "kind": "failed",
+              "fingerprint": "2d05af8ee6dbf4d5b30b71fb44e2e2fc5891c5d87650bb8bbfc50ce223748cd3",
+              "lines": [
+                "E       assert False",
+                "E        +  where False = isinstance(None, KeyExistsError)"
+              ]
+            },
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+              "kind": "failed",
+              "fingerprint": "2d05af8ee6dbf4d5b30b71fb44e2e2fc5891c5d87650bb8bbfc50ce223748cd3",
+              "lines": [
+                "E       assert False",
+                "E        +  where False = isinstance(None, KeyExistsError)"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

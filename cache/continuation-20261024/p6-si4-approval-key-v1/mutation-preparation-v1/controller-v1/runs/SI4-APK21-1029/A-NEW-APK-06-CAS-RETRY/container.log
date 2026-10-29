@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=1ffb16cf02c0bcf9defe44e5c0abd80ebc32f58ac45cdf98b8e31d6bb63cc4a2 tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_create_cas_race_never_retries_or_publishes_an_approval_pair _______
+
+world = World(directory=PosixPath('/scratch/basetemp/test_create_cas_race_never_ret0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7b35c1185a90>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b35bfc6c3e0>
+
+    def test_create_cas_race_never_retries_or_publishes_an_approval_pair(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        producer = ApprovalKeyProducer(known(world, monkeypatch))
+        native = FileVault.batch
+        calls: list[int] = []
+        owned: list[Secret] = []
+    
+        def race(
+            vault: FileVault,
+            expected_generation: int,
+            *,
+            stores: tuple[tuple[str, Secret], ...],
+            deletes: tuple[str, ...],
+        ) -> CommitReceipt:
+            calls.append(expected_generation)
+            owned.extend(value for _, value in stores)
+            with Secret(b"SYNTHETIC-CAS-WINNER") as winner:
+                native(vault, expected_generation, stores=(("winner", winner),), deletes=())
+            return native(vault, expected_generation, stores=stores, deletes=deletes)
+    
+        monkeypatch.setattr(FileVault, "batch", race)
+        error = refusal(producer.create)
+        assert isinstance(error, VaultGenerationChangedError)
+>       assert len(calls) == 1
+E       assert 2 == 1
+E        +  where 2 = len([1, 2])
+
+tests/safebox/vault/test_approval_keys.py:195: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair
+1 failed in 1.40s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:22:10.423712+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86300, "steps": {"snapshot": {"exit": 0, "seconds": 14.7, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair", "kind": "failed", "fingerprint": "bd68b915ade810f98f477a738e00c6620e48f69cb8ecbe4d2fd950af3d7b2b7b", "lines": ["E       assert 2 == 1", "E        +  where 2 = len([1, 2])"]}], "skips": {}}}}}

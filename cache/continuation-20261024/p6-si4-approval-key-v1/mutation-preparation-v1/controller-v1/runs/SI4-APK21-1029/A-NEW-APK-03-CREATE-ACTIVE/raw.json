@@ -1,0 +1,62 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\A-NEW-APK-03-CREATE-ACTIVE\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:20:56.437407+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86328,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.3,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 3.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+              "kind": "failed",
+              "fingerprint": "7c67c5e6839c13e2eada2f369b95da9d7810999c3e618f9faac4ab9a295795ef",
+              "lines": [
+                "E       AssertionError: assert ('key_approval_meta_next', 'key_approval_private_next') == ('key_approval_meta', 'key_approval_private')",
+                "E",
+                "E         At index 0 diff: 'key_approval_meta_next' != 'key_approval_meta'",
+                "E",
+                "E         Full diff:",
+                "E           (",
+                "E         -     'key_approval_meta',",
+                "E         +     'key_approval_meta_next',",
+                "E         ?                       +++++",
+                "E         -     'key_approval_private',",
+                "E         +     'key_approval_private_next',",
+                "E         ?                          +++++",
+                "E           )"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

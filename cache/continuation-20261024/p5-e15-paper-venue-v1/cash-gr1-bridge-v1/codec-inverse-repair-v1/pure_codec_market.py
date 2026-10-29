@@ -20,7 +20,7 @@ def imports(path,ns):
 def load(path,name,ns):
  node=next(n for n in parsed(path).body if isinstance(n,(ast.FunctionDef,ast.ClassDef)) and n.name==name)
  exec(compile(ast.Module(body=[node],type_ignores=[]),path+"::"+name,"exec"),ns)
-ns={"D":Decimal,"Any":Any,"Rig":SimpleNamespace}
+ns={"D":Decimal,"Decimal":Decimal,"Any":Any,"Rig":SimpleNamespace}
 for path in ["tests/unit/sim/__init__.py","tests/unit/paper/__init__.py","tests/unit/paper/test_financial_root.py","tests/unit/domain/market_support.py"]:imports(path,ns)
 ns["NOW"]=1_800_000_000_000_000_000
 ns["PERPETUAL_DELIVERY_MS"]=4_133_404_800_000

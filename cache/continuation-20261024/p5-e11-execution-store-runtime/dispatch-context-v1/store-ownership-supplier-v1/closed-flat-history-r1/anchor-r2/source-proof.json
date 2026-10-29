@@ -1,0 +1,51 @@
+{
+  "status": "SOURCE_STATIC_READY_SAME_P1_TERMINAL_METADATA_ANCHOR_NATIVE0",
+  "claim_sha256": "00b3b93641a9ef1fc3b059ada8579311ada29e4d79b4a94e92801c642972f82a",
+  "actual_RO_trace_sha256": "f721542c234521db8400173d59c65cdd0037e347d49a0575c86af6fd8c9cc804",
+  "source_pins": {
+    "src/trader/store/repos/execution.py": "182fb70d5808a61ad66b9eba59e4af712839da4ae01bf0a01fd7290dd1a9807a",
+    "src/trader/sys/service/trade_wiring.py": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b",
+    "tests/unit/execution/test_ownership_supplier.py": "f336cfd1669bd441070a807908f3b9e1e4e3948a595ef9cc480a694d291dc08a"
+  },
+  "original10executionmethods_AST_held": [
+    "IntentRepository.__init__",
+    "IntentRepository.receive",
+    "IntentRepository.receive_pending",
+    "IntentRepository.record_verdict",
+    "IntentRepository.tx1",
+    "IntentRepository.tx1_pending",
+    "IntentRepository.verdict_pending",
+    "_duplicate_ledger",
+    "_money",
+    "intent_row"
+  ],
+  "old16testfunctions28case_AST_held": true,
+  "originalpreP1_testhelpers_AST_held": true,
+  "new_test_function": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+  "new_test_cases": 1,
+  "total_test_defs": 17,
+  "total_cases": 29,
+  "native_runs": 0,
+  "reserved_request": false,
+  "test_helper_defaultFalse_AST_inverse_exact": true,
+  "new_helper_flag": "preserve_terminal=True usesrealpartialCANCELEDcum andneverrewritesittoFILLED; originalall28callers/defaultFalsepath exactinverseheld.",
+  "actual_supported_metadata_fielddiff": [
+    "revision",
+    "ts_utc_ns"
+  ],
+  "anchor_carry_rule": "VerifiedfullnativeOrderafter/effect/key/book; exactnativecanonicalALLfielddata exceptonlyrevision/ts; revisionold+1/before_hashmatchesfulloldrow andsequencesincrease; latestprojectionseq+effectmustmatchcurrentmaterializedSQLrow elseanchor=currentseq. State/qty/identity/linkage/journal_sourcechange resetsanchor.",
+  "source_service_changed_function": [
+    "_closed_orders"
+  ],
+  "all_other_service_functions_AST_held": true,
+  "flatproof": "Strict > economicorderanchor andcurrentclosedTradeauditseq. SupportedperrowAuditrecords uniqueseqeveninasameFULLtransaction; no>=waiver orunsupportedmulti-effectflat packet credit. PositionROW_INSERT/ROW_REPLACEboundaryretained.",
+  "regression": "Oneactualnativepartialfill\u2192CANCELED\u2192auditedcloseflat\u2192differentoriginAIopen\u2192freshnativeCANCELEDsamecum; exact2fielddiff+seqincrease+anchorcarry+AIowner. Thenpositivecum andreservationlinkchanges eachassertanchorresetandblocked. NoRiskGate/fakeadmission/ledgerclear.",
+  "source_scope": [
+    "existingrepos/execution ownednewquery/historyhelpers/Snapshotdata",
+    "existingservice/trade_wiring only_closed_orders anchorselection",
+    "existingtestfile appendonecase+minimaltypedhelperflag"
+  ],
+  "static": "static-first3Ruff/formatPASS/mypyvariable-nameerror preserved; static-r1collisionfixall3mypyPASS; finalStore-onlystatic-r2PASS. No native repetitions.",
+  "protected_fixture_decision": "No2approvedfixturefiles/31testAST/productleverage/math/limits changed.",
+  "remaining": "Commit+HANDOFF/sourcefreeze+literalA39(29new+10arch)/B29 strictfailfast governedpacket andRootreview/release.041f/058f sourceUNRUNhistorypreserved.Wholephase/gates/ARM/Engine/Guard/Recon/SI5read/financialsettlement remainOPEN."
+}

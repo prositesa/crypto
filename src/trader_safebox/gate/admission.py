@@ -6,6 +6,7 @@ lease closes. This module creates no listener, transport, thread or readiness.
 
 from __future__ import annotations
 
+import select
 import socket
 import struct
 import threading
@@ -87,6 +88,16 @@ class AcceptedConnection:
         self._owner.require_active(self)
         self._raw.settimeout(timeout_s)
         self._raw.sendall(data)
+
+    def wait(self, timeout_s: float, wake: socket.socket) -> bool:
+        """Block until the peer sent bytes (True), ``wake`` is readable or the time is up (False).
+
+        For a stream.attach connection (relay.py): one thread waits on the peer and on its relay
+        doorbell at once, so the socket timeout of ``receive`` and ``send`` is never shared.
+        """
+        self._owner.require_active(self)
+        readable, _, _ = select.select([self._raw, wake], [], [], timeout_s)
+        return self._raw in readable
 
     def shutdown(self) -> None:
         """Wake a blocked receive from another thread (server stop); close stays the owner's."""

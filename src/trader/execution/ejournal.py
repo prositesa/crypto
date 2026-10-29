@@ -523,7 +523,14 @@ class JournalChain:
             raise ValueError("journal sink order refused")
         self._selected: dict[DispatchKey, tuple[int, DispatchRecord]] = {}
         self._sent: set[DispatchKey] = set()
+        # The sink index whose claim_sent returned True to THIS chain (this boot only).
+        self._claimed: dict[DispatchKey, int] = {}
         self._mutex = threading.RLock()
+
+    @property
+    def database(self) -> ClaimingSink:
+        """The injected DB sink, so a reader can prove it serves the same core.db journal."""
+        return self._sinks[0]
 
     def _time(self) -> int:
         mono = self.clock.monotonic_ns()
@@ -639,7 +646,27 @@ class JournalChain:
                 if type(claimed) is not bool:
                     raise JournalConflictError("JOURNAL_NATIVE_CLAIM_REQUIRED")
                 self._sent.add(key)
+                if claimed:
+                    self._claimed[key] = index
                 return claimed
+
+    def fallback_handed(self, key: DispatchKey) -> DispatchRecord | None:
+        """The safety record THIS chain claimed through the EJ or the volatile sink, else None.
+
+        The trade face's context supplier serves such a key without core.db, which may be
+        unwritable or timing out (M§54/INV-20, RC-FT23). A key claimed through the DB sink is
+        served from core.db by its own reader; a key another sink had already handed
+        (ALREADY_HANDED) was never claimed here and is never served.
+        """
+        key = copied_key(key)
+        with self._mutex:
+            index = self._claimed.get(key)
+            if not index:
+                return None
+            selected, record = self._selected[key]
+            if selected < index or not safety_record(record):
+                raise JournalConflictError("JOURNAL_CLAIM_ROUTE_CHANGED")
+            return copied(record)
 
     def note(self, key: DispatchKey, evidence: JournalEvidence) -> None:
         note_payload(key, evidence)  # Validate before selecting or writing any sink.

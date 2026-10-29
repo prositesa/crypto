@@ -1,5 +1,6 @@
 """Real E5 filesystem writes, safety routing and bounded single-writer waits."""
 
+import asyncio
 import errno
 import hashlib
 import json
@@ -21,6 +22,7 @@ from trader.store import core_database_settings
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.production_ports import DispatchContextError, StoreDispatchContexts
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
@@ -33,7 +35,7 @@ from trader_domain.exec_journal import (
     ej_replay,
 )
 from trader_domain.exec_machine import LocalAction, LocalEvidence
-from trader_domain.guard_wire import GateOrigin
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
 
 
 def safety_record(seed: int = 0, /, **changes: object) -> DispatchRecord:
@@ -678,6 +680,97 @@ def test_rc_ft23_full_core_db_claims_a_safety_exit_once_through_the_emergency_jo
         assert [item.marked_sent for item in replay.dispatches] == [True]
         assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(0,)]
         assert database.handed(record.key) is False
+    finally:
+        journal.close()
+        owner.close()
+
+
+def test_rc_ft23_face_context_serves_the_emergency_claimed_exit_without_core_db(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The trade face's context supplier serves the chain-claimed EJ record while core.db is
+    full and cannot be read; an unclaimed, entry or DB-routed key still needs core.db."""
+    directory = tmp_path / "db"
+    directory.mkdir()
+    owner = WriterThread(
+        core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000)
+    )
+    journal = physical(private_directory(tmp_path))
+    native_execute = WriterConnection.execute
+    native_run = WriterThread.run
+    store_calls: list[object] = []
+
+    async def counted(self: WriterThread, operation: object) -> object:
+        store_calls.append(operation)
+        return await native_run(self, operation)  # type: ignore[arg-type]
+
+    def full(self: WriterConnection, sql: str, params: object = ()) -> object:
+        if sql.lstrip().upper().startswith(("INSERT", "UPDATE")):
+            error = sqlite3.OperationalError("database or disk is full")
+            error.sqlite_errorcode = sqlite3.SQLITE_FULL
+            raise error
+        return native_execute(self, sql, params)  # type: ignore[arg-type]
+
+    try:
+        database = DbJournal(owner, timeout_ms=500)
+        selected = chain(database, journal, VolatileJournal())
+        record = safety_record(journal_source="DB")
+        record = safety_record(journal_source="DB", gate_request_sha256=record.request_hash)
+        source = StoreDispatchContexts(database, boot_id=record.tx2_boot_id, chain=selected)
+        with monkeypatch.context() as patch:
+            patch.setattr(WriterConnection, "execute", full)
+            patch.setattr(WriterThread, "run", counted)
+            selected.reserve(record)
+            assert asyncio.run(source.context(record.key, deadline_ns=5_000_000_000)) is None
+            assert len(store_calls) == 1  # An unclaimed key still reads core.db.
+            assert selected.claim_sent(record) is True
+            store_calls.clear()
+            served = asyncio.run(source.context(record.key, deadline_ns=5_000_000_000))
+            assert store_calls == []  # Served from the EJ record alone, no core.db I/O.
+        assert served is not None
+        wire = decode(WriteRequest, record.canonical_request)
+        assert served.key == record.key
+        assert served.client_id == wire.client_id == record.client_id
+        assert served.request_id == wire.request_id
+        assert served.gate_request_sha256 == record.request_hash
+        assert selected.fallback_handed(record.key) == selected.selected_record(record.key)
+        # Another boot or an expired horizon never serves the old emergency claim.
+        other = StoreDispatchContexts(database, boot_id="next-boot", chain=selected)
+        with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
+            asyncio.run(other.context(record.key, deadline_ns=5_000_000_000))
+    finally:
+        journal.close()
+        owner.close()
+
+
+def test_only_this_chains_non_db_claim_is_served_from_the_chain(tmp_path: Path) -> None:
+    """A DB-claimed key is read from core.db only; an ALREADY_HANDED key is never served."""
+    directory = tmp_path / "db"
+    directory.mkdir()
+    owner = WriterThread(
+        core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000)
+    )
+    journal = physical(private_directory(tmp_path))
+    try:
+        database = DbJournal(owner, timeout_ms=500)
+        selected = chain(database, journal, VolatileJournal())
+        record = ordinary_record(journal_source="DB")
+        selected.reserve(record)
+        assert selected.claim_sent(record) is True
+        assert selected.fallback_handed(record.key) is None
+        assert database.handed(record.key) is True
+        # A key the EJ had already handed (ALREADY_HANDED) was never claimed by this chain.
+        opened = chain(database, journal, VolatileJournal(), emergency_open=True)
+        handed = safety_record(1, journal_source="DB")
+        opened.reserve(handed)
+        assert journal.claim_sent(opened.selected_record(handed.key)) is True
+        assert opened.claim_sent(handed) is False
+        assert opened.fallback_handed(handed.key) is None
+        # A chain over another DbJournal is refused before any read.
+        with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_OWNER_REFUSED"):
+            StoreDispatchContexts(
+                DbJournal(owner, timeout_ms=500), boot_id=record.tx2_boot_id, chain=selected
+            )
     finally:
         journal.close()
         owner.close()

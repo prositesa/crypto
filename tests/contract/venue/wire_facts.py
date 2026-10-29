@@ -260,18 +260,26 @@ class SymbolRules:
             raise ValueError("captured COIN-M contractSize must be a positive native integer")
         return Fraction(value)
 
+    def _bounded(self, name: str, value: Fraction, minimum: str, maximum: str, step: str) -> None:
+        row = self.filter(name)
+        if row is None:
+            raise ModelRefusalError(-1013, "synthetic missing captured filter")
+        low, high, tick = (rule_number(row[key]) for key in (minimum, maximum, step))
+        if (low and value < low) or (high and value > high) or (tick and (value - low) % tick):
+            raise ModelRefusalError(-1013, "Filter failure")
+
+    def check_quantity(self, quantity: Fraction, *, market: bool) -> None:
+        """LOT_SIZE, or MARKET_LOT_SIZE for a market order (BX-FLT)."""
+        lot = "MARKET_LOT_SIZE" if market else "LOT_SIZE"
+        self._bounded(lot, quantity, "minQty", "maxQty", "stepSize")
+
+    def check_price(self, price: Fraction) -> None:
+        """PRICE_FILTER: minPrice, maxPrice and tickSize (BX-FLT)."""
+        self._bounded("PRICE_FILTER", price, "minPrice", "maxPrice", "tickSize")
+
     def check(self, quantity: Fraction, price: Fraction, *, market: bool, reduce: bool) -> None:
-        lot = self.filter("MARKET_LOT_SIZE" if market else "LOT_SIZE")
-        price_filter = self.filter("PRICE_FILTER")
-        for row, value, minimum, maximum, step in (
-            (lot, quantity, "minQty", "maxQty", "stepSize"),
-            (price_filter, price, "minPrice", "maxPrice", "tickSize"),
-        ):
-            if row is None:
-                raise ModelRefusalError(-1013, "synthetic missing captured filter")
-            low, high, tick = (rule_number(row[key]) for key in (minimum, maximum, step))
-            if (low and value < low) or (high and value > high) or (tick and (value - low) % tick):
-                raise ModelRefusalError(-1013, "Filter failure")
+        self.check_quantity(quantity, market=market)
+        self.check_price(price)
         notional = self.filter("MIN_NOTIONAL")
         if (
             not reduce

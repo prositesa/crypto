@@ -141,12 +141,20 @@ def test_binding_a_write_to_a_local_name_does_not_hide_the_call() -> None:
         ("BinanceTradeFace", "src/trader/sys/service/trade_wiring.py"),
         ("BinanceReconReads", "src/trader/sys/service/trade_wiring.py"),
         ("BinanceUserStream", "src/trader/sys/service/trade_wiring.py"),
+        ("SignedVenueClient", "src/trader/sys/service/trade_wiring.py"),
+        ("SoftwareLiveLock", LICENSE),
     ],
 )
 def test_capabilities_are_constructed_only_by_their_owner(constructor: str, owner: str) -> None:
     source = f"from example import {constructor} as Make\nMake(value)"
     assert scan_text(scan_exec_boundaries, source, ENGINE)
     owned_source = source
+    if constructor == "SignedVenueClient":
+        owned_source = (
+            "from example import SignedVenueClient as Make\n"
+            "from trader.adapters.binance.license import software_live_lock\n"
+            "Make(clock, profile_source=profile, live_lock=software_live_lock(check, settings))"
+        )
     if constructor == "LiveLockOpen":
         owned_source = (
             "from example import LiveLockOpen\nfrom trader.config import phase_gate\n"
@@ -156,6 +164,104 @@ def test_capabilities_are_constructed_only_by_their_owner(constructor: str, owne
         )
     assert scan_text(scan_exec_boundaries, owned_source, owner) == []
     assert scan_text(scan_exec_boundaries, source, "src/trader/sys/service_extra/trade_wiring.py")
+
+
+SERVICE = "src/trader/sys/service/trade_wiring.py"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "SignedVenueClient(clock, profile_source=profile, live_lock=lock)",
+        "SignedVenueClient(clock, profile_source=profile, live_lock=None)",
+        "SignedVenueClient(clock, profile_source=profile)",
+        (
+            "from trader.adapters.binance.license import software_live_lock\n"
+            "SignedVenueClient(clock, **options, live_lock=software_live_lock(check, settings))"
+        ),
+        (
+            "from example import software_live_lock\n"
+            "SignedVenueClient(clock, profile_source=p, live_lock=software_live_lock(c, s))"
+        ),
+        (
+            "from trader.adapters.binance.license import SoftwareLiveLock\n"
+            "SignedVenueClient(clock, profile_source=p, live_lock=SoftwareLiveLock(c, s))"
+        ),
+    ],
+)
+def test_the_gate_client_takes_its_live_lock_only_from_the_licence(source: str) -> None:
+    assert scan_text(scan_exec_boundaries, source, SERVICE)
+
+
+@pytest.mark.parametrize(
+    "lock",
+    [
+        "from trader.adapters.binance.license import software_live_lock as lock",
+        "from trader.adapters.binance import license as lic\nlock = lic.software_live_lock",
+        "import trader.adapters.binance.license as lic\nlock = lic.software_live_lock",
+    ],
+)
+def test_the_gate_client_accepts_the_licence_lock_by_its_native_names(lock: str) -> None:
+    source = (
+        f"{lock}\nfrom trader.adapters.base.sbox_client import SignedVenueClient\n"
+        "SignedVenueClient(clock, profile_source=profile, live_lock=lock(check, settings))"
+    )
+    assert scan_text(scan_exec_boundaries, source, SERVICE) == []
+    assert scan_text(scan_exec_boundaries, source, ENGINE)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from trader.adapters.base.sbox_client import SignedVenueClient",
+        "from trader.adapters.base.sbox_client import ChannelFailureError as Failure",
+        "import trader.adapters.base.sbox_client",
+        "import trader.adapters.base.sbox_client as gate",
+        "from trader.adapters.base import sbox_client",
+        "from trader.adapters import base\nclient = base.sbox_client.SignedVenueClient",
+        "import importlib\nimportlib.import_module('trader.adapters.base.sbox_client')",
+    ],
+)
+def test_the_gate_client_module_is_reached_only_by_the_face_and_the_service(source: str) -> None:
+    for outsider in (
+        ENGINE,
+        DISPATCH,
+        LICENSE,
+        "src/trader/adapters/binance/recon_reads.py",
+        "src/trader/adapters/binance/trade_face_extra.py",
+        "src/trader/sys/service_extra/trade_wiring.py",
+    ):
+        assert scan_text(scan_exec_boundaries, source, outsider), outsider
+    for owner in (
+        "src/trader/adapters/binance/trade_face.py",
+        SERVICE,
+        "src/trader/adapters/base/sbox_client.py",
+    ):
+        assert scan_text(scan_exec_boundaries, source, owner) == [], owner
+
+
+def test_a_well_formed_gate_client_is_still_constructed_only_by_the_service() -> None:
+    """The licence lock is right here, so only the constructor home can refuse."""
+    source = (
+        "from trader.adapters.base.sbox_client import SignedVenueClient\n"
+        "from trader.adapters.binance.license import software_live_lock\n"
+        "SignedVenueClient(clock, profile_source=profile, live_lock=software_live_lock(c, s))"
+    )
+    assert scan_text(scan_exec_boundaries, source, SERVICE) == []
+    # Both may import the client module, so the constructor home is the only rule left.
+    for outsider in (
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/adapters/base/sbox_client.py",
+    ):
+        findings = scan_text(scan_exec_boundaries, source, outsider)
+        assert [row.detail for row in findings] == [
+            "SignedVenueClient is constructed only by the service"
+        ], outsider
+
+
+def test_the_base_adapter_package_alone_does_not_reach_the_gate_client() -> None:
+    source = "from trader.adapters.base import license\nlicense.software_phase_check(p, 19)"
+    assert scan_text(scan_exec_boundaries, source, ENGINE) == []
 
 
 def test_dispatch_owner_is_an_exact_file() -> None:

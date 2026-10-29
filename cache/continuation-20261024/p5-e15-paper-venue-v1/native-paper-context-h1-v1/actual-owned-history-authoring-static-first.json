@@ -1,0 +1,37 @@
+{
+  "status": "NEW_ACTUAL_OWNER_HISTORY_AND_AMBIGUITY_SOURCE_STATIC_NOT_FUNCTIONAL",
+  "source_sha256": "f6bdbc76d89a739d635ee8f81910747eedbaa2d1a666d346c8a11e04b095aa9f",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_paper_native_context.py"
+      ],
+      "exit": 1,
+      "stdout": "too-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\risk\\test_paper_native_context.py:115:5\n    |\n115 | def pending_native_source(\n    |     ^^^^^^^^^^^^^^^^^^^^^\n116 |     *,\n117 |     partial: bool = False,\n    |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\risk\\test_paper_native_context.py:639:42\n    |\n638 | def test_ambiguous_native_pending_settlement_refuses_at_first_original_boundary() -> None:\n639 |     with pytest.raises(ValueError, match=\"(?i)settlement|ambiguous\"):\n    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^\n640 |         _ambiguous_overlap()\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\mypy-owned-history",
+        "tests/unit/risk/test_paper_native_context.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "native": 0
+}

@@ -1,0 +1,47 @@
+{
+  "status": "SOURCE_QUIET_AUTHORING_STYLE_GREEN_FUNCTIONAL_UNRUN",
+  "source_sha256": "cd6590dae87c82c468a727f1308ac56b7a48a6aa7383d1afa7aff4892a65f149",
+  "preimage_sha256": "f6bdbc76d89a739d635ee8f81910747eedbaa2d1a666d346c8a11e04b095aa9f",
+  "preimage_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\before-owned-history-final-style.py",
+  "inverse": "whole module AST exact after inlining one local alias; raw regex changes no AST value",
+  "format": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--stdin-filename",
+      "tests/unit/risk/test_paper_native_context.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  "check": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "tests/unit/risk/test_paper_native_context.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "retained_type_check": {
+    "receipt": "actual-owned-history-authoring-static-first.json",
+    "sha256": "9244316b61336da9ff5a9f22f7f448efed1b22f4677e1b9f7790a598864b9046",
+    "exit": 0,
+    "qualification": "only a proven local-alias inline and identical regex constant; annotations and all other AST held"
+  },
+  "test_definitions": 11,
+  "literal_cases": 20,
+  "functional": 0,
+  "native": 0
+}

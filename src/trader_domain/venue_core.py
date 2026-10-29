@@ -1245,11 +1245,14 @@ class VenueCore:
         _time(utc_ns)
         if type(transaction_id) is not str or not transaction_id or utc_ns != self._now():
             raise ValueError("funding needs an explicit id at the injected current instant")
+        if utc_ns < self._last_time:
+            raise ValueError("synthetic exchange time cannot move backwards")
         if transaction_id in self._funding_ids:
             raise ValueError("a funding transaction cannot be booked twice")
         if self.frame is None:
             raise ValueError("funding needs an explicit mark observation")
         with self.funding_transaction():
+            self._last_time = utc_ns
             with localcontext(_MATH):
                 signed_value = self.margin_value(self.quantity, self.frame.mark_price) * (
                     _ONE if self.quantity >= 0 else -_ONE

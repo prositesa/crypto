@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_engine.py tests/unit/execution/test_dispatch_runtime.py tests/unit/adapters/binance/test_trade_face_gate_conformance.py tests/architecture/test_venue_static.py
+................F....................................................... [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+..............................                                           [100%]
+=================================== FAILURES ===================================
+___________ test_context_reader_and_dispatcher_share_one_signing_end ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_context_reader_and_dispat0')
+
+    def test_context_reader_and_dispatcher_share_one_signing_end(tmp_path: Path) -> None:
+        """The face's durable context ends at the dispatcher's last signing time, not later."""
+        with engine_rig(tmp_path) as current:
+            report = asyncio.run(current.engine().submit(current.intent, deadline_ns=DEADLINE))
+            assert report.status is ExecStatus.UNKNOWN_OUTCOME
+            record = current.admission.committed[0]
+            _, latest_sign = send_window(record, BOUNDS)
+            source = StoreDispatchContexts(current.runtime.journal, boot_id=BOOT, bounds=BOUNDS)
+            assert asyncio.run(source.context(record.key, deadline_ns=latest_sign)) is not None
+            current.clock.advance_ns(latest_sign - START_MONO)
+>           with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'DISPATCH_CONTEXT_STALE_TX2'
+E             Actual message: 'DISPATCH_CONTEXT_DEADLINE_REFUSED'
+
+tests/unit/execution/test_engine.py:578: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_engine.py::test_context_reader_and_dispatcher_share_one_signing_end
+1 failed, 245 passed in 61.28s (0:01:01)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T23:24:57.029777+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 157736, "steps": {"snapshot": {"exit": 0, "seconds": 26.4, "tail": "{\"files\": 1717, \"directories\": 168, \"skipped\": 0}", "files": 1717, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 63.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 245}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_engine.py::test_context_reader_and_dispatcher_share_one_signing_end", "kind": "failed", "fingerprint": "40cd6d95ebdc915db868bc1be5bd043e6673639cbbce2a0b5a8685042fe50dcd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'DISPATCH_CONTEXT_STALE_TX2'", "E             Actual message: 'DISPATCH_CONTEXT_DEADLINE_REFUSED'"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_engine.py::test_context_reader_and_dispatcher_share_one_signing_end
+RED E11-a-A2: pytest-A: 2 finding(s)
+exit 1

@@ -41,13 +41,15 @@ from trader.risk.reservations import Dispatch, Fill, Revoke, Terminal, Unknown
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
+from trader.store.repos.native import intent_copy
 from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
-from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
 from trader_domain.risk_ports import AuditWriteError
+from trader_domain.risk_records import canonical_json, plain_object
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
@@ -131,9 +133,9 @@ def handoff_rig(
         if type(requested_leverage) is not int or requested_leverage != 1:
             raise ValueError("fixture request is exactly leverage one")
         original = world.intents[0]
-        document = {name: getattr(original, name) for name in TradeIntent.model_fields}
+        document = plain_object(intent_copy(original))
         document["leverage_request"] = requested_leverage
-        world = replace(world, intents=(TradeIntent.model_validate(document, strict=True),))
+        world = replace(world, intents=(parse_intent_json(canonical_json(document)),))
     runtime = ExecutionStoreRuntime(ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=500)
     try:
         runtime.open_writer(

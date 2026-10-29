@@ -6,6 +6,49 @@
   "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "image_tag": "trader-linux-test:c4c2f8cdce5c",
   "image_key": "c4c2f8cdce5c",
-  "status": "RUNNING",
-  "legs": {}
+  "status": "BOUNDED_LINUX_FIXTURE_B31_GREEN",
+  "legs": {
+    "B": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-29T04:14:13.385361+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 138816,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 17.6,
+            "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}",
+            "files": 1702,
+            "directories": 167,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.2,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 505.9,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 31
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "3203dbc5faf538b9f388e25b6815e5458d68716f5e80939f829203902b16af3b"
+    }
+  },
+  "issues": [],
+  "all_source_ZIP_manifest_image_before_after_exact": true
 }

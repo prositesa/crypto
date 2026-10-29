@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests.unit.paper import DEADLINE, Faults, Intents
-from tests.unit.paper.test_financial_root import financial_rig, open_position
+from tests.unit.paper.test_financial_root import FinancialRig, counts, financial_rig, open_position
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.venue import PaperVenue
 from trader.adapters.paper.wire import PaperWire
@@ -23,11 +23,12 @@ from trader_domain.paper_financial import (
     FinancialError,
     PaperCashFlow,
     PaperDayOpening,
+    PaperFinancialCut,
     PaperFinancialPolicy,
     PaperPoolPrice,
     encode_financial,
 )
-from trader_domain.paper_ports import encode_state
+from trader_domain.paper_ports import PaperEngineRecord, PaperState, encode_state
 from trader_domain.venues import VenueId
 
 D = Decimal
@@ -375,5 +376,159 @@ def test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_
             assert cash_fraction(f.account().account().venues[0].day_start_equity_usd) == Fraction(
                 "-91.2"
             )
+
+    asyncio.run(scenario())
+
+
+def advance_to_current_midnight(f: FinancialRig) -> int:
+    clock = f.r.clock
+    day = (clock.now_utc_ns() // DAY + 1) * DAY
+    clock.advance_ns(day - clock.now_utc_ns())
+    f.r.inputs.publish()
+    exchange = ClockOffsetEstimator(clock)
+    exchange.record(
+        OffsetSample(
+            0, 0, 0, clock.now_utc_ns(), clock.monotonic_ns(), clock.now_utc_ns() // 1_000_000
+        )
+    )
+    f.r.market = PaperMarket(f.r.inputs, clock, exchange, f.r.inputs)
+    samples = RestRttWindow()
+    assert samples.add("fapi", clock.monotonic_ns(), 20.0)
+    f.r.wire = PaperWire(samples, Faults(()))
+    f.r.venue = PaperVenue(
+        f.r.settings,
+        f.r.market,
+        f.r.wire,
+        f.r.repo,
+        Intents(),
+        f.r.waiter,
+        financial_store=f.r.repo,
+    )
+    return day
+
+
+def audited_midnight_opening(f: FinancialRig, old: PaperFinancialCut, day: int) -> PaperDayOpening:
+    prefix = b"".join(encode_state(state) for state in old.states)
+    return PaperDayOpening(
+        venue=VenueId.BINANCE,
+        day_start_utc_ns=day,
+        pools=(
+            PaperPoolPrice(
+                venue=VenueId.BINANCE,
+                pool_id=f.policy.pools[0].pool_id,
+                usd_price=D(1),
+                utc_ns=day,
+                source="PUBLIC-EXACT-AUDITED-MIDNIGHT-INDEX",
+            ),
+        ),
+        marks=((f.r.settings.profiles[0].key, D(95)),),
+        source="PUBLIC-AUDITED-PRE-DAY-NATIVE-PREFIX",
+        window_start_utc_ns=old.inputs.utc_ns,
+        window_end_utc_ns=day,
+        window_sha256=hashlib.sha256(prefix + b":EXACT-AUDITED-MIDNIGHT").hexdigest(),
+        state_prefix=old.states,
+    )
+
+
+@pytest.mark.parametrize("fault", ["wallet", "window"])
+def test_midnight_opening_requires_the_complete_actual_audited_preday_prefix(
+    tmp_path: Path, fault: str
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / fault) as f:
+            await open_position(f)
+            old = f.account().capture()
+            before, rows = encode_financial(old), counts(f)
+            day = advance_to_current_midnight(f)
+            opening = audited_midnight_opening(f, old, day)
+            values = {name: getattr(opening, name) for name in type(opening).model_fields}
+            if fault == "wallet":
+                state = opening.state_prefix[0]
+                engine = state.engines[0]
+                engine_values = {name: getattr(engine, name) for name in type(engine).model_fields}
+                engine_values["wallet"] = engine.wallet + D(1000)
+                changed = PaperEngineRecord.model_validate(engine_values, strict=True)
+                assert changed.fills == engine.fills
+                assert changed.income == engine.income
+                assert changed.wallet != engine.wallet
+                state_values = {name: getattr(state, name) for name in type(state).model_fields}
+                state_values["engines"] = (changed,)
+                values["state_prefix"] = (PaperState.model_validate(state_values, strict=True),)
+            else:
+                values["window_start_utc_ns"] = old.inputs.utc_ns + 1
+            f.source.openings = (PaperDayOpening.model_validate(values, strict=True),)
+            reason = (
+                "PAPER_MIDNIGHT_AUDITED_NATIVE_PREFIX_CHANGED"
+                if fault == "wallet"
+                else "PAPER_MIDNIGHT_AUDITED_PREFIX_WINDOW_CHANGED"
+            )
+            with pytest.raises(FinancialError, match=reason):
+                await f.r.venue.refresh()
+            assert counts(f) == rows
+            assert encode_financial(f.account().capture()) == before
+            f.source.openings = (opening,)
+            await f.r.venue.refresh()
+            current = f.account().capture()
+            assert cash_fraction(current.account_graph.venues[0].day_start_equity_usd) == Fraction(
+                "99993.9495"
+            )
+            saved = encode_financial(current)
+            f.restart()
+            assert encode_financial(f.account().capture()) == saved
+
+    asyncio.run(scenario())
+
+
+def test_same_day_cuts_cannot_rewrite_the_original_opening_quote(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "same-day-opening") as f:
+            await open_position(f)
+            old = f.account().capture()
+            day = advance_to_current_midnight(f)
+            opening = audited_midnight_opening(f, old, day)
+            f.source.openings = (opening,)
+            await f.r.venue.refresh()
+            before, rows = encode_financial(f.account().capture()), counts(f)
+            price = opening.pools[0]
+            price_values = {name: getattr(price, name) for name in type(price).model_fields}
+            price_values["usd_price"] = D(2)
+            values = {name: getattr(opening, name) for name in type(opening).model_fields}
+            values["pools"] = (PaperPoolPrice.model_validate(price_values, strict=True),)
+            f.source.openings = (PaperDayOpening.model_validate(values, strict=True),)
+            with pytest.raises(
+                FinancialError, match="PAPER_FINANCIAL_ORIGINAL_DAY_OPENING_CHANGED"
+            ):
+                await f.r.venue.refresh()
+            assert counts(f) == rows
+            assert encode_financial(f.account().capture()) == before
+            f.source.openings = (opening,)
+            await f.r.venue.refresh()
+            cut = f.account().capture()
+            assert cash_fraction(cut.account_graph.venues[0].day_start_equity_usd) == Fraction(
+                "99993.9495"
+            )
+            saved = encode_financial(cut)
+            f.restart()
+            assert encode_financial(f.account().capture()) == saved
+
+    asyncio.run(scenario())
+
+
+def test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "missing-preday") as f:
+            day = advance_to_current_midnight(f)
+            await f.r.venue.balances(deadline_ns=DEADLINE)
+            old = f.account().capture()
+            assert old.inputs.utc_ns == day
+            before, rows = encode_financial(old), counts(f)
+            f.source.openings = (audited_midnight_opening(f, old, day),)
+            with pytest.raises(FinancialError, match="PAPER_MIDNIGHT_NO_PRE_DAY_AUDITED_PREFIX"):
+                await f.r.venue.refresh()
+            assert counts(f) == rows
+            assert encode_financial(f.account().capture()) == before
+            f.source.openings = ()
+            f.restart()
+            assert encode_financial(f.account().capture()) == before
 
     asyncio.run(scenario())

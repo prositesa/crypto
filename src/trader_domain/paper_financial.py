@@ -54,6 +54,7 @@ from trader_domain.paper_ports import (
     PaperState,
     PaperTransition,
     decode_transition,
+    encode_state,
     encode_transition,
 )
 from trader_domain.risk_ceilings import (
@@ -1260,11 +1261,14 @@ def _day_opening(
     venue: VenueId,
     inputs: PaperFinancialInputs,
     policy: PaperFinancialPolicy,
-    day: int,
     current: dict[InstrumentKey, VenueCore],
-    root: str,
-    genesis: int,
+    previous: PaperFinancialCut,
+    binding: tuple[str, int],
 ) -> PaperCashAmount:
+    root, genesis = binding
+    day = inputs.utc_ns // _DAY_NS * _DAY_NS
+    if previous.inputs.utc_ns >= day:
+        raise FinancialError("PAPER_MIDNIGHT_NO_PRE_DAY_AUDITED_PREFIX")
     evidence = next(
         (r for r in inputs.day_openings if r.venue is venue and r.day_start_utc_ns == day), None
     )
@@ -1274,6 +1278,13 @@ def _day_opening(
         raise FinancialError("PAPER_MIDNIGHT_PREFIX_WINDOW_CHANGED")
     if any(state.scope.venue_id is not venue for state in evidence.state_prefix):
         raise FinancialError("PAPER_MIDNIGHT_FOREIGN_VENUE_PREFIX")
+    audited = tuple(state for state in previous.states if state.scope.venue_id is venue)
+    if tuple(encode_state(state) for state in evidence.state_prefix) != tuple(
+        encode_state(state) for state in audited
+    ):
+        raise FinancialError("PAPER_MIDNIGHT_AUDITED_NATIVE_PREFIX_CHANGED")
+    if evidence.window_start_utc_ns != previous.inputs.utc_ns:
+        raise FinancialError("PAPER_MIDNIGHT_AUDITED_PREFIX_WINDOW_CHANGED")
     opening = _engines(policy, evidence.state_prefix, day)
     expected = {
         key for key, core in current.items() if core.profile.capabilities.scope.venue_id is venue
@@ -1545,7 +1556,7 @@ def _venue_account(
         else _native_cash(prior.day_start_equity_usd).at(root=root, utc=inputs.utc_ns)
     )
     if previous is not None and day != previous.day_start_utc_ns:
-        start = _day_opening(venue, inputs, policy, day, cores, root, genesis)
+        start = _day_opening(venue, inputs, policy, cores, previous, (root, genesis))
     start = _cash_op(start, flow_usd, "ADD")
     reference = _cash_op(
         seed
@@ -1638,6 +1649,35 @@ def _reservation_prefix(previous: ReservationLedger, current: ReservationLedger)
             raise FinancialError("PAPER_FINANCIAL_RESERVATION_HISTORY_REWRITTEN")
 
 
+def _original_input_prefix(
+    previous: PaperFinancialCut | None, inputs: PaperFinancialInputs
+) -> None:
+    if previous is None:
+        if inputs.day_openings:
+            raise FinancialError("PAPER_MIDNIGHT_NO_PRE_DAY_AUDITED_PREFIX")
+        return
+    intents = {r.dispatch_key: r for r in inputs.intents}
+    if any(
+        r.dispatch_key not in intents
+        or r.model_dump_json() != intents[r.dispatch_key].model_dump_json()
+        for r in previous.inputs.intents
+    ):
+        raise FinancialError("PAPER_FINANCIAL_ORIGINAL_INTENT_CHANGED")
+    openings = {(r.venue, r.day_start_utc_ns): r for r in inputs.day_openings}
+    prior = {(r.venue, r.day_start_utc_ns): r for r in previous.inputs.day_openings}
+    if any(
+        key not in openings or row.model_dump_json() != openings[key].model_dump_json()
+        for key, row in prior.items()
+    ):
+        raise FinancialError("PAPER_FINANCIAL_ORIGINAL_DAY_OPENING_CHANGED")
+    fresh = [row for key, row in openings.items() if key not in prior]
+    day = inputs.utc_ns // _DAY_NS * _DAY_NS
+    if fresh and previous.inputs.utc_ns >= day:
+        raise FinancialError("PAPER_MIDNIGHT_NO_PRE_DAY_AUDITED_PREFIX")
+    if any(row.day_start_utc_ns != day for row in fresh):
+        raise FinancialError("PAPER_MIDNIGHT_NEW_DAY_OPENING_REQUIRED")
+
+
 def _economic_cut(
     previous: PaperFinancialCut | None, states: tuple[PaperState, ...], transition: PaperTransition
 ) -> None:
@@ -1670,6 +1710,7 @@ def derive_financial(
     _genesis_exact(policy, transition)
     if inputs.utc_ns != transition.utc_ns:
         raise FinancialError("PAPER_FINANCIAL_CAPTURE_TIME_CHANGED")
+    _original_input_prefix(previous, inputs)
     if previous is None and inputs.reservation_ledger.items:
         raise FinancialError("PAPER_FINANCIAL_GENESIS_CANNOT_IMPORT_UNOWNED_RESERVATIONS")
     if previous is None and inputs.flows:

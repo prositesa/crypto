@@ -1,4 +1,11 @@
-"""LE1 required seeded-world controls; entirely synthetic, no measured performance claim."""
+"""LE1 required seeded-world controls; entirely synthetic, no measured performance claim.
+
+Sizing (PLAN LE1 Tests and section 14): the gate runs 400 repetitions of the THROTTLE-level
+Siegmund check and of the EB null; the thorough exit (``HYPOTHESIS_PROFILE=thorough``, the
+repository's AR-P-04 exit profile) runs 4,000 and adds the two ARL0 2,000 OFF detectors, whose
+gate-scale run alone measured about 50 s per leg on the laptop. Their h values stay pinned at
+every level by the deterministic golden table in test_seq.py.
+"""
 
 import os
 from decimal import Decimal, localcontext
@@ -6,13 +13,16 @@ from itertools import islice
 
 import pytest
 
+from tests.conftest import HYPOTHESIS_PROFILE_ENV
 from tests.unit.learn.support.worlds import clustered, gaussian, null_x
 from trader_domain.learn_seq import CusumState, EbEProcess
 from trader_domain.learn_stats import LEARN_CTX, design_effect, n_eff
 
 D = Decimal
-_REPS = 4000 if os.environ.get("CRYPTO_LEARN_THOROUGH") == "1" else 400
+_THOROUGH = os.environ.get(HYPOTHESIS_PROFILE_ENV) == "thorough"
+_REPS = 4000 if _THOROUGH else 400
 _HORIZON = 100
+_OFF_DETECTORS = ((D("-0.05"), "slow"), (D("-0.5"), "fast")) if _THOROUGH else ()
 
 
 def test_synthetic_world_is_repeatable_and_explicitly_bounded_in_x() -> None:
@@ -57,47 +67,46 @@ def test_eb_null_false_cross_and_naive_every_look_negative_control() -> None:
     assert D(naive_crosses) / D(_REPS) > D("0.20")
 
 
+def _mean_run_length(prototype: CusumState, *, trial: str, horizon: int) -> Decimal:
+    total = 0
+    censored = 0
+    for repetition in range(_REPS):
+        state = prototype
+        stream = gaussian(827, trial=f"{trial}-{repetition}", mean=D("0.1"), sd=D("1.3"))
+        for count, value in enumerate(islice(stream, horizon), 1):
+            state = state.update(value)
+            if state.alarm:
+                total += count
+                break
+        else:
+            censored += 1
+            total += horizon
+    assert censored == 0
+    return D(total) / D(_REPS)
+
+
+_TOLERANCE = D("0.07") if _THOROUGH else D("0.20")
+
+
 def test_siegmund_arl_gaussian_world_with_required_repetitions() -> None:
     prototype = CusumState.register(
         mu_ref=D("0.1"), mu_bad=D("-0.05"), sigma_ref=D("1.3"), arl0=D(600)
     )
-    total = 0
-    censored = 0
-    for repetition in range(_REPS):
-        state = prototype
-        for count, value in enumerate(
-            islice(gaussian(827, trial=f"arl-{repetition}", mean=D("0.1"), sd=D("1.3")), 12_000), 1
-        ):
-            state = state.update(value)
-            if state.alarm:
-                total += count
-                break
-        else:
-            censored += 1
-            total += 12_000
-    tolerance = D("0.07") if _REPS == 4000 else D("0.20")
-    assert censored == 0
-    assert abs(D(total) / D(_REPS) - 600) / 600 <= tolerance
+    mean = _mean_run_length(prototype, trial="arl", horizon=12_000)
+    assert abs(mean - 600) / 600 <= _TOLERANCE
 
 
-@pytest.mark.parametrize(("bad_mean", "tag"), [(D("-0.05"), "slow"), (D("-0.5"), "fast")])
-def test_off_detectors_have_required_gaussian_arl(bad_mean: Decimal, tag: str) -> None:
-    prototype = CusumState.register(
-        mu_ref=D("0.1"), mu_bad=bad_mean, sigma_ref=D("1.3"), arl0=D(2000)
-    )
-    total = 0
-    censored = 0
-    for repetition in range(_REPS):
-        state = prototype
-        stream = gaussian(827, trial=f"arl-off-{tag}-{repetition}", mean=D("0.1"), sd=D("1.3"))
-        for count, value in enumerate(islice(stream, 40_000), 1):
-            state = state.update(value)
-            if state.alarm:
-                total += count
-                break
-        else:
-            censored += 1
-            total += 40_000
-    tolerance = D("0.07") if _REPS == 4000 else D("0.20")
-    assert censored == 0
-    assert abs(D(total) / D(_REPS) - 2000) / 2000 <= tolerance
+def test_gate_and_thorough_sizes_are_the_planned_ones() -> None:
+    assert (_REPS, len(_OFF_DETECTORS)) == ((4000, 2) if _THOROUGH else (400, 0))
+    assert (D("0.07") if _THOROUGH else D("0.20")) == _TOLERANCE
+
+
+if _THOROUGH:  # Defined only at the thorough exit: a gate skip would be an unapproved skip.
+
+    @pytest.mark.parametrize(("bad_mean", "tag"), _OFF_DETECTORS)
+    def test_off_detectors_have_required_gaussian_arl(bad_mean: Decimal, tag: str) -> None:
+        prototype = CusumState.register(
+            mu_ref=D("0.1"), mu_bad=bad_mean, sigma_ref=D("1.3"), arl0=D(2000)
+        )
+        mean = _mean_run_length(prototype, trial=f"arl-off-{tag}", horizon=40_000)
+        assert abs(mean - 2000) / 2000 <= _TOLERANCE

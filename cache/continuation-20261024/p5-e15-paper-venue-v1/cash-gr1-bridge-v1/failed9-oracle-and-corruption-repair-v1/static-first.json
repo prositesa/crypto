@@ -1,0 +1,15 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\paper\\test_financial_restart.py:251:17\n    |\n249 |                     \"AND name='event_outbox_no_update'\"\n250 |                 ).fetchone()\n251 |                 assert restored is not None and restored[0] == definition\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n252 |\n253 |             f.r.owner.call(corrupt)\n    |\nhelp: Break down assertion into multiple parts\n    |\n250 |                 ).fetchone()\n    -                 assert restored is not None and restored[0] == definition\n251 +                 assert restored is not None\n252 +                 assert restored[0] == definition\n253 |\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "status": "PREPARATION_ONLY_MULTILINE_ANCHOR_REFUSED",
+  "actual_owner_call": "f.r.owner.call(\n                lambda w: w.execute(\n                    \"UPDATE event_outbox SET payload_json='{}' WHERE kind=?\", (kind,)\n                )\n            )",
+  "resolution": "Use exact actual AST call span, no change to payload/update text/reader-refusal assertions",
+  "native": 0
+}

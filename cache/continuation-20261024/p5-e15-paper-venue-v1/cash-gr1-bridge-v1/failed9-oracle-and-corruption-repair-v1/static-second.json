@@ -1,0 +1,43 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\failed9-oracle-and-corruption-repair-v1\\mypy-cache",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\paper\\test_financial_restart.py:227: error: \"WriteResult\" has no attribute \"fetchone\"  [attr-defined]\ntests\\unit\\paper\\test_financial_restart.py:247: error: \"WriteResult\" has no attribute \"fetchone\"  [attr-defined]\nFound 2 errors in 1 file (checked 3 source files)\n",
+    "stderr": ""
+  }
+]

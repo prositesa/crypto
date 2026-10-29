@@ -1,0 +1,186 @@
+﻿F.FFF.FF.F.FF.FFFF...                                                    [100%]
+================================== FAILURES ===================================
+______________ test_the_owner_documents_pass_the_check[agy_argv] ______________
+
+check = 'agy_argv'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GLOSSARY.md...1.2 agy rows'] == []
+E         
+E         Left contains one more item: 'GLOSSARY.md: 0 GL 1.2 agy rows'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+__________ test_the_owner_documents_pass_the_check[amendment_record] __________
+
+check = 'amendment_record'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AI_PROVIDER...section", ...] == []
+E         
+E         Left contains 7 more items, first extra item: "AI_PROVIDERS.md: no '## Amendments 2026-10-29' section"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+______________ test_the_owner_documents_pass_the_check[ar_d_05] _______________
+
+check = 'ar_d_05'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AR-D-05 dec...mes DISABLED'] == []
+E         
+E         Left contains 3 more items, first extra item: "AR-D-05 decision lacks 'as a real, connected provider'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[brain_rule] _____________
+
+check = 'brain_rule'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ['GL canary l...r call'", ...] == []
+E         
+E         Left contains 8 more items, first extra item: 'GL canary line lacks the B6 schema'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[exit_names] _____________
+
+check = 'exit_names'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['| AR-P-07 |...it names yet'] == []
+E         
+E         Left contains 2 more items, first extra item: '| AR-P-07 | does not say that phase 7 has no exit names yet'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[local_model] _____________
+
+check = 'local_model'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['README.md: ... local model'] == []
+E         
+E         Left contains one more item: 'README.md: the Phase 8 name lacks the local model'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[phase_row] ______________
+
+check = 'phase_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['ARCHITECTUR..._prb12`', ...] == []
+E         
+E         Left contains 11 more items, first extra item: 'ARCHITECTURE.md: | AR-P-07 | PRB-01'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+___________ test_the_owner_documents_pass_the_check[probe_wording] ____________
+
+check = 'probe_wording'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GL 1.2 clau...y before use'] == []
+E         
+E         Left contains 2 more items, first extra item: 'GL 1.2 claude_cli: no status probe and canary before use'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+___________ test_the_owner_documents_pass_the_check[register_chip] ____________
+
+check = 'register_chip'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['AI_PROVIDER...e is missing'] == []
+E         
+E         Left contains one more item: 'AI_PROVIDERS.md: the Claude or Gemini chip sentence is missing'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[stale_state] _____________
+
+check = 'stale_state'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['ARCHITECTUR...nly if ', ...] == []
+E         
+E         Left contains 45 more items, first extra item: 'ARCHITECTURE.md:357: | AR-P-07 | 7 Claude provider | `providers/claude`; flag sets for Form A and T | PRB-01..07, 18; VP-'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+____________ test_the_owner_documents_pass_the_check[status_probe] ____________
+
+check = 'status_probe'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GLOSSARY.md...o authMethod'] == []
+E         
+E         Left contains one more item: 'GLOSSARY.md: the status probe names no authMethod'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[terms_chip] _____________
+
+check = 'terms_chip'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['GLOSSARY.md... status list'] == []
+E         
+E         Left contains one more item: 'GLOSSARY.md: no terms chip line with a status list'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[voided_row] _____________
+
+check = 'voided_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["AI_PROVIDER...ption provi'"] == []
+E         
+E         Left contains 2 more items, first extra item: "AI_PROVIDERS.md: | AP-40 | opens with 'Provider rules gate. A subscription prov'"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[agy_argv]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[amendment_record]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[ar_d_05]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[brain_rule]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[exit_names]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[local_model]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[phase_row]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[probe_wording]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[register_chip]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[stale_state]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[status_probe]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[terms_chip]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[voided_row]
+13 failed, 8 passed, 47 deselected in 1.71s

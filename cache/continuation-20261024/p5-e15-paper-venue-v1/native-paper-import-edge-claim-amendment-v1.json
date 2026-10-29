@@ -1,0 +1,13 @@
+{
+  "status": "NARROW_PRE_SOURCE_IMPORT_EDGE_AMENDMENT",
+  "parent_claim_sha256": "de0018e0f65adc04f683e75ee6c6188cc80a1d1b12b85c8ea0be650569788d48",
+  "owner": "phase_closure_audit / ROOT01a18144 / win-naji",
+  "added_path": "src/trader_domain/paper_cash.py",
+  "before_sha256": "0016bac06087835f1661ebc261281e020945b53a8dceb1be3ec9a7d61d48a444",
+  "allowed_delta": "Remove sole venue_models.Text import. Add StrictStr import plus exact copy of existing venue_models._text nonempty/noNUL validator and identical Text=Annotated[StrictStr,AfterValidator(_text)] localalias before Dimensions. No change to any existing cash model/function/math/codec body. Simplify new risk_inputs bootstrap accordingly inside alreadyowned path.",
+  "reason": "actual two import orders paper_cash-first and risk_inputs-first hit original venue_models->risk_inputs dependency before PaperCashAmount definition; nativeclosed typed model requires acyclic import",
+  "source_validator_ast": "FunctionDef(name='_text', args=arguments(args=[arg(arg='value', annotation=Name(id='str', ctx=Load()))]), body=[If(test=BoolOp(op=Or(), values=[UnaryOp(op=Not(), operand=Name(id='value', ctx=Load())), Compare(left=Constant(value='\\x00'), ops=[In()], comparators=[Name(id='value', ctx=Load())])]), body=[Raise(exc=Call(func=Name(id='ValueError', ctx=Load()), args=[Constant(value='native text is nonempty and contains no NUL')]))]), Return(value=Name(id='value', ctx=Load()))], returns=Name(id='str', ctx=Load()))",
+  "proof_required": "all original paper_cash definition ASTs held and exact source inverse by removing new local textalias/validator and reinstating originalimport; original/new JSONschemas and representative strict valid/empty/NUL/non-str/longtext controls equivalent; separate clean-process imports from cash/venue/risk_inputs/paper_financial/risk_ceilings entry orders",
+  "unchanged": "original numeric limits REAL40/PAPER400/1024, graph403/math/codec/root/source/UTC/models, venue_models bytes, runtime owner/ENTRY/RESTORED",
+  "not_acceptance": true
+}

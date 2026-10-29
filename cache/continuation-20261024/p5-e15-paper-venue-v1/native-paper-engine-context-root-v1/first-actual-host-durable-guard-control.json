@@ -1,0 +1,445 @@
+{
+  "qualification": "HOST_PURE_CONTROL_ONLY_NOT_LINUX_OR_PHASE_ACCEPTANCE",
+  "checks": [
+    {
+      "book": "PAPER",
+      "result": "PASS_LIVE_ROUNDTRIP_AND_THREE_VIRTUAL_REFUSALS_NO_MUTATION"
+    },
+    {
+      "book": "SIMULATION",
+      "result": "PASS_LIVE_ROUNDTRIP_AND_THREE_VIRTUAL_REFUSALS_NO_MUTATION"
+    }
+  ],
+  "imported_project_sources": {
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/__init__.py": {
+      "before": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d",
+      "after": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/safebox/__init__.py": {
+      "before": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+      "after": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_safebox/__init__.py": {
+      "before": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "after": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_safebox/codes.py": {
+      "before": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+      "after": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_safebox/wire.py": {
+      "before": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+      "after": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/safebox/samples.py": {
+      "before": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21",
+      "after": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/__init__.py": {
+      "before": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "after": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/clock.py": {
+      "before": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "after": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/exchange_models.py": {
+      "before": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "after": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/contract_family.py": {
+      "before": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "after": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/order_book.py": {
+      "before": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "after": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/venues.py": {
+      "before": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "after": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/market_models.py": {
+      "before": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "after": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/__init__.py": {
+      "before": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+      "after": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/secret_scan.py": {
+      "before": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "after": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/errors.py": {
+      "before": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4",
+      "after": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/brain_catalog.py": {
+      "before": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+      "after": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/vocab.py": {
+      "before": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+      "after": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/registry.py": {
+      "before": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "after": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/bootstrap.py": {
+      "before": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+      "after": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/key_model.py": {
+      "before": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454",
+      "after": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/candles.py": {
+      "before": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "after": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/canonical_json.py": {
+      "before": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "after": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_intent.py": {
+      "before": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "after": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/market_quality.py": {
+      "before": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "after": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_codes.py": {
+      "before": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "after": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_records.py": {
+      "before": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "after": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/settlement.py": {
+      "before": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "after": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_limits.py": {
+      "before": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "after": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/keys.py": {
+      "before": "409c907fa3c9c3924384318984da9e9da0fb21da301e08ecf2b36eba15129f8f",
+      "after": "409c907fa3c9c3924384318984da9e9da0fb21da301e08ecf2b36eba15129f8f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/rows.py": {
+      "before": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+      "after": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/guard_wire.py": {
+      "before": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "after": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/stream_seam.py": {
+      "before": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769",
+      "after": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/market_ports.py": {
+      "before": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "after": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/key_help_links.py": {
+      "before": "b511b1beae650276b26044611f4e9d49cbda4b5b9fb3b67fdc3b7d020640ecaf",
+      "after": "b511b1beae650276b26044611f4e9d49cbda4b5b9fb3b67fdc3b7d020640ecaf"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/paper_money.py": {
+      "before": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+      "after": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/paper_cash.py": {
+      "before": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296",
+      "after": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_inputs.py": {
+      "before": "aa082f57827b8f6dc912cf3efb06807866ba332b9a18b0bfaee7225499f9f1d7",
+      "after": "aa082f57827b8f6dc912cf3efb06807866ba332b9a18b0bfaee7225499f9f1d7"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/venue_state.py": {
+      "before": "d29cea7d4d2272d69d9b4845d544ee71b93bd23cb3ba3bd5ae767e4ccd03e645",
+      "after": "d29cea7d4d2272d69d9b4845d544ee71b93bd23cb3ba3bd5ae767e4ccd03e645"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/venue_status.py": {
+      "before": "d48f175de8faf3a45d4284bd8af7d66a94d0cca1b88342947569f1384e4cb02f",
+      "after": "d48f175de8faf3a45d4284bd8af7d66a94d0cca1b88342947569f1384e4cb02f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/consistency.py": {
+      "before": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "after": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/posture.py": {
+      "before": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286",
+      "after": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/settings.py": {
+      "before": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "after": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/config/__init__.py": {
+      "before": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187",
+      "after": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_scope.py": {
+      "before": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85",
+      "after": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_verdict.py": {
+      "before": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+      "after": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/support.py": {
+      "before": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+      "after": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/input_support.py": {
+      "before": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "after": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/venue_liquidation.py": {
+      "before": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+      "after": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_money.py": {
+      "before": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "after": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_stats.py": {
+      "before": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "after": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_book.py": {
+      "before": "6f81a36b849fc4a7fcb3d6dae4cd0f3821d4e930e5fe0401a0d57b0c7855529b",
+      "after": "6f81a36b849fc4a7fcb3d6dae4cd0f3821d4e930e5fe0401a0d57b0c7855529b"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_ceilings.py": {
+      "before": "51d95f9aae4083146df88c90f3e6c9d0196c7c937f04aaa57b0db043f979a8a6",
+      "after": "51d95f9aae4083146df88c90f3e6c9d0196c7c937f04aaa57b0db043f979a8a6"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_reservations.py": {
+      "before": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "after": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_sizing.py": {
+      "before": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+      "after": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_state.py": {
+      "before": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+      "after": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/virtual_account.py": {
+      "before": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "after": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/paper_config.py": {
+      "before": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456",
+      "after": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_aggregate.py": {
+      "before": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+      "after": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_ports.py": {
+      "before": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+      "after": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_evaluate.py": {
+      "before": "88f09ce5d2503c6c897ab0a205ab764a4f3c13441ee89ba2fce48be4c59f2aca",
+      "after": "88f09ce5d2503c6c897ab0a205ab764a4f3c13441ee89ba2fce48be4c59f2aca"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/engine_support.py": {
+      "before": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+      "after": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/state_support.py": {
+      "before": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1",
+      "after": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_ceilings.py": {
+      "before": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590",
+      "after": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/__init__.py": {
+      "before": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+      "after": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/clock_source.py": {
+      "before": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "after": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_verify.py": {
+      "before": "74467cf57a87d5435fbd10b80bc8f79097a7377cbfecac0c45feb5a89f98e15b",
+      "after": "74467cf57a87d5435fbd10b80bc8f79097a7377cbfecac0c45feb5a89f98e15b"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/risk_replay.py": {
+      "before": "3e66506a9d2bc89c7ea1fa4bb1acd0c524af20d051ab41fd5413c706cb689bf3",
+      "after": "3e66506a9d2bc89c7ea1fa4bb1acd0c524af20d051ab41fd5413c706cb689bf3"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/reservations.py": {
+      "before": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7",
+      "after": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/exec_ids.py": {
+      "before": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "after": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/outcomes.py": {
+      "before": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "after": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/venue_models.py": {
+      "before": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "after": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/user_events.py": {
+      "before": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "after": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/venue_profile.py": {
+      "before": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+      "after": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/venue_core.py": {
+      "before": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4",
+      "after": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/paper_ports.py": {
+      "before": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+      "after": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/paper_financial.py": {
+      "before": "068e833bef0e8fd22c7fd3266e6ffef31d02f3484690801efc7b3d82f50720bf",
+      "after": "068e833bef0e8fd22c7fd3266e6ffef31d02f3484690801efc7b3d82f50720bf"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/cash.py": {
+      "before": "9b9e324075e3d4db4ed8fc1329dcd66f6b584cbd1c7607069baca5eb9323e17f",
+      "after": "9b9e324075e3d4db4ed8fc1329dcd66f6b584cbd1c7607069baca5eb9323e17f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/clock_plan.py": {
+      "before": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+      "after": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/quality_publication.py": {
+      "before": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+      "after": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/market_source.py": {
+      "before": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+      "after": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/market_source.py": {
+      "before": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8",
+      "after": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/paper_config.py": {
+      "before": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+      "after": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/virtual_account.py": {
+      "before": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+      "after": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/memory_store.py": {
+      "before": "cbda984e1988471ca37a53a6b6c2d1c3a5317576ae4f52612bb3a0bfb4c9b34e",
+      "after": "cbda984e1988471ca37a53a6b6c2d1c3a5317576ae4f52612bb3a0bfb4c9b34e"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/durable_state.py": {
+      "before": "ecfc5f8c81fe34832bd42283b5e704de03a6db05a47c064a7b45e9c960057206",
+      "after": "ecfc5f8c81fe34832bd42283b5e704de03a6db05a47c064a7b45e9c960057206"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/prepared.py": {
+      "before": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+      "after": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/exec_machine.py": {
+      "before": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+      "after": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/exec_journal.py": {
+      "before": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "after": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader_domain/exec_publication.py": {
+      "before": "622307987909daf0f8b59549c4629de04fa0d86fc9c3783f0f89bf7b773ad7c2",
+      "after": "622307987909daf0f8b59549c4629de04fa0d86fc9c3783f0f89bf7b773ad7c2"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/durable_repository.py": {
+      "before": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f",
+      "after": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/stage_a.py": {
+      "before": "72a5c9b757e941d3e213bda6e51f7546519a6bbca83193cacc8692c3dc8b5ae0",
+      "after": "72a5c9b757e941d3e213bda6e51f7546519a6bbca83193cacc8692c3dc8b5ae0"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/inputs.py": {
+      "before": "7752dbaeea9a6bfde0fd3b3037fdb6665efd5a70d4a4a48d5875dd3c202fe3e6",
+      "after": "3398779fed89ced6e102c5c5dce6827e5472755da59a6b11b3cbd19150db1376"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/engine.py": {
+      "before": "ab74d846d66daa5d68d01fad9e070154531992d900c4ac2cef199d3a186ab06b",
+      "after": "ab74d846d66daa5d68d01fad9e070154531992d900c4ac2cef199d3a186ab06b"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/fakes.py": {
+      "before": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f",
+      "after": "326e996249b27a1292904620877307cc3f3bafe26ec8c6fe6e0fb6373217787f"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/family_support.py": {
+      "before": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "after": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/strategies.py": {
+      "before": "b0a0faf8acd8d087574cc456cdad1992ceb9cc343fd468993988d78120141221",
+      "after": "b0a0faf8acd8d087574cc456cdad1992ceb9cc343fd468993988d78120141221"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_stage_a.py": {
+      "before": "f1f7787bd605ef6257b2fd2603999c152ba569be2a5f039ffadbed5fefcff2af",
+      "after": "f1f7787bd605ef6257b2fd2603999c152ba569be2a5f039ffadbed5fefcff2af"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_engine_rules.py": {
+      "before": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+      "after": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/gate_support.py": {
+      "before": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+      "after": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_memory_store.py": {
+      "before": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "after": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_memory_publication_capture.py": {
+      "before": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+      "after": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_owned_clock_source.py": {
+      "before": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee",
+      "after": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_engine_app.py": {
+      "before": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c",
+      "after": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_engine_evaluate.py": {
+      "before": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+      "after": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/tests/unit/risk/test_paper_native_engine_context.py": {
+      "before": "923f35c3dbbf02d095cc1d9d5ef16b27b7949fdcef6ea2f3dcba58349a07a8d3",
+      "after": "923f35c3dbbf02d095cc1d9d5ef16b27b7949fdcef6ea2f3dcba58349a07a8d3"
+    },
+    "C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO/src/trader/risk/paper_guard.py": {
+      "before": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "after": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f"
+    }
+  },
+  "all_imported_sources_held": false,
+  "status": "REFUSED_OR_FAILED"
+}

@@ -1,0 +1,36 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_review_brain_key_bounds.py tests/architecture/test_review_no_cp1256_mojibake.py -q -p no:cacheprovider
+....................................................F                    [100%]
+=================================== FAILURES ===================================
+__________ test_no_source_file_carries_section_sign_or_dash_mojibake ___________
+
+    def test_no_source_file_carries_section_sign_or_dash_mojibake() -> None:
+        hits = [
+            f"{path.relative_to(PROJECT_ROOT).as_posix()}:{number}"
+            for path in sorted((PROJECT_ROOT / "src").rglob("*.py"))
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+            if any(marker in line for marker in _MARKERS)
+        ]
+>       assert hits == []
+E       AssertionError: assert ['src/trader/config/keys.py:121', 'src/trader/config/keys.py:427', 'src/trader/config/keys.py:1274', 'src/trader/config/keys.py:1279'] == []
+E         
+E         Left contains 4 more items, first extra item: 'src/trader/config/keys.py:121'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/config/keys.py:121',
+E         +     'src/trader/config/keys.py:427',
+E         +     'src/trader/config/keys.py:1274',
+E         +     'src/trader/config/keys.py:1279',
+E         + ]
+
+tests/architecture/test_review_no_cp1256_mojibake.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_review_no_cp1256_mojibake.py::test_no_source_file_carries_section_sign_or_dash_mojibake
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T10:38:50.592563+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87900, "steps": {"snapshot": {"exit": 0, "seconds": 54.6, "tail": "{\"files\": 1593, \"directories\": 161, \"skipped\": 0}", "files": 1593, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 52}, "deselected": 0, "failures": [{"id": "tests/architecture/test_review_no_cp1256_mojibake.py::test_no_source_file_carries_section_sign_or_dash_mojibake", "kind": "failed", "fingerprint": "a4e2073a66dabba2aab82928d32c659ad07a69e2981224b2b03dd80311b91da9", "lines": ["E       AssertionError: assert ['src/trader/config/keys.py:N', 'src/trader/config/keys.py:N', 'src/trader/config/keys.py:N', 'src/trader/config/keys.py:N'] == []", "E", "E         Left contains 4 more items, first extra item: 'src/trader/config/keys.py:N'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/config/keys.py:N',", "E         +     'src/trader/config/keys.py:N',", "E         +     'src/trader/config/keys.py:N',", "E         +     'src/trader/config/keys.py:N',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_review_no_cp1256_mojibake.py::test_no_source_file_carries_section_sign_or_dash_mojibake
+RED adhoc: pytest-B: 2 finding(s)

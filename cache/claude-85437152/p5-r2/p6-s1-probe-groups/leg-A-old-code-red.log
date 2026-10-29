@@ -1,0 +1,276 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_image_release_coupling.py tests/unit/deploy/test_container_checks.py
+.....................F...................FFFFF.......................... [ 37%]
+........................................................................ [ 74%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+____ test_watchdog_poll_runs_the_fixed_registry_probe_as_core_without_keys _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_watchdog_poll_runs_the_fi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7231530259b0>
+
+    def test_watchdog_poll_runs_the_fixed_registry_probe_as_core_without_keys(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        calls: list[tuple[tuple[str, ...], dict[str, object]]] = []
+    
+        def run(argv: tuple[str, ...], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+            calls.append((argv, kwargs))
+            return subprocess.CompletedProcess(argv, 0, b"5\n", b"never-read")
+    
+        monkeypatch.setattr(subprocess, "run", run)
+        selected = image.ActiveRelease(tmp_path, EPOCH_NS)
+        assert image.watchdog_poll(K, selected) == 5
+        [(argv, kwargs)] = calls
+        assert argv[:3] == ("/usr/bin/setpriv", "--reuid=1001", "--regid=1001")
+        # Core's coresock group, as core_service: the receiver's release dirs are deploy:1004 0750.
+        for option in ("--groups=1004", "--no-new-privs", "--bounding-set=-all", "--inh-caps=-all"):
+>           assert option in argv
+E           assert '--groups=1004' in ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001', '--clear-groups', '--no-new-privs', '--bounding-set=-all', '--inh-caps=-all', '--ambient-caps=-all', '--', '/usr/bin/prlimit', '--core=0', '--nproc=512', '--', '/scratch/basetemp/test_watchdog_poll_runs_the_fi0/venv/bin/python', '-I', '-B', '-c', "import sys\nfrom pathlib import Path\nfrom trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S as key\nfrom trader.config.settings import load_settings\nsys.stdout.write(str(load_settings(Path(sys.argv[1]), ()).get(key)) + '\\n')\n", '/etc/trader/bootstrap.toml')
+
+tests/unit/deploy/test_image_release_coupling.py:178: AssertionError
+__ test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7231532b32a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7231530fd940>
+error = RecursionError('synthetic')
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            OSError("synthetic"),
+            kernel.SupervisorError("synthetic"),
+            subprocess.TimeoutExpired(("probe",), 60),
+            RecursionError("synthetic"),
+            MemoryError(),
+            RuntimeError("synthetic"),
+        ],
+        ids=["os", "supervisor", "timeout", "recursion", "memory", "runtime"],
+    )
+    def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
+    ) -> None:
+        calls: list[tuple[object, bool, str]] = []
+    
+        def release_services(_k: object, *, strict_modes_no: bool) -> image.Services | None:
+            assert strict_modes_no is False
+            raise error
+    
+        def run_services(
+            _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        ) -> None:
+            calls.append((declarations, strict_modes_no, held))
+    
+        monkeypatch.setattr(image, "require_root", lambda: None)
+        monkeypatch.setattr(image, "load_kernel", lambda: K)
+        monkeypatch.setattr(image, "release_services", release_services)
+        monkeypatch.setattr(image, "run_services", run_services)
+>       assert image.main(("--serve",)) == 0
+E       AssertionError: assert 78 == 0
+E        +  where 78 = <function main at 0x723153730510>(('--serve',))
+E        +    where <function main at 0x723153730510> = image.main
+
+tests/unit/deploy/test_image_release_coupling.py:338: AssertionError
+----------------------------- Captured stderr call -----------------------------
+IMAGE operation refused
+____ test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7231532b3230>
+capsys = <_pytest.capture.CaptureFixture object at 0x7231530ff100>
+error = MemoryError()
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            OSError("synthetic"),
+            kernel.SupervisorError("synthetic"),
+            subprocess.TimeoutExpired(("probe",), 60),
+            RecursionError("synthetic"),
+            MemoryError(),
+            RuntimeError("synthetic"),
+        ],
+        ids=["os", "supervisor", "timeout", "recursion", "memory", "runtime"],
+    )
+    def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
+    ) -> None:
+        calls: list[tuple[object, bool, str]] = []
+    
+        def release_services(_k: object, *, strict_modes_no: bool) -> image.Services | None:
+            assert strict_modes_no is False
+            raise error
+    
+        def run_services(
+            _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        ) -> None:
+            calls.append((declarations, strict_modes_no, held))
+    
+        monkeypatch.setattr(image, "require_root", lambda: None)
+        monkeypatch.setattr(image, "load_kernel", lambda: K)
+        monkeypatch.setattr(image, "release_services", release_services)
+        monkeypatch.setattr(image, "run_services", run_services)
+>       assert image.main(("--serve",)) == 0
+E       AssertionError: assert 78 == 0
+E        +  where 78 = <function main at 0x723153730510>(('--serve',))
+E        +    where <function main at 0x723153730510> = image.main
+
+tests/unit/deploy/test_image_release_coupling.py:338: AssertionError
+----------------------------- Captured stderr call -----------------------------
+IMAGE operation refused
+___ test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7231532b3930>
+capsys = <_pytest.capture.CaptureFixture object at 0x7231530460f0>
+error = RuntimeError('synthetic')
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            OSError("synthetic"),
+            kernel.SupervisorError("synthetic"),
+            subprocess.TimeoutExpired(("probe",), 60),
+            RecursionError("synthetic"),
+            MemoryError(),
+            RuntimeError("synthetic"),
+        ],
+        ids=["os", "supervisor", "timeout", "recursion", "memory", "runtime"],
+    )
+    def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
+    ) -> None:
+        calls: list[tuple[object, bool, str]] = []
+    
+        def release_services(_k: object, *, strict_modes_no: bool) -> image.Services | None:
+            assert strict_modes_no is False
+            raise error
+    
+        def run_services(
+            _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        ) -> None:
+            calls.append((declarations, strict_modes_no, held))
+    
+        monkeypatch.setattr(image, "require_root", lambda: None)
+        monkeypatch.setattr(image, "load_kernel", lambda: K)
+        monkeypatch.setattr(image, "release_services", release_services)
+        monkeypatch.setattr(image, "run_services", run_services)
+>       assert image.main(("--serve",)) == 0
+E       AssertionError: assert 78 == 0
+E        +  where 78 = <function main at 0x723153730510>(('--serve',))
+E        +    where <function main at 0x723153730510> = image.main
+
+tests/unit/deploy/test_image_release_coupling.py:338: AssertionError
+----------------------------- Captured stderr call -----------------------------
+IMAGE operation refused
+_____ test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves ______
+
+installed = PosixPath('/scratch/basetemp/test_deeply_nested_receipt_is_0/releases/0.0.0.dev0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7231532a1b00>
+
+    def test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves(
+        installed: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        receipt = installed / image.RECEIPT
+        nested = b"[" * 60000
+        assert len(nested) < image.MAX_META
+        receipt.chmod(0o600)
+        receipt.write_bytes(nested)
+        receipt.chmod(image.RELEASE_FILE_MODE)
+        _activate(installed)
+        with pytest.raises(image.ImageError, match="metadata refused"):
+>           image.active_release(K)
+
+tests/unit/deploy/test_image_release_coupling.py:354: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/supervisor_image.py:521: in active_release
+    receipt = _object(_release_record(directory, RECEIPT))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/supervisor_image.py:179: in _object
+    value: object = json.loads(data, object_pairs_hook=pairs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:365: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x72315324d9c0>
+s = '[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+>           obj, end = self.scan_once(s, idx)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E           RecursionError: Stack overflow (used 8152 kB) while decoding a JSON array from a unicode string
+
+/usr/local/lib/python3.14/json/decoder.py:361: RecursionError
+________ test_metadata_parser_turns_deep_nesting_into_a_closed_refusal _________
+
+    def test_metadata_parser_turns_deep_nesting_into_a_closed_refusal() -> None:
+        with pytest.raises(RecursionError):  # The path under test: the parser itself recurses out.
+            json.loads(b"[" * 70000)
+        for data in (b"[" * 70000, b'{"a":' * 70000):
+            with pytest.raises(image.ImageError, match="metadata refused") as caught:
+>               image._object(data)
+
+tests/unit/deploy/test_image_release_coupling.py:373: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/supervisor_image.py:179: in _object
+    value: object = json.loads(data, object_pairs_hook=pairs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:365: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x72315324dc80>
+s = '[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+>           obj, end = self.scan_once(s, idx)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E           RecursionError: Stack overflow (used 8152 kB) while decoding a JSON array from a unicode string
+
+/usr/local/lib/python3.14/json/decoder.py:361: RecursionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_image_release_coupling.py::test_watchdog_poll_runs_the_fixed_registry_probe_as_core_without_keys
+FAILED tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion]
+FAILED tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory]
+FAILED tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime]
+FAILED tests/unit/deploy/test_image_release_coupling.py::test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves
+FAILED tests/unit/deploy/test_image_release_coupling.py::test_metadata_parser_turns_deep_nesting_into_a_closed_refusal
+6 failed, 188 passed in 5.23s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:17:21.014543+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78436, "steps": {"snapshot": {"exit": 0, "seconds": 18.8, "tail": "{\"files\": 1584, \"directories\": 162, \"skipped\": 0}", "files": 1584, "directories": 162, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 188}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_image_release_coupling.py::test_watchdog_poll_runs_the_fixed_registry_probe_as_core_without_keys", "kind": "failed", "fingerprint": "009b0c4ba1eb6cec2052ca69c9fa1e1e302b7b3400fd53bd1588f867ec912362", "lines": ["E           assert '--groups=1004' in ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001', '--clear-groups', '--no-new-privs', '--bounding-set=-all', '--inh-caps=-all', '--ambient-caps=-all', '--', '/usr/bin/prlimit', '--core=0', '--nproc=512', '--', '<tmp>', '-I', '-B', '-c', \"import sys\\nfrom pathlib import Path\\nfrom trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S as key\\nfrom trader.con"]}, {"id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion]", "kind": "failed", "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438", "lines": ["E       AssertionError: assert 78 == 0", "E        +  where 78 = <function main at 0x?>(('--serve',))", "E        +    where <function main at 0x?> = image.main"]}, {"id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory]", "kind": "failed", "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438", "lines": ["E       AssertionError: assert 78 == 0", "E        +  where 78 = <function main at 0x?>(('--serve',))", "E        +    where <function main at 0x?> = image.main"]}, {"id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime]", "kind": "failed", "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438", "lines": ["E       AssertionError: assert 78 == 0", "E        +  where 78 = <function main at 0x?>(('--serve',))", "E        +    where <function main at 0x?> = image.main"]}, {"id": "tests/unit/deploy/test_image_release_coupling.py::test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves", "kind": "failed", "fingerprint": "f5460480e769187c824892a570ba78019bd8c3fb84b53a3ba882bb34bf27ca00", "lines": ["E           RecursionError: Stack overflow (used 8152 kB) while decoding a JSON array from a unicode string"]}, {"id": "tests/unit/deploy/test_image_release_coupling.py::test_metadata_parser_turns_deep_nesting_into_a_closed_refusal", "kind": "failed", "fingerprint": "f5460480e769187c824892a570ba78019bd8c3fb84b53a3ba882bb34bf27ca00", "lines": ["E           RecursionError: Stack overflow (used 8152 kB) while decoding a JSON array from a unicode string"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/deploy/test_image_release_coupling.py::test_watchdog_poll_runs_the_fixed_registry_probe_as_core_without_keys
+  - failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion]
+  - failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory]
+  - failed: tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime]
+  - failed: tests/unit/deploy/test_image_release_coupling.py::test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves
+  - failed: tests/unit/deploy/test_image_release_coupling.py::test_metadata_parser_turns_deep_nesting_into_a_closed_refusal
+RED adhoc: pytest-A: 7 finding(s)

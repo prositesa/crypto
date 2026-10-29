@@ -1,0 +1,27 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/contract/venue tests/unit/adapters/binance tests/unit/transport/test_sbox_client.py tests/unit/transport/test_software_live_lock.py tests/security tests/architecture/test_exec_static.py tests/architecture/test_venue_static.py tests/architecture/test_tripwires.py tests/architecture/test_import_contracts.py tests/unit/execution/test_venue_ports.py
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+.......................................                                  [100%]
+1335 passed in 332.97s (0:05:32)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:07:26.260693+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 173180, "steps": {"snapshot": {"exit": 0, "seconds": 26.6, "tail": "{\"files\": 1710, \"directories\": 168, \"skipped\": 0}", "files": 1710, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 336.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1335}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN adhoc: pytest-B

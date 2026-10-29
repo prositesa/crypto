@@ -301,6 +301,12 @@ def test_an_unknown_text_is_an_error_never_a_guessed_limit_or_sign_in() -> None:
         (_report(reason=_R.AUTH_METHOD_REFUSED, auth_method="api_key"), UNAVAILABLE),
         (_report(version_ok=False, reason=_R.VERSION_MISMATCH, cli_version="2.1.300"), UNAVAILABLE),
         (_report(version_ok=False, cli_version="2.1.300"), UNAVAILABLE),
+        # A missing or refused CLI is Unavailable before any signed-out state is looked at.
+        (
+            _report(version_ok=False, signed_in=False, auth_method=None, cli_version="2.1.300"),
+            UNAVAILABLE,
+        ),
+        (_report(installed=False, version_ok=None, signed_in=False, auth_method=None), UNAVAILABLE),
         (_report(signed_in=None, auth_method=None, reason=_R.CLI_ERROR), ERROR),
         (_report(reason=_R.QUOTA_EXHAUSTED), LIMITED),
         (_report(reason=_R.SLOT_BUSY), UNAVAILABLE),

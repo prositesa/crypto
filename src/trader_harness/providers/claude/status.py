@@ -12,7 +12,8 @@ tree digest the helper verified. Parsing stays in L0 (``brain_cli.version_of``,
 * signed out: NOT_SIGNED_IN; signed in other than through ``claude.ai`` with the first-party API
   (an API key, a key helper, an OAuth token, a third-party provider): AUTH_METHOD_REFUSED
   (mutation M27); a status text that is not that JSON: CLI_ERROR, never a guessed sign-in;
-* the version reason comes first: a wrong binary's status is no evidence about the account.
+* the version reason comes first: a wrong binary's status is no evidence about the account, so
+  its status text is not read and the report's sign-in and method stay UNKNOWN (``None``).
 
 Its M§80 status is ``brain_status.probe_display``. A probe that passed is still Unavailable
 (the book's CHECKING) until the canary passes (B6: "L1 status probe, then one canary").
@@ -60,7 +61,7 @@ def probe_report(
 
     ``version_text`` is what ``claude --version`` wrote (``None``: the binary did not run),
     ``status_text`` what ``claude auth status`` wrote (``None``: not run, for example because the
-    version was refused).
+    version was refused; a status text given with a refused version is not read).
 
     Raises:
         pydantic.ValidationError: an argument the wire refuses (an account id, a digest or a time
@@ -74,7 +75,11 @@ def probe_report(
     if tree_sha256 is None:
         return _not_installed(account_id, None, observed_utc_ns)
     version_refusal = version_reason(CLAUDE_SPEC, version_text)
-    status = None if status_text is None else parse_claude_auth_status(status_text)
+    status = (
+        None
+        if status_text is None or version_refusal is not None
+        else parse_claude_auth_status(status_text)
+    )
     status_refusal = None if status is None else status.reason
     return ProviderStatusReport(
         provider_id=PROVIDER,

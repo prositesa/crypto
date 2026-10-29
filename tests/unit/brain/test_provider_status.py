@@ -4,8 +4,9 @@
 pinned specs and build the runner's ``status.report``. Their inputs are the CAPTURED version and
 status texts of the corpus (K01, K02, S11, S25, agy S12), read both from the fixtures and from the
 fake CLIs of ``tests/unit/brain/fakecli`` run as real processes. A Claude version other than the
-pin wins over any sign-in, an unreadable text is CLI_ERROR (Error), and agy's sign-in is always
-UNKNOWN: only its canary can show it Connected.
+pin wins over any sign-in and leaves that sign-in UNKNOWN, an unreadable text is CLI_ERROR (Error)
+even when no tree was verified, every report carries the account, tree digest and time it was
+given, and agy's sign-in is always UNKNOWN: only its canary can show it Connected.
 """
 
 import ast
@@ -87,6 +88,7 @@ def test_an_api_key_sign_in_is_refused_and_unavailable() -> None:
 
 @pytest.mark.parametrize("status", [None, "K01", "S11", "S25"])
 def test_another_claude_version_wins_over_any_sign_in(status: str | None) -> None:
+    """A wrong binary's status is no evidence about the account: its sign-in stays UNKNOWN."""
     report = claude_status.probe_report(
         account_id=ACCOUNT,
         tree_sha256=TREE,
@@ -96,6 +98,7 @@ def test_another_claude_version_wins_over_any_sign_in(status: str | None) -> Non
     )
     assert report.installed is True
     assert (report.cli_version, report.version_ok) == ("2.1.300", False)
+    assert (report.signed_in, report.auth_method) == (None, None)
     assert report.reason is BrainReason.VERSION_MISMATCH
     assert probe_display(report) is ProviderDisplay.UNAVAILABLE
 
@@ -132,6 +135,9 @@ def test_a_status_not_run_is_unknown() -> None:
         ("claude version two\n", TREE, BrainReason.CLI_ERROR, ProviderDisplay.ERROR),
         ("", TREE, BrainReason.CLI_ERROR, ProviderDisplay.ERROR),
         ("2.1.292 (Claude Code)\n", None, None, ProviderDisplay.UNAVAILABLE),
+        # An unreadable version is an Error even when no tree was verified: the text is judged
+        # before the missing tree.
+        ("claude version two\n", None, BrainReason.CLI_ERROR, ProviderDisplay.ERROR),
     ],
 )
 def test_no_version_or_no_tree_is_not_installed(
@@ -143,6 +149,11 @@ def test_no_version_or_no_tree_is_not_installed(
         version_text=version,
         status_text=_stdout(_CLAUDE, "K01"),
         observed_utc_ns=OBSERVED_NS,
+    )
+    assert (report.provider_id, report.account_id, report.observed_utc_ns) == (
+        _CLAUDE,
+        ACCOUNT,
+        OBSERVED_NS,
     )
     assert report.installed is False
     assert (report.cli_version, report.tree_sha256, report.version_ok) == (None, None, None)
@@ -162,6 +173,11 @@ def test_agy_on_the_pin_has_an_unknown_sign_in_and_waits_for_its_canary() -> Non
         observed_utc_ns=OBSERVED_NS,
     )
     assert report.provider_id is _AGY
+    assert (report.account_id, report.tree_sha256, report.observed_utc_ns) == (
+        ACCOUNT,
+        TREE,
+        OBSERVED_NS,
+    )
     assert (report.installed, report.cli_version, report.version_ok) == (True, "1.3.5", True)
     assert (report.signed_in, report.auth_method, report.reason) == (None, None, None)
     assert probe_display(report) is ProviderDisplay.UNAVAILABLE
@@ -182,7 +198,12 @@ def test_another_agy_version_is_a_mismatch() -> None:
 
 @pytest.mark.parametrize(
     ("version", "tree", "reason"),
-    [(None, TREE, None), ("agy\n", TREE, BrainReason.CLI_ERROR), ("1.3.5\n", None, None)],
+    [
+        (None, TREE, None),
+        ("agy\n", TREE, BrainReason.CLI_ERROR),
+        ("1.3.5\n", None, None),
+        ("agy\n", None, BrainReason.CLI_ERROR),  # the text is judged before the missing tree
+    ],
 )
 def test_agy_with_no_version_or_no_tree_is_not_installed(
     version: str | None, tree: str | None, reason: BrainReason | None
@@ -190,7 +211,13 @@ def test_agy_with_no_version_or_no_tree_is_not_installed(
     report = gemini_status.probe_report(
         account_id=ACCOUNT, tree_sha256=tree, version_text=version, observed_utc_ns=OBSERVED_NS
     )
+    assert (report.provider_id, report.account_id, report.observed_utc_ns) == (
+        _AGY,
+        ACCOUNT,
+        OBSERVED_NS,
+    )
     assert (report.installed, report.cli_version, report.reason) == (False, None, reason)
+    assert (report.tree_sha256, report.version_ok) == (None, None)
 
 
 @pytest.mark.parametrize("version", ["1.3.5\n", "9.9.9\n", "agy\n", None])

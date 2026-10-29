@@ -39,6 +39,14 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   diagnostics; final A output reached 94%, so those samples do not prove the sole cause.
   NEXT: diagnose the actual runtime and nested replay selection before any new gate;
   keep every required property, both fixed seeds, example budgets and gate limits.
+- The claimed direct gate prerequisite now limits nested fixed-seed replay to
+  `hypothesis and not probes and not soak`. Pinned Hypothesis6.168.5 source confirms
+  marking before deselection and generated state-machine `runTest` support.
+  The previous57-module selection replayed943 ordinary definitions per seed along
+  with251 property nodes. Seeds1/2, dev100, nested600s, outer suite and gate7200s remain.
+  One real nested inclusion/exclusion regression was added; the original failing-property
+  negative and every old test function AST are unchanged. AST/Ruff check/format pass;
+  native validation and integrated review of this new delta are **OPEN**.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

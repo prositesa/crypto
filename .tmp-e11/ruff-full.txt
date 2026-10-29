@@ -1,0 +1,3012 @@
+implicit-namespace-package: File `.tmp-e11\append.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\append.py:1:1
+
+print: `print` found
+  --> .tmp-e11\append.py:10:1
+   |
+ 8 | text = target.read_text(encoding="utf-8")
+ 9 | target.write_text(text.rstrip("\n") + "\n" + snippet, encoding="utf-8", newline="\n")
+10 | print("appended", len(snippet))
+   | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\edit_dispatch_tests.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\edit_dispatch_tests.py:1:1
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_dispatch_tests.py:7:7
+   |
+ 5 |   p = ROOT / "tests/unit/execution/test_dispatch_runtime.py"
+ 6 |   s = p.read_text(encoding="utf-8")
+ 7 |   old = '''async def handoff(
+   |  _______^
+ 8 | |     current: ContextRig, ports: ObservedWrites, *, record: DispatchRecord | None = None
+ 9 | | ) -> DispatchObservation:
+10 | |     return await dispatch(
+11 | |         current.journal,
+12 | |         cast("VenueWrites", ports),
+13 | |         WriteOperation.ORDER_NEW,
+14 | |         native_row(current),
+15 | |         command(current),
+16 | |         current.record if record is None else record,
+17 | |         current.clock,
+18 | |         boot_id=current.record.tx2_boot_id,
+19 | |         deadline_ns=1_000_000_000,
+20 | |         bounds=BOUNDS,
+21 | |     )
+22 | | '''
+   | |___^
+23 |   new = '''async def handoff(
+24 |       current: ContextRig,
+   |
+help: Replace single multiline quotes with double quotes
+   |
+6  | s = p.read_text(encoding="utf-8")
+   - old = '''async def handoff(
+7  + old = """async def handoff(
+8  |     current: ContextRig, ports: ObservedWrites, *, record: DispatchRecord | None = None
+--------------------------------------------------------------------------------
+21 |     )
+   - '''
+22 + """
+23 | new = '''async def handoff(
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_dispatch_tests.py:23:7
+   |
+21 |       )
+22 |   '''
+23 |   new = '''async def handoff(
+   |  _______^
+24 | |     current: ContextRig,
+25 | |     ports: ObservedWrites,
+26 | |     *,
+27 | |     record: DispatchRecord | None = None,
+28 | |     deadline_ns: int = 1_000_000_000,
+29 | | ) -> DispatchObservation:
+30 | |     return await dispatch(
+31 | |         current.journal,
+32 | |         cast("VenueWrites", ports),
+33 | |         WriteOperation.ORDER_NEW,
+34 | |         native_row(current),
+35 | |         command(current),
+36 | |         current.record if record is None else record,
+37 | |         current.clock,
+38 | |         boot_id=current.record.tx2_boot_id,
+39 | |         deadline_ns=deadline_ns,
+40 | |         bounds=BOUNDS,
+41 | |     )
+42 | | '''
+   | |___^
+43 |   assert s.count(old) == 1
+44 |   s = s.replace(old, new)
+   |
+help: Replace single multiline quotes with double quotes
+   |
+22 | '''
+   - new = '''async def handoff(
+23 + new = """async def handoff(
+24 |     current: ContextRig,
+--------------------------------------------------------------------------------
+41 |     )
+   - '''
+42 + """
+43 | assert s.count(old) == 1
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_dispatch_tests.py:43:1
+   |
+41 |     )
+42 | '''
+43 | assert s.count(old) == 1
+   | ^^^^^^
+44 | s = s.replace(old, new)
+45 | anchor = "def test_actual_slow_tx2_expires_before_any_native_write(tmp_path: Path) -> None:\n"
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> .tmp-e11\edit_dispatch_tests.py:46:101
+   |
+44 | s = s.replace(old, new)
+45 | anchor = "def test_actual_slow_tx2_expires_before_any_native_write(tmp_path: Path) -> None:\n"
+46 | new_tests = '''def test_send_window_keeps_the_stored_horizon_after_any_possible_acceptance() -> None:
+   |                                                                                                     ^
+47 |     record = make_record()
+48 |     cutoff, latest_sign = send_window(record, BOUNDS)
+   |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_dispatch_tests.py:163:1
+    |
+162 | '''
+163 | assert s.count(anchor) == 1
+    | ^^^^^^
+164 | s = s.replace(anchor, new_tests + anchor)
+165 | imp = "from tests.unit.execution.test_dispatch import ContextRig, context_rig\n"
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_dispatch_tests.py:166:1
+    |
+164 | s = s.replace(anchor, new_tests + anchor)
+165 | imp = "from tests.unit.execution.test_dispatch import ContextRig, context_rig\n"
+166 | assert s.count(imp) == 1
+    | ^^^^^^
+167 | s = s.replace(imp, imp + "from tests.unit.execution.test_journal_model import make_record\n")
+168 | p.write_text(s, encoding="utf-8", newline="\n")
+    |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+   --> .tmp-e11\edit_dispatch_tests.py:172:7
+    |
+170 |   p = ROOT / "tests/unit/execution/test_dispatch.py"
+171 |   s = p.read_text(encoding="utf-8")
+172 |   old = '''@pytest.mark.parametrize("fault", ["boot", "horizon"])
+    |  _______^
+173 | | def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
+174 | |     tmp_path: Path, fault: str
+175 | | ) -> None:
+176 | |     with context_rig(tmp_path) as current:
+177 | |         current.journal.reserve(current.record)
+178 | |         current.journal.mark_sent(current.record.key)
+179 | |         if fault == "boot":
+180 | |             source = StoreDispatchContexts(current.journal, boot_id="next-boot")
+181 | |         else:
+182 | |             current.clock.advance_ns(current.record.horizon_local_ns)
+183 | |             source = current.source
+184 | | '''
+    | |___^
+185 |   new = '''@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
+186 |   def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
+    |
+help: Replace single multiline quotes with double quotes
+    |
+171 | s = p.read_text(encoding="utf-8")
+    - old = '''@pytest.mark.parametrize("fault", ["boot", "horizon"])
+172 + old = """@pytest.mark.parametrize("fault", ["boot", "horizon"])
+173 | def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
+--------------------------------------------------------------------------------
+183 |             source = current.source
+    - '''
+184 + """
+185 | new = '''@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
+    |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+   --> .tmp-e11\edit_dispatch_tests.py:185:7
+    |
+183 |               source = current.source
+184 |   '''
+185 |   new = '''@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
+    |  _______^
+186 | | def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
+187 | |     tmp_path: Path, fault: str
+188 | | ) -> None:
+189 | |     with context_rig(tmp_path) as current:
+190 | |         current.journal.reserve(current.record)
+191 | |         current.journal.mark_sent(current.record.key)
+192 | |         if fault == "boot":
+193 | |             source = StoreDispatchContexts(current.journal, boot_id="next-boot")
+194 | |         elif fault == "horizon":
+195 | |             current.clock.advance_ns(current.record.horizon_local_ns)
+196 | |             source = current.source
+197 | |         else:
+198 | |             # Signed now, it could still be accepted after the stored horizon.
+199 | |             window = current.record.recv_window_ms * 1_000_000
+200 | |             current.clock.advance_ns(current.record.horizon_local_ns - window)
+201 | |             source = current.source
+202 | | '''
+    | |___^
+203 |   assert s.count(old) == 1
+204 |   s = s.replace(old, new)
+    |
+help: Replace single multiline quotes with double quotes
+    |
+184 | '''
+    - new = '''@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
+185 + new = """@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
+186 | def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
+--------------------------------------------------------------------------------
+201 |             source = current.source
+    - '''
+202 + """
+203 | assert s.count(old) == 1
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_dispatch_tests.py:203:1
+    |
+201 |             source = current.source
+202 | '''
+203 | assert s.count(old) == 1
+    | ^^^^^^
+204 | s = s.replace(old, new)
+205 | p.write_text(s, encoding="utf-8", newline="\n")
+    |
+
+print: `print` found
+   --> .tmp-e11\edit_dispatch_tests.py:206:1
+    |
+204 | s = s.replace(old, new)
+205 | p.write_text(s, encoding="utf-8", newline="\n")
+206 | print("ok")
+    | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\edit_face.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\edit_face.py:1:1
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_face.py:37:9
+   |
+35 |       ),
+36 |       (
+37 | /         '''        wire = _wire(operation, request, row, context, key, self._scope)
+38 | |         if await self._rates.acquire(row, deadline_ns=deadline_ns) is not True:
+39 | |             raise TradeFaceRefusedError("TRADE_RATE_UNAVAILABLE")
+40 | |         self._remaining(deadline_ns)
+41 | |         return wire
+42 | | ''',
+   | |___^
+43 |           '''        wire = _wire(operation, request, row, context, key, self._scope)
+44 |           effect = None if wire.envelope is None else wire.envelope.effect
+   |
+help: Replace single multiline quotes with double quotes
+   |
+36 |     (
+   -         '''        wire = _wire(operation, request, row, context, key, self._scope)
+37 +         """        wire = _wire(operation, request, row, context, key, self._scope)
+38 |         if await self._rates.acquire(row, deadline_ns=deadline_ns) is not True:
+39 |             raise TradeFaceRefusedError("TRADE_RATE_UNAVAILABLE")
+40 |         self._remaining(deadline_ns)
+41 |         return wire
+   - ''',
+42 + """,
+43 |         '''        wire = _wire(operation, request, row, context, key, self._scope)
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_face.py:43:9
+   |
+41 |           return wire
+42 |   ''',
+43 | /         '''        wire = _wire(operation, request, row, context, key, self._scope)
+44 | |         effect = None if wire.envelope is None else wire.envelope.effect
+45 | |         permit = await self._rates.acquire(row, effect=effect, deadline_ns=deadline_ns)
+46 | |         if permit is None:
+47 | |             raise TradeFaceRefusedError("TRADE_RATE_UNAVAILABLE")
+48 | |         try:
+49 | |             self._remaining(deadline_ns)
+50 | |         except Exception:
+51 | |             self._release(permit)
+52 | |             raise
+53 | |         return wire, permit
+54 | |
+55 | |     def _release(self, permit: object) -> None:
+56 | |         try:
+57 | |             if self._rates is not None:
+58 | |                 self._rates.release(permit)
+59 | |         except Exception:  # noqa: BLE001, S110 - accounting never changes a zero-byte refusal
+60 | |             pass
+61 | |
+62 | |     def _settle(self, permit: object, reply: GateOutcome | None) -> None:
+63 | |         try:
+64 | |             if self._rates is not None:
+65 | |                 self._rates.settle(permit, reply)
+66 | |         except Exception:  # noqa: BLE001, S110 - accounting never changes an after-RPC result
+67 | |             pass
+68 | | ''',
+   | |___^
+69 |       ),
+70 |       (
+   |
+help: Replace single multiline quotes with double quotes
+   |
+42 | ''',
+   -         '''        wire = _wire(operation, request, row, context, key, self._scope)
+43 +         """        wire = _wire(operation, request, row, context, key, self._scope)
+44 |         effect = None if wire.envelope is None else wire.envelope.effect
+--------------------------------------------------------------------------------
+67 |             pass
+   - ''',
+68 + """,
+69 |     ),
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_face.py:71:9
+   |
+69 |       ),
+70 |       (
+71 | /         '''        deadline_ns: int,
+72 | |     ) -> WriteRequest:
+73 | |         if (
+74 | |             self._registry is None''',
+   | |_____________________________________^
+75 |           '''        deadline_ns: int,
+76 |       ) -> tuple[WriteRequest, object]:
+   |
+help: Replace single multiline quotes with double quotes
+   |
+70 |     (
+   -         '''        deadline_ns: int,
+71 +         """        deadline_ns: int,
+72 |     ) -> WriteRequest:
+73 |         if (
+   -             self._registry is None''',
+74 +             self._registry is None""",
+75 |         '''        deadline_ns: int,
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_face.py:75:9
+   |
+73 |           if (
+74 |               self._registry is None''',
+75 | /         '''        deadline_ns: int,
+76 | |     ) -> tuple[WriteRequest, object]:
+77 | |         if (
+78 | |             self._registry is None''',
+   | |_____________________________________^
+79 |       ),
+80 |       (
+   |
+help: Replace single multiline quotes with double quotes
+   |
+74 |             self._registry is None''',
+   -         '''        deadline_ns: int,
+75 +         """        deadline_ns: int,
+76 |     ) -> tuple[WriteRequest, object]:
+77 |         if (
+   -             self._registry is None''',
+78 +             self._registry is None""",
+79 |     ),
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_face.py:81:9
+   |
+79 |       ),
+80 |       (
+81 | /         '''        wire: WriteRequest | None = None
+82 | |         try:
+83 | |             async with asyncio.timeout(self._remaining(deadline_ns)):
+84 | |                 wire = await self._prepare(operation, token, request, deadline_ns)
+85 | |         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
+86 | |             wire = None
+87 | |         if wire is None or self._gate is None:
+88 | |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+89 | | ''',
+   | |___^
+90 |           '''        wire: WriteRequest | None = None
+91 |           permit: object | None = None
+   |
+help: Replace single multiline quotes with double quotes
+   |
+80 |     (
+   -         '''        wire: WriteRequest | None = None
+81 +         """        wire: WriteRequest | None = None
+82 |         try:
+--------------------------------------------------------------------------------
+88 |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+   - ''',
+89 + """,
+90 |         '''        wire: WriteRequest | None = None
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> .tmp-e11\edit_face.py:85:101
+   |
+83 |             async with asyncio.timeout(self._remaining(deadline_ns)):
+84 |                 wire = await self._prepare(operation, token, request, deadline_ns)
+85 |         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
+   |                                                                                                     ^^^^
+86 |             wire = None
+87 |         if wire is None or self._gate is None:
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+   --> .tmp-e11\edit_face.py:90:9
+    |
+ 88 |               return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+ 89 |   ''',
+ 90 | /         '''        wire: WriteRequest | None = None
+ 91 | |         permit: object | None = None
+ 92 | |         try:
+ 93 | |             async with asyncio.timeout(self._remaining(deadline_ns)):
+ 94 | |                 wire, permit = await self._prepare(operation, token, request, deadline_ns)
+ 95 | |         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
+ 96 | |             wire = None
+ 97 | |         if wire is None or self._gate is None or permit is None:
+ 98 | |             if permit is not None:
+ 99 | |                 self._release(permit)
+100 | |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+101 | | ''',
+    | |___^
+102 |       ),
+103 |       (
+    |
+help: Replace single multiline quotes with double quotes
+    |
+89  | ''',
+    -         '''        wire: WriteRequest | None = None
+90  +         """        wire: WriteRequest | None = None
+91  |         permit: object | None = None
+--------------------------------------------------------------------------------
+100 |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+    - ''',
+101 + """,
+102 |     ),
+    |
+
+line-too-long: Line too long (104 > 100)
+  --> .tmp-e11\edit_face.py:95:101
+   |
+93 |             async with asyncio.timeout(self._remaining(deadline_ns)):
+94 |                 wire, permit = await self._prepare(operation, token, request, deadline_ns)
+95 |         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
+   |                                                                                                     ^^^^
+96 |             wire = None
+97 |         if wire is None or self._gate is None or permit is None:
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+   --> .tmp-e11\edit_face.py:104:9
+    |
+102 |       ),
+103 |       (
+104 | /         '''        if locally_refused:
+105 | |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+106 | |         return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)
+107 | | ''',
+    | |___^
+108 |           '''        if locally_refused:
+109 |               self._release(permit)
+    |
+help: Replace single multiline quotes with double quotes
+    |
+103 |     (
+    -         '''        if locally_refused:
+104 +         """        if locally_refused:
+105 |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+106 |         return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)
+    - ''',
+107 + """,
+108 |         '''        if locally_refused:
+    |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+   --> .tmp-e11\edit_face.py:108:9
+    |
+106 |           return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)
+107 |   ''',
+108 | /         '''        if locally_refused:
+109 | |             self._release(permit)
+110 | |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+111 | |         self._settle(permit, reply)
+112 | |         return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)
+113 | | ''',
+    | |___^
+114 |       ),
+115 |   ]
+    |
+help: Replace single multiline quotes with double quotes
+    |
+107 | ''',
+    -         '''        if locally_refused:
+108 +         """        if locally_refused:
+109 |             self._release(permit)
+110 |             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+111 |         self._settle(permit, reply)
+112 |         return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)
+    - ''',
+113 + """,
+114 |     ),
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_face.py:117:5
+    |
+115 | ]
+116 | for a, b in rep:
+117 |     assert s.count(a) == 1, a[:90]
+    |     ^^^^^^
+118 |     s = s.replace(a, b)
+119 | p.write_text(s, encoding="utf-8", newline="\n")
+    |
+
+print: `print` found
+   --> .tmp-e11\edit_face.py:120:1
+    |
+118 |     s = s.replace(a, b)
+119 | p.write_text(s, encoding="utf-8", newline="\n")
+120 | print("ok")
+    | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\edit_journal.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\edit_journal.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+ --> .tmp-e11\edit_journal.py:1:1
+  |
+1 | from pathlib import Path
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+2 | ROOT = Path(__file__).resolve().parent.parent
+3 | p = ROOT / "src/trader/store/journal_db.py"
+  |
+help: Organize imports
+  |
+1 | from pathlib import Path
+2 +
+3 | ROOT = Path(__file__).resolve().parent.parent
+  |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_journal.py:5:7
+   |
+ 3 |   p = ROOT / "src/trader/store/journal_db.py"
+ 4 |   s = p.read_text(encoding="utf-8")
+ 5 |   old = '''    def _replace_pending(
+   |  _______^
+ 6 | |         self, writer: WriterConnection, row: DispatchRow, previous: DispatchRow, action: str
+ 7 | |     ) -> None:
+ 8 | | '''
+   | |___^
+ 9 |   new = '''    def _replace_pending(
+10 |           self,
+   |
+help: Replace single multiline quotes with double quotes
+  |
+4 | s = p.read_text(encoding="utf-8")
+  - old = '''    def _replace_pending(
+5 + old = """    def _replace_pending(
+6 |         self, writer: WriterConnection, row: DispatchRow, previous: DispatchRow, action: str
+7 |     ) -> None:
+  - '''
+8 + """
+9 | new = '''    def _replace_pending(
+  |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_journal.py:9:7
+   |
+ 7 |       ) -> None:
+ 8 |   '''
+ 9 |   new = '''    def _replace_pending(
+   |  _______^
+10 | |         self,
+11 | |         writer: WriterConnection,
+12 | |         row: DispatchRow,
+13 | |         previous: DispatchRow,
+14 | |         action: str,
+15 | |         *,
+16 | |         announce: bool = True,
+17 | |     ) -> None:
+18 | | '''
+   | |___^
+19 |   assert s.count(old) == 1
+20 |   s = s.replace(old, new)
+   |
+help: Replace single multiline quotes with double quotes
+   |
+8  | '''
+   - new = '''    def _replace_pending(
+9  + new = """    def _replace_pending(
+10 |         self,
+--------------------------------------------------------------------------------
+17 |     ) -> None:
+   - '''
+18 + """
+19 | assert s.count(old) == 1
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_journal.py:19:1
+   |
+17 |     ) -> None:
+18 | '''
+19 | assert s.count(old) == 1
+   | ^^^^^^
+20 | s = s.replace(old, new)
+21 | old = '''        if result.rowcount != 1:
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_journal.py:21:7
+   |
+19 |   assert s.count(old) == 1
+20 |   s = s.replace(old, new)
+21 |   old = '''        if result.rowcount != 1:
+   |  _______^
+22 | |             raise JournalConflictError("DB_DISPATCH_CAS_LOST")
+23 | |         outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+24 | | '''
+   | |___^
+25 |   new = '''        if result.rowcount != 1:
+26 |               raise JournalConflictError("DB_DISPATCH_CAS_LOST")
+   |
+help: Replace single multiline quotes with double quotes
+   |
+20 | s = s.replace(old, new)
+   - old = '''        if result.rowcount != 1:
+21 + old = """        if result.rowcount != 1:
+22 |             raise JournalConflictError("DB_DISPATCH_CAS_LOST")
+23 |         outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+   - '''
+24 + """
+25 | new = '''        if result.rowcount != 1:
+   |
+
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> .tmp-e11\edit_journal.py:25:7
+   |
+23 |           outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+24 |   '''
+25 |   new = '''        if result.rowcount != 1:
+   |  _______^
+26 | |             raise JournalConflictError("DB_DISPATCH_CAS_LOST")
+27 | |         if announce:
+28 | |             outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+29 | | '''
+   | |___^
+30 |   assert s.count(old) == 1
+31 |   s = s.replace(old, new)
+   |
+help: Replace single multiline quotes with double quotes
+   |
+24 | '''
+   - new = '''        if result.rowcount != 1:
+25 + new = """        if result.rowcount != 1:
+26 |             raise JournalConflictError("DB_DISPATCH_CAS_LOST")
+27 |         if announce:
+28 |             outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+   - '''
+29 + """
+30 | assert s.count(old) == 1
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_journal.py:30:1
+   |
+28 |             outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+29 | '''
+30 | assert s.count(old) == 1
+   | ^^^^^^
+31 | s = s.replace(old, new)
+32 | anchor = "    def mark_sent(self, key: DispatchKey) -> None:\n"
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_journal.py:74:1
+   |
+73 | '''
+74 | assert s.count(anchor) == 1
+   | ^^^^^^
+75 | s = s.replace(anchor, add + anchor)
+76 | p.write_text(s, encoding="utf-8", newline="\n")
+   |
+
+print: `print` found
+  --> .tmp-e11\edit_journal.py:77:1
+   |
+75 | s = s.replace(anchor, add + anchor)
+76 | p.write_text(s, encoding="utf-8", newline="\n")
+77 | print("ok")
+   | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\edit_oms.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\edit_oms.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+ --> .tmp-e11\edit_oms.py:1:1
+  |
+1 | from pathlib import Path
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+2 | ROOT = Path(__file__).resolve().parent.parent
+3 | p = ROOT / "src/trader/execution/oms.py"
+  |
+help: Organize imports
+  |
+1 | from pathlib import Path
+2 +
+3 | ROOT = Path(__file__).resolve().parent.parent
+  |
+
+line-too-long: Line too long (108 > 100)
+  --> .tmp-e11\edit_oms.py:23:101
+   |
+21 | """),
+22 | ("from trader_domain.risk_ports import AuditWriteError\n",
+23 |  "from trader_domain.outcomes import OutcomeClass\nfrom trader_domain.risk_ports import AuditWriteError\n"),
+   |                                                                                                     ^^^^^^^^
+24 | # fill publisher closes the dispatch on FILLED
+25 | ("""        insert_pending(writer, fill_row, fill_sequence)
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_oms.py:90:5
+   |
+88 | ]
+89 | for a, b in rep:
+90 |     assert s.count(a) == 1, a[:90]
+   |     ^^^^^^
+91 |     s = s.replace(a, b)
+92 | anchor = "def _identity(row: OrderRow, order: OrderRecord, key: DispatchKey) -> bool:\n"
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> .tmp-e11\edit_oms.py:106:101
+    |
+104 |     if type(evidence) is LocalEvidence:
+105 |         journal.close_pending(
+106 |             writer, key, state="NOT_SENT", outcome_class=OutcomeClass.NOT_SENT.value, exchange_id=None
+    |                                                                                                     ^^
+107 |         )
+108 |         return
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_oms.py:120:1
+    |
+119 | '''
+120 | assert s.count(anchor) == 1
+    | ^^^^^^
+121 | s = s.replace(anchor, add + anchor)
+122 | p.write_text(s, encoding="utf-8", newline="\n")
+    |
+
+print: `print` found
+   --> .tmp-e11\edit_oms.py:123:1
+    |
+121 | s = s.replace(anchor, add + anchor)
+122 | p.write_text(s, encoding="utf-8", newline="\n")
+123 | print("ok")
+    | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\edit_oms_tests.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\edit_oms_tests.py:1:1
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+  --> .tmp-e11\edit_oms_tests.py:13:9
+   |
+11 |       (
+12 |           "from trader.store.repos.risk_publication import RiskPublicationRepository\n",
+13 | /         "from trader.store.journal_db import key_text\n"
+14 | |         "from trader.store.repos.base import load_row\n"
+15 | |         "from trader.store.repos.models import DispatchRow\n"
+16 | |         "from trader.store.repos.risk_publication import RiskPublicationRepository\n",
+   | |_____________________________________________________________________________________^
+17 |       ),
+18 |       (
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (105 > 100)
+  --> .tmp-e11\edit_oms_tests.py:19:101
+   |
+17 |     ),
+18 |     (
+19 |         "from trader_domain.exec_machine import EffectKind, EvidenceSource, OrderEvidence, OrderState\n",
+   |                                                                                                     ^^^^^
+20 |         "from trader_domain.exec_machine import (\n    EffectKind,\n    EvidenceSource,\n"
+21 |         "    LocalAction,\n    LocalEvidence,\n    OrderEvidence,\n    OrderState,\n)\n",
+   |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+  --> .tmp-e11\edit_oms_tests.py:20:9
+   |
+18 |       (
+19 |           "from trader_domain.exec_machine import EffectKind, EvidenceSource, OrderEvidence, OrderState\n",
+20 | /         "from trader_domain.exec_machine import (\n    EffectKind,\n    EvidenceSource,\n"
+21 | |         "    LocalAction,\n    LocalEvidence,\n    OrderEvidence,\n    OrderState,\n)\n",
+   | |________________________________________________________________________________________^
+22 |       ),
+23 |   ]
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_oms_tests.py:25:5
+   |
+23 | ]
+24 | for a, b in rep:
+25 |     assert s.count(a) == 1, a
+   |     ^^^^^^
+26 |     s = s.replace(a, b)
+27 | anchor = "def classified_evidence(current: NativeFillRig, outcome: OutcomeClass) -> OrderEvidence:\n"
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> .tmp-e11\edit_oms_tests.py:27:101
+   |
+25 |     assert s.count(a) == 1, a
+26 |     s = s.replace(a, b)
+27 | anchor = "def classified_evidence(current: NativeFillRig, outcome: OutcomeClass) -> OrderEvidence:\n"
+   |                                                                                                     ^
+28 | add = '''@contextmanager
+29 | def native_created_rig(tmp_path: Path) -> Iterator[NativeFillRig]:
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_oms_tests.py:72:1
+   |
+71 | '''
+72 | assert s.count(anchor) == 1
+   | ^^^^^^
+73 | s = s.replace(anchor, add + anchor)
+74 | s += '''
+   |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_oms_tests.py:213:1
+    |
+211 | s = p.read_text(encoding="utf-8")
+212 | a = "from tests.unit.execution.test_native_oms_outcome import native_fill_rig\n"
+213 | assert s.count(a) == 1
+    | ^^^^^^
+214 | s = s.replace(
+215 |     a,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> .tmp-e11\edit_oms_tests.py:216:101
+    |
+214 | s = s.replace(
+215 |     a,
+216 |     "from tests.unit.execution.test_native_oms_outcome import native_created_rig, native_fill_rig\n",
+    |                                                                                                     ^
+217 | )
+218 | a = "from trader_domain.exec_machine import OrderState\n"
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_oms_tests.py:219:1
+    |
+217 | )
+218 | a = "from trader_domain.exec_machine import OrderState\n"
+219 | assert s.count(a) == 1
+    | ^^^^^^
+220 | s = s.replace(a, "from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState\n")
+221 | anchor = (
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_oms_tests.py:225:1
+    |
+223 |     "def test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner(\n"
+224 | )
+225 | assert s.count(anchor) == 1
+    | ^^^^^^
+226 | add = '''def test_never_sent_outcome_frees_the_symbol_and_the_reserved_money(tmp_path: Path) -> None:
+227 |     """O2: before the NOT_SENT outcome the CREATED order and its held reservation occupy the
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> .tmp-e11\edit_oms_tests.py:226:101
+    |
+224 | )
+225 | assert s.count(anchor) == 1
+226 | add = '''def test_never_sent_outcome_frees_the_symbol_and_the_reserved_money(tmp_path: Path) -> None:
+    |                                                                                                     ^
+227 |     """O2: before the NOT_SENT outcome the CREATED order and its held reservation occupy the
+228 |     symbol; after it nothing does, with no restart recovery needed."""
+    |
+
+print: `print` found
+   --> .tmp-e11\edit_oms_tests.py:245:1
+    |
+243 | s = s.replace(anchor, add + anchor)
+244 | p.write_text(s, encoding="utf-8", newline="\n")
+245 | print("ok")
+    | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\edit_pub.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\edit_pub.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+ --> .tmp-e11\edit_pub.py:1:1
+  |
+1 | from pathlib import Path
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+2 | ROOT = Path(__file__).resolve().parent.parent
+3 | p = ROOT / "src/trader_domain/exec_publication.py"
+  |
+help: Organize imports
+  |
+1 | from pathlib import Path
+2 +
+3 | ROOT = Path(__file__).resolve().parent.parent
+  |
+
+line-too-long: Line too long (161 > 100)
+ --> .tmp-e11\edit_pub.py:7:101
+  |
+5 | …
+6 | …nce, OrderRecord, OrderState\n",
+7 | …  LocalEvidence,\n    OrderEffect,\n    OrderEvidence,\n    OrderRecord,\n    OrderState,\n)\n"),
+  |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | …
+9 | …
+  |
+
+line-too-long: Line too long (116 > 100)
+  --> .tmp-e11\edit_pub.py:26:101
+   |
+24 | """),
+25 | ("""            raise ValueError("exact native order outcome kind and disposition required")
+26 |         expected = {""", """            raise ValueError("exact native order outcome kind and disposition required")
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+27 |         if type(self.evidence) is LocalEvidence and (
+28 |             self.evidence.action not in NEVER_SENT_ACTIONS
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> .tmp-e11\edit_pub.py:52:101
+   |
+50 | """, """        if type(copied.evidence) is not type(self._data.evidence):
+51 |             raise ValueError("native order outcome evidence kind changed during copy")
+52 |         original = self._data.evidence.result if type(self._data.evidence) is OrderEvidence else None
+   |                                                                                                     ^
+53 |         if original is not None and type(copied.evidence) is OrderEvidence:
+54 |             target = copied.evidence.result
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> .tmp-e11\edit_pub.py:56:101
+   |
+54 |             target = copied.evidence.result
+55 | """),
+56 | ("""            if copied.evidence.result is None or type(copied.evidence.result.outcome) is not type(
+   |                                                                                                     ^^
+57 |                 original.outcome
+58 |             ):""", """            copied_result = copied.evidence.result if type(copied.evidence) is OrderEvidence else None
+   |
+
+line-too-long: Line too long (124 > 100)
+  --> .tmp-e11\edit_pub.py:58:101
+   |
+56 | ("""            if copied.evidence.result is None or type(copied.evidence.result.outcome) is not type(
+57 |                 original.outcome
+58 |             ):""", """            copied_result = copied.evidence.result if type(copied.evidence) is OrderEvidence else None
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+59 |             if copied_result is None or type(copied_result.outcome) is not type(original.outcome):"""),
+60 | ]
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> .tmp-e11\edit_pub.py:59:101
+   |
+57 |                 original.outcome
+58 |             ):""", """            copied_result = copied.evidence.result if type(copied.evidence) is OrderEvidence else None
+59 |             if copied_result is None or type(copied_result.outcome) is not type(original.outcome):"""),
+   |                                                                                                     ^^^
+60 | ]
+61 | for a, b in rep:
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\edit_pub.py:62:5
+   |
+60 | ]
+61 | for a, b in rep:
+62 |     assert s.count(a) == 1, a[:80]
+   |     ^^^^^^
+63 |     s = s.replace(a, b)
+64 | # remove the helper I do not need
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> .tmp-e11\edit_pub.py:71:101
+   |
+69 | """, "")
+70 | anchor = "class OutcomeDisposition(StrEnum):"
+71 | s = s.replace(anchor, '''NEVER_SENT_ACTIONS: Final = frozenset({LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2})
+   |                                                                                                     ^^^^^^^^^^^^^^
+72 | """The local facts (O2) that end a CREATED order with no byte handed to the gate."""
+   |
+
+print: `print` found
+  --> .tmp-e11\edit_pub.py:77:1
+   |
+75 | ''' + anchor, 1)
+76 | p.write_text(s, encoding="utf-8", newline="\n")
+77 | print("ok")
+   | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\edit_rate.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\edit_rate.py:1:1
+
+assert: Use of `assert` detected
+   --> .tmp-e11\edit_rate.py:190:5
+    |
+188 | ]
+189 | for a, b in rep:
+190 |     assert s.count(a) == 1, a[:80]
+    |     ^^^^^^
+191 |     s = s.replace(a, b)
+192 | p.write_text(s, encoding="utf-8", newline="\n")
+    |
+
+print: `print` found
+   --> .tmp-e11\edit_rate.py:193:1
+    |
+191 |     s = s.replace(a, b)
+192 | p.write_text(s, encoding="utf-8", newline="\n")
+193 | print("ok")
+    | ^^^^^
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\lint_imports.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\lint_imports.py:1:1
+
+os-path-dirname: `os.path.dirname()` should be replaced by `Path.parent`
+ --> .tmp-e11\lint_imports.py:4:8
+  |
+2 | import sys
+3 |
+4 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |        ^^^^^^^^^^^^^^^
+5 | sys.path[:0] = [os.path.join(root, "src"), root]
+6 | os.chdir(root)
+  |
+help: Replace with `Path(...).parent`
+
+os-path-dirname: `os.path.dirname()` should be replaced by `Path.parent`
+ --> .tmp-e11\lint_imports.py:4:24
+  |
+2 | import sys
+3 |
+4 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |                        ^^^^^^^^^^^^^^^
+5 | sys.path[:0] = [os.path.join(root, "src"), root]
+6 | os.chdir(root)
+  |
+help: Replace with `Path(...).parent`
+
+os-path-abspath: `os.path.abspath()` should be replaced by `Path.resolve()`
+ --> .tmp-e11\lint_imports.py:4:40
+  |
+2 | import sys
+3 |
+4 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |                                        ^^^^^^^^^^^^^^^
+5 | sys.path[:0] = [os.path.join(root, "src"), root]
+6 | os.chdir(root)
+  |
+help: Replace with `Path(...).resolve()`
+
+os-path-join: `os.path.join()` should be replaced by `Path` with `/` operator
+ --> .tmp-e11\lint_imports.py:5:17
+  |
+4 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+5 | sys.path[:0] = [os.path.join(root, "src"), root]
+  |                 ^^^^^^^^^^^^
+6 | os.chdir(root)
+7 | from importlinter.cli import lint_imports  # noqa: E402
+  |
+
+os-path-join: `os.path.join()` should be replaced by `Path` with `/` operator
+ --> .tmp-e11\lint_imports.py:9:41
+  |
+7 | from importlinter.cli import lint_imports  # noqa: E402
+8 |
+9 | raise SystemExit(lint_imports(cache_dir=os.path.join(root, ".tmp-e11", "il-cache")))
+  |                                         ^^^^^^^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\mut\e11_mutants.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\mut\e11_mutants.py:1:1
+
+ambiguous-variable-name: Ambiguous variable name: `O`
+ --> .tmp-e11\mut\e11_mutants.py:4:1
+  |
+3 | D = "src/trader/execution/dispatch.py"
+4 | O = "src/trader/execution/oms.py"
+  | ^
+5 | R = "src/trader/execution/rate.py"
+6 | I = "src/trader/execution/intake.py"  # noqa: E741
+  |
+
+line-too-long: Line too long (101 > 100)
+  --> .tmp-e11\mut\e11_mutants.py:87:101
+   |
+85 |         ),
+86 |         "new": (
+87 |             "        if request.updated.state in {OrderState.FILLED, OrderState.PARTIALLY_FILLED}:\n"
+   |                                                                                                     ^
+88 |             "            self._journal.close_pending(\n"
+89 |         ),
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> .tmp-e11\mut\e11_mutants.py:136:101
+    |
+134 |         "label": "intake: a stale prior answer can be rechecked",
+135 |         "file": I,
+136 |         "old": "            if record.result is None or record.result.answer is not prior.answer:\n",
+    |                                                                                                     ^
+137 |         "new": "            if record.result is None:\n",
+138 |     },
+    |
+
+implicit-namespace-package: File `.tmp-e11\mut\test_e11_mutation_driver.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\mut\test_e11_mutation_driver.py:1:1
+
+banned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+  --> .tmp-e11\mut\test_e11_mutation_driver.py:46:15
+   |
+44 |         command.append(f"--maxfail={maxfail}")
+45 |     command.extend(paths)
+46 |     started = time.monotonic()
+   |               ^^^^^^^^^^^^^^
+47 |     try:
+48 |         done = subprocess.run(
+   |
+
+subprocess-without-shell-equals-true: `subprocess` call: check for execution of untrusted input
+  --> .tmp-e11\mut\test_e11_mutation_driver.py:48:16
+   |
+46 |     started = time.monotonic()
+47 |     try:
+48 |         done = subprocess.run(
+   |                ^^^^^^^^^^^^^^
+49 |             command, cwd=WORK, env=dict(os.environ), capture_output=True, text=True,
+50 |             timeout=RUN_TIMEOUT_S, check=False,
+   |
+
+banned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+  --> .tmp-e11\mut\test_e11_mutation_driver.py:69:26
+   |
+67 |         "exit": code,
+68 |         "timed_out": timed_out,
+69 |         "seconds": round(time.monotonic() - started, 1),
+   |                          ^^^^^^^^^^^^^^
+70 |         "counts": counts,
+71 |         "failed": failed[:6],
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\mut\test_e11_mutation_driver.py:84:5
+   |
+82 |     path = Path(__file__).with_name("e11_mutants.py")
+83 |     spec = importlib.util.spec_from_file_location("e11_mutants", path)
+84 |     assert spec is not None and spec.loader is not None
+   |     ^^^^^^
+85 |     module = importlib.util.module_from_spec(spec)
+86 |     spec.loader.exec_module(module)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> .tmp-e11\mut\test_e11_mutation_driver.py:84:5
+   |
+82 |     path = Path(__file__).with_name("e11_mutants.py")
+83 |     spec = importlib.util.spec_from_file_location("e11_mutants", path)
+84 |     assert spec is not None and spec.loader is not None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+85 |     module = importlib.util.module_from_spec(spec)
+86 |     spec.loader.exec_module(module)
+   |
+help: Break down assertion into multiple parts
+   |
+83 |     spec = importlib.util.spec_from_file_location("e11_mutants", path)
+   -     assert spec is not None and spec.loader is not None
+84 +     assert spec is not None
+85 +     assert spec.loader is not None
+86 |     module = importlib.util.module_from_spec(spec)
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\mut\test_e11_mutation_driver.py:92:5
+   |
+91 | def test_e11_mutation_campaign() -> None:
+92 |     assert WORK.is_dir() and (WORK / "src/trader/execution/dispatch.py").is_file()
+   |     ^^^^^^
+93 |     SCRATCH.mkdir(parents=True, exist_ok=True)
+94 |     catalogue = load_catalogue()
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> .tmp-e11\mut\test_e11_mutation_driver.py:92:5
+   |
+91 | def test_e11_mutation_campaign() -> None:
+92 |     assert WORK.is_dir() and (WORK / "src/trader/execution/dispatch.py").is_file()
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+93 |     SCRATCH.mkdir(parents=True, exist_ok=True)
+94 |     catalogue = load_catalogue()
+   |
+help: Break down assertion into multiple parts
+   |
+91 | def test_e11_mutation_campaign() -> None:
+   -     assert WORK.is_dir() and (WORK / "src/trader/execution/dispatch.py").is_file()
+92 +     assert WORK.is_dir()
+93 +     assert (WORK / "src/trader/execution/dispatch.py").is_file()
+94 |     SCRATCH.mkdir(parents=True, exist_ok=True)
+   |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\mut\test_e11_mutation_driver.py:104:9
+    |
+102 |         control = child("control-before", group, None)
+103 |         emit({"id": "CONTROL-BEFORE", **control})
+104 |         assert control["exit"] == 0, "pristine control failed; campaign not run"
+    |         ^^^^^^
+105 |     restore_problems: list[str] = []
+106 |     for item in catalogue:
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\mut\test_e11_mutation_driver.py:110:9
+    |
+108 |         original = target.read_bytes()
+109 |         text = original.decode("utf-8")
+110 |         assert text.count(item["old"]) == 1, item["id"]
+    |         ^^^^^^
+111 |         result: dict = {"id": item["id"], "label": item["label"], "file": item["file"]}
+112 |         try:
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\mut\test_e11_mutation_driver.py:134:9
+    |
+132 |         control_after = child("control-after", group, None)
+133 |         emit({"id": "CONTROL-AFTER", **control_after})
+134 |         assert control_after["exit"] == 0, "restored control failed"
+    |         ^^^^^^
+135 |     assert not restore_problems, restore_problems
+    |
+
+assert: Use of `assert` detected
+   --> .tmp-e11\mut\test_e11_mutation_driver.py:135:5
+    |
+133 |         emit({"id": "CONTROL-AFTER", **control_after})
+134 |         assert control_after["exit"] == 0, "restored control failed"
+135 |     assert not restore_problems, restore_problems
+    |     ^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\orig_trade_endpoints.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\orig_trade_endpoints.py:1:1
+
+implicit-namespace-package: File `.tmp-e11\run.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\run.py:1:1
+
+multiple-imports-on-one-line: [*] Multiple imports on one line
+ --> .tmp-e11\run.py:1:1
+  |
+1 | import os, sys
+  | ^^^^^^^^^^^^^^
+2 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+  |
+help: Split imports
+  |
+  - import os, sys
+1 + import os
+2 + import sys
+3 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+ --> .tmp-e11\run.py:1:1
+  |
+1 | import os, sys
+  | ^^^^^^^^^^^^^^
+2 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+  |
+help: Organize imports
+  |
+  - import os, sys
+1 + import os
+2 + import sys
+3 +
+4 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |
+
+os-path-dirname: `os.path.dirname()` should be replaced by `Path.parent`
+ --> .tmp-e11\run.py:2:8
+  |
+1 | import os, sys
+2 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |        ^^^^^^^^^^^^^^^
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+4 | os.chdir(root)
+  |
+help: Replace with `Path(...).parent`
+
+os-path-dirname: `os.path.dirname()` should be replaced by `Path.parent`
+ --> .tmp-e11\run.py:2:24
+  |
+1 | import os, sys
+2 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |                        ^^^^^^^^^^^^^^^
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+4 | os.chdir(root)
+  |
+help: Replace with `Path(...).parent`
+
+os-path-abspath: `os.path.abspath()` should be replaced by `Path.resolve()`
+ --> .tmp-e11\run.py:2:40
+  |
+1 | import os, sys
+2 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+  |                                        ^^^^^^^^^^^^^^^
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+4 | os.chdir(root)
+  |
+help: Replace with `Path(...).resolve()`
+
+os-path-join: `os.path.join()` should be replaced by `Path` with `/` operator
+ --> .tmp-e11\run.py:3:17
+  |
+1 | import os, sys
+2 | root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+  |                 ^^^^^^^^^^^^
+4 | os.chdir(root)
+5 | import pytest
+  |
+
+module-import-not-at-top-of-file: Module level import not at top of file
+ --> .tmp-e11\run.py:5:1
+  |
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+4 | os.chdir(root)
+5 | import pytest
+  | ^^^^^^^^^^^^^
+6 | raise SystemExit(pytest.main(["-p", "no:cacheprovider", "--basetemp", os.path.join(root, ".tmp-e11", "pt"), *sys.argv[1:]]))
+  |
+help: Move module level imports to top of file
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+ --> .tmp-e11\run.py:5:1
+  |
+3 | sys.path[:0] = [os.path.join(root, "src"), root]
+4 | os.chdir(root)
+5 | import pytest
+  | ^^^^^^^^^^^^^
+6 | raise SystemExit(pytest.main(["-p", "no:cacheprovider", "--basetemp", os.path.join(root, ".tmp-e11", "pt"), *sys.argv[1:]]))
+  |
+help: Organize imports
+  |
+5 | import pytest
+6 +
+7 | raise SystemExit(pytest.main(["-p", "no:cacheprovider", "--basetemp", os.path.join(root, ".tmp-e11", "pt"), *sys.argv[1:]]))
+  |
+
+os-path-join: `os.path.join()` should be replaced by `Path` with `/` operator
+ --> .tmp-e11\run.py:6:71
+  |
+4 | os.chdir(root)
+5 | import pytest
+6 | raise SystemExit(pytest.main(["-p", "no:cacheprovider", "--basetemp", os.path.join(root, ".tmp-e11", "pt"), *sys.argv[1:]]))
+  |                                                                       ^^^^^^^^^^^^
+
+line-too-long: Line too long (124 > 100)
+ --> .tmp-e11\run.py:6:101
+  |
+4 | os.chdir(root)
+5 | import pytest
+6 | raise SystemExit(pytest.main(["-p", "no:cacheprovider", "--basetemp", os.path.join(root, ".tmp-e11", "pt"), *sys.argv[1:]]))
+  |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_governor.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_governor.py:1:1
+
+undefined-name: Undefined name `make_governor`
+ --> .tmp-e11\snip_governor.py:7:23
+  |
+6 | def test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable() -> None:
+7 |     governor, clock = make_governor((VenueId.BINANCE,))
+  |                       ^^^^^^^^^^^^^
+8 |     assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300
+9 |     first = governor.admit(
+  |
+
+undefined-name: Undefined name `VenueId`
+ --> .tmp-e11\snip_governor.py:7:38
+  |
+6 | def test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable() -> None:
+7 |     governor, clock = make_governor((VenueId.BINANCE,))
+  |                                      ^^^^^^^
+8 |     assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300
+9 |     first = governor.admit(
+  |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:8:5
+   |
+ 6 | def test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable() -> None:
+ 7 |     governor, clock = make_governor((VenueId.BINANCE,))
+ 8 |     assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300
+   |     ^^^^^^
+ 9 |     first = governor.admit(
+10 |         VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True
+   |
+
+undefined-name: Undefined name `CORE_REDUCE_WEIGHT_PER_MINUTE`
+  --> .tmp-e11\snip_governor.py:8:12
+   |
+ 6 | def test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable() -> None:
+ 7 |     governor, clock = make_governor((VenueId.BINANCE,))
+ 8 |     assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |     first = governor.admit(
+10 |         VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `300` with a constant variable
+  --> .tmp-e11\snip_governor.py:8:45
+   |
+ 6 | def test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable() -> None:
+ 7 |     governor, clock = make_governor((VenueId.BINANCE,))
+ 8 |     assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300
+   |                                             ^^^
+ 9 |     first = governor.admit(
+10 |         VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:10:9
+   |
+ 8 |     assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300
+ 9 |     first = governor.admit(
+10 |         VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True
+   |         ^^^^^^^
+11 |     )
+12 |     assert first.core_reduce
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:10:26
+   |
+ 8 |     assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300
+ 9 |     first = governor.admit(
+10 |         VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True
+   |                          ^^^^
+11 |     )
+12 |     assert first.core_reduce
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:12:5
+   |
+10 |         VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True
+11 |     )
+12 |     assert first.core_reduce
+   |     ^^^^^^
+13 |     clock.advance_ns(NS_PER_S)
+14 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 150, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `NS_PER_S`
+  --> .tmp-e11\snip_governor.py:13:22
+   |
+11 |     )
+12 |     assert first.core_reduce
+13 |     clock.advance_ns(NS_PER_S)
+   |                      ^^^^^^^^
+14 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 150, counts_as_order=False, core_reduce=True)
+15 |     sent = governor.admit(
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:14:20
+   |
+12 |     assert first.core_reduce
+13 |     clock.advance_ns(NS_PER_S)
+14 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 150, counts_as_order=False, core_reduce=True)
+   |                    ^^^^^^^
+15 |     sent = governor.admit(
+16 |         VenueId.BINANCE, Lane.PROTECT, 50, counts_as_order=False, core_reduce=True
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:14:37
+   |
+12 |     assert first.core_reduce
+13 |     clock.advance_ns(NS_PER_S)
+14 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 150, counts_as_order=False, core_reduce=True)
+   |                                     ^^^^
+15 |     sent = governor.admit(
+16 |         VenueId.BINANCE, Lane.PROTECT, 50, counts_as_order=False, core_reduce=True
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:16:9
+   |
+14 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 150, counts_as_order=False, core_reduce=True)
+15 |     sent = governor.admit(
+16 |         VenueId.BINANCE, Lane.PROTECT, 50, counts_as_order=False, core_reduce=True
+   |         ^^^^^^^
+17 |     )
+18 |     governor.record_response(sent, headers())
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:16:26
+   |
+14 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 150, counts_as_order=False, core_reduce=True)
+15 |     sent = governor.admit(
+16 |         VenueId.BINANCE, Lane.PROTECT, 50, counts_as_order=False, core_reduce=True
+   |                          ^^^^
+17 |     )
+18 |     governor.record_response(sent, headers())
+   |
+
+undefined-name: Undefined name `headers`
+  --> .tmp-e11\snip_governor.py:18:36
+   |
+16 |         VenueId.BINANCE, Lane.PROTECT, 50, counts_as_order=False, core_reduce=True
+17 |     )
+18 |     governor.record_response(sent, headers())
+   |                                    ^^^^^^^
+19 |     snapshot = governor.snapshot(VenueId.BINANCE)
+20 |     assert snapshot.core_reduce_used == 300
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:19:34
+   |
+17 |     )
+18 |     governor.record_response(sent, headers())
+19 |     snapshot = governor.snapshot(VenueId.BINANCE)
+   |                                  ^^^^^^^
+20 |     assert snapshot.core_reduce_used == 300
+21 |     with pytest.raises(BudgetRefusal) as refused:
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:20:5
+   |
+18 |     governor.record_response(sent, headers())
+19 |     snapshot = governor.snapshot(VenueId.BINANCE)
+20 |     assert snapshot.core_reduce_used == 300
+   |     ^^^^^^
+21 |     with pytest.raises(BudgetRefusal) as refused:
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `300` with a constant variable
+  --> .tmp-e11\snip_governor.py:20:41
+   |
+18 |     governor.record_response(sent, headers())
+19 |     snapshot = governor.snapshot(VenueId.BINANCE)
+20 |     assert snapshot.core_reduce_used == 300
+   |                                         ^^^
+21 |     with pytest.raises(BudgetRefusal) as refused:
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_governor.py:21:10
+   |
+19 |     snapshot = governor.snapshot(VenueId.BINANCE)
+20 |     assert snapshot.core_reduce_used == 300
+21 |     with pytest.raises(BudgetRefusal) as refused:
+   |          ^^^^^^
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+   |
+
+undefined-name: Undefined name `BudgetRefusal`
+  --> .tmp-e11\snip_governor.py:21:24
+   |
+19 |     snapshot = governor.snapshot(VenueId.BINANCE)
+20 |     assert snapshot.core_reduce_used == 300
+21 |     with pytest.raises(BudgetRefusal) as refused:
+   |                        ^^^^^^^^^^^^^
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:22:24
+   |
+20 |     assert snapshot.core_reduce_used == 300
+21 |     with pytest.raises(BudgetRefusal) as refused:
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |                        ^^^^^^^
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:22:41
+   |
+20 |     assert snapshot.core_reduce_used == 300
+21 |     with pytest.raises(BudgetRefusal) as refused:
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |                                         ^^^^
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:23:5
+   |
+21 |     with pytest.raises(BudgetRefusal) as refused:
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+   |     ^^^^^^
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+25 |     after = governor.snapshot(VenueId.BINANCE)
+   |
+
+undefined-name: Undefined name `RefusalReason`
+  --> .tmp-e11\snip_governor.py:23:36
+   |
+21 |     with pytest.raises(BudgetRefusal) as refused:
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+   |                                    ^^^^^^^^^^^^^
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+25 |     after = governor.snapshot(VenueId.BINANCE)
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:24:5
+   |
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+   |     ^^^^^^
+25 |     after = governor.snapshot(VenueId.BINANCE)
+26 |     assert after.weight.own_in_window == snapshot.weight.own_in_window
+   |
+
+undefined-name: Undefined name `NS_PER_S`
+  --> .tmp-e11\snip_governor.py:24:49
+   |
+22 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+   |                                                 ^^^^^^^^
+25 |     after = governor.snapshot(VenueId.BINANCE)
+26 |     assert after.weight.own_in_window == snapshot.weight.own_in_window
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:25:31
+   |
+23 |     assert refused.value.reason is RefusalReason.WEIGHT_CAP
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+25 |     after = governor.snapshot(VenueId.BINANCE)
+   |                               ^^^^^^^
+26 |     assert after.weight.own_in_window == snapshot.weight.own_in_window
+27 |     assert after.open_tickets == snapshot.open_tickets
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:26:5
+   |
+24 |     assert refused.value.retry_after_ns == 59 * NS_PER_S
+25 |     after = governor.snapshot(VenueId.BINANCE)
+26 |     assert after.weight.own_in_window == snapshot.weight.own_in_window
+   |     ^^^^^^
+27 |     assert after.open_tickets == snapshot.open_tickets
+28 |     # Other protective writes are never held by CORE_REDUCE.
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:27:5
+   |
+25 |     after = governor.snapshot(VenueId.BINANCE)
+26 |     assert after.weight.own_in_window == snapshot.weight.own_in_window
+27 |     assert after.open_tickets == snapshot.open_tickets
+   |     ^^^^^^
+28 |     # Other protective writes are never held by CORE_REDUCE.
+29 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:29:20
+   |
+27 |     assert after.open_tickets == snapshot.open_tickets
+28 |     # Other protective writes are never held by CORE_REDUCE.
+29 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)
+   |                    ^^^^^^^
+30 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)
+31 |     # A never-sent admission gives its CORE_REDUCE weight back once.
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:29:37
+   |
+27 |     assert after.open_tickets == snapshot.open_tickets
+28 |     # Other protective writes are never held by CORE_REDUCE.
+29 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)
+   |                                     ^^^^
+30 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)
+31 |     # A never-sent admission gives its CORE_REDUCE weight back once.
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:30:20
+   |
+28 |     # Other protective writes are never held by CORE_REDUCE.
+29 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)
+30 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)
+   |                    ^^^^^^^
+31 |     # A never-sent admission gives its CORE_REDUCE weight back once.
+32 |     governor.refund(first)
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:30:37
+   |
+28 |     # Other protective writes are never held by CORE_REDUCE.
+29 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)
+30 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)
+   |                                     ^^^^
+31 |     # A never-sent admission gives its CORE_REDUCE weight back once.
+32 |     governor.refund(first)
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:33:5
+   |
+31 |     # A never-sent admission gives its CORE_REDUCE weight back once.
+32 |     governor.refund(first)
+33 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200
+   |     ^^^^^^
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+35 |     with pytest.raises(BudgetRefusal):
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:33:30
+   |
+31 |     # A never-sent admission gives its CORE_REDUCE weight back once.
+32 |     governor.refund(first)
+33 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200
+   |                              ^^^^^^^
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+35 |     with pytest.raises(BudgetRefusal):
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+  --> .tmp-e11\snip_governor.py:33:67
+   |
+31 |     # A never-sent admission gives its CORE_REDUCE weight back once.
+32 |     governor.refund(first)
+33 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200
+   |                                                                   ^^^
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+35 |     with pytest.raises(BudgetRefusal):
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:34:20
+   |
+32 |     governor.refund(first)
+33 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+   |                    ^^^^^^^
+35 |     with pytest.raises(BudgetRefusal):
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:34:37
+   |
+32 |     governor.refund(first)
+33 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+   |                                     ^^^^
+35 |     with pytest.raises(BudgetRefusal):
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_governor.py:35:10
+   |
+33 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+35 |     with pytest.raises(BudgetRefusal):
+   |          ^^^^^^
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+37 |     clock.advance_ns(60 * NS_PER_S)
+   |
+
+undefined-name: Undefined name `BudgetRefusal`
+  --> .tmp-e11\snip_governor.py:35:24
+   |
+33 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+35 |     with pytest.raises(BudgetRefusal):
+   |                        ^^^^^^^^^^^^^
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+37 |     clock.advance_ns(60 * NS_PER_S)
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:36:24
+   |
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+35 |     with pytest.raises(BudgetRefusal):
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |                        ^^^^^^^
+37 |     clock.advance_ns(60 * NS_PER_S)
+38 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:36:41
+   |
+34 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)
+35 |     with pytest.raises(BudgetRefusal):
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+   |                                         ^^^^
+37 |     clock.advance_ns(60 * NS_PER_S)
+38 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0
+   |
+
+undefined-name: Undefined name `NS_PER_S`
+  --> .tmp-e11\snip_governor.py:37:27
+   |
+35 |     with pytest.raises(BudgetRefusal):
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+37 |     clock.advance_ns(60 * NS_PER_S)
+   |                           ^^^^^^^^
+38 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0
+39 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:38:5
+   |
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+37 |     clock.advance_ns(60 * NS_PER_S)
+38 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0
+   |     ^^^^^^
+39 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:38:30
+   |
+36 |         governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)
+37 |     clock.advance_ns(60 * NS_PER_S)
+38 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0
+   |                              ^^^^^^^
+39 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:39:20
+   |
+37 |     clock.advance_ns(60 * NS_PER_S)
+38 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0
+39 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |                    ^^^^^^^
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:39:37
+   |
+37 |     clock.advance_ns(60 * NS_PER_S)
+38 |     assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0
+39 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |                                     ^^^^
+
+undefined-name: Undefined name `make_governor`
+  --> .tmp-e11\snip_governor.py:43:19
+   |
+42 | def test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect() -> None:
+43 |     governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))
+   |                   ^^^^^^^^^^^^^
+44 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:43:34
+   |
+42 | def test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect() -> None:
+43 |     governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))
+   |                                  ^^^^^^^
+44 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:43:51
+   |
+42 | def test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect() -> None:
+43 |     governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))
+   |                                                   ^^^^^^^
+44 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:44:20
+   |
+42 | def test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect() -> None:
+43 |     governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))
+44 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |                    ^^^^^^^
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+46 |     for lane, weight, flag in (
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:44:37
+   |
+42 | def test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect() -> None:
+43 |     governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))
+44 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |                                     ^^^^
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+46 |     for lane, weight, flag in (
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:45:20
+   |
+43 |     governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))
+44 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |                    ^^^^^^^
+46 |     for lane, weight, flag in (
+47 |         (Lane.EXEC, 1, True),
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:45:35
+   |
+43 |     governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))
+44 |     governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+   |                                   ^^^^
+46 |     for lane, weight, flag in (
+47 |         (Lane.EXEC, 1, True),
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:47:10
+   |
+45 |     governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)
+46 |     for lane, weight, flag in (
+47 |         (Lane.EXEC, 1, True),
+   |          ^^^^
+48 |         (Lane.PROTECT, 0, True),
+49 |         (Lane.PROTECT, 1, cast("bool", 1)),
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:48:10
+   |
+46 |     for lane, weight, flag in (
+47 |         (Lane.EXEC, 1, True),
+48 |         (Lane.PROTECT, 0, True),
+   |          ^^^^
+49 |         (Lane.PROTECT, 1, cast("bool", 1)),
+50 |     ):
+   |
+
+undefined-name: Undefined name `Lane`
+  --> .tmp-e11\snip_governor.py:49:10
+   |
+47 |         (Lane.EXEC, 1, True),
+48 |         (Lane.PROTECT, 0, True),
+49 |         (Lane.PROTECT, 1, cast("bool", 1)),
+   |          ^^^^
+50 |     ):
+51 |         with pytest.raises(ValueError, match="CORE_REDUCE|order accounting"):
+   |
+
+undefined-name: Undefined name `cast`
+  --> .tmp-e11\snip_governor.py:49:27
+   |
+47 |         (Lane.EXEC, 1, True),
+48 |         (Lane.PROTECT, 0, True),
+49 |         (Lane.PROTECT, 1, cast("bool", 1)),
+   |                           ^^^^
+50 |     ):
+51 |         with pytest.raises(ValueError, match="CORE_REDUCE|order accounting"):
+   |
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_governor.py:51:14
+   |
+49 |         (Lane.PROTECT, 1, cast("bool", 1)),
+50 |     ):
+51 |         with pytest.raises(ValueError, match="CORE_REDUCE|order accounting"):
+   |              ^^^^^^
+52 |             governor.admit(VenueId.BYBIT, lane, weight, counts_as_order=False, core_reduce=flag)
+53 |     assert governor.snapshot(VenueId.BYBIT).open_tickets == 1
+   |
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:52:28
+   |
+50 |     ):
+51 |         with pytest.raises(ValueError, match="CORE_REDUCE|order accounting"):
+52 |             governor.admit(VenueId.BYBIT, lane, weight, counts_as_order=False, core_reduce=flag)
+   |                            ^^^^^^^
+53 |     assert governor.snapshot(VenueId.BYBIT).open_tickets == 1
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_governor.py:53:5
+   |
+51 |         with pytest.raises(ValueError, match="CORE_REDUCE|order accounting"):
+52 |             governor.admit(VenueId.BYBIT, lane, weight, counts_as_order=False, core_reduce=flag)
+53 |     assert governor.snapshot(VenueId.BYBIT).open_tickets == 1
+   |     ^^^^^^
+
+undefined-name: Undefined name `VenueId`
+  --> .tmp-e11\snip_governor.py:53:30
+   |
+51 |         with pytest.raises(ValueError, match="CORE_REDUCE|order accounting"):
+52 |             governor.admit(VenueId.BYBIT, lane, weight, counts_as_order=False, core_reduce=flag)
+53 |     assert governor.snapshot(VenueId.BYBIT).open_tickets == 1
+   |                              ^^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_m09.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_m09.py:1:1
+
+undefined-name: Undefined name `Path`
+ --> .tmp-e11\snip_m09.py:3:78
+  |
+3 | def test_caller_snapshot_with_another_cumulative_quantity_is_stale(tmp_path: Path) -> None:
+  |                                                                              ^^^^
+4 |     """The OMS CAS covers cum_qty: a caller snapshot that counts a fill the Store never
+5 |     recorded cannot apply a further fill on top of it (mutation M09)."""
+  |
+
+undefined-name: Undefined name `fill_rig`
+ --> .tmp-e11\snip_m09.py:6:10
+  |
+4 |     """The OMS CAS covers cum_qty: a caller snapshot that counts a fill the Store never
+5 |     recorded cannot apply a further fill on top of it (mutation M09)."""
+6 |     with fill_rig(tmp_path) as current:
+  |          ^^^^^^^^
+7 |         stale = replace(current.order, cumulative_quantity=Decimal("0.2"))
+8 |         evidence = native(
+  |
+
+undefined-name: Undefined name `replace`
+ --> .tmp-e11\snip_m09.py:7:17
+  |
+5 |     recorded cannot apply a further fill on top of it (mutation M09)."""
+6 |     with fill_rig(tmp_path) as current:
+7 |         stale = replace(current.order, cumulative_quantity=Decimal("0.2"))
+  |                 ^^^^^^^
+8 |         evidence = native(
+9 |             stale,
+  |
+
+undefined-name: Undefined name `Decimal`
+ --> .tmp-e11\snip_m09.py:7:60
+  |
+5 |     recorded cannot apply a further fill on top of it (mutation M09)."""
+6 |     with fill_rig(tmp_path) as current:
+7 |         stale = replace(current.order, cumulative_quantity=Decimal("0.2"))
+  |                                                            ^^^^^^^
+8 |         evidence = native(
+9 |             stale,
+  |
+
+undefined-name: Undefined name `native`
+  --> .tmp-e11\snip_m09.py:8:20
+   |
+ 6 |     with fill_rig(tmp_path) as current:
+ 7 |         stale = replace(current.order, cumulative_quantity=Decimal("0.2"))
+ 8 |         evidence = native(
+   |                    ^^^^^^
+ 9 |             stale,
+10 |             OrderStatus.PARTIALLY_FILLED,
+   |
+
+undefined-name: Undefined name `OrderStatus`
+  --> .tmp-e11\snip_m09.py:10:13
+   |
+ 8 |         evidence = native(
+ 9 |             stale,
+10 |             OrderStatus.PARTIALLY_FILLED,
+   |             ^^^^^^^^^^^
+11 |             Decimal("0.6"),
+12 |             source=EvidenceSource.STREAM,
+   |
+
+undefined-name: Undefined name `Decimal`
+  --> .tmp-e11\snip_m09.py:11:13
+   |
+ 9 |             stale,
+10 |             OrderStatus.PARTIALLY_FILLED,
+11 |             Decimal("0.6"),
+   |             ^^^^^^^
+12 |             source=EvidenceSource.STREAM,
+13 |             observed=12_000_000_000,
+   |
+
+undefined-name: Undefined name `EvidenceSource`
+  --> .tmp-e11\snip_m09.py:12:20
+   |
+10 |             OrderStatus.PARTIALLY_FILLED,
+11 |             Decimal("0.6"),
+12 |             source=EvidenceSource.STREAM,
+   |                    ^^^^^^^^^^^^^^
+13 |             observed=12_000_000_000,
+14 |         )
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m09.py:15:9
+   |
+13 |             observed=12_000_000_000,
+14 |         )
+15 |         assert evidence.event is not None
+   |         ^^^^^^
+16 |         evidence = replace(
+17 |             evidence,
+   |
+
+undefined-name: Undefined name `replace`
+  --> .tmp-e11\snip_m09.py:16:20
+   |
+14 |         )
+15 |         assert evidence.event is not None
+16 |         evidence = replace(
+   |                    ^^^^^^^
+17 |             evidence,
+18 |             event=event_copy(
+   |
+
+undefined-name: Undefined name `event_copy`
+  --> .tmp-e11\snip_m09.py:18:19
+   |
+16 |         evidence = replace(
+17 |             evidence,
+18 |             event=event_copy(
+   |                   ^^^^^^^^^^
+19 |                 evidence.event,
+20 |                 last_quantity=Decimal("0.4"),
+   |
+
+undefined-name: Undefined name `Decimal`
+  --> .tmp-e11\snip_m09.py:20:31
+   |
+18 |             event=event_copy(
+19 |                 evidence.event,
+20 |                 last_quantity=Decimal("0.4"),
+   |                               ^^^^^^^
+21 |                 last_price=Decimal("100.1"),
+22 |                 trade_id="trade-stale",
+   |
+
+undefined-name: Undefined name `Decimal`
+  --> .tmp-e11\snip_m09.py:21:28
+   |
+19 |                 evidence.event,
+20 |                 last_quantity=Decimal("0.4"),
+21 |                 last_price=Decimal("100.1"),
+   |                            ^^^^^^^
+22 |                 trade_id="trade-stale",
+23 |                 order_trade_time_ms=1100,
+   |
+
+undefined-name: Undefined name `stored_order`
+  --> .tmp-e11\snip_m09.py:26:27
+   |
+24 |             ),
+25 |         )
+26 |         before_revision = stored_order(current).revision
+   |                           ^^^^^^^^^^^^
+27 |         before_audit = audit_head(current)
+28 |         before_outbox = outbox(current)
+   |
+
+undefined-name: Undefined name `audit_head`
+  --> .tmp-e11\snip_m09.py:27:24
+   |
+25 |         )
+26 |         before_revision = stored_order(current).revision
+27 |         before_audit = audit_head(current)
+   |                        ^^^^^^^^^^
+28 |         before_outbox = outbox(current)
+29 |         with pytest.raises(OmsConflictError, match="OMS_STALE_OR_FOREIGN_ORDER"):
+   |
+
+undefined-name: Undefined name `outbox`
+  --> .tmp-e11\snip_m09.py:28:25
+   |
+26 |         before_revision = stored_order(current).revision
+27 |         before_audit = audit_head(current)
+28 |         before_outbox = outbox(current)
+   |                         ^^^^^^
+29 |         with pytest.raises(OmsConflictError, match="OMS_STALE_OR_FOREIGN_ORDER"):
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+   |
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_m09.py:29:14
+   |
+27 |         before_audit = audit_head(current)
+28 |         before_outbox = outbox(current)
+29 |         with pytest.raises(OmsConflictError, match="OMS_STALE_OR_FOREIGN_ORDER"):
+   |              ^^^^^^
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+31 |         assert stored_order(current).revision == before_revision
+   |
+
+undefined-name: Undefined name `OmsConflictError`
+  --> .tmp-e11\snip_m09.py:29:28
+   |
+27 |         before_audit = audit_head(current)
+28 |         before_outbox = outbox(current)
+29 |         with pytest.raises(OmsConflictError, match="OMS_STALE_OR_FOREIGN_ORDER"):
+   |                            ^^^^^^^^^^^^^^^^
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+31 |         assert stored_order(current).revision == before_revision
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m09.py:31:9
+   |
+29 |         with pytest.raises(OmsConflictError, match="OMS_STALE_OR_FOREIGN_ORDER"):
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+31 |         assert stored_order(current).revision == before_revision
+   |         ^^^^^^
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+33 |         assert audit_head(current) == before_audit
+   |
+
+undefined-name: Undefined name `stored_order`
+  --> .tmp-e11\snip_m09.py:31:16
+   |
+29 |         with pytest.raises(OmsConflictError, match="OMS_STALE_OR_FOREIGN_ORDER"):
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+31 |         assert stored_order(current).revision == before_revision
+   |                ^^^^^^^^^^^^
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+33 |         assert audit_head(current) == before_audit
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m09.py:32:9
+   |
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+31 |         assert stored_order(current).revision == before_revision
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+   |         ^^^^^^
+33 |         assert audit_head(current) == before_audit
+34 |         assert outbox(current) == before_outbox
+   |
+
+undefined-name: Undefined name `stored_order`
+  --> .tmp-e11\snip_m09.py:32:16
+   |
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+31 |         assert stored_order(current).revision == before_revision
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+   |                ^^^^^^^^^^^^
+33 |         assert audit_head(current) == before_audit
+34 |         assert outbox(current) == before_outbox
+   |
+
+undefined-name: Undefined name `Decimal`
+  --> .tmp-e11\snip_m09.py:32:49
+   |
+30 |             current.oms.fill(current.dispatch.key, stale, evidence)
+31 |         assert stored_order(current).revision == before_revision
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+   |                                                 ^^^^^^^
+33 |         assert audit_head(current) == before_audit
+34 |         assert outbox(current) == before_outbox
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m09.py:33:9
+   |
+31 |         assert stored_order(current).revision == before_revision
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+33 |         assert audit_head(current) == before_audit
+   |         ^^^^^^
+34 |         assert outbox(current) == before_outbox
+35 |         assert evidence_count(current) == 0
+   |
+
+undefined-name: Undefined name `audit_head`
+  --> .tmp-e11\snip_m09.py:33:16
+   |
+31 |         assert stored_order(current).revision == before_revision
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+33 |         assert audit_head(current) == before_audit
+   |                ^^^^^^^^^^
+34 |         assert outbox(current) == before_outbox
+35 |         assert evidence_count(current) == 0
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m09.py:34:9
+   |
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+33 |         assert audit_head(current) == before_audit
+34 |         assert outbox(current) == before_outbox
+   |         ^^^^^^
+35 |         assert evidence_count(current) == 0
+36 |         assert fill_count(current) == 0
+   |
+
+undefined-name: Undefined name `outbox`
+  --> .tmp-e11\snip_m09.py:34:16
+   |
+32 |         assert stored_order(current).cum_qty == Decimal(0)
+33 |         assert audit_head(current) == before_audit
+34 |         assert outbox(current) == before_outbox
+   |                ^^^^^^
+35 |         assert evidence_count(current) == 0
+36 |         assert fill_count(current) == 0
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m09.py:35:9
+   |
+33 |         assert audit_head(current) == before_audit
+34 |         assert outbox(current) == before_outbox
+35 |         assert evidence_count(current) == 0
+   |         ^^^^^^
+36 |         assert fill_count(current) == 0
+   |
+
+undefined-name: Undefined name `evidence_count`
+  --> .tmp-e11\snip_m09.py:35:16
+   |
+33 |         assert audit_head(current) == before_audit
+34 |         assert outbox(current) == before_outbox
+35 |         assert evidence_count(current) == 0
+   |                ^^^^^^^^^^^^^^
+36 |         assert fill_count(current) == 0
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m09.py:36:9
+   |
+34 |         assert outbox(current) == before_outbox
+35 |         assert evidence_count(current) == 0
+36 |         assert fill_count(current) == 0
+   |         ^^^^^^
+
+undefined-name: Undefined name `fill_count`
+  --> .tmp-e11\snip_m09.py:36:16
+   |
+34 |         assert outbox(current) == before_outbox
+35 |         assert evidence_count(current) == 0
+36 |         assert fill_count(current) == 0
+   |                ^^^^^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_m17.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_m17.py:1:1
+
+undefined-name: Undefined name `pytest`
+ --> .tmp-e11\snip_m17.py:3:2
+  |
+3 | @pytest.mark.parametrize("closed", ["NOT_SENT", "OUTCOME"])
+  |  ^^^^^^
+4 | def test_closed_dispatch_row_is_never_handed_to_the_face(tmp_path: Path, closed: str) -> None:
+5 |     """A row closed by the OMS outcome (O2 NOT_SENT, or OUTCOME after a terminal answer) is
+  |
+
+undefined-name: Undefined name `Path`
+ --> .tmp-e11\snip_m17.py:4:68
+  |
+3 | @pytest.mark.parametrize("closed", ["NOT_SENT", "OUTCOME"])
+4 | def test_closed_dispatch_row_is_never_handed_to_the_face(tmp_path: Path, closed: str) -> None:
+  |                                                                    ^^^^
+5 |     """A row closed by the OMS outcome (O2 NOT_SENT, or OUTCOME after a terminal answer) is
+6 |     no SENT context: the face can never compile or re-send it."""
+  |
+
+undefined-name: Undefined name `context_rig`
+ --> .tmp-e11\snip_m17.py:7:10
+  |
+5 |     """A row closed by the OMS outcome (O2 NOT_SENT, or OUTCOME after a terminal answer) is
+6 |     no SENT context: the face can never compile or re-send it."""
+7 |     with context_rig(tmp_path) as current:
+  |          ^^^^^^^^^^^
+8 |         current.journal.reserve(current.record)
+9 |         if closed == "OUTCOME":
+  |
+
+undefined-name: Undefined name `WriterConnection`
+  --> .tmp-e11\snip_m17.py:12:27
+   |
+10 |             current.journal.mark_sent(current.record.key)
+11 |
+12 |         def close(writer: WriterConnection) -> None:
+   |                           ^^^^^^^^^^^^^^^^
+13 |             with writer.transaction():
+14 |                 current.journal.close_pending(
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m17.py:23:9
+   |
+22 |         current.journal.owner.call(close)
+23 |         assert context(current) is None
+   |         ^^^^^^
+
+undefined-name: Undefined name `context`
+  --> .tmp-e11\snip_m17.py:23:16
+   |
+22 |         current.journal.owner.call(close)
+23 |         assert context(current) is None
+   |                ^^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_m18.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_m18.py:1:1
+
+undefined-name: Undefined name `Path`
+ --> .tmp-e11\snip_m18.py:4:15
+  |
+3 | def test_stale_signing_window_refuses_before_the_stored_request_is_decoded(
+4 |     tmp_path: Path,
+  |               ^^^^
+5 | ) -> None:
+6 |     """Past horizon - recvWindow the row is refused as stale first; its request is never
+  |
+
+undefined-name: Undefined name `context_rig`
+  --> .tmp-e11\snip_m18.py:8:10
+   |
+ 6 |     """Past horizon - recvWindow the row is refused as stale first; its request is never
+ 7 |     decoded or compared (mutation M18)."""
+ 8 |     with context_rig(tmp_path, wrong_gate_hash=True) as current:
+   |          ^^^^^^^^^^^
+ 9 |         current.journal.reserve(current.record)
+10 |         current.journal.mark_sent(current.record.key)
+   |
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_m18.py:13:14
+   |
+11 |         window = current.record.recv_window_ms * 1_000_000
+12 |         current.clock.advance_ns(current.record.horizon_local_ns - window)
+13 |         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
+   |              ^^^^^^
+14 |             context(current, deadline_ns=current.record.horizon_local_ns)
+   |
+
+undefined-name: Undefined name `DispatchContextError`
+  --> .tmp-e11\snip_m18.py:13:28
+   |
+11 |         window = current.record.recv_window_ms * 1_000_000
+12 |         current.clock.advance_ns(current.record.horizon_local_ns - window)
+13 |         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
+   |                            ^^^^^^^^^^^^^^^^^^^^
+14 |             context(current, deadline_ns=current.record.horizon_local_ns)
+   |
+
+undefined-name: Undefined name `context`
+  --> .tmp-e11\snip_m18.py:14:13
+   |
+12 |         current.clock.advance_ns(current.record.horizon_local_ns - window)
+13 |         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
+14 |             context(current, deadline_ns=current.record.horizon_local_ns)
+   |             ^^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_m20.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_m20.py:1:1
+
+undefined-name: Undefined name `ExecutionStoreRuntime`
+ --> .tmp-e11\snip_m20.py:4:14
+  |
+3 | def test_a_sequence_gap_is_never_delivered_or_acknowledged(
+4 |     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+  |              ^^^^^^^^^^^^^^^^^^^^^
+5 | ) -> None:
+6 |     """A missing outbox row (a read that skips after+1) stops delivery before any consumer
+  |
+
+undefined-name: Undefined name `pytest`
+ --> .tmp-e11\snip_m20.py:4:50
+  |
+3 | def test_a_sequence_gap_is_never_delivered_or_acknowledged(
+4 |     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+  |                                                  ^^^^^^
+5 | ) -> None:
+6 |     """A missing outbox row (a read that skips after+1) stops delivery before any consumer
+  |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m20.py:9:5
+   |
+ 7 |     call or cursor move (mutation M20)."""
+ 8 |     events = runtime.outbox.read(after=0, limit=10)
+ 9 |     assert len(events) == 2
+   |     ^^^^^^
+10 |     original = runtime.outbox.read
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> .tmp-e11\snip_m20.py:9:27
+   |
+ 7 |     call or cursor move (mutation M20)."""
+ 8 |     events = runtime.outbox.read(after=0, limit=10)
+ 9 |     assert len(events) == 2
+   |                           ^
+10 |     original = runtime.outbox.read
+   |
+
+undefined-name: Undefined name `OutboxEvent`
+  --> .tmp-e11\snip_m20.py:12:52
+   |
+10 |     original = runtime.outbox.read
+11 |
+12 |     def gapped(*, after: int, limit: int) -> tuple[OutboxEvent, ...]:
+   |                                                    ^^^^^^^^^^^
+13 |         rows = original(after=after, limit=limit)
+14 |         return tuple(event for event in rows if event.sequence != after + 1)
+   |
+
+undefined-name: Undefined name `OutboxEvent`
+  --> .tmp-e11\snip_m20.py:17:16
+   |
+16 |     monkeypatch.setattr(runtime.outbox, "read", gapped)
+17 |     seen: list[OutboxEvent] = []
+   |                ^^^^^^^^^^^
+18 |     with pytest.raises(RepositoryConflictError, match="OUTBOX_DELIVERY_SEQUENCE_GAP"):
+19 |         Bus(runtime.outbox, "gap").deliver(seen.append, limit=10)
+   |
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_m20.py:18:10
+   |
+16 |     monkeypatch.setattr(runtime.outbox, "read", gapped)
+17 |     seen: list[OutboxEvent] = []
+18 |     with pytest.raises(RepositoryConflictError, match="OUTBOX_DELIVERY_SEQUENCE_GAP"):
+   |          ^^^^^^
+19 |         Bus(runtime.outbox, "gap").deliver(seen.append, limit=10)
+20 |     assert seen == []
+   |
+
+undefined-name: Undefined name `RepositoryConflictError`
+  --> .tmp-e11\snip_m20.py:18:24
+   |
+16 |     monkeypatch.setattr(runtime.outbox, "read", gapped)
+17 |     seen: list[OutboxEvent] = []
+18 |     with pytest.raises(RepositoryConflictError, match="OUTBOX_DELIVERY_SEQUENCE_GAP"):
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^
+19 |         Bus(runtime.outbox, "gap").deliver(seen.append, limit=10)
+20 |     assert seen == []
+   |
+
+undefined-name: Undefined name `Bus`
+  --> .tmp-e11\snip_m20.py:19:9
+   |
+17 |     seen: list[OutboxEvent] = []
+18 |     with pytest.raises(RepositoryConflictError, match="OUTBOX_DELIVERY_SEQUENCE_GAP"):
+19 |         Bus(runtime.outbox, "gap").deliver(seen.append, limit=10)
+   |         ^^^
+20 |     assert seen == []
+21 |     assert runtime.outbox.cursor("gap") is None
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m20.py:20:5
+   |
+18 |     with pytest.raises(RepositoryConflictError, match="OUTBOX_DELIVERY_SEQUENCE_GAP"):
+19 |         Bus(runtime.outbox, "gap").deliver(seen.append, limit=10)
+20 |     assert seen == []
+   |     ^^^^^^
+21 |     assert runtime.outbox.cursor("gap") is None
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_m20.py:21:5
+   |
+19 |         Bus(runtime.outbox, "gap").deliver(seen.append, limit=10)
+20 |     assert seen == []
+21 |     assert runtime.outbox.cursor("gap") is None
+   |     ^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_parse.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_parse.py:1:1
+
+undefined-name: Undefined name `GateOutcome`
+ --> .tmp-e11\snip_parse.py:3:87
+  |
+3 | def sent_reply(status: int, headers: dict[str, str], body: str = '{"code":-1003}') -> GateOutcome:
+  |                                                                                       ^^^^^^^^^^^
+4 |     sent = SentAnswer(status=status, rate_headers=headers, body=body, sign_ts=1)
+5 |     return replace(refusal(), outcome=GateOutcomeKind.SENT, refusal=None, sent=sent)
+  |
+
+undefined-name: Undefined name `SentAnswer`
+ --> .tmp-e11\snip_parse.py:4:12
+  |
+3 | def sent_reply(status: int, headers: dict[str, str], body: str = '{"code":-1003}') -> GateOutcome:
+4 |     sent = SentAnswer(status=status, rate_headers=headers, body=body, sign_ts=1)
+  |            ^^^^^^^^^^
+5 |     return replace(refusal(), outcome=GateOutcomeKind.SENT, refusal=None, sent=sent)
+  |
+
+undefined-name: Undefined name `replace`
+ --> .tmp-e11\snip_parse.py:5:12
+  |
+3 | def sent_reply(status: int, headers: dict[str, str], body: str = '{"code":-1003}') -> GateOutcome:
+4 |     sent = SentAnswer(status=status, rate_headers=headers, body=body, sign_ts=1)
+5 |     return replace(refusal(), outcome=GateOutcomeKind.SENT, refusal=None, sent=sent)
+  |            ^^^^^^^
+
+undefined-name: Undefined name `refusal`
+ --> .tmp-e11\snip_parse.py:5:20
+  |
+3 | def sent_reply(status: int, headers: dict[str, str], body: str = '{"code":-1003}') -> GateOutcome:
+4 |     sent = SentAnswer(status=status, rate_headers=headers, body=body, sign_ts=1)
+5 |     return replace(refusal(), outcome=GateOutcomeKind.SENT, refusal=None, sent=sent)
+  |                    ^^^^^^^
+
+undefined-name: Undefined name `GateOutcomeKind`
+ --> .tmp-e11\snip_parse.py:5:39
+  |
+3 | def sent_reply(status: int, headers: dict[str, str], body: str = '{"code":-1003}') -> GateOutcome:
+4 |     sent = SentAnswer(status=status, rate_headers=headers, body=body, sign_ts=1)
+5 |     return replace(refusal(), outcome=GateOutcomeKind.SENT, refusal=None, sent=sent)
+  |                                       ^^^^^^^^^^^^^^^
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_parse.py:8:2
+   |
+ 8 | @pytest.mark.parametrize("status", [418, 429])
+   |  ^^^^^^
+ 9 | def test_gate_returned_retry_after_reaches_the_classified_wait(status: int) -> None:
+10 |     reply = sent_reply(status, {"Retry-After": "37", "x-mbx-used-weight-1m": "2400"})
+   |
+
+undefined-name: Undefined name `classify_gate_reply`
+  --> .tmp-e11\snip_parse.py:11:14
+   |
+ 9 | def test_gate_returned_retry_after_reaches_the_classified_wait(status: int) -> None:
+10 |     reply = sent_reply(status, {"Retry-After": "37", "x-mbx-used-weight-1m": "2400"})
+11 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+   |              ^^^^^^^^^^^^^^^^^^^
+12 |     assert result.http_status == status
+13 |     assert result.retry_after_s == 37
+   |
+
+undefined-name: Undefined name `ContractVenue`
+  --> .tmp-e11\snip_parse.py:11:34
+   |
+ 9 | def test_gate_returned_retry_after_reaches_the_classified_wait(status: int) -> None:
+10 |     reply = sent_reply(status, {"Retry-After": "37", "x-mbx-used-weight-1m": "2400"})
+11 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+   |                                  ^^^^^^^^^^^^^
+12 |     assert result.http_status == status
+13 |     assert result.retry_after_s == 37
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_parse.py:12:5
+   |
+10 |     reply = sent_reply(status, {"Retry-After": "37", "x-mbx-used-weight-1m": "2400"})
+11 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+12 |     assert result.http_status == status
+   |     ^^^^^^
+13 |     assert result.retry_after_s == 37
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_parse.py:13:5
+   |
+11 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+12 |     assert result.http_status == status
+13 |     assert result.retry_after_s == 37
+   |     ^^^^^^
+
+magic-value-comparison: Magic value used in comparison, consider replacing `37` with a constant variable
+  --> .tmp-e11\snip_parse.py:13:36
+   |
+11 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+12 |     assert result.http_status == status
+13 |     assert result.retry_after_s == 37
+   |                                    ^^
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_parse.py:16:2
+   |
+16 | @pytest.mark.parametrize(
+   |  ^^^^^^
+17 |     ("status", "headers"),
+18 |     [
+   |
+
+undefined-name: Undefined name `classify_gate_reply`
+  --> .tmp-e11\snip_parse.py:30:14
+   |
+28 | ) -> None:
+29 |     reply = sent_reply(status, headers)
+30 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+   |              ^^^^^^^^^^^^^^^^^^^
+31 |     assert result.retry_after_s is None
+   |
+
+undefined-name: Undefined name `ContractVenue`
+  --> .tmp-e11\snip_parse.py:30:34
+   |
+28 | ) -> None:
+29 |     reply = sent_reply(status, headers)
+30 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+   |                                  ^^^^^^^^^^^^^
+31 |     assert result.retry_after_s is None
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_parse.py:31:5
+   |
+29 |     reply = sent_reply(status, headers)
+30 |     result = classify_gate_reply(ContractVenue.USD_M, reply, request_id="SYNTHETIC_E8")
+31 |     assert result.retry_after_s is None
+   |     ^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_ratelimit.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_ratelimit.py:1:1
+
+undefined-name: Undefined name `given`
+ --> .tmp-e11\snip_ratelimit.py:6:2
+  |
+6 | @given(
+  |  ^^^^^
+7 |     st.lists(
+8 |         st.tuples(st.text(max_size=30), st.text(max_size=30)),
+  |
+
+undefined-name: Undefined name `st`
+ --> .tmp-e11\snip_ratelimit.py:7:5
+  |
+6 | @given(
+7 |     st.lists(
+  |     ^^
+8 |         st.tuples(st.text(max_size=30), st.text(max_size=30)),
+9 |         max_size=10,
+  |
+
+undefined-name: Undefined name `st`
+  --> .tmp-e11\snip_ratelimit.py:8:9
+   |
+ 6 | @given(
+ 7 |     st.lists(
+ 8 |         st.tuples(st.text(max_size=30), st.text(max_size=30)),
+   |         ^^
+ 9 |         max_size=10,
+10 |     )
+   |
+
+undefined-name: Undefined name `st`
+  --> .tmp-e11\snip_ratelimit.py:8:19
+   |
+ 6 | @given(
+ 7 |     st.lists(
+ 8 |         st.tuples(st.text(max_size=30), st.text(max_size=30)),
+   |                   ^^
+ 9 |         max_size=10,
+10 |     )
+   |
+
+undefined-name: Undefined name `st`
+  --> .tmp-e11\snip_ratelimit.py:8:41
+   |
+ 6 | @given(
+ 7 |     st.lists(
+ 8 |         st.tuples(st.text(max_size=30), st.text(max_size=30)),
+   |                                         ^^
+ 9 |         max_size=10,
+10 |     )
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_ratelimit.py:13:5
+   |
+11 | )
+12 | def test_pair_reading_equals_the_response_reading(headers: list[tuple[str, str]]) -> None:
+13 |     assert rate_limit_headers_from_pairs(headers) == extract_rate_limit_headers(
+   |     ^^^^^^
+14 |         response_with(*headers)
+15 |     )
+   |
+
+undefined-name: Undefined name `rate_limit_headers_from_pairs`
+  --> .tmp-e11\snip_ratelimit.py:13:12
+   |
+11 | )
+12 | def test_pair_reading_equals_the_response_reading(headers: list[tuple[str, str]]) -> None:
+13 |     assert rate_limit_headers_from_pairs(headers) == extract_rate_limit_headers(
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |         response_with(*headers)
+15 |     )
+   |
+
+undefined-name: Undefined name `extract_rate_limit_headers`
+  --> .tmp-e11\snip_ratelimit.py:13:54
+   |
+11 | )
+12 | def test_pair_reading_equals_the_response_reading(headers: list[tuple[str, str]]) -> None:
+13 |     assert rate_limit_headers_from_pairs(headers) == extract_rate_limit_headers(
+   |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |         response_with(*headers)
+15 |     )
+   |
+
+undefined-name: Undefined name `response_with`
+  --> .tmp-e11\snip_ratelimit.py:14:9
+   |
+12 | def test_pair_reading_equals_the_response_reading(headers: list[tuple[str, str]]) -> None:
+13 |     assert rate_limit_headers_from_pairs(headers) == extract_rate_limit_headers(
+14 |         response_with(*headers)
+   |         ^^^^^^^^^^^^^
+15 |     )
+16 |     retry_after_from_pairs(headers)  # never raises
+   |
+
+undefined-name: Undefined name `retry_after_from_pairs`
+  --> .tmp-e11\snip_ratelimit.py:16:5
+   |
+14 |         response_with(*headers)
+15 |     )
+16 |     retry_after_from_pairs(headers)  # never raises
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+
+undefined-name: Undefined name `pytest`
+  --> .tmp-e11\snip_ratelimit.py:19:2
+   |
+19 | @pytest.mark.parametrize(
+   |  ^^^^^^
+20 |     ("headers", "expected"),
+21 |     [
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\snip_ratelimit.py:37:5
+   |
+35 |     headers: tuple[tuple[str, str], ...], expected: int | None
+36 | ) -> None:
+37 |     assert retry_after_from_pairs(headers) == expected
+   |     ^^^^^^
+
+undefined-name: Undefined name `retry_after_from_pairs`
+  --> .tmp-e11\snip_ratelimit.py:37:12
+   |
+35 |     headers: tuple[tuple[str, str], ...], expected: int | None
+36 | ) -> None:
+37 |     assert retry_after_from_pairs(headers) == expected
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+
+implicit-namespace-package: File `.tmp-e11\snip_stages.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\snip_stages.py:1:1
+
+undefined-name: Undefined name `MUTANTS`
+  --> .tmp-e11\snip_stages.py:67:14
+   |
+65 |     "M20": [[T_OUTBOX]],
+66 | }
+67 | for _item in MUTANTS:
+   |              ^^^^^^^
+68 |     _item["stages"] = STAGES[_item["id"]]
+   |
+
+implicit-namespace-package: File `.tmp-e11\tools.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\tools.py:1:1
+
+unnecessary-comprehension: Unnecessary list comprehension (rewrite using `list()`)
+  --> .tmp-e11\tools.py:13:45
+   |
+11 |     "format": [PY, "-m", "ruff", "format", *files],
+12 |     "check": [PY, "-m", "ruff", "check", *files],
+13 |     "mypy": [PY, "-m", "mypy", "--strict", *[f for f in files]],
+   |                                             ^^^^^^^^^^^^^^^^^^
+14 | }
+15 | only = sys.argv[1:] or list(steps)
+   |
+help: Rewrite using `list()`
+
+subprocess-without-shell-equals-true: `subprocess` call: check for execution of untrusted input
+  --> .tmp-e11\tools.py:18:12
+   |
+16 | code = 0
+17 | for name in only:
+18 |     done = subprocess.run(steps[name], cwd=ROOT, capture_output=True, text=True, check=False)
+   |            ^^^^^^^^^^^^^^
+19 |     out = (done.stdout + done.stderr).strip().splitlines()
+20 |     print(f"== {name} rc={done.returncode}")
+   |
+
+print: `print` found
+  --> .tmp-e11\tools.py:20:5
+   |
+18 |     done = subprocess.run(steps[name], cwd=ROOT, capture_output=True, text=True, check=False)
+19 |     out = (done.stdout + done.stderr).strip().splitlines()
+20 |     print(f"== {name} rc={done.returncode}")
+   |     ^^^^^
+21 |     print("\n".join(out[-60:]))
+22 |     code |= done.returncode
+   |
+help: Remove `print`
+
+print: `print` found
+  --> .tmp-e11\tools.py:21:5
+   |
+19 |     out = (done.stdout + done.stderr).strip().splitlines()
+20 |     print(f"== {name} rc={done.returncode}")
+21 |     print("\n".join(out[-60:]))
+   |     ^^^^^
+22 |     code |= done.returncode
+23 | raise SystemExit(code)
+   |
+help: Remove `print`
+
+implicit-namespace-package: File `.tmp-e11\win_mut.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .tmp-e11\win_mut.py:1:1
+
+assert: Use of `assert` detected
+  --> .tmp-e11\win_mut.py:21:1
+   |
+20 | spec = importlib.util.spec_from_file_location("m", ROOT / ".tmp-e11/mut/e11_mutants.py")
+21 | assert spec is not None and spec.loader is not None
+   | ^^^^^^
+22 | module = importlib.util.module_from_spec(spec)
+23 | spec.loader.exec_module(module)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> .tmp-e11\win_mut.py:21:1
+   |
+20 | spec = importlib.util.spec_from_file_location("m", ROOT / ".tmp-e11/mut/e11_mutants.py")
+21 | assert spec is not None and spec.loader is not None
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | module = importlib.util.module_from_spec(spec)
+23 | spec.loader.exec_module(module)
+   |
+help: Break down assertion into multiple parts
+   |
+20 | spec = importlib.util.spec_from_file_location("m", ROOT / ".tmp-e11/mut/e11_mutants.py")
+   - assert spec is not None and spec.loader is not None
+21 + assert spec is not None
+22 + assert spec.loader is not None
+23 | module = importlib.util.module_from_spec(spec)
+   |
+
+assert: Use of `assert` detected
+  --> .tmp-e11\win_mut.py:32:5
+   |
+30 |     target = COPY / item["file"]
+31 |     text = target.read_text(encoding="utf-8")
+32 |     assert text.count(item["old"]) == 1
+   |     ^^^^^^
+33 |     target.write_text(text.replace(item["old"], item["new"]), encoding="utf-8", newline="\n")
+34 |     runner = COPY / "run.py"
+   |
+
+subprocess-without-shell-equals-true: `subprocess` call: check for execution of untrusted input
+  --> .tmp-e11\win_mut.py:37:12
+   |
+35 |     runner.write_text(RUNNER.format(src=str(COPY / "src"), root=str(ROOT)), encoding="utf-8")
+36 |     paths = sorted({path for stage in item["stages"] for path in stage if "ownership" not in path})
+37 |     done = subprocess.run(
+   |            ^^^^^^^^^^^^^^
+38 |         [PY, "-B", str(runner), *paths], cwd=ROOT, capture_output=True, text=True, check=False
+39 |     )
+   |
+
+print: `print` found
+  --> .tmp-e11\win_mut.py:42:5
+   |
+40 |     tail = (done.stdout + done.stderr).strip().splitlines()[-1:]
+41 |     verdict = "KILLED" if done.returncode != 0 else "SURVIVED"
+42 |     print(item["id"], verdict, done.returncode, tail, flush=True)
+   |     ^^^^^
+43 | shutil.rmtree(COPY, ignore_errors=True)
+   |
+help: Remove `print`
+
+Found 266 errors.
+[*] 25 fixable with the `--fix` option (21 hidden fixes can be enabled with the `--unsafe-fixes` option).

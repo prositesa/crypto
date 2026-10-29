@@ -393,6 +393,11 @@ class _PeerSocket(Protocol):
     def getsockopt(self, level: int, option: int, size: int) -> bytes: ...
 
 
+class _PauseTransport(Protocol):
+    def pause_reading(self) -> None: ...
+    def resume_reading(self) -> None: ...
+
+
 def _peer_stamp(writer: asyncio.StreamWriter) -> tuple[int, int, int, int, int]:
     """Read real kernel credentials, never an expected_uid or fixture integer."""
     raw = writer.get_extra_info("socket")
@@ -655,23 +660,27 @@ async def _receive_first(
 async def _read_reply(
     reader: asyncio.StreamReader, writer: asyncio.StreamWriter, seconds: float
 ) -> tuple[bytes, list[int]]:
-    first, descriptors, _ = await _receive_first(writer, seconds)
-    frame = first
-    if len(frame) < _LENGTH_BYTES:
-        frame += await reader.readexactly(_LENGTH_BYTES - len(frame))
-    length = int.from_bytes(frame[:_LENGTH_BYTES], "big")
-    if not 0 < length <= MAX_CALL_BYTES:
-        for descriptor in descriptors:
-            os.close(descriptor)
-        raise ClientHeldError("invalid reply frame length")
-    if len(frame) > length + _LENGTH_BYTES:
-        for descriptor in descriptors:
-            os.close(descriptor)
-        raise ClientHeldError("reply has bytes beyond its frame")
-    body = frame[_LENGTH_BYTES:]
-    if len(body) < length:
-        body += await reader.readexactly(length - len(body))
-    return body, descriptors
+    cast("_PauseTransport", writer.transport).pause_reading()
+    try:
+        first, descriptors, _ = await _receive_first(writer, seconds)
+        frame = first
+        if len(frame) < _LENGTH_BYTES:
+            frame += await reader.readexactly(_LENGTH_BYTES - len(frame))
+        length = int.from_bytes(frame[:_LENGTH_BYTES], "big")
+        if not 0 < length <= MAX_CALL_BYTES:
+            for descriptor in descriptors:
+                os.close(descriptor)
+            raise ClientHeldError("invalid reply frame length")
+        if len(frame) > length + _LENGTH_BYTES:
+            for descriptor in descriptors:
+                os.close(descriptor)
+            raise ClientHeldError("reply has bytes beyond its frame")
+        body = frame[_LENGTH_BYTES:]
+        if len(body) < length:
+            body += await reader.readexactly(length - len(body))
+        return body, descriptors
+    finally:
+        cast("_PauseTransport", writer.transport).resume_reading()
 
 
 class AttestCallClient(AttestFaultClient):
@@ -714,6 +723,7 @@ class AttestCallClient(AttestFaultClient):
             async with asyncio.timeout(seconds):
                 reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
                 peer = _peer_stamp(writer)
+                cast("_PauseTransport", writer.transport).pause_reading()
                 writer.write(len(payload).to_bytes(_LENGTH_BYTES, "big") + payload)
                 await writer.drain()
                 body, descriptors = await _read_reply(reader, writer, seconds)

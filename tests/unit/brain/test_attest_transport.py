@@ -129,6 +129,6 @@ def test_client_without_a_trusted_endpoint_stays_held_before_connecting() -> Non
 
 
 def test_a_foreign_prespawn_identity_cannot_be_mapped() -> None:
-    fault = PreSpawnFault("codex_cli", 1133, PreSpawnCode.SLOT_BUSY)
+    fault = PreSpawnFault("claude_cli", 1133, PreSpawnCode.SLOT_BUSY)
     with pytest.raises(ClientHeldError, match="not bound"):
         context().require_prespawn(fault)

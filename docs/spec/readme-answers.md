@@ -1339,3 +1339,23 @@ closure contract (full scope, authoritative gates, independent integrated review
 required deployment, current HANDOFF and memory), and it authorizes no LIVE trading. Real calls on his
 Claude or Google subscriptions, CLI downloads, sign-ins, RouterOS container steps and enabling Gemini
 stay his own acts, asked when they are reached.
+
+
+## 2026-10-29 — Phases 7-10: order, PR28 learning code, Phase 9 scope, his router steps
+
+Asked four questions (Claude 85437152), the user answered:
+1. Order: «أبني الحين، والإقفال الرسمي بعدين». Claude builds, gates, reviews and merges every part of
+   phases 7-10 that does not need phases 5/6 now; the formal phase exit of 7-10 waits until phases 5
+   and 6 close (M§84 order kept, no exception).
+2. PR #28 (Codex, phases 11-16, frozen since 2026-10-27): «أنقله في PR صغير منفصل». Claude takes the
+   learning foundations LE1/LE2 that phases 9 and 10 need (learn_stats, learn_records, learn_adapt and
+   their tests) into a small separate PR off main, without deleting or rewriting Codex's branch.
+3. Phase 9 scope: «كل المزودات». Phase 9 closes only with every provider of the brain plan wired into
+   routing and the ensemble: Codex, Claude, Gemini and also the B13/B14 waves (Grok, Copilot, Kimi and
+   the local model), each needing his sign-in. Codex's Phase 6 slice and any Grok work in the Phase 6
+   lane stay with their owner and are reused, not duplicated.
+4. His router and account steps: «موافق عليها كلها مقدماً». Approved in advance: downloading the
+   official CLI bundles (Claude about 251 MB; agy at its current release, about 59 MB, since 1.3.5 is no
+   longer served) and real calls on his subscription quota for the canary, the acceptance cycle and the
+   quota/model captures, and enabling Gemini for the discussion. RouterOS container commands (BR0-BR5)
+   and every sign-in remain acts he performs himself when Claude gives them to him.

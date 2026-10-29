@@ -1,0 +1,40 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_root.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_root.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\mypy-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_root.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader_domain\\paper_financial.py:508: error: Need type annotation for \"adapter\"  [var-annotated]\nFound 1 error in 1 file (checked 2 source files)\n",
+    "stderr": ""
+  }
+]

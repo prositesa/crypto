@@ -109,22 +109,27 @@ except ValidationError:negative.append('unknown field refused')
 else:raise AssertionError('field discarded')
 # Original native H1 Fraction wire contract, compared to its existing typed adapter.
 from trader_domain.risk_reservations import ReservationEvent,ReservationEventKind,OrderBinding
-from trader_domain.paper_financial import _codec_value
+from trader_domain.paper_financial import _codec_typed
 binding=OrderBinding(ns["RiskBook"].PAPER,p.key,None,req.client_id)
 event=ReservationEvent(ReservationEventKind.FILL,"PUBLIC-PURE-FRACTION-WIRE",binding,Fraction(1,3),"b"*64)
 reference=TypeAdapter(ReservationEvent).dump_json(event,warnings="error")
-projected=canonical_bytes(_codec_value(event))
+projected=canonical_bytes(_codec_typed(event,ReservationEvent))
 assert json.loads(reference)==json.loads(projected)
 assert TypeAdapter(ReservationEvent).validate_json(projected,strict=True)==event
-negative.append("original native H1 Fraction typedwire parity")
+fraction_parity=True
 for fault in ("key","value"):
  badpolicy=TypeAdapter(PaperFinancialPolicy).validate_json(policybytes,strict=True)
  if fault=="key":badpolicy.ceilings.f_v[object()]=Decimal(".0006")
  else:badpolicy.ceilings.f_v[p.capabilities.scope.venue_id]=object()
  try:encode_financial(badpolicy)
- except FinancialError:negative.append("unsupported mapping "+fault+" refused")
+ except (FinancialError,ValidationError,ValueError):negative.append("unsupported mapping "+fault+" refused")
  else:raise AssertionError("unknown "+fault+" serialized or dropped")
+badtype=TypeAdapter(PaperFinancialPolicy).validate_json(policybytes,strict=True)
+badtype.ceilings.f_v[p.capabilities.scope.venue_id]="0.0006"
+try:encode_financial(badtype)
+except (FinancialError,ValidationError,ValueError):negative.append("Pythonstr in nativeDecimal field refused BEFORE JSON normalization")
+else:raise AssertionError("native field type normalized from string")
 assert 'fcntl' not in sys.modules and all(not name.startswith('trader.store') for name in sys.modules)
-result={'status':'PURE_ACTUAL_TYPED_POLICY_CUT_GRAPH_CODEC_AND_INVERSE_MARKET_GREEN_NOT_STORE_OR_LINUX_ACCEPTANCE','policy_sha256':hashlib.sha256(policybytes).hexdigest(),'cut_sha256':hashlib.sha256(encoded).hexdigest(),'policy_full_fields':sorted(policyjson),'policy_original_mappingproxy_unchanged':True,'cut_account_graph_and_policy_roundtrip_exact':True,'actual_inverse_ContractRecord_size':'100','actual_inverse_market_frame':{'mark':'20000','contract':'20000','bid':'19999','ask':'20000'},'original400_pending_piece':True,'signed_negative_flow_preserved':True,'scalar403_refused':True,'source_UTC_root_prefix_provenance_exact':True,'negative_refusals':negative,'Store_fcntl_pytest_Docker_imports_or_runs':0,'limitations':'No database/audit/restart/runtime/PAPER-RESTORED acceptance inferred; originalA65/39REDheld; onlyfailed39+concreteaffected thenfirstB110 requiregovernedrelease.'}
+result={'status':'PURE_ACTUAL_TYPED_POLICY_CUT_GRAPH_CODEC_AND_INVERSE_MARKET_GREEN_NOT_STORE_OR_LINUX_ACCEPTANCE','policy_sha256':hashlib.sha256(policybytes).hexdigest(),'cut_sha256':hashlib.sha256(encoded).hexdigest(),'policy_full_fields':sorted(policyjson),'policy_original_mappingproxy_unchanged':True,'cut_account_graph_and_policy_roundtrip_exact':True,'actual_inverse_ContractRecord_size':'100','actual_inverse_market_frame':{'mark':'20000','contract':'20000','bid':'19999','ask':'20000'},'original400_pending_piece':True,'signed_negative_flow_preserved':True,'scalar403_refused':True,'source_UTC_root_prefix_provenance_exact':True,'negative_refusals':negative,'original_H1_Fraction_typedwire_parity':fraction_parity,'Store_fcntl_pytest_Docker_imports_or_runs':0,'limitations':'No database/audit/restart/runtime/PAPER-RESTORED acceptance inferred; originalA65/39REDheld; onlyfailed39+concreteaffected thenfirstB110 requiregovernedrelease.'}
 (q/'pure-codec-market-qualified.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
 print(json.dumps(result));print('proofsha',sha(q/'pure-codec-market-qualified.json'))

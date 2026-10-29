@@ -11,6 +11,7 @@ import pytest
 from tests.contract.venue.faults import Fault, FaultKind, WireFaultError
 from tests.contract.venue.fixtures import profile, request, world
 from tests.contract.venue.suite import (
+    ALL_FAULTS,
     AllowedDifferences,
     Answer,
     ContractFault,
@@ -27,6 +28,10 @@ FAKE_DIFFERENCES = AllowedDifferences(
     refused_order_queryable=False,
     adl_client_id_prefix="adl_autoclose-",
     adl_execution_type="CALCULATED",
+    client_id_reuse_switch=True,
+    fault_catalogue=ALL_FAULTS,
+    trigger_reject=True,
+    adl_modelled=True,
 )
 SYMBOL = "BTCUSDT"
 QUANTITY = "0.01"

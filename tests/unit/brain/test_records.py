@@ -397,7 +397,7 @@ def test_the_record_hash_is_the_sha256_of_prev_hash_and_record() -> None:
 
 def test_a_whole_journal_verifies_from_genesis() -> None:
     chained = verify_chain(LINES)
-    # The legacy corpus is the original17 kinds in order; AI_DISPATCH/CYCLE_FINISHED are additive.
+    # The legacy corpus is the original 17 kinds in order; AI_DISPATCH/CYCLE_FINISHED are additive.
     assert [entry.record.kind for entry in chained] == list(RecordKind)[:LEGACY_KIND_COUNT]
     assert chained[0].prev_hash == GENESIS_HASH
     with pytest.raises(ChainError) as start:
@@ -412,6 +412,14 @@ def test_a_missing_or_moved_line_breaks_the_link_after_it() -> None:
     with pytest.raises(ChainError) as moved:
         verify_chain([LINES[1], LINES[0], *LINES[2:]])
     assert moved.value.position == 0
+
+
+@pytest.mark.parametrize("target", [0, 5, LEGACY_KIND_COUNT - 1])
+def test_a_replayed_line_breaks_the_chain_at_the_replay(target: int) -> None:
+    # A line written twice (a retried append) is never skipped as a harmless duplicate.
+    with pytest.raises(ChainError) as replayed:
+        verify_chain([*LINES[: target + 1], LINES[target], *LINES[target + 1 :]])
+    assert (replayed.value.position, replayed.value.fault) == (target + 1, ChainFault.LINK_BROKEN)
 
 
 def flipped(line: bytes, index: int) -> bytes:

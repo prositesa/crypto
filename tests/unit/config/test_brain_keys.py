@@ -1,5 +1,6 @@
 """Literal B7 count-cap/model defaults from PLAN5.4/C8; no provider is enabled."""
 
+import json
 import tomllib
 
 import pytest
@@ -86,6 +87,33 @@ BRAIN_UNSET: frozenset[str] = frozenset(
         ),
     }
 )
+# The PLAN5.4 "Range or values" column of every integer brain key (brain PLAN.md lines 466-500),
+# typed in from the plan, not read back from brain_keys.py.
+HIGH_WEEK = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI)
+PLAN_RANGES: dict[str, tuple[int, int]] = {
+    "ai.early.cadence_s": (300, 86400),
+    "ai.early.cycle_offset_s": (5, 120),
+    "ai.early.forecast_deadline_s": (120, 600),
+    **{f"ai.pack.bars.{name}": (0, 200) for name in ("5m", "15m", "1h", "4h", "1d")},
+    "ai.max_concurrent_calls": (1, 6),
+    "ai.journal.pack_retention_days": (30, 3650),
+    "episode.max_repair": (0, 1),
+    "ensemble.pool.min_ok": (1, 9),
+    **{
+        f"budget.{provider.value}.{period}": (
+            0,
+            1050 if period == "max_calls_week" and provider in HIGH_WEEK else 1000,
+        )
+        for provider in CAPS
+        for period in PERIODS
+    },
+    **{f"budget.{provider.value}.min_gap_s": (0, 3600) for provider in CAPS},
+    **{f"budget.{provider.value}.max_parallel": (1, 1) for provider in CAPS},
+}
+# PLAN5.4 row provider.<id>.models.*: a string matching the spec's model regex (printable ASCII
+# without white space, 1..128 characters; brain_ids.MODEL_ID_PATTERN).
+LONGEST_MODEL = "m-" * 64
+REFUSED_MODELS = ['""', '"claude sonnet"', '"tab\\there"', '"caf\\u00e9"', f'"{LONGEST_MODEL}m"']
 
 
 def test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset() -> (
@@ -166,6 +194,38 @@ def test_model_is_explicit_human_row_not_an_automatic_slug() -> None:
     assert settings.get(key) == "claude-sonnet-4-5"
 
 
+@pytest.mark.parametrize("text", REFUSED_MODELS)
+def test_every_model_row_must_match_the_model_id_pattern(text: str) -> None:
+    registry = default_registry()
+    assert len(MODEL_KEYS) == 21
+    for key in MODEL_KEYS.values():
+        assert registry.parse_value(key, f'"{LONGEST_MODEL}"') == LONGEST_MODEL
+        assert registry.parse_value(key, '"qwen3.5:2b-q4_K_M"') == "qwen3.5:2b-q4_K_M"
+        with pytest.raises(ConfigError):
+            registry.parse_value(key, text)
+
+
+def test_every_integer_brain_key_has_a_plan_range_row() -> None:
+    assert {key.name for key in BRAIN_KEYS if key.type_name == "int"} == set(PLAN_RANGES)
+
+
+@pytest.mark.parametrize(
+    ("name", "low", "high"),
+    [(name, low, high) for name, (low, high) in PLAN_RANGES.items()],
+    ids=list(PLAN_RANGES),
+)
+def test_every_integer_brain_key_takes_exactly_its_plan_range(
+    name: str, low: int, high: int
+) -> None:
+    registry = default_registry()
+    key = registry.resolve(name)
+    assert registry.parse_value(key, str(low)) == low
+    assert registry.parse_value(key, str(high)) == high
+    for text in (str(low - 1), str(high + 1)):
+        with pytest.raises(ConfigError):
+            registry.parse_value(key, text)
+
+
 @pytest.mark.parametrize(
     ("timeframe", "expected"),
     [
@@ -218,6 +278,26 @@ def test_published_forecast_cycle_defaults_and_literal_bounds() -> None:
         with pytest.raises(ConfigError):
             registry.parse_value(list_key, text)
     assert registry.parse_value(AI_EARLY_HORIZONS_S, "[900,3600]") == (900, 3600)
+
+
+def test_early_symbols_take_one_to_eight_symbols_of_two_to_32_characters() -> None:
+    # PLAN5.4 row ai.early.symbols: at most 8, each ^[A-Z0-9]{2,32}$.
+    registry = default_registry()
+    eight = [f"S{index}USDT" for index in range(8)]
+    for accepted in (eight, ["AB"], ["B" * 32]):
+        assert registry.parse_value(AI_EARLY_SYMBOLS, json.dumps(accepted)) == tuple(accepted)
+    for refused in ([*eight, "S8USDT"], ["A"], ["B" * 33]):
+        with pytest.raises(ConfigError):
+            registry.parse_value(AI_EARLY_SYMBOLS, json.dumps(refused))
+
+
+def test_the_whole_declared_horizon_set_is_accepted_and_nothing_beyond_it() -> None:
+    # PLAN5.4 row ai.early.horizons_s: a subset of {900, 3600, 14400}, so all three together.
+    registry = default_registry()
+    assert registry.parse_value(AI_EARLY_HORIZONS_S, "[900,3600,14400]") == (900, 3600, 14400)
+    for text in ("[900,3600,14400,14400]", "[900,3600,14400,86400]"):
+        with pytest.raises(ConfigError):
+            registry.parse_value(AI_EARLY_HORIZONS_S, text)
 
 
 def test_published_repair_setting_is_human_only_and_native_zero_or_one() -> None:

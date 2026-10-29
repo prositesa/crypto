@@ -1,0 +1,43 @@
+{
+  "status": "EXPLICIT_BOUNDED_SOURCE_INPUT_QUALIFICATION_NOT_NATIVE_REPLAY",
+  "old_source_head": "003116e4d2f031b374612935f7b39b7c4a017e1a",
+  "old_source_zip": "1dc8e63e01f0e7b35b7c377a33833ca95d4aa868df71a6c7691cf6ab2027d2da",
+  "old_official_sha256": "82bbc18d3a7383db332e5d4647220d5a4774392a7b2a7f6bbb3062d5702a809b",
+  "old_raw_sha256": "dc489797624e2d5b7cb10d8e1b6f2a4e9a48412a43bc3bc093999cbfd910691c",
+  "old_qualified_sha256": "2af62bc026fef2a791ac7b38958ce92c43ceae08f929453813886d12b3d2d714",
+  "old_result": "A30PASS34FAIL, BNOTRUN originalwholeREDunchanged",
+  "current_head": "240302d696baa14b277dc880fafc6beb3f3f60b1",
+  "current_zip": "95897564db060c84e27e18f2e283725bfff4f1ccd44ee4cc07c3062433e09cfb",
+  "current_files": 1715,
+  "unchanged_pure_consumer_source_pins": {
+    "src/trader_domain/venue_core.py": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+    "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+    "src/trader_domain/paper_money.py": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+    "src/trader_domain/venue_gap.py": "4732da0cee5a5936cfc585335973203cae72be837fd56efdae947e578ff884af",
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+    "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "src/trader/adapters/paper/state.py": "3fda6f509cd4cbe1f4b69a1bf562d61962a36eb0580ef0900f68a9ce1002fcf3",
+    "tests/unit/paper/test_gap_provenance.py": "9ed60537c0aea2a06b955d208ba0b464be79c6cea33dff48bb2ed057cba36a69",
+    "tests/unit/paper/__init__.py": "7b13fa4761ce063b4bdadd0c59bbc692f5bc0dc1d57531c37688db2b21dfe143",
+    "tests/unit/sim/__init__.py": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79"
+  },
+  "matching2_whole_function_AST_exact": [
+    "test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock",
+    "test_nonpaper_book_is_refused_before_gap_matching"
+  ],
+  "provenance19": "Original20 passed; exact unchanged provenancefile+Core/ports/v1-v2/400codec source; exclude one actual FULLStore witness for freshA. Package can load new financial types but pure consumers do not call financial factory/GR1/cash operations. New package/import/control graph and type/nativecopy invariants independently source-reviewed; fresh15architecture mandatory before acceptance.",
+  "new_source_delta": "paper_cash new; approved PAPER-only P4 converter +protectedlegacy/mathinverse b8fb; complete financial source/R1R2+tests; exact8 typedfixture-copy repair. All original/raw identities remain distinct, no aliases.",
+  "concrete_fresh_causes": {
+    "old_architecture8": "new module/fullsource/import/package/type/control inputs changed; dedup withfinancial13\u219215",
+    "Store1": "tests/unit/paper/test_gap_provenance.py::test_gap_v2_survives_actual_full_store_audit_and_restart executes actual PaperRepository import/model graph and unbound transaction/reader/restart; refresh onlythis witness, no whole20 replay"
+  },
+  "retained_A": 21,
+  "fresh_A": 104,
+  "distinct_A_if_current_GREEN": 125,
+  "FIRST_B": 110,
+  "no_native_proof_synthesized": true
+}

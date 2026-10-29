@@ -1,0 +1,75 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "ROOT01a18144/si4_acceptance_audit/win-naji",
+  "review_scope": "Same integrated financial product review: reuse full1787-line original77a0 read and inspect only exact R1/R2 source delta, all6new causal cases, rollback/reopen/same-day behavior and unchanged48 AST proofs. Root separately owns cash/risk_ceilings/Repo integrated disposition. Native acceptance not implied.",
+  "source_head": "240302d696baa14b277dc880fafc6beb3f3f60b1",
+  "source_files": 1715,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-INTEGRATED-CASH-GAP-SOURCE-20261029\\source",
+  "source_zip_sha256": "95897564db060c84e27e18f2e283725bfff4f1ccd44ee4cc07c3062433e09cfb",
+  "source_manifest_sha256": "0d60bf5478639d172f7ece1f4dcc2968729838ae68b72541c294c6352efa7f58",
+  "product_sha256": "18c3c3b301ef5535477cbab122af5c1585af846f9a759ba7a6034bb39ac87907",
+  "selected_archive_git_bytes_independently_verified": {
+    "src/trader_domain/paper_financial.py": "18c3c3b301ef5535477cbab122af5c1585af846f9a759ba7a6034bb39ac87907",
+    "tests/unit/paper/test_financial_guard.py": "3caf66cac887359934213151a10c5e4cf6e9ffe60f733c01b1a6e90a5b99dc24",
+    "tests/unit/paper/test_financial_restart.py": "7b480bcee5fce8bb538f9ec1a070089d86dc01808c9cf6fe83361a0dce852f77",
+    "tests/unit/paper/test_financial_root.py": "687c22691d0878ec18f0912bc7c944207118032108e6f55272f58ece68739878",
+    "src/trader_domain/paper_cash.py": "0016bac06087835f1661ebc261281e020945b53a8dceb1be3ec9a7d61d48a444",
+    "src/trader_domain/risk_ceilings.py": "3a53a8292cc891c4fc30232dd18ad3030d3ee1713cee4f1f24245ad3a2eba384",
+    "src/trader/risk/paper_financial.py": "75a48f80147be835c711c5d84bcf44d363edaf413e8209ef9f818a508ac0af8f"
+  },
+  "original_OPEN2_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4.json",
+  "original_OPEN2_sha256": "3d528739998404d0ccf644100ec5869e72fcb69929cb58b63e1d367a5ad12b36",
+  "original_OPEN2_unchanged": true,
+  "independent_delta_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\R1R2-repair-v1\\independent-delta-proof-by-si4.json",
+  "independent_delta_proof_sha256": "10082a3364cb43406d8a13e813f8f1a1003d8230d4c1091901da00a1bca5b2d6",
+  "author_delta_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\R1R2-repair-v1\\source-static-qualified.json",
+  "author_delta_proof_sha256": "70d65e404e16d2e1dc2e6cef5209ecbf86b103e7b6d3b4137980804cb82384ed",
+  "findings": [],
+  "closed_findings": [
+    {
+      "id": "R1",
+      "disposition": "CLOSED_SOURCE",
+      "evidence": "Early _original_input_prefix retains every prior original intent by DispatchKey and exact typed JSON before any financial derivation. Existing key cannot change is_fast/declared_stop; new current keys remain possible subject to exact context validation. No math/limit change.",
+      "causal_controls": [
+        "test_original_financial_intent_cannot_reclassify_a_committed_dispatch[fast]",
+        "test_original_financial_intent_cannot_reclassify_a_committed_dispatch[stop]"
+      ],
+      "control_quality": "Valid prior open_position then one changed original field; exact FinancialError predicate, unchanged real Store cut/audit/outbox counts, restore original source and actual close/reopen exact prior cut."
+    },
+    {
+      "id": "R2",
+      "disposition": "CLOSED_SOURCE",
+      "evidence": "Fresh opening only at new UTC day with previous committed input before day. Opening native snapshots must byte-match encode_state of actual previous audited cut states filtered by venue, and window_start must equal its actual input UTC. Prior opening evidence is immutable on later cuts. This binds actual available history, not caller self-hash/fill-only prefix. Existing complete opening marks/FX/key/window/economic constraints remain.",
+      "causal_controls": [
+        "test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[wallet]",
+        "test_midnight_opening_requires_the_complete_actual_audited_preday_prefix[window]",
+        "test_same_day_cuts_cannot_rewrite_the_original_opening_quote",
+        "test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening"
+      ],
+      "control_quality": "Otherwise-valid original typed prefix and public data. Counterfeit wallet keeps identical native fill/income history, window case changes one nanosecond, same-day quote changes USDindex only. Exact named refusals plus no cut/audit/outbox movement; valid original prefix then literal99993.9495 positive/reopen. Midnight-created cut cannot masquerade as pre-day history."
+    }
+  ],
+  "retained_source_proof": "Independent whole-module AST inverse removes only encode_state import/new original-prefix helper/day-opening audit guards and two exact call bridges, restoring original full product AST. All other financial math and48 old test/helper/class ASTs exact; total54cases now.",
+  "dependency_notes": [
+    "The prior PaperFinancialCut passed to derive_financial must be the actual audited Repo previous cut; Root separately reviews that Store/audit atomic boundary. No new authority path is introduced.",
+    "Historic economic events absent from actual audited previous cut remain unsupported/refused. No claim of reconstructed full gap/FX/funding history.",
+    "Scalar AccountReader/native Engine/GuardOrigin/S9 wiring remains explicit OPEN."
+  ],
+  "A30_retention_input_analysis": {
+    "old_source": "003116e4d2f031b374612935f7b39b7c4a017e1a/1714/ZIP1dc8e63e",
+    "final_source": "240302d696baa14b277dc880fafc6beb3f3f60b1",
+    "provenance_module_sha256_held": "9ed60537c0aea2a06b955d208ba0b464be79c6cea33dff48bb2ed057cba36a69",
+    "matching_pure_two_unmodified_defs": [
+      "test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock",
+      "test_nonpaper_book_is_refused_before_gap_matching"
+    ],
+    "original_architecture8_inputs_changed": "New cash source, P4 PAPER type adapter and E0 registration alter actual whole-tree inputs; include only concretely affected current architecture in new union.",
+    "actual_Store_one": "test_gap_v2_survives_actual_full_store_audit_and_restart uses unchanged rig PaperRepository(owner); __init__ financial_policy/source defaultNone =>self.financial=None. Repo/rig/native Core/PaperState/codec/Writer bytes are unchanged. New financial/cash model imports and schema definitions are concrete dependency delta, covered by new financial54 runtime activation; Root may include this ONE Store witness for explicit union qualification. There is no cause to replay all20provenance cases.",
+    "native_final_input_acceptance_pending": true
+  },
+  "native_runs": 0,
+  "source_or_test_imports": 0,
+  "source_Git_HANDOFF_edits": 0,
+  "whole_phase_acceptance": false,
+  "next": "Root integrated disposition/exact release for ONE finalsource combined failedGap34+newfinancial54+actual affected architecture A, first Gap56+financial54 B. Preserve oldA30/oldRED and qualify retention inputs explicitly; no financial or gap native run by this reviewer."
+}

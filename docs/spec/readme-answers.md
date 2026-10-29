@@ -1282,6 +1282,35 @@ Expand P5 E10's synthetic model instead of rejecting that whole class or guessin
 استكشافية أخرى؛ لا إعادة للفحص الكامل نفسه ولا تخفيض ضمني للرافعة.
 
 
+### User decision 2026-10-29: exact derived PAPER money persistence (P5 E15)
+
+قال المستخدم: «اعتمد الحفظ الدقيق المخصص».
+
+يُعتمد ترميز صريح ذو إصدار للقيم المالية المشتقة داخل PAPER فقط: تُحفظ قيمة
+Decimal الحالية المحسوبة بدقة Core البالغة 400 رقم معامل قياسي بعد إزالة الأصفار
+النهائية دون تغيير القيمة أو استعمال تقريب أو normalize معتمد على السياق، ضمن
+حد الحقل النصي القياسي الحالي البالغ 1024 محرفًا. هذا حفظ دقيق للقيمة العشرية
+المحسوبة الحالية، وليس ادعاء أنها الكسر التحليلي الدقيق للصيغة. تبقى حدود مدخلات
+البورصة والحسابات الحقيقية والعقد العام 40 رقمًا/أسّ معدل30، ودقة Core400،
+وقواعد السعر والهامش والتصفية ومخطط SQL كما هي. لا يوضع حد مشتق افتراضي للأس30؛
+يُطبق حد طول النص الحالي بعد التحقق من الحجم قبل التخصيص. تُرفض القيم غير المنتهية
+والأنواع الأجنبية والتجاوزات والصيغ غير القياسية، ولا تُحذف أموال معلومة ولا تُستبدل
+بـNone ولا يُلغى دين أو يُختلق رصيد تأمين.
+
+يشمل التنفيذ الكتابة والقراءة ومفتاح الأثر وبصمته وربط إصدار الترميز ببيانات التدقيق
+والـoutbox، والتحقق عبر قارئ Store العام وإعادة تشغيل السجل والاسترجاع. المسار
+الافتراضي والسجلات القديمة تظل على عقدها الأصلي، ولا يُسمح بالترميز الجديد
+لسجلات LIVE أو SIMULATION أو BACKTEST أو لأنواع صفوف غير معلنة. قبول مكوّن التخزين
+لا يصدر موافقة تداول أو PAPER financial RESTORED؛ تبقى مورّدات البيانات والاعتماد
+المالي والمراجعة والبوابات والدمج الكامل واجبة.
+
+This is an additive, explicitly versioned derived-PAPER persistence contract. The
+original exchange/global Decimal codec and existing SQL schema are not widened.
+Only the current native PAPER order/fill row kinds are selected by the first
+implementation. Verified legacy unmarked rows retain their original codec and
+canonical effect hashes; an unknown version cannot receive fallback credit.
+
+
 ## User 2026-10-29: approve 1x only for two shared synthetic OMS fixtures (31 cases)
 
 قال المستخدم بعد توضيح الأثر: «اعتمد الإعدادين للـ٣١ حالة (الموصى به)».

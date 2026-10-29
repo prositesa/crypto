@@ -1,0 +1,36 @@
+{
+  "status": "PURE_NATIVE_DOMAIN_BUILDERS_AND_CURRENT_CORE_MATH_ONLY_NOT_LINUX_ACCEPTANCE",
+  "frozen_product_source_head": "240302d696baa14b277dc880fafc6beb3f3f60b1",
+  "source_pins": {
+    "src/trader_domain/venue_core.py": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+    "tests/unit/sim/__init__.py": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79",
+    "tests/unit/paper/__init__.py": "7b13fa4761ce063b4bdadd0c59bbc692f5bc0dc1d57531c37688db2b21dfe143",
+    "tests/unit/paper/test_financial_root.py": "687c22691d0878ec18f0912bc7c944207118032108e6f55272f58ece68739878"
+  },
+  "fixture_inputs": {
+    "wallet": "0.1",
+    "collateral": "0.1",
+    "q": "1",
+    "entry": "20000",
+    "funding_rate": "22",
+    "USD_index": "20000",
+    "rest_host": "dapi",
+    "original_PAPER_key_native": true
+  },
+  "native_computed_outputs": {
+    "entry_fee": "0.0000025",
+    "funding": "-0.110",
+    "liquidation_fee": "0.0000625",
+    "wallet": "-0.0100650",
+    "collateral": "-0.0100650",
+    "liquidation_price": "20000",
+    "reason": "SYNTHETIC_FUNDING_BANKRUPTCY",
+    "price_source": "INJECTED_OBSERVED_MARK"
+  },
+  "exact_counterfactual_boundary_denominator": "-2001/400000",
+  "expected_midnight_equity_USD": "-2013/10",
+  "Store_imports": [],
+  "fcntl_imported": false,
+  "Store_or_pytest_or_Docker_runs": 0,
+  "limitations": "Only authorized exact builders/current Core numeric causal branch; actual RTT20/full Store/financial DAG/midnight/restart/official A104B110 acceptance still NOTRUN."
+}

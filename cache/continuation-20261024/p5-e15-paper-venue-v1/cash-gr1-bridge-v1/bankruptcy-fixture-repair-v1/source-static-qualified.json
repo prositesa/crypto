@@ -1,0 +1,28 @@
+{
+  "status": "ONE_NEW_BANKRUPTCY_CASE_CAUSAL_FIXTURE_STATIC_PURE_GREEN_NATIVE0",
+  "base": "240302d696baa14b277dc880fafc6beb3f3f60b1",
+  "owned_path": "tests/unit/paper/test_financial_restart.py",
+  "sha256": "1701a8979adc7b27c08a53e7b6f06d6669b5de58ab103c64f82f2d63d095501e",
+  "all_product_and_other_test_source_byteexact": true,
+  "all_original_test_and_helper_ASTs_exact_except_named_case": [
+    "test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+    "test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+    "test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+    "test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+    "test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen",
+    "test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal",
+    "advance_to_current_midnight",
+    "audited_midnight_opening",
+    "test_midnight_opening_requires_the_complete_actual_audited_preday_prefix",
+    "test_same_day_cuts_cannot_rewrite_the_original_opening_quote",
+    "test_cut_created_at_midnight_cannot_supply_a_counterfeit_preday_opening"
+  ],
+  "changed_case": "test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping",
+  "new_assertion_helper": "assert_inverse_funding_bankruptcy contains full native reason/price/fees/wallet/signeddebt/posting checks, no dropped oracle",
+  "native_case_counts_unchanged": 54,
+  "source_reason": "OldlinearLong alwayshaspositivecomputedboundary afternegativecollateral; actualinverseLong wallet/collateral.1/q1@20k/rate22 givesdenominator-.0050025 and injectobservedmarkbranch, funding-.11/fee.0000625/wallet-.010065; FX20000 midnightUSD-201.3; actualdapi RTT retained.",
+  "pure_Core_proof_sha256": "fa57bef7add080aa8afe7e43cb9f1afc946956e284c5e1557030aef852af4f7e",
+  "static_sha256": "d932389452d7dda0b9ac962d2c30a14a377d574be9b62cddbc8c7eb1bd120e43",
+  "old240_fafb": "HISTORICAL_UNRUN_SUPERSEDED_NOT_NATIVE_FAILURE",
+  "Store_pytest_Docker_runs": 0
+}

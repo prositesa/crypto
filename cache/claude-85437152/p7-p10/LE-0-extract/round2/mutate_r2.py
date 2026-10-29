@@ -4,7 +4,7 @@ usage: mutate_r2.py <worktree> <evidence dir> [ids...]
 
 Mutants: the engineer's planned set (LE-0-extract/mutate.py), the reviewer's set
 (LE-0-extract/review-strength/own_mutants.py; A22, A23 and A30 dropped because round 2 replaced
-or removed their lines, A24 re-targeted), and N* mutants of every guard added or left untested.
+or removed their lines, A24 re-targeted), and X* mutants of every guard added or left untested.
 Each mutant: copy, replace exact text (must occur exactly once), run tests/unit/learn with -x,
 record KILLED (exit 1/2) or SURVIVED (exit 0), restore and verify the file hash.
 """
@@ -44,152 +44,150 @@ RETARGET = {
 
 NEW: list[tuple[str, str, str, str, list[tuple[str, str]]]] = [
     # --- PLAN 5.4 table -----------------------------------------------------------------------
-    ("N01", "5.4", "THROTTLED->ACTIVE row removed", A, [(
+    ("X01", "5.4", "THROTTLED->ACTIVE row removed", A, [(
         "        (RuleState.THROTTLED, RuleState.ACTIVE): Direction.LOOSEN,\n", "")]),
-    ("N02", "5.4", "OFF->THROTTLED added as a TIGHTEN row", A, [(
+    ("X02", "5.4", "OFF->THROTTLED added as a TIGHTEN row", A, [(
         "        (RuleState.OFF, RuleState.PROBATION): Direction.LOOSEN,\n",
         "        (RuleState.OFF, RuleState.PROBATION): Direction.LOOSEN,\n"
         "        (RuleState.OFF, RuleState.THROTTLED): Direction.TIGHTEN,\n")]),
-    ("N03", "5.4", "OFF->PROBATION labelled TIGHTEN (recovery without a gate)", A, [(
+    ("X03", "5.4", "OFF->PROBATION labelled TIGHTEN (recovery without a gate)", A, [(
         "        (RuleState.OFF, RuleState.PROBATION): Direction.LOOSEN,\n",
         "        (RuleState.OFF, RuleState.PROBATION): Direction.TIGHTEN,\n")]),
-    ("N04", "5.4", "ACTIVE->THROTTLED labelled LOOSEN (TIGHTEN delayed)", A, [(
+    ("X04", "5.4", "ACTIVE->THROTTLED labelled LOOSEN (TIGHTEN delayed)", A, [(
         "        (RuleState.ACTIVE, RuleState.THROTTLED): Direction.TIGHTEN,\n",
         "        (RuleState.ACTIVE, RuleState.THROTTLED): Direction.LOOSEN,\n")]),
-    ("N05", "5.4", "unlisted state pair classified NEUTRAL", A, [(
+    ("X05", "5.4", "unlisted state pair classified NEUTRAL", A, [(
         "return RULE_STATE_TRANSITIONS.get((checked.old_state, checked.new_state), Direction.LOOSEN)",
         "return RULE_STATE_TRANSITIONS.get((checked.old_state, checked.new_state), Direction.NEUTRAL)")]),
-    ("N06", "5.4", "apply_change accepts any state pair", A, [(
+    ("X06", "5.4", "apply_change accepts any state pair", A, [(
         "if (found.state, payload.new_state) not in RULE_STATE_TRANSITIONS:", "if False:")]),
-    ("N07", "5.4", "a state change may carry factors of other states", A, [(
+    ("X07", "5.4", "a state change may carry factors of other states", A, [(
         "                self.old != STATE_FACTOR[self.old_state] or self.new != STATE_FACTOR[self.new_state]",
         "                False")]),
-    ("N08", "5.4", "PROBATION->RETIRED row removed", A, [(
+    ("X08", "5.4", "PROBATION->RETIRED row removed", A, [(
         "        (RuleState.PROBATION, RuleState.RETIRED): Direction.TIGHTEN,\n", "")]),
-    ("N09", "5.4", "stored state not compared (only the factor)", A, [(
+    ("X09", "5.4", "stored state not compared (only the factor)", A, [(
         "if payload.new_state is None or found.state is not payload.old_state:",
         "if payload.new_state is None:")]),
     # --- L7 / L9 ---------------------------------------------------------------------------------
-    ("N10", "L7", "shortening judged against any stored entry (in-force ignored)", A, [(
+    ("X10", "L7", "shortening judged against any stored entry (in-force ignored)", A, [(
         "shortened = found is not None and in_force < 1 and payload.until_ns < found.until_ns",
         "shortened = found is not None and payload.until_ns < found.until_ns")]),
-    ("N11", "L9", "promoted challenger kept in the challenger list", A, [(
+    ("X11", "L9", "promoted challenger kept in the challenger list", A, [(
         "        \"challengers\": _promoted_out(current, lineage, new),\n", "")]),
-    ("N12", "L9", "the whole lineage challenger list dropped on promotion", A, [(
+    ("X12", "L9", "the whole lineage challenger list dropped on promotion", A, [(
         "        elif remaining:\n", "        elif False:\n")]),
-    ("N13", "L9", "an empty challenger list accepted", A, [(
+    ("X13", "L9", "an empty challenger list accepted", A, [(
         "tuple[RuleId, ...], Field(min_length=1, max_length=MAX_CHALLENGERS)",
         "tuple[RuleId, ...], Field(max_length=MAX_CHALLENGERS)")]),
-    ("N14", "L9", "another lineage's challenger list edited on promotion", A, [(
+    ("X14", "L9", "another lineage's challenger list edited on promotion", A, [(
         "if binding.lineage_id != lineage or remaining == binding.rule_version_ids:",
         "if remaining == binding.rule_version_ids:")]),
     # --- other learn_adapt refusals without a reviewer mutant ------------------------------------
-    ("N15", "refusal", "MINOR version without a parent accepted (R-A14)", A, [(
+    ("X15", "refusal", "MINOR version without a parent accepted (R-A14)", A, [(
         "if self.change_class == \"MINOR\" and self.parent_rule_version_id is None:", "if False:")]),
-    ("N16", "refusal", "rule version may parent itself", A, [(
+    ("X16", "refusal", "rule version may parent itself", A, [(
         "if self.parent_rule_version_id == self.rule_version_id:", "if False:")]),
-    ("N17", "refusal", "repeated supported regimes accepted", A, [(
+    ("X17", "refusal", "repeated supported regimes accepted", A, [(
         "if len(set(self.supported_regimes)) != len(self.supported_regimes):", "if False:")]),
-    ("N18", "refusal", "CODE/HUMAN may carry AI provenance", A, [(
+    ("X18", "refusal", "CODE/HUMAN may carry AI provenance", A, [(
         "if self.kind != \"AI\" and any(x is not None for x in ai):", "if False:")]),
-    ("N19", "refusal", "evidence CS bounds reversed accepted", A, [(
+    ("X19", "refusal", "evidence CS bounds reversed accepted", A, [(
         "            and self.cs_lower > self.cs_upper\n", "            and False\n")]),
-    ("N20", "refusal", "excluded counts unsorted accepted", A, [(
+    ("X20", "refusal", "excluded counts unsorted accepted", A, [(
         "if names != tuple(sorted(set(names))):\n            raise ValueError(\"excluded counts",
         "if False:\n            raise ValueError(\"excluded counts")]),
-    ("N21", "ordering", "unsorted cells accepted", A, [(
+    ("X21", "ordering", "unsorted cells accepted", A, [(
         "            != tuple(sorted(x.cell.ordering_key() for x in self.cells))",
         "            != tuple(x.cell.ordering_key() for x in self.cells)")]),
-    ("N22", "ordering", "unsorted champions accepted", A, [(
+    ("X22", "ordering", "unsorted champions accepted", A, [(
         "            != tuple(sorted(x.lineage_id for x in self.champions))",
         "            != tuple(x.lineage_id for x in self.champions)")]),
-    ("N23", "ordering", "unsorted exec bindings accepted", A, [(
+    ("X23", "ordering", "unsorted exec bindings accepted", A, [(
         "            != tuple(sorted((x.family.value, x.tercile) for x in self.m_exec))",
         "            != tuple((x.family.value, x.tercile) for x in self.m_exec)")]),
-    ("N24", "refusal", "HOLD lets a gated LOOSEN through", A, [(
+    ("X24", "refusal", "HOLD lets a gated LOOSEN through", A, [(
         "p.freeze is FreezeMode.HOLD and direction is not Direction.TIGHTEN",
         "p.freeze is FreezeMode.HOLD and direction is Direction.NEUTRAL")]),
-    ("N25", "refusal", "duplicate version suppliers accepted for a parameter step", A, [(
+    ("X25", "refusal", "duplicate version suppliers accepted for a parameter step", A, [(
         "    if len({x.name for x in checked_specs}) != len(checked_specs) or len(\n"
         "        {x.rule_version_id for x in checked_versions}\n"
         "    ) != len(checked_versions):\n",
         "    if False:\n")]),
-    ("N26", "refusal", "duplicate version suppliers accepted for a champion change", A, [(
+    ("X26", "refusal", "duplicate version suppliers accepted for a champion change", A, [(
         "        if len({x.rule_version_id for x in checked}) != len(checked):\n", "        if False:\n")]),
-    ("N27", "refusal", "a reference slot other than CHAMPION may name a lineage", A, [(
+    ("X27", "refusal", "a reference slot other than CHAMPION may name a lineage", A, [(
         "if (self.slot == \"CHAMPION\") != (self.lineage_id is not None):", "if False:")]),
-    ("N28", "refusal", "foreign register values accepted", A, [(
+    ("X28", "refusal", "foreign register values accepted", A, [(
         "if type(result) is not Direction:", "if False:")]),
-    ("N29", "refusal", "one-sided frequency prediction accepted", A, [(
+    ("X29", "refusal", "one-sided frequency prediction accepted", A, [(
         "if (before is None) != (after is None) or (", "if (")]),
-    ("N30", "refusal", "absent cell binding passes (only stale checked)", A, [(
-        "        found is None\n        or (found.m_state", "        False\n        or (found is not None and (found.m_state")]),
     # --- learn_records -------------------------------------------------------------------------
-    ("N31", "VWAP", "recorded VWAPs not bound to the legs", R, [(
+    ("X31", "VWAP", "recorded VWAPs not bound to the legs", R, [(
         "        if self.entry_vwap.fraction() != fill_vwap(", "        if False and self.entry_vwap.fraction() != fill_vwap(")]),
-    ("N32", "VWAP", "inverse VWAP taken as the arithmetic mean", R, [(
+    ("X32", "VWAP", "inverse VWAP taken as the arithmetic mean", R, [(
         "    if margin_model is MarginModel.BINANCE_COINM:\n", "    if False:\n")]),
-    ("N33", "VWAP", "exit VWAP not checked", R, [(
+    ("X33", "VWAP", "exit VWAP not checked", R, [(
         "or self.exit_vwap.fraction() != fill_vwap(data.margin_model, data.exits):",
         "or False:")]),
-    ("N34", "VWAP", "empty-leg VWAP not refused explicitly", R, [(
+    ("X34", "VWAP", "empty-leg VWAP not refused explicitly", R, [(
         "    if not legs:\n        raise ValueError(\"a VWAP needs at least one fill\")\n", "")]),
-    ("N35", "refusal", "risk unit positivity not checked in Shortfall", R, [(
+    ("X35", "refusal", "risk unit positivity not checked in Shortfall", R, [(
         "if self.risk_unit.fraction() <= 0:", "if False:")]),
-    ("N36", "refusal", "economic net present with missing cash accepted", R, [(
+    ("X36", "refusal", "economic net present with missing cash accepted", R, [(
         "            if self.economic_net_r is not None or self.display_residual is not None:\n",
         "            if False:\n")]),
-    ("N37", "refusal", "display residual not checked", R, [(
+    ("X37", "refusal", "display residual not checked", R, [(
         "if self.display_residual is None or self.display_residual.fraction() != exact - display:",
         "if self.display_residual is None:")]),
-    ("N38", "refusal", "settlement difference without both nets accepted", R, [(
+    ("X38", "refusal", "settlement difference without both nets accepted", R, [(
         "            if self.settlement_difference_r is not None:\n", "            if False:\n")]),
-    ("N39", "refusal", "FLAT shortfall accepted", R, [(
+    ("X39", "refusal", "FLAT shortfall accepted", R, [(
         "if self.side is PositionDirection.FLAT:", "if False:")]),
-    ("N40", "refusal", "zero planned risk accepted", R, [(
+    ("X40", "refusal", "zero planned risk accepted", R, [(
         "if self.planned_entry == self.planned_stop:", "if False:")]),
-    ("N41", "refusal", "repeated good-loss causes accepted", R, [(
+    ("X41", "refusal", "repeated good-loss causes accepted", R, [(
         "if len(set(self.good_loss_causes)) != len(self.good_loss_causes):", "if False:")]),
-    ("N42", "refusal", "C1 report catalogue order not checked", R, [(
+    ("X42", "refusal", "C1 report catalogue order not checked", R, [(
         "if tuple(check.cause for check in self.checks) != C1_CODES:", "if False:")]),
-    ("N43", "refusal", "trade identity venue not checked", R, [(
+    ("X43", "refusal", "trade identity venue not checked", R, [(
         "if venue_of(self.key.segment) is not self.venue or self.side is PositionDirection.FLAT:",
         "if self.side is PositionDirection.FLAT:")]),
-    ("N44", "refusal", "incomplete probability vector accepted", R, [(
+    ("X44", "refusal", "incomplete probability vector accepted", R, [(
         "            if not all(x is None for x in parts):\n", "            if False:\n")]),
-    ("N45", "refusal", "repeated multiplier names accepted", R, [(
+    ("X45", "refusal", "repeated multiplier names accepted", R, [(
         "if len(set(names)) != len(names) or \"m_learn\" not in names:", "if \"m_learn\" not in names:")]),
-    ("N46", "refusal", "exact ratio integer bound removed", R, [(
+    ("X46", "refusal", "exact ratio integer bound removed", R, [(
         "    if value.bit_length() > MAX_RATIO_BITS:\n", "    if False:\n")]),
-    ("N47", "refusal", "TrainingExample instrument margin model unbound (side kept)", R, [(
+    ("X47", "refusal", "TrainingExample instrument margin model unbound (side kept)", R, [(
         "            margin_model_of(identity.key.segment) is not data.margin_model\n            or ",
         "            ")]),
     # --- learn_seq / learn_stats guards ---------------------------------------------------------
-    ("N48", "refusal", "native CUSUM state with sigma_ref below 0.5 accepted", Q, [(
+    ("X48", "refusal", "native CUSUM state with sigma_ref below 0.5 accepted", Q, [(
         "            self.sigma_ref < _HALF\n            or ", "            ")]),
-    ("N49", "refusal", "EB sum_x above the observation count accepted", Q, [(
+    ("X49", "refusal", "EB sum_x above the observation count accepted", Q, [(
         "            not 0 <= self.sum_x <= self.observations\n            or ", "            ")]),
-    ("N50", "refusal", "mixture search bound below one accepted", Q, [(
+    ("X50", "refusal", "mixture search bound below one accepted", Q, [(
         "if maximum < 1 or sd < 0:", "if sd < 0:")]),
-    ("N51", "refusal", "negative CUSUM threshold accepted by siegmund_arl", Q, [(
+    ("X51", "refusal", "negative CUSUM threshold accepted by siegmund_arl", Q, [(
         "    if h < 0:\n        raise ValueError(\"CUSUM threshold cannot be negative\")\n", "")]),
-    ("N52", "refusal", "EB test level outside (0, 1) accepted", Q, [(
+    ("X52", "refusal", "EB test level outside (0, 1) accepted", Q, [(
         "        if not 0 < level < 1:\n            raise ValueError(\"EB test level lies strictly between0and1\")\n", "")]),
-    ("N53", "refusal", "equal CUSUM means accepted at registration", Q, [(
+    ("X53", "refusal", "equal CUSUM means accepted at registration", Q, [(
         "            mu_bad >= mu_ref\n            or ", "            ")]),
-    ("N54", "refusal", "cluster labels need not match the observations", T, [(
+    ("X54", "refusal", "cluster labels need not match the observations", T, [(
         "    if len(observations) != len(clusters) or any(\n", "    if False and any(\n")]),
-    ("N55", "refusal", "DL prior bounds not checked", T, [(
+    ("X55", "refusal", "DL prior bounds not checked", T, [(
         "        or not 0 < minimum <= fallback <= maximum\n", "")]),
-    ("N56", "refusal", "Wilson z <= 0 accepted", T, [(
+    ("X56", "refusal", "Wilson z <= 0 accepted", T, [(
         "if successes > total or z <= 0:", "if successes > total:")]),
     # --- test support whose behaviour the findings asked for -----------------------------------
-    ("N57", "profile", "world sizes read only the environment variable (round-1 rule)", SIZES, [(
+    ("X57", "profile", "world sizes read only the environment variable (round-1 rule)", SIZES, [(
         "    return world_sizes(settings.get_current_profile_name())",
         "    return world_sizes(__import__(\"os\").environ.get(\"HYPOTHESIS_PROFILE\"))")]),
-    ("N58", "static", "the clock module dropped from the static rule", STATIC, [(
+    ("X58", "static", "the clock module dropped from the static rule", STATIC, [(
         "\"time\", ", "")]),
-    ("N59", "static", "float names no longer refused", STATIC, [(
+    ("X59", "static", "float names no longer refused", STATIC, [(
         "        if isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:\n", "        if False:\n")]),
 ]
 

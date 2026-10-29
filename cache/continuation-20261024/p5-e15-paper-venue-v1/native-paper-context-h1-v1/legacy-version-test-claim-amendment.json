@@ -1,0 +1,10 @@
+{
+  "status": "PRE_EDIT_EXACT_COMPATIBILITY_TEST_LEASE_AMENDMENT",
+  "parent_claim_sha256": "de0018e0f65adc04f683e75ee6c6188cc80a1d1b12b85c8ea0be650569788d48",
+  "owner": "ROOT/si2_acceptance_audit",
+  "path": "tests/unit/risk/test_r11_context_v2.py",
+  "preimage_sha256": "6d424bb6505ad94f8c718908444003c31744eb3094f09eb4845cd48628719001",
+  "reason": "Existing V1 twenty-definition AST baseline pins _Payload; explicit V3-only native data requires one new legacy-only validator. Test must assert the complete new validator AST against a literal, remove exactly that one node, then compare every original definition/field/body to same original baseline. No baseline hash redefinition/assertion loss. Direct legacy native-refusal witnesses in new owned test.",
+  "other_paths_extended": [],
+  "native": 0
+}

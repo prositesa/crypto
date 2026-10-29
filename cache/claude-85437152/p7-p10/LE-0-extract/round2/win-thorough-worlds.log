@@ -151,3 +151,16 @@ lds.py", line 160 in test_off_detectors_have_required_gaussian_arl
   File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
   File "<frozen runpy>", line 88 in _run_code
   File "<frozen runpy>", line 203 in _run_module_as_main
+tests/unit/learn/test_worlds.py::test_off_detectors_have_required_gaussian_arl[bad_mean1-fast] PASSED [100%]
+
+============================ slowest 10 durations =============================
+536.24s call     tests/unit/learn/test_worlds.py::test_eb_null_false_cross_and_naive_every_look_negative_control
+303.71s call     tests/unit/learn/test_worlds.py::test_off_detectors_have_required_gaussian_arl[bad_mean0-slow]
+260.59s call     tests/unit/learn/test_worlds.py::test_off_detectors_have_required_gaussian_arl[bad_mean1-fast]
+111.60s call     tests/unit/learn/test_worlds.py::test_siegmund_arl_gaussian_world_with_required_repetitions
+1.78s call     tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors
+0.01s call     tests/unit/learn/test_worlds.py::test_clustered_world_effective_count_matches_analytic_design_effect
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+======================= 13 passed in 1214.62s (0:20:14) =======================
+exit=0 start=10/29/2026 13:09:18 end=10/29/2026 13:29:34

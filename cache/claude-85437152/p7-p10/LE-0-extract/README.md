@@ -5,11 +5,15 @@ commit eca181b1c on claude/le1-le2). Plan: .cache/learning-design/PLAN.md LE1, L
 5, 7, 8, 12, 14, 18.
 
 ## Files here
-- mutations-run1.md / .log: 30 mutations + baseline on a scratch copy (mutroot/), Windows .venv.
-  29 KILLED; LM30 SURVIVED (test matched the field name "freeze" in a ValidationError) and
-  LM03-min SURVIVED (equivalent, see below).
+- mutations-run1.md / .log: 30 mutations + baseline on a scratch copy (mutroot/), Windows .venv:
+  28 KILLED, 2 SURVIVED: LM30 (the test matched the field name "freeze" in a ValidationError)
+  and LM03-min (equivalent, see below).
 - mutations-run2-freeze.md / .log: after commit a06a5a563 tightened the freeze tests: LM30
   KILLED, LM28 KILLED, LM03-min SURVIVED (equivalent).
+- Totals over the 30 unique round-1 mutants: 29 KILLED, 1 equivalent survivor (LM03-min).
+  Corrected in round 2 (review finding): the first text said "29 KILLED" for run 1 and the
+  PR body "31 mutants, 30 killed", which counted 31 outcomes for 30 mutants.
+- Round 2 (review findings, commits 352fd7a12..14a33ea01): see round2/README.md.
 - linux-legB-learn.log, linux-legA-learn.log: tests/unit/learn on the Linux runner, 204 passed
   each (pytest step 12.5 s leg B, 14.4 s leg A).
 - linux-legB-broad.log: tests/unit/learn + tests/architecture + tests/unit/scaffold/test_hypothesis.py.

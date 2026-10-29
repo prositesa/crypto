@@ -1,0 +1,1750 @@
+{
+ "head": "14a33ea0139ff8b4a16111559030986333b86222",
+ "baseline": {
+  "exit": 0,
+  "s": 31.4,
+  "tail": "........................................................................ [ 34%]\n........................................................................ [ 51%]\n........................................................................ [ 69%]\n........................................................................ [ 86%]\n........................................................                 [100%]\n416 passed in 30.32s"
+ },
+ "rows": [
+  {
+   "id": "LM05",
+   "category": "planned",
+   "title": "fixed-n LCB swapped in for the EB e-process",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:213: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 347 passed in 16.86s",
+   "s": 18.3
+  },
+  {
+   "id": "LM17",
+   "category": "planned",
+   "title": "EB sigma from the last 20 observations",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_predictable_lambda_matches_the_prefix_moments_after_it_leaves_its_cap",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:335: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_predictable_lambda_matches_the_prefix_moments_after_it_leaves_its_cap\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 360 passed in 16.98s",
+   "s": 18.4
+  },
+  {
+   "id": "LM20",
+   "category": "planned",
+   "title": "winsorisation removed from DecayedMoments",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 362 passed in 16.99s",
+   "s": 18.4
+  },
+  {
+   "id": "LE1-k",
+   "category": "planned",
+   "title": "CUSUM k sign flipped",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum",
+   "tail": "\nsrc\\trader_domain\\learn_seq.py:126: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 169 passed in 15.26s",
+   "s": 16.7
+  },
+  {
+   "id": "LE1-h",
+   "category": "planned",
+   "title": "h not from Siegmund (textbook h = 5)",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_registration_takes_h_from_siegmund_and_the_clip_from_the_class_c_ratio",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:345: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_registration_takes_h_from_siegmund_and_the_clip_from_the_class_c_ratio\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 361 passed in 13.83s",
+   "s": 15.3
+  },
+  {
+   "id": "LM08",
+   "category": "planned",
+   "title": "e-LOND discoveries D not counted",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_e_lond_exact_threshold_table_and_discovery_credit",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:246: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_e_lond_exact_threshold_table_and_discovery_credit\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 355 passed in 14.18s",
+   "s": 15.7
+  },
+  {
+   "id": "LE1-kish",
+   "category": "planned",
+   "title": "Kish weights ignored in n_eff",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 362 passed in 14.29s",
+   "s": 15.8
+  },
+  {
+   "id": "LE1-kish-w",
+   "category": "planned",
+   "title": "Kish weights ignored in DecayedMoments",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 362 passed in 14.10s",
+   "s": 15.7
+  },
+  {
+   "id": "LM20-clip",
+   "category": "planned",
+   "title": "CUSUM increment clip removed",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum",
+   "tail": "\nsrc\\trader_domain\\learn_seq.py:126: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 169 passed in 11.23s",
+   "s": 12.9
+  },
+  {
+   "id": "LE1-pen",
+   "category": "planned",
+   "title": "EB variance penalty dropped from log E",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_eb_e_process_is_nonnegative_for_every_bounded_prefix",
+   "tail": "\nsrc\\trader_domain\\learn_seq.py:240: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_eb_e_process_is_nonnegative_for_every_bounded_prefix\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 170 passed in 9.96s",
+   "s": 11.5
+  },
+  {
+   "id": "LE1-cs",
+   "category": "planned",
+   "title": "CS running intersection removed",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_predictable_lambda_adapts_from_the_prefix_and_cs_intersection_never_widens",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:166: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_predictable_lambda_adapts_from_the_prefix_and_cs_intersection_never_widens\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 344 passed in 12.58s",
+   "s": 14.1
+  },
+  {
+   "id": "LM02",
+   "category": "planned",
+   "title": "a multiplier above 1 (factor ceiling 1 -> 2)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_change_payloads_refuse_any_factor_above_the_class_c_ceiling_of_one[<lambda>0]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:723: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_change_payloads_refuse_any_factor_above_the_class_c_ceiling_of_one[<lambda>0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 67 passed in 1.75s",
+   "s": 3.2
+  },
+  {
+   "id": "LM03",
+   "category": "planned",
+   "title": "structural clamp removed (cell discrete-set check)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_bound_factors_take_only_their_discrete_values[<lambda>0]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:737: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_bound_factors_take_only_their_discrete_values[<lambda>0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 71 passed in 1.80s",
+   "s": 3.2
+  },
+  {
+   "id": "LM03-min",
+   "category": "planned",
+   "title": "m_learn_of defensive min() removed (expected equivalent)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "SURVIVED",
+   "first": "416 passed in 35.91s",
+   "tail": "........................................................................ [ 34%]\n........................................................................ [ 51%]\n........................................................................ [ 69%]\n........................................................................ [ 86%]\n........................................................                 [100%]\n416 passed in 35.91s",
+   "s": 37.7
+  },
+  {
+   "id": "LE2-bench",
+   "category": "planned",
+   "title": "a bench field accepted in TradeOutcome",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively",
+   "tail": "\ntests\\unit\\learn\\test_learn_properties_authority.py:108: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 162 passed in 5.15s",
+   "s": 6.6
+  },
+  {
+   "id": "LM26",
+   "category": "planned",
+   "title": "per-symbol LOOSEN accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:382: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 15 passed in 1.49s",
+   "s": 3.0
+  },
+  {
+   "id": "LM27",
+   "category": "planned",
+   "title": "direction-register miss treated as NEUTRAL",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:538: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 29 passed in 1.42s",
+   "s": 2.9
+  },
+  {
+   "id": "LE2-gate",
+   "category": "planned",
+   "title": "LOOSEN accepted without a gate reference",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:323: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 13 passed in 1.65s",
+   "s": 3.1
+  },
+  {
+   "id": "LM28",
+   "category": "planned",
+   "title": "HOLD lets NEUTRAL through",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_hold_allows_tighten_but_blocks_neutral",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:265: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_hold_allows_tighten_but_blocks_neutral\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 5 passed in 1.52s",
+   "s": 3.0
+  },
+  {
+   "id": "LM30",
+   "category": "planned",
+   "title": "unreadable freeze state treated as OFF",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes[None]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:252: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes[None]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 2 passed in 1.35s",
+   "s": 2.6
+  },
+  {
+   "id": "LE2-layer",
+   "category": "planned",
+   "title": "layer outside its payload accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:303: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 9 passed in 1.35s",
+   "s": 2.6
+  },
+  {
+   "id": "LE2-class",
+   "category": "planned",
+   "title": "declared direction trusted over computed",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:321: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 13 passed in 1.62s",
+   "s": 3.0
+  },
+  {
+   "id": "LE2-step",
+   "category": "planned",
+   "title": "20 percent relative step cap removed",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps[updates3]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:532: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps[updates3]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 26 passed in 1.55s",
+   "s": 2.8
+  },
+  {
+   "id": "LE2-absent",
+   "category": "planned",
+   "title": "unlisted symbol makes m_learn UNKNOWN again",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:758: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 75 passed in 1.61s",
+   "s": 3.1
+  },
+  {
+   "id": "LE2-expired",
+   "category": "planned",
+   "title": "expired throttle keeps its stored factor as old",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_an_expired_symbol_throttle_is_factor_one_and_a_new_one_is_a_tighten",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:482: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_an_expired_symbol_throttle_is_factor_one_and_a_new_one_is_a_tighten\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 21 passed in 1.51s",
+   "s": 3.0
+  },
+  {
+   "id": "LE2-delay",
+   "category": "planned",
+   "title": "shortfall delay sign flipped",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp[1-BINANCE_USDM-LONG]",
+   "tail": "\nsrc\\trader_domain\\learn_records.py:274: ValidationError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp[1-BINANCE_USDM-LONG]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 214 passed in 10.98s",
+   "s": 12.6
+  },
+  {
+   "id": "LR-11",
+   "category": "planned",
+   "title": "good-loss overrun allowance sign flipped",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_good_bad_loss_truth_table[score0-realised0-NORMAL_LOSS-False-GOOD_LOSS]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:341: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_good_bad_loss_truth_table[score0-realised0-NORMAL_LOSS-False-GOOD_LOSS]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 256 passed in 11.09s",
+   "s": 12.7
+  },
+  {
+   "id": "BASE-extra",
+   "category": "planned",
+   "title": "record base ignores unknown fields",
+   "file": "src/trader_domain/lab_vocab.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_closed_manifest_has_no_generic_config_or_hard_limit_slot",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:785: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_closed_manifest_has_no_generic_config_or_hard_limit_slot\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 81 passed in 1.60s",
+   "s": 2.9
+  },
+  {
+   "id": "BASE-bound",
+   "category": "planned",
+   "title": "derived decimal allocation bound off by one",
+   "file": "src/trader_domain/lab_vocab.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_record_base.py::test_derived_decimal_text_is_bounded_by_its_allocation_not_by_exchange_ranges",
+   "tail": "\ntests\\unit\\learn\\test_record_base.py:35: ValidationError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_record_base.py::test_derived_decimal_text_is_bounded_by_its_allocation_not_by_exchange_ranges\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 212 passed in 13.18s",
+   "s": 14.8
+  },
+  {
+   "id": "A01",
+   "category": "refusal",
+   "title": "human-restore exception granted to any proposer kind",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[CODE-UNDO-False]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:958: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[CODE-UNDO-False]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 91 passed in 1.66s",
+   "s": 3.0
+  },
+  {
+   "id": "A02",
+   "category": "refusal",
+   "title": "human-restore exception granted to any change kind",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[HUMAN-EFFECT-False]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:958: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_only_a_human_undo_or_restore_with_confirmation_skips_the_gate[HUMAN-EFFECT-False]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 89 passed in 1.62s",
+   "s": 3.0
+  },
+  {
+   "id": "A03",
+   "category": "ordering",
+   "title": "effect before the manifest's own time accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[effect-before-manifest]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:994: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[effect-before-manifest]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 96 passed in 1.66s",
+   "s": 3.0
+  },
+  {
+   "id": "A04",
+   "category": "ordering",
+   "title": "cooldown ending before the effect accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[cooldown-before-effect]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:994: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[cooldown-before-effect]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 97 passed in 2.15s",
+   "s": 3.8
+  },
+  {
+   "id": "A05",
+   "category": "ordering",
+   "title": "probation ending before the effect accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[probation-before-effect]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:994: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_candidate_clocks_are_ordered[probation-before-effect]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 98 passed in 2.02s",
+   "s": 3.5
+  },
+  {
+   "id": "A06",
+   "category": "boundary",
+   "title": "regime recovery may jump two levels (0 -> 1)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_regime_preference_moves_up_at_most_one_level",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1029: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_regime_preference_moves_up_at_most_one_level\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 99 passed in 1.69s",
+   "s": 3.0
+  },
+  {
+   "id": "A07",
+   "category": "boundary",
+   "title": "symbol throttle expiring AT the effect time accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_symbol_throttle_has_a_real_bounded_expiry[10]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:435: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_symbol_throttle_has_a_real_bounded_expiry[10]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 17 passed in 1.56s",
+   "s": 2.9
+  },
+  {
+   "id": "A08",
+   "category": "boundary",
+   "title": "symbol throttle of exactly 14 days refused",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_symbol_throttle_of_exactly_fourteen_days_is_allowed",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:696: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_symbol_throttle_of_exactly_fourteen_days_is_allowed\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 19 passed in 1.75s",
+   "s": 3.2
+  },
+  {
+   "id": "A09",
+   "category": "boundary",
+   "title": "same-expiry symbol tighten treated as shortened",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:692: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 15 passed in 1.79s",
+   "s": 3.1
+  },
+  {
+   "id": "A10",
+   "category": "boundary",
+   "title": "predicted frequency of exactly +50 percent refused",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_exact_twenty_percent_step_and_exact_fifty_percent_frequency_rise_are_allowed",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:593: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_exact_twenty_percent_step_and_exact_fifty_percent_frequency_rise_are_allowed\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 109 passed in 1.71s",
+   "s": 3.3
+  },
+  {
+   "id": "A11",
+   "category": "boundary",
+   "title": "step of exactly 20 percent relative refused",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_exact_twenty_percent_step_and_exact_fifty_percent_frequency_rise_are_allowed",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:584: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_exact_twenty_percent_step_and_exact_fifty_percent_frequency_rise_are_allowed\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 109 passed in 1.66s",
+   "s": 3.1
+  },
+  {
+   "id": "A12",
+   "category": "untrusted",
+   "title": "stale parameter old value accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_old_value_and_new_identity_bind_exactly[stale-old-value]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1140: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_old_value_and_new_identity_bind_exactly[stale-old-value]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 110 passed in 1.85s",
+   "s": 3.1
+  },
+  {
+   "id": "A13",
+   "category": "refusal",
+   "title": "new rule version id equal to the old accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_old_value_and_new_identity_bind_exactly[same-version-id]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1140: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_old_value_and_new_identity_bind_exactly[same-version-id]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 111 passed in 2.36s",
+   "s": 3.9
+  },
+  {
+   "id": "A14",
+   "category": "refusal",
+   "title": "new version label equal to the old accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_old_value_and_new_identity_bind_exactly[same-version-label]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1140: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_old_value_and_new_identity_bind_exactly[same-version-label]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 112 passed in 1.64s",
+   "s": 3.1
+  },
+  {
+   "id": "A15",
+   "category": "refusal",
+   "title": "a parameter step does not put the lineage on half-size probation",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_step_creates_a_distinct_version_and_half_size_probation",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:512: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_step_creates_a_distinct_version_and_half_size_probation\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 22 passed in 1.60s",
+   "s": 3.1
+  },
+  {
+   "id": "A16",
+   "category": "untrusted",
+   "title": "champion version of another lineage accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1430: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 147 passed in 2.48s",
+   "s": 3.9
+  },
+  {
+   "id": "A17",
+   "category": "untrusted",
+   "title": "multiplier query with a family other than the cell's accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_multiplier_query_cannot_borrow_another_familys_execution_factor",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1496: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_multiplier_query_cannot_borrow_another_familys_execution_factor\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 157 passed in 1.92s",
+   "s": 3.4
+  },
+  {
+   "id": "A18",
+   "category": "direction",
+   "title": "lowering a raise-TIGHTEN parameter classified TIGHTEN (not LOOSEN)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_direction_follows_its_registered_raise_direction[TIGHTEN-new1-LOOSEN]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1181: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_direction_follows_its_registered_raise_direction[TIGHTEN-new1-LOOSEN]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 117 passed in 1.68s",
+   "s": 3.1
+  },
+  {
+   "id": "A19",
+   "category": "direction",
+   "title": "lowering a NEUTRAL parameter classified TIGHTEN",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_direction_follows_its_registered_raise_direction[NEUTRAL-new5-NEUTRAL]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1181: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_direction_follows_its_registered_raise_direction[NEUTRAL-new5-NEUTRAL]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 121 passed in 1.72s",
+   "s": 3.1
+  },
+  {
+   "id": "A20",
+   "category": "refusal",
+   "title": "ParamSpec with MIXED direction accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_param_spec_refuses_mixed_direction_and_off_grid_values[updates0-single registered direction]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1210: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_param_spec_refuses_mixed_direction_and_off_grid_values[updates0-single registered direction]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 124 passed in 3.09s",
+   "s": 5.0
+  },
+  {
+   "id": "A21",
+   "category": "refusal",
+   "title": "ParamSpec default off its grid accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_param_spec_refuses_mixed_direction_and_off_grid_values[updates1-grid]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1210: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_param_spec_refuses_mixed_direction_and_off_grid_values[updates1-grid]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 125 passed in 2.04s",
+   "s": 3.6
+  },
+  {
+   "id": "A24",
+   "category": "refusal",
+   "title": "retired lineage resurrected by a state change",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[RETIRED-ACTIVE]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:628: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[RETIRED-ACTIVE]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 50 passed in 1.60s",
+   "s": 3.1
+  },
+  {
+   "id": "A25",
+   "category": "ordering",
+   "title": "unsorted symbol throttles accepted in a manifest",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-symbols]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1335: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-symbols]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 133 passed in 2.08s",
+   "s": 3.6
+  },
+  {
+   "id": "A26",
+   "category": "ordering",
+   "title": "symbol update stops sorting the throttle map",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_symbol_throttle_is_added_for_an_unlisted_symbol_in_canonical_order",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:839: ValidationError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_symbol_throttle_is_added_for_an_unlisted_symbol_in_canonical_order\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 20 passed in 2.20s",
+   "s": 4.1
+  },
+  {
+   "id": "A27",
+   "category": "untrusted",
+   "title": "duplicate manifest bindings accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[duplicate-symbol]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1335: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[duplicate-symbol]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 138 passed in 1.75s",
+   "s": 3.1
+  },
+  {
+   "id": "A28",
+   "category": "untrusted",
+   "title": "a manifest that names itself as parent accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[own-parent]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1335: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[own-parent]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 141 passed in 2.53s",
+   "s": 3.9
+  },
+  {
+   "id": "A29",
+   "category": "idempotence",
+   "title": "duplicate change ids in a manifest accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[repeated-change-id]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1335: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[repeated-change-id]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 142 passed in 2.66s",
+   "s": 4.0
+  },
+  {
+   "id": "A31",
+   "category": "untrusted",
+   "title": "evidence window end before start accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_evidence_snapshot_refuses_disordered_windows_bounds_and_reasons[updates0-window is ordered]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1459: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_evidence_snapshot_refuses_disordered_windows_bounds_and_reasons[updates0-window is ordered]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 148 passed in 1.78s",
+   "s": 3.1
+  },
+  {
+   "id": "A32",
+   "category": "untrusted",
+   "title": "AI proposal without provider/model/CLI/episode accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_proposer_provenance_is_complete_for_ai_and_absent_otherwise[AI-updates0-provenance]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1476: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_proposer_provenance_is_complete_for_ai_and_absent_otherwise[AI-updates0-provenance]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 152 passed in 1.91s",
+   "s": 3.4
+  },
+  {
+   "id": "A33",
+   "category": "untrusted",
+   "title": "stale cell factor old value accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_stale_or_absent_cell_state_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:687: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_stale_or_absent_cell_state_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 63 passed in 1.79s",
+   "s": 3.3
+  },
+  {
+   "id": "A34",
+   "category": "untrusted",
+   "title": "stale execution factor old value accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_stale_or_absent_execution_factor_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1061: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_stale_or_absent_execution_factor_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 101 passed in 1.87s",
+   "s": 3.4
+  },
+  {
+   "id": "A35",
+   "category": "untrusted",
+   "title": "stale reference slot old value accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_reference_slots_bind_their_exact_old_value[WEIGHTS-brain_weights_ref]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1102: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_reference_slots_bind_their_exact_old_value[WEIGHTS-brain_weights_ref]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 102 passed in 1.77s",
+   "s": 4.1
+  },
+  {
+   "id": "A36",
+   "category": "untrusted",
+   "title": "champion change from a non-incumbent old version accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1407: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 147 passed in 1.86s",
+   "s": 3.8
+  },
+  {
+   "id": "A37",
+   "category": "untrusted",
+   "title": "only-STATE-carries-states check removed from CellChange",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_only_a_state_change_carries_both_states[REGIME-ACTIVE-ACTIVE]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:665: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_only_a_state_change_carries_both_states[REGIME-ACTIVE-ACTIVE]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 59 passed in 1.81s",
+   "s": 3.7
+  },
+  {
+   "id": "A38",
+   "category": "untrusted",
+   "title": "challenger versions unsorted or repeated accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_challenger_lists_are_non_empty_sorted_and_distinct[versions1]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1341: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_challenger_lists_are_non_empty_sorted_and_distinct[versions1]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 144 passed in 1.83s",
+   "s": 3.3
+  },
+  {
+   "id": "V01",
+   "category": "untrusted",
+   "title": "ManifestView accepts a non-native book",
+   "file": "src/trader_domain/learn_view.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_view_needs_a_native_book_and_native_lookups",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1503: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_view_needs_a_native_book_and_native_lookups\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 158 passed in 2.51s",
+   "s": 4.1
+  },
+  {
+   "id": "R01",
+   "category": "boundary",
+   "title": "SLIPPAGE fires at exactly the allowed excess",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[slippage]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:585: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[slippage]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 274 passed in 14.07s",
+   "s": 16.1
+  },
+  {
+   "id": "R02",
+   "category": "boundary",
+   "title": "STOP_TOO_TIGHT fires at exactly stop_min_atr",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[stop-min]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:585: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[stop-min]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 276 passed in 11.54s",
+   "s": 13.0
+  },
+  {
+   "id": "R03",
+   "category": "boundary",
+   "title": "OVERTRADING fires at exactly the allowed excess",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[overtrading]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:585: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[overtrading]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 278 passed in 11.42s",
+   "s": 12.9
+  },
+  {
+   "id": "R04",
+   "category": "boundary",
+   "title": "LATE_ENTRY fires at exactly the allowed extension",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[late-entry]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:585: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[late-entry]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 275 passed in 12.67s",
+   "s": 14.5
+  },
+  {
+   "id": "R05",
+   "category": "boundary",
+   "title": "STOP_TOO_WIDE fires at exactly stop_max_atr",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[stop-max]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:585: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_c1_excess_thresholds_are_strict_at_their_exact_boundary[stop-max]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 277 passed in 11.48s",
+   "s": 13.0
+  },
+  {
+   "id": "R06",
+   "category": "refusal",
+   "title": "quality-flagged example may stay in learning",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[quality-flag]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:895: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[quality-flag]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 319 passed in 13.89s",
+   "s": 16.0
+  },
+  {
+   "id": "R07",
+   "category": "refusal",
+   "title": "FAIL/UNKNOWN dq verdict example may stay in learning",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[dq-fail]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:895: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[dq-fail]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 320 passed in 14.62s",
+   "s": 16.8
+  },
+  {
+   "id": "R08",
+   "category": "refusal",
+   "title": "missing fee facts example may stay in learning",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[no-fees]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:895: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[no-fees]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 322 passed in 15.44s",
+   "s": 17.0
+  },
+  {
+   "id": "R09",
+   "category": "refusal",
+   "title": "missing observed ledger example may stay in learning",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[no-ledger]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:895: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded[no-ledger]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 324 passed in 13.57s",
+   "s": 15.9
+  },
+  {
+   "id": "R10",
+   "category": "refusal",
+   "title": "automated example with both or neither plan ids accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_an_automated_example_names_exactly_one_plan[both]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:789: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_an_automated_example_names_exactly_one_plan[both]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 310 passed in 12.42s",
+   "s": 14.1
+  },
+  {
+   "id": "R11",
+   "category": "refusal",
+   "title": "multiplier chain without m_learn accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_the_multiplier_chain_records_m_learn_once[no-m_learn]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:823: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_the_multiplier_chain_records_m_learn_once[no-m_learn]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 314 passed in 11.94s",
+   "s": 13.6
+  },
+  {
+   "id": "R12",
+   "category": "refusal",
+   "title": "brain probability vector not summing to 100 accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_brain_probability_vector_is_complete_and_sums_to_one_hundred[sum-110]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:835: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_brain_probability_vector_is_complete_and_sums_to_one_hundred[sum-110]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 316 passed in 12.09s",
+   "s": 14.1
+  },
+  {
+   "id": "R13",
+   "category": "refusal",
+   "title": "a brain role repeated in one example accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_brain_role_occurs_once_per_example",
+   "tail": "\ntests\\unit\\learn\\test_records.py:848: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_brain_role_occurs_once_per_example\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 318 passed in 13.65s",
+   "s": 15.4
+  },
+  {
+   "id": "R14",
+   "category": "untrusted",
+   "title": "frozen plan entry/stop not bound to the shortfall input",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_the_frozen_plan_entry_and_stop_bind_the_shortfall_risk[planned_entry-value0]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:769: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_the_frozen_plan_entry_and_stop_bind_the_shortfall_risk[planned_entry-value0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 307 passed in 13.42s",
+   "s": 15.1
+  },
+  {
+   "id": "R15",
+   "category": "untrusted",
+   "title": "recorded shortfall not bound to its execution inputs",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_the_recorded_shortfall_binds_its_execution_inputs",
+   "tail": "\ntests\\unit\\learn\\test_records.py:761: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_the_recorded_shortfall_binds_its_execution_inputs\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 306 passed in 13.27s",
+   "s": 15.2
+  },
+  {
+   "id": "R16",
+   "category": "untrusted",
+   "title": "instrument margin model / side not bound to the execution",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution",
+   "tail": "\ntests\\unit\\learn\\test_records.py:775: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 309 passed in 12.13s",
+   "s": 13.7
+  },
+  {
+   "id": "R17",
+   "category": "refusal",
+   "title": "long with stop above entry accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates2-long planned stop is on the loss side]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:673: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates2-long planned stop is on the loss side]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 298 passed in 15.40s",
+   "s": 17.0
+  },
+  {
+   "id": "R18",
+   "category": "refusal",
+   "title": "linear contract multiplier other than one accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates3-multiplier one]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:673: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates3-multiplier one]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 299 passed in 12.88s",
+   "s": 14.6
+  },
+  {
+   "id": "R19",
+   "category": "untrusted",
+   "title": "non-normalized ExactRatio accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_exact_ratio_is_normalized_with_a_positive_bounded_denominator[2-4-normalized]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:640: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_exact_ratio_is_normalized_with_a_positive_bounded_denominator[2-4-normalized]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 285 passed in 13.44s",
+   "s": 15.2
+  },
+  {
+   "id": "R20",
+   "category": "untrusted",
+   "title": "Shortfall with economic net not equal to its terms accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates0-exact component sum]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:657: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates0-exact component sum]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 289 passed in 11.11s",
+   "s": 13.1
+  },
+  {
+   "id": "R21",
+   "category": "untrusted",
+   "title": "Shortfall settlement difference not checked",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates2-observed ledger]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:657: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates2-observed ledger]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 291 passed in 12.47s",
+   "s": 13.9
+  },
+  {
+   "id": "R22",
+   "category": "untrusted",
+   "title": "expected regime UNKNOWN scored as WRONG_REGIME",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_an_unknown_regime_is_unknown_never_a_wrong_regime[changes0]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:598: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_an_unknown_regime_is_unknown_never_a_wrong_regime[changes0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 279 passed in 13.48s",
+   "s": 15.0
+  },
+  {
+   "id": "R23",
+   "category": "untrusted",
+   "title": "observed regime UNKNOWN scored as WRONG_REGIME",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_an_unknown_regime_is_unknown_never_a_wrong_regime[changes1]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:598: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_an_unknown_regime_is_unknown_never_a_wrong_regime[changes1]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 280 passed in 15.52s",
+   "s": 17.2
+  },
+  {
+   "id": "R24",
+   "category": "refusal",
+   "title": "autopsy policy with stop_min > stop_max accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_autopsy_policy_refuses_a_reversed_stop_interval_and_repeated_causes[updates0-stop interval is ordered]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:621: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_autopsy_policy_refuses_a_reversed_stop_interval_and_repeated_causes[updates0-stop interval is ordered]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 283 passed in 11.43s",
+   "s": 12.9
+  },
+  {
+   "id": "R25",
+   "category": "refusal",
+   "title": "short with stop below entry accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates0-LONG or SHORT]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:675: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates0-LONG or SHORT]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 296 passed in 11.97s",
+   "s": 13.5
+  },
+  {
+   "id": "S01",
+   "category": "boundary",
+   "title": "design effect floor at 1 removed",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_design_effect_and_hac_factor_are_floored_at_one",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:203: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_design_effect_and_hac_factor_are_floored_at_one\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 385 passed in 15.39s",
+   "s": 17.3
+  },
+  {
+   "id": "S02",
+   "category": "boundary",
+   "title": "HAC factor floor at 1 removed",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_design_effect_and_hac_factor_are_floored_at_one",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:205: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_design_effect_and_hac_factor_are_floored_at_one\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 385 passed in 14.89s",
+   "s": 16.3
+  },
+  {
+   "id": "S03",
+   "category": "boundary",
+   "title": "DL n0 lower clamp removed",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_dersimonian_laird_prior_is_clamped_to_its_explicit_bounds",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:225: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_dersimonian_laird_prior_is_clamped_to_its_explicit_bounds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 386 passed in 13.57s",
+   "s": 15.0
+  },
+  {
+   "id": "S04",
+   "category": "boundary",
+   "title": "DL n0 upper clamp removed for tau > 0",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_dersimonian_laird_prior_is_clamped_to_its_explicit_bounds",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:226: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_dersimonian_laird_prior_is_clamped_to_its_explicit_bounds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 386 passed in 14.03s",
+   "s": 15.5
+  },
+  {
+   "id": "S05",
+   "category": "untrusted",
+   "title": "DL non-positive cell variance no longer falls back",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_a_nonpositive_cell_variance_falls_back_to_the_explicit_default",
+   "tail": "\nsrc\\trader_domain\\learn_stats.py:348: DivisionByZero\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_a_nonpositive_cell_variance_falls_back_to_the_explicit_default\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 387 passed in 14.21s",
+   "s": 16.0
+  },
+  {
+   "id": "S06",
+   "category": "boundary",
+   "title": "window eviction includes the exact window edge",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 362 passed in 12.03s",
+   "s": 13.5
+  },
+  {
+   "id": "S07",
+   "category": "boundary",
+   "title": "capacity check ignores an oldest item exactly at the window edge",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_window_capacity_counts_an_item_exactly_at_the_window_edge",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:249: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_window_capacity_counts_an_item_exactly_at_the_window_edge\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 388 passed in 14.30s",
+   "s": 15.8
+  },
+  {
+   "id": "S08",
+   "category": "ordering",
+   "title": "exchange time regression in advance() accepted",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_exchange_time_cannot_regress - Fa...",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:259: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_exchange_time_cannot_regress - Fa...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 389 passed in 13.38s",
+   "s": 15.0
+  },
+  {
+   "id": "S09",
+   "category": "untrusted",
+   "title": "negative Kish weights accepted",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_negative_kish_weights_and_impossible_wilson_counts_are_refused",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:267: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_negative_kish_weights_and_impossible_wilson_counts_are_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 390 passed in 13.85s",
+   "s": 15.3
+  },
+  {
+   "id": "S10",
+   "category": "untrusted",
+   "title": "normal_cdf tails swapped (untested public function)",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_normal_cdf_matches_independent_published_values[z1-expected1]",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:294: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_normal_cdf_matches_independent_published_values[z1-expected1]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 392 passed in 13.92s",
+   "s": 15.5
+  },
+  {
+   "id": "S11",
+   "category": "untrusted",
+   "title": "Wilson successes > total accepted",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_negative_kish_weights_and_impossible_wilson_counts_are_refused",
+   "tail": "\nsrc\\trader_domain\\learn_stats.py:409: InvalidOperation\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_negative_kish_weights_and_impossible_wilson_counts_are_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 390 passed in 16.02s",
+   "s": 17.7
+  },
+  {
+   "id": "S12",
+   "category": "ordering",
+   "title": "long window starts decaying (all-history window)",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 362 passed in 11.95s",
+   "s": 13.4
+  },
+  {
+   "id": "Q01",
+   "category": "boundary",
+   "title": "CUSUM alarms at score == h",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_the_cusum_alarms_only_strictly_above_h",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:100: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_the_cusum_alarms_only_strictly_above_h\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 339 passed in 12.12s",
+   "s": 13.7
+  },
+  {
+   "id": "Q02",
+   "category": "untrusted",
+   "title": "CUSUM clipped-increment state bound removed",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:91: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 338 passed in 11.19s",
+   "s": 12.6
+  },
+  {
+   "id": "Q03",
+   "category": "untrusted",
+   "title": "EB log-e equation check removed (nonzero observations)",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:183: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 346 passed in 13.99s",
+   "s": 15.7
+  },
+  {
+   "id": "Q04",
+   "category": "boundary",
+   "title": "CUSUM sigma_ref floor 0.5R removed at registration",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_registration_floors_sigma_ref_at_half_r",
+   "tail": "\nsrc\\trader_domain\\learn_seq.py:114: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_registration_floors_sigma_ref_at_half_r\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 340 passed in 12.69s",
+   "s": 14.3
+  },
+  {
+   "id": "Q05",
+   "category": "refusal",
+   "title": "infeasible ARL0 target accepted by h_for_arl0",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_an_infeasible_arl0_target_or_reference_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:119: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_an_infeasible_arl0_target_or_reference_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 341 passed in 11.76s",
+   "s": 13.1
+  },
+  {
+   "id": "Q06",
+   "category": "boundary",
+   "title": "e-LOND threshold rounded down (overspends alpha)",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 362 passed in 11.92s",
+   "s": 13.3
+  },
+  {
+   "id": "Q07",
+   "category": "untrusted",
+   "title": "EB bounded-sum state checks removed",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:192: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 346 passed in 14.53s",
+   "s": 16.5
+  },
+  {
+   "id": "Q08",
+   "category": "untrusted",
+   "title": "upper CUSUM uses mu_ref instead of mu_bad as reference",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 362 passed in 14.43s",
+   "s": 15.8
+  },
+  {
+   "id": "Q09",
+   "category": "untrusted",
+   "title": "mixture n_needed with sd 0 no longer unknown",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_mixture_need_is_unknown_without_variance_edge_or_search_room",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:273: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_mixture_need_is_unknown_without_variance_edge_or_search_room\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 358 passed in 12.22s",
+   "s": 13.7
+  },
+  {
+   "id": "Q10",
+   "category": "boundary",
+   "title": "EB crossed uses strict inequality (expected near-equivalent)",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:213: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 347 passed in 12.68s",
+   "s": 14.3
+  },
+  {
+   "id": "Q11",
+   "category": "boundary",
+   "title": "increment clip band floored at h = 15 (only the THROTTLE h is tested)",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum",
+   "tail": "\nsrc\\trader_domain\\learn_seq.py:126: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_any_clipped_design_cusum\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 169 passed in 11.50s",
+   "s": 13.6
+  },
+  {
+   "id": "S13",
+   "category": "ordering",
+   "title": "batch build sorts by time only, not by (time, source)",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_equal_timestamp_batch_is_order_invariant_after_canonical_source_sort",
+   "tail": "\nsrc\\trader_domain\\learn_stats.py:227: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_equal_timestamp_batch_is_order_invariant_after_canonical_source_sort\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 168 passed in 6.45s",
+   "s": 8.0
+  },
+  {
+   "id": "N01",
+   "category": "5.4",
+   "title": "THROTTLED->ACTIVE row removed",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[THROTTLED-ACTIVE-LOOSEN]",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:649: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[THROTTLED-ACTIVE-LOOSEN]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 33 passed in 1.49s",
+   "s": 2.9
+  },
+  {
+   "id": "N02",
+   "category": "5.4",
+   "title": "OFF->THROTTLED added as a TIGHTEN row",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[OFF-THROTTLED]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:619: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[OFF-THROTTLED]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 46 passed in 1.76s",
+   "s": 3.3
+  },
+  {
+   "id": "N03",
+   "category": "5.4",
+   "title": "OFF->PROBATION labelled TIGHTEN (recovery without a gate)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[OFF-PROBATION-LOOSEN]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:595: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[OFF-PROBATION-LOOSEN]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 36 passed in 1.90s",
+   "s": 3.8
+  },
+  {
+   "id": "N04",
+   "category": "5.4",
+   "title": "ACTIVE->THROTTLED labelled LOOSEN (TIGHTEN delayed)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_tighten_candidate_journal_bindings_and_input_immutability",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:802: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_tighten_candidate_journal_bindings_and_input_immutability\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 1.57s",
+   "s": 3.0
+  },
+  {
+   "id": "N05",
+   "category": "5.4",
+   "title": "unlisted state pair classified NEUTRAL",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[ACTIVE-ACTIVE]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:619: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[ACTIVE-ACTIVE]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 41 passed in 1.69s",
+   "s": 3.2
+  },
+  {
+   "id": "N06",
+   "category": "5.4",
+   "title": "apply_change accepts any state pair",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[ACTIVE-ACTIVE]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:628: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_move_outside_plan_5_4_is_loosen_and_refused_even_with_a_gate[ACTIVE-ACTIVE]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 41 passed in 1.86s",
+   "s": 3.6
+  },
+  {
+   "id": "N07",
+   "category": "5.4",
+   "title": "a state change may carry factors of other states",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_state_change_carries_the_exact_factors_of_its_states[old0-new0-ACTIVE-THROTTLED]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:647: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_state_change_carries_the_exact_factors_of_its_states[old0-new0-ACTIVE-THROTTLED]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 56 passed in 2.27s",
+   "s": 4.2
+  },
+  {
+   "id": "N08",
+   "category": "5.4",
+   "title": "PROBATION->RETIRED row removed",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[PROBATION-RETIRED-TIGHTEN]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:595: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[PROBATION-RETIRED-TIGHTEN]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 40 passed in 1.57s",
+   "s": 3.3
+  },
+  {
+   "id": "N09",
+   "category": "5.4",
+   "title": "stored state not compared (only the factor)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_stale_or_absent_cell_state_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:685: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_stale_or_absent_cell_state_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 63 passed in 1.86s",
+   "s": 3.4
+  },
+  {
+   "id": "N10",
+   "category": "L7",
+   "title": "shortening judged against any stored entry (in-force ignored)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_stored_factor_one_entry_is_no_throttle_and_cannot_be_shortened",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:692: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_stored_factor_one_entry_is_no_throttle_and_cannot_be_shortened\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 16 passed in 1.54s",
+   "s": 3.2
+  },
+  {
+   "id": "N10",
+   "category": "planned",
+   "title": "manual trades not forced out of learning",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_manual_and_missing_quality_still_record_everything_but_are_excluded",
+   "tail": "\ntests\\unit\\learn\\test_records.py:501: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_manual_and_missing_quality_still_record_everything_but_are_excluded\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 267 passed in 10.66s",
+   "s": 12.3
+  },
+  {
+   "id": "N11",
+   "category": "L9",
+   "title": "promoted challenger kept in the challenger list",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_promoted_challenger_leaves_its_lineage_challenger_list",
+   "tail": "\nsrc\\trader_domain\\learn_adapt.py:838: ValidationError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_promoted_challenger_leaves_its_lineage_challenger_list\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 146 passed in 2.63s",
+   "s": 4.4
+  },
+  {
+   "id": "N12",
+   "category": "L9",
+   "title": "the whole lineage challenger list dropped on promotion",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_promoted_challenger_leaves_its_lineage_challenger_list",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_promoted_challenger_leaves_its_lineage_challenger_list\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 146 passed in 1.91s",
+   "s": 3.5
+  },
+  {
+   "id": "N13",
+   "category": "L9",
+   "title": "an empty challenger list accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_challenger_lists_are_non_empty_sorted_and_distinct[versions0]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1341: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_challenger_lists_are_non_empty_sorted_and_distinct[versions0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 143 passed in 3.00s",
+   "s": 4.9
+  },
+  {
+   "id": "N14",
+   "category": "L9",
+   "title": "another lineage's challenger list edited on promotion",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_promoted_challenger_leaves_its_lineage_challenger_list",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1384: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_promoted_challenger_leaves_its_lineage_challenger_list\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 146 passed in 1.91s",
+   "s": 3.6
+  },
+  {
+   "id": "N15",
+   "category": "refusal",
+   "title": "MINOR version without a parent accepted (R-A14)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_rule_version_refuses_unbound_or_repeated_identities[updates0-names its parent]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1241: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_rule_version_refuses_unbound_or_repeated_identities[updates0-names its parent]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 128 passed in 3.05s",
+   "s": 4.9
+  },
+  {
+   "id": "N16",
+   "category": "refusal",
+   "title": "rule version may parent itself",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_rule_version_refuses_unbound_or_repeated_identities[updates1-cannot parent itself]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1241: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_rule_version_refuses_unbound_or_repeated_identities[updates1-cannot parent itself]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 129 passed in 2.30s",
+   "s": 4.3
+  },
+  {
+   "id": "N17",
+   "category": "refusal",
+   "title": "repeated supported regimes accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_rule_version_refuses_unbound_or_repeated_identities[updates4-occur once]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1241: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_rule_version_refuses_unbound_or_repeated_identities[updates4-occur once]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 132 passed in 1.95s",
+   "s": 3.6
+  },
+  {
+   "id": "N18",
+   "category": "refusal",
+   "title": "CODE/HUMAN may carry AI provenance",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_proposer_provenance_is_complete_for_ai_and_absent_otherwise[CODE-updates2-impersonate]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1476: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_proposer_provenance_is_complete_for_ai_and_absent_otherwise[CODE-updates2-impersonate]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 154 passed in 2.02s",
+   "s": 3.5
+  },
+  {
+   "id": "N19",
+   "category": "refusal",
+   "title": "evidence CS bounds reversed accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_evidence_snapshot_refuses_disordered_windows_bounds_and_reasons[updates1-bounds are ordered]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1459: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_evidence_snapshot_refuses_disordered_windows_bounds_and_reasons[updates1-bounds are ordered]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 149 passed in 2.44s",
+   "s": 4.0
+  },
+  {
+   "id": "N20",
+   "category": "refusal",
+   "title": "excluded counts unsorted accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_evidence_snapshot_refuses_disordered_windows_bounds_and_reasons[updates2-distinct sorted]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1459: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_evidence_snapshot_refuses_disordered_windows_bounds_and_reasons[updates2-distinct sorted]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 150 passed in 1.93s",
+   "s": 3.7
+  },
+  {
+   "id": "N21",
+   "category": "ordering",
+   "title": "unsorted cells accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-cells]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1335: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-cells]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 134 passed in 1.96s",
+   "s": 3.4
+  },
+  {
+   "id": "N22",
+   "category": "ordering",
+   "title": "unsorted champions accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-champions]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1335: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-champions]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 135 passed in 2.46s",
+   "s": 4.2
+  },
+  {
+   "id": "N23",
+   "category": "ordering",
+   "title": "unsorted exec bindings accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-exec]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1335: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_manifest_bindings_are_distinct_canonical_and_acyclic[unsorted-exec]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 136 passed in 1.79s",
+   "s": 3.3
+  },
+  {
+   "id": "N24",
+   "category": "refusal",
+   "title": "HOLD lets a gated LOOSEN through",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[THROTTLED-ACTIVE-LOOSEN]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:603: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_every_plan_5_4_transition_applies_with_its_direction[THROTTLED-ACTIVE-LOOSEN]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 33 passed in 1.59s",
+   "s": 3.3
+  },
+  {
+   "id": "N25",
+   "category": "refusal",
+   "title": "duplicate version suppliers accepted for a parameter step",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_spec_and_version_suppliers_have_unique_identities",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1161: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_spec_and_version_suppliers_have_unique_identities\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 115 passed in 2.35s",
+   "s": 4.1
+  },
+  {
+   "id": "N26",
+   "category": "refusal",
+   "title": "duplicate version suppliers accepted for a champion change",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1411: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_champion_change_names_the_actual_incumbent_and_its_own_lineage\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 147 passed in 1.90s",
+   "s": 3.6
+  },
+  {
+   "id": "N27",
+   "category": "refusal",
+   "title": "a reference slot other than CHAMPION may name a lineage",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_only_a_champion_reference_is_lineage_scoped[CHAMPION-None]",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1110: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_only_a_champion_reference_is_lineage_scoped[CHAMPION-None]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 106 passed in 2.43s",
+   "s": 4.2
+  },
+  {
+   "id": "N28",
+   "category": "refusal",
+   "title": "foreign register values accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_classifier_refuses_foreign_register_values_and_payloads",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1482: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_classifier_refuses_foreign_register_values_and_payloads\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 156 passed in 2.84s",
+   "s": 4.5
+  },
+  {
+   "id": "N29",
+   "category": "refusal",
+   "title": "one-sided frequency prediction accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_a_one_sided_frequency_prediction_is_incomplete",
+   "tail": "\ntests\\unit\\learn\\test_adapt.py:1148: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_a_one_sided_frequency_prediction_is_incomplete\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 114 passed in 1.85s",
+   "s": 3.6
+  },
+  {
+   "id": "N30",
+   "category": "refusal",
+   "title": "absent cell binding passes (only stale checked)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "first": "ERROR tests/unit/learn/test_adapt.py",
+   "tail": "E          ^\nE   SyntaxError: '(' was never closed\n=========================== short test summary info ===========================\nERROR tests/unit/learn/test_adapt.py\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 error in 0.67s",
+   "s": 1.9
+  },
+  {
+   "id": "N31",
+   "category": "VWAP",
+   "title": "recorded VWAPs not bound to the legs",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[entry_vwap-value0]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:723: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[entry_vwap-value0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 302 passed in 17.56s",
+   "s": 19.2
+  },
+  {
+   "id": "N32",
+   "category": "VWAP",
+   "title": "inverse VWAP taken as the arithmetic mean",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_vwaps_are_the_exact_fills_of_the_legs_linear_and_inverse",
+   "tail": "\ntests\\unit\\learn\\test_records.py:694: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_vwaps_are_the_exact_fills_of_the_legs_linear_and_inverse\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 301 passed in 13.63s",
+   "s": 15.3
+  },
+  {
+   "id": "N33",
+   "category": "VWAP",
+   "title": "exit VWAP not checked",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[exit_vwap-value1]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:723: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_vwap_that_contradicts_the_recorded_legs_is_refused[exit_vwap-value1]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 303 passed in 13.68s",
+   "s": 15.3
+  },
+  {
+   "id": "N34",
+   "category": "VWAP",
+   "title": "empty-leg VWAP not refused explicitly",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_vwaps_are_the_exact_fills_of_the_legs_linear_and_inverse",
+   "tail": "\nC:\\Python314\\Lib\\fractions.py:847: ZeroDivisionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_vwaps_are_the_exact_fills_of_the_legs_linear_and_inverse\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 301 passed in 14.23s",
+   "s": 15.9
+  },
+  {
+   "id": "N35",
+   "category": "refusal",
+   "title": "risk unit positivity not checked in Shortfall",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates4-risk unit is positive]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:657: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates4-risk unit is positive]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 293 passed in 16.40s",
+   "s": 18.6
+  },
+  {
+   "id": "N36",
+   "category": "refusal",
+   "title": "economic net present with missing cash accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates5-missing cash facts]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:657: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates5-missing cash facts]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 294 passed in 15.21s",
+   "s": 16.9
+  },
+  {
+   "id": "N37",
+   "category": "refusal",
+   "title": "display residual not checked",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates1-display residual]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:657: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates1-display residual]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 290 passed in 13.45s",
+   "s": 15.2
+  },
+  {
+   "id": "N38",
+   "category": "refusal",
+   "title": "settlement difference without both nets accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates6-settlement difference requires both]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:657: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_forged_shortfall_record_is_refused[updates6-settlement difference requires both]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 295 passed in 13.19s",
+   "s": 14.7
+  },
+  {
+   "id": "N39",
+   "category": "refusal",
+   "title": "FLAT shortfall accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates0-LONG or SHORT]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:673: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates0-LONG or SHORT]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 296 passed in 17.33s",
+   "s": 19.7
+  },
+  {
+   "id": "N40",
+   "category": "refusal",
+   "title": "zero planned risk accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates1-risk unit must be positive]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:673: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_and_linear_multipliers[updates1-risk unit must be positive]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 297 passed in 14.07s",
+   "s": 15.7
+  },
+  {
+   "id": "N41",
+   "category": "refusal",
+   "title": "repeated good-loss causes accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_autopsy_policy_refuses_a_reversed_stop_interval_and_repeated_causes[updates1-occur once]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:621: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_autopsy_policy_refuses_a_reversed_stop_interval_and_repeated_causes[updates1-occur once]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 284 passed in 14.37s",
+   "s": 15.8
+  },
+  {
+   "id": "N42",
+   "category": "refusal",
+   "title": "C1 report catalogue order not checked",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_c1_report_covers_the_exact_ordered_catalogue",
+   "tail": "\ntests\\unit\\learn\\test_records.py:605: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_c1_report_covers_the_exact_ordered_catalogue\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 282 passed in 14.10s",
+   "s": 15.9
+  },
+  {
+   "id": "N43",
+   "category": "refusal",
+   "title": "trade identity venue not checked",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_trade_identity_has_its_actual_venue_and_a_direction[updates1-actual venue]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:807: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_trade_identity_has_its_actual_venue_and_a_direction[updates1-actual venue]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 313 passed in 12.63s",
+   "s": 14.5
+  },
+  {
+   "id": "N44",
+   "category": "refusal",
+   "title": "incomplete probability vector accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_a_brain_probability_vector_is_complete_and_sums_to_one_hundred[incomplete]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:835: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_a_brain_probability_vector_is_complete_and_sums_to_one_hundred[incomplete]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 317 passed in 18.55s",
+   "s": 20.9
+  },
+  {
+   "id": "N45",
+   "category": "refusal",
+   "title": "repeated multiplier names accepted",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_the_multiplier_chain_records_m_learn_once[repeated-key]",
+   "tail": "\ntests\\unit\\learn\\test_records.py:823: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_the_multiplier_chain_records_m_learn_once[repeated-key]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 315 passed in 14.34s",
+   "s": 16.0
+  },
+  {
+   "id": "N46",
+   "category": "refusal",
+   "title": "exact ratio integer bound removed",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_exact_ratio_is_normalized_with_a_positive_bounded_denominator[2181496271238831858925968489467565724896528323992465384863665572379442663698238590432528469050403974447914583592",
+   "tail": "\ntests\\unit\\learn\\test_records.py:640: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_exact_ratio_is_normalized_with_a_positive_bounded_denominator[2181496271238831858925968489467565724896528323992465384863665572379442663698238590432528469050403974447914583592314050546219741640354368127221959530155109598157812597684385979077219650456096410319393703227183276393543773085218649120242581107803772602035800505071599834400020159200053071673601810595611761904701003260390951307822010624729120029694852070587102491687857837505537392558688176111235031388699890813355650281629801232211840512877009156026652987131672094484814764885624490263035515038329798452731487444864554736150055255766090413003585523401891398336994515759367703474099993801922241031310100231122542982985030684211497933259094065572643011461656860443329940648792277270503252819032336010855246871992617843382892362374812790621330809771478869665754856334814990741987023737512719940780234043647233498917241939714012527224165413430816314133150274562054044621855129820553518321041756609264822098729137509841934645964918369526854767580544896876037053955529882145431223160869381654918679983922828485482821198234852121112967527512629055222725317256766737242315987276041757075351090673579831388468867911332630140174427070940511340624008261450991669016714879307657872154161957101157825935814705560109871243122181591690345908231945854959755055477120016408237117860009555497455523707627020987681163723197304423211920616712811883642379428075737452438962997455207307232597712349644826066970877570648049502838834366024562156419458607074745609148744190457407245552727890581739612516844710297015142079238774899259733616377539325631556306158786358186287296681523477163639126005988845581509910122577636616860159297386464358317531836071130432314230805984240552311215746215874954933683056725975417398900304062463725188406171387677889314122692473408468053642205917909902394174153092373245592589072903241513018702037812047547643079065552417353957179463932660617786609330338872370156701283136673889060102874982622597668734530477190809808546911857447899050454369234808735709509220948754039536051153211762076154541415435884443954180770877171688190984232199705077807949311407887946172181861193926721535059929876829196371411927509122994711655627247666577812618008576034642849617327925342667056018465516701746119228237447562844202920397231494773710193792178378360882679117049645735082226425277587351135300680725940063860046795656930637094476488464056030379379320837645952001630875221304508540327191301750867702294246428454533210807163562938181613152937901175323994373011330951431585792-1-allocation bound]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 288 passed in 13.86s",
+   "s": 15.5
+  },
+  {
+   "id": "N47",
+   "category": "refusal",
+   "title": "TrainingExample instrument margin model unbound (side kept)",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution",
+   "tail": "\ntests\\unit\\learn\\test_records.py:778: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_the_identity_side_and_instrument_bind_the_execution\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 309 passed in 12.75s",
+   "s": 14.3
+  },
+  {
+   "id": "N48",
+   "category": "refusal",
+   "title": "native CUSUM state with sigma_ref below 0.5 accepted",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:93: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 338 passed in 17.42s",
+   "s": 19.2
+  },
+  {
+   "id": "N49",
+   "category": "refusal",
+   "title": "EB sum_x above the observation count accepted",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:194: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_tampered_eb_state_after_observations_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 346 passed in 17.80s",
+   "s": 19.4
+  },
+  {
+   "id": "N50",
+   "category": "refusal",
+   "title": "mixture search bound below one accepted",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_mixture_need_is_unknown_without_variance_edge_or_search_room",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:278: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_mixture_need_is_unknown_without_variance_edge_or_search_room\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 358 passed in 18.72s",
+   "s": 20.5
+  },
+  {
+   "id": "N51",
+   "category": "refusal",
+   "title": "negative CUSUM threshold accepted by siegmund_arl",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_an_infeasible_arl0_target_or_reference_is_refused",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:123: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_an_infeasible_arl0_target_or_reference_is_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 341 passed in 11.58s",
+   "s": 13.3
+  },
+  {
+   "id": "N52",
+   "category": "refusal",
+   "title": "EB test level outside (0, 1) accepted",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:217: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_log_e_exactly_at_ln_one_over_alpha_crosses\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 347 passed in 15.30s",
+   "s": 17.0
+  },
+  {
+   "id": "N53",
+   "category": "refusal",
+   "title": "equal CUSUM means accepted at registration",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_seq.py::test_registration_floors_sigma_ref_at_half_r",
+   "tail": "\ntests\\unit\\learn\\test_seq.py:111: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_registration_floors_sigma_ref_at_half_r\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 340 passed in 16.31s",
+   "s": 17.9
+  },
+  {
+   "id": "N54",
+   "category": "refusal",
+   "title": "cluster labels need not match the observations",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_design_effect_and_hac_factor_are_floored_at_one",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:207: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_design_effect_and_hac_factor_are_floored_at_one\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 385 passed in 18.78s",
+   "s": 21.0
+  },
+  {
+   "id": "N55",
+   "category": "refusal",
+   "title": "DL prior bounds not checked",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_a_nonpositive_cell_variance_falls_back_to_the_explicit_default",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:239: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_a_nonpositive_cell_variance_falls_back_to_the_explicit_default\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 387 passed in 12.95s",
+   "s": 14.5
+  },
+  {
+   "id": "N56",
+   "category": "refusal",
+   "title": "Wilson z <= 0 accepted",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_stats.py::test_negative_kish_weights_and_impossible_wilson_counts_are_refused",
+   "tail": "\ntests\\unit\\learn\\test_stats.py:271: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_stats.py::test_negative_kish_weights_and_impossible_wilson_counts_are_refused\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 390 passed in 15.57s",
+   "s": 17.3
+  },
+  {
+   "id": "N57",
+   "category": "profile",
+   "title": "world sizes read only the environment variable (round-1 rule)",
+   "file": "tests/unit/learn/support/sizes.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors",
+   "tail": "\ntests\\unit\\learn\\test_worlds.py:146: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 415 passed in 46.85s",
+   "s": 48.5
+  },
+  {
+   "id": "N58",
+   "category": "static",
+   "title": "the clock module dropped from the static rule",
+   "file": "tests/unit/learn/test_learn_static.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_static.py::test_a_planted_violation_is_found[from time import monotonic_ns\\n-LRN-1]",
+   "tail": "\ntests\\unit\\learn\\test_learn_static.py:96: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_static.py::test_a_planted_violation_is_found[from time import monotonic_ns\\n-LRN-1]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 181 passed in 16.73s",
+   "s": 19.2
+  },
+  {
+   "id": "N59",
+   "category": "static",
+   "title": "float names no longer refused",
+   "file": "tests/unit/learn/test_learn_static.py",
+   "result": "KILLED",
+   "first": "FAILED tests/unit/learn/test_learn_static.py::test_a_planted_violation_is_found[x = float(y)\\n-LRN-2]",
+   "tail": "\ntests\\unit\\learn\\test_learn_static.py:96: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_static.py::test_a_planted_violation_is_found[x = float(y)\\n-LRN-2]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 189 passed in 10.22s",
+   "s": 11.7
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I",
+      "src/trader/risk/engine.py",
+      "src/trader/risk/stage_a.py",
+      "src/trader/risk/durable_state.py",
+      "tests/unit/risk/test_paper_native_engine_context.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "format",
+      "--no-cache",
+      "src/trader/risk/engine.py",
+      "src/trader/risk/stage_a.py",
+      "src/trader/risk/durable_state.py",
+      "tests/unit/risk/test_paper_native_engine_context.py"
+    ],
+    "exit": 2,
+    "stdout": "3 files left unchanged\n",
+    "stderr": "error: Failed to write src\\trader\\risk\\stage_a.py: Access is denied. (os error 5)\n"
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "status": "PURE_STATIC_SOURCE_IDENTITY_ONLY_NOT_TEST_ACCEPTANCE",
+  "routing_inverse": {
+    "engine.py": {
+      "source_sha256": "ab74d846d66daa5d68d01fad9e070154531992d900c4ac2cef199d3a186ab06b",
+      "all_original_definition_asts_restored_by_exact_route_inverse": true,
+      "definitions": 41
+    },
+    "stage_a.py": {
+      "source_sha256": "72a5c9b757e941d3e213bda6e51f7546519a6bbca83193cacc8692c3dc8b5ae0",
+      "all_original_definition_asts_restored_by_exact_route_inverse": true,
+      "definitions": 14
+    },
+    "durable_state.py": {
+      "source_sha256": "ecfc5f8c81fe34832bd42283b5e704de03a6db05a47c064a7b45e9c960057206",
+      "all_original_definition_asts_restored_by_exact_route_inverse": true,
+      "definitions": 14
+    }
+  },
+  "protected_source_exact_c653": {
+    "src/trader_domain/risk_sizing.py": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "src/trader_domain/risk_records.py": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/risk_state.py": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2"
+  },
+  "new_test": {
+    "sha256": "923f35c3dbbf02d095cc1d9d5ef16b27b7949fdcef6ea2f3dcba58349a07a8d3",
+    "selectors": [
+      "test_context_decoder_does_not_extend_live_native_publication"
+    ],
+    "literal_parametrize_reserved_names": "PASS",
+    "expected_cases": 2
+  }
+}

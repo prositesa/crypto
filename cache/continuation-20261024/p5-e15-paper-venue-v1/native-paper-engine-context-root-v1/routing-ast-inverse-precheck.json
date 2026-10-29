@@ -1,0 +1,32 @@
+{
+  "status": "AST_PASSES_ROUTING_ONLY_LIVE_ONLY_OWNER_BODIES_EXACT",
+  "paths": {
+    "engine.py": {
+      "before": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+      "after": "ab74d846d66daa5d68d01fad9e070154531992d900c4ac2cef199d3a186ab06b",
+      "changed_definitions": [
+        "_citations",
+        "_moved",
+        "RiskEngine"
+      ],
+      "syntax": "PASS"
+    },
+    "stage_a.py": {
+      "before": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5",
+      "after": "eed19837856b4c6ac8d96eac43d669507777064bcde3fe803eacf010a1d1962c",
+      "changed_definitions": [
+        "capture_stage_a_from_context"
+      ],
+      "syntax": "PASS"
+    },
+    "durable_state.py": {
+      "before": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+      "after": "ecfc5f8c81fe34832bd42283b5e704de03a6db05a47c064a7b45e9c960057206",
+      "changed_definitions": [
+        "_receipt_anchor"
+      ],
+      "syntax": "PASS"
+    }
+  },
+  "prior_guard": "safety refusal wrote nothing: original delayed apply_patch completed between peek and fallback; observed delta exactly intended routing patch"
+}

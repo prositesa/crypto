@@ -92,6 +92,13 @@ class _Frozen(BaseModel):
         frozen=True, extra="forbid", strict=True, revalidate_instances="always", allow_inf_nan=False
     )
 
+    @field_validator("version", mode="before", check_fields=False)
+    @classmethod
+    def native_version(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise FinancialError("PAPER_FINANCIAL_NATIVE_VERSION_REQUIRED")
+        return value
+
 
 class PaperPoolGenesis(_Frozen):
     venue: VenueId
@@ -229,6 +236,62 @@ class PaperFinancialSource(Protocol):
         ...
 
 
+class PaperCashScalarUnavailableError(FinancialError):
+    """Known exact cash needs the explicit component reader, never a rounded scalar."""
+
+
+class PaperCashPart(_Frozen):
+    component_id: Text
+    native_amount: Money
+    sign: Literal[-1, 1]
+    unit: Text
+    source_id: Text
+    source_utc_ns: StrictInt = Field(ge=0)
+
+    @field_validator("sign", mode="before")
+    @classmethod
+    def native_sign(cls, value: object) -> object:
+        if type(value) is not int:
+            raise FinancialError("PAPER_CASH_NATIVE_SIGN_REQUIRED")
+        return value
+
+
+class PaperCashAmount(_Frozen):
+    """Original finite400 pieces; the aggregate is evaluated only as exact Fraction."""
+
+    version: Literal[1]
+    book: Literal[RiskBook.PAPER]
+    unit: Text
+    root_sha256: Digest
+    utc_ns: StrictInt = Field(ge=0)
+    parts: tuple[PaperCashPart, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def original_parts(self) -> Self:
+        if type(self.version) is not int or len({p.component_id for p in self.parts}) != len(
+            self.parts
+        ):
+            raise FinancialError("PAPER_CASH_COMPONENT_IDENTITY_CHANGED")
+        if any(p.unit != self.unit or p.source_utc_ns > self.utc_ns for p in self.parts):
+            raise FinancialError("PAPER_CASH_COMPONENT_UNIT_OR_TIME_CHANGED")
+        return self
+
+    def fraction(self) -> Fraction:
+        return sum((p.sign * Fraction(p.native_amount) for p in self.parts), Fraction(0))
+
+    def as_integer_ratio(self) -> tuple[int, int]:
+        total = self.fraction()
+        return total.numerator, total.denominator
+
+    def scalar400_exact(self) -> Decimal:
+        try:
+            return _exact(self.fraction())
+        except FinancialError as error:
+            raise PaperCashScalarUnavailableError(
+                "PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+            ) from error
+
+
 class PaperPoolLedger(_Frozen):
     venue: VenueId
     pool_id: Text
@@ -243,7 +306,12 @@ class PaperPoolLedger(_Frozen):
     pending_margin: Money = Field(ge=0)
     undispatched_reservation_margin: Money = Field(ge=0)
     isolated_debt: Money = Field(ge=0)
-    available_cash: Money
+    available_cash_terms: PaperCashAmount
+
+    @property
+    def available_cash(self) -> Decimal:
+        return self.available_cash_terms.scalar400_exact()
+
     unrealized_pnl: Money
     wallet: Money
     margin: Money
@@ -289,6 +357,13 @@ class PaperFinancialCut(_Frozen):
             raise FinancialError("PAPER_FINANCIAL_CUT_IDENTITY_CHANGED")
         if self.day_start_utc_ns != self.inputs.utc_ns // _DAY_NS * _DAY_NS:
             raise FinancialError("PAPER_FINANCIAL_CUT_DAY_CHANGED")
+        if any(
+            p.available_cash_terms.root_sha256 != self.transition_sha256
+            or p.available_cash_terms.utc_ns != self.inputs.utc_ns
+            or p.available_cash_terms.unit != p.asset
+            for p in self.pools
+        ):
+            raise FinancialError("PAPER_CASH_COMPONENT_CUT_BINDING_CHANGED")
         return self
 
 
@@ -347,7 +422,13 @@ def _exact(value: Fraction) -> Decimal:
         raise FinancialError("PAPER_FINANCIAL_NONTERMINATING_EXACT_TOTAL")
     scale = max(twos, fives)
     coefficient = value.numerator * 2 ** (scale - twos) * 5 ** (scale - fives)
-    result = Decimal((int(coefficient < 0), tuple(map(int, str(abs(coefficient)))), -scale))
+    while coefficient and coefficient % 10 == 0:
+        coefficient //= 10
+        scale -= 1
+    digits = str(abs(coefficient))
+    if len(digits) > 10 * DECIMAL_MAX_DIGITS:
+        raise FinancialError("PAPER_EXACT_TOTAL_REQUIRES_COMPONENT_READER")
+    result = Decimal((int(coefficient < 0), tuple(map(int, digits)), -scale))
     return _money(result)
 
 
@@ -506,7 +587,9 @@ def _pending_prices(core: VenueCore, row: CoreOrder) -> tuple[Decimal, Decimal]:
         )
 
 
-def _pending_margin(cores: tuple[VenueCore, ...]) -> Decimal:
+def _pending_margin_rows(
+    cores: tuple[VenueCore, ...],
+) -> tuple[tuple[InstrumentKey, str, int, Decimal], ...]:
     values = []
     for core in cores:
         for row in core.orders.values():
@@ -520,11 +603,12 @@ def _pending_margin(cores: tuple[VenueCore, ...]) -> Decimal:
                 continue
             low, high = _pending_prices(core, row)
             with localcontext(_MATH):
-                values.append(
+                amount = (
                     max(core.margin_value(quantity, low), core.margin_value(quantity, high))
                     / core.leverage
                 )
-    return _sum(values)
+                values.append((core.profile.key, row.order_id, row.updated_ns, amount))
+    return tuple(values)
 
 
 def _pool_for_core(pool: PaperPoolGenesis, core: VenueCore) -> bool:
@@ -536,10 +620,55 @@ def _pool_for_core(pool: PaperPoolGenesis, core: VenueCore) -> bool:
     )
 
 
+def _available_parts(
+    pool: PaperPoolGenesis,
+    members: list[tuple[InstrumentKey, VenueCore]],
+    initial: Mapping[InstrumentKey, Decimal],
+    inputs: PaperFinancialInputs,
+    pending: tuple[tuple[InstrumentKey, str, int, Decimal], ...],
+    root: str,
+) -> PaperCashAmount:
+    parts = []
+
+    def add(identity: str, amount: Decimal, sign: Literal[-1, 1], source: str, utc: int) -> None:
+        parts.append(
+            PaperCashPart(
+                component_id=identity,
+                native_amount=amount,
+                sign=sign,
+                unit=pool.asset,
+                source_id=source,
+                source_utc_ns=utc,
+            )
+        )
+
+    add("SEED:" + pool.seed_id, pool.wallet, 1, pool.seed_id, inputs.utc_ns)
+    for key, core in members:
+        utc = core.export_state().last_time_ns
+        add("WALLET:" + key.text, core.wallet, 1, key.text, utc)
+        add("GENESIS:" + key.text, initial[key], -1, key.text, inputs.utc_ns)
+        if core.quantity and core.collateral > 0:
+            add("POSTED:" + key.text, core.collateral, -1, key.text, utc)
+    for flow in inputs.flows:
+        if (flow.venue, flow.pool_id) == (pool.venue, pool.pool_id):
+            add("FLOW:" + flow.flow_id, flow.amount, 1, flow.flow_id, flow.utc_ns)
+    for key, identity, utc, amount in pending:
+        add("PENDING:" + key.text + ":" + identity, amount, -1, identity, utc)
+    return PaperCashAmount(
+        version=1,
+        book=RiskBook.PAPER,
+        unit=pool.asset,
+        root_sha256=root,
+        utc_ns=inputs.utc_ns,
+        parts=tuple(parts),
+    )
+
+
 def _ledger(
     policy: PaperFinancialPolicy,
     cores: dict[InstrumentKey, VenueCore],
     inputs: PaperFinancialInputs,
+    root: str,
 ) -> tuple[PaperPoolLedger, ...]:
     rows = []
     initial = {r.profile.key: r.initial_wallet for r in policy.instruments}
@@ -561,7 +690,8 @@ def _ledger(
             p.usd_price for p in inputs.prices if (p.venue, p.pool_id) == (pool.venue, pool.pool_id)
         )
         posted = _sum([c.collateral for _, c in members if c.quantity and c.collateral > 0])
-        pending = _pending_margin(tuple(c for _, c in members))
+        pending_rows = _pending_margin_rows(tuple(c for _, c in members))
+        pending = _sum([amount for _, _, _, amount in pending_rows])
         undispatched = _sum(
             [
                 view.margin
@@ -588,7 +718,9 @@ def _ledger(
                 pending_margin=pending,
                 undispatched_reservation_margin=undispatched,
                 isolated_debt=debt,
-                available_cash=_exact(Fraction(wallet) - Fraction(posted) - Fraction(pending)),
+                available_cash_terms=_available_parts(
+                    pool, members, initial, inputs, pending_rows, root
+                ),
                 unrealized_pnl=unrealized,
                 wallet=wallet,
                 margin=_sum([wallet, unrealized]),
@@ -1161,7 +1293,7 @@ def derive_financial(
     _validate_inputs(policy, states, inputs)
     _economic_cut(previous, states, transition)
     cores = _engines(policy, states, inputs.utc_ns)
-    ledgers = _ledger(policy, cores, inputs)
+    ledgers = _ledger(policy, cores, inputs, sha256(encode_transition(transition)).hexdigest())
     day = inputs.utc_ns // _DAY_NS * _DAY_NS
     venues = tuple(
         _venue_account(v, policy, inputs, cores, ledgers, previous, day)

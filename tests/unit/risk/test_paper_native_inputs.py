@@ -18,7 +18,7 @@ from pydantic import TypeAdapter, ValidationError
 from tests.unit.risk.engine_support import EngineCase, entry_case
 from tests.unit.risk.family_support import family_case
 from tests.unit.risk.gate_support import retimed_entry_case
-from tests.unit.risk.input_support import make_coin_m_spec, make_spec
+from tests.unit.risk.input_support import make_coin_m_spec, make_pool, make_spec
 from tests.unit.risk.support import ULID_A, ULID_B
 from tests.unit.sim import profile
 from trader_domain.clock import ManualClock
@@ -258,6 +258,11 @@ def native_case(
         if instrument.qty_unit is QuantityUnit.CONTRACT_INVERSE:
             fields["contract_size"] = instrument.contract_value
         specs.append(factory(**fields))
+    # The legacy family fixture asserts an exact 10,000 USD account. Its inverse default
+    # holds 1,000 USD of coin as 1000/price, inexact at an observed native mark such as
+    # 21000. Its own fresh USDT account is exact at every price; the native accounts
+    # replace these legacy pools below in any case.
+    legacy_pools = (make_pool(),)
     if target_key is None:
         original = family_case(
             specs[0],
@@ -266,6 +271,7 @@ def native_case(
             prices={
                 spec.base_asset: prices[p.key] for spec, p in zip(specs, instruments, strict=True)
             },
+            pools=legacy_pools,
         )
     else:
         primary = next(spec for spec in specs if spec.key == target_key)
@@ -276,6 +282,7 @@ def native_case(
             prices={
                 spec.base_asset: prices[p.key] for spec, p in zip(specs, instruments, strict=True)
             },
+            pools=legacy_pools,
         )
     intent, inputs, limits, state, derived, policy = retimed_entry_case(
         original, now_utc_ns=projection.cut.inputs.utc_ns

@@ -1,0 +1,38 @@
+C2 [F2-columns] guard_view.py: mode type check dropped
+edits: [["        if type(self.mode) is not RiskBook:\n            raise TypeError(\"a native risk book is required\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+.....................................................................F.. [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_plain_strings_and_foreign_objects_are_refused ______________
+
+    def test_plain_strings_and_foreign_objects_are_refused() -> None:
+        with pytest.raises(TypeError, match="native protection state"):
+            row(state=cast("Any", "VERIFIED"))
+        with pytest.raises(TypeError, match="native risk book"):
+>           row(mode=cast("Any", "LIVE"))
+
+tests\unit\domain\test_guard_view.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\domain\test_guard_view.py:54: in row
+    return ProtectionView(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:15: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode='LIVE', state=...TAKE_PROFIT: 'TAKE_PROFIT'>, exchange_order_id='tp-1', price=Decimal('82760.00'), verified_at_utc_ns=42)), reason=None)
+
+    def __post_init__(self) -> None:
+        if type(self.instrument) is not InstrumentKey:
+            raise TypeError("a native instrument key is required")
+        if self.mode is not RiskBook.LIVE:
+>           raise ValueError("the router-down view holds LIVE positions only")
+E           ValueError: the router-down view holds LIVE positions only
+
+.tmp-x\src\trader_domain\guard_view.py:149: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused
+1 failed, 159 passed in 3.02s

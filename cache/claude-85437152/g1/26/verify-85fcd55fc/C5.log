@@ -1,0 +1,45 @@
+C5 [F2-columns] guard_view.py: leg type check dropped
+edits: [["        if any(type(leg) is not ProtectiveLeg for leg in self.legs):\n            raise TypeError(\"every protective order must be a ProtectiveLeg\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+.....................................................................F.. [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_plain_strings_and_foreign_objects_are_refused ______________
+
+    def test_plain_strings_and_foreign_objects_are_refused() -> None:
+        with pytest.raises(TypeError, match="native protection state"):
+            row(state=cast("Any", "VERIFIED"))
+        with pytest.raises(TypeError, match="native risk book"):
+            row(mode=cast("Any", "LIVE"))
+        with pytest.raises(TypeError, match="native instrument key"):
+            row(instrument=cast("Any", "USD_M:BTCUSDT"))
+        with pytest.raises(TypeError, match="native protective order kind"):
+            ProtectiveLeg(cast("Any", "STOP"), "x-1", D("1"), None)
+        with pytest.raises(TypeError, match="every protective order must be a ProtectiveLeg"):
+>           row(legs=cast("Any", (("STOP", "x-1", D("1"), 42),)))
+
+tests\unit\domain\test_guard_view.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\domain\test_guard_view.py:54: in row
+    return ProtectionView(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:15: in __init__
+    ???
+.tmp-x\src\trader_domain\guard_view.py:171: in __post_init__
+    self._check_legs()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode=<RiskBook.LIVE...liquidation_price=Decimal('41000.00'), liquidation_reason=None, legs=(('STOP', 'x-1', Decimal('1'), 42),), reason=None)
+
+    def _check_legs(self) -> None:
+        _native_tuple(self.legs, "legs")
+>       ids = [leg.exchange_order_id for leg in self.legs]
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'tuple' object has no attribute 'exchange_order_id'
+
+.tmp-x\src\trader_domain\guard_view.py:176: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused
+1 failed, 159 passed in 3.17s

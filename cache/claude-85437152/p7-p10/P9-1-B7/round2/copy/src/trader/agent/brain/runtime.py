@@ -519,7 +519,6 @@ class BrainRuntime:
 
     def signout(self, provider: ProviderId, account: str) -> None:
         session = self.runner_session(provider)
-        self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
         self._set_state(provider, account, ProviderBookState.SIGN_IN_NEEDED)
         self._relay(session, LinkFrame(LinkVerb.SIGNOUT, SignOut(account_id=account)))
 

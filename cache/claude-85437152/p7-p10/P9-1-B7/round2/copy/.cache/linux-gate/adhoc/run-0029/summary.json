@@ -1,0 +1,83 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in[brain.signin.code]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable"
+ ],
+ "started_utc": "2026-10-29T17:09:09.683466+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 141572,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.8,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 46.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 55
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in[brain.signin.code]",
+      "kind": "failed",
+      "fingerprint": "da3037d2858c48dd04b9f94be9381ce0f4ee059792a4c3eb46dae642cea69c8b",
+      "lines": [
+       "E           AssertionError: assert [(<trader.agent.brain.runtime.Session object at 0x?>, LinkFrame(verb=<LinkVerb.SIGNIN_START: 'signin.start'>, body=SignInStart(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'))), (<trader.agent.brain.runtime.Session object at 0x?>, LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_3ZG4NP",
+       "E",
+       "E             Left contains one more item: (<trader.agent.brain.runtime.Session object at 0x?>, LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M')))",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   (",
+       "E                       <trader.agent.brain.runtime.Session object at 0x?>,",
+       "E                       LinkFrame(",
+       "E                           verb=<LinkVerb.SIGNIN_START: 'signin.start'>,",
+       "E                           body=SignInStart(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'),",
+       "E                       ),",
+       "E                   ),",
+       "E             +     (",
+       "E             +         <trader.agent.brain.runtime.Session object at 0x?>,",
+       "E             +         LinkFrame(",
+       "E             +             verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>,",
+       "E             +             body=SignInCode(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M'),",
+       "E             +         ),",
+       "E             +     ),",
+       "E               ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+      "kind": "failed",
+      "fingerprint": "9ff269a9cff4f20d15023d189b0d005889c17c7b7b493307ea8eea849be329d2",
+      "lines": [
+       "E           AssertionError: ('_relay', <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>)",
+       "E           assert 4 == (4 + 1)",
+       "E            +  where 4 = len((BrainAdminRecordV2(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=2, verb=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='e9c2af85f3dc765cecb3d6e7ecdeee1acad948882b3b71ffa2ebfd"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

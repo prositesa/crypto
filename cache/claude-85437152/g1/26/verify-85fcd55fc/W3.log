@@ -1,0 +1,50 @@
+W3 [F3/M16] guard_view.py: view headline is the NEWEST verification
+edits: [["        return min(ns for row in self.rows if (ns := row.protection_verified_ns) is not None)\n", "        return max(ns for row in self.rows if (ns := row.protection_verified_ns) is not None)\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+.........F.F....                                                         [100%]
+================================== FAILURES ===================================
+________ test_view_headline_is_the_oldest_verification_of_several_rows ________
+
+    def test_view_headline_is_the_oldest_verification_of_several_rows() -> None:
+        rows = (row(legs=(stop(42),)), row(instrument=ETH, legs=(stop(30, "stop-eth"),)))
+        view = RouterDownView(rows, 40, "fixture-v1")
+        assert view.verified_count == 2
+        assert view.unprotected_count == 0
+>       assert view.protection_verified_ns == 30
+E       AssertionError: assert 42 == 30
+E        +  where 42 = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')...top-eth', price=Decimal('81518.60'), verified_at_utc_ns=30),), reason=None)), as_of_ms=40, source_version='fixture-v1').protection_verified_ns
+
+tests\unit\domain\test_guard_view.py:265: AssertionError
+_________________ test_view_freshness_follows_its_oldest_row __________________
+
+    def test_view_freshness_follows_its_oldest_row() -> None:
+        old = row(as_of_ms=2_000, legs=(stop(2_000 * MS),))
+        new = row(instrument=ETH, as_of_ms=9_000, legs=(stop(9_000 * MS, "stop-eth"),))
+        view = RouterDownView((new, old), 10_000, "fixture-v1")
+        assert view.oldest_as_of_ms == 2_000
+        # At 10_500 with a 2_000 ms threshold the view's own read (500 ms) and the newer row
+        # (1_500 ms) are fresh; the 8_500 ms old row makes the whole view stale.
+        assert new.freshness(10_500, 2_000).status is AgeStatus.FRESH
+        assert old.freshness(10_500, 2_000).status is AgeStatus.STALE
+        freshness = view.freshness(10_500, 2_000)
+        assert (freshness.as_of_ms, freshness.age_ms, freshness.status) == (
+            2_000,
+            8_500,
+            AgeStatus.STALE,
+        )
+        verification = view.verification_age(10_500, 2_000)
+        assert verification is not None
+>       assert (verification.as_of_ms, verification.status) == (2_000, AgeStatus.STALE)
+E       AssertionError: assert (9000, <AgeSt...ESH: 'FRESH'>) == (2000, <AgeSt...ALE: 'STALE'>)
+E         
+E         At index 0 diff: 9000 != 2000
+E         Use -v to get more diff
+
+tests\unit\domain\test_guard_view.py:301: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_view_headline_is_the_oldest_verification_of_several_rows
+FAILED tests/unit/domain/test_guard_view.py::test_view_freshness_follows_its_oldest_row
+2 failed, 158 passed in 2.90s

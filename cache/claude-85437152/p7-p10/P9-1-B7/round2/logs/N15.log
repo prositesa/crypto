@@ -1,0 +1,48 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py -q -p no:cacheprovider
+..........F.                                                             [100%]
+=================================== FAILURES ===================================
+__ test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created __
+
+tmp_path = PosixPath('/scratch/basetemp/test_missing_brain_socket_dire0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3108ca3490>
+
+    def test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Only the parent branch: the uid and group seams below stand in for an IMAGE that has
+        them, so the missing IMAGE directory is reached. They never replace the real missing-group
+        refusal above, which reads the actual group database."""
+        monkeypatch.setattr(brain, "_CORE_UID", os.geteuid())
+        member = SimpleNamespace(gr_gid=os.getegid())
+        monkeypatch.setattr(brain, "grp", SimpleNamespace(getgrnam=lambda _name: member))
+        missing = tmp_path / "missing"
+        monkeypatch.setattr(brain, "_BRAIN_SOCKET", missing / "brain.sock")
+        with pytest.raises(RuntimeRefusedError) as caught:
+>           brain._native_group()
+
+tests/integration/brain/test_core_runner_loopback.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/brain.py:112: in _native_group
+    resolved, info = parent.resolve(strict=True), parent.lstat()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:938: in resolve
+    return self.with_segments(os.path.realpath(self, strict=strict))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+filename = '/scratch/basetemp/test_missing_brain_socket_dire0/missing'
+strict = True
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_missing_brain_socket_dire0/missing'
+
+<frozen posixpath>:457: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:17:04.562011+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 127732, "steps": {"snapshot": {"exit": 0, "seconds": 17.5, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 11}, "deselected": 0, "failures": [{"id": "tests/integration/brain/test_core_runner_loopback.py::test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created", "kind": "failed", "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71", "lines": ["E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/integration/brain/test_core_runner_loopback.py::test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created
+RED adhoc: pytest-B: 2 finding(s)

@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused"
+ ],
+ "started_utc": "2026-10-29T17:12:52.408422+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142788,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.7,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 54.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 70
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused",
+      "kind": "failed",
+      "fingerprint": "fb936705dbd1e8b7c5228b9d3cacc7ad9a712ba7d148d56225895ec8cff7924c",
+      "lines": [
+       "E               Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,153 @@
+# R3b (F3): write 429/418 drops retry_after_s
+# file: src/trader/adapters/sim/exchange.py
+# old:
+            outcome = replace(outcome, retry_after_s=fault.value)
+        return outcome
+
+    def _read_fault
+# new:
+            pass
+        return outcome
+
+    def _read_fault
+# committed tests rc=1
+.......................................................FF............... [ 44%]
+........................................................................ [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_ test_rate_answers_carry_retry_after_seconds_for_the_rate_governor[RATE_429-429] _
+
+kind = <FaultKind.RATE_429: 'RATE_429'>, status = 429
+
+    @pytest.mark.parametrize(("kind", "status"), [(FaultKind.RATE_429, 429), (FaultKind.BAN_418, 418)])
+    def test_rate_answers_carry_retry_after_seconds_for_the_rate_governor(
+        kind: FaultKind, status: int
+    ) -> None:
+        async def scenario() -> None:
+            outcome, _, _ = await _submit((Fault(kind, "submit_order", 7, None),))
+            assert outcome.outcome_class is OutcomeClass.RATE_LIMITED
+            assert outcome.rule == "write:rate_limited"
+            assert outcome.http_status == status
+            assert outcome.exchange_code == -1003
+            assert outcome.retry_after_s == 7
+            assert outcome.retry_after_ms is None
+            assert outcome.stop_all_requests is (status == 418)
+            exchange, p = simulation(faults=(Fault(kind, "positions", 9, None),))
+            read = await exchange.positions(p.key, deadline_ns=DEADLINE)
+            assert read.outcome.outcome_class is OutcomeClass.RATE_LIMITED
+            assert read.outcome.retry_after_s == 9
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        outcome, _, _ = await _submit((Fault(kind, "submit_order", 7, None),))
+        assert outcome.outcome_class is OutcomeClass.RATE_LIMITED
+        assert outcome.rule == "write:rate_limited"
+        assert outcome.http_status == status
+        assert outcome.exchange_code == -1003
+>       assert outcome.retry_after_s == 7
+E       AssertionError: assert None == 7
+E        +  where None = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.RATE_LIMITED: 'RATE_LIMITED'>, rule='write:rate_limited', http_stat...EXCH.RATE_LIMITED'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).retry_after_s
+
+tests\unit\sim\test_sim_faults.py:230: AssertionError
+_ test_rate_answers_carry_retry_after_seconds_for_the_rate_governor[BAN_418-418] _
+
+kind = <FaultKind.BAN_418: 'BAN_418'>, status = 418
+
+    @pytest.mark.parametrize(("kind", "status"), [(FaultKind.RATE_429, 429), (FaultKind.BAN_418, 418)])
+    def test_rate_answers_carry_retry_after_seconds_for_the_rate_governor(
+        kind: FaultKind, status: int
+    ) -> None:
+        async def scenario() -> None:
+            outcome, _, _ = await _submit((Fault(kind, "submit_order", 7, None),))
+            assert outcome.outcome_class is OutcomeClass.RATE_LIMITED
+            assert outcome.rule == "write:rate_limited"
+            assert outcome.http_status == status
+            assert outcome.exchange_code == -1003
+            assert outcome.retry_after_s == 7
+            assert outcome.retry_after_ms is None
+            assert outcome.stop_all_requests is (status == 418)
+            exchange, p = simulation(faults=(Fault(kind, "positions", 9, None),))
+            read = await exchange.positions(p.key, deadline_ns=DEADLINE)
+            assert read.outcome.outcome_class is OutcomeClass.RATE_LIMITED
+            assert read.outcome.retry_after_s == 9
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        outcome, _, _ = await _submit((Fault(kind, "submit_order", 7, None),))
+        assert outcome.outcome_class is OutcomeClass.RATE_LIMITED
+        assert outcome.rule == "write:rate_limited"
+        assert outcome.http_status == status
+        assert outcome.exchange_code == -1003
+>       assert outcome.retry_after_s == 7
+E       AssertionError: assert None == 7
+E        +  where None = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.RATE_LIMITED: 'RATE_LIMITED'>, rule='write:rate_limited', http_stat...EXCH.RATE_LIMITED'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).retry_after_s
+
+tests\unit\sim\test_sim_faults.py:230: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_rate_answers_carry_retry_after_seconds_for_the_rate_governor[RATE_429-429]
+FAILED tests/unit/sim/test_sim_faults.py::test_rate_answers_carry_retry_after_seconds_for_the_rate_governor[BAN_418-418]
+2 failed, 160 passed in 2.69s
+
+# ---- scratch probes rc=1
+......FF...........                                                      [100%]
+================================== FAILURES ===================================
+_________ test_f3_rate_answers_carry_retry_after_seconds[RATE_429-7] __________
+
+kind = <FaultKind.RATE_429: 'RATE_429'>, value = 7
+
+    @pytest.mark.parametrize(("kind", "value"), [(FaultKind.RATE_429, 7), (FaultKind.BAN_418, 120)])
+    def test_f3_rate_answers_carry_retry_after_seconds(kind: FaultKind, value: int) -> None:
+        ex, p, req, result = _write_with(Fault(kind, "submit_order", value, None))
+        out = result.outcome
+        assert out.outcome_class is OutcomeClass.RATE_LIMITED
+>       assert out.retry_after_s == value
+E       AssertionError: assert None == 7
+E        +  where None = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.RATE_LIMITED: 'RATE_LIMITED'>, rule='write:rate_limited', http_stat...EXCH.RATE_LIMITED'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).retry_after_s
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:177: AssertionError
+_________ test_f3_rate_answers_carry_retry_after_seconds[BAN_418-120] _________
+
+kind = <FaultKind.BAN_418: 'BAN_418'>, value = 120
+
+    @pytest.mark.parametrize(("kind", "value"), [(FaultKind.RATE_429, 7), (FaultKind.BAN_418, 120)])
+    def test_f3_rate_answers_carry_retry_after_seconds(kind: FaultKind, value: int) -> None:
+        ex, p, req, result = _write_with(Fault(kind, "submit_order", value, None))
+        out = result.outcome
+        assert out.outcome_class is OutcomeClass.RATE_LIMITED
+>       assert out.retry_after_s == value
+E       AssertionError: assert None == 120
+E        +  where None = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.RATE_LIMITED: 'RATE_LIMITED'>, rule='write:rate_limited', http_stat...EXCH.RATE_LIMITED'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).retry_after_s
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:177: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_f3_rate_answers_carry_retry_after_seconds[RATE_429-7] - Asserti...
+FAILED ::test_f3_rate_answers_carry_retry_after_seconds[BAN_418-120] - Assert...
+2 failed, 17 passed in 3.11s

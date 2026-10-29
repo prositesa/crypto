@@ -1,0 +1,56 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account"
+ ],
+ "started_utc": "2026-10-29T17:16:10.023720+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142776,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.5,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 32.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account",
+      "kind": "failed",
+      "fingerprint": "a387855af875908e0f4f6f2d89b8b5c87884eb1e210824c7c112708f827f68cd",
+      "lines": [
+       "E           AssertionError: assert '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' != '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585'",
+       "E            +  where '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x?>(<VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>)",
+       "E            +    where <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'> = VendorPlan.CLAUDE_TEAM",
+       "E            +  and   '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x?>(<VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>)",
+       "E            +    where <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'> = VendorPlan.CLAUDE_ENTERPRISE"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

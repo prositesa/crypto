@@ -1,0 +1,14 @@
+view freshness (2-hour-old row inside, 60 s threshold): STALE
+view headline protection_verified_ns: 28800000000000 == oldest: True
+view verification age status: STALE
+old row freshness: STALE | fresh row freshness: FRESH
+UNKNOWN row with a verified stop leg: REFUSED ValueError: unknown protection needs a reason and no verified order
+UNKNOWN-only view: headline None verified_count 0 unprotected 1
+PAPER row in router-down view: REFUSED ValueError: the router-down view holds LIVE positions only
+VERIFIED row whose stop has no verification: REFUSED ValueError: verified protection requires a stop and every order verified
+VERIFIED row with only a take-profit: REFUSED ValueError: verified protection requires a stop and every order verified
+MISSING row with a stop leg: REFUSED ValueError: missing protection needs a reason and no stop order
+MISSING row with a verified take-profit leg (design: facts kept): ACCEPTED (ProtectiveLeg(kind=<ProtectiveKind.TAKE_PROFIT: 'TAKE_PROFIT'>, exchange_order_id='t', price=Decimal('100'), verified_at_utc_ns=1),)
+OKX 100 contracts x ctVal 0.01, 60000 -> 61000: UnrealizedPnl(amount=Decimal('1000'), denomination=<PnlDenomination.QUOTE: 'QUOTE'>) | base-coin kernel on the raw count: 100000
+CONTRACT_LINEAR without contract_value: REFUSED ValueError: a CONTRACT_LINEAR quantity requires contract_value
+plain str 'BASE' as unit: REFUSED TypeError: a native QuantityUnit is required

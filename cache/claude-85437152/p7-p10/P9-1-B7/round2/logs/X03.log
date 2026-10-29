@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+.....................................F...................                [100%]
+=================================== FAILURES ===================================
+__ test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_published_reset_holds_e0')
+
+    def test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
+            first, second = add(controller), add(controller)
+            applied(activate(controller, first))
+            clock.advance_ns(DAY)
+            state(journal, clock, second, ProviderBookState.OK)
+            until = clock.now_utc_ns() + 100 * S
+            state(journal, clock, first, ProviderBookState.QUOTA, until=until)
+            deferred = applied(activate(controller, second))
+            assert (deferred.state, deferred.effective_utc_ns) == ("DEFERRED", until)
+            clock.advance_ns(10 * S)
+            state(journal, clock, first, ProviderBookState.OK)
+            clock.advance_ns(10 * S)
+>           assert ids(journal, clock.now_utc_ns()) == (first, second)
+E           AssertionError: assert ('acc_BP6QQ92QV05TCP317WW1G744FC', None) == ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_BP6QQ92QV05TCP317WW1G744FC')
+E             
+E             At index 0 diff: 'acc_BP6QQ92QV05TCP317WW1G744FC' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'
+E             
+E             Full diff:
+E               (
+E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',
+E                   'acc_BP6QQ92QV05TCP317WW1G744FC',
+E             +     None,
+E               )
+
+tests/unit/brain/test_admin_account_rules.py:130: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:58:01.609342+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142236, "steps": {"snapshot": {"exit": 0, "seconds": 22.3, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 46.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early", "kind": "failed", "fingerprint": "0f6f7e093cc8677010ff44202e2ba9ecdc23e048bf3d070248e8c10066d7fa6b", "lines": ["E           AssertionError: assert ('acc_BP6QQ92QV05TCP317WW1G744FC', None) == ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_BP6QQ92QV05TCP317WW1G744FC')", "E", "E             At index 0 diff: 'acc_BP6QQ92QV05TCP317WW1G744FC' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'", "E", "E             Full diff:", "E               (", "E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',", "E                   'acc_BP6QQ92QV05TCP317WW1G744FC',", "E             +     None,", "E               )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early
+RED adhoc: pytest-B: 2 finding(s)

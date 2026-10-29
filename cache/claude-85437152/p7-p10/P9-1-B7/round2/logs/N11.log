@@ -1,0 +1,130 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+F..............................F........F................                [100%]
+=================================== FAILURES ===================================
+______ test_add_mints_content_account_records_terms_shown_then_new_state _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_add_mints_content_account0')
+
+    def test_add_mints_content_account_records_terms_shown_then_new_state(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            tip = journal.tip
+            reply = applied(
+                controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=VendorPlan.CLAUDE_PRO))
+            )
+            assert reply.account_id == accounts.account_id_of(P, tip)
+            entries = journal.replay()
+            record = entries[-2].record
+            # The vendor plan of each account lives in the brain journal (record version2).
+            assert type(record) is BrainAdminRecordV2
+            assert (record.verb, record.plan) == (AdminVerb.ACCOUNT_ADD, VendorPlan.CLAUDE_PRO)
+            assert record.terms_status is TermsStatus.NOT_ALLOWED
+            assert record.account_id == reply.account_id
+            added = book(journal).account(P, reply.account_id)
+            assert added is not None
+>           assert (added.plan, added.terms_status, added.added_hash) == (
+                VendorPlan.CLAUDE_PRO,
+                TermsStatus.NOT_ALLOWED,
+                entries[-2].record_hash,
+            )
+E           AssertionError: assert (None, <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, '8bd3afa3f7d640f1510510bb4a811725aca5f212d1aec406f49376a47dded8c9') == (<VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>, <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, '8bd3afa3f7d640f1510510bb4a811725aca5f212d1aec406f49376a47dded8c9')
+E             
+E             At index 0 diff: None != <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>
+E             
+E             Full diff:
+E               (
+E             -     <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>,
+E             +     None,
+E                   <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E                   '8bd3afa3f7d640f1510510bb4a811725aca5f212d1aec406f49376a47dded8c9',
+E               )
+
+tests/unit/brain/test_admin_accounts.py:211: AssertionError
+________ test_enable_shows_the_register_chip_of_the_plan_at_enable_time ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_enable_shows_the_register0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71905b58af90>
+
+    def test_enable_shows_the_register_chip_of_the_plan_at_enable_time(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+            account = add(controller, VendorPlan.CLAUDE_TEAM)
+            assert rows(journal)[-1].terms_status is TermsStatus.ALLOWED
+            applied(activate(controller, account))
+            original = terms_of
+    
+            def revised(provider: ProviderId, plan: VendorPlan) -> TermsRecord | None:
+                found = original(provider, plan)
+                return None if found is None else replace(found, status=TermsStatus.UNCLEAR)
+    
+            # The register changed between the add and the enable (a later register version).
+            monkeypatch.setattr(admin, "terms_of", revised)
+            enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+            assert type(controller.handle(enable)) is aw.AdminStateV2
+            record = rows(journal)[-1]
+>           assert (record.verb, record.account_id, record.terms_status) == (
+                AdminVerb.PROVIDER_ENABLE,
+                account,
+                TermsStatus.UNCLEAR,
+            )
+E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.UNCLEAR: 'UNCLEAR'>)
+E             
+E             At index 2 diff: <TermsStatus.ALLOWED: 'ALLOWED'> != <TermsStatus.UNCLEAR: 'UNCLEAR'>
+E             
+E             Full diff:
+E               (
+E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,
+E                   'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',
+E             -     <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E             +     <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               )
+
+tests/unit/brain/test_admin_accounts.py:958: AssertionError
+___________ test_the_accounts_digest_covers_the_plan_of_each_account ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_accounts_digest_cover0')
+
+    def test_the_accounts_digest_covers_the_plan_of_each_account(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, clock, journal, _runtime, _files, _controller):
+            empty = book(journal)
+            account = accounts.account_id_of(P, journal.tip)
+    
+            def added(plan: VendorPlan) -> str:
+                record = BrainAdminRecordV2(
+                    at_utc_ns=clock.now_utc_ns(),
+                    verb=AdminVerb.ACCOUNT_ADD,
+                    actor="HUMAN",
+                    device_id="synthetic-portal-device",
+                    provider_id=P,
+                    account_id=account,
+                    before_sha256=empty.digest(),
+                    after_sha256="b" * 64,
+                    terms_status=TermsStatus.ALLOWED,
+                    switch_reason=None,
+                    code_chars=None,
+                    plan=plan,
+                )
+                return empty.with_record(record).digest()
+    
+            # Same account, same chip: only the plan differs.
+>           assert added(VendorPlan.CLAUDE_TEAM) != added(VendorPlan.CLAUDE_ENTERPRISE)
+E           AssertionError: assert 'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6' != 'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6'
+E            +  where 'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x71905b4b6cf0>(<VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>)
+E            +    where <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'> = VendorPlan.CLAUDE_TEAM
+E            +  and   'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x71905b4b6cf0>(<VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>)
+E            +    where <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'> = VendorPlan.CLAUDE_ENTERPRISE
+
+tests/unit/brain/test_admin_account_rules.py:191: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state
+FAILED tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time
+FAILED tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:14:12.921097+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142744, "steps": {"snapshot": {"exit": 0, "seconds": 20.5, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 36.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 54}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state", "kind": "failed", "fingerprint": "88bdc547271ee0ee0d31f657eeefe2097736188a7fdec2b6af34ba8b73be063d", "lines": ["E           AssertionError: assert (None, <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, '8bd3afa3f7d640f1510510bb4a811725aca5f212d1aec406f49376a47dded8c9') == (<VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>, <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, '8bd3afa3f7d640f1510510bb4a811725aca5f212d1aec406f49376a47dded8c9')", "E", "E             At index 0 diff: None != <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>", "E", "E             Full diff:", "E               (", "E             -     <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>,", "E             +     None,", "E                   <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E                   '8bd3afa3f7d640f1510510bb4a811725aca5f212d1aec406f49376a47dded8c9',", "E               )"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time", "kind": "failed", "fingerprint": "dabfb1ff4ba956847d25fb9de3d3764f568a0a8dc49703138d6debf554bca75a", "lines": ["E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.UNCLEAR: 'UNCLEAR'>)", "E", "E             At index 2 diff: <TermsStatus.ALLOWED: 'ALLOWED'> != <TermsStatus.UNCLEAR: 'UNCLEAR'>", "E", "E             Full diff:", "E               (", "E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,", "E                   'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',", "E             -     <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E             +     <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               )"]}, {"id": "tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account", "kind": "failed", "fingerprint": "ceb5f9492228e85a56f94209e8ea14c57fe5d19cec582204d3eadedd232fef3a", "lines": ["E           AssertionError: assert 'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6' != 'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6'", "E            +  where 'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x?>(<VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>)", "E            +    where <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'> = VendorPlan.CLAUDE_TEAM", "E            +  and   'bedaad3aa64ef51ecd330355262dbfdbd5a7cb03dd5ea98bcfe5635553233ad6' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x?>(<VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>)", "E            +    where <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'> = VendorPlan.CLAUDE_ENTERPRISE"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state
+  - failed: tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account
+RED adhoc: pytest-B: 4 finding(s)

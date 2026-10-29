@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+...................................F...................................  [100%]
+=================================== FAILURES ===================================
+___________ test_a_canary_of_a_removed_or_unknown_account_is_refused ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_canary_of_a_removed_or_0')
+
+    def test_a_canary_of_a_removed_or_unknown_account_is_refused(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, _clock, _journal, runtime, _files, controller):
+            first, spare = add(controller), add(controller)
+            applied(activate(controller, first))
+            assert runtime._probe_context(P, first)[1] == 1
+            assert runtime._probe_context(P, spare)[1] == 0
+            applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+            for account in (spare, accounts.account_id_of(P, "f" * 64)):
+>               with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE RuntimeRefusedError
+
+tests/unit/brain/test_admin_accounts.py:1105: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:12:52.408422+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142788, "steps": {"snapshot": {"exit": 0, "seconds": 19.7, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 54.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused", "kind": "failed", "fingerprint": "fb936705dbd1e8b7c5228b9d3cacc7ad9a712ba7d148d56225895ec8cff7924c", "lines": ["E               Failed: DID NOT RAISE RuntimeRefusedError"]}], "skips": {}}}}}

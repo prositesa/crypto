@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_roles_set_cannot_unset_the_forecaster_model_of_an_enabled_provider"
+ ],
+ "started_utc": "2026-10-29T17:08:59.063286+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 141032,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.6,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 45.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_roles_set_cannot_unset_the_forecaster_model_of_an_enabled_provider",
+      "kind": "failed",
+      "fingerprint": "4b6734cc89db3282df5f0cff469cc67d0f11c551483ddf06ef18152853af9140",
+      "lines": [
+       "E       AssertionError: AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=2, settings_sha256='d3b93ecabee0c3456721fb3d63cdeeba824a57bdf6cd939c22e0cf8c4a6ec743', journal_hash='168bc992ce0ea98c2cca196ebca08bd4721f841610444e4f6537395b4bb94682', values=(SettingChangeV2(key='ai.early.cadence_s', value=900), SettingChangeV2(key='ai.early.cycle_offset_s', val",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminStateV2'> = type(AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=2, settings_sha256='d3b93ecabee0c3456721fb3d63cdeeba824a57bdf6cd939c22e0cf8c4a6ec743', journal_hash='168bc992ce0ea98c2cca196ebca08bd4721f841610444e4f6537395b4bb94682', values=(SettingChangeV2(key='ai.early.cadence_s', value=90",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

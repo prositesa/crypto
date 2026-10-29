@@ -1,0 +1,62 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time"
+ ],
+ "started_utc": "2026-10-29T16:57:48.203888+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142792,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.7,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 50.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time",
+      "kind": "failed",
+      "fingerprint": "dabfb1ff4ba956847d25fb9de3d3764f568a0a8dc49703138d6debf554bca75a",
+      "lines": [
+       "E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.UNCLEAR: 'UNCLEAR'>)",
+       "E",
+       "E             At index 2 diff: <TermsStatus.ALLOWED: 'ALLOWED'> != <TermsStatus.UNCLEAR: 'UNCLEAR'>",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,",
+       "E                   'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',",
+       "E             -     <TermsStatus.UNCLEAR: 'UNCLEAR'>,",
+       "E             +     <TermsStatus.ALLOWED: 'ALLOWED'>,",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

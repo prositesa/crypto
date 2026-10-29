@@ -1,0 +1,23 @@
+C10 [F2-columns] guard_view.py: a liquidation price may also carry a missing reason
+edits: [["            if self.liquidation_reason is not None:\n                raise ValueError(\"a liquidation price carries no missing reason\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+....................................F................................... [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+____ test_missing_liquidation_price_needs_a_reason_and_a_present_one_none _____
+
+    def test_missing_liquidation_price_needs_a_reason_and_a_present_one_none() -> None:
+        absent = row(liquidation_price=None, liquidation_reason="cross margin: not read yet")
+        assert absent.liquidation_price is None
+        with pytest.raises(ValueError, match="missing liquidation price needs its reason"):
+            row(liquidation_price=None)
+>       with pytest.raises(ValueError, match="carries no missing reason"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:103: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_missing_liquidation_price_needs_a_reason_and_a_present_one_none
+1 failed, 159 passed in 2.83s

@@ -1,0 +1,6 @@
+Verifier static checks on 85fcd55fccd6efb1079d028547eb7fa0bafd9718 (Windows host venv, worktree wf_3c971b1f-27b-29, detached)
+Files: src/trader_domain/portal_view.py src/trader_domain/guard_view.py tests/unit/domain/test_portal_view.py tests/unit/domain/test_guard_view.py
+ruff check --no-cache: All checks passed!
+ruff format --check --no-cache: 4 files already formatted
+mypy --strict (cache in worktree .tmp-x): Success: no issues found in 4 source files
+pytest baseline on scratch src (HYPOTHESIS_PROFILE=ci): 160 passed in 3.24s

@@ -1,0 +1,146 @@
+# R4a (F4): observe does not step to ready times
+# file: src/trader/adapters/sim/exchange.py
+# old:
+        self._step_before(frame.utc_ns)
+        self.clock.advance_ns(frame.utc_ns - self.clock.now_utc_ns())
+        core.observe(frame)
+
+# new:
+        self.clock.advance_ns(frame.utc_ns - self.clock.now_utc_ns())
+        core.observe(frame)
+
+# committed tests rc=1
+.................F...................................................... [ 44%]
+........................................................................ [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_ test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time _
+
+    def test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+            req = order(p)
+            placed = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert placed.snapshot is not None
+            assert placed.snapshot.executed_quantity == 0
+            # The next book arrives 1 ms later at ask 150; the order was ready at NOW + 2 ns,
+            # when the ask was still 101 (section 8: walk the book at t + latency).
+            PriceScript(
+                (
+                    PriceStep(
+                        p.key,
+                        frame(
+                            sequence=2,
+                            now=NOW + 1_000_000,
+                            mark="150",
+                            contract="150",
+                            bids=(("149", "100"),),
+                            asks=(("150", "100"),),
+                        ),
+                    ),
+                )
+            ).play(exchange)
+            engine = exchange.cores[p.key]
+            assert [(fill.quantity, fill.price, fill.utc_ns) for fill in engine.fills] == [
+                (D(1), D(101), NOW + 2)
+            ]
+            assert engine.frame is not None
+            assert engine.frame.sequence == 2
+            result = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert result.snapshot is not None
+            assert result.snapshot.average_price == 101
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:781: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+        req = order(p)
+        placed = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.executed_quantity == 0
+        # The next book arrives 1 ms later at ask 150; the order was ready at NOW + 2 ns,
+        # when the ask was still 101 (section 8: walk the book at t + latency).
+        PriceScript(
+            (
+                PriceStep(
+                    p.key,
+                    frame(
+                        sequence=2,
+                        now=NOW + 1_000_000,
+                        mark="150",
+                        contract="150",
+                        bids=(("149", "100"),),
+                        asks=(("150", "100"),),
+                    ),
+                ),
+            )
+        ).play(exchange)
+        engine = exchange.cores[p.key]
+>       assert [(fill.quantity, fill.price, fill.utc_ns) for fill in engine.fills] == [
+            (D(1), D(101), NOW + 2)
+        ]
+E       AssertionError: assert [(Decimal('1'...000001000000)] == [(Decimal('1'...000000000002)]
+E         
+E         At index 0 diff: (Decimal('1'), Decimal('150'), 1800000000001000000) != (Decimal('1'), Decimal('101'), 1800000000000000002)
+E         Use -v to get more diff
+
+tests\unit\sim\test_sim_exchange.py:772: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time
+1 failed, 161 passed in 2.95s
+
+# ---- scratch probes rc=1
+...........FF......                                                      [100%]
+================================== FAILURES ===================================
+_______ test_f4_gap_between_frames_fills_on_book_at_ready_time_observe ________
+
+    def test_f4_gap_between_frames_fills_on_book_at_ready_time_observe() -> None:
+        p = profile(latency_ns=2, fee="0")
+        ex, _ = simulation(supplied_profile=p)
+        req = order(p)
+        placed = submit(ex, req)
+        assert placed.snapshot is not None and placed.snapshot.executed_quantity == 0
+        ex.observe(p.key, _gap_frame(2, NOW + 1_000_000))  # type: ignore[arg-type]
+        fills = ex.cores[p.key].fills
+>       assert [(f.price, f.utc_ns) for f in fills] == [(D(101), NOW + 2)]
+E       AssertionError: assert [(Decimal('15...000001000000)] == [(Decimal('10...000000000002)]
+E         
+E         At index 0 diff: (Decimal('150'), 1800000000001000000) != (Decimal('101'), 1800000000000000002)
+E         Use -v to get more diff
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:229: AssertionError
+______________ test_f4_gap_between_frames_via_price_script_play _______________
+
+    def test_f4_gap_between_frames_via_price_script_play() -> None:
+        p = profile(latency_ns=2, fee="0")
+        ex, _ = simulation(supplied_profile=p)
+        submit(ex, order(p))
+        PriceScript((PriceStep(p.key, _gap_frame(2, NOW + 1_000_000)),)).play(ex)  # type: ignore[arg-type]
+>       assert [(f.price, f.utc_ns) for f in ex.cores[p.key].fills] == [(D(101), NOW + 2)]
+E       AssertionError: assert [(Decimal('15...000001000000)] == [(Decimal('10...000000000002)]
+E         
+E         At index 0 diff: (Decimal('150'), 1800000000001000000) != (Decimal('101'), 1800000000000000002)
+E         Use -v to get more diff
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:237: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_f4_gap_between_frames_fills_on_book_at_ready_time_observe - Ass...
+FAILED ::test_f4_gap_between_frames_via_price_script_play - AssertionError: a...
+2 failed, 17 passed in 3.36s

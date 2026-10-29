@@ -1,0 +1,53 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies"
+ ],
+ "started_utc": "2026-10-29T17:11:36.800902+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 45.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 70
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+      "kind": "failed",
+      "fingerprint": "2dc03529d739fa00a22afdedb55db8764b0d376832a8845bbc2eb395c94d179b",
+      "lines": [
+       "E               AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_4B2SEJY1ZMP8ZPJFDAN178A6TT', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_4B2SEJY1ZMP8ZPJFDAN178A6TT', 'claude-sonnet-4-5')}",
+       "E                +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_4B2SEJY1ZMP8ZPJFDAN178A6TT', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

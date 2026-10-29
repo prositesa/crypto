@@ -1,0 +1,90 @@
+M06 [M06] portal_view.py: NetPnl drops the funding native-finite check
+edits: [["        _finite(self.funding, \"funding\")\n", ""]]
+exit=1
+
+..................................................F...F...F...F......... [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_net_pnl_refuses_non_native_values[1.0-funding] _____________
+
+field = 'funding', bad = 1.0
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:250: Failed
+______________ test_net_pnl_refuses_non_native_values[1-funding] ______________
+
+field = 'funding', bad = 1
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:250: Failed
+____________ test_net_pnl_refuses_non_native_values[bad2-funding] _____________
+
+field = 'funding', bad = Decimal('NaN')
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:250: Failed
+____________ test_net_pnl_refuses_non_native_values[bad3-funding] _____________
+
+field = 'funding', bad = Decimal('Infinity')
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:250: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-funding]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1-funding]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad2-funding]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad3-funding]
+4 failed, 156 passed in 3.71s

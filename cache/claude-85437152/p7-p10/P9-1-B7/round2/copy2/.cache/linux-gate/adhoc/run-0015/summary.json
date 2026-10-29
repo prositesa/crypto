@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time"
+ ],
+ "started_utc": "2026-10-29T16:59:09.722065+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142436,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.7,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 49.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time",
+      "kind": "failed",
+      "fingerprint": "bf537a2460bdba2381b6c4678c46ba371b38dffa77d04515f273a6d5c87eed8f",
+      "lines": [
+       "E       AssertionError: AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=3, settings_sha256='f68cf6255d0fd4f956095b75c21fcd4230f57ca167687f6fe6e6d057d63fccdf', journal_hash='a34bcf8c4a090f1861d2505d018dd3e1bbf4582fd00eb2e9a3a2b85952270c50', values=(SettingChangeV2(key='ai.early.cadence_s', value=900), SettingChangeV2(key='ai.early.cycle_offset_s', val",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminStateV2'> = type(AdminStateV2(v=2, request_id='synthetic-admin', verb='brain.reply', state='APPLIED', generation=3, settings_sha256='f68cf6255d0fd4f956095b75c21fcd4230f57ca167687f6fe6e6d057d63fccdf', journal_hash='a34bcf8c4a090f1861d2505d018dd3e1bbf4582fd00eb2e9a3a2b85952270c50', values=(SettingChangeV2(key='ai.early.cadence_s', value=90",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

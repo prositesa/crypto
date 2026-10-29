@@ -1,0 +1,372 @@
+# R2b (F2): duplicate id refused as -2010 (plain ValueError)
+# file: src/trader_domain/venue_core.py
+# old:
+            raise VenueRefusal(-4116, "duplicate client id never re-executes")
+
+# new:
+            raise ValueError("duplicate client id never re-executes")
+
+# committed tests rc=1
+..F............FF....................................................... [ 44%]
+...............................................................FF....... [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+__________ test_duplicate_cid_and_mismatched_token_cannot_reexecute ___________
+
+    def test_duplicate_cid_and_mismatched_token_cannot_reexecute() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation()
+            req = order(p)
+            token = DispatchToken(req.dispatch_key)
+            await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            refused = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            # Binance -4116 "clientOrderId is duplicated": E1 STATE_CONFLICT (query, never fail).
+            assert refused.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+            assert refused.outcome.exchange_code == -4116
+            assert refused.snapshot is None
+            assert len(exchange.cores[p.key].fills) == 1
+            other = order(p, serial=2)
+            with pytest.raises(ValueError, match="token"):
+                await exchange.submit_order(token, other, deadline_ns=DEADLINE)
+            assert len(exchange.cores[p.key].fills) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation()
+        req = order(p)
+        token = DispatchToken(req.dispatch_key)
+        await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        refused = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        # Binance -4116 "clientOrderId is duplicated": E1 STATE_CONFLICT (query, never fail).
+>       assert refused.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+E       AssertionError: assert <OutcomeClass.REJECTED: 'REJECTED'> is <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E        +  where <OutcomeClass.REJECTED: 'REJECTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_oth...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'> = OutcomeClass.STATE_CONFLICT
+
+tests\unit\sim\test_sim_exchange.py:132: AssertionError
+_ test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[False] _
+
+reusable = False
+
+    @pytest.mark.parametrize("reusable", [False, True])
+    def test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution(
+        reusable: bool,
+    ) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(closed_client_id_reusable=reusable)
+            req = order(p)
+            token = DispatchToken(req.dispatch_key)
+            first = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            assert first.snapshot is not None
+            assert first.snapshot.status is OrderStatus.FILLED
+            again = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            engine = exchange.cores[p.key]
+            if reusable:
+                # FakeBinance switch: a terminal order's id executes again, visibly twice.
+                assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+                assert again.snapshot is not None
+                assert again.snapshot.order_id != first.snapshot.order_id
+                assert len(engine.fills) == 2
+                assert engine.quantity == 2
+                assert (
+                    sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 2
+                )
+                latest = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert latest.snapshot is not None
+                assert latest.snapshot.order_id == again.snapshot.order_id
+            else:
+                assert again.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+                assert again.outcome.exchange_code == -4116
+                assert again.snapshot is None
+                assert len(engine.fills) == 1
+                assert engine.quantity == 1
+            # A working order's id is refused under both switch values: -4116, STATE_CONFLICT.
+            working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+            placed = await exchange.submit_order(
+                DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+            )
+            assert placed.snapshot is not None
+            assert placed.snapshot.status is OrderStatus.NEW
+            duplicate = await exchange.submit_order(
+                DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+            )
+            assert duplicate.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+            assert duplicate.outcome.exchange_code == -4116
+            assert len([row for row in engine.orders.values() if row.request == working]) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:742: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(closed_client_id_reusable=reusable)
+        req = order(p)
+        token = DispatchToken(req.dispatch_key)
+        first = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        assert first.snapshot is not None
+        assert first.snapshot.status is OrderStatus.FILLED
+        again = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        engine = exchange.cores[p.key]
+        if reusable:
+            # FakeBinance switch: a terminal order's id executes again, visibly twice.
+            assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert again.snapshot is not None
+            assert again.snapshot.order_id != first.snapshot.order_id
+            assert len(engine.fills) == 2
+            assert engine.quantity == 2
+            assert (
+                sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 2
+            )
+            latest = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert latest.snapshot is not None
+            assert latest.snapshot.order_id == again.snapshot.order_id
+        else:
+>           assert again.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+E           AssertionError: assert <OutcomeClass.REJECTED: 'REJECTED'> is <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E            +  where <OutcomeClass.REJECTED: 'REJECTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_oth...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'> = OutcomeClass.STATE_CONFLICT
+
+tests\unit\sim\test_sim_exchange.py:723: AssertionError
+_ test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True] _
+
+reusable = True
+
+    @pytest.mark.parametrize("reusable", [False, True])
+    def test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution(
+        reusable: bool,
+    ) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(closed_client_id_reusable=reusable)
+            req = order(p)
+            token = DispatchToken(req.dispatch_key)
+            first = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            assert first.snapshot is not None
+            assert first.snapshot.status is OrderStatus.FILLED
+            again = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            engine = exchange.cores[p.key]
+            if reusable:
+                # FakeBinance switch: a terminal order's id executes again, visibly twice.
+                assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+                assert again.snapshot is not None
+                assert again.snapshot.order_id != first.snapshot.order_id
+                assert len(engine.fills) == 2
+                assert engine.quantity == 2
+                assert (
+                    sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 2
+                )
+                latest = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert latest.snapshot is not None
+                assert latest.snapshot.order_id == again.snapshot.order_id
+            else:
+                assert again.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+                assert again.outcome.exchange_code == -4116
+                assert again.snapshot is None
+                assert len(engine.fills) == 1
+                assert engine.quantity == 1
+            # A working order's id is refused under both switch values: -4116, STATE_CONFLICT.
+            working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+            placed = await exchange.submit_order(
+                DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+            )
+            assert placed.snapshot is not None
+            assert placed.snapshot.status is OrderStatus.NEW
+            duplicate = await exchange.submit_order(
+                DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+            )
+            assert duplicate.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+            assert duplicate.outcome.exchange_code == -4116
+            assert len([row for row in engine.orders.values() if row.request == working]) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:742: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(closed_client_id_reusable=reusable)
+        req = order(p)
+        token = DispatchToken(req.dispatch_key)
+        first = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        assert first.snapshot is not None
+        assert first.snapshot.status is OrderStatus.FILLED
+        again = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        engine = exchange.cores[p.key]
+        if reusable:
+            # FakeBinance switch: a terminal order's id executes again, visibly twice.
+            assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert again.snapshot is not None
+            assert again.snapshot.order_id != first.snapshot.order_id
+            assert len(engine.fills) == 2
+            assert engine.quantity == 2
+            assert (
+                sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 2
+            )
+            latest = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert latest.snapshot is not None
+            assert latest.snapshot.order_id == again.snapshot.order_id
+        else:
+            assert again.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+            assert again.outcome.exchange_code == -4116
+            assert again.snapshot is None
+            assert len(engine.fills) == 1
+            assert engine.quantity == 1
+        # A working order's id is refused under both switch values: -4116, STATE_CONFLICT.
+        working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+        placed = await exchange.submit_order(
+            DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.status is OrderStatus.NEW
+        duplicate = await exchange.submit_order(
+            DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+        )
+>       assert duplicate.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+E       AssertionError: assert <OutcomeClass.REJECTED: 'REJECTED'> is <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E        +  where <OutcomeClass.REJECTED: 'REJECTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_oth...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'> = OutcomeClass.STATE_CONFLICT
+
+tests\unit\sim\test_sim_exchange.py:738: AssertionError
+__ TestSimExchange.test_contract_working_client_id_is_a_4116_state_conflict ___
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x000002A5C193B4D0>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_working_client_id_is_a_4116_state_conflict(
+        self, make_venue: VenueFactory
+    ) -> None:
+        for venue in _both(make_venue):
+            assert venue.place("A") == Answer(ACCEPTED, None, "NEW")
+>           assert venue.place("A") == Answer(STATE_CONFLICT, -4116, None)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests\contract\venue\suite.py:165: AssertionError
+__ TestSimExchange.test_contract_terminal_client_id_reuse_follows_the_switch __
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x000002A5C19DAC40>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_terminal_client_id_reuse_follows_the_switch(
+        self, make_venue: VenueFactory
+    ) -> None:
+        for venue in _both(make_venue):
+            venue.place("A")
+            assert venue.cancel("A") == Answer(ACCEPTED, None, "CANCELED")
+            again = venue.place("A")
+            if venue.reusable:
+                # The resend executes again; the id then answers with its latest row.
+                assert again == Answer(ACCEPTED, None, "NEW")
+                assert venue.rows("A") == 2
+                assert venue.query("A") == Answer(ACCEPTED, None, "NEW")
+                assert venue.cancel("A") == Answer(ACCEPTED, None, "CANCELED")
+                assert venue.query("A") == Answer(ACCEPTED, None, "CANCELED")
+            else:
+>               assert again == Answer(STATE_CONFLICT, -4116, None)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError
+
+tests\contract\venue\suite.py:183: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_duplicate_cid_and_mismatched_token_cannot_reexecute
+FAILED tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[False]
+FAILED tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True]
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_working_client_id_is_a_4116_state_conflict
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch
+5 failed, 157 passed in 3.14s
+
+# ---- scratch probes rc=1
+.FF................                                                      [100%]
+================================== FAILURES ===================================
+_________ test_f2_client_id_reuse_after_fill_and_while_working[False] _________
+
+reusable = False
+
+    @pytest.mark.parametrize("reusable", [False, True])
+    def test_f2_client_id_reuse_after_fill_and_while_working(reusable: bool) -> None:
+        ex, p = simulation(closed_client_id_reusable=reusable)
+        req = order(p)  # MARKET BUY 1, fills at 101
+        assert triple(submit(ex, req)) == (OK, None, OrderStatus.FILLED)
+        again = submit(ex, req)
+        executed = sum(call.executed for call in ex.log if call.client_id == req.client_id)
+        if reusable:
+            assert triple(again) == (OK, None, OrderStatus.FILLED)
+            assert executed == 2
+            assert ex.cores[p.key].quantity == 2
+        else:
+>           assert triple(again) == (SC, -4116, None)
+E           AssertionError: assert (<OutcomeClas..., -2010, None) == (<OutcomeClas..., -4116, None)
+E             
+E             At index 0 diff: <OutcomeClass.REJECTED: 'REJECTED'> != <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E             Use -v to get more diff
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:116: AssertionError
+_________ test_f2_client_id_reuse_after_fill_and_while_working[True] __________
+
+reusable = True
+
+    @pytest.mark.parametrize("reusable", [False, True])
+    def test_f2_client_id_reuse_after_fill_and_while_working(reusable: bool) -> None:
+        ex, p = simulation(closed_client_id_reusable=reusable)
+        req = order(p)  # MARKET BUY 1, fills at 101
+        assert triple(submit(ex, req)) == (OK, None, OrderStatus.FILLED)
+        again = submit(ex, req)
+        executed = sum(call.executed for call in ex.log if call.client_id == req.client_id)
+        if reusable:
+            assert triple(again) == (OK, None, OrderStatus.FILLED)
+            assert executed == 2
+            assert ex.cores[p.key].quantity == 2
+        else:
+            assert triple(again) == (SC, -4116, None)
+            assert executed == 1
+            assert ex.cores[p.key].quantity == 1
+        working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+        assert triple(submit(ex, working)) == (OK, None, OrderStatus.NEW)
+>       assert triple(submit(ex, working)) == (SC, -4116, None)
+E       AssertionError: assert (<OutcomeClas..., -2010, None) == (<OutcomeClas..., -4116, None)
+E         
+E         At index 0 diff: <OutcomeClass.REJECTED: 'REJECTED'> != <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E         Use -v to get more diff
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:121: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_f2_client_id_reuse_after_fill_and_while_working[False] - Assert...
+FAILED ::test_f2_client_id_reuse_after_fill_and_while_working[True] - Asserti...
+2 failed, 17 passed in 3.17s

@@ -1,0 +1,75 @@
+U1 [F1-unit] portal_view.py: CONTRACT_LINEAR validates but ignores contract_value (the 100x bug)
+edits: [["    coins = Fraction(_finite(qty, \"qty\")) * _positive(contract_value, \"contract_value\")\n", "    coins = Fraction(_finite(qty, \"qty\")) * (_positive(contract_value, \"contract_value\") ** 0)\n"]]
+exit=1
+
+...F................F................................................... [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_________ test_okx_contract_value_golden_is_not_the_base_coin_formula _________
+
+    def test_okx_contract_value_golden_is_not_the_base_coin_formula() -> None:
+        # BTC-USDT-SWAP: ctVal 0.01 BTC, ctMult 1 (contract_family, LIVE 2026-10-15).
+        unit = quantity_unit_of(ContractVenue.OKX_SWAP)
+        assert unit is QuantityUnit.CONTRACT_LINEAR
+        long = upnl(unit, D("100"), D("60000"), D("61000"), contract_value=D("0.01"))
+        short = upnl(unit, D("-100"), D("60000"), D("61000"), contract_value=D("0.01"))
+>       assert long == UnrealizedPnl(D("1000"), PnlDenomination.QUOTE)
+E       AssertionError: assert UnrealizedPnl...OTE: 'QUOTE'>) == UnrealizedPnl...OTE: 'QUOTE'>)
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing attributes:
+E         ['amount']
+E         
+E         Drill down into differing attribute amount:
+E           amount: Decimal('100000') != Decimal('1000')
+
+tests\unit\domain\test_portal_view.py:87: AssertionError
+________________ test_contract_linear_matches_fraction_oracle _________________
+
+    @given(
+>       contracts=SIGNED_DECIMALS,
+                   ^^^
+        contract_value=POSITIVE_DECIMALS,
+        entry=POSITIVE_DECIMALS,
+        mark=POSITIVE_DECIMALS,
+    )
+
+tests\unit\domain\test_portal_view.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+contracts = Decimal('0.000001'), contract_value = Decimal('0.000001')
+entry = Decimal('0.000001'), mark = Decimal('0.000002')
+
+    @given(
+        contracts=SIGNED_DECIMALS,
+        contract_value=POSITIVE_DECIMALS,
+        entry=POSITIVE_DECIMALS,
+        mark=POSITIVE_DECIMALS,
+    )
+    def test_contract_linear_matches_fraction_oracle(
+        contracts: Decimal, contract_value: Decimal, entry: Decimal, mark: Decimal
+    ) -> None:
+        expected = Fraction(contracts) * Fraction(contract_value) * (Fraction(mark) - Fraction(entry))
+        actual = upnl(
+            QuantityUnit.CONTRACT_LINEAR, contracts, entry, mark, contract_value=contract_value
+        )
+        assert actual.denomination is PnlDenomination.QUOTE
+>       assert Fraction(actual.amount) == expected
+E       AssertionError: assert Fraction(1, 1000000000000) == Fraction(1, 1000000000000000000)
+E        +  where Fraction(1, 1000000000000) = Fraction(Decimal('1E-12'))
+E        +    where Decimal('1E-12') = UnrealizedPnl(amount=Decimal('1E-12'), denomination=<PnlDenomination.QUOTE: 'QUOTE'>).amount
+E       Failing test case: test_contract_linear_matches_fraction_oracle(
+E           contracts=int_to_decimal(1),
+E           contract_value=int_to_decimal(1),  # or any other generated value
+E           entry=int_to_decimal(1),
+E           mark=int_to_decimal(2),
+E       )
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQFBAUEC') as a decorator on your test function
+
+tests\unit\domain\test_portal_view.py:166: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_okx_contract_value_golden_is_not_the_base_coin_formula
+FAILED tests/unit/domain/test_portal_view.py::test_contract_linear_matches_fraction_oracle
+2 failed, 158 passed in 4.74s

@@ -1,0 +1,126 @@
+# R5b (F5): trigger child refusal raises
+# file: src/trader_domain/venue_core.py
+# old:
+            except ValueError:
+                # FakeBinance _activate
+# new:
+            except TypeError:
+                # FakeBinance _activate
+# committed tests rc=1
+........................................................................ [ 44%]
+...............................................F........................ [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_ test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame[False] _
+
+reusable = False
+
+    @pytest.mark.parametrize("reusable", [False, True])
+    def test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame(
+        reusable: bool,
+    ) -> None:
+        p = profile(fee="0")
+        clock = ManualClock(NOW)
+        engine = VenueCore(
+            p,
+            clock,
+            wallet=D(100000),
+            isolated_collateral=D(10000),
+            leverage=10,
+            closed_client_id_reusable=reusable,
+        )
+        engine.observe(frame())
+        entry = engine.accept(order(p))
+        placed = engine.conditional(
+            _conditional(
+                p,
+                2,
+                side=Side.SELL,
+                algo_type=AlgoType.STOP_MARKET,
+                trigger="95",
+                cid=entry.request.client_id,
+            )
+        )
+>       _mark(engine, clock, "94")
+
+tests\unit\sim\test_venue_core.py:1062: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\sim\test_venue_core.py:695: in _mark
+    engine.observe(
+src\trader_domain\venue_core.py:850: in observe
+    self._triggers()
+src\trader_domain\venue_core.py:809: in _triggers
+    accepted = self.accept(child)
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <trader_domain.venue_core.VenueCore object at 0x000001BCBCB28410>
+request = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...pe=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=True)
+
+    def accept(self, request: OrderRequest) -> CoreOrder:
+        if type(request) is not OrderRequest:
+            raise TypeError("order requires its exact native request model")
+        request = OrderRequest.model_validate(request, strict=True)
+        self._check_request(request)
+        if any(
+            row.request.client_id == request.client_id
+            and (row.status in _ACTIVE or not self.closed_client_id_reusable)
+            for row in self.own_orders()
+        ):
+>           raise VenueRefusal(-4116, "duplicate client id never re-executes")
+E           trader_domain.venue_core.VenueRefusal: duplicate client id never re-executes
+
+src\trader_domain\venue_core.py:343: VenueRefusal
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame[False]
+1 failed, 161 passed in 3.27s
+
+# ---- scratch probes rc=1
+...............F...                                                      [100%]
+================================== FAILURES ===================================
+__ test_f5_exchange_stop_with_entry_client_id_is_rejected_not_raised[False] ___
+
+reusable = False
+
+    @pytest.mark.parametrize("reusable", [False, True])
+    def test_f5_exchange_stop_with_entry_client_id_is_rejected_not_raised(reusable: bool) -> None:
+        ex, p = simulation(closed_client_id_reusable=reusable)
+        entry = order(p)
+        submit(ex, entry)
+        algo = stop(order(p, serial=2), side=Side.SELL, trigger="95", cid=entry.client_id)
+        placed = run(ex.submit_algo(DispatchToken(algo.dispatch_key), algo, deadline_ns=DEADLINE))
+        assert placed.snapshot is not None
+>       ex.observe(p.key, frame(sequence=2, now=NOW + 1, mark="94", contract="94",
+                                bids=(("93", "100"),), asks=(("95", "100"),)))
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\adapters\sim\exchange.py:250: in observe
+    core.observe(frame)
+src\trader_domain\venue_core.py:850: in observe
+    self._triggers()
+src\trader_domain\venue_core.py:809: in _triggers
+    accepted = self.accept(child)
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <trader_domain.venue_core.VenueCore object at 0x00000173578AB5C0>
+request = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...pe=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=True)
+
+    def accept(self, request: OrderRequest) -> CoreOrder:
+        if type(request) is not OrderRequest:
+            raise TypeError("order requires its exact native request model")
+        request = OrderRequest.model_validate(request, strict=True)
+        self._check_request(request)
+        if any(
+            row.request.client_id == request.client_id
+            and (row.status in _ACTIVE or not self.closed_client_id_reusable)
+            for row in self.own_orders()
+        ):
+>           raise VenueRefusal(-4116, "duplicate client id never re-executes")
+E           trader_domain.venue_core.VenueRefusal: duplicate client id never re-executes
+
+src\trader_domain\venue_core.py:343: VenueRefusal
+=========================== short test summary info ===========================
+FAILED ::test_f5_exchange_stop_with_entry_client_id_is_rejected_not_raised[False]
+1 failed, 18 passed in 3.69s

@@ -1,0 +1,68 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+.............................F...........................                [100%]
+=================================== FAILURES ===================================
+________ test_every_account_scoped_record_carries_the_terms_chip_shown _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_every_account_scoped_reco0')
+
+    def test_every_account_scoped_record_carries_the_terms_chip_shown(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            first = add(controller, VendorPlan.CLAUDE_TEAM)
+            spare = add(controller, VendorPlan.CLAUDE_PRO)
+            applied(activate(controller, first))
+            session = runtime.attach(1131, hello(), Channel(journal))
+            start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=spare)))
+            sid = start.session_id
+            assert sid is not None
+            runtime.signin_event(session, event(sid, spare))
+            applied(controller.handle(code_request(sid)))
+            applied(controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=sid)))
+            applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=spare)))
+            applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+            shown = {r.verb: r.terms_status for r in rows(journal) if r.account_id == spare}
+>           assert shown == dict.fromkeys(
+                (
+                    AdminVerb.ACCOUNT_ADD,
+                    AdminVerb.SIGNIN_START,
+                    AdminVerb.SIGNIN_CODE,
+                    AdminVerb.SIGNIN_CANCEL,
+                    AdminVerb.ACCOUNT_SIGNOUT,
+                    AdminVerb.ACCOUNT_REMOVE,
+                ),
+                TermsStatus.NOT_ALLOWED,
+            )
+E           AssertionError: assert {<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_START: 'brain.signin.start'>: None, <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: None, <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: None, <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: None} == {<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}
+E             
+E             Common items:
+E             {<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E              <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}
+E             Differing items:
+E             {<AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: None} != {<AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}
+E             {<AdminVerb.SIGNIN_START: 'brain.signin.start'>: None} != {<AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}
+E             {<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: None} != {<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}
+E             {<AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: None} != {<AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}
+E             
+E             Full diff:
+E               {
+E                   <AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             -     <AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             +     <AdminVerb.SIGNIN_START: 'brain.signin.start'>: None,
+E                   <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             -     <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             -     <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             -     <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             +     <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: None,
+E             +     <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: None,
+E             +     <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: None,
+E               }
+
+tests/unit/brain/test_admin_accounts.py:909: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:03:04.474907+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142440, "steps": {"snapshot": {"exit": 0, "seconds": 18.9, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 47.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown", "kind": "failed", "fingerprint": "703f0eab63f90dde3c369074d08e11562a22e37e4bafa2e0c7567a46b4b86d5c", "lines": ["E           AssertionError: assert {<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_START: 'brain.signin.start'>: None, <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: None, <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: None, <AdminVerb.ACCOUNT", "E", "E             Common items:", "E             {<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E              <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}", "E             Differing items:", "E             {<AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: None} != {<AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}", "E             {<AdminVerb.SIGNIN_START: 'brain.signin.start'>: None} != {<AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}", "E             {<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: None} != {<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}", "E             {<AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: None} != {<AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}", "E", "E             Full diff:", "E               {", "E                   <AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             -     <AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             +     <AdminVerb.SIGNIN_START: 'brain.signin.start'>: None,", "E                   <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             -     <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             -     <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             -     <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             +     <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: None,", "E             +     <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: None,", "E             +     <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: None,", "E               }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown
+RED adhoc: pytest-B: 2 finding(s)

@@ -212,5 +212,493 @@
     ],
     "killed": true,
     "restored_byte_exact": true
+  },
+  {
+    "mutant": "X40",
+    "what": "enable shows the terms of the LAST recorded (maybe waiting) account",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/X40.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "X46",
+    "what": "a removed account can be activated",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/X46.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_be_activated_even_when_blocked"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "X47",
+    "what": "remove/signout/sign-in prechecks accept a removed account",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/X47.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N01",
+    "what": "brain.account.add journals no plan (version1 record)",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N01.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 2,
+      "passed": 55
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state",
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N02",
+    "what": "enable journals the add-time chip, not the register's chip now",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N02.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N03",
+    "what": "enable accepts a plan the register no longer lists",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N03.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N17",
+    "what": "enable of a version1 add (no plan) is refused",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N17.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N18",
+    "what": "a version1 add's records show no chip (no add-time fallback)",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N18.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N04",
+    "what": "account-scoped generic verbs journal no terms chip",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N04.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N05",
+    "what": "the sign-in code record journals no terms chip",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N05.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N06",
+    "what": "a code for a removed account is accepted",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N06.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_a_code_for_a_removed_account_is_refused_before_the_journal"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N07",
+    "what": "brain.roles.set may unset the forecaster of an enabled provider",
+    "files": [
+      "src/trader/sys/service/brain_admin.py"
+    ],
+    "diff": "diffs/N07.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_roles_set_cannot_unset_the_forecaster_model_of_an_enabled_provider"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N08",
+    "what": "a canary may verify the active account only (no added-account path)",
+    "files": [
+      "src/trader/agent/brain/runtime.py"
+    ],
+    "diff": "diffs/N08.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py",
+      "tests/unit/brain/test_runtime.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 70
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N09",
+    "what": "an added account's canary admits DECISION calls",
+    "files": [
+      "src/trader/agent/brain/runtime.py"
+    ],
+    "diff": "diffs/N09.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py",
+      "tests/unit/brain/test_runtime.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 70
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N10",
+    "what": "a canary may verify a removed account",
+    "files": [
+      "src/trader/agent/brain/runtime.py"
+    ],
+    "diff": "diffs/N10.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py",
+      "tests/unit/brain/test_runtime.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 70
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N11",
+    "what": "AccountBook drops the journaled plan",
+    "files": [
+      "src/trader/agent/brain/accounts.py"
+    ],
+    "diff": "diffs/N11.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 3,
+      "passed": 54
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account",
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state",
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N12",
+    "what": "a version2 record accepts a plan on a verb other than account.add",
+    "files": [
+      "src/trader_domain/brain_records.py"
+    ],
+    "diff": "diffs/N12.diff",
+    "tests": [
+      "tests/unit/brain/test_record_v2.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 34
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_record_v2.py::test_v2_brain_admin_refuses_a_plan_outside_an_add_or_its_provider[changes0]"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N13",
+    "what": "a version2 add accepts a plan of another provider",
+    "files": [
+      "src/trader_domain/brain_records.py"
+    ],
+    "diff": "diffs/N13.diff",
+    "tests": [
+      "tests/unit/brain/test_record_v2.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 34
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_record_v2.py::test_v2_brain_admin_refuses_a_plan_outside_an_add_or_its_provider[changes2]"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N14",
+    "what": "the accounts digest leaves the plan out",
+    "files": [
+      "src/trader/agent/brain/accounts.py"
+    ],
+    "diff": "diffs/N14.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 56
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N15",
+    "what": "a missing socket directory leaks FileNotFoundError again",
+    "files": [
+      "src/trader/sys/service/brain.py"
+    ],
+    "diff": "diffs/N15.diff",
+    "tests": [
+      "tests/integration/brain/test_core_runner_loopback.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1,
+      "passed": 11
+    },
+    "failed": [
+      "FAILED tests/integration/brain/test_core_runner_loopback.py::test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "N16",
+    "what": "a canary context of an added account uses generation 1",
+    "files": [
+      "src/trader/agent/brain/runtime.py"
+    ],
+    "diff": "diffs/N16.diff",
+    "tests": [
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_admin_account_rules.py",
+      "tests/unit/brain/test_runtime.py"
+    ],
+    "exit": 1,
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 2,
+      "passed": 69
+    },
+    "failed": [
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused",
+      "FAILED tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies"
+    ],
+    "killed": true,
+    "restored_byte_exact": true
   }
 ]

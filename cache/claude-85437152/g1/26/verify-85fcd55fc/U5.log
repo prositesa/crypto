@@ -1,0 +1,48 @@
+U5 [F1-unit] portal_view.py: CONTRACT_LINEAR accepts a stray contract_size
+edits: [["            _no_size(contract_size, \"contract_size\", unit)\n            if contract_value is None:", "            if contract_value is None:"]]
+exit=1
+
+.........F.............................................................. [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_ test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_LINEAR-sizes4-takes no contract_size] _
+
+unit = <QuantityUnit.CONTRACT_LINEAR: 'CONTRACT_LINEAR'>
+sizes = {'contract_value': Decimal('0.01'), 'contract_size': Decimal('100')}
+message = 'takes no contract_size'
+
+    @pytest.mark.parametrize(
+        ("unit", "sizes", "message"),
+        [
+            (QuantityUnit.CONTRACT_LINEAR, {}, "requires contract_value"),
+            (QuantityUnit.CONTRACT_INVERSE, {}, "requires contract_size"),
+            (QuantityUnit.BASE, {"contract_value": D("0.01")}, "takes no contract_value"),
+            (QuantityUnit.BASE, {"contract_size": D("100")}, "takes no contract_size"),
+            (
+                QuantityUnit.CONTRACT_LINEAR,
+                {"contract_value": D("0.01"), "contract_size": D("100")},
+                "takes no contract_size",
+            ),
+            (
+                QuantityUnit.CONTRACT_INVERSE,
+                {"contract_size": D("100"), "contract_value": D("0.01")},
+                "takes no contract_value",
+            ),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D(0)}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("-0.01")}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("NaN")}, "native finite Decimal"),
+            (QuantityUnit.CONTRACT_INVERSE, {"contract_size": D(0)}, "above zero"),
+        ],
+    )
+    def test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size(
+        unit: QuantityUnit, sizes: dict[str, Decimal], message: str
+    ) -> None:
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:131: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_LINEAR-sizes4-takes no contract_size]
+1 failed, 159 passed in 3.44s

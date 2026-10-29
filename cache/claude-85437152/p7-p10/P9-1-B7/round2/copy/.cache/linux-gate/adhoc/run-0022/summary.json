@@ -1,0 +1,61 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early"
+ ],
+ "started_utc": "2026-10-29T16:58:01.609342+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142236,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.3,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 46.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early",
+      "kind": "failed",
+      "fingerprint": "0f6f7e093cc8677010ff44202e2ba9ecdc23e048bf3d070248e8c10066d7fa6b",
+      "lines": [
+       "E           AssertionError: assert ('acc_BP6QQ92QV05TCP317WW1G744FC', None) == ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_BP6QQ92QV05TCP317WW1G744FC')",
+       "E",
+       "E             At index 0 diff: 'acc_BP6QQ92QV05TCP317WW1G744FC' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',",
+       "E                   'acc_BP6QQ92QV05TCP317WW1G744FC',",
+       "E             +     None,",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

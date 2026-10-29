@@ -1,0 +1,30 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\NSDAA\CRYPTO\.venv\Scripts\python.exe
+hypothesis profile 'default'
+rootdir: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-17
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collecting ... collected 19 items
+
+::test_f1_not_found_and_query_lag_are_e1_state_conflict_2013 PASSED
+::test_f2_client_id_reuse_after_fill_and_while_working[False] PASSED
+::test_f2_client_id_reuse_after_fill_and_while_working[True] PASSED
+::test_f2_e1_classifies_4116_as_state_conflict_usdm PASSED
+::test_f3_race_refusal_matches_e1_and_carries_retry_after_ms PASSED
+::test_f3_categorical_refusal_is_gate_refused_without_delay PASSED
+::test_f3_rate_answers_carry_retry_after_seconds[RATE_429-7] PASSED
+::test_f3_rate_answers_carry_retry_after_seconds[BAN_418-120] PASSED
+::test_f3_connect_fail_is_not_sent_like_e1_connect PASSED
+::test_f3_not_ready_clock_and_gate_down PASSED
+::test_f3_write_status_never_sent_sent_unknown PASSED
+::test_f4_gap_between_frames_fills_on_book_at_ready_time_observe PASSED
+::test_f4_gap_between_frames_via_price_script_play PASSED
+::test_f4_order_ready_exactly_at_frame_meets_new_book PASSED
+::test_f5_short_mark_rally_above_last_cap_applies_frame_and_triggers_stop PASSED
+::test_f5_exchange_stop_with_entry_client_id_is_rejected_not_raised[False] PASSED
+::test_f5_exchange_stop_with_entry_client_id_is_rejected_not_raised[True] PASSED
+::test_f7_cancel_and_amend_working_tp_after_adl_by_client_id PASSED
+::test_f7_liquidation_row_never_answers_working_tp_client_id SIM_LIQ_EVENT [('autoclose-PAPER-USD_M:BTCUSDT-3', 'TRADE')]
+PASSED
+
+============================= 19 passed in 3.46s ==============================

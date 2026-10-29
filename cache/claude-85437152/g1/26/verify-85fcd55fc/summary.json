@@ -1,0 +1,634 @@
+[
+  {
+    "id": "S00",
+    "finding": "sanity",
+    "file": "portal_view.py",
+    "what": "_decimal always returns 0",
+    "killed": true,
+    "exit": 1,
+    "summary": "10 failed, 150 passed in 6.11s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_contract_linear_matches_fraction_oracle",
+      "tests/unit/domain/test_portal_view.py::test_inverse_matches_fraction_sign_symmetry_and_rounding_bound",
+      "tests/unit/domain/test_portal_view.py::test_linear_and_inverse_goldens_and_units",
+      "tests/unit/domain/test_portal_view.py::test_linear_matches_fraction_oracle",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_separates_costs_and_signed_funding",
+      "tests/unit/domain/test_portal_view.py::test_non_terminating_result_has_80_significant_digits_rounded_half_even",
+      "tests/unit/domain/test_portal_view.py::test_okx_contract_value_golden_is_not_the_base_coin_formula",
+      "tests/unit/domain/test_portal_view.py::test_roe_margin_ratio_and_r_multiple_goldens",
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_matches_each_segment_golden",
+      "tests/unit/domain/test_portal_view.py::test_zero_costs_and_zero_maintenance_margin_are_valid"
+    ]
+  },
+  {
+    "id": "U1",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "CONTRACT_LINEAR validates but ignores contract_value (the 100x bug)",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 4.74s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_contract_linear_matches_fraction_oracle",
+      "tests/unit/domain/test_portal_view.py::test_okx_contract_value_golden_is_not_the_base_coin_formula"
+    ]
+  },
+  {
+    "id": "U2",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "CONTRACT_LINEAR no longer refuses a missing contract_value explicitly",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 2.93s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_LINEAR-sizes0-requires contract_value]"
+    ]
+  },
+  {
+    "id": "U3",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "BASE accepts a stray contract_value",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.50s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[BASE-sizes2-takes no contract_value]"
+    ]
+  },
+  {
+    "id": "U4",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "BASE accepts a stray contract_size",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.27s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[BASE-sizes3-takes no contract_size]"
+    ]
+  },
+  {
+    "id": "U5",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "CONTRACT_LINEAR accepts a stray contract_size",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.44s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_LINEAR-sizes4-takes no contract_size]"
+    ]
+  },
+  {
+    "id": "U6",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "CONTRACT_INVERSE accepts a stray contract_value",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.66s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_INVERSE-sizes5-takes no contract_value]"
+    ]
+  },
+  {
+    "id": "U7",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "CONTRACT_INVERSE no longer refuses a missing contract_size explicitly",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.36s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_INVERSE-sizes1-requires contract_size]"
+    ]
+  },
+  {
+    "id": "U8",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "CONTRACT_INVERSE PnL labelled QUOTE instead of COIN",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.41s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_matches_each_segment_golden"
+    ]
+  },
+  {
+    "id": "U9",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "upnl drops the native QuantityUnit check (plain 'BASE' str would match by ==)",
+    "killed": true,
+    "exit": 1,
+    "summary": "4 failed, 156 passed in 3.57s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[0]",
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[BASE]",
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[None]",
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[USD_M]"
+    ]
+  },
+  {
+    "id": "U10",
+    "finding": "F1-unit",
+    "file": "portal_view.py",
+    "what": "CONTRACT_LINEAR uses the raw contract count as base coin",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 4.25s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_contract_linear_matches_fraction_oracle",
+      "tests/unit/domain/test_portal_view.py::test_okx_contract_value_golden_is_not_the_base_coin_formula"
+    ]
+  },
+  {
+    "id": "C1",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "a PAPER/SIMULATION/BACKTEST row is accepted",
+    "killed": true,
+    "exit": 1,
+    "summary": "3 failed, 157 passed in 2.93s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_a_non_live_position_is_never_shown_as_exchange_protected[BACKTEST]",
+      "tests/unit/domain/test_guard_view.py::test_a_non_live_position_is_never_shown_as_exchange_protected[PAPER]",
+      "tests/unit/domain/test_guard_view.py::test_a_non_live_position_is_never_shown_as_exchange_protected[SIMULATION]"
+    ]
+  },
+  {
+    "id": "C2",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "mode type check dropped",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.02s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused"
+    ]
+  },
+  {
+    "id": "C3",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "a missing liquidation price needs no reason",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.86s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_missing_liquidation_price_needs_a_reason_and_a_present_one_none"
+    ]
+  },
+  {
+    "id": "C4",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "duplicate per-leg order ids accepted",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 2.86s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_duplicate_order_ids_in_a_row_are_refused"
+    ]
+  },
+  {
+    "id": "C5",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "leg type check dropped",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.17s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused"
+    ]
+  },
+  {
+    "id": "C6",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "zero size accepted",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 3.37s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_invalid_position_values_are_refused[size-bad0-non-zero finite Decimal]",
+      "tests/unit/domain/test_guard_view.py::test_invalid_position_values_are_refused[size-bad1-non-zero finite Decimal]"
+    ]
+  },
+  {
+    "id": "C7",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "a STOP or TAKE_PROFIT leg without a price is accepted",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.07s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_trailing_leg_may_have_no_price_but_stop_and_take_profit_need_one"
+    ]
+  },
+  {
+    "id": "C8",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "leg kind type check dropped",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.04s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused"
+    ]
+  },
+  {
+    "id": "C9",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "entry price not validated",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 3.46s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_invalid_position_values_are_refused[entry_price-bad4-entry_price must be a positive finite Decimal]",
+      "tests/unit/domain/test_guard_view.py::test_invalid_position_values_are_refused[entry_price-bad5-entry_price must be a positive finite Decimal]"
+    ]
+  },
+  {
+    "id": "C10",
+    "finding": "F2-columns",
+    "file": "guard_view.py",
+    "what": "a liquidation price may also carry a missing reason",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 2.83s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_missing_liquidation_price_needs_a_reason_and_a_present_one_none"
+    ]
+  },
+  {
+    "id": "W1",
+    "finding": "F3-worst-case",
+    "file": "guard_view.py",
+    "what": "view freshness uses the view's own as_of_ms (the best case)",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.59s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_view_freshness_follows_its_oldest_row"
+    ]
+  },
+  {
+    "id": "W2",
+    "finding": "F3-worst-case",
+    "file": "guard_view.py",
+    "what": "oldest_as_of_ms is the newest row",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 2.70s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_view_freshness_follows_its_oldest_row"
+    ]
+  },
+  {
+    "id": "W3",
+    "finding": "F3/M16",
+    "file": "guard_view.py",
+    "what": "view headline is the NEWEST verification",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 2.90s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_view_freshness_follows_its_oldest_row",
+      "tests/unit/domain/test_guard_view.py::test_view_headline_is_the_oldest_verification_of_several_rows"
+    ]
+  },
+  {
+    "id": "W4",
+    "finding": "F3/M16",
+    "file": "guard_view.py",
+    "what": "row verification is its NEWEST leg",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.15s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_row_verification_age_is_its_oldest_order"
+    ]
+  },
+  {
+    "id": "W5",
+    "finding": "F3-worst-case",
+    "file": "guard_view.py",
+    "what": "view headline exists while some position is not VERIFIED",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.34s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_view_headline_is_absent_while_any_position_is_not_verified"
+    ]
+  },
+  {
+    "id": "W6",
+    "finding": "F3-worst-case",
+    "file": "guard_view.py",
+    "what": "UNKNOWN row may claim a verified leg",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.41s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_unknown_has_a_reason_and_never_claims_a_verification"
+    ]
+  },
+  {
+    "id": "W7",
+    "finding": "F3-worst-case",
+    "file": "guard_view.py",
+    "what": "verified_count also counts PENDING and UNKNOWN rows",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.20s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_view_headline_is_absent_while_any_position_is_not_verified"
+    ]
+  },
+  {
+    "id": "W8",
+    "finding": "F3-worst-case",
+    "file": "guard_view.py",
+    "what": "a non-VERIFIED row still reports a verification time",
+    "killed": true,
+    "exit": 1,
+    "summary": "3 failed, 157 passed in 3.71s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts",
+      "tests/unit/domain/test_guard_view.py::test_pending_has_a_stop_and_an_order_still_unverified",
+      "tests/unit/domain/test_guard_view.py::test_unknown_has_a_reason_and_never_claims_a_verification"
+    ]
+  },
+  {
+    "id": "M13a",
+    "finding": "M13",
+    "file": "guard_view.py",
+    "what": "VERIFIED no longer needs a STOP leg",
+    "killed": true,
+    "exit": 1,
+    "summary": "4 failed, 156 passed in 3.23s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_rows_stay_as_validated",
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs0]",
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs1]",
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs4]"
+    ]
+  },
+  {
+    "id": "M13b",
+    "finding": "M13",
+    "file": "guard_view.py",
+    "what": "any leg (take-profit, trailing) counts as a stop",
+    "killed": true,
+    "exit": 1,
+    "summary": "5 failed, 155 passed in 3.19s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts",
+      "tests/unit/domain/test_guard_view.py::test_pending_has_a_stop_and_an_order_still_unverified",
+      "tests/unit/domain/test_guard_view.py::test_rows_stay_as_validated",
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs1]",
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs4]"
+    ]
+  },
+  {
+    "id": "M14a",
+    "finding": "M14",
+    "file": "guard_view.py",
+    "what": "a protective leg (the stop of a VERIFIED row) may have no order id",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.36s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_every_protective_order_has_its_own_id[None]"
+    ]
+  },
+  {
+    "id": "M14b",
+    "finding": "M14",
+    "file": "guard_view.py",
+    "what": "VERIFIED no longer needs every leg verified (the verified_at clause)",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 3.33s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs2]",
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs3]"
+    ]
+  },
+  {
+    "id": "M14c",
+    "finding": "M14",
+    "file": "guard_view.py",
+    "what": "VERIFIED needs only one verified leg",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 3.19s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_pending_has_a_stop_and_an_order_still_unverified",
+      "tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs3]"
+    ]
+  },
+  {
+    "id": "M15a",
+    "finding": "M15",
+    "file": "guard_view.py",
+    "what": "MISSING may carry a stop leg",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.26s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts"
+    ]
+  },
+  {
+    "id": "M15b",
+    "finding": "M15",
+    "file": "guard_view.py",
+    "what": "MISSING needs no reason",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.46s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts"
+    ]
+  },
+  {
+    "id": "M17a",
+    "finding": "M17",
+    "file": "guard_view.py",
+    "what": "ProtectionView drops the native state type check",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 4.75s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused"
+    ]
+  },
+  {
+    "id": "M17b",
+    "finding": "M17",
+    "file": "guard_view.py",
+    "what": "ProtectionView drops the InstrumentKey type check",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 4.36s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused"
+    ]
+  },
+  {
+    "id": "M17c",
+    "finding": "M17",
+    "file": "guard_view.py",
+    "what": "RouterDownView drops the row type check",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.97s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused"
+    ]
+  },
+  {
+    "id": "M20a",
+    "finding": "M20",
+    "file": "guard_view.py",
+    "what": "take-profit (and every leg) price no longer validated",
+    "killed": true,
+    "exit": 1,
+    "summary": "12 failed, 148 passed in 3.87s",
+    "failed_tests": [
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price0]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price1]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price2]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price3]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price0]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price1]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price2]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price3]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price0]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price1]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price2]",
+      "tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price3]"
+    ]
+  },
+  {
+    "id": "M01",
+    "finding": "M01",
+    "file": "portal_view.py",
+    "what": "_not_negative refuses zero",
+    "killed": true,
+    "exit": 1,
+    "summary": "9 failed, 151 passed in 3.46s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1-funding]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1-slippage]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-funding]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-slippage]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad2-funding]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad2-slippage]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad3-funding]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad3-slippage]",
+      "tests/unit/domain/test_portal_view.py::test_zero_costs_and_zero_maintenance_margin_are_valid"
+    ]
+  },
+  {
+    "id": "M04",
+    "finding": "M04",
+    "file": "portal_view.py",
+    "what": "linear PnL drops the mark > 0 guard",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 4.10s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_linear-arguments5]",
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_linear-arguments6]"
+    ]
+  },
+  {
+    "id": "M04e",
+    "finding": "M04",
+    "file": "portal_view.py",
+    "what": "linear PnL drops the entry > 0 guard",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.34s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_linear-arguments4]"
+    ]
+  },
+  {
+    "id": "M04ie",
+    "finding": "M04",
+    "file": "portal_view.py",
+    "what": "inverse PnL drops the entry > 0 guard",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 3.88s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_inverse-arguments8]",
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_inverse-arguments9]"
+    ]
+  },
+  {
+    "id": "M04im",
+    "finding": "M04",
+    "file": "portal_view.py",
+    "what": "inverse PnL drops the mark > 0 guard",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 3.75s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_inverse-arguments10]",
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_inverse-arguments11]"
+    ]
+  },
+  {
+    "id": "M05",
+    "finding": "M04",
+    "file": "portal_view.py",
+    "what": "inverse PnL drops the contract_size > 0 guard",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 158 passed in 3.44s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_inverse-arguments7]",
+      "tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_INVERSE-sizes9-above zero]"
+    ]
+  },
+  {
+    "id": "M06",
+    "finding": "M06",
+    "file": "portal_view.py",
+    "what": "NetPnl drops the funding native-finite check",
+    "killed": true,
+    "exit": 1,
+    "summary": "4 failed, 156 passed in 3.71s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1-funding]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-funding]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad2-funding]",
+      "tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad3-funding]"
+    ]
+  },
+  {
+    "id": "M08",
+    "finding": "M08",
+    "file": "portal_view.py",
+    "what": "age exactly 0 classified FUTURE",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 159 passed in 3.92s",
+    "failed_tests": [
+      "tests/unit/domain/test_portal_view.py::test_zero_age_is_fresh_and_current"
+    ]
+  }
+]

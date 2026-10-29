@@ -1,0 +1,54 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip"
+ ],
+ "started_utc": "2026-10-29T17:01:45.127976+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142116,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.9,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 48.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip",
+      "kind": "failed",
+      "fingerprint": "3a6df80ce1b5d98565c70dda69ea7bfe7ecfdb44d429d491fe89e03f6e417e3f",
+      "lines": [
+       "E           AssertionError: assert None is <TermsStatus.UNCLEAR: 'UNCLEAR'>",
+       "E            +  where None = BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='8e59a454b118decd9069e9723f0174a03820850f8ea42c79",
+       "E            +  and   <TermsStatus.UNCLEAR: 'UNCLEAR'> = TermsStatus.UNCLEAR"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

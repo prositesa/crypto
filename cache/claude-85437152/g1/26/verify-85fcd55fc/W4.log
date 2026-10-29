@@ -1,0 +1,20 @@
+W4 [F3/M16] guard_view.py: row verification is its NEWEST leg
+edits: [["        return min(ns for leg in self.legs if (ns := leg.verified_at_utc_ns) is not None)\n", "        return max(ns for leg in self.legs if (ns := leg.verified_at_utc_ns) is not None)\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+........F.......                                                         [100%]
+================================== FAILURES ===================================
+________________ test_row_verification_age_is_its_oldest_order ________________
+
+    def test_row_verification_age_is_its_oldest_order() -> None:
+        verified = row(legs=(stop(30 * MS), take_profit(10 * MS)), as_of_ms=40)
+>       assert verified.protection_verified_ns == 10 * MS
+E       AssertionError: assert 30000000 == (10 * 1000000)
+E        +  where 30000000 = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode=<RiskBook.LIVE...ROFIT: 'TAKE_PROFIT'>, exchange_order_id='tp-1', price=Decimal('82760.00'), verified_at_utc_ns=10000000)), reason=None).protection_verified_ns
+
+tests\unit\domain\test_guard_view.py:253: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_row_verification_age_is_its_oldest_order
+1 failed, 159 passed in 3.15s

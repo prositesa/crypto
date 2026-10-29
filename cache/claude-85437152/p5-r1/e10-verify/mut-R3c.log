@@ -1,0 +1,242 @@
+# R3c (F3): CONNECT write fault treated as WRITE (unknown)
+# file: src/trader/adapters/sim/exchange.py
+# old:
+            FaultKind.CONNECT_FAIL: FaultPhase.CONNECT,
+
+# new:
+            FaultKind.CONNECT_FAIL: FaultPhase.WRITE,
+
+# committed tests rc=1
+.................................F.......................F...F.......... [ 44%]
+.......................................................................F [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+____ test_unsent_fault_has_no_native_order_or_fill[CONNECT_FAIL-NOT_SENT] _____
+
+kind = <FaultKind.CONNECT_FAIL: 'CONNECT_FAIL'>
+expected = <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            (FaultKind.CONNECT_FAIL, OutcomeClass.NOT_SENT),
+            (FaultKind.REFUSE_503, OutcomeClass.RETRYABLE_FAILURE),
+            (FaultKind.REFUSE_1008, OutcomeClass.RETRYABLE_FAILURE),
+            (FaultKind.REFUSE_1001, OutcomeClass.RETRYABLE_FAILURE),
+            (FaultKind.RATE_429, OutcomeClass.RATE_LIMITED),
+            (FaultKind.BAN_418, OutcomeClass.RATE_LIMITED),
+            (FaultKind.SYMBOL_RESTRICT, OutcomeClass.REJECTED),
+            (FaultKind.PERMISSION_FLIP, OutcomeClass.AUTH_OR_CLOCK),
+            (FaultKind.GATE_DOWN, OutcomeClass.NOT_SENT),
+            (FaultKind.CLOCK_SKEW, OutcomeClass.AUTH_OR_CLOCK),
+            (FaultKind.NOT_READY_CLOCK, OutcomeClass.NOT_SENT),
+        ],
+    )
+    def test_unsent_fault_has_no_native_order_or_fill(kind: FaultKind, expected: OutcomeClass) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(kind, "submit_order", 125, None),))
+            req = order(p)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is expected
+            assert answer.snapshot is None
+            assert not exchange.cores[p.key].orders
+            assert not exchange.cores[p.key].fills
+            assert not exchange.log[0].executed
+            if kind is FaultKind.NOT_READY_CLOCK:
+                assert isinstance(answer.outcome, ClassifiedWriteOutcome)
+                assert answer.outcome.not_ready is NotReadyReason.CLOCK
+                assert answer.outcome.reason_code is None
+                assert not answer.outcome.clock_resync_required
+            elif kind is FaultKind.CLOCK_SKEW:
+                assert isinstance(answer.outcome, ClassifiedWriteOutcome)
+                assert answer.outcome.exchange_code == -1021
+                assert answer.outcome.not_ready is None
+                assert answer.outcome.clock_resync_required
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(kind, "submit_order", 125, None),))
+        req = order(p)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is expected
+E       AssertionError: assert <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E        +  where <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_s...XCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_s...XCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:in...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+
+tests\unit\sim\test_sim_faults.py:66: AssertionError
+______________________ test_connect_fault_is_e1_not_sent ______________________
+
+    def test_connect_fault_is_e1_not_sent() -> None:
+        async def scenario() -> None:
+            outcome, _, _ = await _submit((Fault(FaultKind.CONNECT_FAIL, "submit_order", 0, None),))
+            assert outcome.outcome_class is OutcomeClass.NOT_SENT
+            assert outcome.rule == "write:connect"
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        outcome, _, _ = await _submit((Fault(FaultKind.CONNECT_FAIL, "submit_order", 0, None),))
+>       assert outcome.outcome_class is OutcomeClass.NOT_SENT
+E       AssertionError: assert <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E        +  where <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_s...XCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests\unit\sim\test_sim_faults.py:244: AssertionError
+_ test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT] _
+
+kind = <FaultKind.CONNECT_FAIL: 'CONNECT_FAIL'>
+expected = <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            (FaultKind.GATE_REFUSED, SimWriteStatus.NEVER_SENT),
+            (FaultKind.GATE_DOWN, SimWriteStatus.NEVER_SENT),
+            (FaultKind.NOT_READY_CLOCK, SimWriteStatus.NEVER_SENT),
+            (FaultKind.CONNECT_FAIL, SimWriteStatus.NEVER_SENT),
+            (FaultKind.RATE_429, SimWriteStatus.SENT),
+            (FaultKind.DROP_RESPONSE, SimWriteStatus.SENT),
+            (FaultKind.WRITE_UNKNOWN, SimWriteStatus.SENT),
+            (None, SimWriteStatus.SENT),
+        ],
+    )
+    def test_write_status_answers_never_sent_sent_and_unknown(
+        kind: FaultKind | None, expected: SimWriteStatus
+    ) -> None:
+        async def scenario() -> None:
+            faults: tuple[Fault, ...] = ()
+            if kind is not None:
+                guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+                faults = (Fault(kind, "submit_order", 0, guard),)
+            faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+            exchange, p = simulation(faults=faults)
+            req = order(p)
+            # The scheduled write.status fault answers UNKNOWN once, for any client id.
+            assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+            assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert exchange.write_status(req.client_id) is expected
+            if answer.outcome.outcome_class is OutcomeClass.INDETERMINATE:
+                # SENT resolves an INDETERMINATE write by classifying the venue's own record.
+                found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert found.snapshot is not None
+            if expected is SimWriteStatus.NEVER_SENT:
+                assert answer.outcome.outcome_class is OutcomeClass.NOT_SENT
+                assert not exchange.cores[p.key].orders
+            assert exchange.write_status(order(p, serial=2).client_id) is SimWriteStatus.NEVER_SENT
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        faults: tuple[Fault, ...] = ()
+        if kind is not None:
+            guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+            faults = (Fault(kind, "submit_order", 0, guard),)
+        faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+        exchange, p = simulation(faults=faults)
+        req = order(p)
+        # The scheduled write.status fault answers UNKNOWN once, for any client id.
+        assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+        assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert exchange.write_status(req.client_id) is expected
+        if answer.outcome.outcome_class is OutcomeClass.INDETERMINATE:
+            # SENT resolves an INDETERMINATE write by classifying the venue's own record.
+            found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+>           assert found.snapshot is not None
+E           AssertionError: assert None is not None
+E            +  where None = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>, rule='code:-2013', http_status=400, exchange_code=-2013, retry_after_s=None), snapshot=None, native_code=None).snapshot
+
+tests\unit\sim\test_sim_faults.py:284: AssertionError
+_________ TestSimExchange.test_contract_unsent_faults_leave_no_order __________
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x0000020D8CB7FA70>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_unsent_faults_leave_no_order(self, make_venue: VenueFactory) -> None:
+        expected: tuple[tuple[ContractFault, OutcomeClass], ...] = (
+            ("CONNECT_FAIL", OutcomeClass.NOT_SENT),
+            ("RATE_429", OutcomeClass.RATE_LIMITED),
+        )
+        for fault, outcome in expected:
+            venue = make_venue(reusable=False)
+            venue.fault_next(fault)
+>           assert venue.place("A").outcome is outcome, fault
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: CONNECT_FAIL
+
+tests\contract\venue\suite.py:250: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_unsent_fault_has_no_native_order_or_fill[CONNECT_FAIL-NOT_SENT]
+FAILED tests/unit/sim/test_sim_faults.py::test_connect_fault_is_e1_not_sent
+FAILED tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT]
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unsent_faults_leave_no_order
+4 failed, 158 passed in 2.72s
+
+# ---- scratch probes rc=1
+........F..........                                                      [100%]
+================================== FAILURES ===================================
+______________ test_f3_connect_fail_is_not_sent_like_e1_connect _______________
+
+    def test_f3_connect_fail_is_not_sent_like_e1_connect() -> None:
+        ex, p, req, result = _write_with(Fault(FaultKind.CONNECT_FAIL, "submit_order", 0, None))
+        e1 = classify_write_outcome(segment=ContractVenue.USD_M, fault_phase="CONNECT")
+        assert e1.outcome_class is OutcomeClass.NOT_SENT
+>       assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E       AssertionError: assert <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E        +  where <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_s...XCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_s...XCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:in...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:187: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_f3_connect_fail_is_not_sent_like_e1_connect - AssertionError: a...
+1 failed, 18 passed in 2.72s

@@ -1,0 +1,136 @@
+# V15 (F11): cancel rewrites a terminal order
+# file: src/trader_domain/venue_core.py
+# old:
+        if row.status in _ACTIVE:
+            row = replace(row, status=OrderStatus.CANCELED, updated_ns=self._now())
+
+# new:
+        if True:
+            row = replace(row, status=OrderStatus.CANCELED, updated_ns=self._now())
+
+# committed tests rc=1
+........................................................................ [ 44%]
+........F................F...........F.................................. [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_ test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee _
+
+    def test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee() -> None:
+        engine, clock = core(profile(fee="0"), collateral="11")
+        engine.observe(frame())
+        entry = engine.accept(order(engine.profile))
+        assert entry.status is OrderStatus.FILLED
+        boundary = engine.liquidation_price()
+        assert boundary is not None
+        assert abs(Fraction(boundary) - Fraction(90, 1) / Fraction(99, 100)) < Fraction(1, 10**390)
+        clock.advance_ns(1)
+        engine.observe(
+            frame(
+                sequence=2,
+                now=clock.now_utc_ns(),
+                mark="90",
+                bids=(("89", "9"),),
+                asks=(("91", "9"),),
+                contract="90",
+            )
+        )
+        closing = engine.fills[-1]
+        assert closing.liquidation
+        # Plan979 closes at the computed boundary; mark90 proves the adverse cross.
+        assert abs(Fraction(closing.price) - Fraction(1000, 11)) < Fraction(1, 10**390)
+        assert closing.quantity == 1
+        assert abs(Fraction(closing.commission) - Fraction(25, 22)) < Fraction(1, 10**390)
+        assert engine.quantity == 0
+        assert closing.order_id.startswith("autoclose-PAPER-")
+        # The liquidation cancels only working orders: the filled entry keeps its history.
+>       assert engine.orders[entry.order_id] == entry
+E       AssertionError: assert CoreOrder(ord...UNCALIBRATED') == CoreOrder(ord...UNCALIBRATED')
+E         
+E         Omitting 10 identical items, use -vv to show
+E         Differing attributes:
+E         ['status', 'updated_ns']
+E         
+E         Drill down into differing attribute status:
+E           status: <OrderStatus.CANCELED: 'CANCELED'> != <OrderStatus.FILLED: 'FILLED'>...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+tests\unit\sim\test_venue_core.py:218: AssertionError
+_ test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores _
+
+    def test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores() -> None:
+        engine, resting, protective = _bankruptcy_core()
+        assert engine.quantity == -1
+        entry = next(iter(engine.orders.values()))
+        assert entry.status is OrderStatus.FILLED
+        income = engine.funding("synthetic-bankruptcy", D(-2), utc_ns=NOW)
+        closing = engine.fills[-1]
+        assert income.amount == -200
+        assert income.income_type == "FUNDING_FEE"
+        assert closing.price == 100
+        assert closing.quantity == 1
+        assert closing.realized_pnl == -1
+        assert closing.commission == D("1.25")
+        assert closing.liquidation
+        assert closing.liquidation_reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
+        assert closing.liquidation_price_source == "INJECTED_OBSERVED_MARK"
+        assert closing.calibration == "UNCALIBRATED"
+        assert closing.order_id.startswith("autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-")
+        assert engine.wallet == D("-191.25")
+        assert engine.collateral == D("-191.25")
+        assert engine.quantity == 0
+        assert engine.entry_price is None
+        assert engine.orders[resting].status is OrderStatus.CANCELED
+        assert engine.algos[protective].status is AlgoStatus.CANCELED
+>       assert engine.orders[entry.order_id] == entry
+E       AssertionError: assert CoreOrder(ord...UNCALIBRATED') == CoreOrder(ord...UNCALIBRATED')
+E         
+E         Omitting 11 identical items, use -vv to show
+E         Differing attributes:
+E         ['status']
+E         
+E         Drill down into differing attribute status:
+E           status: <OrderStatus.CANCELED: 'CANCELED'> != <OrderStatus.FILLED: 'FILLED'>
+E           - FILLED
+E           + CANCELED
+
+tests\unit\sim\test_venue_core.py:563: AssertionError
+_________________ test_cancel_never_rewrites_a_terminal_order _________________
+
+    def test_cancel_never_rewrites_a_terminal_order() -> None:
+        engine, _ = core()
+        engine.observe(frame(asks=(("101", "1"),)))
+        filled = engine.accept(order(engine.profile))
+        expired = engine.accept(
+            order(engine.profile, serial=2, quantity="2", price="101", tif=TimeInForce.IOC)
+        )
+        rejected = engine.accept(order(engine.profile, serial=3, price="101", tif=TimeInForce.GTX))
+        assert (filled.status, expired.status, rejected.status) == (
+            OrderStatus.FILLED,
+            OrderStatus.EXPIRED,
+            OrderStatus.REJECTED,
+        )
+        before = dict(engine.orders)
+        for row in (filled, expired, rejected):
+>           assert engine.cancel(row.order_id) == row
+E           AssertionError: assert CoreOrder(ord...UNCALIBRATED') == CoreOrder(ord...UNCALIBRATED')
+E             
+E             Omitting 11 identical items, use -vv to show
+E             Differing attributes:
+E             ['status']
+E             
+E             Drill down into differing attribute status:
+E               status: <OrderStatus.CANCELED: 'CANCELED'> != <OrderStatus.FILLED: 'FILLED'>
+E               - FILLED
+E               + CANCELED
+
+tests\unit\sim\test_venue_core.py:884: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee
+FAILED tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores
+FAILED tests/unit/sim/test_venue_core.py::test_cancel_never_rewrites_a_terminal_order
+3 failed, 159 passed in 3.02s
+
+# ---- scratch probes rc=0
+...................                                                      [100%]
+19 passed in 3.08s

@@ -1,0 +1,79 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in[brain.signin.cancel]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable"
+ ],
+ "started_utc": "2026-10-29T17:10:26.816012+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 141464,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.5,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 50.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 55
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in[brain.signin.cancel]",
+      "kind": "failed",
+      "fingerprint": "876b458d482a7e11ecca933b7f40b4df705e06266e8f18a52898dff10c061dc7",
+      "lines": [
+       "E           AssertionError: assert SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.CANCELLED: 'CANCELLED'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None) == SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_",
+       "E",
+       "E             Matching attributes:",
+       "E             ['session_id', 'provider_id', 'account_id', 'user_code', 'expires_utc_ns']",
+       "E             Differing attributes:",
+       "E             ['state', 'url', 'needs_paste']",
+       "E",
+       "E             Drill down into differing attribute state:",
+       "E               state: <SignInState.CANCELLED: 'CANCELLED'> != <SignInState.WAITING_USER: 'WAITING_USER'>",
+       "E               - WAITING_USER",
+       "E               + CANCELLED",
+       "E",
+       "E             Drill down into differing attribute url:",
+       "E               url: None != 'https://claude.ai/oauth/authorize?synthetic=1'",
+       "E",
+       "E             Drill down into differing attribute needs_paste:",
+       "E               needs_paste: False != True"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+      "kind": "failed",
+      "fingerprint": "411c472314968708e424a1ec1d50f0e4455cd6e111065fb19bed0e84f158cbbc",
+      "lines": [
+       "E           AssertionError: ('_set_state', <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>)",
+       "E           assert 5 == (5 + 1)",
+       "E            +  where 5 = len((BrainAdminRecordV2(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=2, verb=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='e9c2af85f3dc765cecb3d6e7ecdeee1acad948882b3b71ffa2ebfd"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

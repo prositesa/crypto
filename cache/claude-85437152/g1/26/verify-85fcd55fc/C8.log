@@ -1,0 +1,25 @@
+C8 [F2-columns] guard_view.py: leg kind type check dropped
+edits: [["        if type(self.kind) is not ProtectiveKind:\n            raise TypeError(\"a native protective order kind is required\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+.....................................................................F.. [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_plain_strings_and_foreign_objects_are_refused ______________
+
+    def test_plain_strings_and_foreign_objects_are_refused() -> None:
+        with pytest.raises(TypeError, match="native protection state"):
+            row(state=cast("Any", "VERIFIED"))
+        with pytest.raises(TypeError, match="native risk book"):
+            row(mode=cast("Any", "LIVE"))
+        with pytest.raises(TypeError, match="native instrument key"):
+            row(instrument=cast("Any", "USD_M:BTCUSDT"))
+>       with pytest.raises(TypeError, match="native protective order kind"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests\unit\domain\test_guard_view.py:169: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused
+1 failed, 159 passed in 3.04s

@@ -1,0 +1,53 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+...............................F.........................                [100%]
+=================================== FAILURES ===================================
+________ test_enable_shows_the_register_chip_of_the_plan_at_enable_time ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_enable_shows_the_register0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72a28e1833f0>
+
+    def test_enable_shows_the_register_chip_of_the_plan_at_enable_time(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+            account = add(controller, VendorPlan.CLAUDE_TEAM)
+            assert rows(journal)[-1].terms_status is TermsStatus.ALLOWED
+            applied(activate(controller, account))
+            original = terms_of
+    
+            def revised(provider: ProviderId, plan: VendorPlan) -> TermsRecord | None:
+                found = original(provider, plan)
+                return None if found is None else replace(found, status=TermsStatus.UNCLEAR)
+    
+            # The register changed between the add and the enable (a later register version).
+            monkeypatch.setattr(admin, "terms_of", revised)
+            enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+            assert type(controller.handle(enable)) is aw.AdminStateV2
+            record = rows(journal)[-1]
+>           assert (record.verb, record.account_id, record.terms_status) == (
+                AdminVerb.PROVIDER_ENABLE,
+                account,
+                TermsStatus.UNCLEAR,
+            )
+E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.UNCLEAR: 'UNCLEAR'>)
+E             
+E             At index 2 diff: <TermsStatus.ALLOWED: 'ALLOWED'> != <TermsStatus.UNCLEAR: 'UNCLEAR'>
+E             
+E             Full diff:
+E               (
+E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,
+E                   'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',
+E             -     <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E             +     <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               )
+
+tests/unit/brain/test_admin_accounts.py:958: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:57:48.203888+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142792, "steps": {"snapshot": {"exit": 0, "seconds": 22.7, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 50.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time", "kind": "failed", "fingerprint": "dabfb1ff4ba956847d25fb9de3d3764f568a0a8dc49703138d6debf554bca75a", "lines": ["E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.UNCLEAR: 'UNCLEAR'>)", "E", "E             At index 2 diff: <TermsStatus.ALLOWED: 'ALLOWED'> != <TermsStatus.UNCLEAR: 'UNCLEAR'>", "E", "E             Full diff:", "E               (", "E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,", "E                   'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',", "E             -     <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E             +     <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_accounts.py::test_enable_shows_the_register_chip_of_the_plan_at_enable_time
+RED adhoc: pytest-B: 2 finding(s)

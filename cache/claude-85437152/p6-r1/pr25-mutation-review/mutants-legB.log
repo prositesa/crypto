@@ -1,0 +1,682 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -s -o faulthandler_timeout=0 .tmp-mut/test_mutants.py
+
+MUTANT BASELINE exit=0 failed=[] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 15.56s
+.
+RESTORED S1-no-sigkill-escalation deploy/router/supervisor.py sha256_ok=True
+MUTANT S1-no-sigkill-escalation SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 17.23s
+F
+RESTORED S2-reap-no-group-kill deploy/router/supervisor.py sha256_ok=True
+MUTANT S2-reap-no-group-kill SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 19.36s
+F
+RESTORED S3-restart-not-marked deploy/router/supervisor.py sha256_ok=True
+MUTANT S3-restart-not-marked SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 20.34s
+F
+RESTORED S4-crash-limit-off-by-one deploy/router/supervisor.py sha256_ok=True
+MUTANT S4-crash-limit-off-by-one KILLED failed=1 ['tests/unit/deploy/test_supervisor.py::test_restart_backoff_cap_jitter_and_crash_loop'] :: =========================== short test summary info ============================
+FAILED tests/unit/deploy/test_supervisor.py::test_restart_backoff_cap_jitter_and_crash_loop
+1 failed, 414 passed in 16.37s
+.
+RESTORED S5-terminate-rearms-deadline deploy/router/supervisor.py sha256_ok=True
+MUTANT S5-terminate-rearms-deadline SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 14.36s
+F
+RESTORED S6-watchdog-no-startup-grace deploy/router/supervisor.py sha256_ok=True
+MUTANT S6-watchdog-no-startup-grace KILLED failed=2 ['tests/unit/deploy/test_supervisor.py::test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs', 'tests/unit/deploy/test_supervisor.py::test_watchdog_does_not_keep_extending_kill_deadline'] :: FAILED tests/unit/deploy/test_supervisor.py::test_watchdog_does_not_keep_extending_kill_deadline
+FAILED tests/unit/deploy/test_supervisor.py::test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs
+2 failed, 413 passed in 16.21s
+.
+RESTORED S7-control-skips-peer-uid deploy/router/supervisor.py sha256_ok=True
+MUTANT S7-control-skips-peer-uid SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 15.63s
+F
+RESTORED S8-safedir-no-path-identity deploy/router/supervisor.py sha256_ok=True
+MUTANT S8-safedir-no-path-identity SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 13.25s
+F
+RESTORED S9-close-no-endpoint-identity deploy/router/supervisor.py sha256_ok=True
+MUTANT S9-close-no-endpoint-identity SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 17.21s
+F
+RESTORED R1-image-version-string-order deploy/router/release_manifest.py sha256_ok=True
+MUTANT R1-image-version-string-order SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 20.87s
+F
+RESTORED R2-schema-no-lower-bound deploy/router/release_manifest.py sha256_ok=True
+MUTANT R2-schema-no-lower-bound SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 16.28s
+F
+RESTORED R3-wheel-glibc-not-target deploy/router/release_manifest.py sha256_ok=True
+MUTANT R3-wheel-glibc-not-target SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 18.22s
+F
+RESTORED R4-no-built-utc-binding deploy/router/release_manifest.py sha256_ok=True
+MUTANT R4-no-built-utc-binding KILLED failed=1 ['tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[bad-time]'] :: =========================== short test summary info ============================
+FAILED tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[bad-time]
+1 failed, 414 passed in 18.28s
+.
+RESTORED R5-no-project-identity deploy/router/release_manifest.py sha256_ok=True
+MUTANT R5-no-project-identity SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 15.59s
+F
+RESTORED R6-artifact-size-only deploy/router/release_manifest.py sha256_ok=True
+MUTANT R6-artifact-size-only SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 15.61s
+F
+RESTORED W1-keyfd-first-word-only deploy/router/supervisor_image.py sha256_ok=True
+MUTANT W1-keyfd-first-word-only SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 13.41s
+F
+RESTORED W2-wrapper-names-swapped deploy/router/wrappers.sh sha256_ok=True
+MUTANT W2-wrapper-names-swapped SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 15.36s
+F
+RESTORED W3-unknown-name-falls-through deploy/router/wrappers.sh sha256_ok=True
+MUTANT W3-unknown-name-falls-through SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 13.94s
+F
+RESTORED W4-ctl-never-gets-key deploy/router/supervisor_image.py sha256_ok=True
+MUTANT W4-ctl-never-gets-key KILLED failed=1 ['tests/unit/deploy/test_image_supervisor.py::test_trusted_wrapper_api_uses_actual_native_leading_fd_option[ctl]'] :: =========================== short test summary info ============================
+FAILED tests/unit/deploy/test_image_supervisor.py::test_trusted_wrapper_api_uses_actual_native_leading_fd_option[ctl]
+1 failed, 414 passed in 17.88s
+.
+RESTORED W5-release-outside-root deploy/router/supervisor_image.py sha256_ok=True
+MUTANT W5-release-outside-root SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 17.11s
+F
+RESTORED I1-liveness-no-start-ticks deploy/router/supervisor_image.py sha256_ok=True
+MUTANT I1-liveness-no-start-ticks SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 19.09s
+F
+RESTORED I2-remove-no-open-identity deploy/router/trader_release.py sha256_ok=True
+MUTANT I2-remove-no-open-identity SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 13.72s
+F
+RESTORED I3-publish-no-identity deploy/router/trader_release.py sha256_ok=True
+MUTANT I3-publish-no-identity SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 14.42s
+F
+RESTORED I4-native-root-no-euid deploy/router/trader_release.py sha256_ok=True
+MUTANT I4-native-root-no-euid SURVIVED failed=0 [] :: ........................................................................ [ 86%]
+.......................................................                  [100%]
+415 passed in 15.97s
+F
+RESTORED I5-check-uid-not-core deploy/router/trader_release.py sha256_ok=True
+MUTANT I5-check-uid-not-core KILLED failed=2 ['tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes0]', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes1]'] :: FAILED tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes0]
+FAILED tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes1]
+2 failed, 413 passed in 13.51s
+.
+=================================== FAILURES ===================================
+_______________ test_mutant_is_killed[S1-no-sigkill-escalation] ________________
+
+mutant = ('S1-no-sigkill-escalation', 'deploy/router/supervisor.py', '                if row.child is not None and row.kill_at ...             if row.child is not None and row.kill_at is not None and now >= row.kill_at:\n                    pass\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED S1-no-sigkill-escalation
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_________________ test_mutant_is_killed[S2-reap-no-group-kill] _________________
+
+mutant = ('S2-reap-no-group-kill', 'deploy/router/supervisor.py', '                _signal_group(observed.si_pid, signal.SIGKILL)\n', '                pass\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED S2-reap-no-group-kill
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_________________ test_mutant_is_killed[S3-restart-not-marked] _________________
+
+mutant = ('S3-restart-not-marked', 'deploy/router/supervisor.py', '            self._requested_restarts.add(name)\n', '            pass\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED S3-restart-not-marked
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_____________ test_mutant_is_killed[S5-terminate-rearms-deadline] ______________
+
+mutant = ('S5-terminate-rearms-deadline', 'deploy/router/supervisor.py', '        if row.child is not None and row.kill_at is None:\n', '        if row.child is not None:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED S5-terminate-rearms-deadline
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_______________ test_mutant_is_killed[S7-control-skips-peer-uid] _______________
+
+mutant = ('S7-control-skips-peer-uid', 'deploy/router/supervisor.py', '            if not peer_allowed(connection):\n                return\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED S7-control-skips-peer-uid
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+______________ test_mutant_is_killed[S8-safedir-no-path-identity] ______________
+
+mutant = ('S8-safedir-no-path-identity', 'deploy/router/supervisor.py', '            (info.st_dev, info.st_ino) != self.identit...        or (held.st_dev, held.st_ino) != self.identity\n', '            (held.st_dev, held.st_ino) != self.identity\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED S8-safedir-no-path-identity
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_____________ test_mutant_is_killed[S9-close-no-endpoint-identity] _____________
+
+mutant = ('S9-close-no-endpoint-identity', 'deploy/router/supervisor.py', '            if (info.st_dev, info.st_ino) != self.control_identity:\n                raise SupervisorError("control endpoint identity refused")\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED S9-close-no-endpoint-identity
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_____________ test_mutant_is_killed[R1-image-version-string-order] _____________
+
+mutant = ('R1-image-version-string-order', 'deploy/router/release_manifest.py', '    if image_version(image) < image_version(manifest.spec.image_min):\n', '    if image_version(image) and image < manifest.spec.image_min:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED R1-image-version-string-order
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_______________ test_mutant_is_killed[R2-schema-no-lower-bound] ________________
+
+mutant = ('R2-schema-no-lower-bound', 'deploy/router/release_manifest.py', '        if not row.minimum <= current <= row.maximum:\n', '        if not current <= row.maximum:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED R2-schema-no-lower-bound
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_______________ test_mutant_is_killed[R3-wheel-glibc-not-target] _______________
+
+mutant = ('R3-wheel-glibc-not-target', 'deploy/router/release_manifest.py', '        if match is None or not _MIN_GLIBC <= int(match[1]) <= target.glibc_minor:\n', '        if match is None or not _MIN_GLIBC <= int(match[1]) <= _MAX_GLIBC:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED R3-wheel-glibc-not-target
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+________________ test_mutant_is_killed[R5-no-project-identity] _________________
+
+mutant = ('R5-no-project-identity', 'deploy/router/release_manifest.py', '    if (project.distribution, project.version) != (\n...ect_name,\n        manifest.spec.version,\n    ):\n        raise BundleError("bundle project identity refused")\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED R5-no-project-identity
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_________________ test_mutant_is_killed[R6-artifact-size-only] _________________
+
+mutant = ('R6-artifact-size-only', 'deploy/router/release_manifest.py', '        if len(content) != artifact.size or digest(content) != artifact.sha256:\n', '        if len(content) != artifact.size:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED R6-artifact-size-only
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_______________ test_mutant_is_killed[W1-keyfd-first-word-only] ________________
+
+mutant = ('W1-keyfd-first-word-only', 'deploy/router/supervisor_image.py', 'any(word.startswith("--vault-key-fd") for word in arguments)', 'any(word.startswith("--vault-key-fd") for word in arguments[:1])')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED W1-keyfd-first-word-only
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_______________ test_mutant_is_killed[W2-wrapper-names-swapped] ________________
+
+mutant = ('W2-wrapper-names-swapped', 'deploy/router/wrappers.sh', '    trader-vault) mode=--wrapper-vault ;;\n    trader-ctl) mode=--wrapper-ctl ;;\n', '    trader-vault) mode=--wrapper-ctl ;;\n    trader-ctl) mode=--wrapper-vault ;;\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED W2-wrapper-names-swapped
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+_____________ test_mutant_is_killed[W3-unknown-name-falls-through] _____________
+
+mutant = ('W3-unknown-name-falls-through', 'deploy/router/wrappers.sh', "    *) printf '%s\\n' 'wrapper name refused' >&2; exit 78 ;;\n", '    *) mode=--wrapper-ctl ;;\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED W3-unknown-name-falls-through
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+________________ test_mutant_is_killed[W5-release-outside-root] ________________
+
+mutant = ('W5-release-outside-root', 'deploy/router/supervisor_image.py', '    if release.resolve(strict=True) != release or not release.is_relative_to(RELEASES):\n', '    if release.resolve(strict=True) != release:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED W5-release-outside-root
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+______________ test_mutant_is_killed[I1-liveness-no-start-ticks] _______________
+
+mutant = ('I1-liveness-no-start-ticks', 'deploy/router/supervisor_image.py', '        if actual_ticks != ticks or process_state in {"Z", "X", "T"}:\n', '        if process_state in {"Z", "X", "T"}:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED I1-liveness-no-start-ticks
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+______________ test_mutant_is_killed[I2-remove-no-open-identity] _______________
+
+mutant = ('I2-remove-no-open-identity', 'deploy/router/trader_release.py', '        if child.identity != identity:\n            raise ReleaseError("CLEANUP_IDENTITY_REFUSED")\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED I2-remove-no-open-identity
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+________________ test_mutant_is_killed[I3-publish-no-identity] _________________
+
+mutant = ('I3-publish-no-identity', 'deploy/router/trader_release.py', '            if candidate.identity != identity:\n                raise ReleaseError("PUBLISH_IDENTITY_REFUSED")\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED I3-publish-no-identity
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+________________ test_mutant_is_killed[I4-native-root-no-euid] _________________
+
+mutant = ('I4-native-root-no-euid', 'deploy/router/trader_release.py', '    if sys.platform != "linux" or os.geteuid() != DEPLO...or RELEASE_GROUP not in os.getgroups():\n', '    if sys.platform != "linux" or RELEASE_GROUP not in os.getgroups():\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED I4-native-root-no-euid
+E       assert 0 != 0
+
+.tmp-mut/test_mutants.py:259: AssertionError
+=========================== short test summary info ============================
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[S1-no-sigkill-escalation]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[S2-reap-no-group-kill]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[S3-restart-not-marked]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[S5-terminate-rearms-deadline]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[S7-control-skips-peer-uid]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[S8-safedir-no-path-identity]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[S9-close-no-endpoint-identity]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[R1-image-version-string-order]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[R2-schema-no-lower-bound]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[R3-wheel-glibc-not-target]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[R5-no-project-identity]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[R6-artifact-size-only]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[W1-keyfd-first-word-only]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[W2-wrapper-names-swapped]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[W3-unknown-name-falls-through]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[W5-release-outside-root]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[I1-liveness-no-start-ticks]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[I2-remove-no-open-identity]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[I3-publish-no-identity]
+FAILED .tmp-mut/test_mutants.py::test_mutant_is_killed[I4-native-root-no-euid]
+20 failed, 6 passed in 480.57s (0:08:00)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:58:58.748918+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86336, "steps": {"snapshot": {"exit": 0, "seconds": 20.4, "tail": "{\"files\": 1585, \"directories\": 163, \"skipped\": 0}", "files": 1585, "directories": 163, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 481.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 20, "passed": 6}, "deselected": 0, "failures": [{"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[S1-no-sigkill-escalation]", "kind": "failed", "fingerprint": "a0e8f7c150bf6a4dee94cf747831e87a228af061b468803de32262bb8bf8cefe", "lines": ["E       AssertionError: SURVIVED S1-no-sigkill-escalation", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[S2-reap-no-group-kill]", "kind": "failed", "fingerprint": "d902b5c82f576d03feab07850b30f9be71ac595fd6e90b74267b49bd56cc5d80", "lines": ["E       AssertionError: SURVIVED S2-reap-no-group-kill", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[S3-restart-not-marked]", "kind": "failed", "fingerprint": "5d7eaea3052de3d4516822695a0c6eb608bc66719dbf232c63c0032be30859e8", "lines": ["E       AssertionError: SURVIVED S3-restart-not-marked", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[S5-terminate-rearms-deadline]", "kind": "failed", "fingerprint": "c489e5d02cd03b14a76333165196eab3bc0b17fbeaa6f6773f8f8fd0d68faebf", "lines": ["E       AssertionError: SURVIVED S5-terminate-rearms-deadline", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[S7-control-skips-peer-uid]", "kind": "failed", "fingerprint": "4b290e6b118150fad0741156175fc2a9373935d33a52aa4948fda6fd6b2bbd7f", "lines": ["E       AssertionError: SURVIVED S7-control-skips-peer-uid", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[S8-safedir-no-path-identity]", "kind": "failed", "fingerprint": "3327a69cb51ebd07ef8c04795e35865a491c800291354d055b76780c45a2fe47", "lines": ["E       AssertionError: SURVIVED S8-safedir-no-path-identity", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[S9-close-no-endpoint-identity]", "kind": "failed", "fingerprint": "dcf3b7c849b4d93eccbbbb99d791e744f4f4446b98af778d308fca612f12ccdf", "lines": ["E       AssertionError: SURVIVED S9-close-no-endpoint-identity", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[R1-image-version-string-order]", "kind": "failed", "fingerprint": "ad8dd3a51faa66fbdbdadf65ec54634716c54215ae0730b291fa4fd7fe70a825", "lines": ["E       AssertionError: SURVIVED R1-image-version-string-order", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[R2-schema-no-lower-bound]", "kind": "failed", "fingerprint": "d5427edfa0645b06c4050211175ca6624c00246afbc0db7d4a05598dea7f2201", "lines": ["E       AssertionError: SURVIVED R2-schema-no-lower-bound", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[R3-wheel-glibc-not-target]", "kind": "failed", "fingerprint": "7f9cd716e9a074b7f276b7bbb03f71dc5ebb3ef7f71e5428526926ca2ff1196a", "lines": ["E       AssertionError: SURVIVED R3-wheel-glibc-not-target", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[R5-no-project-identity]", "kind": "failed", "fingerprint": "22af144698a9d2951e6c20982dc3e77806722688f6b41a70dff56bb6691dd7d4", "lines": ["E       AssertionError: SURVIVED R5-no-project-identity", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[R6-artifact-size-only]", "kind": "failed", "fingerprint": "ed1f17d42c31de6e2fdba1302c1dfbed03ab2f21930e60c2cf36756038edeb4f", "lines": ["E       AssertionError: SURVIVED R6-artifact-size-only", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[W1-keyfd-first-word-only]", "kind": "failed", "fingerprint": "852c529faff3c8de01e7280369334a2bfc3bf8eb211dc62336c512994cc89546", "lines": ["E       AssertionError: SURVIVED W1-keyfd-first-word-only", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[W2-wrapper-names-swapped]", "kind": "failed", "fingerprint": "c2c6d0c25babe7a7e3bb2a7d41f9c3fe5352401199701aa22f886c4f1f6e9013", "lines": ["E       AssertionError: SURVIVED W2-wrapper-names-swapped", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[W3-unknown-name-falls-through]", "kind": "failed", "fingerprint": "6e81237ef2e114a9e8fab3e99c5021234847ef24d88d5385e1d05dbfa44c00c8", "lines": ["E       AssertionError: SURVIVED W3-unknown-name-falls-through", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[W5-release-outside-root]", "kind": "failed", "fingerprint": "5dbd77ca92945906484e5a47c503abf6d1db03bc5ab8ac18b8491d185c3cb8e2", "lines": ["E       AssertionError: SURVIVED W5-release-outside-root", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[I1-liveness-no-start-ticks]", "kind": "failed", "fingerprint": "aeebbad6fa0805764df25ebcc0b2d5db9559768b927c72da22c4d626da907219", "lines": ["E       AssertionError: SURVIVED I1-liveness-no-start-ticks", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[I2-remove-no-open-identity]", "kind": "failed", "fingerprint": "87cf37f611407ea3b19315d2b756f45954d36f8e9a2f4b9fb6caa609d30418b1", "lines": ["E       AssertionError: SURVIVED I2-remove-no-open-identity", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[I3-publish-no-identity]", "kind": "failed", "fingerprint": "06a811958c42cb08f1e22c95cf847aee6d1d29fbbfcd085e680f896401163b22", "lines": ["E       AssertionError: SURVIVED I3-publish-no-identity", "E       assert 0 != 0"]}, {"id": ".tmp-mut/test_mutants.py::test_mutant_is_killed[I4-native-root-no-euid]", "kind": "failed", "fingerprint": "4ac1ad76410a8e4be3c28eb129912e21aedee36ac321ca38e872b309e17caf6d", "lines": ["E       AssertionError: SURVIVED I4-native-root-no-euid", "E       assert 0 != 0"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[S1-no-sigkill-escalation]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[S2-reap-no-group-kill]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[S3-restart-not-marked]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[S5-terminate-rearms-deadline]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[S7-control-skips-peer-uid]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[S8-safedir-no-path-identity]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[S9-close-no-endpoint-identity]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[R1-image-version-string-order]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[R2-schema-no-lower-bound]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[R3-wheel-glibc-not-target]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[R5-no-project-identity]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[R6-artifact-size-only]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[W1-keyfd-first-word-only]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[W2-wrapper-names-swapped]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[W3-unknown-name-falls-through]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[W5-release-outside-root]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[I1-liveness-no-start-ticks]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[I2-remove-no-open-identity]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[I3-publish-no-identity]
+  - failed: .tmp-mut/test_mutants.py::test_mutant_is_killed[I4-native-root-no-euid]
+RED adhoc: pytest-B: 21 finding(s)
+exit=1

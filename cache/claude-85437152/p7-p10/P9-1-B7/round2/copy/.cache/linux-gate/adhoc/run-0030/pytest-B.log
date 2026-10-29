@@ -1,0 +1,151 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+...........................FF............................                [100%]
+=================================== FAILURES ===================================
+_ test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in[brain.signin.cancel] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_durable_code_or_ca1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aa5ae0326c0>
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+
+    @pytest.mark.parametrize("verb", [AdminVerb.SIGNIN_CODE, AdminVerb.SIGNIN_CANCEL])
+    def test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            account = add(controller)
+            session = runtime.attach(1131, hello(), Channel(journal))
+            start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            sid = start.session_id
+            assert sid is not None
+            runtime.signin_event(session, event(sid, account))
+            outbox, view = list(runtime._outbox), runtime.signin_view(sid)
+            assert view is not None
+            assert (view.state, view.needs_paste) == (SignInState.WAITING_USER, True)
+            stored = {path: path.read_bytes() for path in (tmp_path / "journal").iterdir()}
+    
+            def failed(_fd: int, _data: bytes) -> int:
+                raise OSError("synthetic durable write failure")
+    
+            monkeypatch.setattr(journal_module, "_write", failed)
+            message = (
+                code_request(sid)
+                if verb is AdminVerb.SIGNIN_CODE
+                else action(AdminVerb.SIGNIN_CANCEL, session=sid)
+            )
+            refused(controller.handle(message), "PENDING_OR_BROKEN")
+            # No SignInCode or SignInCancel frame waits, and the open sign-in is untouched.
+            assert list(runtime._outbox) == outbox
+>           assert runtime.signin_view(sid) == view
+E           AssertionError: assert SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.CANCELLED: 'CANCELLED'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None) == SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.WAITING_USER: 'WAITING_USER'>, url='https://claude.ai/oauth/authorize?synthetic=1', user_code=None, needs_paste=True, expires_utc_ns=None)
+E             
+E             Matching attributes:
+E             ['session_id', 'provider_id', 'account_id', 'user_code', 'expires_utc_ns']
+E             Differing attributes:
+E             ['state', 'url', 'needs_paste']
+E             
+E             Drill down into differing attribute state:
+E               state: <SignInState.CANCELLED: 'CANCELLED'> != <SignInState.WAITING_USER: 'WAITING_USER'>
+E               - WAITING_USER
+E               + CANCELLED
+E             
+E             Drill down into differing attribute url:
+E               url: None != 'https://claude.ai/oauth/authorize?synthetic=1'
+E             
+E             Drill down into differing attribute needs_paste:
+E               needs_paste: False != True
+
+tests/unit/brain/test_admin_accounts.py:825: AssertionError
+________ test_each_admin_effect_starts_only_after_its_record_is_durable ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_each_admin_effect_starts_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aa5adf93850>
+
+    def test_each_admin_effect_starts_only_after_its_record_is_durable(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The order seen INSIDE the synchronous handler, not when the pump later sends a frame."""
+        with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+            handling: list[tuple[AdminVerb, int]] = []
+            entered: set[tuple[str, AdminVerb]] = set()
+    
+            def durable_first(name: str, effect: Callable[..., object]) -> Callable[..., object]:
+                def checked(*args: object, **kwargs: object) -> object:
+                    if handling:
+                        verb, before = handling[-1]
+                        written = rows(journal)
+                        assert len(written) == before + 1, (name, verb)
+                        assert written[-1].verb is verb, (name, verb)
+                        entered.add((name, verb))
+                    return effect(*args, **kwargs)
+    
+                return checked
+    
+            for name in ("_relay", "_set_state", "account_switched", "configure"):
+                monkeypatch.setattr(runtime, name, durable_first(name, getattr(runtime, name)))
+    
+            def handle(message: aw.AdminRequest, verb: AdminVerb) -> aw.AdminReply:
+                handling.append((verb, len(rows(journal))))
+                try:
+                    return controller.handle(message)
+                finally:
+                    handling.pop()
+    
+            added = handle(
+                action(AdminVerb.ACCOUNT_ADD, plan=VendorPlan.CLAUDE_TEAM), AdminVerb.ACCOUNT_ADD
+            )
+            account = applied(added).account_id
+            assert account is not None
+            first = action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+            applied(handle(first, AdminVerb.ACCOUNT_ACTIVATE))
+            enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+            assert type(handle(enable, AdminVerb.PROVIDER_ENABLE)) is aw.AdminStateV2
+            session = runtime.attach(1131, hello(), Channel(journal))
+            start = applied(
+                handle(action(AdminVerb.SIGNIN_START, account=account), AdminVerb.SIGNIN_START)
+            )
+            sid = start.session_id
+            assert sid is not None
+            runtime.signin_event(session, event(sid, account))
+            applied(handle(code_request(sid), AdminVerb.SIGNIN_CODE))
+>           applied(handle(action(AdminVerb.SIGNIN_CANCEL, session=sid), AdminVerb.SIGNIN_CANCEL))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:877: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_admin_accounts.py:856: in handle
+    return controller.handle(message)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:1029: in handle
+    return self._dispatch(native)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:1020: in _dispatch
+    return self._action(native)
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:898: in _action
+    runtime.signin_cancel(provider, session_id)
+src/trader/agent/brain/runtime.py:515: in signin_cancel
+    self._finish_signin(view, SignInState.CANCELLED)
+src/trader/agent/brain/runtime.py:543: in _finish_signin
+    self._set_state(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <ProviderBookState.SIGN_IN_NEEDED: 'SIGN_IN_NEEDED'>)
+kwargs = {}
+
+    def checked(*args: object, **kwargs: object) -> object:
+        if handling:
+            verb, before = handling[-1]
+            written = rows(journal)
+>           assert len(written) == before + 1, (name, verb)
+E           AssertionError: ('_set_state', <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>)
+E           assert 5 == (5 + 1)
+E            +  where 5 = len((BrainAdminRecordV2(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=2, verb=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='e9c2af85f3dc765cecb3d6e7ecdeee1acad948882b3b71ffa2ebfd50055166da', after_sha256='883bc18e6d95b5b932e0834884238919ce418787ddab9e2fc0a57eaf9ad4ed2b', terms_status=<TermsStatus.ALLOWED: 'ALLOWED'>, switch_reason=None, code_chars=None, plan=<VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>), BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='883bc18e6d95b5b932e0834884238919ce418787ddab9e2fc0a57eaf9ad4ed2b', after_sha256='800383ccbb845ecc6536508e10adfed95a5926a55f419df56e944ecfed09a918', terms_status=<TermsStatus.ALLOWED: 'ALLOWED'>, switch_reason=<SwitchReason.OTHER: 'OTHER'>, code_chars=None), BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='60b3c95655427941da1bcf12fe83019539b0a524f02b6df5bded136cdc0fb1cd', after_sha256='f68cf6255d0fd4f956095b75c21fcd4230f57ca167687f6fe6e6d057d63fccdf', terms_status=<TermsStatus.ALLOWED: 'ALLOWED'>, switch_reason=None, code_chars=None), BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='800383ccbb845ecc6536508e10adfed95a5926a55f419df56e944ecfed09a918', after_sha256='800383ccbb845ecc6536508e10adfed95a5926a55f419df56e944ecfed09a918', terms_status=<TermsStatus.ALLOWED: 'ALLOWED'>, switch_reason=None, code_chars=None), BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.SIGNIN_CODE: 'brain.signin.code'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='800383ccbb845ecc6536508e10adfed95a5926a55f419df56e944ecfed09a918', after_sha256='800383ccbb845ecc6536508e10adfed95a5926a55f419df56e944ecfed09a918', terms_status=<TermsStatus.ALLOWED: 'ALLOWED'>, switch_reason=None, code_chars=26)))
+
+tests/unit/brain/test_admin_accounts.py:843: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in[brain.signin.cancel]
+FAILED tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:10:26.816012+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 141464, "steps": {"snapshot": {"exit": 0, "seconds": 20.5, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 50.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 55}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in[brain.signin.cancel]", "kind": "failed", "fingerprint": "876b458d482a7e11ecca933b7f40b4df705e06266e8f18a52898dff10c061dc7", "lines": ["E           AssertionError: assert SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.CANCELLED: 'CANCELLED'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None) == SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_", "E", "E             Matching attributes:", "E             ['session_id', 'provider_id', 'account_id', 'user_code', 'expires_utc_ns']", "E             Differing attributes:", "E             ['state', 'url', 'needs_paste']", "E", "E             Drill down into differing attribute state:", "E               state: <SignInState.CANCELLED: 'CANCELLED'> != <SignInState.WAITING_USER: 'WAITING_USER'>", "E               - WAITING_USER", "E               + CANCELLED", "E", "E             Drill down into differing attribute url:", "E               url: None != 'https://claude.ai/oauth/authorize?synthetic=1'", "E", "E             Drill down into differing attribute needs_paste:", "E               needs_paste: False != True"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable", "kind": "failed", "fingerprint": "411c472314968708e424a1ec1d50f0e4455cd6e111065fb19bed0e84f158cbbc", "lines": ["E           AssertionError: ('_set_state', <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>)", "E           assert 5 == (5 + 1)", "E            +  where 5 = len((BrainAdminRecordV2(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=2, verb=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='e9c2af85f3dc765cecb3d6e7ecdeee1acad948882b3b71ffa2ebfd"]}], "skips": {}}}}}

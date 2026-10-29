@@ -1,0 +1,22 @@
+M14a [M14] guard_view.py: a protective leg (the stop of a VERIFIED row) may have no order id
+edits: [["        _text(self.exchange_order_id, \"exchange_order_id\", required=True)\n", "        _text(self.exchange_order_id, \"exchange_order_id\")\n"]]
+exit=1
+
+........................................................................ [ 45%]
+...............................................................F........ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+______________ test_every_protective_order_has_its_own_id[None] _______________
+
+order_id = None
+
+    @pytest.mark.parametrize("order_id", [None, "", " ", 7])
+    def test_every_protective_order_has_its_own_id(order_id: object) -> None:
+>       with pytest.raises(ValueError, match="exchange_order_id must be non-empty text"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:143: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_every_protective_order_has_its_own_id[None]
+1 failed, 159 passed in 3.36s

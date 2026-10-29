@@ -1,0 +1,75 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused"
+ ],
+ "started_utc": "2026-10-29T17:17:38.606711+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142428,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.3,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 33.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 69
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+      "kind": "failed",
+      "fingerprint": "4cc5ef7b282698c0309e43d2d6ce9aa6a849168f73f55c74267450a711645166",
+      "lines": [
+       "E               AssertionError: assert [('acc_4B2SEJY1ZMP8ZPJFDAN178A6TT', 'core:c1d8d666501222438db3646ca0d5b7673211f7756ef5f6e9a14910c54d8', 1)] == [('acc_4B2SEJY1ZMP8ZPJFDAN178A6TT', 'core:c1d8d666501222438db3646ca0d5b7673211f7756ef5f6e9a14910c54d8', 0)]",
+       "E",
+       "E                 At index 0 diff: ('acc_4B2SEJY1ZMP8ZPJFDAN178A6TT', 'core:c1d8d666501222438db3646ca0d5b7673211f7756ef5f6e9a14910c54d8', 1) != ('acc_4B2SEJY1ZMP8ZPJFDAN178A6TT', 'core:c1d8d666501222438db3646ca0d5b7673211f7756ef5f6e9a14910c54d8', 0)",
+       "E",
+       "E                 Full diff:",
+       "E                   [",
+       "E                       (",
+       "E                           'acc_4B2SEJY1ZMP8ZPJFDAN178A6TT',",
+       "E                           'core:c1d8d666501222438db3646ca0d5b7673211f7756ef5f6e9a14910c54d8',",
+       "E                 -         0,",
+       "E                 ?         ^",
+       "E                 +         1,",
+       "E                 ?         ^",
+       "E                       ),",
+       "E                   ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused",
+      "kind": "failed",
+      "fingerprint": "0fb1eb931ef9af22eb2ae3c1652697bd0600781724ed332f0838a467bff63b93",
+      "lines": [
+       "E           assert 1 == 0"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

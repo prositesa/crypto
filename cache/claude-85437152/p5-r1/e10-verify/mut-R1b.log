@@ -1,0 +1,188 @@
+# R1b (F1): QUERY_LAG read back to REJECTED -2013
+# file: src/trader/adapters/sim/exchange.py
+# old:
+        outcome = classify_read_outcome(http_status=status, exchange_code=code, message=message)
+
+# new:
+        outcome = ClassifiedOutcome(OutcomeClass.REJECTED, "sim:q", exchange_code=code) if code == -2013 else classify_read_outcome(http_status=status, exchange_code=code, message=message)
+
+# committed tests rc=1
+...................................................F.................... [ 44%]
+..................................................................F..... [ 88%]
+....F.............                                                       [100%]
+================================== FAILURES ===================================
+_______ test_query_lag_is_absence_observation_and_not_exchange_deletion _______
+
+    def test_query_lag_is_absence_observation_and_not_exchange_deletion() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(
+                faults=(Fault(FaultKind.QUERY_LAG, "order_by_client_id", 0, None),)
+            )
+            req = order(p)
+            await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            lag = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert lag.snapshot is None
+            # Binance -2013 "Order does not exist" is E1 STATE_CONFLICT, the not-found form.
+            assert lag.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+            assert lag.outcome.exchange_code == -2013
+            visible = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert visible.snapshot is not None
+            assert visible.snapshot.executed_quantity == 1
+            assert len(exchange.cores[p.key].fills) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(
+            faults=(Fault(FaultKind.QUERY_LAG, "order_by_client_id", 0, None),)
+        )
+        req = order(p)
+        await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+        lag = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+        assert lag.snapshot is None
+        # Binance -2013 "Order does not exist" is E1 STATE_CONFLICT, the not-found form.
+>       assert lag.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+E       AssertionError: assert <OutcomeClass.REJECTED: 'REJECTED'> is <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E        +  where <OutcomeClass.REJECTED: 'REJECTED'> = ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='sim:q', http_status=None, exchange_code=-2013, retry_after_s=None).outcome_class
+E        +    where ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='sim:q', http_status=None, exchange_code=-2013, retry_after_s=None) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='sim:q', http_status=None, exchange_code=-2013, retry_after_s=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'> = OutcomeClass.STATE_CONFLICT
+
+tests\unit\sim\test_sim_faults.py:152: AssertionError
+___ TestSimExchange.test_contract_query_lag_is_a_not_found_before_the_order ___
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x00000190E71B85F0>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_query_lag_is_a_not_found_before_the_order(
+        self, make_venue: VenueFactory
+    ) -> None:
+        venue = make_venue(reusable=False)
+        venue.place("A")
+        venue.fault_next("QUERY_LAG")
+>       assert venue.query("A") == Answer(STATE_CONFLICT, -2013, None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests\contract\venue\suite.py:198: AssertionError
+____ test_sim_not_found_answers_satisfy_the_e2_two_not_found_absence_rule _____
+
+    def test_sim_not_found_answers_satisfy_the_e2_two_not_found_absence_rule() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(
+                faults=(Fault(FaultKind.QUERY_LAG, "order_by_client_id", 0, None),)
+            )
+            absent = order(p)
+            family = p.family
+            own = oms_order(
+                scope=p.capabilities.scope,
+                key=p.key,
+                family=family,
+                client_id=absent.client_id,
+                pre_dispatch_position=oms_position(
+                    p.capabilities.scope, key=p.key, family=family, margin_asset=p.margin_asset
+                ),
+                settle_window_ns=SETTLE,
+            )
+            # Two actual Sim reads of a client id it never received: the scheduled QUERY_LAG
+            # answer, then the plain not-found answer. Each is the E1 -2013 STATE_CONFLICT.
+            lag = await exchange.order_by_client_id(p.key, absent.client_id, deadline_ns=DEADLINE)
+            missing = await exchange.order_by_client_id(p.key, absent.client_id, deadline_ns=DEADLINE)
+            for result in (lag, missing):
+                assert result.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+                assert result.outcome.exchange_code == -2013
+                assert result.snapshot is None
+            assert machine._two_not_found(own, _absence_facts(own, lag, missing), HORIZON)
+            # The former Sim form (REJECTED with -2013) can never prove absence.
+            old: VenueResult[VenueOrder] = VenueResult(
+                ClassifiedOutcome(OutcomeClass.REJECTED, "sim:not_found", exchange_code=-2013), None
+            )
+            assert not machine._two_not_found(own, _absence_facts(own, old, old), HORIZON)
+    
+>       asyncio.run(scenario())
+
+tests\contract\venue\test_sim_exchange.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(
+            faults=(Fault(FaultKind.QUERY_LAG, "order_by_client_id", 0, None),)
+        )
+        absent = order(p)
+        family = p.family
+        own = oms_order(
+            scope=p.capabilities.scope,
+            key=p.key,
+            family=family,
+            client_id=absent.client_id,
+            pre_dispatch_position=oms_position(
+                p.capabilities.scope, key=p.key, family=family, margin_asset=p.margin_asset
+            ),
+            settle_window_ns=SETTLE,
+        )
+        # Two actual Sim reads of a client id it never received: the scheduled QUERY_LAG
+        # answer, then the plain not-found answer. Each is the E1 -2013 STATE_CONFLICT.
+        lag = await exchange.order_by_client_id(p.key, absent.client_id, deadline_ns=DEADLINE)
+        missing = await exchange.order_by_client_id(p.key, absent.client_id, deadline_ns=DEADLINE)
+        for result in (lag, missing):
+>           assert result.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+E           AssertionError: assert <OutcomeClass.REJECTED: 'REJECTED'> is <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E            +  where <OutcomeClass.REJECTED: 'REJECTED'> = ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='sim:q', http_status=None, exchange_code=-2013, retry_after_s=None).outcome_class
+E            +    where ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='sim:q', http_status=None, exchange_code=-2013, retry_after_s=None) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='sim:q', http_status=None, exchange_code=-2013, retry_after_s=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'> = OutcomeClass.STATE_CONFLICT
+
+tests\contract\venue\test_sim_exchange.py:352: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_query_lag_is_absence_observation_and_not_exchange_deletion
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_query_lag_is_a_not_found_before_the_order
+FAILED tests/contract/venue/test_sim_exchange.py::test_sim_not_found_answers_satisfy_the_e2_two_not_found_absence_rule
+3 failed, 159 passed in 2.72s
+
+# ---- scratch probes rc=1
+F..................                                                      [100%]
+================================== FAILURES ===================================
+_________ test_f1_not_found_and_query_lag_are_e1_state_conflict_2013 __________
+
+    def test_f1_not_found_and_query_lag_are_e1_state_conflict_2013() -> None:
+        ex, p = simulation(faults=(Fault(FaultKind.QUERY_LAG, "order_by_client_id", 0, None),))
+        req = order(p, price="98", tif=TimeInForce.GTC)
+        assert triple(submit(ex, req)) == (OK, None, OrderStatus.NEW)
+        lag = run(ex.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE))
+        found = run(ex.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE))
+        other = order(p, serial=9).client_id
+        missing = run(ex.order_by_client_id(p.key, other, deadline_ns=DEADLINE))
+        algo_missing = run(ex.algo_by_client_id(p.key, other, deadline_ns=DEADLINE))
+        assert triple(found) == (OK, None, OrderStatus.NEW)
+        for result in (lag, missing, algo_missing):
+>           assert triple(result) == (SC, -2013, None)
+E           AssertionError: assert (<OutcomeClas..., -2013, None) == (<OutcomeClas..., -2013, None)
+E             
+E             At index 0 diff: <OutcomeClass.REJECTED: 'REJECTED'> != <OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'>
+E             Use -v to get more diff
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:96: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_f1_not_found_and_query_lag_are_e1_state_conflict_2013 - Asserti...
+1 failed, 18 passed in 3.38s

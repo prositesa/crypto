@@ -1,0 +1,154 @@
+U9 [F1-unit] portal_view.py: upnl drops the native QuantityUnit check (plain 'BASE' str would match by ==)
+edits: [["    if type(value) is not QuantityUnit:\n        raise TypeError(\"a native QuantityUnit is required\")\n", ""]]
+exit=1
+
+...............FFFF..................................................... [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_unit_aware_upnl_refuses_an_unknown_unit[BASE] ______________
+
+bad = 'BASE'
+
+    @pytest.mark.parametrize("bad", ["BASE", None, ContractVenue.USD_M, 0])
+    def test_unit_aware_upnl_refuses_an_unknown_unit(bad: object) -> None:
+>       with pytest.raises(TypeError, match="native QuantityUnit"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests\unit\domain\test_portal_view.py:137: Failed
+_____________ test_unit_aware_upnl_refuses_an_unknown_unit[None] ______________
+
+bad = None
+
+    @pytest.mark.parametrize("bad", ["BASE", None, ContractVenue.USD_M, 0])
+    def test_unit_aware_upnl_refuses_an_unknown_unit(bad: object) -> None:
+        with pytest.raises(TypeError, match="native QuantityUnit"):
+>           upnl(cast("Any", bad), D("1"), D("100"), D("125"))
+
+tests\unit\domain\test_portal_view.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.tmp-x\src\trader_domain\portal_view.py:173: in upnl
+    assert_never(unit)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arg = None
+
+    def assert_never(arg: Never, /) -> Never:
+        """Statically assert that a line of code is unreachable.
+    
+        Example::
+    
+            def int_or_str(arg: int | str) -> None:
+                match arg:
+                    case int():
+                        print("It's an int")
+                    case str():
+                        print("It's a str")
+                    case _:
+                        assert_never(arg)
+    
+        If a type checker finds that a call to assert_never() is
+        reachable, it will emit an error.
+    
+        At runtime, this throws an exception when called.
+        """
+        value = repr(arg)
+        if len(value) > _ASSERT_NEVER_REPR_MAX_LENGTH:
+            value = value[:_ASSERT_NEVER_REPR_MAX_LENGTH] + '...'
+>       raise AssertionError(f"Expected code to be unreachable, but got: {value}")
+E       AssertionError: Expected code to be unreachable, but got: None
+
+C:\Python314\Lib\typing.py:2586: AssertionError
+_____________ test_unit_aware_upnl_refuses_an_unknown_unit[USD_M] _____________
+
+bad = <ContractVenue.USD_M: 'USD_M'>
+
+    @pytest.mark.parametrize("bad", ["BASE", None, ContractVenue.USD_M, 0])
+    def test_unit_aware_upnl_refuses_an_unknown_unit(bad: object) -> None:
+        with pytest.raises(TypeError, match="native QuantityUnit"):
+>           upnl(cast("Any", bad), D("1"), D("100"), D("125"))
+
+tests\unit\domain\test_portal_view.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.tmp-x\src\trader_domain\portal_view.py:173: in upnl
+    assert_never(unit)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arg = <ContractVenue.USD_M: 'USD_M'>
+
+    def assert_never(arg: Never, /) -> Never:
+        """Statically assert that a line of code is unreachable.
+    
+        Example::
+    
+            def int_or_str(arg: int | str) -> None:
+                match arg:
+                    case int():
+                        print("It's an int")
+                    case str():
+                        print("It's a str")
+                    case _:
+                        assert_never(arg)
+    
+        If a type checker finds that a call to assert_never() is
+        reachable, it will emit an error.
+    
+        At runtime, this throws an exception when called.
+        """
+        value = repr(arg)
+        if len(value) > _ASSERT_NEVER_REPR_MAX_LENGTH:
+            value = value[:_ASSERT_NEVER_REPR_MAX_LENGTH] + '...'
+>       raise AssertionError(f"Expected code to be unreachable, but got: {value}")
+E       AssertionError: Expected code to be unreachable, but got: <ContractVenue.USD_M: 'USD_M'>
+
+C:\Python314\Lib\typing.py:2586: AssertionError
+_______________ test_unit_aware_upnl_refuses_an_unknown_unit[0] _______________
+
+bad = 0
+
+    @pytest.mark.parametrize("bad", ["BASE", None, ContractVenue.USD_M, 0])
+    def test_unit_aware_upnl_refuses_an_unknown_unit(bad: object) -> None:
+        with pytest.raises(TypeError, match="native QuantityUnit"):
+>           upnl(cast("Any", bad), D("1"), D("100"), D("125"))
+
+tests\unit\domain\test_portal_view.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.tmp-x\src\trader_domain\portal_view.py:173: in upnl
+    assert_never(unit)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arg = 0
+
+    def assert_never(arg: Never, /) -> Never:
+        """Statically assert that a line of code is unreachable.
+    
+        Example::
+    
+            def int_or_str(arg: int | str) -> None:
+                match arg:
+                    case int():
+                        print("It's an int")
+                    case str():
+                        print("It's a str")
+                    case _:
+                        assert_never(arg)
+    
+        If a type checker finds that a call to assert_never() is
+        reachable, it will emit an error.
+    
+        At runtime, this throws an exception when called.
+        """
+        value = repr(arg)
+        if len(value) > _ASSERT_NEVER_REPR_MAX_LENGTH:
+            value = value[:_ASSERT_NEVER_REPR_MAX_LENGTH] + '...'
+>       raise AssertionError(f"Expected code to be unreachable, but got: {value}")
+E       AssertionError: Expected code to be unreachable, but got: 0
+
+C:\Python314\Lib\typing.py:2586: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[BASE]
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[None]
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[USD_M]
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[0]
+4 failed, 156 passed in 3.57s

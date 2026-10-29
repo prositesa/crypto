@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+......................................F..................                [100%]
+=================================== FAILURES ===================================
+________ test_a_switch_in_effect_stays_current_while_a_later_one_waits _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_switch_in_effect_stays_0')
+
+    def test_a_switch_in_effect_stays_current_while_a_later_one_waits(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
+            a, b, c = add(controller), add(controller), add(controller)
+            applied(activate(controller, a))
+            clock.advance_ns(DAY)
+            state(journal, clock, b, ProviderBookState.OK)
+            state(journal, clock, c, ProviderBookState.OK)
+            state(journal, clock, a, ProviderBookState.QUOTA, until=clock.now_utc_ns() + 100 * S)
+            assert applied(activate(controller, b)).state == "DEFERRED"
+            clock.advance_ns(DAY)
+            assert ids(journal, clock.now_utc_ns()) == (b, None)
+            state(journal, clock, b, ProviderBookState.QUOTA)
+            later = applied(activate(controller, c))
+            assert (later.state, later.effective_utc_ns) == ("DEFERRED", None)
+>           assert ids(journal, clock.now_utc_ns()) == (b, c)
+E           AssertionError: assert ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_9AK7GCGEEF084Z7JP1W2A1GYFK') == ('acc_BP6QQ92QV05TCP317WW1G744FC', 'acc_9AK7GCGEEF084Z7JP1W2A1GYFK')
+E             
+E             At index 0 diff: 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' != 'acc_BP6QQ92QV05TCP317WW1G744FC'
+E             
+E             Full diff:
+E               (
+E             -     'acc_BP6QQ92QV05TCP317WW1G744FC',
+E             +     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',
+E                   'acc_9AK7GCGEEF084Z7JP1W2A1GYFK',
+E               )
+
+tests/unit/brain/test_admin_account_rules.py:149: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_switch_in_effect_stays_current_while_a_later_one_waits
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:59:17.038235+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 141476, "steps": {"snapshot": {"exit": 0, "seconds": 21.8, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 49.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_switch_in_effect_stays_current_while_a_later_one_waits", "kind": "failed", "fingerprint": "9b90a6c457edec2fcecbfbbc44b23b2175baffa7a3140cf517473875037da38a", "lines": ["E           AssertionError: assert ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_9AK7GCGEEF084Z7JP1W2A1GYFK') == ('acc_BP6QQ92QV05TCP317WW1G744FC', 'acc_9AK7GCGEEF084Z7JP1W2A1GYFK')", "E", "E             At index 0 diff: 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' != 'acc_BP6QQ92QV05TCP317WW1G744FC'", "E", "E             Full diff:", "E               (", "E             -     'acc_BP6QQ92QV05TCP317WW1G744FC',", "E             +     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',", "E                   'acc_9AK7GCGEEF084Z7JP1W2A1GYFK',", "E               )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_a_switch_in_effect_stays_current_while_a_later_one_waits
+RED adhoc: pytest-B: 2 finding(s)

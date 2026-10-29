@@ -1,0 +1,22 @@
+C7 [F2-columns] guard_view.py: a STOP or TAKE_PROFIT leg without a price is accepted
+edits: [["        elif self.kind is not ProtectiveKind.TRAILING:\n", "        elif False:\n"]]
+exit=1
+
+........................................................................ [ 45%]
+................................F....................................... [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+____ test_trailing_leg_may_have_no_price_but_stop_and_take_profit_need_one ____
+
+    def test_trailing_leg_may_have_no_price_but_stop_and_take_profit_need_one() -> None:
+        trailing = ProtectiveLeg(ProtectiveKind.TRAILING, "trail-1", None, 42)
+        assert row(legs=(stop(), trailing)).legs[1].price is None
+        for kind in (ProtectiveKind.STOP, ProtectiveKind.TAKE_PROFIT):
+>           with pytest.raises(ValueError, match="requires its price"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:88: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_trailing_leg_may_have_no_price_but_stop_and_take_profit_need_one
+1 failed, 159 passed in 3.07s

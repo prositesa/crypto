@@ -1,0 +1,67 @@
+# V21 (F13): flip keeps old entry price
+# file: src/trader_domain/venue_core.py
+# old:
+            elif not old or old * new < 0:
+                new_entry = price
+
+# new:
+            elif not old:
+                new_entry = price
+
+# committed tests rc=1
+........................................................................ [ 44%]
+.......................................FF............................... [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+____ test_flip_realizes_closed_part_and_resets_entry_to_fill_price[False] _____
+
+inverse = False
+
+    @pytest.mark.parametrize("inverse", [False, True])
+    def test_flip_realizes_closed_part_and_resets_entry_to_fill_price(inverse: bool) -> None:
+        p = profile(inverse=inverse, fee="0")
+        engine, _ = core(p)
+        engine.observe(frame(bids=(("99", "10"),), asks=(("101", "10"),)))
+        engine.accept(order(p))
+        assert engine.quantity == 1
+        assert engine.entry_price == 101
+        flip = engine.accept(order(p, serial=2, quantity="3", side=Side.SELL))
+        assert flip.status is OrderStatus.FILLED
+        assert [(fill.quantity, fill.price) for fill in flip.fills] == [(D(3), D(99))]
+        assert engine.quantity == -2
+        # The new side opens at the flip's own fill price, never the closed side's entry.
+>       assert engine.entry_price == 99
+E       AssertionError: assert Decimal('101') == 99
+E        +  where Decimal('101') = <trader_domain.venue_core.VenueCore object at 0x000002094BE2C410>.entry_price
+
+tests\unit\sim\test_venue_core.py:923: AssertionError
+_____ test_flip_realizes_closed_part_and_resets_entry_to_fill_price[True] _____
+
+inverse = True
+
+    @pytest.mark.parametrize("inverse", [False, True])
+    def test_flip_realizes_closed_part_and_resets_entry_to_fill_price(inverse: bool) -> None:
+        p = profile(inverse=inverse, fee="0")
+        engine, _ = core(p)
+        engine.observe(frame(bids=(("99", "10"),), asks=(("101", "10"),)))
+        engine.accept(order(p))
+        assert engine.quantity == 1
+        assert engine.entry_price == 101
+        flip = engine.accept(order(p, serial=2, quantity="3", side=Side.SELL))
+        assert flip.status is OrderStatus.FILLED
+        assert [(fill.quantity, fill.price) for fill in flip.fills] == [(D(3), D(99))]
+        assert engine.quantity == -2
+        # The new side opens at the flip's own fill price, never the closed side's entry.
+>       assert engine.entry_price == 99
+E       AssertionError: assert Decimal('101') == 99
+E        +  where Decimal('101') = <trader_domain.venue_core.VenueCore object at 0x000002094BE2D130>.entry_price
+
+tests\unit\sim\test_venue_core.py:923: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_flip_realizes_closed_part_and_resets_entry_to_fill_price[False]
+FAILED tests/unit/sim/test_venue_core.py::test_flip_realizes_closed_part_and_resets_entry_to_fill_price[True]
+2 failed, 160 passed in 2.95s
+
+# ---- scratch probes rc=0
+...................                                                      [100%]
+19 passed in 4.26s

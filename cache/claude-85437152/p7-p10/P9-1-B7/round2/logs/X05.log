@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+.......................................F.................                [100%]
+=================================== FAILURES ===================================
+____ test_a_remove_record_carries_distinct_before_and_after_account_hashes _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_remove_record_carries_d0')
+
+    def test_a_remove_record_carries_distinct_before_and_after_account_hashes(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+            first, spare = add(controller), add(controller)
+            applied(activate(controller, first))
+            before = book(journal).digest()
+            reply = applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+            record = rows(journal)[-1]
+            assert record.verb is AdminVerb.ACCOUNT_REMOVE
+            assert record.before_sha256 == before
+>           assert record.after_sha256 != record.before_sha256
+E           AssertionError: assert '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90' != '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90'
+E            +  where '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90' = BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_W0QG2W9VH8XVS9RC5K4TRHQER1', before_sha256='176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90', after_sha256='176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90', terms_status=<TermsStatus.ALLOWED: 'ALLOWED'>, switch_reason=None, code_chars=None).after_sha256
+E            +  and   '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90' = BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_W0QG2W9VH8XVS9RC5K4TRHQER1', before_sha256='176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90', after_sha256='176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90', terms_status=<TermsStatus.ALLOWED: 'ALLOWED'>, switch_reason=None, code_chars=None).before_sha256
+
+tests/unit/brain/test_admin_account_rules.py:164: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:00:34.434971+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 141280, "steps": {"snapshot": {"exit": 0, "seconds": 20.2, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 50.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes", "kind": "failed", "fingerprint": "d90003ed12ad0302d98357ffefc377792caaf9e1870fe200b3f979bc499ce9af", "lines": ["E           AssertionError: assert '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90' != '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90'", "E            +  where '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90' = BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_W0QG2W9VH8XVS9RC5K4TRHQER1', befor", "E            +  and   '176f4f24093096adf7ba059308a7cdcf9d341fb632756feacc30c62b600dfe90' = BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_W0QG2W9VH8XVS9RC5K4TRHQER1', befor"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes
+RED adhoc: pytest-B: 2 finding(s)

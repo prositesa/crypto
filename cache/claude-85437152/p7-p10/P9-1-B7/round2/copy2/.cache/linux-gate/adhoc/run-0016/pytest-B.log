@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+................................F........................                [100%]
+=================================== FAILURES ===================================
+________ test_a_version1_add_stays_readable_and_shows_its_add_time_chip ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_version1_add_stays_read0')
+
+    def test_a_version1_add_stays_readable_and_shows_its_add_time_chip(tmp_path: Path) -> None:
+        with owners(tmp_path, model_base()) as (_base, clock, journal, _runtime, files, controller):
+            legacy = accounts.account_id_of(P, journal.tip)
+            journal.append(
+                BrainAdminRecord(
+                    at_utc_ns=clock.now_utc_ns(),
+                    verb=AdminVerb.ACCOUNT_ADD,
+                    actor="HUMAN",
+                    device_id="synthetic-portal-device",
+                    provider_id=P,
+                    account_id=legacy,
+                    before_sha256=book(journal).digest(),
+                    after_sha256="b" * 64,
+                    terms_status=TermsStatus.UNCLEAR,
+                    switch_reason=None,
+                    code_chars=None,
+                )
+            )
+            found = book(journal).account(P, legacy)
+            assert found is not None
+            assert (found.plan, found.terms_status) == (None, TermsStatus.UNCLEAR)
+            applied(activate(controller, legacy))
+            assert rows(journal)[-1].terms_status is TermsStatus.UNCLEAR
+            enable = request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+>           assert type(controller.handle(enable)) is aw.AdminStateV2
+E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))
+E            +    where AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED') = handle(AdminWriteV2(v=2, request_id='synthetic-admin', verb=<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, if_settings_sha256='60b3c95655427941da1bcf12fe83019539b0a524f02b6df5bded136cdc0fb1cd', changes=()))
+E            +      where handle = <trader.sys.service.brain_admin.BrainAdmin object at 0x7a692e9524b0>.handle
+E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/brain/test_admin_accounts.py:998: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:00:29.941640+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142472, "steps": {"snapshot": {"exit": 0, "seconds": 20.6, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 45.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip", "kind": "failed", "fingerprint": "dcd42631e523d406d2ea535410de3511d3155b033e89ca99d0bb74109faf3e9e", "lines": ["E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))", "E            +    where AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED') = handle(AdminWriteV2(v=2, request_id='synthetic-admin', verb=<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, if_settings_sha256='60b3c95655427941da1bcf12fe83019539b0a524f02b6df5bd", "E            +      where handle = <trader.sys.service.brain_admin.BrainAdmin object at 0x?>.handle", "E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}], "skips": {}}}}}

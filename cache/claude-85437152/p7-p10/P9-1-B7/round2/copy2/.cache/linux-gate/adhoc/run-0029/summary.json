@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created"
+ ],
+ "started_utc": "2026-10-29T17:17:04.562011+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 127732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.5,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_missing_brain_socket_directory_is_a_refusal_code_and_is_never_created",
+      "kind": "failed",
+      "fingerprint": "297185c1b2a587be436112a03c3597fc8bea93cd8d6a8de9d0327bfcd3394d71",
+      "lines": [
+       "E   FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

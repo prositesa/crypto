@@ -1,0 +1,210 @@
+M01 [M01] portal_view.py: _not_negative refuses zero
+edits: [["    if number < 0:\n", "    if number <= 0:\n"]]
+exit=1
+
+..................................................FF..FF..FF..FFF....... [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_net_pnl_refuses_non_native_values[1.0-funding] _____________
+
+field = 'funding', bad = 1.0
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+____________ test_net_pnl_refuses_non_native_values[1.0-slippage] _____________
+
+field = 'slippage', bad = 1.0
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+______________ test_net_pnl_refuses_non_native_values[1-funding] ______________
+
+field = 'funding', bad = 1
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+_____________ test_net_pnl_refuses_non_native_values[1-slippage] ______________
+
+field = 'slippage', bad = 1
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+____________ test_net_pnl_refuses_non_native_values[bad2-funding] _____________
+
+field = 'funding', bad = Decimal('NaN')
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+____________ test_net_pnl_refuses_non_native_values[bad2-slippage] ____________
+
+field = 'slippage', bad = Decimal('NaN')
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+____________ test_net_pnl_refuses_non_native_values[bad3-funding] _____________
+
+field = 'funding', bad = Decimal('Infinity')
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+____________ test_net_pnl_refuses_non_native_values[bad3-slippage] ____________
+
+field = 'slippage', bad = Decimal('Infinity')
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:250: AssertionError
+____________ test_zero_costs_and_zero_maintenance_margin_are_valid ____________
+
+    def test_zero_costs_and_zero_maintenance_margin_are_valid() -> None:
+>       assert NetPnl(gross=D("1"), commission=D(0), funding=D(0), slippage=D(0)).net == D("1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_portal_view.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:7: in __init__
+    ???
+.tmp-x\src\trader_domain\portal_view.py:217: in __post_init__
+    _not_negative(self.commission, "commission")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = Decimal('0'), what = 'commission'
+
+    def _not_negative(value: object, what: str) -> Fraction:
+        number = _finite(value, what)
+        if number <= 0:
+>           raise ValueError(f"{what} must not be negative")
+E           ValueError: commission must not be negative
+
+.tmp-x\src\trader_domain\portal_view.py:56: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-funding]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-slippage]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1-funding]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1-slippage]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad2-funding]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad2-slippage]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad3-funding]
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[bad3-slippage]
+FAILED tests/unit/domain/test_portal_view.py::test_zero_costs_and_zero_maintenance_margin_are_valid
+9 failed, 151 passed in 3.46s

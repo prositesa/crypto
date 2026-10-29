@@ -1,0 +1,63 @@
+M14c [M14] guard_view.py: VERIFIED needs only one verified leg
+edits: [["        all_verified = all(leg.verified for leg in self.legs)\n", "        all_verified = any(leg.verified for leg in self.legs)\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+..F.F...........                                                         [100%]
+================================== FAILURES ===================================
+________ test_verified_requires_a_stop_and_every_order_verified[legs3] ________
+
+legs = (ProtectiveLeg(kind=<ProtectiveKind.STOP: 'STOP'>, exchange_order_id='stop-1', price=Decimal('81518.60'), verified_at_...tectiveKind.TAKE_PROFIT: 'TAKE_PROFIT'>, exchange_order_id='tp-1', price=Decimal('82760.00'), verified_at_utc_ns=None))
+
+    @pytest.mark.parametrize(
+        "legs",
+        [
+            (),
+            (take_profit(),),
+            (stop(verified_at_utc_ns=None),),
+            (stop(), take_profit(verified_at_utc_ns=None)),
+            (ProtectiveLeg(ProtectiveKind.TRAILING, "trail-1", None, 42),),
+        ],
+    )
+    def test_verified_requires_a_stop_and_every_order_verified(
+        legs: tuple[ProtectiveLeg, ...],
+    ) -> None:
+>       with pytest.raises(ValueError, match="verified protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:200: Failed
+____________ test_pending_has_a_stop_and_an_order_still_unverified ____________
+
+    def test_pending_has_a_stop_and_an_order_still_unverified() -> None:
+>       pending = row(ProtectionState.PENDING, (stop(), take_profit(verified_at_utc_ns=None)))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_guard_view.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\domain\test_guard_view.py:54: in row
+    return ProtectionView(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:15: in __init__
+    ???
+.tmp-x\src\trader_domain\guard_view.py:172: in __post_init__
+    self._check_state()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode=<RiskBook.LIVE...KE_PROFIT: 'TAKE_PROFIT'>, exchange_order_id='tp-1', price=Decimal('82760.00'), verified_at_utc_ns=None)), reason=None)
+
+    def _check_state(self) -> None:
+        has_stop = any(leg.kind is ProtectiveKind.STOP for leg in self.legs)
+        all_verified = any(leg.verified for leg in self.legs)
+        if self.state is ProtectionState.VERIFIED and not (has_stop and all_verified):
+            raise ValueError("verified protection requires a stop and every order verified")
+        if self.state is ProtectionState.PENDING and not (has_stop and not all_verified):
+>           raise ValueError("pending protection requires a stop and an unverified order")
+E           ValueError: pending protection requires a stop and an unverified order
+
+.tmp-x\src\trader_domain\guard_view.py:192: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs3]
+FAILED tests/unit/domain/test_guard_view.py::test_pending_has_a_stop_and_an_order_still_unverified
+2 failed, 158 passed in 3.19s

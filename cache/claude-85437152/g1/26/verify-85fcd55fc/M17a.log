@@ -1,0 +1,19 @@
+M17a [M17] guard_view.py: ProtectionView drops the native state type check
+edits: [["        if type(self.state) is not ProtectionState:\n            raise TypeError(\"a native protection state is required\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+.....................................................................F.. [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_plain_strings_and_foreign_objects_are_refused ______________
+
+    def test_plain_strings_and_foreign_objects_are_refused() -> None:
+>       with pytest.raises(TypeError, match="native protection state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests\unit\domain\test_guard_view.py:163: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused
+1 failed, 159 passed in 4.75s

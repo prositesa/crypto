@@ -1,0 +1,79 @@
+# R5c (F5): observe not atomic
+# file: src/trader_domain/venue_core.py
+# old:
+        with self._atomic():
+            self.frame = frame
+
+# new:
+        if True:
+            self.frame = frame
+
+# committed tests rc=1
+........................................................................ [ 44%]
+.................................................F...................... [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+____ test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole _____
+
+    def test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole() -> None:
+        p = profile(fee="0")
+        clock = ManualClock(NOW)
+        engine = VenueCore(p, clock, wallet=D(200000), isolated_collateral=D(200000), leverage=5)
+        engine.observe(
+            frame(mark="1000", contract="1000", bids=(("1000", "1000"),), asks=(("1001", "1000"),))
+        )
+        engine.accept(order(p, quantity="990", side=Side.SELL))
+        assert (engine.quantity, engine.entry_price) == (D(-990), D(1000))
+        resting = engine.accept(
+            order(p, serial=2, quantity="990", price="900", tif=TimeInForce.GTC, reduce_only=True)
+        )
+        placed = engine.conditional(
+            _conditional(p, 3, side=Side.BUY, algo_type=AlgoType.STOP_MARKET, trigger="1100")
+        )
+    
+        def state() -> tuple[object, ...]:
+            return (
+                engine.frame,
+                tuple(engine._budget.items()),
+                tuple(engine.orders.items()),
+                tuple(engine.algos.items()),
+                tuple(engine.fills),
+                engine.quantity,
+                engine.wallet,
+                engine.collateral,
+                engine._serial,
+                engine._last_time,
+            )
+    
+        before = state()
+        # Mark 1153: equity 200,000 - 990 x 153 = 48,530 is below the last-tier maintenance
+        # 990 x 1153 x 5% - 8,000 = 49,073.5, and the last tier's own root 1,198,000 / 1,039.5
+        # lies beyond its cap: P4 liquidation_price fails here as well (CALC_FAILURE).
+        assert Fraction(200000 - 990 * 153) < Fraction(990 * 1153 * 5, 100) - 8000
+        assert 990 * Fraction(11980000, 10395) >= 1_000_000
+        clock.advance_ns(1)
+        with pytest.raises(ValueError, match="no positive liquidation boundary"):
+            engine.observe(
+                frame(
+                    sequence=2,
+                    now=clock.now_utc_ns(),
+                    mark="1153",
+                    contract="1153",
+                    bids=(("1152", "1000"),),
+                    asks=(("1154", "1000"),),
+                )
+            )
+>       assert state() == before
+E       AssertionError: assert (MarketFrame(...('-990'), ...) == (MarketFrame(...('-990'), ...)
+E         
+E         At index 0 diff: MarketFrame(sequence=2, utc_ns=1800000000000000001, mark_price=Decimal('1153'), contract_price=Decimal('1153'), bids=(LiquidityLevel(price=Decimal('1152'), quantity=Decimal('1000')),), asks=(LiquidityLevel(price=Decimal('1154'), quantity=Decimal('1000')),)) != MarketFrame(sequence=1, utc_ns=1800000000000000000, mark_price=Decimal('1000'), contract_price=Decimal('1000'), bids=(LiquidityLevel(price=Decimal('1000'), quantity=Decimal('1000')),), asks=(LiquidityLevel(price=Decimal('1001'), quantity=Decimal('1000')),))
+E         Use -v to get more diff
+
+tests\unit\sim\test_venue_core.py:1128: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole
+1 failed, 161 passed in 3.00s
+
+# ---- scratch probes rc=0
+...................                                                      [100%]
+19 passed in 2.97s

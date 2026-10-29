@@ -1,0 +1,54 @@
+W8 [F3-worst-case] guard_view.py: a non-VERIFIED row still reports a verification time
+edits: [["        if self.state is not ProtectionState.VERIFIED:\n            return None\n        return min(ns for leg", "        return min(ns for leg"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+....FFF.........                                                         [100%]
+================================== FAILURES ===================================
+____________ test_pending_has_a_stop_and_an_order_still_unverified ____________
+
+    def test_pending_has_a_stop_and_an_order_still_unverified() -> None:
+        pending = row(ProtectionState.PENDING, (stop(), take_profit(verified_at_utc_ns=None)))
+>       assert pending.protection_verified_ns is None
+E       AssertionError: assert 42 is None
+E        +  where 42 = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode=<RiskBook.LIVE...KE_PROFIT: 'TAKE_PROFIT'>, exchange_order_id='tp-1', price=Decimal('82760.00'), verified_at_utc_ns=None)), reason=None).protection_verified_ns
+
+tests\unit\domain\test_guard_view.py:206: AssertionError
+__ test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts __
+
+    def test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts() -> None:
+        bare = row(ProtectionState.MISSING, (), reason="no stop read")
+        with_tp = row(ProtectionState.MISSING, (take_profit(),), reason="take-profit only")
+        assert bare.reason == "no stop read"
+        assert with_tp.legs == (take_profit(),)
+>       assert with_tp.protection_verified_ns is None
+E       AssertionError: assert 42 is None
+E        +  where 42 = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode=<RiskBook.LIVE...AKE_PROFIT'>, exchange_order_id='tp-1', price=Decimal('82760.00'), verified_at_utc_ns=42),), reason='take-profit only').protection_verified_ns
+
+tests\unit\domain\test_guard_view.py:221: AssertionError
+__________ test_unknown_has_a_reason_and_never_claims_a_verification __________
+
+    def test_unknown_has_a_reason_and_never_claims_a_verification() -> None:
+        unknown = row(ProtectionState.UNKNOWN, (stop(verified_at_utc_ns=None),), reason="read failed")
+>       assert unknown.protection_verified_ns is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_guard_view.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode=<RiskBook.LIVE...STOP: 'STOP'>, exchange_order_id='stop-1', price=Decimal('81518.60'), verified_at_utc_ns=None),), reason='read failed')
+
+    @property
+    def protection_verified_ns(self) -> int | None:
+        """The OLDEST leg verification of a VERIFIED row; ``None`` for every other state."""
+>       return min(ns for leg in self.legs if (ns := leg.verified_at_utc_ns) is not None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: min() iterable argument is empty
+
+.tmp-x\src\trader_domain\guard_view.py:213: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_pending_has_a_stop_and_an_order_still_unverified
+FAILED tests/unit/domain/test_guard_view.py::test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts
+FAILED tests/unit/domain/test_guard_view.py::test_unknown_has_a_reason_and_never_claims_a_verification
+3 failed, 157 passed in 3.71s

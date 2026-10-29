@@ -1,0 +1,44 @@
+# V22 (F14): ADL allowed on PAPER
+# file: src/trader_domain/venue_core.py
+# old:
+        if self.profile.capabilities.scope.book not in {RiskBook.SIMULATION, RiskBook.BACKTEST}:
+            raise ValueError("ADL injection
+# new:
+        if self.profile.capabilities.scope.book not in {RiskBook.SIMULATION, RiskBook.BACKTEST, RiskBook.PAPER}:
+            raise ValueError("ADL injection
+# committed tests rc=1
+........................................................................ [ 44%]
+.........................................F.............................. [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+______________ test_adl_injection_refused_outside_virtual_books _______________
+
+    def test_adl_injection_refused_outside_virtual_books() -> None:
+        p, scope = _scoped(profile(fee="0"), RiskBook.PAPER)
+        engine = VenueCore(
+            p, ManualClock(NOW), wallet=D(100000), isolated_collateral=D(10000), leverage=10
+        )
+        engine.observe(frame())
+        engine.accept(_paper_order(p, scope))
+        assert engine.quantity == 1
+        before = (
+            engine.quantity,
+            engine.entry_price,
+            engine.wallet,
+            engine.collateral,
+            tuple(engine.fills),
+            tuple(engine.orders.items()),
+        )
+        # Section 8: "ADL: not modelled in PAPER (documented); injected in SIM."
+>       with pytest.raises(ValueError, match="ADL injection belongs only"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\sim\test_venue_core.py:972: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_adl_injection_refused_outside_virtual_books
+1 failed, 161 passed in 3.04s
+
+# ---- scratch probes rc=0
+...................                                                      [100%]
+19 passed in 3.15s

@@ -1,0 +1,22 @@
+W2 [F3-worst-case] guard_view.py: oldest_as_of_ms is the newest row
+edits: [["        return min((row.as_of_ms for row in self.rows), default=self.as_of_ms)\n", "        return max((row.as_of_ms for row in self.rows), default=self.as_of_ms)\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+...........F....                                                         [100%]
+================================== FAILURES ===================================
+_________________ test_view_freshness_follows_its_oldest_row __________________
+
+    def test_view_freshness_follows_its_oldest_row() -> None:
+        old = row(as_of_ms=2_000, legs=(stop(2_000 * MS),))
+        new = row(instrument=ETH, as_of_ms=9_000, legs=(stop(9_000 * MS, "stop-eth"),))
+        view = RouterDownView((new, old), 10_000, "fixture-v1")
+>       assert view.oldest_as_of_ms == 2_000
+E       AssertionError: assert 9000 == 2000
+E        +  where 9000 = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT')...rice=Decimal('81518.60'), verified_at_utc_ns=2000000000),), reason=None)), as_of_ms=10000, source_version='fixture-v1').oldest_as_of_ms
+
+tests\unit\domain\test_guard_view.py:288: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_view_freshness_follows_its_oldest_row
+1 failed, 159 passed in 2.70s

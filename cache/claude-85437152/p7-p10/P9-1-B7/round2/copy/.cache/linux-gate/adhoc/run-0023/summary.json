@@ -1,0 +1,61 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_switch_in_effect_stays_current_while_a_later_one_waits"
+ ],
+ "started_utc": "2026-10-29T16:59:17.038235+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 141476,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.8,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 49.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_switch_in_effect_stays_current_while_a_later_one_waits",
+      "kind": "failed",
+      "fingerprint": "9b90a6c457edec2fcecbfbbc44b23b2175baffa7a3140cf517473875037da38a",
+      "lines": [
+       "E           AssertionError: assert ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_9AK7GCGEEF084Z7JP1W2A1GYFK') == ('acc_BP6QQ92QV05TCP317WW1G744FC', 'acc_9AK7GCGEEF084Z7JP1W2A1GYFK')",
+       "E",
+       "E             At index 0 diff: 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' != 'acc_BP6QQ92QV05TCP317WW1G744FC'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     'acc_BP6QQ92QV05TCP317WW1G744FC',",
+       "E             +     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',",
+       "E                   'acc_9AK7GCGEEF084Z7JP1W2A1GYFK',",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,89 @@
+M13a [M13] guard_view.py: VERIFIED no longer needs a STOP leg
+edits: [["        if self.state is ProtectionState.VERIFIED and not (has_stop and all_verified):\n", "        if self.state is ProtectionState.VERIFIED and not (all_verified):\n"]]
+exit=1
+
+........................................................................ [ 45%]
+.......................................................................F [ 90%]
+F..F...........F                                                         [100%]
+================================== FAILURES ===================================
+________ test_verified_requires_a_stop_and_every_order_verified[legs0] ________
+
+legs = ()
+
+    @pytest.mark.parametrize(
+        "legs",
+        [
+            (),
+            (take_profit(),),
+            (stop(verified_at_utc_ns=None),),
+            (stop(), take_profit(verified_at_utc_ns=None)),
+            (ProtectiveLeg(ProtectiveKind.TRAILING, "trail-1", None, 42),),
+        ],
+    )
+    def test_verified_requires_a_stop_and_every_order_verified(
+        legs: tuple[ProtectiveLeg, ...],
+    ) -> None:
+>       with pytest.raises(ValueError, match="verified protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:200: Failed
+________ test_verified_requires_a_stop_and_every_order_verified[legs1] ________
+
+legs = (ProtectiveLeg(kind=<ProtectiveKind.TAKE_PROFIT: 'TAKE_PROFIT'>, exchange_order_id='tp-1', price=Decimal('82760.00'), verified_at_utc_ns=42),)
+
+    @pytest.mark.parametrize(
+        "legs",
+        [
+            (),
+            (take_profit(),),
+            (stop(verified_at_utc_ns=None),),
+            (stop(), take_profit(verified_at_utc_ns=None)),
+            (ProtectiveLeg(ProtectiveKind.TRAILING, "trail-1", None, 42),),
+        ],
+    )
+    def test_verified_requires_a_stop_and_every_order_verified(
+        legs: tuple[ProtectiveLeg, ...],
+    ) -> None:
+>       with pytest.raises(ValueError, match="verified protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:200: Failed
+________ test_verified_requires_a_stop_and_every_order_verified[legs4] ________
+
+legs = (ProtectiveLeg(kind=<ProtectiveKind.TRAILING: 'TRAILING'>, exchange_order_id='trail-1', price=None, verified_at_utc_ns=42),)
+
+    @pytest.mark.parametrize(
+        "legs",
+        [
+            (),
+            (take_profit(),),
+            (stop(verified_at_utc_ns=None),),
+            (stop(), take_profit(verified_at_utc_ns=None)),
+            (ProtectiveLeg(ProtectiveKind.TRAILING, "trail-1", None, 42),),
+        ],
+    )
+    def test_verified_requires_a_stop_and_every_order_verified(
+        legs: tuple[ProtectiveLeg, ...],
+    ) -> None:
+>       with pytest.raises(ValueError, match="verified protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:200: Failed
+_________________________ test_rows_stay_as_validated _________________________
+
+    def test_rows_stay_as_validated() -> None:
+        verified = row()
+>       with pytest.raises(ValueError, match="verified protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:336: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs0]
+FAILED tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs1]
+FAILED tests/unit/domain/test_guard_view.py::test_verified_requires_a_stop_and_every_order_verified[legs4]
+FAILED tests/unit/domain/test_guard_view.py::test_rows_stay_as_validated - Fa...
+4 failed, 156 passed in 3.23s

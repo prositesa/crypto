@@ -1,0 +1,32 @@
+U8 [F1-unit] portal_view.py: CONTRACT_INVERSE PnL labelled QUOTE instead of COIN
+edits: [["            return UnrealizedPnl(amount, PnlDenomination.COIN)\n", "            return UnrealizedPnl(amount, PnlDenomination.QUOTE)\n"]]
+exit=1
+
+....F................................................................... [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+______________ test_unit_aware_upnl_matches_each_segment_golden _______________
+
+    def test_unit_aware_upnl_matches_each_segment_golden() -> None:
+        usd_m = quantity_unit_of(ContractVenue.USD_M)
+        coin_m = quantity_unit_of(ContractVenue.COIN_M)
+        assert upnl(usd_m, D("2"), D("100"), D("125")) == UnrealizedPnl(D("50"), PnlDenomination.QUOTE)
+>       assert upnl(coin_m, D("2"), D("100"), D("125"), contract_size=D("100")) == UnrealizedPnl(
+            D("0.4"), PnlDenomination.COIN
+        )
+E       AssertionError: assert UnrealizedPnl...OTE: 'QUOTE'>) == UnrealizedPnl...COIN: 'COIN'>)
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing attributes:
+E         ['denomination']
+E         
+E         Drill down into differing attribute denomination:
+E           denomination: <PnlDenomination.QUOTE: 'QUOTE'> != <PnlDenomination.COIN: 'COIN'>
+E           - COIN
+E           + QUOTE
+
+tests\unit\domain\test_portal_view.py:97: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_matches_each_segment_golden
+1 failed, 159 passed in 3.41s

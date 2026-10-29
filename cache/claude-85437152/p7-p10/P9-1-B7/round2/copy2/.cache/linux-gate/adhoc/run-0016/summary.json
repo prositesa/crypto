@@ -1,0 +1,56 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip"
+ ],
+ "started_utc": "2026-10-29T17:00:29.941640+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142472,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.6,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 45.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip",
+      "kind": "failed",
+      "fingerprint": "dcd42631e523d406d2ea535410de3511d3155b033e89ca99d0bb74109faf3e9e",
+      "lines": [
+       "E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+       "E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))",
+       "E            +    where AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED') = handle(AdminWriteV2(v=2, request_id='synthetic-admin', verb=<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, if_settings_sha256='60b3c95655427941da1bcf12fe83019539b0a524f02b6df5bd",
+       "E            +      where handle = <trader.sys.service.brain_admin.BrainAdmin object at 0x?>.handle",
+       "E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+M04e [M04] portal_view.py: linear PnL drops the entry > 0 guard
+edits: [["    entry_price = _positive(entry, \"entry\")\n    mark_price = _positive(mark, \"mark\")\n    return _decimal(quantity", "    entry_price = Fraction(_finite(entry, \"entry\"))\n    mark_price = _positive(mark, \"mark\")\n    return _decimal(quantity"]]
+exit=1
+
+............................F........................................... [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____ test_invalid_financial_domains_are_refused[upnl_linear-arguments4] ______
+
+function = <function upnl_linear at 0x000002537FD0BC10>
+arguments = (Decimal('1'), Decimal('0'), Decimal('100'))
+
+    @pytest.mark.parametrize(
+        ("function", "arguments"),
+        [
+            (roe, (D("1"), D(0))),
+            (margin_ratio, (D("1"), D(0))),
+            (margin_ratio, (D("-1"), D("10"))),
+            (r_multiple, (D("1"), D(0))),
+            (upnl_linear, (D("1"), D(0), D("100"))),
+            (upnl_linear, (D("1"), D("100"), D(0))),
+            (upnl_linear, (D("1"), D("100"), D("-1"))),
+            (upnl_inverse, (D("1"), D(0), D("100"), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D(0), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D("-1"), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D("100"), D(0))),
+            (upnl_inverse, (D("1"), D("1"), D("100"), D("-1"))),
+            (coin_value_usd, (D("1"), D(0))),
+        ],
+    )
+    def test_invalid_financial_domains_are_refused(function: Any, arguments: tuple[Any, ...]) -> None:
+>       with pytest.raises(ValueError, match=r"above zero|must not be negative"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:208: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_linear-arguments4]
+1 failed, 159 passed in 3.34s

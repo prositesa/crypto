@@ -1,0 +1,166 @@
+M20a [M20] guard_view.py: take-profit (and every leg) price no longer validated
+edits: [["            _positive_decimal(self.price, \"protective order price\")\n", "            pass\n"]]
+exit=1
+
+........................................................................ [ 45%]
+...................................................FFFFFFFFFFFF......... [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+___________ test_protective_order_prices_are_validated[STOP-price0] ___________
+
+kind = <ProtectiveKind.STOP: 'STOP'>, price = Decimal('0')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+___________ test_protective_order_prices_are_validated[STOP-price1] ___________
+
+kind = <ProtectiveKind.STOP: 'STOP'>, price = Decimal('-1')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+___________ test_protective_order_prices_are_validated[STOP-price2] ___________
+
+kind = <ProtectiveKind.STOP: 'STOP'>, price = Decimal('NaN')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+___________ test_protective_order_prices_are_validated[STOP-price3] ___________
+
+kind = <ProtectiveKind.STOP: 'STOP'>, price = Decimal('Infinity')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_______ test_protective_order_prices_are_validated[TAKE_PROFIT-price0] ________
+
+kind = <ProtectiveKind.TAKE_PROFIT: 'TAKE_PROFIT'>, price = Decimal('0')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_______ test_protective_order_prices_are_validated[TAKE_PROFIT-price1] ________
+
+kind = <ProtectiveKind.TAKE_PROFIT: 'TAKE_PROFIT'>, price = Decimal('-1')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_______ test_protective_order_prices_are_validated[TAKE_PROFIT-price2] ________
+
+kind = <ProtectiveKind.TAKE_PROFIT: 'TAKE_PROFIT'>, price = Decimal('NaN')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_______ test_protective_order_prices_are_validated[TAKE_PROFIT-price3] ________
+
+kind = <ProtectiveKind.TAKE_PROFIT: 'TAKE_PROFIT'>, price = Decimal('Infinity')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_________ test_protective_order_prices_are_validated[TRAILING-price0] _________
+
+kind = <ProtectiveKind.TRAILING: 'TRAILING'>, price = Decimal('0')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_________ test_protective_order_prices_are_validated[TRAILING-price1] _________
+
+kind = <ProtectiveKind.TRAILING: 'TRAILING'>, price = Decimal('-1')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_________ test_protective_order_prices_are_validated[TRAILING-price2] _________
+
+kind = <ProtectiveKind.TRAILING: 'TRAILING'>, price = Decimal('NaN')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+_________ test_protective_order_prices_are_validated[TRAILING-price3] _________
+
+kind = <ProtectiveKind.TRAILING: 'TRAILING'>, price = Decimal('Infinity')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:137: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price0]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price1]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price2]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price3]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price0]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price1]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price2]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TAKE_PROFIT-price3]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price0]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price1]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price2]
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[TRAILING-price3]
+12 failed, 148 passed in 3.87s

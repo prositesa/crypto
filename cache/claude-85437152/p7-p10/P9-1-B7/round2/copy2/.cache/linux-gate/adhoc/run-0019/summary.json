@@ -1,0 +1,72 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown"
+ ],
+ "started_utc": "2026-10-29T17:04:19.625554+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142204,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.0,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 50.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown",
+      "kind": "failed",
+      "fingerprint": "5daa24d96d5b5815428f9b938c5d77a6dbbe7be77726edc1fd94d99cc587442f",
+      "lines": [
+       "E           AssertionError: assert {<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: None, <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account",
+       "E",
+       "E             Common items:",
+       "E             {<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E              <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E              <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E              <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E              <AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}",
+       "E             Differing items:",
+       "E             {<AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: None} != {<AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>}",
+       "E",
+       "E             Full diff:",
+       "E               {",
+       "E                   <AdminVerb.ACCOUNT_ADD: 'brain.account.add'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E                   <AdminVerb.SIGNIN_START: 'brain.signin.start'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E             -     <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E             +     <AdminVerb.SIGNIN_CODE: 'brain.signin.code'>: None,",
+       "E                   <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E                   <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E                   <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>: <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,",
+       "E               }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

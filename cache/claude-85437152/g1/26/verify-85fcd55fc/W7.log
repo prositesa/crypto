@@ -1,0 +1,26 @@
+W7 [F3-worst-case] guard_view.py: verified_count also counts PENDING and UNKNOWN rows
+edits: [["        return sum(row.state is ProtectionState.VERIFIED for row in self.rows)\n", "        return sum(row.state is not ProtectionState.MISSING for row in self.rows)\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+..........F.....                                                         [100%]
+================================== FAILURES ===================================
+_______ test_view_headline_is_absent_while_any_position_is_not_verified _______
+
+    def test_view_headline_is_absent_while_any_position_is_not_verified() -> None:
+        unknown = row(
+            ProtectionState.UNKNOWN,
+            (stop(None, "stop-eth"),),
+            instrument=ETH,
+            reason="read failed",
+        )
+        view = RouterDownView((row(legs=(stop(42),)), unknown), 40, "fixture-v1")
+>       assert view.verified_count == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')...rice=Decimal('81518.60'), verified_at_utc_ns=None),), reason='read failed')), as_of_ms=40, source_version='fixture-v1').verified_count
+
+tests\unit\domain\test_guard_view.py:276: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_view_headline_is_absent_while_any_position_is_not_verified
+1 failed, 159 passed in 3.20s

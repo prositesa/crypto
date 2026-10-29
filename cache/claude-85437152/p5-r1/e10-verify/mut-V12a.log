@@ -1,0 +1,161 @@
+# V12a (F9): trailing activation ignored
+# file: src/trader_domain/venue_core.py
+# old:
+                    row.activated
+                    or activation is None
+
+# new:
+                    True
+                    or activation is None
+
+# committed tests rc=1
+........................................................................ [ 44%]
+..............................F.FF...................................... [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_ test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-104-marks1-5] _
+
+side = <Side.SELL: 'SELL'>, activation = '104'
+marks = ('100', '103', '98', '105', '104', '103.95'), fires_at = 5
+
+    @pytest.mark.parametrize(
+        ("side", "activation", "marks", "fires_at"),
+        [
+            # SELL trail, callback 1%: extreme is the MAX; 105 x 0.99 = 103.95 is the trigger.
+            (Side.SELL, None, ("100", "105", "103.96", "103.95"), 3),
+            # Activation 104: nothing tracks or triggers below it (a fall to 98 is ignored).
+            (Side.SELL, "104", ("100", "103", "98", "105", "104", "103.95"), 5),
+            # BUY trail: extreme is the MIN; 95 x 1.01 = 95.95 is the trigger.
+            (Side.BUY, None, ("100", "95", "95.94", "95.95"), 3),
+            # Activation 96: active only at or below it (a rise to 102 is ignored).
+            (Side.BUY, "96", ("100", "99", "102", "95", "95.95"), 4),
+        ],
+    )
+    def test_trailing_stop_tracks_extreme_and_triggers_on_callback(
+        side: Side, activation: str | None, marks: tuple[str, ...], fires_at: int
+    ) -> None:
+        engine, clock = core(profile(fee="0"))
+        engine.observe(frame())
+        entry_side = Side.SELL if side is Side.BUY else Side.BUY
+        engine.accept(order(engine.profile, side=entry_side))
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=side,
+                algo_type=AlgoType.TRAILING_STOP_MARKET,
+                quantity="1",
+                reduce_only=True,
+                callback="1",
+                activation=activation,
+            )
+        )
+        tracked = [
+            D(mark)
+            for mark in marks[: fires_at + 1]
+            if activation is None
+            or (D(mark) >= D(activation) if side is Side.SELL else D(mark) <= D(activation))
+        ]
+        extreme = max(tracked) if side is Side.SELL else min(tracked)
+        for index, mark in enumerate(marks):
+            _mark(engine, clock, mark)
+            row = engine.algos[placed.algo_id]
+            if index < fires_at:
+>               assert row.status is AlgoStatus.NEW, mark
+E               AssertionError: 98
+E               assert <AlgoStatus.TRIGGERED: 'TRIGGERED'> is <AlgoStatus.NEW: 'NEW'>
+E                +  where <AlgoStatus.TRIGGERED: 'TRIGGERED'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...', extreme=Decimal('103'), activated=True, updated_ns=1800000000000000003, model_version=1, calibration='UNCALIBRATED').status
+E                +  and   <AlgoStatus.NEW: 'NEW'> = AlgoStatus.NEW
+
+tests\unit\sim\test_venue_core.py:791: AssertionError
+_ test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-96-marks3-4] _
+
+side = <Side.BUY: 'BUY'>, activation = '96'
+marks = ('100', '99', '102', '95', '95.95'), fires_at = 4
+
+    @pytest.mark.parametrize(
+        ("side", "activation", "marks", "fires_at"),
+        [
+            # SELL trail, callback 1%: extreme is the MAX; 105 x 0.99 = 103.95 is the trigger.
+            (Side.SELL, None, ("100", "105", "103.96", "103.95"), 3),
+            # Activation 104: nothing tracks or triggers below it (a fall to 98 is ignored).
+            (Side.SELL, "104", ("100", "103", "98", "105", "104", "103.95"), 5),
+            # BUY trail: extreme is the MIN; 95 x 1.01 = 95.95 is the trigger.
+            (Side.BUY, None, ("100", "95", "95.94", "95.95"), 3),
+            # Activation 96: active only at or below it (a rise to 102 is ignored).
+            (Side.BUY, "96", ("100", "99", "102", "95", "95.95"), 4),
+        ],
+    )
+    def test_trailing_stop_tracks_extreme_and_triggers_on_callback(
+        side: Side, activation: str | None, marks: tuple[str, ...], fires_at: int
+    ) -> None:
+        engine, clock = core(profile(fee="0"))
+        engine.observe(frame())
+        entry_side = Side.SELL if side is Side.BUY else Side.BUY
+        engine.accept(order(engine.profile, side=entry_side))
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=side,
+                algo_type=AlgoType.TRAILING_STOP_MARKET,
+                quantity="1",
+                reduce_only=True,
+                callback="1",
+                activation=activation,
+            )
+        )
+        tracked = [
+            D(mark)
+            for mark in marks[: fires_at + 1]
+            if activation is None
+            or (D(mark) >= D(activation) if side is Side.SELL else D(mark) <= D(activation))
+        ]
+        extreme = max(tracked) if side is Side.SELL else min(tracked)
+        for index, mark in enumerate(marks):
+            _mark(engine, clock, mark)
+            row = engine.algos[placed.algo_id]
+            if index < fires_at:
+>               assert row.status is AlgoStatus.NEW, mark
+E               AssertionError: 102
+E               assert <AlgoStatus.TRIGGERED: 'TRIGGERED'> is <AlgoStatus.NEW: 'NEW'>
+E                +  where <AlgoStatus.TRIGGERED: 'TRIGGERED'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...3', extreme=Decimal('99'), activated=True, updated_ns=1800000000000000003, model_version=1, calibration='UNCALIBRATED').status
+E                +  and   <AlgoStatus.NEW: 'NEW'> = AlgoStatus.NEW
+
+tests\unit\sim\test_venue_core.py:791: AssertionError
+__ test_trailing_stop_is_inactive_and_untracked_before_its_activation_price ___
+
+    def test_trailing_stop_is_inactive_and_untracked_before_its_activation_price() -> None:
+        engine, clock = core(profile(fee="0"))
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=Side.SELL,
+                algo_type=AlgoType.TRAILING_STOP_MARKET,
+                quantity="1",
+                reduce_only=True,
+                callback="1",
+                activation="104",
+            )
+        )
+        for mark in ("100", "90"):
+            _mark(engine, clock, mark)
+            row = engine.algos[placed.algo_id]
+            assert row.status is AlgoStatus.NEW
+>           assert not row.activated
+E           AssertionError: assert not True
+E            +  where True = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...e, extreme=Decimal('100'), activated=True, updated_ns=1800000000000000001, model_version=1, calibration='UNCALIBRATED').activated
+
+tests\unit\sim\test_venue_core.py:824: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-104-marks1-5]
+FAILED tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-96-marks3-4]
+FAILED tests/unit/sim/test_venue_core.py::test_trailing_stop_is_inactive_and_untracked_before_its_activation_price
+3 failed, 159 passed in 2.44s
+
+# ---- scratch probes rc=0
+...................                                                      [100%]
+19 passed in 2.80s

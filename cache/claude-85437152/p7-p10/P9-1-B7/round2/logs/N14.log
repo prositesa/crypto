@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+........................................F................                [100%]
+=================================== FAILURES ===================================
+___________ test_the_accounts_digest_covers_the_plan_of_each_account ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_accounts_digest_cover0')
+
+    def test_the_accounts_digest_covers_the_plan_of_each_account(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, clock, journal, _runtime, _files, _controller):
+            empty = book(journal)
+            account = accounts.account_id_of(P, journal.tip)
+    
+            def added(plan: VendorPlan) -> str:
+                record = BrainAdminRecordV2(
+                    at_utc_ns=clock.now_utc_ns(),
+                    verb=AdminVerb.ACCOUNT_ADD,
+                    actor="HUMAN",
+                    device_id="synthetic-portal-device",
+                    provider_id=P,
+                    account_id=account,
+                    before_sha256=empty.digest(),
+                    after_sha256="b" * 64,
+                    terms_status=TermsStatus.ALLOWED,
+                    switch_reason=None,
+                    code_chars=None,
+                    plan=plan,
+                )
+                return empty.with_record(record).digest()
+    
+            # Same account, same chip: only the plan differs.
+>           assert added(VendorPlan.CLAUDE_TEAM) != added(VendorPlan.CLAUDE_ENTERPRISE)
+E           AssertionError: assert '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' != '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585'
+E            +  where '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x75d7578c9430>(<VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>)
+E            +    where <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'> = VendorPlan.CLAUDE_TEAM
+E            +  and   '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x75d7578c9430>(<VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>)
+E            +    where <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'> = VendorPlan.CLAUDE_ENTERPRISE
+
+tests/unit/brain/test_admin_account_rules.py:191: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:16:10.023720+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142776, "steps": {"snapshot": {"exit": 0, "seconds": 17.5, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 32.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account", "kind": "failed", "fingerprint": "a387855af875908e0f4f6f2d89b8b5c87884eb1e210824c7c112708f827f68cd", "lines": ["E           AssertionError: assert '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' != '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585'", "E            +  where '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x?>(<VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>)", "E            +    where <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'> = VendorPlan.CLAUDE_TEAM", "E            +  and   '9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585' = <function test_the_accounts_digest_covers_the_plan_of_each_account.<locals>.added at 0x?>(<VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>)", "E            +    where <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'> = VendorPlan.CLAUDE_ENTERPRISE"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_the_accounts_digest_covers_the_plan_of_each_account
+RED adhoc: pytest-B: 2 finding(s)

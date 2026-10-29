@@ -1,0 +1,243 @@
+# R7b (F7): exchange snapshots report the copied client id
+# file: src/trader/adapters/sim/exchange.py
+# old:
+            client_id=row.order_id if external else req.client_id,
+
+# new:
+            client_id=req.client_id,
+
+# committed tests rc=1
+..........F........F.................................................... [ 44%]
+........................................................................ [ 88%]
+..F...............                                                       [100%]
+================================== FAILURES ===================================
+_ test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation _
+
+    def test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation() -> None:
+        async def scenario() -> None:
+            exchange, p = await _bankruptcy_exchange()
+            assert exchange.cores[p.key].quantity == -1
+            result = exchange.funding(p.key, "sim-bankruptcy", D(-2), utc_ns=NOW)
+            assert result.amount == -200
+            assert result.income_type == "FUNDING_FEE"
+            balances = await exchange.balances(deadline_ns=DEADLINE)
+            assert balances.snapshot is not None
+            assert balances.snapshot[0].wallet_balance == D("-191.25")
+            assert balances.snapshot[0].unrealized_pnl == 0
+            events = [event async for event in exchange.events()]
+            liquidations = [
+                event
+                for event in events
+                if isinstance(event, OrderEvent)
+                and event.client_id is not None
+                and event.client_id.startswith("autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-")
+            ]
+            assert len(liquidations) == 2
+            assert liquidations[0].execution_type == "NEW"
+            assert liquidations[1].last_price == 100
+            assert liquidations[1].realized_pnl == -1
+            assert liquidations[1].commission == D("1.25")
+            funding = [
+                event
+                for event in events
+                if isinstance(event, AccountEvent) and event.reason_raw == "FUNDING_FEE"
+            ]
+            assert len(funding) == 1
+            assert funding[0].balances is not None
+            assert funding[0].balances[0].balance_change == -200
+            assert funding[0].balances[0].wallet_balance == D("-191.25")
+            assert exchange.cores[p.key].quantity == 0
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = await _bankruptcy_exchange()
+        assert exchange.cores[p.key].quantity == -1
+        result = exchange.funding(p.key, "sim-bankruptcy", D(-2), utc_ns=NOW)
+        assert result.amount == -200
+        assert result.income_type == "FUNDING_FEE"
+        balances = await exchange.balances(deadline_ns=DEADLINE)
+        assert balances.snapshot is not None
+        assert balances.snapshot[0].wallet_balance == D("-191.25")
+        assert balances.snapshot[0].unrealized_pnl == 0
+        events = [event async for event in exchange.events()]
+        liquidations = [
+            event
+            for event in events
+            if isinstance(event, OrderEvent)
+            and event.client_id is not None
+            and event.client_id.startswith("autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-")
+        ]
+>       assert len(liquidations) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests\unit\sim\test_sim_exchange.py:521: AssertionError
+________ test_cancel_by_client_id_after_adl_targets_only_the_own_order ________
+
+    def test_cancel_by_client_id_after_adl_targets_only_the_own_order() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation()
+            entry = order(p, quantity="2")
+            await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+            take = order(
+                p, serial=2, side=Side.SELL, price="105", tif=TimeInForce.GTC, reduce_only=True
+            )
+            working = await exchange.submit_order(
+                DispatchToken(take.dispatch_key), take, deadline_ns=DEADLINE
+            )
+            assert working.snapshot is not None
+            assert working.snapshot.status is OrderStatus.NEW
+            external = exchange.inject_adl(p.key, D(1), D(99), D(0))
+            assert external.ownership is Ownership.EXCHANGE_ADL
+            assert external.client_id == external.order_id
+            cancel = CancelRequest(
+                scope=take.scope,
+                key=take.key,
+                dispatch_key=take.dispatch_key,
+                client_id=take.client_id,
+                venue_order_id=None,
+                store=OrderStore.ORDER,
+            )
+            canceled = await exchange.cancel_order(
+                DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+            )
+            assert canceled.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert canceled.snapshot is not None
+            assert canceled.snapshot.order_id == working.snapshot.order_id
+            assert canceled.snapshot.status is OrderStatus.CANCELED
+            own = await exchange.order_by_client_id(p.key, take.client_id, deadline_ns=DEADLINE)
+            assert own.snapshot is not None
+            assert own.snapshot.order_id == working.snapshot.order_id
+            adl = await exchange.order_by_client_id(p.key, external.order_id, deadline_ns=DEADLINE)
+            assert adl.snapshot is not None
+            assert adl.snapshot.ownership is Ownership.EXCHANGE_ADL
+            assert adl.snapshot.status is OrderStatus.FILLED
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:838: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation()
+        entry = order(p, quantity="2")
+        await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+        take = order(
+            p, serial=2, side=Side.SELL, price="105", tif=TimeInForce.GTC, reduce_only=True
+        )
+        working = await exchange.submit_order(
+            DispatchToken(take.dispatch_key), take, deadline_ns=DEADLINE
+        )
+        assert working.snapshot is not None
+        assert working.snapshot.status is OrderStatus.NEW
+        external = exchange.inject_adl(p.key, D(1), D(99), D(0))
+        assert external.ownership is Ownership.EXCHANGE_ADL
+>       assert external.client_id == external.order_id
+E       AssertionError: assert 'entS00M39JRH...PVJQCDZCH1AFN' == 'adl-SIM-USD_M:BTCUSDT-3'
+E         
+E         - adl-SIM-USD_M:BTCUSDT-3
+E         + entS00M39JRHBC3JAYEPVJQCDZCH1AFN
+
+tests\unit\sim\test_sim_exchange.py:814: AssertionError
+____ TestSimExchange.test_contract_adl_row_never_answers_an_own_client_id _____
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x000001A4B56A7D90>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_adl_row_never_answers_an_own_client_id(
+        self, make_venue: VenueFactory
+    ) -> None:
+        venue = make_venue(reusable=False)
+        venue.seed_long()
+        assert venue.place("A", side="SELL", reduce_only=True) == Answer(ACCEPTED, None, "NEW")
+        client_id, execution = venue.inject_adl()
+>       assert client_id.startswith(venue.allowed.adl_client_id_prefix)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests\contract\venue\suite.py:286: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation
+FAILED tests/unit/sim/test_sim_exchange.py::test_cancel_by_client_id_after_adl_targets_only_the_own_order
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_adl_row_never_answers_an_own_client_id
+3 failed, 159 passed in 2.88s
+
+# ---- scratch probes rc=1
+.................FF                                                      [100%]
+================================== FAILURES ===================================
+_________ test_f7_cancel_and_amend_working_tp_after_adl_by_client_id __________
+
+    def test_f7_cancel_and_amend_working_tp_after_adl_by_client_id() -> None:
+        for action in ("cancel", "amend", "query"):
+            ex, p = simulation()
+            submit(ex, order(p))
+            tp = order(p, serial=2, side=Side.SELL, price="102", tif=TimeInForce.GTC,
+                       reduce_only=True)
+            assert triple(submit(ex, tp)) == (OK, None, OrderStatus.NEW)
+            adl = ex.inject_adl(p.key, D(1), D(99), D(0))
+>           assert adl.client_id != tp.client_id
+E           AssertionError: assert 'entS00M39JRHBC3JAYEPVJQCDZCH1AFN' != 'entS00M39JRHBC3JAYEPVJQCDZCH1AFN'
+E            +  where 'entS00M39JRHBC3JAYEPVJQCDZCH1AFN' = VenueOrder(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<..._till_date_ms=None, reduce_only=True, update_time_ms=1800000000000, ownership=<Ownership.EXCHANGE_ADL: 'EXCHANGE_ADL'>).client_id
+E            +  and   'entS00M39JRHBC3JAYEPVJQCDZCH1AFN' = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...>, quantity=Decimal('1'), price=Decimal('102'), tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=True).client_id
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:299: AssertionError
+_________ test_f7_liquidation_row_never_answers_working_tp_client_id __________
+
+    def test_f7_liquidation_row_never_answers_working_tp_client_id() -> None:
+        ex, p = _liq_exchange()
+        submit(ex, order(p))  # type: ignore[arg-type]
+        tp = order(p, serial=2, side=Side.SELL, price="105", tif=TimeInForce.GTC,  # type: ignore[arg-type]
+                   reduce_only=True)
+        assert triple(submit(ex, tp)) == (OK, None, OrderStatus.NEW)
+        ex.observe(p.key, frame(sequence=2, now=NOW + 1, mark="90", contract="90",  # type: ignore[attr-defined]
+                                bids=(("89", "9"),), asks=(("91", "9"),)))
+        core = ex.cores[p.key]  # type: ignore[attr-defined]
+        assert core.fills[-1].liquidation
+        assert core.quantity == 0
+        q = run(ex.order_by_client_id(p.key, tp.client_id, deadline_ns=DEADLINE))  # type: ignore[attr-defined]
+        assert q.snapshot is not None
+        assert q.snapshot.order_type is not AlgoType.LIQUIDATION
+        assert q.snapshot.status is OrderStatus.CANCELED  # cancelled by the liquidation
+        res = run(ex.cancel_order(DispatchToken(tp.dispatch_key), cancel_req(tp, tp.client_id),
+                                  deadline_ns=DEADLINE))
+        assert triple(res) == (SC, -2011, None)
+    
+        async def drain() -> list[OrderEvent]:
+            return [e async for e in ex.events() if isinstance(e, OrderEvent)]
+    
+        events = run(drain())
+        liq = [e for e in events if e.last_quantity is not None and e.client_id != tp.client_id
+               and e.client_id.startswith("autoclose")]
+>       assert liq, [(e.client_id, e.execution_type) for e in events]
+E       AssertionError: [('entS0091Q72YRM44R09HPFK745FZWPSH', 'NEW'), ('entS0091Q72YRM44R09HPFK745FZWPSH', 'TRADE'), ('entS00M39JRHBC3JAYEPVJQ...VJQCDZCH1AFN', 'CANCELED'), ('entS00M39JRHBC3JAYEPVJQCDZCH1AFN', 'NEW'), ('entS00M39JRHBC3JAYEPVJQCDZCH1AFN', 'TRADE')]
+E       assert []
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10v\probe_findings.py:358: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_f7_cancel_and_amend_working_tp_after_adl_by_client_id - Asserti...
+FAILED ::test_f7_liquidation_row_never_answers_working_tp_client_id - Asserti...
+2 failed, 17 passed in 3.67s

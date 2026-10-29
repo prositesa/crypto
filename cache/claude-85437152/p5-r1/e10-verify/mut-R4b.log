@@ -1,0 +1,62 @@
+# R4b (F4): advance_to does not step to ready times
+# file: src/trader/adapters/sim/exchange.py
+# old:
+        self._step_before(utc_ns)
+
+# new:
+
+# committed tests rc=1
+..................F..................................................... [ 44%]
+........................................................................ [ 88%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_______ test_advance_to_matches_a_ready_order_before_its_good_till_date _______
+
+    def test_advance_to_matches_a_ready_order_before_its_good_till_date() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+            # GTD expires at NOW//1e6 + 1 ms; the order is ready at NOW + 2 ns, long before.
+            req = order(p, price="102", tif=TimeInForce.GTD)
+            await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            exchange.advance_to(NOW + 5_000_000)
+            engine = exchange.cores[p.key]
+            assert [(fill.price, fill.utc_ns) for fill in engine.fills] == [(D(101), NOW + 2)]
+            row = next(iter(engine.orders.values()))
+            assert row.status is OrderStatus.FILLED
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+        # GTD expires at NOW//1e6 + 1 ms; the order is ready at NOW + 2 ns, long before.
+        req = order(p, price="102", tif=TimeInForce.GTD)
+        await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+        exchange.advance_to(NOW + 5_000_000)
+        engine = exchange.cores[p.key]
+>       assert [(fill.price, fill.utc_ns) for fill in engine.fills] == [(D(101), NOW + 2)]
+E       AssertionError: assert [] == [(Decimal('10...000000000002)]
+E         
+E         Right contains one more item: (Decimal('101'), 1800000000000000002)
+E         Use -v to get more diff
+
+tests\unit\sim\test_sim_exchange.py:792: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_advance_to_matches_a_ready_order_before_its_good_till_date
+1 failed, 161 passed in 3.24s
+
+# ---- scratch probes rc=0
+...................                                                      [100%]
+19 passed in 3.35s

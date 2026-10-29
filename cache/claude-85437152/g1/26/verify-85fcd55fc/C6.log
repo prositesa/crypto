@@ -1,0 +1,72 @@
+C6 [F2-columns] guard_view.py: zero size accepted
+edits: [["        if type(size) is not Decimal or not size.is_finite() or size.is_zero():\n", "        if type(size) is not Decimal or not size.is_finite():\n"]]
+exit=1
+
+........................................................................ [ 45%]
+.....................................FF................................. [ 90%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_ test_invalid_position_values_are_refused[size-bad0-non-zero finite Decimal] _
+
+field = 'size', bad = Decimal('0'), message = 'non-zero finite Decimal'
+
+    @pytest.mark.parametrize(
+        ("field", "bad", "message"),
+        [
+            ("size", D(0), "non-zero finite Decimal"),
+            ("size", D("-0"), "non-zero finite Decimal"),
+            ("size", D("NaN"), "non-zero finite Decimal"),
+            ("size", 1.0, "non-zero finite Decimal"),
+            ("entry_price", D(0), "entry_price must be a positive finite Decimal"),
+            ("entry_price", D("-1"), "entry_price must be a positive finite Decimal"),
+            ("mark_price", D(0), "mark_price must be a positive finite Decimal"),
+            ("mark_price", D("Infinity"), "mark_price must be a positive finite Decimal"),
+            ("liquidation_price", D(0), "liquidation_price must be a positive finite Decimal"),
+            ("liquidation_price", D("NaN"), "liquidation_price must be a positive finite Decimal"),
+            ("as_of_ms", -1, "non-negative integer timestamp"),
+            ("as_of_ms", 40.0, "non-negative integer timestamp"),
+            ("source_version", " ", "source_version must be non-empty text"),
+            ("reason", "", "reason must be non-empty text"),
+        ],
+    )
+    def test_invalid_position_values_are_refused(field: str, bad: object, message: str) -> None:
+        overrides: dict[str, Any] = {field: bad}
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:130: Failed
+_ test_invalid_position_values_are_refused[size-bad1-non-zero finite Decimal] _
+
+field = 'size', bad = Decimal('-0'), message = 'non-zero finite Decimal'
+
+    @pytest.mark.parametrize(
+        ("field", "bad", "message"),
+        [
+            ("size", D(0), "non-zero finite Decimal"),
+            ("size", D("-0"), "non-zero finite Decimal"),
+            ("size", D("NaN"), "non-zero finite Decimal"),
+            ("size", 1.0, "non-zero finite Decimal"),
+            ("entry_price", D(0), "entry_price must be a positive finite Decimal"),
+            ("entry_price", D("-1"), "entry_price must be a positive finite Decimal"),
+            ("mark_price", D(0), "mark_price must be a positive finite Decimal"),
+            ("mark_price", D("Infinity"), "mark_price must be a positive finite Decimal"),
+            ("liquidation_price", D(0), "liquidation_price must be a positive finite Decimal"),
+            ("liquidation_price", D("NaN"), "liquidation_price must be a positive finite Decimal"),
+            ("as_of_ms", -1, "non-negative integer timestamp"),
+            ("as_of_ms", 40.0, "non-negative integer timestamp"),
+            ("source_version", " ", "source_version must be non-empty text"),
+            ("reason", "", "reason must be non-empty text"),
+        ],
+    )
+    def test_invalid_position_values_are_refused(field: str, bad: object, message: str) -> None:
+        overrides: dict[str, Any] = {field: bad}
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:130: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_invalid_position_values_are_refused[size-bad0-non-zero finite Decimal]
+FAILED tests/unit/domain/test_guard_view.py::test_invalid_position_values_are_refused[size-bad1-non-zero finite Decimal]
+2 failed, 158 passed in 3.37s

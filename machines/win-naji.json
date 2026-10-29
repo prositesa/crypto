@@ -32,10 +32,12 @@
   "sync-backup/win-naji/wf14-le1-le2",
   "sync-backup/win-naji/work",
   "sync-backup/win-naji/work-p5e2e3",
+  "sync-backup/win-naji/work-p6sup-fix",
   "sync-backup/win-naji/worktree-wf_16a256d3-2ec-1",
   "sync-backup/win-naji/worktree-wf_16a256d3-2ec-2",
-  "sync-backup/win-naji/worktree-wf_16a256d3-2ec-3",
-  "sync-backup/win-naji/worktree-wf_16a256d3-2ec-4",
+  "sync-backup/win-naji/worktree-wf_16a256d3-2ec-5",
+  "sync-backup/win-naji/worktree-wf_16a256d3-2ec-6",
+  "sync-backup/win-naji/worktree-wf_16a256d3-2ec-7",
   "sync-backup/win-naji/worktree-wf_2d4b76c0-7a4-1",
   "sync-backup/win-naji/worktree-wf_2d4b76c0-7a4-10",
   "sync-backup/win-naji/worktree-wf_2d4b76c0-7a4-13",
@@ -78,8 +80,6 @@
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-21",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-23",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-25",
-  "sync-backup/win-naji/worktree-wf_3c971b1f-27b-27",
-  "sync-backup/win-naji/worktree-wf_3c971b1f-27b-28",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-3",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-4",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-5",
@@ -92,7 +92,7 @@
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-13",
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-14",
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-15",
-  "sync-backup/win-naji/worktree-wf_727bfb2f-74e-16",
+  "sync-backup/win-naji/worktree-wf_727bfb2f-74e-17",
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-2",
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-3",
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-5",
@@ -2362,24 +2362,14 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 10971,
-   "path": "cache/claude-85437152/p5-r1/e11-test-strength/linux-heavy-live-docker.log",
+   "bytes": 3366,
+   "path": "cache/claude-85437152/p5-r1/e2-e3-fix/linux-A.log",
    "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 0,
    "path": "cache/claude-85437152/p5-r1/pr41-bridge-host-v1/__pycache__/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 70,
-   "path": "cache/claude-85437152/p6-r1/pr25-mutation-review/mutants-legB.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 74,
-   "path": "cache/claude-85437152/p6-r1/s3-r2r8/linux-leg-A-rerun.log",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 0,
@@ -7277,21 +7267,6 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 0,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/copy/.cache/linux-gate/adhoc/run-0022/pytest-B.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 12383,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/copy/src/trader/agent/brain/accounts.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 42884,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/copy/src/trader/sys/service/brain_admin.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 7258,
    "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/copy/tests/contract/transport/test_secret_hygiene.py",
    "reason": "possible secret (secret assignment)"
@@ -7445,16 +7420,6 @@
    "bytes": 7211,
    "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/copy/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/copy2/.cache/linux-gate/adhoc/run-0014/pytest-B.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 42885,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/copy2/src/trader/sys/service/brain_admin.py",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,
@@ -7615,26 +7580,6 @@
    "bytes": 29747200,
    "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/head.tar",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 8740,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/mutations-part2.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 685,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/mutations-run-part2.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 1104,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/mutations-run.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 29938,
-   "path": "cache/claude-85437152/p7-p10/P9-1-B7/round2/mutations.json",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 29696000,
@@ -133075,166 +133020,6 @@
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 7258,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/contract/transport/test_secret_hygiene.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 2211,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 5131,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 4768,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/integration/marketdata/data/klines_btcusdt.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 34393,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/integration/marketdata/data/throttled_w1.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 284982,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/integration/marketdata/data/weekend.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 27988,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/safebox/vault/test_intake.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 4407,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/safebox/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 4888,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/safebox/vault/test_secret_scan.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 15643,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/security/test_secret_sinks.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 26925,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/binance_market/data/mark_arrays.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 13384,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/brain/test_runner.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 38602,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/config/test_bootstrap.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 10931,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/config/test_export_and_scan.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 31573,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/config/test_loader_fail_closed.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 9010,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/config/test_secret_names_and_depth.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 10711,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/ctl/test_public_composition.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 87644,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/ctl/test_risk_command.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 50557,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/risk/data/klines_1d.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 48992,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/risk/data/klines_1h.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 135976,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/scanner/data/fx1_scan.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 354335,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/scanner/data/fx4_crash.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 14880,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/service/test_app.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 5867,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/transport/test_hmac_key.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 5136,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/transport/test_request_signer.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 5737,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/transport/test_scrub_venue_headers.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 5536,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/transport/test_scrubber.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 15817,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/transport/test_signing.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 9815,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/transport/test_signing_rsa.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 5507,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/trigger/data/gt01_btc_w1.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 18024,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/vault/test_keypairs_rsa.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 7211,
-   "path": "wip/worktree-wf_3c971b1f-27b-27/.tmp-p27v/tip/tests/unit/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
   }
  ],
  "wip_refs": [
@@ -133244,9 +133029,7 @@
   "sync-wip/win-naji/kimi/p17-portal-view",
   "sync-wip/win-naji/kimi/p18-secret-sinks",
   "sync-wip/win-naji/kimi/p19-outage-model",
-  "sync-wip/win-naji/p6-s3-attestd",
-  "sync-wip/win-naji/work-p5e2e3",
-  "sync-wip/win-naji/worktree-wf_3c971b1f-27b-27"
+  "sync-wip/win-naji/work-p5e2e3"
  ],
  "worktrees": [
   {
@@ -133449,9 +133232,27 @@
   },
   {
    "branch": "p6-s3-attestd",
-   "commit": "58feafbd80840a3761df1dc3801fb2a8af73f67d",
-   "dirty": true,
+   "commit": "627e0623506104e786539c1ebeff3b03013dbdb4",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_16a256d3-2ec-2"
+  },
+  {
+   "branch": "",
+   "commit": "627e0623506104e786539c1ebeff3b03013dbdb4",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_16a256d3-2ec-5"
+  },
+  {
+   "branch": "",
+   "commit": "627e0623506104e786539c1ebeff3b03013dbdb4",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_16a256d3-2ec-6"
+  },
+  {
+   "branch": "work-p6sup-fix",
+   "commit": "043779f93502b472f8e5e0d9e327b0ed019ca6d1",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_16a256d3-2ec-7"
   },
   {
    "branch": "codex/p9-ensemble",
@@ -133700,12 +133501,6 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-25"
   },
   {
-   "branch": "worktree-wf_3c971b1f-27b-27",
-   "commit": "3de4601cfc48d7ec85c7571160779169ea42e400",
-   "dirty": true,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-27"
-  },
-  {
    "branch": "p20-wizard-work",
    "commit": "d733ccd52ccb6dab01e51d7cf3c0aebc88bccf20",
    "dirty": false,
@@ -133767,15 +133562,21 @@
   },
   {
    "branch": "fix-e45-14",
-   "commit": "8299260a00ae70eb6c39830e94b81952f30e11da",
+   "commit": "60a98d22806490c0601e786b7533843404f27d37",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_727bfb2f-74e-14"
   },
   {
    "branch": "fix-e6e8-15",
-   "commit": "f3e0b7be366a94b24755358af34f7df73162c65a",
+   "commit": "a31abf790c6ba6a0a4c38d3ffc9b1c1bef41e65f",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_727bfb2f-74e-15"
+  },
+  {
+   "branch": "",
+   "commit": "7ccd532679188d148e01229affe1579ce76813c4",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_727bfb2f-74e-17"
   },
   {
    "branch": "",

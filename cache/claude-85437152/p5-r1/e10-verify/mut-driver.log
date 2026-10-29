@@ -1,0 +1,102 @@
+﻿BASELINE 0 162 passed in 3.30s
+PROBE BASELINE 0 19 passed in 3.03s
+V10 F8 KILLED rc=1 1 failed, 161 passed in 2.68s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_triggered_stop_child_is_reduce_only_and_never_flips
+V12 F9 KILLED rc=1 4 failed, 158 passed in 2.66s killers=4 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-96-marks3-4]
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-None-marks2-3]
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-104-marks1-5]
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-None-marks0-3]
+V12b F9 KILLED rc=1 2 failed, 160 passed in 2.36s killers=2 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-96-marks3-4]
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-None-marks2-3]
+V12s F9 KILLED rc=1 2 failed, 160 passed in 2.72s killers=2 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-104-marks1-5]
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-None-marks0-3]
+V12a F9 KILLED rc=1 3 failed, 159 passed in 2.44s killers=3 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_is_inactive_and_untracked_before_its_activation_price
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-96-marks3-4]
+    tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-104-marks1-5]
+V13 F10 KILLED rc=1 1 failed, 161 passed in 2.74s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[101-True]
+V13b F10 KILLED rc=1 1 failed, 161 passed in 2.61s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[100-False]
+V15 F11 KILLED rc=1 3 failed, 159 passed in 3.02s killers=3 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_cancel_never_rewrites_a_terminal_order
+    tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores
+    tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee
+V19 F12 KILLED rc=1 1 failed, 161 passed in 2.76s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_bracket_tier_max_leverage_refuses_increase_into_lower_leverage_tier
+V21 F13 KILLED rc=1 2 failed, 160 passed in 2.95s killers=2 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_flip_realizes_closed_part_and_resets_entry_to_fill_price[False]
+    tests/unit/sim/test_venue_core.py::test_flip_realizes_closed_part_and_resets_entry_to_fill_price[True]
+V22 F14 KILLED rc=1 1 failed, 161 passed in 3.04s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_adl_injection_refused_outside_virtual_books
+V23 F15 KILLED rc=1 1 failed, 161 passed in 2.78s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_venue_core_refuses_live_book[LIVE]
+X05 F16 KILLED rc=1 1 failed, 161 passed in 2.71s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_sim_exchange.py::test_resting_order_emits_one_native_new_without_unscheduled_duplicate
+R1a F1 KILLED rc=1 3 failed, 159 passed in 3.04s killers=3 probe_rc=1 probe_killers=1
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unknown_client_id_is_a_2013_not_found
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unsent_faults_leave_no_order
+    tests/contract/venue/test_sim_exchange.py::test_sim_not_found_answers_satisfy_the_e2_two_not_found_absence_rule
+R1b F1 KILLED rc=1 3 failed, 159 passed in 2.72s killers=3 probe_rc=1 probe_killers=1
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_query_lag_is_a_not_found_before_the_order
+    tests/contract/venue/test_sim_exchange.py::test_sim_not_found_answers_satisfy_the_e2_two_not_found_absence_rule
+    tests/unit/sim/test_sim_faults.py::test_query_lag_is_absence_observation_and_not_exchange_deletion
+R2a F2 KILLED rc=1 3 failed, 159 passed in 2.78s killers=3 probe_rc=1 probe_killers=2
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch
+    tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True]
+    tests/unit/sim/test_venue_core.py::test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame[True]
+R2b F2 KILLED rc=1 5 failed, 157 passed in 3.14s killers=5 probe_rc=1 probe_killers=2
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_working_client_id_is_a_4116_state_conflict
+    tests/unit/sim/test_sim_exchange.py::test_duplicate_cid_and_mismatched_token_cannot_reexecute
+    tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[False]
+    tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True]
+R2c F2 KILLED rc=1 2 failed, 160 passed in 2.88s killers=2 probe_rc=1 probe_killers=1
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_working_client_id_is_a_4116_state_conflict
+    tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True]
+R3a F3 KILLED rc=1 1 failed, 161 passed in 2.50s killers=1 probe_rc=1 probe_killers=1
+    tests/unit/sim/test_sim_faults.py::test_gate_race_refusal_is_e1_gate_race_with_its_retry_delay
+R3b F3 KILLED rc=1 2 failed, 160 passed in 2.69s killers=2 probe_rc=1 probe_killers=2
+    tests/unit/sim/test_sim_faults.py::test_rate_answers_carry_retry_after_seconds_for_the_rate_governor[BAN_418-418]
+    tests/unit/sim/test_sim_faults.py::test_rate_answers_carry_retry_after_seconds_for_the_rate_governor[RATE_429-429]
+R3c F3 KILLED rc=1 4 failed, 158 passed in 2.72s killers=4 probe_rc=1 probe_killers=1
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unsent_faults_leave_no_order
+    tests/unit/sim/test_sim_faults.py::test_connect_fault_is_e1_not_sent
+    tests/unit/sim/test_sim_faults.py::test_unsent_fault_has_no_native_order_or_fill[CONNECT_FAIL-NOT_SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT]
+R3d F3 KILLED rc=1 4 failed, 158 passed in 2.65s killers=4 probe_rc=1 probe_killers=2
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_DOWN-NEVER_SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_REFUSED-NEVER_SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[NOT_READY_CLOCK-NEVER_SENT]
+R3e F3 KILLED rc=1 8 failed, 154 passed in 3.25s killers=8 probe_rc=1 probe_killers=1
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[DROP_RESPONSE-SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_DOWN-NEVER_SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_REFUSED-NEVER_SENT]
+    tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[NOT_READY_CLOCK-NEVER_SENT]
+R4a F4 KILLED rc=1 1 failed, 161 passed in 2.95s killers=1 probe_rc=1 probe_killers=2
+    tests/unit/sim/test_sim_exchange.py::test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time
+R4b F4 KILLED rc=1 1 failed, 161 passed in 3.24s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_sim_exchange.py::test_advance_to_matches_a_ready_order_before_its_good_till_date
+R4c F4 KILLED rc=1 1 failed, 161 passed in 2.57s killers=1 probe_rc=1 probe_killers=1
+    tests/unit/sim/test_sim_exchange.py::test_price_script_matches_latency_order_against_supplied_current_book
+R5a F5 KILLED rc=1 2 failed, 160 passed in 3.37s killers=2 probe_rc=1 probe_killers=1
+    tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole
+    tests/unit/sim/test_venue_core.py::test_mark_rally_above_last_bracket_cap_measures_last_tier_and_applies_frame
+R5b F5 KILLED rc=1 1 failed, 161 passed in 3.27s killers=1 probe_rc=1 probe_killers=1
+    tests/unit/sim/test_venue_core.py::test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame[False]
+R5c F5 KILLED rc=1 1 failed, 161 passed in 3.00s killers=1 probe_rc=0 probe_killers=0
+    tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole
+R7a F7 KILLED rc=1 3 failed, 159 passed in 2.95s killers=3 probe_rc=1 probe_killers=2
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_adl_row_never_answers_an_own_client_id
+    tests/unit/sim/test_sim_exchange.py::test_cancel_by_client_id_after_adl_targets_only_the_own_order
+    tests/unit/sim/test_sim_exchange.py::test_cancel_by_client_id_after_liquidation_answers_the_own_terminal_order
+R7b F7 KILLED rc=1 3 failed, 159 passed in 2.88s killers=3 probe_rc=1 probe_killers=2
+    tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_adl_row_never_answers_an_own_client_id
+    tests/unit/sim/test_sim_exchange.py::test_cancel_by_client_id_after_adl_targets_only_the_own_order
+    tests/unit/sim/test_sim_exchange.py::test_sim_funding_bankruptcy_emits_explicit_synthetic_debt_and_real_liquidation
+TOTAL 31 killed=31 survived=0 invalid=0

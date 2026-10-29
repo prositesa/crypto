@@ -1,0 +1,41 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py -q -p no:cacheprovider
+................................F........................                [100%]
+=================================== FAILURES ===================================
+________ test_a_version1_add_stays_readable_and_shows_its_add_time_chip ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_version1_add_stays_read0')
+
+    def test_a_version1_add_stays_readable_and_shows_its_add_time_chip(tmp_path: Path) -> None:
+        with owners(tmp_path, model_base()) as (_base, clock, journal, _runtime, files, controller):
+            legacy = accounts.account_id_of(P, journal.tip)
+            journal.append(
+                BrainAdminRecord(
+                    at_utc_ns=clock.now_utc_ns(),
+                    verb=AdminVerb.ACCOUNT_ADD,
+                    actor="HUMAN",
+                    device_id="synthetic-portal-device",
+                    provider_id=P,
+                    account_id=legacy,
+                    before_sha256=book(journal).digest(),
+                    after_sha256="b" * 64,
+                    terms_status=TermsStatus.UNCLEAR,
+                    switch_reason=None,
+                    code_chars=None,
+                )
+            )
+            found = book(journal).account(P, legacy)
+            assert found is not None
+            assert (found.plan, found.terms_status) == (None, TermsStatus.UNCLEAR)
+            applied(activate(controller, legacy))
+>           assert rows(journal)[-1].terms_status is TermsStatus.UNCLEAR
+E           AssertionError: assert None is <TermsStatus.UNCLEAR: 'UNCLEAR'>
+E            +  where None = BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='8e59a454b118decd9069e9723f0174a03820850f8ea42c79bc4b32c1f9f12336', after_sha256='c8f13dbe286996765c381492d15eb000ecaa8bfc809d3a355564c17e805b9bae', terms_status=None, switch_reason=<SwitchReason.OTHER: 'OTHER'>, code_chars=None).terms_status
+E            +  and   <TermsStatus.UNCLEAR: 'UNCLEAR'> = TermsStatus.UNCLEAR
+
+tests/unit/brain/test_admin_accounts.py:996: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T17:01:45.127976+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142116, "steps": {"snapshot": {"exit": 0, "seconds": 22.9, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 48.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 56}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_a_version1_add_stays_readable_and_shows_its_add_time_chip", "kind": "failed", "fingerprint": "3a6df80ce1b5d98565c70dda69ea7bfe7ecfdb44d429d491fe89e03f6e417e3f", "lines": ["E           AssertionError: assert None is <TermsStatus.UNCLEAR: 'UNCLEAR'>", "E            +  where None = BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_utc_ns=1792001200000000000, v=1, verb=<AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>, actor='HUMAN', device_id='synthetic-portal-device', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', before_sha256='8e59a454b118decd9069e9723f0174a03820850f8ea42c79", "E            +  and   <TermsStatus.UNCLEAR: 'UNCLEAR'> = TermsStatus.UNCLEAR"]}], "skips": {}}}}}

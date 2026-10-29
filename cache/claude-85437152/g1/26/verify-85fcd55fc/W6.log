@@ -1,0 +1,23 @@
+W6 [F3-worst-case] guard_view.py: UNKNOWN row may claim a verified leg
+edits: [["            self.reason is None or any(leg.verified for leg in self.legs)\n", "            self.reason is None\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+......F.........                                                         [100%]
+================================== FAILURES ===================================
+__________ test_unknown_has_a_reason_and_never_claims_a_verification __________
+
+    def test_unknown_has_a_reason_and_never_claims_a_verification() -> None:
+        unknown = row(ProtectionState.UNKNOWN, (stop(verified_at_utc_ns=None),), reason="read failed")
+        assert unknown.protection_verified_ns is None
+        with pytest.raises(ValueError, match="unknown protection needs a reason"):
+            row(ProtectionState.UNKNOWN, ())
+>       with pytest.raises(ValueError, match="unknown protection needs a reason and no verified"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:234: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_unknown_has_a_reason_and_never_claims_a_verification
+1 failed, 159 passed in 3.41s

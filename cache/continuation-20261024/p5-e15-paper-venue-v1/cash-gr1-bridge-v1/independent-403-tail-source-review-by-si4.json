@@ -1,0 +1,59 @@
+{
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "reviewer": "/root/si4_acceptance_audit",
+  "findings": [],
+  "source_head": "622e4683e9284df74fc5a63fa968065b5935c3e9",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-CAPTURE-BOUNDARY-REPAIR-SOURCE-20261029\\source",
+  "source_pins": {
+    "tests/unit/paper/test_financial_root.py": "742ae9a9660f70e47a2d6be9c25028bc7c369470965690ce6873e0910518ed71",
+    "tests/unit/paper/test_financial_guard.py": "3caf66cac887359934213151a10c5e4cf6e9ffe60f733c01b1a6e90a5b99dc24",
+    "src/trader_domain/paper_financial.py": "e3b40780c5836308e11b53f4a0293b80cdcad5b419850d0ceb929bd26a42d782",
+    "src/trader_domain/paper_cash.py": "0016bac06087835f1661ebc261281e020945b53a8dceb1be3ec9a7d61d48a444",
+    "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+    "src/trader/store/repos/paper_financial.py": "e830b803407e23a71bc17a61be26d75c543ddfd451eb74ededebc6956b79b22a",
+    "src/trader/store/repos/paper.py": "6f8ec01c5dec9493d0e5f26d5620c343259e0c0218c6f967722ae41ae51b83bf",
+    "src/trader/adapters/paper/venue.py": "e8f5b85221067a7454a6ef5ac6b07e479407d991514ca783f62bec501a64ec65"
+  },
+  "scope": "Read-only previously unexecuted tails of2actual403 witnesses and real codec/audit/outbox/reopen/balances paths. No native or pure replay.",
+  "witnesses": [
+    {
+      "path": "tests/unit/paper/test_financial_root.py",
+      "function": "test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+      "lines": [
+        740,
+        827
+      ],
+      "AST_sha256": "aa5d4513e29c9dcad244587316634c584a5bdf8687bee0d0fa2c25ed0598ec6e",
+      "native_tail_status": "UNEXECUTED_AFTER_FIRST_FAILURE_IN_D4"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_guard.py",
+      "function": "test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+      "lines": [
+        331,
+        390
+      ],
+      "AST_sha256": "a087dbaeb3f46aca567ad213362c870a4e1809390b979564a494e0b06166d4dc",
+      "native_tail_status": "UNEXECUTED_AFTER_FIRST_FAILURE_IN_D4"
+    }
+  ],
+  "source_conclusions": {
+    "lossless_wire": "PaperPoolLedger persists only declared *_terms. PaperFinancialCut persists account_graph. Scalar wallet/available properties are not serialization fields, so canonical encode does not flatten403 values.",
+    "metadata_negatives": "assert_cash_metadata_refusals modifies existing available_cash_terms root/unit/UTC. Original PaperCash shape/unit and Cut root/UTC validators reject these before canonical equality can hide them. Catch types cover typed validation/FinancialError; no changed expected financial result.",
+    "audit_outbox": "PaperFinancialRepository._payload stores exact encode_financial(cut) ASCII plus original policy/native transition hashes, audited in the same transaction; test reads lastPAPER_FINANCIAL_V1 payload and compares exact cut bytes.",
+    "restart": "FinancialRig.restart opens actual WriterThread/PaperRepository; financial reader audits original native transitions and re-derives each cut with captured inputs. Source has no scalar403 conversion along this replay path.",
+    "actual_balances_refusal": "PaperVenue.balances calls _read. On existing persisted history _genesis installs current saved state without committing newgenesis; _read restores cores and invokes fetch without _prepare/market observation/commit. fetch accesses row.wallet then row.available_cash. Their scalar400_exact refusal propagates before VenueBalance construction/any new publication, so unchanged-row expectation is consistent.",
+    "limits": "Keep all original403Fraction/seed/component/negative/latch/metadata/audit/reopen assertions. Do not replace them with product-derived expectations or scalar aliases."
+  },
+  "causal_boundaries": {
+    "pooled_case": "D4 stops in native funding snapshot chronology before the403/audit/reopen tail; Root's separate actual chronology repair is required first.",
+    "inverse_pending_case": "D4 reaches exact403parts checks then stops at wrongGR1risk literal, independently classified in73e788e5. Everything after that assertion remains unexecuted.",
+    "no_native_credit": "No source contradiction found does not imply runtime PASS. Actual failed9 rerun under final source/release must execute both full witnesses through their tails."
+  },
+  "retained_review_paths": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4-v5.json",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-GR1-pending-cause-by-si4.json"
+  ],
+  "reviewer_source_Git_test_native_pure_mutations_or_runs": 0,
+  "next": "Review the exact frozen Root funding-time source delta when provided; then Root's qualified native9 scope may establish the still-unexecuted tails."
+}

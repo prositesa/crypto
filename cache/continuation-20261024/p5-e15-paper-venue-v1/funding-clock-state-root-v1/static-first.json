@@ -1,0 +1,20 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/venue_core.py",
+      "tests/unit/sim/test_venue_core.py"
+    ],
+    "exit": 1,
+    "stdout": "pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n   --> tests\\unit\\sim\\test_venue_core.py:667:5\n    |\n665 |       previous = engine.export_state()\n666 |       clock.advance_ns(1)\n667 | /     with pytest.raises(RuntimeError, match=\"PUBLIC-AFTER-FUNDING-FAILURE\"):\n668 | |         with engine.funding_transaction():\n669 | |             engine.funding(\"PUBLIC-TIME-ROLLBACK\", D(\".001\"), utc_ns=clock.now_utc_ns())\n670 | |             assert engine.export_state().last_time_ns == clock.now_utc_ns()\n671 | |             raise RuntimeError(\"PUBLIC-AFTER-FUNDING-FAILURE\")\n    | |______________________________________________________________^\n672 |       assert engine.export_state() == previous\n673 |       income = engine.funding(\"PUBLIC-TIME-ROLLBACK\", D(\".001\"), utc_ns=clock.now_utc_ns())\n    |\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n   --> tests\\unit\\sim\\test_venue_core.py:667:5\n    |\n665 |       previous = engine.export_state()\n666 |       clock.advance_ns(1)\n667 | /     with pytest.raises(RuntimeError, match=\"PUBLIC-AFTER-FUNDING-FAILURE\"):\n668 | |         with engine.funding_transaction():\n    | |__________________________________________^\n669 |               engine.funding(\"PUBLIC-TIME-ROLLBACK\", D(\".001\"), utc_ns=clock.now_utc_ns())\n670 |               assert engine.export_state().last_time_ns == clock.now_utc_ns()\n    |\nhelp: Combine `with` statements\n\nFound 2 errors.\n",
+    "stderr": ""
+  }
+]

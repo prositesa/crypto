@@ -1,0 +1,23 @@
+{
+  "status": "EXPECTED_OLD_PRODUCER_TIME_BUG_REPRODUCED_PURE",
+  "source_head": "622e4683e9284df74fc5a63fa968065b5935c3e9",
+  "source_sha256": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+  "fixture_sha256": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79",
+  "forward_native_failures": [
+    {
+      "inverse": false,
+      "expected_old_snapshot_failure": "snapshot funding money/time changed",
+      "income_utc": 1800000000000000001,
+      "prior_snapshot_utc": 1800000000000000000
+    },
+    {
+      "inverse": true,
+      "expected_old_snapshot_failure": "snapshot funding money/time changed",
+      "income_utc": 1800000000000000001,
+      "prior_snapshot_utc": 1800000000000000000
+    }
+  ],
+  "regressed_clock_original_incorrectly_mutates_money": true,
+  "Store_pytest_Docker_or_tests_module_imports": false,
+  "native_runs": 0
+}

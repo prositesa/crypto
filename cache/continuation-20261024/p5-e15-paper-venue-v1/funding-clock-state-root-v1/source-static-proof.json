@@ -1,0 +1,23 @@
+{
+  "status": "GREEN_TIME_STATE_ONLY_SOURCE_STATIC_NATIVE0",
+  "base_union": "38ca8a9738ef0254f89df83613deb80677cd533f",
+  "claim": "98e32ac2eee4330cf67f44b335bd098da349dd0e10f53983794b9689e9deab68",
+  "current_pins": {
+    "src/trader_domain/venue_core.py": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4",
+    "tests/unit/sim/test_venue_core.py": "50131aad5e048a718feb581c685c490d7cc112c63b275a78fcbc5d74f1865fbf"
+  },
+  "production_whole_byte_inverse_exact_only_backward_guard_and_transaction_time_assignment": true,
+  "all_old_test_defs_assertions_params_AST_held": true,
+  "new_test_defs": [
+    "test_funding_owned_time_survives_native_snapshot_and_restore",
+    "test_funding_regressed_owned_clock_refuses_before_any_native_money_change",
+    "test_funding_time_rolls_back_with_all_native_state_and_same_id_can_retry"
+  ],
+  "new_cases": 4,
+  "literal_reserved_names_validated": true,
+  "original_funding_math_snapshot_validation_and_other_function_bytes_held": true,
+  "static_sha256": "f068693e23d1441d985c5658b3e35f2bc158188a76b6e433f6ce1a361cae5965",
+  "original_pure_preimage_sha256": "ab325b0bf927d8d0441843fbe5705e2ad185373be125abee3026ad4da924400f",
+  "first_newtest_style_failure_preserved": true,
+  "native": 0
+}

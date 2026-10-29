@@ -1,0 +1,201 @@
+{
+  "status": "SOURCE_ARITHMETIC_CAUSE_CLOSED0_ORACLE_OMISSIONS_NOT_NATIVE_ACCEPTANCE",
+  "reviewer": "/root/si4_acceptance_audit",
+  "source_head": "622e4683e9284df74fc5a63fa968065b5935c3e9",
+  "source_file_count": 1715,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-CAPTURE-BOUNDARY-REPAIR-SOURCE-20261029\\source",
+  "source_pins": {
+    "src/trader_domain/paper_financial.py": "e3b40780c5836308e11b53f4a0293b80cdcad5b419850d0ceb929bd26a42d782",
+    "src/trader_domain/risk_ceilings.py": "3a53a8292cc891c4fc30232dd18ad3030d3ee1713cee4f1f24245ad3a2eba384",
+    "tests/unit/risk/test_ceilings.py": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590",
+    "tests/unit/paper/test_financial_root.py": "742ae9a9660f70e47a2d6be9c25028bc7c369470965690ce6873e0910518ed71",
+    "tests/unit/paper/test_financial_guard.py": "3caf66cac887359934213151a10c5e4cf6e9ffe60f733c01b1a6e90a5b99dc24"
+  },
+  "classification": "All6 numerical mismatches are independently explained by wrong fixed test expectations, not a P4 production-formula defect. Every old literal equals W withslip001 and no coinK, while actual fixed policy uses slip002 and originalK.",
+  "actual_inputs": {
+    "f_v": "0.0006",
+    "GR1_slippage_allowance": "0.002",
+    "unrelated_max_slippage_bps": 10,
+    "market_take_bound": "0.05",
+    "linear_mark": "100",
+    "inverse_mark_and_pool_USD_index": "20000",
+    "inverse_face_CS": "100",
+    "inverse_wallet_BTC": "1",
+    "forecast_predicted_and_last": "0",
+    "pending_no_fills": true
+  },
+  "formulas": {
+    "linear_W": "q*(abs(P-S)+fee*(P+S)+slip*S)",
+    "inverse_W": "q*CS*(abs(P-S)/min(P,S)+2*fee+slip)",
+    "coinK_long": "max(0,wallet_BTC)*max(0,USD_index-min_active_inverse_LONG_stop)*(1+slip)",
+    "funding": "notional_at_mark*max(0,side*predicted_rate,side*last_rate), here0",
+    "rounding": "Original named GR1 adverse money grid1e-8 retained; this calculation never rounds or materializes Graph403 cash into a scalar."
+  },
+  "independent_Fraction_rows": [
+    {
+      "case": "contract_linear",
+      "quantity": "10",
+      "contract_size": null,
+      "entry": "105",
+      "stop": "90",
+      "gross_loss": "150",
+      "fee_component": "117/100",
+      "slippage_component": "9/5",
+      "coin_wallet_K": "0",
+      "funding": "0",
+      "exact_risk": "15297/100",
+      "original_up8_risk": "152.97",
+      "saved_observed": "152.97",
+      "old_literal": "152.07",
+      "old_literal_exactly_matches_slip001_and_noK": true,
+      "exact_missing_components": "9/10"
+    },
+    {
+      "case": "market_linear_BUY",
+      "quantity": "1",
+      "contract_size": null,
+      "entry": "105",
+      "stop": "90",
+      "gross_loss": "15",
+      "fee_component": "117/1000",
+      "slippage_component": "9/50",
+      "coin_wallet_K": "0",
+      "funding": "0",
+      "exact_risk": "15297/1000",
+      "original_up8_risk": "15.297",
+      "saved_observed": "15.297",
+      "old_literal": "15.207",
+      "old_literal_exactly_matches_slip001_and_noK": true,
+      "exact_missing_components": "9/100"
+    },
+    {
+      "case": "market_linear_SELL",
+      "quantity": "1",
+      "contract_size": null,
+      "entry": "95",
+      "stop": "110",
+      "gross_loss": "15",
+      "fee_component": "123/1000",
+      "slippage_component": "11/50",
+      "coin_wallet_K": "0",
+      "funding": "0",
+      "exact_risk": "15343/1000",
+      "original_up8_risk": "15.343",
+      "saved_observed": "15.343",
+      "old_literal": "15.233",
+      "old_literal_exactly_matches_slip001_and_noK": true,
+      "exact_missing_components": "11/100"
+    },
+    {
+      "case": "market_inverse_BUY",
+      "quantity": "19",
+      "contract_size": "100",
+      "entry": "21000",
+      "stop": "18000",
+      "gross_loss": "950/3",
+      "fee_component": "57/25",
+      "slippage_component": "19/5",
+      "coin_wallet_K": "2004",
+      "funding": "0",
+      "exact_risk": "174506/75",
+      "original_up8_risk": "2326.74666667",
+      "saved_observed": "2326.74666667",
+      "old_literal": "320.84666667",
+      "old_literal_exactly_matches_slip001_and_noK": true,
+      "exact_missing_components": "20059/10"
+    },
+    {
+      "case": "market_inverse_SELL",
+      "quantity": "19",
+      "contract_size": "100",
+      "entry": "19000",
+      "stop": "22000",
+      "gross_loss": "300",
+      "fee_component": "57/25",
+      "slippage_component": "19/5",
+      "coin_wallet_K": "0",
+      "funding": "0",
+      "exact_risk": "7652/25",
+      "original_up8_risk": "306.08",
+      "saved_observed": "306.08",
+      "old_literal": "304.18",
+      "old_literal_exactly_matches_slip001_and_noK": true,
+      "exact_missing_components": "19/10"
+    },
+    {
+      "case": "inverse_exact403_BUY",
+      "quantity": "1",
+      "contract_size": "100",
+      "entry": "21000",
+      "stop": "18000",
+      "gross_loss": "50/3",
+      "fee_component": "3/25",
+      "slippage_component": "1/5",
+      "coin_wallet_K": "2004",
+      "funding": "0",
+      "exact_risk": "151574/75",
+      "original_up8_risk": "2020.98666667",
+      "saved_observed": "2020.98666667",
+      "old_literal": "16.88666667",
+      "old_literal_exactly_matches_slip001_and_noK": true,
+      "exact_missing_components": "20041/10"
+    }
+  ],
+  "source_evidence": {
+    "actual_fixture": "tests/unit/risk/test_ceilings.py:70-100 usesf_v=.0006/slip=.002; max_slippage_bps10 is a distinct ceiling.",
+    "original_Fraction_W": "tests/unit/risk/test_ceilings.py:249-266 explicitly usesFraction(2,1000).",
+    "original_Fraction_K": "tests/unit/risk/test_ceilings.py:487-508 requiresW+funding+coinwalletK.",
+    "actual_P4": "risk_ceilings.py::_pending_w867/_pending_n883/_next_funding892/_coin_pool_k899/_paper_amounts942; unchanged original behavior.",
+    "actual_producer": "paper_financial.py::_pending_prices720 uses actualmark*marketTakeBound; _pending1070 chooses highBUY/lowSELL; contractlinear convertscount tobasequantity10 exactly, inverse keepscontracts andCS100.",
+    "margin_endpoint": "_pending_margin_rows738 independently uses maximum native initial margin across both endpoints: linear10.5/inverseq19=.01. This is distinct from adverse entry price and from whole-wallet coinK.",
+    "exact403": "Available cash is exactFraction(1)-Fraction(Core400rounded1/1900), with403digit numerator; its native cash graph assertions occur before the failed riskliteral and must stay unchanged."
+  },
+  "repair_impact": {
+    "six_expected_literals": {
+      "contract_linear": {
+        "old": "152.07",
+        "correct_original_formula": "152.97"
+      },
+      "market_linear_BUY": {
+        "old": "15.207",
+        "correct_original_formula": "15.297"
+      },
+      "market_linear_SELL": {
+        "old": "15.233",
+        "correct_original_formula": "15.343"
+      },
+      "market_inverse_BUY": {
+        "old": "320.84666667",
+        "correct_original_formula": "2326.74666667"
+      },
+      "market_inverse_SELL": {
+        "old": "304.18",
+        "correct_original_formula": "306.08"
+      },
+      "inverse_exact403_BUY": {
+        "old": "16.88666667",
+        "correct_original_formula": "2020.98666667"
+      }
+    },
+    "additional_dependent_assertion": "test_financial_guard.py:272 baseline10.204 also assumes slip001. OriginalP4 baseline is10.294; endpoint difference5.003 remains exactly correct.",
+    "no_product_change_justified_by_these6": "Do not modify originalP4/LIVE formulas, fee/slip ceilings, collateralK, original market endpoint selection, moneylimits, contract unit conversions orGraph403.",
+    "unexecuted_tail": "Assertions after each first failure, especially exact403 metadata/outbox/audit/reopen and late account refusal, remain unexecuted in this D4 attempt. Correcting the oracle does not grant their PASS.",
+    "native_next": "Only failed/actually changed scope underRoot release; preserve30passing and prior evidence with explicit input qualification. Other3failures are owned byRoot/agent2 and classified separately."
+  },
+  "D4_preserved": {
+    "qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v4\\native-A-qualified.json",
+    "qualification_sha256": "2b2e2a351ac56e1bd4b0f3744c86bf2d7349fc4e1413ad7d38d927922de9ca10",
+    "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-CAPTURE-BOUNDARY-REPAIR-SOURCE-20261029\\source\\.cache\\linux-gate\\P5-E15-ACTUAL-CAPTURE-FAILED39-A-20261029\\run-0001\\summary.json",
+    "summary_sha256": "275f71ecedc1e9f1a313d72ca12a89aec5b4743c63a448c42b5c183907b18d80",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\integrated-native-preparation-v4\\native-A.log",
+    "raw_sha256": "09a3ee0097760cf2fc738f43db8f15221fdbad30ec9979de858e091f52c64d9b",
+    "outcomes": {
+      "passed": 30,
+      "failed": 9
+    },
+    "B": "NOTRUN"
+  },
+  "reviewer_product_imports_tests_native_source_Git_mutations": 0,
+  "calculation": "Only independent stdlibFraction arithmetic from read immutable literals and original formulas; no product oracle invocation or test execution.",
+  "no_phase_acceptance": true
+}

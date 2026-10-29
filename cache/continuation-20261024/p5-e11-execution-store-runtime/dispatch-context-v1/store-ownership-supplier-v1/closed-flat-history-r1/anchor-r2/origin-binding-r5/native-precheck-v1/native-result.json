@@ -6,6 +6,71 @@
   "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "image_tag": "trader-linux-test:c4c2f8cdce5c",
   "image_key": "c4c2f8cdce5c",
-  "status": "RUNNING",
-  "legs": {}
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-29T08:27:45.717758+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 143576,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 15.6,
+            "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}",
+            "files": 1705,
+            "directories": 168,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.0,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 871.6,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 2,
+                "passed": 59
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+                  "kind": "failed",
+                  "fingerprint": "f59d04153d70b59c3c249ddf72ef075d0c223d2b92b15bbcf87c380fc54ee388",
+                  "lines": [
+                    "E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT"
+                  ]
+                },
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+                  "kind": "failed",
+                  "fingerprint": "3d5908f81a1ee3b7b556df6000eb375ca267ee61d3faff476cde5144cb2f8ce3",
+                  "lines": [
+                    "E           AssertionError: assert 'ti_21CNG6TWEPVSY8HKW443R09SSR' != 'ti_21CNG6TWEPVSY8HKW443R09SSR'",
+                    "E            +  where 'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>",
+                    "E            +  and   'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTE"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "ddc985ef2a6a86d0311e9896c5bb223e29d85dd5bd091f62328f2be44296e569"
+    }
+  },
+  "issues": [
+    "A failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
 }

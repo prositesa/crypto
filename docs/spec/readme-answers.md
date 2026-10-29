@@ -1458,3 +1458,26 @@ closure (scope, gates on the router per the previous section, reviews, merges, d
 Phase 6 work; Kimi Code takes Phase 6. Claude hands Kimi its Phase 6 state in HANDOFF (board row "Phase 6 full
 closure"). Who continues phases 7 to 10 after that is asked when Phase 5 closes. The earlier rows that gave
 Claude phases 5-20 stay in force for every phase not named here.
+
+
+## 2026-10-29 — Kimi Code completes and deploys Phase 6
+
+The user directly assigned Kimi Code session_bf64e024-0103-4fc4-8e5a-23450d8276af on win-naji:
+«تحكم بجهازي وعلم كيمي يكمل السادسه للنهايه والنشر». This replaces Kimi's earlier Phase 17
+assignment and is a specific exception to stopping and to the usual Phase 5-before-Phase 6 order.
+Claude retains Phase 5 and his other active work. Kimi does not resume Phase 5 or Phases 17-20.
+
+Kimi continues the existing PR25 and PR48 branches and the effective brain AMENDMENT 6 scope:
+real runner/transport, attestd, the root run helper and policies, the brain image/container,
+official ChatGPT-core integration, auth/quota/failure states, end-to-end recovery, pinned tool
+packages, release and actual router acceptance. Shared producers and file ownership are coordinated
+in HANDOFF; Claude's PR20/PR41, SI5 and scripts/linux_gate.py are not taken over. Missing upstream
+producers remain named dependencies, not reasons to invent readiness or edit another phase.
+
+The original x86_64 gates, required mutations, integrated independent review and verified GitHub
+merges remain mandatory. ARM64, container and target acceptance checks run directly on the CCR2116,
+never emulated on the laptop, using the coordinated router test runner. Deployment is exclusively
+through scripts/sync_state.py deploy with its verification and rollback. Product data and services
+are not touched outside the qualified procedure. User sign-in, credential entry and remaining
+RouterOS commands are requested only when reached. No new scheduler, LIVE, paid call, quota
+purchase, secret access, gate waiver or unqualified deployment is authorized by this assignment.

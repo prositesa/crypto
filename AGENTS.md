@@ -173,6 +173,17 @@ and ask for access to the existing source, rather than claiming automatic contin
   ROOT owns the explicit priority merge queue in HANDOFF. A queued unfinished PR is not
   ready for auto-merge; all existing acceptance/review/verified-merge rules still apply.
 
+- Phase 6 takeover (direct user decision, 2026-10-29): Kimi Code owns the WHOLE Phase 6
+  through verified merge, release, CCR2116 deployment and actual router acceptance. This
+  replaces Kimi's earlier Phase 17 assignment and is a specific exception to the general
+  phase-order/handover rules; Kimi does not resume Phase 5 or Phases 17-20. Claude 85437152
+  keeps Phase 5 and his active work, especially PR20/PR41, SI5 and scripts/linux_gate.py.
+  Preserve the existing Phase 17 branches, uncommitted work and evidence without repeating
+  qualified checks. Coordinate shared producers and test windows in HANDOFF. ARM64,
+  container and target acceptance checks run directly on the router, never emulated on the
+  laptop; native x86_64 gates remain. Deploy only through scripts/sync_state.py deploy after
+  qualification. No new schedules, LIVE, paid calls, quota purchase or secret access.
+
 - Independent review (user, 2026-10-24; readme-answers.md, "Cancel the per-slice
   independent-review blocking rule"): per-slice peer review is NOT a blocking requirement.
   Continue claimed source changes and their meaningful checks without waiting for another

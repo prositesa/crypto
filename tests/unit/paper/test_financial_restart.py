@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.unit.paper import DEADLINE, Faults, Intents
+from tests.unit.paper import DEADLINE, Faults, Intents, order
 from tests.unit.paper.test_financial_root import FinancialRig, counts, financial_rig, open_position
 from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.venue import PaperVenue
@@ -25,10 +25,12 @@ from trader_domain.paper_financial import (
     PaperDayOpening,
     PaperFinancialCut,
     PaperFinancialPolicy,
+    PaperIntentFinancial,
     PaperPoolPrice,
     encode_financial,
 )
 from trader_domain.paper_ports import PaperEngineRecord, PaperState, encode_state
+from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import VenueId
 
 D = Decimal
@@ -280,31 +282,47 @@ def test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_ref
     asyncio.run(scenario())
 
 
+def assert_inverse_funding_bankruptcy(cut: PaperFinancialCut) -> None:
+    engine = cut.states[0].engines[0]
+    assert engine.quantity == 0
+    assert engine.income[-1].amount == D("-0.11")
+    assert engine.wallet == D("-0.010065")
+    assert engine.fills[-1].liquidation_reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
+    assert engine.fills[-1].liquidation_price_source == "INJECTED_OBSERVED_MARK"
+    assert engine.fills[-1].price == 20000
+    assert engine.fills[-1].commission == D("0.0000625")
+    assert cut.instruments[0].signed_collateral == D("-0.010065")
+    assert cut.instruments[0].isolated_debt == D("0.010065")
+    assert cut.instruments[0].posted_collateral == 0
+    assert cut.pools[0].wallet_terms.fraction() == Fraction("-0.010065")
+    assert cut.pools[0].funding_terms.fraction() == Fraction("-0.11")
+    assert cut.pools[0].commissions_terms.fraction() == Fraction("0.000065")
+    assert cut.account_graph.total_latch
+    assert cut.account_graph.venues[0].daily_latch
+
+
 def test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping(
     tmp_path: Path,
 ) -> None:
     async def scenario() -> None:
-        with financial_rig(tmp_path / "bankrupt-midnight", wallet="10.1", collateral="10.1") as f:
-            f.r.inputs.asks = ((D(100), D(100)),)
-            await open_position(f)
+        with financial_rig(
+            tmp_path / "bankrupt-midnight", wallet="0.1", collateral="0.1", inverse=True
+        ) as f:
+            req = order(f.r.settings.profiles[0])
+            f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=req.dispatch_key, is_fast=False, declared_stop=D(18000)
+            )
+            await f.r.venue.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            f.r.inputs.publish()
+            await f.r.venue.refresh()
             await f.r.venue.funding(
                 f.r.settings.profiles[0].key,
                 "PUBLIC-FUNDING-BANKRUPTCY",
-                D(1),
+                D(22),
                 utc_ns=f.r.clock.now_utc_ns(),
             )
             old = f.account().capture()
-            engine = old.states[0].engines[0]
-            assert engine.quantity == 0
-            assert engine.income[-1].amount == -100
-            assert engine.wallet == D("-91.2")
-            assert engine.fills[-1].liquidation_reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
-            assert engine.fills[-1].liquidation_price_source == "INJECTED_OBSERVED_MARK"
-            assert old.pools[0].wallet_terms.fraction() == Fraction("-91.2")
-            assert old.pools[0].funding_terms.fraction() == -100
-            assert old.pools[0].commissions_terms.fraction() == Fraction("1.3")
-            assert old.account_graph.total_latch
-            assert old.account_graph.venues[0].daily_latch
+            assert_inverse_funding_bankruptcy(old)
             saved = encode_financial(old)
             f.restart()
             assert encode_financial(f.account().capture()) == saved
@@ -325,7 +343,7 @@ def test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_
             )
             f.r.market = PaperMarket(f.r.inputs, clock, exchange, f.r.inputs)
             samples = RestRttWindow()
-            assert samples.add("fapi", clock.monotonic_ns(), 20.0)
+            assert samples.add("dapi", clock.monotonic_ns(), 20.0)
             f.r.wire = PaperWire(samples, Faults(()))
             f.r.venue = PaperVenue(
                 f.r.settings,
@@ -345,7 +363,7 @@ def test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_
                         PaperPoolPrice(
                             venue=VenueId.BINANCE,
                             pool_id=f.policy.pools[0].pool_id,
-                            usd_price=D(1),
+                            usd_price=D(20000),
                             utc_ns=day,
                             source="PUBLIC-BANKRUPT-OPENING-USD",
                         ),
@@ -361,8 +379,8 @@ def test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_
             await f.r.venue.refresh()
             cut = f.account().capture()
             venue = cut.account_graph.venues[0]
-            assert cash_fraction(venue.day_start_equity_usd) == Fraction("-91.2")
-            assert cut.pools[0].wallet_terms.fraction() == Fraction("-91.2")
+            assert cash_fraction(venue.day_start_equity_usd) == Fraction("-201.3")
+            assert cut.pools[0].wallet_terms.fraction() == Fraction("-0.010065")
             assert cut.account_graph.total_latch
             assert venue.daily_latch
             assert venue.fast_latch
@@ -374,7 +392,7 @@ def test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_
             f.restart()
             assert encode_financial(f.account().capture()) == saved
             assert cash_fraction(f.account().account().venues[0].day_start_equity_usd) == Fraction(
-                "-91.2"
+                "-201.3"
             )
 
     asyncio.run(scenario())

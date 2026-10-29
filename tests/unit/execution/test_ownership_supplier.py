@@ -272,6 +272,7 @@ def test_native_financial_full_fill_retains_ownership_without_working_remainder(
 ) -> None:
     with native_fill_rig(tmp_path) as rig:
         intent = rig.risk.world.intents[0]
+        assert intent.origin is IntentOrigin.MANUAL
         balance(rig.risk.runtime, intent)
         source = StoreOccupiedInstruments(
             rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
@@ -279,7 +280,7 @@ def test_native_financial_full_fill_retains_ownership_without_working_remainder(
         event = fill_evidence(rig.fill, OrderStatus.FILLED, rig.fill.order.quantity)
         result = rig.publisher.fill(rig.fill.dispatch.key, rig.fill.order, event)
         assert result.order.cumulative_quantity == result.order.quantity
-        assert source.occupied(intent).owner(intent.instrument_key) is IntentOrigin.AI
+        assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
 
 
 @pytest.mark.parametrize("owner_origin", [IntentOrigin.AI, IntentOrigin.MANUAL])

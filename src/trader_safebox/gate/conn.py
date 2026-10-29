@@ -21,6 +21,9 @@ _MAX_FRAME_BYTES = 65_536
 REPLY_CAP_BYTES: Final = 65_536
 """The reply frame cap of this producer (E7/SI5 ABI v1: the cap comes from the trusted producer
 profile; equal to the Core client's allocation guard, so no reply it would refuse is ever sent)."""
+SPARES_PER_WRITE_HOST: Final = 2
+"""The frozen spare count per write host (4.4 "The sender", PLAT-12): one GENERAL and one
+PROTECT pre-opened connection that never carried a request (gate/senders.py)."""
 _PREFIX_BYTES: Final = 4
 _VERB_TEXT: Final = re.compile(r"[a-z][a-z0-9_]{0,31}(?:\.[a-z][a-z0-9_]{0,31}){0,3}", re.ASCII)
 
@@ -230,6 +233,37 @@ def read_request(connection: AcceptedConnection, *, clock: Clock) -> Request:
         raise AdmissionError("native admitted connection required")
     try:
         request = decode_request(_read_body(connection, clock))
+        connection.require_verb(request.verb)
+    except OSError:
+        connection.close()
+        raise FrameError("frame read failed") from None
+    except BaseException:
+        connection.close()
+        raise
+    else:
+        return request
+
+
+_WRITE_SUFFIX: Final = b',"v":1,"verb":"gate.write"}'
+
+
+def read_any(connection: AcceptedConnection, *, clock: Clock) -> wire.WriteRequest | Request:
+    """One frame of sbox.sock: a gate.write (the strict ABI v1 decode) or a generic v1 request.
+
+    The verb must be in the kernel peer's matrix row either way. A canonical gate.write frame
+    always ends with ``_WRITE_SUFFIX`` (sorted keys); a generic frame naming gate.write in any
+    other form is refused.
+    """
+    if type(connection) is not AcceptedConnection:
+        raise AdmissionError("native admitted connection required")
+    try:
+        body = _read_body(connection, clock)
+        if body.endswith(_WRITE_SUFFIX):
+            connection.require_verb("gate.write")
+            return decode_write(body)
+        request = decode_request(body)
+        if request.verb == "gate.write":
+            raise FrameError("invalid gate.write frame")
         connection.require_verb(request.verb)
     except OSError:
         connection.close()

@@ -1,0 +1,26 @@
+{
+  "status": "CLAIMED_BEFORE_CORRECTION_NATIVE0",
+  "parent_claim": "0299111006ead0ff75a1598b5ee9f72981451c9c0580e9820d75ac766e0eeb15",
+  "owner": "ROOT/si2_acceptance_audit/win-naji",
+  "paths": {
+    "src/trader_domain/paper_financial.py": "452120c3dde1c7f4a673067acb354a63738f1360da16d5177337cde7b03fa209",
+    "tests/unit/paper/test_financial_root.py": "396b06ffcc59662767f4909153cb0958ada6d375e69f2a1c8bdf346212a47eb7",
+    "tests/unit/paper/test_financial_guard.py": "1b898fa1ad76f9c0f3c84855545df984519c93cae6b7988467731ca5bec6ea52"
+  },
+  "scope": "Fix proven pending MARKET mark-understatement: actual native current marketTakeBound endpoints, adverse GR1 side and maximum native margin; H1-backed entry pricedLIMIT and original cap/stop/quantity/identity held; public Core.notional(q,1) BASE conversion for noninverse contract units. No new cap/authority/H1 lifecycle/limit/global numeric schema.",
+  "source_candidate_superseded": "017a480760910ca972d75afedd7fad6bc3ff1ed3/1711/ZIPda433d27",
+  "prepared_superseded_sha256": "9e6e20f7eff033dc542a52b940b9af71128d57ae6eb7ffd99cac77166955a0b1",
+  "previous_native_processes": 0,
+  "source_math": {
+    "mark": "100",
+    "take_bound": "0.05",
+    "quantity": "1",
+    "leverage": 10,
+    "old_pending_IM": "10",
+    "native_high_bound": "105",
+    "correct_current_max_IM": "10.5",
+    "old_long_pending_W": "10.204",
+    "correct_long_pending_W": "15.207"
+  },
+  "effective_contract": "P5 AMEND5 lines2232/2271; P4AMEND8 GR1/R10 uses pendingentries and subtracts own UNDISPATCHED reservations separately. H1 raw ledger remains unchanged; no whole-margin double debit or invented release."
+}

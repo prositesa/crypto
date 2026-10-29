@@ -1,0 +1,87 @@
+{
+  "status": "STATIC_ONLY_NEW_SOURCE_NO_NATIVE_CREDIT",
+  "source_pins": {
+    "src/trader_domain/venue_core.py": "f607056bb2d3f689a1300a31eb7bbd38cfaeb1b975c450ec29390f23607dcf19",
+    "src/trader_domain/paper_ports.py": "64a711359b92ccacad23ddedb8046f6212948fcafe5c3997d3e148ec9a64ff6e",
+    "tests/unit/paper/test_gap_provenance.py": "f8fcd278cd194bb481b09867acae8652959d055af624ece7a143b30dcbcac683"
+  },
+  "formatter_supported_stdin_AST_same": [
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "before": "f607056bb2d3f689a1300a31eb7bbd38cfaeb1b975c450ec29390f23607dcf19",
+      "after": "f607056bb2d3f689a1300a31eb7bbd38cfaeb1b975c450ec29390f23607dcf19"
+    },
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "before": "5e0d4bcf6bbaa86a3ae1337dce57fb1810178b70547e51517339292bb3e3a3e5",
+      "after": "64a711359b92ccacad23ddedb8046f6212948fcafe5c3997d3e148ec9a64ff6e"
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "before": "43a51c7ea5fcf9b1b3dc7df37e7e0a921dde46a1875437b5599e3df3b4e46842",
+      "after": "f8fcd278cd194bb481b09867acae8652959d055af624ece7a143b30dcbcac683"
+    }
+  ],
+  "commands": [
+    {
+      "name": "ruff-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/venue_core.py",
+        "src/trader_domain/paper_ports.py",
+        "tests/unit/paper/test_gap_provenance.py"
+      ],
+      "exit": 1,
+      "stdout": "magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader_domain\\paper_ports.py:240:71\n    |\n238 |     def scope_matches(self) -> Self:\n239 |         if self.format_version != self.state.format_version or (\n240 |             self.operation == \"GAP_REPLAY\" and self.format_version != 2\n    |                                                                       ^\n241 |         ):\n242 |             raise ValueError(\"transition and state format must bind explicit outage provenance\")\n    |\n\ntoo-many-arguments: Too many arguments in function definition (8 > 7)\n   --> src\\trader_domain\\venue_core.py:726:9\n    |\n724 |             return new, new_entry, realized - fee\n725 |\n726 |     def _fill(\n    |         ^^^^^\n727 |         self,\n728 |         row: CoreOrder,\n    |\nhelp: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\paper\\test_gap_provenance.py:8:1\n   |\n 6 |   \"\"\"\n 7 |\n 8 | / import asyncio\n 9 | | import base64\n10 | | import zlib\n11 | | from dataclasses import replace\n12 | | from decimal import Decimal\n13 | | from hashlib import sha256\n14 | | from pathlib import Path\n15 | | from typing import cast\n16 | |\n17 | | import pytest\n18 | |\n19 | | from tests.unit.paper import DEADLINE, order as paper_order, rig\n20 | | from tests.unit.sim import core as sim_core\n21 | | from tests.unit.sim import frame as sim_frame\n22 | | from tests.unit.sim import order as sim_order\n23 | | from trader.adapters.paper.state import PaperOperationClock, restore_engine\n24 | | from trader.store.audit_db import AuditLog\n25 | | from trader_domain.canonical_json import loads_strict\n26 | | from trader_domain.exchange_models import Side\n27 | | from trader_domain.venue_core import VenueCore\n28 | | from trader_domain.paper_ports import (\n29 | |     PaperEngineRecord,\n30 | |     PaperState,\n31 | |     PaperTransition,\n32 | |     decode_state,\n33 | |     decode_transition,\n34 | |     encode_state,\n35 | |     encode_transition,\n36 | |     native_facts,\n37 | | )\n38 | | from trader_domain.risk_records import JsonObject, canonical_json, plain_object\n   | |_______________________________________________________________________________^\n39 |\n40 |   _LEGACY_TRANSITION = (\n   |\nhelp: Organize imports\n   |\n18 |\n   - from tests.unit.paper import DEADLINE, order as paper_order, rig\n19 + from tests.unit.paper import DEADLINE, rig\n20 + from tests.unit.paper import order as paper_order\n21 | from tests.unit.sim import core as sim_core\n--------------------------------------------------------------------------------\n27 | from trader_domain.exchange_models import Side\n   - from trader_domain.venue_core import VenueCore\n28 | from trader_domain.paper_ports import (\n--------------------------------------------------------------------------------\n38 | from trader_domain.risk_records import JsonObject, canonical_json, plain_object\n39 + from trader_domain.venue_core import VenueCore\n40 |\n   |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\paper\\test_gap_provenance.py:168:42\n    |\n166 |     for fill in fill_payloads(payload):\n167 |         fill[\"gap_replay\"] = False\n168 |     with pytest.raises(ValueError, match=\"noncanonical|discarded\"):\n    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^\n169 |         decode_transition(canonical_json(payload).encode(\"ascii\"))\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\paper\\test_gap_provenance.py:176:42\n    |\n174 |     for fill in fill_payloads(payload):\n175 |         del fill[\"gap_replay\"]\n176 |     with pytest.raises(ValueError, match=\"noncanonical|missing|discarded\"):\n    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n177 |         decode_transition(canonical_json(payload).encode(\"ascii\"))\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\paper\\test_gap_provenance.py:184:24\n    |\n182 |     payload = plain_object(loads_strict(legacy_bytes()))\n183 |     payload[\"format_version\"] = plain_object({\"value\": version})[\"value\"]\n184 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n185 |         decode_transition(canonical_json(payload).encode(\"ascii\"))\n    |\n\nFound 6 errors.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/venue_core.py",
+        "src/trader_domain/paper_ports.py",
+        "tests/unit/paper/test_gap_provenance.py"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmp6cAAkh\"\n"
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\gap-provenance-v1\\mypy-own3",
+        "src/trader_domain/venue_core.py",
+        "src/trader_domain/paper_ports.py",
+        "tests/unit/paper/test_gap_provenance.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "earlier_refusals": [
+    "Exactreplacement missingcallcontext caughtbeforeportswrite; correctedcontextviaread/applypatch.",
+    "Firstlegacyfixturegenerator importedLinuxStore/fcntl; nofixturewritten; pureL0oldserializer subsequentlygeneratedfixedfixture.",
+    "InitialRoot5mypytypeguards failed beforefirstnative; object/beforevalidator repair, actualown4mypyGREEN."
+  ],
+  "native_runs": 0
+}

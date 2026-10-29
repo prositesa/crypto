@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/unit/paper/test_gap_matching.py tests/unit/paper/test_gap_provenance.py tests/unit/paper/test_financial_root.py tests/unit/paper/test_financial_restart.py tests/unit/paper/test_financial_guard.py tests/unit/sim/test_venue_core.py::test_funding_owned_time_survives_native_snapshot_and_restore tests/unit/sim/test_venue_core.py::test_funding_regressed_owned_clock_refuses_before_any_native_money_change tests/unit/sim/test_venue_core.py::test_funding_time_rolls_back_with_all_native_state_and_same_id_can_retry
+........................................................................ [ 63%]
+..........................................                               [100%]
+114 passed in 286.46s (0:04:46)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T10:03:06.852491+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 109012, "steps": {"snapshot": {"exit": 0, "seconds": 15.9, "tail": "{\"files\": 1739, \"directories\": 169, \"skipped\": 0}", "files": 1739, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 288.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 114}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E15-PUBLIC-GENESIS-FIRST-B114-20261029: pytest-B

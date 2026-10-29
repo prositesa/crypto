@@ -1,0 +1,18 @@
+............F........                                                    [100%]
+================================== FAILURES ===================================
+___________ test_the_owner_documents_pass_the_check[register_chip] ____________
+
+check = 'register_chip'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ["claude_cli ...eck_note='')"] == []
+E         
+E         Left contains 2 more items, first extra item: "claude_cli CLAUDE_PRO: document ALLOWED, register TermsRecord(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, plan=<V... re-check dates', checked_utc=datetime.date(2026, 10, 15), recheck_on=(datetime.date(2026, 11, 12),), recheck_note='')"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[register_chip]
+1 failed, 20 passed, 47 deselected in 0.97s

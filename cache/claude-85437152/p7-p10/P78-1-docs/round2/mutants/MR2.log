@@ -1,0 +1,32 @@
+.F.......F...........                                                    [100%]
+================================== FAILURES ===================================
+___________ test_the_owner_documents_pass_the_check[aligned_clause] ___________
+
+check = 'aligned_clause'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['README.md:2...k_days` = 14'] == []
+E         
+E         Left contains one more item: 'README.md:220: Exit keys: `lockdown_violations` = 0, `auth_soak_days` = 14'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+_____________ test_the_owner_documents_pass_the_check[phase_row] ______________
+
+check = 'phase_row'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['README.md: ...h_soak_days`'] == []
+E         
+E         Left contains 2 more items, first extra item: 'README.md: | 7 | Claude provider | `lockdown_violations`'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[aligned_clause]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[phase_row]
+2 failed, 19 passed, 47 deselected in 1.00s

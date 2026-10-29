@@ -1,0 +1,18 @@
+............F........                                                    [100%]
+================================== FAILURES ===================================
+___________ test_the_owner_documents_pass_the_check[register_chip] ____________
+
+check = 'register_chip'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       assert ['agy_cli GEM...nverified.")'] == []
+E         
+E         Left contains 4 more items, first extra item: 'agy_cli GEMINI_FREE: document UNCLEAR, register TermsRecord(provider=<ProviderId.AGY_CLI: \'agy_cli\'>, plan=<VendorP...not the restriction\'s start. Current schema ignores enableTelemetry in settings.json; 1.3.5 behavior is unverified.")'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[register_chip]
+1 failed, 20 passed, 47 deselected in 0.97s

@@ -1,0 +1,18 @@
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+___________ test_the_owner_documents_pass_the_check[probe_wording] ____________
+
+check = 'probe_wording'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['AI_PROVIDER...tatus of eac'] == []
+E         
+E         Left contains one more item: 'AI_PROVIDERS.md: waits for a PRB-nn probe, a vendor reply or a recorded acceptance; the terms status of eac'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[probe_wording]
+1 failed, 20 passed, 47 deselected in 0.90s

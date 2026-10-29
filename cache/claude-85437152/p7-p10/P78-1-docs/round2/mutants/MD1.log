@@ -1,0 +1,18 @@
+........F............                                                    [100%]
+================================== FAILURES ===================================
+________________ test_the_owner_documents_pass_the_check[m80] _________________
+
+check = 'm80'
+
+    @pytest.mark.parametrize("check", sorted(CHECKS))
+    def test_the_owner_documents_pass_the_check(check: str) -> None:
+>       assert CHECKS[check](documents()) == []
+E       AssertionError: assert ['DEPLOYMENT_...09): UNAVAIL'] == []
+E         
+E         Left contains one more item: 'DEPLOYMENT_DESKTOP.md: Connected, Authentication Required, Unavailable or Error (M§80). Was (2026-10-09): UNAVAIL'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:521: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_owner_documents_pass_the_check[m80]
+1 failed, 20 passed, 47 deselected in 0.86s

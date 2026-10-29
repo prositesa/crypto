@@ -1,0 +1,43 @@
+{
+  "leg": "B",
+  "source_head": "78cc880528bad0ffae06383e46334fe2d1978bc2",
+  "source_files": 1739,
+  "ZIP": "7ae3326471db75841256c3675ec4034dc8874cc3c7db63817e9dc0e038cacd85",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 0,
+  "actual_passed": 114,
+  "outcomes": {
+    "passed": 114
+  },
+  "problems": [],
+  "source_archive_controls_before_after_held": true,
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-GENESIS-STREAM-REPAIR-SOURCE-20261029\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E15-PUBLIC-GENESIS-FIRST-B114-20261029",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/unit/paper/test_gap_matching.py",
+    "tests/unit/paper/test_gap_provenance.py",
+    "tests/unit/paper/test_financial_root.py",
+    "tests/unit/paper/test_financial_restart.py",
+    "tests/unit/paper/test_financial_guard.py",
+    "tests/unit/sim/test_venue_core.py::test_funding_owned_time_survives_native_snapshot_and_restore",
+    "tests/unit/sim/test_venue_core.py::test_funding_regressed_owned_clock_refuses_before_any_native_money_change",
+    "tests/unit/sim/test_venue_core.py::test_funding_time_rolls_back_with_all_native_state_and_same_id_can_retry"
+  ],
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-GENESIS-STREAM-REPAIR-SOURCE-20261029\\source\\.cache\\linux-gate\\P5-E15-PUBLIC-GENESIS-FIRST-B114-20261029\\run-0001\\summary.json",
+  "summary_sha256": "2346a81bdc7ae3d3d4707ee69ae6c000bcb3d529b1078f2648cfa62cd21817b3",
+  "raw_sha256": "e4b91f9973f18c381fa33efeeab0ad8572d11add2863bc4914048eade846adfb",
+  "whole_E15_or_native_PAPER_financial_restored": false
+}

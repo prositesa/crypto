@@ -10,6 +10,7 @@ from threading import Event
 import pytest
 
 from tests.unit.execution.test_journal_model import make_key, make_record
+from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -23,6 +24,13 @@ from trader_domain.clock import ManualClock
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.guard_wire import WriteRequest, decode
 from trader_domain.risk_records import plain_object
+
+BOUNDS = AcceptanceBounds(
+    clock_uncertainty_ns=500_000_000,
+    acceptance_margin_ns=1_000_000_000,
+    gate_timeout_ns=2_000_000_000,
+)
+"""Synthetic service bounds: the record's 9 s horizon and 3 s recvWindow leave a 2.5 s cutoff."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,7 +54,7 @@ def context_rig(tmp_path: Path, *, wrong_gate_hash: bool = False) -> Iterator[Co
         record = replace(
             original, gate_request_sha256="b" * 64 if wrong_gate_hash else original.request_hash
         )
-        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id)
+        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id, bounds=BOUNDS)
         yield ContextRig(runtime, runtime.journal, clock, record, source)
     finally:
         runtime.close()
@@ -96,7 +104,7 @@ def test_missing_and_created_dispatch_never_become_sendable_context(tmp_path: Pa
         assert row.sent_utc_ns is None
 
 
-@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
+@pytest.mark.parametrize("fault", ["boot", "horizon", "signing", "acceptance"])
 def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
     tmp_path: Path, fault: str
 ) -> None:
@@ -104,14 +112,20 @@ def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
         current.journal.reserve(current.record)
         current.journal.mark_sent(current.record.key)
         if fault == "boot":
-            source = StoreDispatchContexts(current.journal, boot_id="next-boot")
+            source = StoreDispatchContexts(current.journal, boot_id="next-boot", bounds=BOUNDS)
         elif fault == "horizon":
             current.clock.advance_ns(current.record.horizon_local_ns)
             source = current.source
-        else:
+        elif fault == "signing":
             # Signed now, it could still be accepted after the stored horizon.
             window = current.record.recv_window_ms * 1_000_000
             current.clock.advance_ns(current.record.horizon_local_ns - window)
+            source = current.source
+        else:
+            # The dispatcher's own last signing time: horizon - recvWindow - clock
+            # uncertainty - acceptance margin. The context ends there too.
+            _, latest_sign = send_window(current.record, BOUNDS)
+            current.clock.advance_ns(latest_sign)
             source = current.source
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
             asyncio.run(source.context(current.record.key, deadline_ns=10_000_000_000))
@@ -199,7 +213,9 @@ def test_committed_data_survives_reopen_but_a_new_boot_cannot_reuse_old_tx2(tmp_
             later.open_writer(
                 core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
             )
-            source = StoreDispatchContexts(later.journal, boot_id="new-native-owner-boot")
+            source = StoreDispatchContexts(
+                later.journal, boot_id="new-native-owner-boot", bounds=BOUNDS
+            )
             with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
                 asyncio.run(source.context(current.record.key, deadline_ns=1_000_000_000))
             row = later.journal.owner.call(

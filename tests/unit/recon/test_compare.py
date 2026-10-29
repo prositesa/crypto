@@ -1307,3 +1307,95 @@ def test_non_okx_missing_order_history_coverage_is_never_waived_by_old_dispatch(
     result = history_assessment(order, (first, replace(second, histories=histories)))
     assert result.state is recon.AbsenceHistoryState.UNKNOWN
     assert "UNKNOWN_HISTORY_COVERAGE" in result.reasons
+
+
+@pytest.mark.parametrize("discarded", ["superseded", "stale"])
+def test_rc12_discarded_order_does_not_shadow_eligible_same_financial_fact(discarded: str) -> None:
+    first = buffered(stream_order(event_ms=2000 if discarded == "superseded" else 2001))
+    eligible = buffered(stream_order(received=22 * NS))
+    duplicate = buffered(stream_order(received=22 * NS))
+    packet = stream_packet((duplicate, first, eligible))
+    limits = recon.BufferJoinLimits(100 * NS, NS // 2 if discarded == "stale" else 100 * NS)
+    result = recon.join_buffered_stream(packet, 22 * NS, limits)
+    assert result.orders[0].state is machine.OrderState.PARTIALLY_FILLED
+    assert result.orders[0].cumulative_quantity == D(1)
+    assert result.events == (first, duplicate, eligible)
+    discarded_code = (
+        recon.StreamJoinCode.SUPERSEDED
+        if discarded == "superseded"
+        else recon.StreamJoinCode.STALE_SOURCE
+    )
+    assert [note.code for note in result.notes[-3:]] == [
+        discarded_code,
+        recon.StreamJoinCode.NATIVE_UNRESOLVED,
+        recon.StreamJoinCode.DUPLICATE,
+    ]
+    assert result.unresolved
+    assert result.authoritative_orders == packet.orders
+    contributions = [row for row in result.reducer_effects if row.buffered is not None]
+    assert len(contributions) == 1
+    assert contributions[0].buffered == duplicate
+    quantities = [
+        effect.quantity
+        for row in contributions
+        for effect in row.order_effects
+        if effect.kind is machine.EffectKind.PROTECT_FILL
+    ]
+    assert quantities == [D(1)]
+
+
+@pytest.mark.parametrize("discarded", ["superseded", "stale"])
+def test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact(discarded: str) -> None:
+    own = algos.record()
+    query = algos.observation(own, observed=20 * NS)
+    assert query.result is not None
+    read = machine.ReadObservation(
+        own.scope, own.key, own.family, own.client_id, 20 * NS, query.result
+    )
+    native_stream = algos.observation(
+        own, AlgoStatus.TRIGGERING, source=machine.EvidenceSource.STREAM, observed=22 * NS
+    )
+    assert native_stream.event is not None
+    original = {name: getattr(native_stream.event, name) for name in ue.AlgoEvent.model_fields}
+    events = []
+    for event_ms, received in [
+        (2000 if discarded == "superseded" else 2001, 21 * NS),
+        (2001, 22 * NS),
+        (2001, 22 * NS),
+    ]:
+        stamp = EventStamp(
+            scope=own.scope,
+            received_mono_ns=received,
+            received_utc_ns=2100_000_000,
+            event_time_ms=event_ms,
+            transaction_time_ms=1990,
+        )
+        event = ue.AlgoEvent.model_validate({**original, "stamp": stamp}, strict=True)
+        events.append(buffered(event))
+    snapshot = recon.AlgoStreamSnapshot(own, read, stream_cut())
+    packet = recon.BufferedStreamInput(stream_epoch(), (), (snapshot,), (), tuple(reversed(events)))
+    limits = recon.BufferJoinLimits(100 * NS, NS // 2 if discarded == "stale" else 100 * NS)
+    result = recon.join_buffered_stream(packet, 22 * NS, limits)
+    seeded, _ = machine.apply_algo_evidence(own, query)
+    eligible_event = events[1].event
+    assert isinstance(eligible_event, ue.AlgoEvent)
+    expected, effects = machine.apply_algo_evidence(
+        seeded, replace(native_stream, event=eligible_event)
+    )
+    assert result.algos == (expected,)
+    assert result.authoritative_algos == (snapshot,)
+    assert result.events == tuple(events)
+    discarded_code = (
+        recon.StreamJoinCode.SUPERSEDED
+        if discarded == "superseded"
+        else recon.StreamJoinCode.STALE_SOURCE
+    )
+    assert [note.code for note in result.notes[-3:]] == [
+        discarded_code,
+        recon.StreamJoinCode.NATIVE_UNRESOLVED,
+        recon.StreamJoinCode.DUPLICATE,
+    ]
+    contributions = [row for row in result.reducer_effects if row.buffered is not None]
+    assert len(contributions) == 1
+    assert contributions[0].buffered == events[1]
+    assert contributions[0].algo_effects == effects

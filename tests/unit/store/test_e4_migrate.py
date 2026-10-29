@@ -43,6 +43,7 @@ CORE_TABLES = {
     "risk_state",
     "risk_reservation",
     "scenario_set",
+    "risk_publication",
 }
 
 
@@ -84,7 +85,7 @@ def test_actual_schema_is_strict_full_checksummed_and_idempotent(
         )
         assert all(row[5] == 1 for row in tables if row[1] in actual)
         assert first.database_name == database
-        assert first.version == (1 if database == "core.db" else 2)
+        assert first.version == (3 if database == "core.db" else 2)
     with Store(clock) as store:
         observed = observe_schema(store.open_reader(settings), clock)
         assert observed == first
@@ -127,6 +128,11 @@ def test_schema_mutation_is_refused_on_observation(
             writer.execute(
                 "UPDATE schema_migrations SET "  # noqa: S608 - identifiers are fixed source constants; values are bound
                 + ("version=999" if corruption == "newer" else "checksum='" + "0" * 64 + "'")
+                + (
+                    " WHERE version=(SELECT MAX(version) FROM schema_migrations)"
+                    if corruption == "newer"
+                    else ""
+                )
             )
         with pytest.raises(MigrationError):
             observe_schema(writer, clock)

@@ -476,3 +476,25 @@ def test_missing_admission_method_is_closed_before_profile_or_socket() -> None:
     )
     with pytest.raises(ClientRefusedError, match="SOFTWARE_LOCK_CLOSED"):
         asyncio.run(client.write(_request(), deadline_ns=1000000000))
+
+
+@pytest.mark.parametrize("variant", ["whitespace", "member_order", "escape"])
+def test_noncanonical_outer_reply_is_local_refusal_without_payload_echo(variant: str) -> None:
+    canonical = _reply()
+    if variant == "whitespace":
+        raw = b" " + canonical + b"\n"
+    elif variant == "member_order":
+        outer = json.loads(canonical)
+        raw = json.dumps(
+            dict(reversed(tuple(outer.items()))), separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+    else:
+        raw = canonical.replace(b"SYNTHETIC_E7_REQUEST", b"\\u0053YNTHETIC_E7_REQUEST")
+    # All variants are valid JSON with exactly the same native object. Refusal
+    # must therefore come from the canonical-byte contract, not a parse error.
+    assert json.loads(raw) == json.loads(canonical)
+    assert raw != canonical
+    assert decode_reply(canonical, "SYNTHETIC_E7_REQUEST").request_id == "SYNTHETIC_E7_REQUEST"
+    with pytest.raises(ProtocolRefusedError, match=r"^SBOX_REPLY_REFUSED$") as caught:
+        decode_reply(raw, "SYNTHETIC_E7_REQUEST")
+    assert caught.value.__context__ is None

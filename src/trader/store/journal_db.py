@@ -349,6 +349,45 @@ class DbJournal:
 
         self._io(apply)
 
+    def claim_sent(self, record: DispatchRecord) -> bool:
+        """Exclusive native TX2: only the actual committed CREATED row may hand off.
+
+        mark_sent remains the existing idempotent replay operation. This separate
+        CAS is the live dispatcher primitive: multiple owner facades/concurrent
+        callers share the same FULL transaction and at most one returns True.
+        """
+        checked = DispatchRecord.from_body(record.body())
+        text = key_text(checked.key)
+
+        def claim(writer: WriterConnection) -> bool:
+            require_full(writer)
+            with writer.transaction():
+                old = load_row(writer, DispatchRow, (text,), self.clock)
+                if old is None:
+                    raise JournalConflictError("DB_UNRESERVED_KEY")
+                expected = self._row(checked)
+                mutable = {
+                    "state",
+                    "outcome_class",
+                    "exchange_id",
+                    "reserved_utc_ns",
+                    "sent_utc_ns",
+                    "revision",
+                    "ts_utc_ns",
+                }
+                if _record(old) != checked or any(
+                    getattr(old, name) != value
+                    for name, value in vars(expected).items()
+                    if name not in mutable
+                ):
+                    raise JournalConflictError("DB_DISPATCH_ORIGINAL_CHANGED")
+                if old.state != "CREATED":
+                    return False
+                self.mark_sent_pending(writer, checked.key)
+                return True
+
+        return self._io(claim)
+
     def note_pending(
         self, writer: WriterConnection, key: DispatchKey, evidence: JournalEvidence
     ) -> bool:

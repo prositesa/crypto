@@ -147,6 +147,7 @@ def decode_reply(data: bytes, request_id: str) -> GateOutcome:
             and outer["v"] == _VERSION
             and outer["verb"] == _VERB
             and type(outer["payload"]) is dict
+            and canonical_bytes(outer) == data
         ):
             result = decode(GateOutcome, canonical_bytes(outer["payload"]))
     except (WireError, CanonicalJsonError, ValueError, TypeError, AttributeError):

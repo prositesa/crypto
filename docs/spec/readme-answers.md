@@ -1309,3 +1309,53 @@ original exchange/global Decimal codec and existing SQL schema are not widened.
 Only the current native PAPER order/fill row kinds are selected by the first
 implementation. Verified legacy unmarked rows retain their original codec and
 canonical effect hashes; an unknown version cannot receive fallback credit.
+
+
+## User 2026-10-29: approve 1x only for two shared synthetic OMS fixtures (31 cases)
+
+قال المستخدم بعد توضيح الأثر: «اعتمد الإعدادين للـ٣١ حالة (الموصى به)».
+يعتمد هذا القرار طلب رافعة١× فقط في الإعدادين الاصطناعيين المشتركين
+`native_fill_rig` و`native_sent_rig` في اختبارات OMS المالية، عبر الوسيط
+الاختياري `requested_leverage=1` في `handoff_rig`؛ يشمل ذلك٣١حالة
+من٢١تعريف اختبار موجود، مع بقاء كل التأكيدات والمعاملات كما هي.
+يبقى المسار الافتراضي `None` لبقية المستخدمين كما هو. لا يغيّر القرار
+أي إعداد إنتاجي أو حد رافعة أو كمية تداول أو حساب Risk أو متحقق أو صلاحية.
+هذا اعتماد لاحق يحل محل الرفض السابق لهذا النطاق المحدد فقط؛ تبقى نتيجة
+مهلة ARM الأصلية٥٤٠٠ثانية والرفض والمقترح الأصلي محفوظة، ولا تصبح ناجحة.
+المطلوب أولًا محاولة واحدة للعقدة الفاشلة على ARM بحد خارجي١٨٠ثانية
+يشمل التجهيز والتثبيت، ثم تأهيل المدخلات المتغيرة المطلوبة دون إعادة
+الحزم السليمة غير المتأثرة. لا قبول لمرحلة كاملة أو إعادة ARM57 من هذا القرار.
+
+
+## 2026-10-29 — Claude takes phases 7, 8, 9 and 10 to complete closure
+
+The user asked Claude (session 85437152): «شوف مرحله ٧ و ٨ وش انجز وايش باقي وكملها للنهايه الى الاغلاق
+التام بدون مشاكل», then «وخلص كمان مرحله ٩ و ١٠ بشكل كامل». This reactivates phases 7 (Claude provider),
+8 (Gemini provider), 9 (multi-AI routing and ensemble) and 10 (AI opportunity detection) for Claude,
+amending the 2026-10-28 row "Stop all work, then resume only Phases 5 and 6" for these four phases only;
+phases 5 and 6 stay with their current owner. Claude continues Codex's earlier work on these phases (main,
+codex/p9-ensemble = PR #31, the sync-wip snapshots), never discarding it. Nothing here waives the
+closure contract (full scope, authoritative gates, independent integrated review, verified merge,
+required deployment, current HANDOFF and memory), and it authorizes no LIVE trading. Real calls on his
+Claude or Google subscriptions, CLI downloads, sign-ins, RouterOS container steps and enabling Gemini
+stay his own acts, asked when they are reached.
+
+
+## 2026-10-29 — Phases 7-10: order, PR28 learning code, Phase 9 scope, his router steps
+
+Asked four questions (Claude 85437152), the user answered:
+1. Order: «أبني الحين، والإقفال الرسمي بعدين». Claude builds, gates, reviews and merges every part of
+   phases 7-10 that does not need phases 5/6 now; the formal phase exit of 7-10 waits until phases 5
+   and 6 close (M§84 order kept, no exception).
+2. PR #28 (Codex, phases 11-16, frozen since 2026-10-27): «أنقله في PR صغير منفصل». Claude takes the
+   learning foundations LE1/LE2 that phases 9 and 10 need (learn_stats, learn_records, learn_adapt and
+   their tests) into a small separate PR off main, without deleting or rewriting Codex's branch.
+3. Phase 9 scope: «كل المزودات». Phase 9 closes only with every provider of the brain plan wired into
+   routing and the ensemble: Codex, Claude, Gemini and also the B13/B14 waves (Grok, Copilot, Kimi and
+   the local model), each needing his sign-in. Codex's Phase 6 slice and any Grok work in the Phase 6
+   lane stay with their owner and are reused, not duplicated.
+4. His router and account steps: «موافق عليها كلها مقدماً». Approved in advance: downloading the
+   official CLI bundles (Claude about 251 MB; agy at its current release, about 59 MB, since 1.3.5 is no
+   longer served) and real calls on his subscription quota for the canary, the acceptance cycle and the
+   quota/model captures, and enabling Gemini for the discussion. RouterOS container commands (BR0-BR5)
+   and every sign-in remain acts he performs himself when Claude gives them to him.

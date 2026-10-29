@@ -205,6 +205,11 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
     ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
     ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls amend_order"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls cancel_order"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_leverage"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_margin_type"),
+    ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
     ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
     ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
@@ -414,10 +419,21 @@ def test_nothing_that_trades_is_granted() -> None:
         if grant.rule == "SCOPE-TRADE"
     }
     assert granted_trade == allowed
-    # E1 owns five port definitions; E8 owns five keyless builder definitions, no write calls.
+    # E1 owns five port definitions; E8 owns five keyless builder definitions.
+    # E11 adds the five exact token-first native dispatcher call grants.
     assert {
         (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
     } == {
+        ("src/trader/execution/dispatch.py", "calls amend_order"),
+        ("src/trader/execution/dispatch.py", "calls cancel_order"),
+        ("src/trader/execution/dispatch.py", "calls set_leverage"),
+        ("src/trader/execution/dispatch.py", "calls set_margin_type"),
+        ("src/trader/execution/dispatch.py", "calls submit_order"),
+        ("src/trader_domain/venue_ports.py", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "defines submit_order"),
         ("src/trader/adapters/binance/trade_face.py", "defines amend_order"),
         ("src/trader/adapters/binance/trade_face.py", "defines cancel_order"),
         ("src/trader/adapters/binance/trade_face.py", "defines set_leverage"),
@@ -433,11 +449,6 @@ def test_nothing_that_trades_is_granted() -> None:
         ("src/trader/adapters/sim/exchange.py", "defines set_leverage"),
         ("src/trader/adapters/sim/exchange.py", "defines set_margin_type"),
         ("src/trader/adapters/sim/exchange.py", "defines submit_order"),
-        ("src/trader_domain/venue_ports.py", "defines amend_order"),
-        ("src/trader_domain/venue_ports.py", "defines cancel_order"),
-        ("src/trader_domain/venue_ports.py", "defines set_leverage"),
-        ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
-        ("src/trader_domain/venue_ports.py", "defines submit_order"),
     }
 
 
@@ -536,7 +547,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 51
+    assert len(PHASE_5_GRANTS) == 56
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -621,6 +632,11 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
         ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
         ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls amend_order"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls cancel_order"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_leverage"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_margin_type"),
+        ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
         ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
         ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
@@ -1945,22 +1961,30 @@ _BUFFER_EVENT_TYPES: Final = (
     OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent,
     TradeLiteHint, ListenKeyExpired, StreamState
 )
-def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> None:
+def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> bool:
     event = buffered.event
+    previous_effects = len(join.reducer_effects)
     issue = _event_problem(join.packet, buffered, join.now, join.limits)
     if issue is not None:
         join.note(issue, buffered, None)
-    elif isinstance(event, OrderEvent):
+        return False
+    if isinstance(event, OrderEvent):
         _apply_buffered_order(join, buffered, event)
     elif isinstance(event, AlgoEvent):
         _apply_buffered_algo(join, buffered, event)
     else:
+        # These native partial/lifecycle payloads are retained, never converted to
+        # a fabricated complete VenuePosition/AccountState/fill or healthy cache.
         code = (
             StreamJoinCode.FULL_RESYNC
             if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))
             else StreamJoinCode.UNSUPPORTED_PROJECTION
         )
         join.note(code, buffered, None)
+        return True
+    # Stale/superseded observations have not handled a later eligible delivery.
+    # Native unresolved contributions still consume their identity exactly once.
+    return len(join.reducer_effects) > previous_effects
 """)
     imports = [
         (node, alias)
@@ -2770,6 +2794,81 @@ def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
     assert changed != source
     with pytest.raises(AssertionError):
         _assert_e8_face_context(changed)
+
+
+def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:
+    """Nine literal identities own exactly twelve existing pure-signing occurrences."""
+    expected = (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'", 1),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'", 2),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'", 3),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'", 1),
+    )
+    paths = {row[0] for row in expected}
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path in paths and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+
+
+def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:
+    """Independent literal pin and actual scanner counts; no general SafeBox exemption."""
+    assert PINNED_SB_SIGNING_STREAM == (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+    )
+    owned = pinned_safe_box_signing_stream_grants()
+    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_SB_SIGNING_STREAM
+    assert len(owned) == 9
+    assert all(sum(row is grant for grant in SB_GRANTS) == 1 for row in owned)
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    _assert_si4_signing_vocabulary_occurrences(scan_files(scan_scope_law, paths))
+
+
+@pytest.mark.parametrize(
+    "fault", ["copied-row", "foreign-path", "unpinned-row", "extra-http-call", "removed-literal"]
+)
+def test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:
+    """Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary."""
+    owned = pinned_safe_box_signing_stream_grants()
+    original = owned[1]
+    assert original.detail == "literal 'POST'"
+    if fault in {"copied-row", "foreign-path", "unpinned-row"}:
+        path = original.path if fault != "foreign-path" else "src/trader/other.py"
+        detail = original.detail if fault != "unpinned-row" else "literal 'UNPINNED'"
+        candidate = Grant(path, original.rule, detail, original.document, original.reason)
+        assert candidate is not original
+        assert pinned_safe_box_signing_stream_grants((candidate,)) == ()
+        return
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    target = "src/trader_safebox/sign/__init__.py"
+    text = (PROJECT_ROOT / target).read_text(encoding="utf-8")
+    if fault == "extra-http-call":
+        changed = text + '\nwriter.request("POST", "/orders")\n'
+    else:
+        changed = text.replace('"GET", "POST", "PUT", "DELETE"', '"GET", "PUT", "DELETE"', 1)
+    assert changed != text
+    findings = scan_files(scan_scope_law, [path for path in paths if path != PROJECT_ROOT / target])
+    findings += scan_scope_law(ast.parse(changed), target)
+    with pytest.raises(AssertionError):
+        _assert_si4_signing_vocabulary_occurrences(findings)
 
 
 # E10: independently literal-pinned DATA contexts, never a private stream capability.

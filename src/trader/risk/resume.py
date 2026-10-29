@@ -38,9 +38,10 @@ from trader.risk.memory_store import (
     AuditTapRefused,
     BookSnapshot,
     InvalidCommit,
-    MemoryRiskRepository,
+    NativeRiskRepository,
     PreparedStateEvents,
     StateEventsCommitted,
+    is_native_repository,
 )
 from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_book import RiskScope
@@ -345,7 +346,7 @@ class ResumeDriver:
 
     def __init__(
         self,
-        repository: MemoryRiskRepository,
+        repository: NativeRiskRepository,
         conditions: ResumeConditionSource,
         *,
         brain_delay: BrainDelaySource | None = None,
@@ -354,7 +355,7 @@ class ResumeDriver:
         journal: ResumeJournalSink | None = None,
         policy: RiskPolicy | None = None,
     ) -> None:
-        if type(repository) is not MemoryRiskRepository:
+        if not is_native_repository(repository):
             raise TypeError("the memory repository is required")
         if not isinstance(conditions, ResumeConditionSource):
             raise TypeError("the conditions are a ResumeConditionSource")

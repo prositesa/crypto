@@ -60,7 +60,7 @@ from trader_domain.quality_publication import (
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
-    from trader.risk.memory_store import MemoryRiskRepository, _Root
+    from trader.risk.memory_store import NativeRiskRepository, _Root
 
 
 @dataclass(frozen=True, slots=True)
@@ -302,12 +302,10 @@ def _market_blocked(owned: _OwnedMarket, family: _SourceFamily, key: tuple[str, 
 class OwnedMarketController:
     """One fixed native source controller constructed by the existing repository."""
 
-    def __init__(self, repository: "MemoryRiskRepository") -> None:
-        from trader.risk.memory_store import MemoryRiskRepository  # noqa: PLC0415 - same-root type cycle
+    def __init__(self, repository: "NativeRiskRepository") -> None:
+        from trader.risk.memory_store import is_native_repository  # noqa: PLC0415 - same-root type cycle
 
-        if type(repository) is not MemoryRiskRepository or hasattr(
-            repository, "_market_controller"
-        ):
+        if not is_native_repository(repository) or hasattr(repository, "_market_controller"):
             raise TypeError("the repository constructs its one fixed market controller")
         self._repository = repository
         self._owner: object | None = None

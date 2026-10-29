@@ -898,6 +898,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "no stream I/O.",
     ),
     Grant(
+        "src/trader/execution/oms.py",
+        "SCOPE-LATER",
+        "class OMS",
+        _PHASE_5 + " E11; M61; atomic order evidence, fills and durable effect producer",
+        "Exact OMS definition; existing single-writer Store and outbox only, "
+        "no effect execution, signing, network or trading-authority capability.",
+    ),
+    Grant(
         "src/trader/admin/audit/audit.py",
         "SCOPE-LATER",
         "class Audit",
@@ -984,12 +992,44 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "storage and calls.",
     ),
     Grant(
-        "src/trader/execution/oms.py",
-        "SCOPE-LATER",
-        "class OMS",
-        _PHASE_5 + " E11; M61; atomic order evidence, fills and durable effect producer",
-        "Exact OMS definition; existing single-writer Store and outbox only, "
-        "no effect execution, signing, network or trading-authority capability.",
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls amend_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls cancel_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls set_leverage",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls set_margin_type",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
+    ),
+    Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls submit_order",
+        _PHASE_5 + " E11; N2; AMEND5; real native one-shot TX2 dispatch",
+        "Exact token-first native port call only after original FULL CREATED-only claim; "
+        "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
     ),
     Grant(
         "src/trader/adapters/sim/exchange.py",

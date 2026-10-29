@@ -1,0 +1,16 @@
+{
+  "status": "CLOSED0",
+  "scope": "Independent source-only review of failed legacy-native negative witness repair",
+  "findings": [],
+  "source_sha256": "35a04ee84a7891fed22034851007158079645f5ae0780fd98fd2492616551bab",
+  "preimage_sha256": "baab560283f7cf98892e50fb2b090dec6fdc23dd38972f5d484ad0b0bb3c59e4",
+  "inverse_proof_sha256": "8d58dc52d46be898f0ecb337e5aa760ab1b4abbcbd70fca7cd9b9f4ba2030157",
+  "retained_owner_static_sha256": "3d359157a6a8a6c661eb7b64af601dfe6b17aa91d344f739f9169f971b31cb78",
+  "review": "Read complete diff: only ValidationError import, structured refusal helper and existing version1/2 negative function. Genuine full native V3 source/inputs remain equal and native source is asserted present before legacy paths. Capture and both from_bytes preserve original payload/canonical/hash construction. Exact11 first-boundary native-account diagnostics plus exact ValidationError and capture/payload/payload.decision roots replace the unreachable generic-message expectation; no blanket ValueError acceptance. Original legacy explicit native-input refusal remains in _Payload, reused by V2; no legacy codec or source modification.",
+  "retention": "Other10 test bodies and original11 names/20 parametrized cases remain as pinned inverse. New helper has only the changed negative test as caller. Actually passed unchanged cases need no repetition solely for this test delta; unexecuted cases receive no PASS credit. Root handles changed failed2 and unexecuted scope.",
+  "checks_run_by_reviewer": 0,
+  "functional_runs_by_reviewer": 0,
+  "native_runs_by_reviewer": 0,
+  "product_git_handoff_edits": 0,
+  "phase_acceptance": false
+}

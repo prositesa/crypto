@@ -2898,7 +2898,6 @@ class _ProtectionCheck(_Check):
             )
         )
         self._fences(phi, next_payment)
-        self._fast_day()
 
 
 class _MinimumCheck(_Check):

@@ -1,0 +1,132 @@
+{
+  "qualification": "HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "steps": [
+    {
+      "step": "whole-strict-from-v2",
+      "status": "RETAINED_ALL_OTHER1330_INPUTS_EXACT_PLUS_CHANGED_TEST_LOCAL_STRICT_PASS"
+    },
+    {
+      "step": "basic-four-and-first-context",
+      "status": "RETAINED_FIVE_VALID_CONTROLS_NOT_REEXECUTED"
+    }
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "2"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "0"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "4"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "True"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "'3'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'context'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'release'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'record'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+      "params": {
+        "mode": "'pending'"
+      },
+      "status": "FAIL"
+    }
+  ],
+  "native_only_required_unrun": [
+    "test_actual_reader_captures_one_native_full_store_cut"
+  ],
+  "root_native_fixture_note": "Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.",
+  "retained_controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+      "params": {},
+      "status": "PASS"
+    }
+  ],
+  "qualified_negative_witness_static_sha256": "3d359157a6a8a6c661eb7b64af601dfe6b17aa91d344f739f9169f971b31cb78",
+  "status": "FAILED_OR_REFUSED_FAIL_FAST_NO_NATIVE_RELEASE",
+  "error_type": "ReservationInputError",
+  "error": "invalid identity or evidence text",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-joint-host-preflight-v4\\run_preflight.py\", line 109, in <module>\n    returned = fn(**kwargs)\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py\", line 454, in test_native_h1_pending_overlap_charges_max_im_and_whole_h_once\n    source, retained, first = pending_native_source(\n                              ~~~~~~~~~~~~~~~~~~~~~^\n        partial=mode == \"partial\", unknown=mode == \"unknown\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py\", line 184, in pending_native_source\n    binding = OrderBinding(RiskBook.PAPER, spec.original.key, accepted.order_id, request.client_id)\n  File \"<string>\", line 7, in __init__\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader_domain\\risk_reservations.py\", line 101, in __post_init__\n    _validate_binding(self)\n    ~~~~~~~~~~~~~~~~~^^^^^^\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader_domain\\risk_reservations.py\", line 350, in _validate_binding\n    _text(value.trade_ref, _TRADE)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader_domain\\risk_reservations.py\", line 281, in _text\n    raise ReservationInputError(\"invalid identity or evidence text\") from None\ntrader_domain.risk_reservations.ReservationInputError: invalid identity or evidence text\n",
+  "source_identity_held": true,
+  "changed_sources": [],
+  "passed_controls": 10
+}

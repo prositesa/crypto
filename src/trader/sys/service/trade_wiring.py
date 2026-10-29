@@ -9,6 +9,7 @@ an empty ownership map. No ID spelling is used as ownership evidence.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from trader.execution.intake import OccupiedInstruments
@@ -29,6 +30,7 @@ from trader_domain.guard_wire import decode as decode_write
 from trader_domain.risk_book import BookTerms
 from trader_domain.risk_intent import NEW_TRADE, IntentOrigin, TradeIntent, parse_intent_json
 from trader_domain.risk_records import canonical_json
+from trader_domain.risk_reservations import ReservationPhase
 from trader_domain.risk_state import StateStatus
 from trader_domain.venues import InstrumentKey
 
@@ -229,8 +231,90 @@ def _order_origin(
     return owner
 
 
+def _closed_trades(
+    snapshot: OwnershipSnapshot, trades: dict[str, TradeRow], lineage: dict[str, IntentOrigin]
+) -> dict[str, int]:
+    """Keep the actual past flat proof after a later position replaces that row."""
+    sequences = dict(snapshot.trade_sequences)
+    _require(
+        value=len(sequences) == len(snapshot.trade_sequences) and set(sequences) == set(trades),
+        reason="OWNERSHIP_TRADE_AUDIT_INVENTORY_CHANGED",
+    )
+    current = {_key(row): row for row in snapshot.positions}
+    result = {}
+    for trade in snapshot.trades:
+        if (
+            TradeState(trade.state) is not TradeState.CLOSED
+            or trade.opened_qty <= 0
+            or trade.closed_qty != trade.opened_qty
+            or trade.trade_id not in lineage
+            or trade.closed_utc_ns is None
+            or not trade.opened_utc_ns <= trade.closed_utc_ns <= snapshot.observed_utc_ns
+        ):
+            continue
+        position = current.get(_key(trade))
+        if position is None or position.ts_utc_ns > snapshot.observed_utc_ns:
+            continue  # A missing current row is never evidence of a flat listing.
+        entry_units = sum(
+            (Fraction(leg.qty) for leg in snapshot.trade_legs
+             if leg.trade_id == trade.trade_id and leg.kind == "ENTRY"), Fraction(0)
+        )
+        if entry_units <= 0 or entry_units > Fraction(trade.opened_qty):
+            continue
+        witnessed = [
+            observed.audit_sequence for observed in snapshot.position_history
+            if _key(observed.row) == _key(trade)
+            and observed.row.family is trade.family
+            and observed.row.margin_asset == trade.margin_asset
+            and observed.row.signed_qty == 0
+            and observed.audit_sequence > sequences[trade.trade_id]
+            and trade.closed_utc_ns <= observed.row.ts_utc_ns <= snapshot.observed_utc_ns
+        ]
+        if witnessed:
+            result[trade.trade_id] = max(witnessed)
+    return result
+
+
+def _closed_orders(
+    snapshot: OwnershipSnapshot,
+    intents: dict[str, TradeIntent],
+    systems: dict[str, DispatchRecord],
+    closed: dict[str, int],
+) -> set[str]:
+    sequences = dict(snapshot.order_sequences)
+    _require(
+        value=len(sequences) == len(snapshot.order_sequences)
+        and set(sequences) == {row.client_id for row in snapshot.orders},
+        reason="OWNERSHIP_ORDER_AUDIT_INVENTORY_CHANGED",
+    )
+    result = set()
+    for row in snapshot.orders:
+        if _working(row) or row.cum_qty <= 0:
+            continue
+        if row.origin == GateOrigin.SYSTEM.value:
+            parent = systems[row.client_id].trade_id
+            parents = set() if parent is None else {parent}
+        elif intents[row.intent_id].trade_ref != NEW_TRADE:
+            parents = {intents[row.intent_id].trade_ref}
+        else:
+            legs = [leg for leg in snapshot.trade_legs if leg.client_id == row.client_id]
+            if (
+                not legs
+                or any(leg.kind != "ENTRY" or leg.qty <= 0 for leg in legs)
+                or sum((Fraction(leg.qty) for leg in legs), Fraction(0)) != Fraction(row.cum_qty)
+            ):
+                continue
+            parents = {leg.trade_id for leg in legs}
+        if parents and all(closed.get(parent, 0) > sequences[row.client_id] for parent in parents):
+            result.add(row.client_id)
+    return result
+
+
 def _owners(snapshot: OwnershipSnapshot, ledger: ReservationLedger) -> OccupiedInstruments:
     intents, trades, lineage, systems = _provenance(snapshot)
+    closed_trades = _closed_trades(snapshot, trades, lineage)
+    closed_orders = _closed_orders(snapshot, intents, systems, closed_trades)
+    orders = {row.client_id: row for row in snapshot.orders}
 
     owners: dict[InstrumentKey, IntentOrigin] = {}
     native_items = {item.spec.original.reservation_id: item for item in ledger.items}
@@ -254,12 +338,23 @@ def _owners(snapshot: OwnershipSnapshot, ledger: ReservationLedger) -> OccupiedI
             reason="OWNERSHIP_RESERVATION_INTENT_MISSING_OR_FOREIGN",
         )
         intent = _present(intent, "OWNERSHIP_NATIVE_INTENT_MISSING")
-        # Filled exposure stays occupied even if an unfilled remainder was released.
-        if item.retained_units > 0 or item.known_filled_units > 0:
+        # Only a fully terminal, conflict-free historical fill can use the later
+        # audited close/flat proof. The native ledger/tombstone is never changed.
+        bound = orders.get(item.binding.client_order_id) if item.binding is not None else None
+        historical = (
+            item.phase is ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+            and not item.conflicts
+            and item.unfilled_units == 0
+            and bound is not None
+            and bound.client_id in closed_orders
+            and bound.reservation_id == original.reservation_id
+            and Fraction(bound.cum_qty) == item.known_filled_units
+        )
+        if (item.retained_units > 0 or item.known_filled_units > 0) and not historical:
             _add(owners, original.key, _intent_origin(intent, trades, lineage))
 
     for row in snapshot.orders:
-        if _working(row) or row.cum_qty > 0:
+        if _working(row) or (row.cum_qty > 0 and row.client_id not in closed_orders):
             _add(owners, _key(row), _order_origin(row, intents, trades, lineage, systems))
 
     for trade in snapshot.trades:
@@ -268,7 +363,11 @@ def _owners(snapshot: OwnershipSnapshot, ledger: ReservationLedger) -> OccupiedI
             value=0 <= trade.closed_qty <= trade.opened_qty,
             reason="OWNERSHIP_TRADE_QUANTITY_REFUSED",
         )
-        if state is not TradeState.CLOSED or trade.closed_qty < trade.opened_qty:
+        if (
+            state is not TradeState.CLOSED
+            or trade.closed_qty < trade.opened_qty
+            or trade.trade_id not in closed_trades
+        ):
             owner = lineage.get(trade.trade_id)
             _require(value=owner is not None, reason="OWNERSHIP_OPEN_TRADE_ORIGIN_MISSING")
             owner = _present(owner, "OWNERSHIP_NATIVE_ORIGIN_MISSING")

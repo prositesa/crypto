@@ -19,7 +19,7 @@ ready = json.loads((evidence / ready_name).read_text(encoding="utf-8"))
 source = archive / "source"
 pins = manifest["files"]
 selectors = ready["selectors"]
-assert selectors == ["tests/architecture"]
+assert type(selectors) is list and selectors and all(type(item) is str for item in selectors)
 assert ready["native_runs"] == 0
 assert manifest["head"] == ready["head"]
 assert manifest["archive_sha256"] == ready["archive_sha256"]
@@ -54,9 +54,10 @@ for target in (source / "tests").rglob("*.py"):
                 continue
             assert "request" not in values, (str(target), node.name)
 for selection in selectors:
-    target = source / selection
-    assert target.is_dir() and not selection.startswith("-"), selection
-    for test_file in target.rglob("test_*.py"):
+    target = source / selection.split("::", 1)[0]
+    assert target.exists() and not selection.startswith("-"), selection
+    test_files = target.rglob("test_*.py") if target.is_dir() else (target,)
+    for test_file in test_files:
         ast.parse(test_file.read_text(encoding="utf-8"))
 out = archive / label
 assert not out.exists(), str(out)

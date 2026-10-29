@@ -1,0 +1,52 @@
+{
+ "label": "P6-RUNNER-OUTPUT-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/brain/test_attest_output.py::test_sealed_sections_and_digests_match_the_call_output"
+ ],
+ "started_utc": "2026-10-29T19:40:05.727615+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 107484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.4,
+   "tail": "{\"files\": 1577, \"directories\": 161, \"skipped\": 0}",
+   "files": 1577,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 21.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 120
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_attest_output.py::test_sealed_sections_and_digests_match_the_call_output",
+      "kind": "failed",
+      "fingerprint": "ec89520f03457d00f90534c2a95aa3a0121e22f9205d9fd39c64a0c5cb990d73",
+      "lines": [
+       "E           trader_harness.supervisor.attest_output.AttestOutputError: handoff is not the sealed output"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

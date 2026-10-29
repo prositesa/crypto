@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "scope": "first static check of independent runner CallOutput mirror; no native test or acceptance",
+  "ruff": {
+    "exit": 1,
+    "findings": [
+      "test_attest_output.py:53 line length 117 > 100",
+      "test_attest_output.py:101 boolean positional argument"
+    ]
+  },
+  "mypy": {
+    "exit": 1,
+    "findings": [
+      "attest_client CallKind import needed explicit re-export form at test lines 67 and 68"
+    ]
+  },
+  "repair": "format the conditional, use keyword attested/answer_sha256, and re-export CallKind as CallKind; no contract or assertion change",
+  "pr48_architecture": {
+    "A": "1235 PASS",
+    "B_original": "interrupted at 23 percent by the 600 second combined launcher timeout",
+    "B_continued": "1235 PASS in 377.22 seconds",
+    "source": "5f02bff5666edfa167155117b585a30972654285",
+    "archive_sha256": "785308b4f652ea2912b97251becf55f1f3a893851b1bc918a46e04f7755f74fb"
+  }
+}

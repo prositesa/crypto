@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_attest_output.py tests/unit/brain/test_attest_client.py tests/unit/brain/test_runner.py tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+...............F........................................................ [ 59%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+____________ test_sealed_sections_and_digests_match_the_call_output ____________
+
+    def test_sealed_sections_and_digests_match_the_call_output() -> None:
+        value = output()
+        descriptor = seal_output(b"out", b" errs")
+        try:
+>           stdout, stderr = read_sealed(descriptor, value.stdout_bytes, value.stderr_bytes)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_attest_output.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_harness/supervisor/attest_output.py:320: in read_sealed
+    _check_sealed(descriptor, stdout_bytes + stderr_bytes)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+descriptor = 12, size = 7
+
+    def _check_sealed(descriptor: int, size: int) -> None:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_size != size:
+>           raise AttestOutputError("handoff is not the sealed output")
+E           trader_harness.supervisor.attest_output.AttestOutputError: handoff is not the sealed output
+
+src/trader_harness/supervisor/attest_output.py:306: AttestOutputError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_attest_output.py::test_sealed_sections_and_digests_match_the_call_output
+1 failed, 120 passed in 19.69s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T19:40:05.727615+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 107484, "steps": {"snapshot": {"exit": 0, "seconds": 18.4, "tail": "{\"files\": 1577, \"directories\": 161, \"skipped\": 0}", "files": 1577, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 21.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 120}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_attest_output.py::test_sealed_sections_and_digests_match_the_call_output", "kind": "failed", "fingerprint": "ec89520f03457d00f90534c2a95aa3a0121e22f9205d9fd39c64a0c5cb990d73", "lines": ["E           trader_harness.supervisor.attest_output.AttestOutputError: handoff is not the sealed output"]}], "skips": {}}}}}

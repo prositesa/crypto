@@ -1,0 +1,59 @@
+{
+  "head": "cf392a11f70ccb5f878c2f87557748a3e440a536",
+  "archive_sha256": "581eeba0f7ab538c0e8e7cbc2e40ab9ac51eb5b9c95d0c098657e1589aa3764b",
+  "file_count": 1631,
+  "label": "P7-INTEGRATED-ARCH-cf392",
+  "selectors": [
+    "tests/architecture",
+    "tests/unit/brain/test_provider_doc_alignment.py"
+  ],
+  "before": [],
+  "acceptance": "A focused integration check only; no full PR/phase acceptance",
+  "exit": 0,
+  "seconds": 397.24960379995173,
+  "after": [],
+  "summaries": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261029\\source-cf392a11f\\.cache\\linux-gate\\P7-INTEGRATED-ARCH-cf392\\run-0001\\summary.json"
+  ],
+  "summary": {
+    "label": "P7-INTEGRATED-ARCH-cf392",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-29T19:27:12.615145+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 142060,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.2,
+        "tail": "{\"files\": 1631, \"directories\": 164, \"skipped\": 0}",
+        "files": 1631,
+        "directories": 164,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 367.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1303
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "408211912aa3836b7fd91edf23819042d9e4852f886e8d858286636a21eb3afa",
+  "qualified": true
+}

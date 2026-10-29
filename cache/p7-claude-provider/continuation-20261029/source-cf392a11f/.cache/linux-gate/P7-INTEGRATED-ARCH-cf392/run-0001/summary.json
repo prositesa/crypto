@@ -1,0 +1,39 @@
+{
+ "label": "P7-INTEGRATED-ARCH-cf392",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-29T19:27:12.615145+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142060,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.2,
+   "tail": "{\"files\": 1631, \"directories\": 164, \"skipped\": 0}",
+   "files": 1631,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 367.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1303
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

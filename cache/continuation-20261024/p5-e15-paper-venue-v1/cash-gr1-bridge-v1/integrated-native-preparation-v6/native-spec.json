@@ -1,0 +1,48 @@
+{
+  "status": "PREPARED_ONLY_D5_FAILED_A2_THEN_FIRST_B114_NATIVE0",
+  "labels": {
+    "A": "P5-E15-PUBLIC-GENESIS-FAILED2-A-20261029",
+    "B": "P5-E15-PUBLIC-GENESIS-FIRST-B114-20261029"
+  },
+  "selectors_by_leg": {
+    "A": [
+      "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen"
+    ],
+    "B": [
+      "tests/unit/paper/test_gap_matching.py",
+      "tests/unit/paper/test_gap_provenance.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/sim/test_venue_core.py::test_funding_owned_time_survives_native_snapshot_and_restore",
+      "tests/unit/sim/test_venue_core.py::test_funding_regressed_owned_clock_refuses_before_any_native_money_change",
+      "tests/unit/sim/test_venue_core.py::test_funding_time_rolls_back_with_all_native_state_and_same_id_can_retry"
+    ]
+  },
+  "expected_passed_by_leg": {
+    "A": 2,
+    "B": 114
+  },
+  "A_components": {
+    "actual_D5_failed_architecture1": 1,
+    "actual_D5_failed_pooled4031": 1
+  },
+  "B_components": {
+    "FIRST_gap": 56,
+    "FIRST_financial": 54,
+    "FIRST_Root_time": 4
+  },
+  "failure_ID_mapping": {
+    "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen"
+  },
+  "retained_A149_components": {
+    "prior_input_qualified_A101": 101,
+    "D5_actual_passed48": 48
+  },
+  "fail_fast": true,
+  "no_B_if_any_A_problem": true,
+  "no_old_passed48_or_prior101_replay": true,
+  "whole_E15_or_native_PAPER_financial_restored": false
+}

@@ -1,0 +1,65 @@
+{
+  "status": "GREEN_STATIC3_CHANGED2",
+  "pins": {
+    "tests/architecture/test_tripwires.py": "c107e4acfae681a71211bdee844c7a6f71e14f1fcbd32b71efd8dde83a111392",
+    "tests/unit/paper/test_financial_root.py": "22a74975c587c13f1659cbe99fa9567e07581f570dcb91314bea31e8291f2efb"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/paper/test_financial_root.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/paper/test_financial_root.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\failed2-genesis-and-stream-identity-repair-v1\\mypy-cache",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/paper/test_financial_root.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "native": 0
+}

@@ -1,0 +1,48 @@
+{
+  "status": "ACTUAL_R7_A1_STRICT_PASS_FIRST_B61_PENDING_TERMINAL",
+  "source_head": "79cb9423cb836811a64306ff34224e4c48f0026f",
+  "A": {
+    "exit": 0,
+    "timed_out": false,
+    "summary": {
+      "started_utc": "2026-10-29T09:42:07.672148+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 132876,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 44.5,
+          "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}",
+          "files": 1705,
+          "directories": 168,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.7,
+          "tail": ""
+        },
+        "pytest-A": {
+          "exit": 0,
+          "seconds": 51.1,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 1
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "log_sha256": "550abe3859425cb8ed6992705ce827b20465a84f4e24603a828d05a43b8818fe"
+  },
+  "B_log_exists": true,
+  "authoritative_whole_gate_or_phase_acceptance": false,
+  "source_qualified_retention": "ActualR5A59+R6filledPASS+currentR7metadataPASS cover61Acurrentcaseinputs, notonefreshwholeA61run andnotwholegate; originalwholeREDs retained.",
+  "final_source_control_and_external_scope_after_campaign_pending": true
+}

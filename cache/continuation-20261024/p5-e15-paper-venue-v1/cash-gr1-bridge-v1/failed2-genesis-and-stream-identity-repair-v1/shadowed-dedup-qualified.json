@@ -1,0 +1,53 @@
+{
+  "status": "EXACT_EARLIER_SHADOWED_DUPLICATE_REMOVAL_NO_COLLECTION_OR_ASSERTION_LOSS",
+  "source_before_sha256": "af3d4d481611004ee5bce3a874b7bb6fcb78f40dd6184392a8fff952bb1e54f6",
+  "source_after_sha256": "fa90dcf16a63be717a949c03fc5efc9adee8d8beb03e21f49f66a89d53b3a3d0",
+  "deleted_only_earlier_defs": [
+    {
+      "name": "test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion",
+      "start": 2846,
+      "end": 2875,
+      "bytes": "@pytest.mark.parametrize(\n    \"fault\", [\"copied-row\", \"foreign-path\", \"unpinned-row\", \"extra-http-call\", \"removed-literal\"]\n)\ndef test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:\n    \"\"\"Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary.\"\"\"\n    owned = pinned_safe_box_signing_stream_grants()\n    original = owned[1]\n    assert original.detail == \"literal 'POST'\"\n    if fault in {\"copied-row\", \"foreign-path\", \"unpinned-row\"}:\n        path = original.path if fault != \"foreign-path\" else \"src/trader/other.py\"\n        detail = original.detail if fault != \"unpinned-row\" else \"literal 'UNPINNED'\"\n        candidate = Grant(path, original.rule, detail, original.document, original.reason)\n        assert candidate is not original\n        assert pinned_safe_box_signing_stream_grants((candidate,)) == ()\n        return\n    paths = sorted({PROJECT_ROOT / row.path for row in owned})\n    target = \"src/trader_safebox/sign/__init__.py\"\n    text = (PROJECT_ROOT / target).read_text(encoding=\"utf-8\")\n    if fault == \"extra-http-call\":\n        changed = text + '\\nwriter.request(\"POST\", \"/orders\")\\n'\n    else:\n        changed = text.replace('\"GET\", \"POST\", \"PUT\", \"DELETE\"', '\"GET\", \"PUT\", \"DELETE\"', 1)\n    assert changed != text\n    findings = scan_files(scan_scope_law, [path for path in paths if path != PROJECT_ROOT / target])\n    findings += scan_scope_law(ast.parse(changed), target)\n    with pytest.raises(AssertionError):\n        _assert_si4_signing_vocabulary_occurrences(findings)\n\n\n",
+      "later_AST_sha256": "c9b780e25d48850b10ca33c1a3759e4991ff49f5bf9a8cc51909fe2ee36526ed"
+    },
+    {
+      "name": "test_si4_signing_vocabulary_has_exact_identity_and_occurrences",
+      "start": 2825,
+      "end": 2846,
+      "bytes": "def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:\n    \"\"\"Independent literal pin and actual scanner counts; no general SafeBox exemption.\"\"\"\n    assert PINNED_SB_SIGNING_STREAM == (\n        (\"src/trader_safebox/sign/__init__.py\", \"SCOPE-STREAM\", \"literal 'DELETE'\"),\n        (\"src/trader_safebox/sign/__init__.py\", \"SCOPE-STREAM\", \"literal 'POST'\"),\n        (\"src/trader_safebox/sign/__init__.py\", \"SCOPE-STREAM\", \"literal 'PUT'\"),\n        (\"src/trader_safebox/sign/bybit.py\", \"SCOPE-STREAM\", \"literal 'POST'\"),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/derivatives/api/v3/'\"),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/auth/v1/'\"),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/history/v3/'\"),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/auth/v1'\"),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/history/v3'\"),\n    )\n    owned = pinned_safe_box_signing_stream_grants()\n    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_SB_SIGNING_STREAM\n    assert len(owned) == 9\n    assert all(sum(row is grant for grant in SB_GRANTS) == 1 for row in owned)\n    paths = sorted({PROJECT_ROOT / row.path for row in owned})\n    _assert_si4_signing_vocabulary_occurrences(scan_files(scan_scope_law, paths))\n\n\n",
+      "later_AST_sha256": "1245b70e77eb4115c97edf8232166e723bd4f690e9d016041756c13c38696a84"
+    },
+    {
+      "name": "_assert_si4_signing_vocabulary_occurrences",
+      "start": 2800,
+      "end": 2825,
+      "bytes": "def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:\n    \"\"\"Nine literal identities own exactly twelve existing pure-signing occurrences.\"\"\"\n    expected = (\n        (\"src/trader_safebox/sign/__init__.py\", \"SCOPE-STREAM\", \"literal 'DELETE'\", 1),\n        (\"src/trader_safebox/sign/__init__.py\", \"SCOPE-STREAM\", \"literal 'POST'\", 1),\n        (\"src/trader_safebox/sign/__init__.py\", \"SCOPE-STREAM\", \"literal 'PUT'\", 1),\n        (\"src/trader_safebox/sign/bybit.py\", \"SCOPE-STREAM\", \"literal 'POST'\", 2),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/derivatives/api/v3/'\", 1),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/auth/v1/'\", 1),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/history/v3/'\", 3),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/auth/v1'\", 1),\n        (\"src/trader_safebox/sign/kraken.py\", \"SCOPE-STREAM\", \"literal '/api/history/v3'\", 1),\n    )\n    paths = {row[0] for row in expected}\n    actual = sorted(\n        (finding.path, finding.rule, finding.detail)\n        for finding in findings\n        if finding.path in paths and finding.rule == \"SCOPE-STREAM\"\n    )\n    wanted = sorted(\n        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)\n    )\n    assert actual == wanted\n\n\n",
+      "later_AST_sha256": "be868a5919b65ced9792da1ca4139ba7302b9868c89bee3a08f9802f8b647598"
+    }
+  ],
+  "later_effective_bytes_decorators_names_held": true,
+  "literal_collected_cases": {
+    "test_si4_signing_vocabulary_has_exact_identity_and_occurrences": 1,
+    "test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion": 5
+  },
+  "historical_occurrence_counts": {
+    "622e4683e9284df74fc5a63fa968065b5935c3e9": {
+      "_assert_si4_signing_vocabulary_occurrences": 1,
+      "test_si4_signing_vocabulary_has_exact_identity_and_occurrences": 1,
+      "test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion": 1
+    },
+    "b54452fe21b4d6d2d02866ceb1d66220d6d4a5ed": {
+      "_assert_si4_signing_vocabulary_occurrences": 1,
+      "test_si4_signing_vocabulary_has_exact_identity_and_occurrences": 1,
+      "test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion": 1
+    },
+    "38ca8a9738ef0254f89df83613deb80677cd533f": {
+      "_assert_si4_signing_vocabulary_occurrences": 2,
+      "test_si4_signing_vocabulary_has_exact_identity_and_occurrences": 2,
+      "test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion": 2
+    }
+  },
+  "all_grants_product_rules_changed": false,
+  "new_native_selectors": 0,
+  "native": 0
+}

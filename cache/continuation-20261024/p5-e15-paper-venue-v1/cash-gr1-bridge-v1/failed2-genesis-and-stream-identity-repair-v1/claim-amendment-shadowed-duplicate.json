@@ -1,0 +1,14 @@
+{
+  "status": "PRE_EDIT_AMENDMENT_SAME_CLAIMED_TEST_PATH_ONLY",
+  "owner": "ROOT/si2_acceptance_audit",
+  "parent_claim_sha256": "975036d471bee831254d0efd329d3f4f6c46313b40a9c4be0511f2ba14f7184f",
+  "path": "tests/architecture/test_tripwires.py",
+  "actual_static_refusal_sha256": "7ad1b5256ba66772263fd0e9e8c73f489aaa72f300afdf1e9b22884ba7120212",
+  "new_change": "Remove only earlier shadowed byte-identical SI4 vocabulary helper and two test definitions; retain later effective definitions byte exact, all literal cases/asserts/grants and effective collection identical. No new selector/grant/waiver/rule.",
+  "duplicate_names": [
+    "_assert_si4_signing_vocabulary_occurrences",
+    "test_si4_signing_vocabulary_has_exact_identity_and_occurrences",
+    "test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion"
+  ],
+  "native": 0
+}

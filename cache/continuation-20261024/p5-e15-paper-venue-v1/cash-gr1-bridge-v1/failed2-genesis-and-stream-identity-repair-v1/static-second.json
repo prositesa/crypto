@@ -1,0 +1,47 @@
+{
+  "status": "RED_STATIC_PRESERVED_STOP",
+  "pins": {
+    "tests/architecture/test_tripwires.py": "fa90dcf16a63be717a949c03fc5efc9adee8d8beb03e21f49f66a89d53b3a3d0",
+    "tests/unit/paper/test_financial_root.py": "22a74975c587c13f1659cbe99fa9567e07581f570dcb91314bea31e8291f2efb"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/paper/test_financial_root.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/paper/test_financial_root.py"
+      ],
+      "exit": 1,
+      "stdout": "unformatted: File would be reformatted\n    --> tests\\architecture\\test_tripwires.py:2996:1\n     |\n2995 |         _assert_e10_sim_expiry_data_context(exchange, script)\n2996 +\n2997 +\n2998 | def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:\n     |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "native": 0
+}

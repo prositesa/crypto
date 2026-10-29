@@ -1,0 +1,72 @@
+{
+  "status": "GREEN_LITERAL_SELECTORS_RESERVED_NAMES_CURRENT_FROZEN_SOURCE",
+  "source_head": "78cc880528bad0ffae06383e46334fe2d1978bc2",
+  "cases": [
+    {
+      "leg": "A",
+      "selector": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "cases": 1,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+      "cases": 1,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/paper/test_gap_matching.py",
+      "cases": 36,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/paper/test_gap_provenance.py",
+      "cases": 20,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/paper/test_financial_root.py",
+      "cases": 8,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/paper/test_financial_restart.py",
+      "cases": 12,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/paper/test_financial_guard.py",
+      "cases": 34,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/sim/test_venue_core.py::test_funding_owned_time_survives_native_snapshot_and_restore",
+      "cases": 2,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/sim/test_venue_core.py::test_funding_regressed_owned_clock_refuses_before_any_native_money_change",
+      "cases": 1,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/sim/test_venue_core.py::test_funding_time_rolls_back_with_all_native_state_and_same_id_can_retry",
+      "cases": 1,
+      "literal_param_and_function_AST_inputs_held_except_exact_failed_case_GENESIS_call": true
+    }
+  ],
+  "expected_by_leg": {
+    "A": 2,
+    "B": 114
+  },
+  "count_basis": "Current literal selectors/params AST verified against prior frozen D5 exact count proof; entire old parameter/decorator AST unchanged under source781ca417",
+  "native": 0
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PURE_DATA_FIXTURE_REFUSAL_BEFORE_UNEXECUTED_REFUSAL_AND_SETTINGS_NEGATIVE_CONTROLS",
+  "exit": 1,
+  "exception": "AttributeError",
+  "message": "RefusingPool object has no attribute asset",
+  "frame": "src/trader/adapters/paper/venue.py:1036",
+  "earlier_controls_completed": "public GENESIS, full settings bytes, manual initial-state equality, all profile/genesis restore equality, actual new venue constructor",
+  "product_changes": 0,
+  "native_DB_Store_pytest_Docker_runs": 0,
+  "correction": "new fake DATA pool supplies its actual declared BTC asset; production and test patch unchanged"
+}

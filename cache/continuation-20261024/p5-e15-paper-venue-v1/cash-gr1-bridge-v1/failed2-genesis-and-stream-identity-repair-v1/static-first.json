@@ -1,0 +1,28 @@
+{
+  "status": "RED_STATIC_PRESERVED_STOP",
+  "pins": {
+    "tests/architecture/test_tripwires.py": "af3d4d481611004ee5bce3a874b7bb6fcb78f40dd6184392a8fff952bb1e54f6",
+    "tests/unit/paper/test_financial_root.py": "22a74975c587c13f1659cbe99fa9567e07581f570dcb91314bea31e8291f2efb"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/paper/test_financial_root.py"
+      ],
+      "exit": 1,
+      "stdout": "redefined-while-unused: Redefinition of unused `test_si4_signing_vocabulary_has_exact_identity_and_occurrences` from line 2826\n    --> tests\\architecture\\test_tripwires.py:3096:5\n     |\n3096 | def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `test_si4_signing_vocabulary_has_exact_identity_and_occurrences` redefined here\n3097 |     \"\"\"Independent literal pin and actual scanner counts; no general SafeBox exemption.\"\"\"\n3098 |     assert PINNED_SB_SIGNING_STREAM == (\n     |\n    ::: tests\\architecture\\test_tripwires.py:2826:5\n     |\n2826 | def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:\n     |     -------------------------------------------------------------- previous definition of `test_si4_signing_vocabulary_has_exact_identity_and_occurrences` here\n2827 |     \"\"\"Independent literal pin and actual scanner counts; no general SafeBox exemption.\"\"\"\n2828 |     assert PINNED_SB_SIGNING_STREAM == (\n     |\nhelp: Remove definition: `test_si4_signing_vocabulary_has_exact_identity_and_occurrences`\n\nredefined-while-unused: Redefinition of unused `test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion` from line 2850\n    --> tests\\architecture\\test_tripwires.py:3120:5\n     |\n3118 |     \"fault\", [\"copied-row\", \"foreign-path\", \"unpinned-row\", \"extra-http-call\", \"removed-literal\"]\n3119 | )\n3120 | def test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion` redefined here\n3121 |     \"\"\"Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary.\"\"\"\n3122 |     owned = pinned_safe_box_signing_stream_grants()\n     |\n    ::: tests\\architecture\\test_tripwires.py:2850:5\n     |\n2848 |     \"fault\", [\"copied-row\", \"foreign-path\", \"unpinned-row\", \"extra-http-call\", \"removed-literal\"]\n2849 | )\n2850 | def test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:\n     |     ------------------------------------------------------------------ previous definition of `test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion` here\n2851 |     \"\"\"Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary.\"\"\"\n2852 |     owned = pinned_safe_box_signing_stream_grants()\n     |\nhelp: Remove definition: `test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion`\n\nFound 2 errors.\n",
+      "stderr": ""
+    }
+  ],
+  "native": 0
+}

@@ -80,6 +80,7 @@ from trader_domain.risk_book import (
     equity_for_sizing,
     instrument_coin,
 )
+from trader_domain.risk_ceilings import PaperNativeGuardFacts, guard_snapshot_hash
 from trader_domain.risk_ceilings import (
     FenceFormCase,
     FenceFundingCase,
@@ -105,6 +106,8 @@ from trader_domain.risk_inputs import (
     HeldPosition,
     InstrumentRiskSpec,
     PoolBalance,
+    PaperPoolBalance,
+    pool_fraction,
     ReconciliationStatus,
     RiskInputs,
     authority_admissible,
@@ -356,7 +359,7 @@ class EvaluationPolicy:
     gate_codes: tuple[RiskCode, ...]
     downward_multipliers: tuple[Decimal, ...]
     ceiling: CeilingView | None
-    guard: GuardFacts | None
+    guard: GuardFacts | PaperNativeGuardFacts | None
     guard_leverage: GuardLeverageBound | None
     fence_margin: Decimal
     fast: bool
@@ -404,7 +407,7 @@ class EvaluationPolicy:
             else sha256(encode(self.ceiling)).hexdigest(),
             "guard_snapshot_hash": None
             if self.guard is None
-            else sha256(encode(self.guard)).hexdigest(),
+            else guard_snapshot_hash(self.guard),
             "guard_leverage": self.guard_leverage,
             "fence_margin": self.fence_margin,
             "fast": self.fast,
@@ -2974,10 +2977,10 @@ class _EntryCase:
                 index = Fraction(self._usd(pool.asset, _ONE, venue=pool.venue))
                 before = max(Fraction(0), index - min(existing, default=index))
                 after = max(Fraction(0), index - min([*existing, *extras], default=index))
-                _require(pool.wallet_balance >= 0)
+                _require(pool_fraction(pool, "wallet_balance") >= 0)
                 result += Fraction(
                     _up(
-                        Fraction(pool.wallet_balance)
+                        pool_fraction(pool, "wallet_balance")
                         * max(Fraction(0), after - before)
                         * (1 + allowance)
                     )
@@ -3894,7 +3897,7 @@ class _EntryCase:
                 declared_stop=self.raw_stop,
                 worst_entry_price=self.price,
                 ceiling_set_sha256=self.ceiling.sha256,
-                guard_snapshot_sha256=sha256(encode(self.guard)).hexdigest(),
+                guard_snapshot_sha256=guard_snapshot_hash(self.guard),
                 guard_facts_seq=self.guard.facts_seq,
                 mark_event_ms=self.market.mark.as_of_utc_ns // 1_000_000,
                 bracket_sha256=self.bound.bracket_sha256,
@@ -3982,7 +3985,7 @@ class _EntryCase:
             declared_stop=self.raw_stop,
             worst_entry_price=self.mark,
             ceiling_set_sha256=self.ceiling.sha256,
-            guard_snapshot_sha256=sha256(encode(self.guard)).hexdigest(),
+            guard_snapshot_sha256=guard_snapshot_hash(self.guard),
             guard_facts_seq=self.guard.facts_seq,
             mark_event_ms=mark.as_of_utc_ns // 1_000_000,
             bracket_sha256=self.bound.bracket_sha256,

@@ -26,8 +26,7 @@ def proof():
  assert subprocess.run(["docker","image","inspect",TAG,"--format","{{.Id}}"],check=True,capture_output=True,text=True).stdout.strip()==IMAGE
  return True
 def write(name,value):
- p=Q/name;assert not p.exists();p.write_bytes((json.dumps(value,indent=2)+"
-").encode("utf-8"))
+ p=Q/name;assert not p.exists();p.write_bytes((json.dumps(value,indent=2)+"\n").encode("utf-8"))
 assert proof()
 spec=json.loads(read(Q/"source-static-qualified.json"))
 test="tests/unit/paper/test_gap_replay.py"

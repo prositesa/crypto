@@ -93,7 +93,11 @@ class PaperFinancialRepository:
         }
 
     def _decode(self, payload: Mapping[str, object], saved: PaperSaved) -> PaperFinancialCut:
-        if set(payload) != _FIELDS or payload["format_version"] != 1:
+        if (
+            set(payload) != _FIELDS
+            or type(payload["format_version"]) is not int
+            or payload["format_version"] != 1
+        ):
             raise AuditIntegrityError("PAPER_FINANCIAL_PAYLOAD_FIELDS_CHANGED")
         if payload["paper_money_codec"] != PaperMoneyCodec.DERIVED_V1.value:
             raise AuditIntegrityError("PAPER_FINANCIAL_MONEY_VERSION_CHANGED")

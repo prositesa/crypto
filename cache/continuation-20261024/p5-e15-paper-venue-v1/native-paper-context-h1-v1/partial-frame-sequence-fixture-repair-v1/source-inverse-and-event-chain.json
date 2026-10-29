@@ -1,0 +1,16 @@
+{
+  "status": "PARTIAL_SECOND_NATIVE_FRAME_SEQUENCE_REPAIR_SOURCE_ONLY",
+  "before_sha256": "f6ee5542fd08877ef5db0f98adf272bc95bbc0142838d3561facd32c1fe7e35d",
+  "after_sha256": "c1905d4d68efea987eb81071a9d449eca105b54bd5e477586dd696c9a863322c",
+  "exact_delta": "ONLY second frame inside partial branch sequence default1->explicit2",
+  "whole_module_inverse_exact": true,
+  "all11test_body_payload_assertions_parametrize20_held": true,
+  "frame_signature_source_sha256": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79",
+  "frame_keyword": "sequence:int=1 confirmed from actual AST",
+  "actual_event_chain": "frame1/currentUTC/bid99ask101 -> LIMITaccept100qty1/zeroexecution -> partial newframe2 sameUTC/bid99ask100qty0.5 -> existing Core.advance fill0.5 -> public ledger FILL samebinding actualquantity -> full capture frame2/budget and metadata book_update_id2",
+  "remaining_branches_review": "pending/foreign/UNKNOWN/owned-history/ambiguous each uses only initial frame1; clockepoch branch advances actualclock/core.advance without newbook; no fakeUTC/reset/reobservedbudget",
+  "retained16_qualification": "all test definitions unchanged; passed pending mode sets partial=False so modified branch is unexecuted; original successful controls remain at original evidence",
+  "product_price_qty_money_limit_changes": 0,
+  "functional": 0,
+  "native": 0
+}

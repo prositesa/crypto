@@ -489,7 +489,8 @@ def test_actual_slow_tx2_expires_before_any_native_write(tmp_path: Path) -> None
                 bounds=BOUNDS,
             )
         )
-        assert result.stage is DispatchStage.NOT_SENT
+        # TX2 committed SENT before the window closed: never the CREATED O2 case.
+        assert result.stage is DispatchStage.CLAIMED_NOT_SENT
         assert ports.calls == []
         assert stored(current).state == "SENT"
 

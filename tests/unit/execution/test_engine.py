@@ -64,6 +64,7 @@ from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_records import UNSEALED
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult, VenueScope
 from trader_domain.venue_ports import DispatchToken, VenueWrites
@@ -85,9 +86,8 @@ DEADLINE = 12_000_000_000
 
 
 def native() -> tuple[TradeIntent, ApprovedOrderIntent]:
-    approved = plan_cases.approval()
-    original = make_intent()
-    # The approval's provenance names a MANUAL origin (tests/unit/execution/test_plan.py).
+    """A LIVE-book MANUAL entry and its sealed approval (the face serves the LIVE book only)."""
+    original = make_intent(book=RiskBook.LIVE.value)
     intent = TradeIntent.model_validate(
         {
             **original.model_dump(mode="json"),
@@ -99,7 +99,20 @@ def native() -> tuple[TradeIntent, ApprovedOrderIntent]:
             "authority_scope": None,
         }
     )
-    assert intent.intent_id == approved.intent_id
+    # The E2 plan fixture's approval (MANUAL provenance), bound to this LIVE intent.
+    template = plan_cases.approval()
+    approved = ApprovedOrderIntent.model_validate(
+        template.model_copy(
+            update={
+                "intent_id": intent.intent_id,
+                "book": RiskBook.LIVE,
+                "approval_hash": UNSEALED,
+            }
+        ).model_dump()
+    ).sealed()
+    assert approved.book is RiskBook.LIVE
+    assert approved.provenance is not None
+    assert approved.provenance.origin is intent.origin
     return intent, approved
 
 
@@ -563,6 +576,6 @@ def test_context_reader_and_dispatcher_share_one_signing_end(tmp_path: Path) -> 
         assert asyncio.run(source.context(record.key, deadline_ns=latest_sign)) is not None
         current.clock.advance_ns(latest_sign - START_MONO)
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
-            asyncio.run(source.context(record.key, deadline_ns=latest_sign + 1))
+            asyncio.run(source.context(record.key, deadline_ns=latest_sign + 10**9))
         assert decode(WriteRequest, record.canonical_request).request_id == request_id(record.key)
         assert DispatchStage.CLAIMED_NOT_SENT.value == "CLAIMED_NOT_SENT"

@@ -213,9 +213,9 @@ def _amend_params(
     request: AmendRequest,
     envelope: GateEnvelope | None,
     amendment: DurableAmendContext | None,
-    request_id: str,
+    request_id: str | None,
 ) -> dict[str, str]:
-    if type(amendment) is not DurableAmendContext:
+    if type(amendment) is not DurableAmendContext or request_id is None:
         raise WriteBuildError("TRADE_AMEND_CONTEXT_UNAVAILABLE")
     facts = _native(amendment, DurableAmendContext).checked_for(request, request_id)
     segment = request.scope.segment
@@ -244,8 +244,9 @@ def _params(
     operation: WriteOperation,
     request: NativeRequest,
     envelope: GateEnvelope | None,
-    amendment: DurableAmendContext | None,
-    request_id: str,
+    *,
+    amendment: DurableAmendContext | None = None,
+    request_id: str | None = None,
 ) -> dict[str, str]:
     segment = request.scope.segment
     if isinstance(request, (OrderRequest, AlgoRequest)):
@@ -318,7 +319,7 @@ def build_write_request(
         raise WriteBuildError("TRADE_ENVELOPE_BINDING_REFUSED")
     if request.scope.venue_id is not VenueId.BINANCE:
         raise WriteBuildError("TRADE_SCOPE_REFUSED")
-    params = _params(operation, request, envelope, amendment, request_id)
+    params = _params(operation, request, envelope, amendment=amendment, request_id=request_id)
     if type(client_id) is not str or not client_id:
         raise WriteBuildError("TRADE_CLIENT_ID_MISSING")
     own = (

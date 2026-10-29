@@ -48,6 +48,11 @@ class AcceptedConnection:
         return self._peer.uid
 
     @property
+    def role(self) -> str:
+        """The matrix role of the kernel peer (DATA from the pinned matrix, never the body)."""
+        return self._peer.role
+
+    @property
     def pid(self) -> int:
         return self._pid
 
@@ -76,6 +81,19 @@ class AcceptedConnection:
         self._owner.require_active(self)
         self._raw.settimeout(timeout_s)
         return self._raw.recv(count)
+
+    def send(self, data: bytes, timeout_s: float) -> None:
+        """Write one complete reply frame; a failure is the caller's to close (SI5)."""
+        self._owner.require_active(self)
+        self._raw.settimeout(timeout_s)
+        self._raw.sendall(data)
+
+    def shutdown(self) -> None:
+        """Wake a blocked receive from another thread (server stop); close stays the owner's."""
+        try:
+            self._raw.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            return
 
     def close(self) -> None:
         self._closed = True

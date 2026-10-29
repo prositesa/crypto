@@ -1,0 +1,57 @@
+[
+ {
+  "mutant": "E01 model annotation ModelId -> StrictStr",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"tab\\\\there\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01b model annotation length-only (1..128, any characters)",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"tab\\\\there\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01c only OLLAMA model keys weakened to StrictStr",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"tab\\\\there\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01d model pattern without upper length bound",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01e model pattern lets the space through",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude sonnet\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ }
+]

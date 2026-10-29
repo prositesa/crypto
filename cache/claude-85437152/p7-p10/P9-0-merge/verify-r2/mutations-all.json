@@ -1,0 +1,231 @@
+[
+ {
+  "mutant": "BASELINE",
+  "tests": [
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 0,
+  "summary": "..                                                                       [100%]"
+ },
+ {
+  "mutant": "BASELINE",
+  "tests": [
+   "tests/unit/boundary/test_mojibake_rule.py",
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 0,
+  "summary": ".........................................                                [100%]"
+ },
+ {
+  "mutant": "BASELINE",
+  "tests": [
+   "tests/unit/brain/test_records.py"
+  ],
+  "exit": 0,
+  "summary": "........................                                                 [100%]"
+ },
+ {
+  "mutant": "BASELINE",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset\n    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset"
+ },
+ {
+  "mutant": "K0 keys.py = PR31 previous head 3b8b5c24a (4 damaged lines)",
+  "file": "src/trader/config/keys.py",
+  "tests": [
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards\n    tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page\n    tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards",
+  "restored_sha256": "3d8c20947aff98cfba7525e9ad6a45d217c1c03a8cb285a26fa4e7de5203a8b0"
+ },
+ {
+  "mutant": "K1 keys.py line 121 only damaged as cp1256",
+  "file": "src/trader/config/keys.py",
+  "tests": [
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page\n    tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+  "restored_sha256": "3d8c20947aff98cfba7525e9ad6a45d217c1c03a8cb285a26fa4e7de5203a8b0"
+ },
+ {
+  "mutant": "K2 keys.py line 1279 only damaged as cp1256",
+  "file": "src/trader/config/keys.py",
+  "tests": [
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page\n    tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+  "restored_sha256": "3d8c20947aff98cfba7525e9ad6a45d217c1c03a8cb285a26fa4e7de5203a8b0"
+ },
+ {
+  "mutant": "K3 keys.py one em dash damaged as cp1252",
+  "status": "NOT-APPLIED"
+ },
+ {
+  "mutant": "R20 skip entry whose record_hash equals the previous one",
+  "file": "src/trader_domain/brain_records.py",
+  "tests": [
+   "tests/unit/brain/test_records.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[0]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[5]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]",
+  "restored_sha256": "3c841adcd1927315ae3475475ba459dd2d032814b685cbc4507c8f5323545686"
+ },
+ {
+  "mutant": "R20b skip a line byte-identical to the line before it",
+  "file": "src/trader_domain/brain_records.py",
+  "tests": [
+   "tests/unit/brain/test_records.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[0]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[5]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]",
+  "restored_sha256": "3c841adcd1927315ae3475475ba459dd2d032814b685cbc4507c8f5323545686"
+ },
+ {
+  "mutant": "R20c stop at a duplicated LAST line (tail replay accepted)",
+  "file": "src/trader_domain/brain_records.py",
+  "tests": [
+   "tests/unit/brain/test_records.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]",
+  "restored_sha256": "3c841adcd1927315ae3475475ba459dd2d032814b685cbc4507c8f5323545686"
+ },
+ {
+  "mutant": "R20d replay reported at the original (position - 1)",
+  "file": "src/trader_domain/brain_records.py",
+  "tests": [
+   "tests/unit/brain/test_records.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[0]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[5]\n    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]",
+  "restored_sha256": "3c841adcd1927315ae3475475ba459dd2d032814b685cbc4507c8f5323545686"
+ },
+ {
+  "mutant": "E01 model annotation ModelId -> StrictStr",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]\n    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"tab\\\\there\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01b model annotation length-only (1..128, any characters)",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]\n    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"tab\\\\there\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01c only OLLAMA model keys weakened to StrictStr",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]\n    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"tab\\\\there\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"caf\\\\u00e9\"]\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01d model pattern without upper length bound",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]\n    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m\"]",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "E01e model pattern lets the space through",
+  "file": "src/trader/config/brain_keys.py",
+  "tests": [
+   "tests/unit/config/test_brain_keys.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude sonnet\"]\n    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset\n    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[\"claude",
+  "restored_sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+ },
+ {
+  "mutant": "J1 cp1256 dropped from CODEPAGES",
+  "file": "tests/architecture/rules/mojibake.py",
+  "tests": [
+   "tests/unit/boundary/test_mojibake_rule.py",
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label\n    tests/unit/boundary/test_mojibake_rule.py::test_the_pr31_line_is_main_s_line_read_as_cp1256_and_is_flagged\n    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label",
+  "restored_sha256": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804"
+ },
+ {
+  "mutant": "J4 section sign unguarded",
+  "file": "tests/architecture/rules/mojibake.py",
+  "tests": [
+   "tests/unit/boundary/test_mojibake_rule.py",
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label\n    tests/unit/boundary/test_mojibake_rule.py::test_the_pr31_line_is_main_s_line_read_as_cp1256_and_is_flagged\n    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1256]\n    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1252]\n    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label",
+  "restored_sha256": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804"
+ },
+ {
+  "mutant": "J6 scan stops after the first damaged line",
+  "file": "tests/architecture/rules/mojibake.py",
+  "tests": [
+   "tests/unit/boundary/test_mojibake_rule.py",
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label\n    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label",
+  "restored_sha256": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804"
+ },
+ {
+  "mutant": "J7 scan skips comment lines",
+  "file": "tests/architecture/rules/mojibake.py",
+  "tests": [
+   "tests/unit/boundary/test_mojibake_rule.py",
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label\n    tests/unit/boundary/test_mojibake_rule.py::test_the_pr31_line_is_main_s_line_read_as_cp1256_and_is_flagged\n    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1256]\n    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1252]\n    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label",
+  "restored_sha256": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804"
+ },
+ {
+  "mutant": "S1 source scan without src root",
+  "file": "tests/architecture/test_source_text.py",
+  "tests": [
+   "tests/unit/boundary/test_mojibake_rule.py",
+   "tests/architecture/test_source_text.py"
+  ],
+  "exit": 1,
+  "status": "KILLED",
+  "summary": "FAILED tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards\n    tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards",
+  "restored_sha256": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70"
+ }
+]

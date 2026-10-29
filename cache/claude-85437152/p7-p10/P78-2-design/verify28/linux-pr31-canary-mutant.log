@@ -1,0 +1,267 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_runtime.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle.py tests/unit/brain/test_admin.py tests/unit/brain/test_pool_runtime.py tests/unit/config/test_brain_keys.py tests/unit/brain/test_rv23_canary_killers.py -q -p no:cacheprovider
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+....................................................................FFF. [100%]
+=================================== FAILURES ===================================
+__________ test_a_non_exact_canary_answer_admits_nothing[extra-field] __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_non_exact_canary_answer0')
+body = {'ok': True, 'echo': 'unit-echo', 'extra': 1}
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            {"ok": True, "echo": "unit-echo", "extra": 1},
+            {"ok": 1, "echo": "unit-echo"},
+            {"ok": True, "echo": "another-echo"},
+        ],
+        ids=["extra-field", "ok-one", "wrong-echo"],
+    )
+    def test_a_non_exact_canary_answer_admits_nothing(tmp_path: Path, body: dict[str, object]) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                enabled(journal, clock)
+                activation(journal, clock)
+                runtime = owner(journal, clock)
+                channel = Channel(journal)
+                session = connect(runtime, channel)
+                await runtime.start()
+                job = probe(clock)
+                future = runtime.submit(job)
+                frame = await asyncio.wait_for(channel.sent.get(), 1)
+                assert frame.verb is LinkVerb.PROBE_CANARY
+                text = json.dumps(body)
+                result = answer(
+                    clock,
+                    job,
+                    output_json=text,
+                    output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                )
+                runtime.receive(session, result)
+                await future
+                assert (P, ACCOUNT, old.MODEL) not in runtime._canaries
+                assert not runtime._canaries
+                await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_rv23_canary_killers.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            enabled(journal, clock)
+            activation(journal, clock)
+            runtime = owner(journal, clock)
+            channel = Channel(journal)
+            session = connect(runtime, channel)
+            await runtime.start()
+            job = probe(clock)
+            future = runtime.submit(job)
+            frame = await asyncio.wait_for(channel.sent.get(), 1)
+            assert frame.verb is LinkVerb.PROBE_CANARY
+            text = json.dumps(body)
+            result = answer(
+                clock,
+                job,
+                output_json=text,
+                output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+            )
+            runtime.receive(session, result)
+            await future
+>           assert (P, ACCOUNT, old.MODEL) not in runtime._canaries
+E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}
+E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x7b5e651ed6d0>._canaries
+
+tests/unit/brain/test_rv23_canary_killers.py:54: AssertionError
+____________ test_a_non_exact_canary_answer_admits_nothing[ok-one] _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_non_exact_canary_answer1')
+body = {'ok': 1, 'echo': 'unit-echo'}
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            {"ok": True, "echo": "unit-echo", "extra": 1},
+            {"ok": 1, "echo": "unit-echo"},
+            {"ok": True, "echo": "another-echo"},
+        ],
+        ids=["extra-field", "ok-one", "wrong-echo"],
+    )
+    def test_a_non_exact_canary_answer_admits_nothing(tmp_path: Path, body: dict[str, object]) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                enabled(journal, clock)
+                activation(journal, clock)
+                runtime = owner(journal, clock)
+                channel = Channel(journal)
+                session = connect(runtime, channel)
+                await runtime.start()
+                job = probe(clock)
+                future = runtime.submit(job)
+                frame = await asyncio.wait_for(channel.sent.get(), 1)
+                assert frame.verb is LinkVerb.PROBE_CANARY
+                text = json.dumps(body)
+                result = answer(
+                    clock,
+                    job,
+                    output_json=text,
+                    output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                )
+                runtime.receive(session, result)
+                await future
+                assert (P, ACCOUNT, old.MODEL) not in runtime._canaries
+                assert not runtime._canaries
+                await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_rv23_canary_killers.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            enabled(journal, clock)
+            activation(journal, clock)
+            runtime = owner(journal, clock)
+            channel = Channel(journal)
+            session = connect(runtime, channel)
+            await runtime.start()
+            job = probe(clock)
+            future = runtime.submit(job)
+            frame = await asyncio.wait_for(channel.sent.get(), 1)
+            assert frame.verb is LinkVerb.PROBE_CANARY
+            text = json.dumps(body)
+            result = answer(
+                clock,
+                job,
+                output_json=text,
+                output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+            )
+            runtime.receive(session, result)
+            await future
+>           assert (P, ACCOUNT, old.MODEL) not in runtime._canaries
+E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}
+E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x7b5e650f3c50>._canaries
+
+tests/unit/brain/test_rv23_canary_killers.py:54: AssertionError
+__________ test_a_non_exact_canary_answer_admits_nothing[wrong-echo] ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_non_exact_canary_answer2')
+body = {'ok': True, 'echo': 'another-echo'}
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            {"ok": True, "echo": "unit-echo", "extra": 1},
+            {"ok": 1, "echo": "unit-echo"},
+            {"ok": True, "echo": "another-echo"},
+        ],
+        ids=["extra-field", "ok-one", "wrong-echo"],
+    )
+    def test_a_non_exact_canary_answer_admits_nothing(tmp_path: Path, body: dict[str, object]) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                enabled(journal, clock)
+                activation(journal, clock)
+                runtime = owner(journal, clock)
+                channel = Channel(journal)
+                session = connect(runtime, channel)
+                await runtime.start()
+                job = probe(clock)
+                future = runtime.submit(job)
+                frame = await asyncio.wait_for(channel.sent.get(), 1)
+                assert frame.verb is LinkVerb.PROBE_CANARY
+                text = json.dumps(body)
+                result = answer(
+                    clock,
+                    job,
+                    output_json=text,
+                    output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                )
+                runtime.receive(session, result)
+                await future
+                assert (P, ACCOUNT, old.MODEL) not in runtime._canaries
+                assert not runtime._canaries
+                await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_rv23_canary_killers.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            enabled(journal, clock)
+            activation(journal, clock)
+            runtime = owner(journal, clock)
+            channel = Channel(journal)
+            session = connect(runtime, channel)
+            await runtime.start()
+            job = probe(clock)
+            future = runtime.submit(job)
+            frame = await asyncio.wait_for(channel.sent.get(), 1)
+            assert frame.verb is LinkVerb.PROBE_CANARY
+            text = json.dumps(body)
+            result = answer(
+                clock,
+                job,
+                output_json=text,
+                output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+            )
+            runtime.receive(session, result)
+            await future
+>           assert (P, ACCOUNT, old.MODEL) not in runtime._canaries
+E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}
+E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x7b5e647886e0>._canaries
+
+tests/unit/brain/test_rv23_canary_killers.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[extra-field]
+FAILED tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]
+FAILED tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[wrong-echo]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T12:24:30.901161+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 135016, "steps": {"snapshot": {"exit": 0, "seconds": 33.5, "tail": "{\"files\": 1597, \"directories\": 161, \"skipped\": 0}", "files": 1597, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 45.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 213}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[extra-field]", "kind": "failed", "fingerprint": "e44436de1008dda6fff8f982b085e0330b4a1da6088fef505856bda915511ebc", "lines": ["E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}", "E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"]}, {"id": "tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]", "kind": "failed", "fingerprint": "e44436de1008dda6fff8f982b085e0330b4a1da6088fef505856bda915511ebc", "lines": ["E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}", "E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"]}, {"id": "tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[wrong-echo]", "kind": "failed", "fingerprint": "e44436de1008dda6fff8f982b085e0330b4a1da6088fef505856bda915511ebc", "lines": ["E           AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')}", "E            +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[extra-field]
+  - failed: tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[ok-one]
+  - failed: tests/unit/brain/test_rv23_canary_killers.py::test_a_non_exact_canary_answer_admits_nothing[wrong-echo]
+RED adhoc: pytest-B: 4 finding(s)

@@ -1,0 +1,18 @@
+{
+  "status": "STATIC_RED",
+  "logs": [
+    {
+      "kind": "ruff_source_newtest",
+      "exit": 1,
+      "stdout": "ambiguous-unicode-character-string: String contains ambiguous `\u0660` (ARABIC-INDIC DIGIT ZERO). Did you mean `.` (FULL STOP)?\n   --> tests\\unit\\risk\\test_native_client_reference.py:133:42\n    |\n131 |         \"unknown_book\": target[:3] + \"X\" + target[4:],\n132 |         \"letter_attempt\": target[:4] + \"0A\" + target[6:],\n133 |         \"unicode_attempt\": target[:4] + \"\u06600\" + target[6:],\n    |                                          ^\n134 |         \"one_digit_attempt\": target[:4] + target[5:],\n135 |         \"three_digit_attempt\": target[:4] + \"000\" + target[6:],\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    }
+  ],
+  "pins": {
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "tests/unit/risk/test_native_client_reference.py": "9834b397fc2b4e75275bb0f1f84aedbbce1b35525b3284e9883990ef8668aff0"
+  },
+  "selectors_sha256": "6b648e84a5e9e7abcde7cbd54ffc2e7befcb31f3660dbd9ac225f812d340786d",
+  "functional": false,
+  "native": false
+}

@@ -1,0 +1,70 @@
+BASELINE ['tests/architecture/test_source_text.py'] 0 ..                                                                       [100%]
+BASELINE ['tests/unit/boundary/test_mojibake_rule.py', 'tests/architecture/test_source_text.py'] 0 .........................................                                [100%]
+BASELINE ['tests/unit/brain/test_records.py'] 0 ........................                                                 [100%]
+BASELINE ['tests/unit/config/test_brain_keys.py'] 1 FAILED tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset
+    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset
+KILLED K0 keys.py = PR31 previous head 3b8b5c24a (4 damaged lines) | FAILED tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards
+    tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page
+    tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards
+KILLED K1 keys.py line 121 only damaged as cp1256 | FAILED tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page
+    tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page
+KILLED K2 keys.py line 1279 only damaged as cp1256 | FAILED tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page
+    tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page
+NOT-APPLIED K3 keys.py one em dash damaged as cp1252
+KILLED R20 skip entry whose record_hash equals the previous one | FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[0]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[5]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+KILLED R20b skip a line byte-identical to the line before it | FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[0]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[5]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+KILLED R20c stop at a duplicated LAST line (tail replay accepted) | FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+KILLED R20d replay reported at the original (position - 1) | FAILED tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[0]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[5]
+    tests/unit/brain/test_records.py::test_a_replayed_line_breaks_the_chain_at_the_replay[16]
+KILLED E01 model annotation ModelId -> StrictStr | FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m"]
+    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[""]
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["claude
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["tab\\there"]
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["caf\\u00e9"]
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m"]
+KILLED E01b model annotation length-only (1..128, any characters) | FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["caf\\u00e9"]
+    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["claude
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["tab\\there"]
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["caf\\u00e9"]
+KILLED E01c only OLLAMA model keys weakened to StrictStr | FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m"]
+    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern[""]
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["claude
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["tab\\there"]
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["caf\\u00e9"]
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m"]
+KILLED E01d model pattern without upper length bound | FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m"]
+    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m-m"]
+KILLED E01e model pattern lets the space through | FAILED tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["claude sonnet"]
+    tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset
+    tests/unit/config/test_brain_keys.py::test_every_model_row_must_match_the_model_id_pattern["claude
+KILLED J1 cp1256 dropped from CODEPAGES | FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+    tests/unit/boundary/test_mojibake_rule.py::test_the_pr31_line_is_main_s_line_read_as_cp1256_and_is_flagged
+    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+KILLED J4 section sign unguarded | FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+    tests/unit/boundary/test_mojibake_rule.py::test_the_pr31_line_is_main_s_line_read_as_cp1256_and_is_flagged
+    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1256]
+    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1252]
+    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+KILLED J6 scan stops after the first damaged line | FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+KILLED J7 scan skips comment lines | FAILED tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+    tests/unit/boundary/test_mojibake_rule.py::test_the_pr31_line_is_main_s_line_read_as_cp1256_and_is_flagged
+    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1256]
+    tests/unit/boundary/test_mojibake_rule.py::test_text_damaged_twice_is_still_flagged[cp1252]
+    tests/unit/boundary/test_mojibake_rule.py::test_a_finding_carries_the_line_and_the_label
+KILLED S1 source scan without src root | FAILED tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards
+    tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards
+exit=0

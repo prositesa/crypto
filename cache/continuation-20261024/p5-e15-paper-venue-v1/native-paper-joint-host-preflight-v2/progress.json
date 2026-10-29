@@ -1,0 +1,51 @@
+{
+  "qualification": "HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "steps": [
+    {
+      "step": "unchanged-root-test-style",
+      "status": "RETAINED_SAME_INPUT_FROM_V1"
+    },
+    {
+      "step": "original-whole-strict-mypy",
+      "exit": 0
+    }
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    }
+  ],
+  "native_only_required_unrun": [
+    "test_actual_reader_captures_one_native_full_store_cut"
+  ],
+  "root_native_fixture_note": "Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.",
+  "typecheck_reason": "R3 changed native DTO field and public book_exposures optional scope/caller routing since prior full strict; this is a concrete changed typing surface, not an unchanged replay.",
+  "changed_since_first_whole": [
+    "src/trader_domain/paper_financial.py",
+    "src/trader_domain/risk_book.py",
+    "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_inputs.py",
+    "src/trader_domain/risk_replay.py",
+    "src/trader_domain/risk_verify.py",
+    "tests/unit/risk/test_paper_native_boundaries.py",
+    "tests/unit/risk/test_paper_native_inputs.py"
+  ]
+}

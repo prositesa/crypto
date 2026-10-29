@@ -1,0 +1,63 @@
+{
+  "qualification": "HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "steps": [
+    {
+      "step": "unchanged-root-test-style",
+      "status": "RETAINED_SAME_INPUT_FROM_V1"
+    },
+    {
+      "step": "original-whole-strict-mypy",
+      "exit": 0
+    }
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+      "params": {},
+      "status": "RUNNING"
+    }
+  ],
+  "native_only_required_unrun": [
+    "test_actual_reader_captures_one_native_full_store_cut"
+  ],
+  "root_native_fixture_note": "Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.",
+  "typecheck_reason": "R3 changed native DTO field and public book_exposures optional scope/caller routing since prior full strict; this is a concrete changed typing surface, not an unchanged replay.",
+  "changed_since_first_whole": [
+    "src/trader_domain/paper_financial.py",
+    "src/trader_domain/risk_book.py",
+    "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_inputs.py",
+    "src/trader_domain/risk_replay.py",
+    "src/trader_domain/risk_verify.py",
+    "tests/unit/risk/test_paper_native_boundaries.py",
+    "tests/unit/risk/test_paper_native_inputs.py"
+  ],
+  "status": "FAILED_OR_REFUSED_FAIL_FAST_NO_NATIVE_RELEASE",
+  "error_type": "ReservationInputError",
+  "error": "reservation needs the original fixed reservation ID",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-joint-host-preflight-v2\\run_preflight.py\", line 101, in <module>\n    returned = fn(**kwargs)\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py\", line 312, in test_actual_native_v3_canonical_replay_and_h1_keep_original_sources\n    spec = reservation_spec_from_context(context.to_bytes(), **anchors(context))\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\src\\trader\\risk\\reservations.py\", line 171, in reservation_spec_from_context\n    raise ReservationInputError(\"reservation needs the original fixed reservation ID\")\ntrader_domain.risk_reservations.ReservationInputError: reservation needs the original fixed reservation ID\n",
+  "source_identity_held": true,
+  "changed_sources": [],
+  "passed_controls": 4
+}

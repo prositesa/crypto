@@ -20,9 +20,10 @@ new trade has room under the open-trade limit (a limit of 0 refuses every FAST e
 realised FAST loss of the decision's UTC day is below min(the fast daily key, the working fast
 limit, his ceiling) x the day-start equity, the brake holds the FAST share of the normal risk, and
 an aggregate FAST budget is read no looser than the limits. The brains' size factor is the smaller
-of the registered and the recorded one. The depth of the side taken is the ``DepthSample``'s when
-it counts as the gate takes it (no older than the snapshot age and the price age, measured over
-the band), else that side's ``DepthFact`` (a lower bound used as it is, under its own age); a pair
+of the registered and the recorded one. The depth of the side taken is the ``DepthSample``'s (with
+depth facts beside it, only when it counts as the gate takes it: no older than the snapshot age,
+measured over the band; without any, as in P4, by the price age), else that side's ``DepthFact``
+(a lower bound used as it is, under its own age); a pair
 without a judged local book is admitted on a fresh sample or on fresh facts of both sides (K28).
 A FAST entry may keep the symbol's leverage in force instead of the lowest feasible one (Q10);
 every limit is still checked at that leverage.
@@ -1667,20 +1668,29 @@ class _Check:
             _require(self.side * (_f(self.policy.swing_price) - self.declared) > 0)
 
     def _depth(self, market: MarketFacts) -> Fraction:
-        """The depth of the side taken: the ``DepthSample``'s when it counts as the gate takes
-        it (no older than the snapshot age and the price age, over at most the band; P4), else
-        that side's ``DepthFact`` (OP2 item 5) under the price age and its own age (an exact one
-        the snapshot's, a lower bound the partial-depth age, unknown when that is), with the
-        gate's rule that the facts of both sides are fresh."""
+        """The depth of the side taken. Without any ``DepthFact`` (every input before OP2) it is
+        the ``DepthSample``'s under the price age, as in P4 (the economic check stays
+        independent of the gate's snapshot age: test_verify_gates). With facts beside it the
+        sample counts only as the gate takes it (no older than the snapshot age, over at most the
+        band) and the price age, so the verifier sizes on the depth the engine chose; else that
+        side's ``DepthFact`` (OP2 item 5) under the price age and its own age (an exact one the
+        snapshot's, a lower bound the partial-depth age, unknown when that is), with the gate's
+        rule that the facts of both sides are fresh."""
         facts, age = market.liquidity, self.policy.book_terms.max_price_age_ns
         gates = _known(self.policy.gate_policy)
         snapshot, partial = gates.depth_snapshot_max_age_ns, gates.partial_depth_max_age_ns
         sample = facts.depth
+        rival = facts.bid_depth is not None or facts.ask_depth is not None
         if (
             sample is not None
             and self._fresh(sample.as_of_utc_ns, age)
-            and self._fresh(sample.as_of_utc_ns, snapshot)
-            and _f(sample.band_fraction) <= _DEPTH_BAND
+            and (
+                not rival
+                or (
+                    self._fresh(sample.as_of_utc_ns, snapshot)
+                    and _f(sample.band_fraction) <= _DEPTH_BAND
+                )
+            )
         ):
             return _f(sample.ask_notional if self.side > 0 else sample.bid_notional)
         _require(_facts_fresh(market, self.inputs.now_utc_ns, snapshot, partial))

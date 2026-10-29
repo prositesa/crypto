@@ -1,0 +1,139 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-mut6/test_rerun.py -q -s
+
+RESTORED D1-serve-refusal-catches-only-ImageError deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D1-serve-refusal-catches-only-ImageError SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.63s
+F
+RESTORED D9-interpreter-not-executable-accepted deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D9-interpreter-not-executable-accepted SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.82s
+F
+RESTORED D13-wrapper-loads-kernel-without-activation deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D13-wrapper-loads-kernel-without-activation KILLED failed=2 ['tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec[--wrapper-ctl]', 'tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec[--wrapper-vault]'] :: FAILED tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec[--wrapper-vault]
+FAILED tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec[--wrapper-ctl]
+2 failed, 257 passed in 12.59s
+.
+RESTORED E4-receipt-state-reason-coupling-dropped deploy/router/trader_release.py sha256_ok=True
+MUTANT E4-receipt-state-reason-coupling-dropped SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 11.39s
+F
+=================================== FAILURES ===================================
+____ test_rerun_mutant_is_killed[D1-serve-refusal-catches-only-ImageError] _____
+
+mutant = ('D1-serve-refusal-catches-only-ImageError', 'deploy/router/supervisor_image.py', '            declared = release_serv...bprocessError):\n', '            declared = release_services(k, strict_modes_no=strict)\n        except ImageError:\n')
+
+    @pytest.mark.parametrize("mutant", SUBSET, ids=[row[0] for row in SUBSET])
+    def test_rerun_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+>       driver.test_mutant_is_killed(mutant)
+
+.tmp-mut6/test_rerun.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mutant = ('D1-serve-refusal-catches-only-ImageError', 'deploy/router/supervisor_image.py', '            declared = release_serv...bprocessError):\n', '            declared = release_services(k, strict_modes_no=strict)\n        except ImageError:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+               ^^^^^^^^^
+E       AssertionError: SURVIVED D1-serve-refusal-catches-only-ImageError
+
+.tmp-mut6/test_mutants.py:225: AssertionError
+_____ test_rerun_mutant_is_killed[D9-interpreter-not-executable-accepted] ______
+
+mutant = ('D9-interpreter-not-executable-accepted', 'deploy/router/supervisor_image.py', '        or not python.st_mode & stat.S_IXUSR\n', '')
+
+    @pytest.mark.parametrize("mutant", SUBSET, ids=[row[0] for row in SUBSET])
+    def test_rerun_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+>       driver.test_mutant_is_killed(mutant)
+
+.tmp-mut6/test_rerun.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mutant = ('D9-interpreter-not-executable-accepted', 'deploy/router/supervisor_image.py', '        or not python.st_mode & stat.S_IXUSR\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+               ^^^^^^^^^
+E       AssertionError: SURVIVED D9-interpreter-not-executable-accepted
+
+.tmp-mut6/test_mutants.py:225: AssertionError
+____ test_rerun_mutant_is_killed[E4-receipt-state-reason-coupling-dropped] _____
+
+mutant = ('E4-receipt-state-reason-coupling-dropped', 'deploy/router/trader_release.py', '        or (row["state"] == "INSTALLED") != (row["reason"] == "VERIFIED")\n', '')
+
+    @pytest.mark.parametrize("mutant", SUBSET, ids=[row[0] for row in SUBSET])
+    def test_rerun_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+>       driver.test_mutant_is_killed(mutant)
+
+.tmp-mut6/test_rerun.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mutant = ('E4-receipt-state-reason-coupling-dropped', 'deploy/router/trader_release.py', '        or (row["state"] == "INSTALLED") != (row["reason"] == "VERIFIED")\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+               ^^^^^^^^^
+E       AssertionError: SURVIVED E4-receipt-state-reason-coupling-dropped
+
+.tmp-mut6/test_mutants.py:225: AssertionError
+=========================== short test summary info ============================
+FAILED .tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[D1-serve-refusal-catches-only-ImageError]
+FAILED .tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[D9-interpreter-not-executable-accepted]
+FAILED .tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[E4-receipt-state-reason-coupling-dropped]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:07:55.903195+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76220, "steps": {"snapshot": {"exit": 0, "seconds": 20.8, "tail": "{\"files\": 1586, \"directories\": 163, \"skipped\": 0}", "files": 1586, "directories": 163, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 52.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": ".tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[D1-serve-refusal-catches-only-ImageError]", "kind": "failed", "fingerprint": "b0207861a255e632136418a068c194cac5018e4a2fb74e7de7b1c663eee13211", "lines": ["E       AssertionError: SURVIVED D1-serve-refusal-catches-only-ImageError"]}, {"id": ".tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[D9-interpreter-not-executable-accepted]", "kind": "failed", "fingerprint": "bd1281345678bbdaeb95829cab90690b37a1991ea7fe260ee282993ac4279d80", "lines": ["E       AssertionError: SURVIVED D9-interpreter-not-executable-accepted"]}, {"id": ".tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[E4-receipt-state-reason-coupling-dropped]", "kind": "failed", "fingerprint": "57bfdb3941ba964a557300e44349c534fbdc6f7ffce3af784816d01dae37071f", "lines": ["E       AssertionError: SURVIVED E4-receipt-state-reason-coupling-dropped"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[D1-serve-refusal-catches-only-ImageError]
+  - failed: .tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[D9-interpreter-not-executable-accepted]
+  - failed: .tmp-mut6/test_rerun.py::test_rerun_mutant_is_killed[E4-receipt-state-reason-coupling-dropped]
+RED adhoc: pytest-B: 4 finding(s)
+exit=1

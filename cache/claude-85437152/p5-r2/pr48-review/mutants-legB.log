@@ -1,0 +1,114 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -s -o faulthandler_timeout=0 .tmp-mut-pr48/test_mutants.py
+
+MUTANT BASELINE exit=0 failed=[] :: ........................................................................ [ 92%]
+............................................................             [100%]
+780 passed in 5.28s
+.
+RESTORED P1-run-kind-counts-as-attested src/trader_safebox/attestd/protocol.py sha256_ok=True
+MUTANT P1-run-kind-counts-as-attested KILLED failed=1 ['tests/safebox/attestd/test_protocol.py::test_probe_decodes_only_as_a_non_attested_run_kind'] :: FAILED tests/safebox/attestd/test_protocol.py::test_probe_decodes_only_as_a_non_attested_run_kind
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 279 passed in 2.71s
+.
+RESTORED P2-run-kind-role-unchecked src/trader_safebox/attestd/protocol.py sha256_ok=True
+MUTANT P2-run-kind-role-unchecked KILLED failed=1 ['tests/safebox/attestd/test_protocol.py::test_an_attested_role_cannot_run_under_a_non_attested_answer_kind[FORECASTER-FINAL]'] :: FAILED tests/safebox/attestd/test_protocol.py::test_an_attested_role_cannot_run_under_a_non_attested_answer_kind[FORECASTER-FINAL]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 293 passed in 2.49s
+.
+RESTORED P3-schema-table-not-enforced src/trader_safebox/attestd/protocol.py sha256_ok=True
+MUTANT P3-schema-table-not-enforced KILLED failed=1 ['tests/safebox/attestd/test_protocol.py::test_binding_admits_only_a_schema_id_the_table_lists_for_the_kind'] :: FAILED tests/safebox/attestd/test_protocol.py::test_binding_admits_only_a_schema_id_the_table_lists_for_the_kind
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 334 passed in 2.98s
+.
+RESTORED P4-frozen-row-not-required-at-bind src/trader_safebox/attestd/protocol.py sha256_ok=True
+MUTANT P4-frozen-row-not-required-at-bind KILLED failed=1 ['tests/safebox/attestd/test_protocol.py::test_frozen_command_kinds_carry_no_schema_and_need_their_pinned_row[STATUS]'] :: FAILED tests/safebox/attestd/test_protocol.py::test_frozen_command_kinds_carry_no_schema_and_need_their_pinned_row[STATUS]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 336 passed in 2.81s
+.
+RESTORED S1-xdg-prefix-dropped src/trader_safebox/attestd/spawn_profile.py sha256_ok=True
+MUTANT S1-xdg-prefix-dropped KILLED failed=1 ['tests/safebox/attestd/test_spawn_profile.py::test_every_b5_forbidden_sample_and_case_variant_is_refused_by_attestd'] :: FAILED tests/safebox/attestd/test_spawn_profile.py::test_every_b5_forbidden_sample_and_case_variant_is_refused_by_attestd
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 695 passed in 3.90s
+.
+RESTORED S2-account-mode-wider-than-custody src/trader_safebox/attestd/spawn_profile.py sha256_ok=True
+MUTANT S2-account-mode-wider-than-custody KILLED failed=1 ['tests/safebox/attestd/test_spawn_profile.py::test_account_entry_paths_are_plain_and_modes_never_wider_than_custody[dir-.cli-modes8]'] :: FAILED tests/safebox/attestd/test_spawn_profile.py::test_account_entry_paths_are_plain_and_modes_never_wider_than_custody[dir-.cli-modes8]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 644 passed in 4.64s
+.
+RESTORED S3-setup-token-console-login-admitted src/trader_safebox/attestd/spawn_profile.py sha256_ok=True
+MUTANT S3-setup-token-console-login-admitted KILLED failed=1 ['tests/safebox/attestd/test_spawn_profile.py::test_widened_or_malformed_r3_rows_fail_closed[login'] :: FAILED tests/safebox/attestd/test_spawn_profile.py::test_widened_or_malformed_r3_rows_fail_closed[login = {argv = ["auth", "login"]-login = {argv = ["setup-token"]]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 665 passed in 4.49s
+.
+RESTORED S4-allowed-schemas-any-row src/trader_safebox/attestd/spawn_profile.py sha256_ok=True
+MUTANT S4-allowed-schemas-any-row KILLED failed=1 ['tests/safebox/attestd/test_protocol.py::test_binding_admits_only_a_schema_id_the_table_lists_for_the_kind'] :: FAILED tests/safebox/attestd/test_protocol.py::test_binding_admits_only_a_schema_id_the_table_lists_for_the_kind
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 334 passed in 3.07s
+.
+RESTORED S5-sign-in-idle-ceiling-unchecked src/trader_safebox/attestd/spawn_profile.py sha256_ok=True
+MUTANT S5-sign-in-idle-ceiling-unchecked KILLED failed=1 ['tests/safebox/attestd/test_spawn_profile.py::test_every_profile_pins_the_same_ceilings_and_fixed_commands[idle_ms'] :: FAILED tests/safebox/attestd/test_spawn_profile.py::test_every_profile_pins_the_same_ceilings_and_fixed_commands[idle_ms = 600000-idle_ms = 1]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 691 passed in 4.60s
+.
+RESTORED R1-run-kind-output-may-be-attested src/trader_safebox/attestd/reply.py sha256_ok=True
+MUTANT R1-run-kind-output-may-be-attested KILLED failed=1 ['tests/safebox/attestd/test_reply.py::test_inconsistent_or_widened_outputs_are_refused[changes0]'] :: FAILED tests/safebox/attestd/test_reply.py::test_inconsistent_or_widened_outputs_are_refused[changes0]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 409 passed in 3.41s
+.
+RESTORED O1-no-write-seal src/trader_safebox/attestd/output.py sha256_ok=True
+MUTANT O1-no-write-seal KILLED failed=1 ['tests/safebox/attestd/test_output.py::test_the_handoff_is_fully_sealed_read_only_and_close_on_exec'] :: FAILED tests/safebox/attestd/test_output.py::test_the_handoff_is_fully_sealed_read_only_and_close_on_exec
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 219 passed in 2.65s
+.
+RESTORED O2-handoff-reopened-read-write src/trader_safebox/attestd/output.py sha256_ok=True
+MUTANT O2-handoff-reopened-read-write KILLED failed=1 ['tests/safebox/attestd/test_output.py::test_both_sections_round_trip_and_their_digests_match'] :: FAILED tests/safebox/attestd/test_output.py::test_both_sections_round_trip_and_their_digests_match
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 218 passed in 2.50s
+.
+RESTORED O3-over-cap-output-truncated-not-refused src/trader_safebox/attestd/output.py sha256_ok=True
+MUTANT O3-over-cap-output-truncated-not-refused KILLED failed=1 ['tests/safebox/attestd/test_output.py::test_the_caps_hold_through_the_handoff_and_are_never_truncated[stdout-over-4MiB]'] :: FAILED tests/safebox/attestd/test_output.py::test_the_caps_hold_through_the_handoff_and_are_never_truncated[stdout-over-4MiB]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 221 passed in 2.72s
+.
+RESTORED D1-sequential-drain-stdout-first src/trader_safebox/attestd/drain.py sha256_ok=True
+MUTANT D1-sequential-drain-stdout-first KILLED failed=1 ['tests/safebox/attestd/test_drain.py::test_stderr_written_first_beyond_a_pipe_buffer_does_not_deadlock_the_answer'] :: FAILED tests/safebox/attestd/test_drain.py::test_stderr_written_first_beyond_a_pipe_buffer_does_not_deadlock_the_answer
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 194 passed in 22.51s
+.
+RESTORED A1-claude-mcp-server-admitted src/trader_safebox/attestd/answer.py sha256_ok=True
+MUTANT A1-claude-mcp-server-admitted KILLED failed=1 ['tests/safebox/attestd/test_answer.py::test_claude_refusal_cells_match_the_l0_abstain[cell4]'] :: FAILED tests/safebox/attestd/test_answer.py::test_claude_refusal_cells_match_the_l0_abstain[cell4]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 74 passed in 2.07s
+.
+RESTORED A2-claude-foreign-tool-use-admitted src/trader_safebox/attestd/answer.py sha256_ok=True
+MUTANT A2-claude-foreign-tool-use-admitted KILLED failed=1 ['tests/safebox/attestd/test_answer.py::test_claude_refusal_cells_match_the_l0_abstain[cell5]'] :: FAILED tests/safebox/attestd/test_answer.py::test_claude_refusal_cells_match_the_l0_abstain[cell5]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 75 passed in 2.47s
+.
+RESTORED RN1-schema-not-bound-into-prompt-digest src/trader_safebox/attestd/render.py sha256_ok=True
+MUTANT RN1-schema-not-bound-into-prompt-digest KILLED failed=1 ['tests/safebox/attestd/test_render.py::test_the_digests_cover_exactly_the_written_bytes_and_bind_the_schema'] :: FAILED tests/safebox/attestd/test_render.py::test_the_digests_cover_exactly_the_written_bytes_and_bind_the_schema
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 374 passed in 3.24s
+.
+RESTORED V1-server-trusts-backend-rendering src/trader_safebox/attestd/server.py sha256_ok=True
+MUTANT V1-server-trusts-backend-rendering KILLED failed=1 ['tests/safebox/attestd/test_server_output.py::test_a_backend_record_that_is_not_this_calls_execution_is_refused[tampered-prompt]'] :: FAILED tests/safebox/attestd/test_server_output.py::test_a_backend_record_that_is_not_this_calls_execution_is_refused[tampered-prompt]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 520 passed in 4.05s
+.
+RESTORED V2-server-ignores-drain-cap-stop src/trader_safebox/attestd/server.py sha256_ok=True
+MUTANT V2-server-ignores-drain-cap-stop KILLED failed=1 ['tests/safebox/attestd/test_server_output.py::test_an_attested_kind_without_a_clean_answer_is_never_attested[0-None-None-OUTPUT_LIMIT]'] :: FAILED tests/safebox/attestd/test_server_output.py::test_an_attested_kind_without_a_clean_answer_is_never_attested[0-None-None-OUTPUT_LIMIT]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 514 passed in 4.10s
+.
+RESTORED V3-server-leaks-sent-descriptor src/trader_safebox/attestd/server.py sha256_ok=True
+MUTANT V3-server-leaks-sent-descriptor KILLED failed=1 ['tests/safebox/attestd/test_server_output.py::test_an_attested_answer_is_submitted_once_then_handed_over_sealed[FINAL]'] :: FAILED tests/safebox/attestd/test_server_output.py::test_an_attested_answer_is_submitted_once_then_handed_over_sealed[FINAL]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 504 passed in 3.87s
+.
+21 passed in 111.32s (0:01:51)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:04:53.663084+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 114100, "steps": {"snapshot": {"exit": 0, "seconds": 24.1, "tail": "{\"files\": 1576, \"directories\": 162, \"skipped\": 0}", "files": 1576, "directories": 162, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 112.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 21}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN adhoc: pytest-B
+exit=0

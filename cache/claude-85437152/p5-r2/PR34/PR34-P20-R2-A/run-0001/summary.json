@@ -1,0 +1,39 @@
+{
+ "label": "PR34-P20-R2-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-29T17:56:11.161685+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 139576,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 47.5,
+   "tail": "{\"files\": 1567, \"directories\": 161, \"skipped\": 0}",
+   "files": 1567,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 303.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1464
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

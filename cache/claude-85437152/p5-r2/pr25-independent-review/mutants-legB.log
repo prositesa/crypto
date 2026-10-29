@@ -1,0 +1,493 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-mut6/test_mutants.py -q -s
+
+MUTANT BASELINE exit=0 failed=[] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.02s
+.
+RESTORED D1-serve-refusal-catches-only-ImageError deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D1-serve-refusal-catches-only-ImageError KILLED failed=8 ['tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core","argv":["/bin/sh"]}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"unknown"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status","verb":"restart"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n{"verb":"restart","service":"core"}\\n-False]'] :: FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]
+FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n-False]
+8 failed, 251 passed in 10.32s
+.
+RESTORED D2-held-event-ignores-refused-state deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D2-held-event-ignores-refused-state SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.42s
+F
+RESTORED D3-watchdog-poll-constant-not-probed deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D3-watchdog-poll-constant-not-probed SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 11.06s
+F
+RESTORED D4-version-dir-group-unchecked deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D4-version-dir-group-unchecked SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 15.06s
+F
+RESTORED D5-manifest-version-unchecked deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D5-manifest-version-unchecked SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 11.10s
+F
+RESTORED D6-epoch-no-upper-bound deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D6-epoch-no-upper-bound SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 17.26s
+F
+RESTORED D7-bundle-digest-unchecked deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D7-bundle-digest-unchecked SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 15.74s
+F
+RESTORED D8-venv-dir-writable-accepted deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D8-venv-dir-writable-accepted SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.81s
+F
+RESTORED D9-interpreter-not-executable-accepted deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D9-interpreter-not-executable-accepted KILLED failed=8 ['tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core","argv":["/bin/sh"]}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"unknown"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status","verb":"restart"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n{"verb":"restart","service":"core"}\\n-False]'] :: FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]
+FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n-False]
+8 failed, 251 passed in 10.26s
+.
+RESTORED D10-current-link-owner-unchecked deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D10-current-link-owner-unchecked SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.51s
+F
+RESTORED D11-releases-root-recheck-dropped deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D11-releases-root-recheck-dropped SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.55s
+F
+RESTORED D12-version-dir-recheck-dropped deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D12-version-dir-recheck-dropped SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 11.14s
+F
+RESTORED D13-wrapper-loads-kernel-without-activation deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D13-wrapper-loads-kernel-without-activation KILLED failed=10 ['tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec[--wrapper-ctl]', 'tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec[--wrapper-vault]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core","argv":["/bin/sh"]}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"unknown"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status","verb":"restart"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n{"verb":"restart","service":"core"}\\n-False]'] :: FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]
+FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n-False]
+10 failed, 249 passed in 10.90s
+.
+RESTORED D14-receipt-state-unchecked deploy/router/supervisor_image.py sha256_ok=True
+MUTANT D14-receipt-state-unchecked SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 10.90s
+F
+RESTORED E1-trader-release-is-entrypoint deploy/router/Dockerfile sha256_ok=True
+MUTANT E1-trader-release-is-entrypoint SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 13.19s
+F
+RESTORED E2-releases-root-group-deploy deploy/router/entrypoint.sh sha256_ok=True
+MUTANT E2-releases-root-group-deploy SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 11.12s
+F
+RESTORED E3-deploy-key-not-unset deploy/router/entrypoint.sh sha256_ok=True
+MUTANT E3-deploy-key-not-unset SURVIVED failed=0 [] :: ........................................................................ [ 83%]
+...........................................                              [100%]
+259 passed in 11.42s
+F
+RESTORED E4-receipt-state-reason-coupling-dropped deploy/router/trader_release.py sha256_ok=True
+MUTANT E4-receipt-state-reason-coupling-dropped KILLED failed=8 ['tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core","argv":["/bin/sh"]}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"core"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"restart","service":"unknown"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status","verb":"restart"}\\n-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n-True]', 'tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}\\n{"verb":"restart","service":"core"}\\n-False]'] :: FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[{"verb":"status"}-False]
+FAILED tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n-False]
+8 failed, 251 passed in 10.43s
+.
+RESTORED E5-bundle-member-owner-not-zero scripts/deploy/build_bundle.py sha256_ok=True
+MUTANT E5-bundle-member-owner-not-zero KILLED failed=82 ['tests/unit/deploy/test_bundle.py::test_archive_refuses_links_and_special_members[1]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_links_and_special_members[2]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_links_and_special_members[3]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_links_and_special_members[5]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_links_and_special_members[6]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting[../escape]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting[..]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting[.]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting[/absolute]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting[back\\\\slash]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting[bad\\nname]', 'tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting[nested/file]', 'tests/unit/deploy/test_bundle.py::test_declared_member_and_whole_archive_caps_fail_before_large_allocation', 'tests/unit/deploy/test_bundle.py::test_duplicate_extra_truncated_compressed_and_bad_checksum_archives_are_refused', 'tests/unit/deploy/test_bundle.py::test_json_duplicates_nonfinite_and_oversize_are_refused', 'tests/unit/deploy/test_bundle.py::test_lock_to_wheel_exact_membership_and_hash_cannot_be_bypassed_by_manifest_hash', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[ABI]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[bad-time]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[dirty-commit]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[extra]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[format-bool]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[missing-schema]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[reverse-schema]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[target-arch]', 'tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields[wheel-hash]', 'tests/unit/deploy/test_bundle.py::test_receiver_image_and_schema_compatibility_require_actual_explicit_inputs', 'tests/unit/deploy/test_bundle.py::test_two_packs_are_identical_with_reordered_snapshot_and_wheelhouse', 'tests/unit/deploy/test_image_release_coupling.py::test_absent_current_is_held_before_any_record_read', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[check-refused]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[current-absolute]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[current-dangling]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[current-directory]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[current-traversal]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[interpreter-link]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[interpreter-mode]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[manifest-digest]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[manifest-epoch]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[manifest-format]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[reason-only]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[receipt-absent]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[receipt-bool-v]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[receipt-extra]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[receipt-mode]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[receipt-version]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[release-group-writable]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[release-group]', 'tests/unit/deploy/test_image_release_coupling.py::test_inconsistent_or_unsafe_activation_is_refused[staged]', 'tests/unit/deploy/test_image_release_coupling.py::test_release_declares_ssh_first_then_actual_l8_core_entry[False]', 'tests/unit/deploy/test_image_release_coupling.py::test_release_declares_ssh_first_then_actual_l8_core_entry[True]', 'tests/unit/deploy/test_image_release_coupling.py::test_selects_the_receivers_installed_records_and_build_time', 'tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-ctl-ctl]', 'tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-vault-vault]', 'tests/unit/deploy/test_image_release_coupling.py::test_wrapper_refuses_an_inconsistent_release_before_credentials[--wrapper-ctl]', 'tests/unit/deploy/test_image_release_coupling.py::test_wrapper_refuses_an_inconsistent_release_before_credentials[--wrapper-vault]', 'tests/unit/deploy/test_release_tool.py::test_atomic_publish_failure_cannot_remove_a_competing_directory', 'tests/unit/deploy/test_release_tool.py::test_command_failure_removes_only_owned_candidate_and_keeps_current[1]', 'tests/unit/deploy/test_release_tool.py::test_command_failure_removes_only_owned_candidate_and_keeps_current[2]', 'tests/unit/deploy/test_release_tool.py::test_command_failure_removes_only_owned_candidate_and_keeps_current[3]', 'tests/unit/deploy/test_release_tool.py::test_command_failure_removes_only_owned_candidate_and_keeps_current[4]', 'tests/unit/deploy/test_release_tool.py::test_empty_stage_recovery_never_masks_other_unqualified_release_directories[empty-version]', 'tests/unit/deploy/test_release_tool.py::test_empty_stage_recovery_never_masks_other_unqualified_release_directories[malformed-receipt]', 'tests/unit/deploy/test_release_tool.py::test_empty_stage_recovery_never_masks_other_unqualified_release_directories[nonempty-unreceipted]', 'tests/unit/deploy/test_release_tool.py::test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install', 'tests/unit/deploy/test_release_tool.py::test_failed_stage_chown_does_not_poison_subsequent_install', 'tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install', 'tests/unit/deploy/test_release_tool.py::test_missing_broker_or_actual_live_never_runs_candidate[facts0-None-BROKER_UNKNOWN]', 'tests/unit/deploy/test_release_tool.py::test_missing_broker_or_actual_live_never_runs_candidate[facts1-broker1-LIVE_HELD]', 'tests/unit/deploy/test_release_tool.py::test_prior_stage_can_resume_after_real_composition_becomes_available', 'tests/unit/deploy/test_release_tool.py::test_refused_selfcheck_preserves_stage_without_publishing', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes0]', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes1]', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes2]', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes3]', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes4]', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes5]', 'tests/unit/deploy/test_release_tool.py::test_spoofed_selfcheck_observations_cannot_publish[changes6]', 'tests/unit/deploy/test_release_tool.py::test_staged_artifact_tampering_never_reaches_a_command', 'tests/unit/deploy/test_release_tool.py::test_status_list_and_have_are_artifact_facts_not_runtime_readiness', 'tests/unit/deploy/test_release_tool.py::test_synthetic_success_is_one_hash_install_then_compile_and_atomic_record', 'tests/unit/deploy/test_release_tool.py::test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed', 'tests/unit/deploy/test_release_tool.py::test_unknown_facts_retain_only_verified_artifact_stage_and_no_commands', 'tests/unit/deploy/test_release_tool.py::test_version_collision_does_not_overwrite_previous_verified_bytes'] :: FAILED tests/unit/deploy/test_bundle.py::test_receiver_image_and_schema_compatibility_require_actual_explicit_inputs
+FAILED tests/unit/deploy/test_bundle.py::test_lock_to_wheel_exact_membership_and_hash_cannot_be_bypassed_by_manifest_hash
+55 failed, 177 passed, 27 errors in 10.27s
+.
+FINDING nested-receipt main_rc=78 run_services_calls=[]
+IMAGE operation refused
+.
+FINDING probe-groups probe=--clear-groups core=--groups=1004
+.
+=================================== FAILURES ===================================
+__________ test_mutant_is_killed[D2-held-event-ignores-refused-state] __________
+
+mutant = ('D2-held-event-ignores-refused-state', 'deploy/router/supervisor_image.py', 'sys.stdout.write(\'{"event":"image","state":"\' + held + \'"}\\n\')', 'sys.stdout.write(\'{"event":"image","state":"\' + _HELD + \'"}\\n\')')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D2-held-event-ignores-refused-state
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+_________ test_mutant_is_killed[D3-watchdog-poll-constant-not-probed] __________
+
+mutant = ('D3-watchdog-poll-constant-not-probed', 'deploy/router/supervisor_image.py', '        release.built_utc_ns,\n        watchdog_poll(k, release),\n', '        release.built_utc_ns,\n        5,\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D3-watchdog-poll-constant-not-probed
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+____________ test_mutant_is_killed[D4-version-dir-group-unchecked] _____________
+
+mutant = ('D4-version-dir-group-unchecked', 'deploy/router/supervisor_image.py', '    try:\n        _held_group(directory.fd)\n', '    try:\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D4-version-dir-group-unchecked
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+_____________ test_mutant_is_killed[D5-manifest-version-unchecked] _____________
+
+mutant = ('D5-manifest-version-unchecked', 'deploy/router/supervisor_image.py', '            or manifest.get("version") != version\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D5-manifest-version-unchecked
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+________________ test_mutant_is_killed[D6-epoch-no-upper-bound] ________________
+
+mutant = ('D6-epoch-no-upper-bound', 'deploy/router/supervisor_image.py', '            or not MIN_EPOCH <= epoch <= MAX_EPOCH\n', '            or epoch < MIN_EPOCH\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D6-epoch-no-upper-bound
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+______________ test_mutant_is_killed[D7-bundle-digest-unchecked] _______________
+
+mutant = ('D7-bundle-digest-unchecked', 'deploy/router/supervisor_image.py', '            or type(receipt["bundle_sha256"]) is not str\n            or _RELEASE_DIGEST.fullmatch(receipt["bundle_sha256"]) is None\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D7-bundle-digest-unchecked
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+_____________ test_mutant_is_killed[D8-venv-dir-writable-accepted] _____________
+
+mutant = ('D8-venv-dir-writable-accepted', 'deploy/router/supervisor_image.py', '            or info.st_uid not in {0, DEPLOY_U...        or info.st_uid not in {0, DEPLOY_UID}\n        ):\n            raise ImageError("IMAGE release tree refused")')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D8-venv-dir-writable-accepted
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+___________ test_mutant_is_killed[D10-current-link-owner-unchecked] ____________
+
+mutant = ('D10-current-link-owner-unchecked', 'deploy/router/supervisor_image.py', 'if not stat.S_ISLNK(link.st_mode) or link.st_uid != DEPLOY_UID:', 'if not stat.S_ISLNK(link.st_mode):')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D10-current-link-owner-unchecked
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+___________ test_mutant_is_killed[D11-releases-root-recheck-dropped] ___________
+
+mutant = ('D11-releases-root-recheck-dropped', 'deploy/router/supervisor_image.py', '            raise ImageError("IMAGE current release refused")\n        releases.check()\n', '            raise ImageError("IMAGE current release refused")\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D11-releases-root-recheck-dropped
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+____________ test_mutant_is_killed[D12-version-dir-recheck-dropped] ____________
+
+mutant = ('D12-version-dir-recheck-dropped', 'deploy/router/supervisor_image.py', '        _release_tree(path)\n        directory.check()\n', '        _release_tree(path)\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D12-version-dir-recheck-dropped
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+______________ test_mutant_is_killed[D14-receipt-state-unchecked] ______________
+
+mutant = ('D14-receipt-state-unchecked', 'deploy/router/supervisor_image.py', '            or receipt["state"] != "INSTALLED"\n', '')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED D14-receipt-state-unchecked
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+____________ test_mutant_is_killed[E1-trader-release-is-entrypoint] ____________
+
+mutant = ('E1-trader-release-is-entrypoint', 'deploy/router/Dockerfile', 'COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release\n', 'COPY --chmod=0755 entrypoint.sh /usr/local/sbin/trader-release\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED E1-trader-release-is-entrypoint
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+_____________ test_mutant_is_killed[E2-releases-root-group-deploy] _____________
+
+mutant = ('E2-releases-root-group-deploy', 'deploy/router/entrypoint.sh', 'releases:1003:1004:755', 'releases:1003:1003:755')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED E2-releases-root-group-deploy
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+________________ test_mutant_is_killed[E3-deploy-key-not-unset] ________________
+
+mutant = ('E3-deploy-key-not-unset', 'deploy/router/entrypoint.sh', 'unset DEPLOY_KEY\n', ':\n')
+
+    @pytest.mark.parametrize("mutant", MUTANTS, ids=[row[0] for row in MUTANTS])
+    def test_mutant_is_killed(mutant: tuple[str, str, str, str]) -> None:
+        ident, relative, old, new = mutant
+        path = ROOT / relative
+        original, changed = mutated_text(relative, old, new)
+        digest = hashlib.sha256(original).hexdigest()
+        try:
+            path.write_bytes(changed.encode("utf-8"))
+            code, failed, tail = run_tests(ident)
+        finally:
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest()
+            print(f"\nRESTORED {ident} {relative} sha256_ok={restored == digest}", flush=True)
+        assert restored == digest
+        verdict = {0: "SURVIVED", 1: "KILLED"}.get(code, f"ERROR{code}")
+        print(f"MUTANT {ident} {verdict} failed={len(failed)} {failed} :: {tail}", flush=True)
+>       assert code != 0, f"SURVIVED {ident}"
+E       AssertionError: SURVIVED E3-deploy-key-not-unset
+E       assert 0 != 0
+
+.tmp-mut6/test_mutants.py:224: AssertionError
+=========================== short test summary info ============================
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D2-held-event-ignores-refused-state]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D3-watchdog-poll-constant-not-probed]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D4-version-dir-group-unchecked]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D5-manifest-version-unchecked]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D6-epoch-no-upper-bound]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D7-bundle-digest-unchecked]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D8-venv-dir-writable-accepted]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D10-current-link-owner-unchecked]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D11-releases-root-recheck-dropped]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D12-version-dir-recheck-dropped]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[D14-receipt-state-unchecked]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[E1-trader-release-is-entrypoint]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[E2-releases-root-group-deploy]
+FAILED .tmp-mut6/test_mutants.py::test_mutant_is_killed[E3-deploy-key-not-unset]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:02:29.113613+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76632, "steps": {"snapshot": {"exit": 0, "seconds": 47.6, "tail": "{\"files\": 1585, \"directories\": 163, \"skipped\": 0}", "files": 1585, "directories": 163, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 257.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 8}, "deselected": 0, "failures": [{"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D2-held-event-ignores-refused-state]", "kind": "failed", "fingerprint": "1a0db108344e7bffa2f370a439519395d5e1e83520143c45e2ccdbf3a03b3a8c", "lines": ["E       AssertionError: SURVIVED D2-held-event-ignores-refused-state", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D3-watchdog-poll-constant-not-probed]", "kind": "failed", "fingerprint": "b365fd650ae1abb95883ee00beffdb8e3a527d028eef152a2acb811f4f7d914b", "lines": ["E       AssertionError: SURVIVED D3-watchdog-poll-constant-not-probed", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D4-version-dir-group-unchecked]", "kind": "failed", "fingerprint": "45e0db19eff6031b27fc9a5359b3682751a8fce5f45f4af9bfca4f876fcdb04c", "lines": ["E       AssertionError: SURVIVED D4-version-dir-group-unchecked", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D5-manifest-version-unchecked]", "kind": "failed", "fingerprint": "ca1b2c03c9d0687b17588082c752e4ba5103ee73e7d70b8626fd6e9a96db9951", "lines": ["E       AssertionError: SURVIVED D5-manifest-version-unchecked", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D6-epoch-no-upper-bound]", "kind": "failed", "fingerprint": "b822bb124520044c2a6aac11510a55b1dde728d5c16a637d552bfdaa79edcc01", "lines": ["E       AssertionError: SURVIVED D6-epoch-no-upper-bound", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D7-bundle-digest-unchecked]", "kind": "failed", "fingerprint": "66993e58a1170c0de87c9abb7e00d5bef8535cbfc8cee893bc0c9580d16642ba", "lines": ["E       AssertionError: SURVIVED D7-bundle-digest-unchecked", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D8-venv-dir-writable-accepted]", "kind": "failed", "fingerprint": "b311802e8a8771322d91581afd9579d38b09cb0257bbfff766cf701822b1fd26", "lines": ["E       AssertionError: SURVIVED D8-venv-dir-writable-accepted", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D10-current-link-owner-unchecked]", "kind": "failed", "fingerprint": "13cb91cad95d8c6a87804a8313c6b2c6ebd8ac8a6ff6260214b907162b1bc6a8", "lines": ["E       AssertionError: SURVIVED D10-current-link-owner-unchecked", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D11-releases-root-recheck-dropped]", "kind": "failed", "fingerprint": "599bf579b2e222504630cd648f230d3a12534631959c37171ad6d1e3b40c9327", "lines": ["E       AssertionError: SURVIVED D11-releases-root-recheck-dropped", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D12-version-dir-recheck-dropped]", "kind": "failed", "fingerprint": "ece526c3c3beae976e638d2d5e8d2ce2dba5e1254dda8994a43b4562f0d3d4c4", "lines": ["E       AssertionError: SURVIVED D12-version-dir-recheck-dropped", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[D14-receipt-state-unchecked]", "kind": "failed", "fingerprint": "e9f1124f512797bb6876a9e5039dfe51285ea4317f972962d65bb240daacd770", "lines": ["E       AssertionError: SURVIVED D14-receipt-state-unchecked", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[E1-trader-release-is-entrypoint]", "kind": "failed", "fingerprint": "a6d9f7aa4e3f9f45e55d73f4e84ec061136057c061f883dae4407bfdadbf9722", "lines": ["E       AssertionError: SURVIVED E1-trader-release-is-entrypoint", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[E2-releases-root-group-deploy]", "kind": "failed", "fingerprint": "af43b724c709e5fe3ed8c88e9739df9a6b0e3df18f179542efe3aba19733ad3a", "lines": ["E       AssertionError: SURVIVED E2-releases-root-group-deploy", "E       assert 0 != 0"]}, {"id": ".tmp-mut6/test_mutants.py::test_mutant_is_killed[E3-deploy-key-not-unset]", "kind": "failed", "fingerprint": "9e936b99544ae99562992dc82bf9af3cab3b0d3a99f9c822542cdde2e448c634", "lines": ["E       AssertionError: SURVIVED E3-deploy-key-not-unset", "E       assert 0 != 0"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D2-held-event-ignores-refused-state]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D3-watchdog-poll-constant-not-probed]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D4-version-dir-group-unchecked]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D5-manifest-version-unchecked]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D6-epoch-no-upper-bound]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D7-bundle-digest-unchecked]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D8-venv-dir-writable-accepted]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D10-current-link-owner-unchecked]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D11-releases-root-recheck-dropped]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D12-version-dir-recheck-dropped]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[D14-receipt-state-unchecked]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[E1-trader-release-is-entrypoint]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[E2-releases-root-group-deploy]
+  - failed: .tmp-mut6/test_mutants.py::test_mutant_is_killed[E3-deploy-key-not-unset]
+RED adhoc: pytest-B: 15 finding(s)
+exit=1

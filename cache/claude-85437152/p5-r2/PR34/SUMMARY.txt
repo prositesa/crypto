@@ -1,0 +1,6 @@
+﻿PR #34 round 2, HEAD 121b273ba7f4031cdeab3ec82a5c59eaae4fffc5 (d6c3d0146 + merge of origin/main)
+release_model.py sha256 5cb70bcf0dd7077363b7abd599a42093e73d597825355d07322ce98b59434624 (same as mutation-log-r2 run: 48 mutants, all killed)
+Windows: ruff check exit 0; ruff format --check exit 0; mypy --strict exit 0; pytest tests/unit/domain/test_release_model.py (PYTHONPATH=worktree src) 229 passed
+Linux leg A PR34-P20-R2-A: test_release_model.py + tests/architecture, 1464 passed, GREEN
+Linux leg B PR34-P20-R2-B: same paths, 1464 passed, GREEN
+Findings: all 6 plan + 3 tests findings were fixed in d6c3d0146 by the earlier fixer; this round only merged main, re-checked and pushed.

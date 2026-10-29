@@ -1,0 +1,81 @@
+{
+  "status": "PURE_ACTUAL_SOURCE_PREFIX_MODELS_PASS_NO_DB_NO_RISK_EVALUATE_NO_PYTEST_NO_DOCKER",
+  "fixture_sha256": "794ff6a7c4a78647fa996596334ac12f8e815e9801e7f63f44a2fcf8f75a6a02",
+  "native_copy_module_sha256": "ad742419c29f98683668dca1b9124cb60149dc977810fd2cdfa13bc25ae055f2",
+  "prefix_AST_sha256": "36e815c52f79be7ee9c707b335cd2a6e17f163c8d0dd1990508b8eb7ae9ab0d9",
+  "default_None_all_native_fields_equal": true,
+  "request1_all_nonLeverage_fields_values_and_types_equal": [
+    "book",
+    "origin",
+    "strategy_version_id",
+    "decision_id",
+    "opportunity_id",
+    "venue",
+    "symbol",
+    "reference_symbol",
+    "action",
+    "trade_ref",
+    "target_ref",
+    "trigger_ref",
+    "leg",
+    "order_kind",
+    "entry_price",
+    "time_in_force",
+    "sizing",
+    "reduce_fraction",
+    "margin_type_pref",
+    "protection",
+    "invalidation_price",
+    "timeframe",
+    "raw_confidence",
+    "risk_reward",
+    "expected_value_r",
+    "evidence_refs",
+    "authority_ref",
+    "authority_kind",
+    "authority_valid_until_utc_ns",
+    "authority_scope",
+    "created_utc_ns"
+  ],
+  "canonical_document_only_request1_changes": true,
+  "fresh_native_model": true,
+  "strict_public_roundtrip": true,
+  "negative_controls": [
+    {
+      "request": "True",
+      "rejected": true
+    },
+    {
+      "request": "False",
+      "rejected": true
+    },
+    {
+      "request": "0",
+      "rejected": true
+    },
+    {
+      "request": "2",
+      "rejected": true
+    },
+    {
+      "native_bool_field": "leverage_request",
+      "rejected_before_override": true
+    },
+    {
+      "native_bool_field": "entry_price",
+      "rejected_before_override": true
+    },
+    {
+      "native_bool_field": "invalidation_price",
+      "rejected_before_override": true
+    },
+    {
+      "native_bool_field": "reduce_fraction",
+      "rejected_before_override": true
+    }
+  ],
+  "field_count": 32,
+  "elapsed_s": 1.1144593000062741,
+  "note": "ExactWorld/live_world/handoffprefix AST executed with existingpureentry_case/on_book/domain andunmodifiednative-copy file. Storeinitializer deliberatelyunloaded onWindows; noLinuxruntimepassclaim.",
+  "native_runs": 0
+}

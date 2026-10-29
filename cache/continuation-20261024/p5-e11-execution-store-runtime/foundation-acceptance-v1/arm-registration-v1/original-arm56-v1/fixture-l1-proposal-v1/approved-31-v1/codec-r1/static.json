@@ -1,0 +1,43 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "returncode": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "returncode": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\execution\\test_reservations_handoff.py:7:1\n   |\n 5 |   \"\"\"\n 6 |\n 7 | / import asyncio\n 8 | | import json\n 9 | | import sqlite3\n10 | | from collections import Counter\n11 | | from collections.abc import Iterator\n12 | | from concurrent.futures import Future, ThreadPoolExecutor\n13 | | from contextlib import contextmanager\n14 | | from dataclasses import dataclass, field, replace\n15 | | from fractions import Fraction\n16 | | from pathlib import Path\n17 | | from threading import Event, get_ident\n18 | | from typing import Literal\n19 | |\n20 | | import pytest\n21 | | from pydantic import ValidationError\n22 | |\n23 | | from tests.unit.risk.engine_support import entry_case, on_book\n24 | | from tests.unit.risk.test_engine_evaluate import RELEASE, World\n25 | | from trader.risk.clock_source import OwnedClockConfig\n26 | | from trader.risk.durable_repository import DurableRiskRepository, NativeFinancialStore\n27 | | from trader.risk.durable_state import decode_state\n28 | | from trader.risk.engine import PreviewPacket, RiskEngine\n29 | | from trader.risk.inputs import RepositoryClock\n30 | | from trader.risk.memory_store import (\n31 | |     AdmissionStamp,\n32 | |     EvaluationRequest,\n33 | |     InvalidCommit,\n34 | |     LifecycleApplied,\n35 | |     MemoryRiskRepository,\n36 | |     NativeRiskRepository,\n37 | |     PreparedStateEvents,\n38 | |     StateEventsCommitted,\n39 | | )\n40 | | from trader.risk.reservations import Dispatch, Fill, Revoke, Terminal, Unknown\n41 | | from trader.store import core_database_settings\n42 | | from trader.store.audit_db import AuditLog\n43 | | from trader.store.connection import WriterConnection\n44 | | from trader.store.repos.native import intent_copy\n45 | | from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository\n46 | | from trader.store.runtime import ExecutionStoreRuntime\n47 | | from trader.sys.service.risk_wiring import DurableRiskPublication\n48 | | from trader_domain.canonical_json import canonical_bytes\n49 | | from trader_domain.clock import ClockOffsetPolicy, ManualClock\n50 | | from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json\n51 | | from trader_domain.risk_records import canonical_json, plain_object\n52 | | from trader_domain.risk_ports import AuditWriteError\n53 | | from trader_domain.risk_reservations import (\n54 | |     OrderBinding,\n55 | |     ReservationEvent,\n56 | |     ReservationEventKind,\n57 | |     empty_ledger,\n58 | |     reservation_views,\n59 | | )\n60 | | from trader_domain.risk_state import RiskState, establish_restored, transition_records\n61 | | from trader_domain.venues import VenueId\n   | |________________________________________^\nhelp: Organize imports\n   |\n50 | from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json\n51 + from trader_domain.risk_ports import AuditWriteError\n52 | from trader_domain.risk_records import canonical_json, plain_object\n   - from trader_domain.risk_ports import AuditWriteError\n53 | from trader_domain.risk_reservations import (\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/execution/test_reservations_handoff.py"
+    ],
+    "returncode": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "tests/unit/execution/test_reservations_handoff.py",
+      "tests/unit/execution/test_native_oms_outcome.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

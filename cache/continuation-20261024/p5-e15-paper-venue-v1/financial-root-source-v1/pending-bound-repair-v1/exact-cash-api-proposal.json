@@ -1,0 +1,50 @@
+{
+  "status": "API_PROPOSAL_ONLY_NO_WIDE_SOURCE_EDITS_NATIVE0",
+  "owner": "ROOT/si2_acceptance_audit/win-naji",
+  "root_disposition": "lossless original400-piece cash, no403scalar/round/None/drop",
+  "minimal_q1_cash_API": {
+    "PaperCashPart": {
+      "source_id": "native source identity",
+      "prefix_sha256": "actual source state/root binding",
+      "utc_ns": "actual source cut time",
+      "unit": "native asset or explicit USD result",
+      "native_value": "original finite Decimal400/1024, unchanged",
+      "coefficient": "strict integer +1/-1",
+      "usd_factor": "explicit original native quote where converted; identity1 is arithmetic only"
+    },
+    "PaperCashAmount": {
+      "parts": "immutable ordered tuple, no independent cached total",
+      "as_integer_ratio": "exact Fraction numerator/denominator internally; Python3.14 protocol supported",
+      "scalar400_exact": "finite exact output onlyif400/1024 permits; otherwise typed explicit projection refusal before constructing403Decimal"
+    },
+    "ledger": "wallet terms=seed+eachCorewallet-eachCoregenesis+actualflows; margin=wallet+nativeUPNL; available=wallet-posted-pending; no second H1 debit. Original native state and every term stored/audited/rederived together."
+  },
+  "needed_full_GR1_shared_lease": [
+    "NEW src/trader_domain/paper_cash.py",
+    "src/trader_domain/risk_ceilings.py: explicit non-LIVE PAPER cash-carrier acceptance in PaperPool/PaperVenueAccount and native scalar projection refusal only; legacy Decimal/default/LIVE/Number40 unchanged"
+  ],
+  "owned_source_consumers": [
+    "src/trader_domain/paper_financial.py",
+    "src/trader/risk/paper_guard.py",
+    "src/trader/risk/virtual_account.py",
+    "src/trader/store/repos/paper_financial.py",
+    "src/trader/adapters/paper/venue.py"
+  ],
+  "q1_scope": "available is403 but wallet/margin/seed/navunits1 fit; store original pieces andexisting GR1 exact data without requiring publicVenueBalance to emit403. Scalar balance mustexplicitlyrefuse until terms reader.",
+  "general_aggregate_fields_to_bind": [
+    "wallet",
+    "margin",
+    "posted",
+    "pending",
+    "available",
+    "realized",
+    "commission",
+    "funding",
+    "fast_realized",
+    "day_start_equity",
+    "reference_capital"
+  ],
+  "additional_ratio_fields_requiring_explicit_design": "nav_units andhwm_nav derive ratios ofcashsums. Preserve existing financial formula inputs andexact cash; do not covertly narrow403cash. Need either proper exact-ratio typed carrier/reader or explicit incompatibility refusal; not a guessed Decimal400 conversion.",
+  "current_source": "a55a5e2d4274810d49ceb0b0098b30562204f557 pendingfixstaticGREEN1d2ceb09; no exact-cash product source edits yet",
+  "open": "Root exact sharedpath claim/lease and final representation disposition before broader graph modification; native0"
+}

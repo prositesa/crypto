@@ -1,0 +1,57 @@
+{
+  "status": "WIP_EXACT_Q1_AVAILABLE_PARTS_STATIC_ONLY_NATIVE0",
+  "pins": {
+    "src/trader_domain/paper_financial.py": "54fff374ff43c01d48fc8496f39b01ca5f64845f11954d521f765d4c883881a7",
+    "tests/unit/paper/test_financial_root.py": "002599fe74f9907a3377029940b654a7a6e998b24bc4f699629979135d9fe528",
+    "tests/unit/paper/test_financial_guard.py": "3cc00ee761c4aa9e84f9d2264546f73cf3f4011a3a9492b21112aa987537dd30"
+  },
+  "results": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"N818\",\n    \"end_location\": {\n      \"column\": 33,\n      \"row\": 239\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\src\\\\trader_domain\\\\paper_financial.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 7,\n      \"row\": 239\n    },\n    \"message\": \"Exception name `PaperCashScalarUnavailable` should be named with an Error suffix\",\n    \"name\": \"error-suffix-on-exception-name\",\n    \"noqa_row\": 239,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\financial-root-source-v1\\pending-bound-repair-v1\\mypy-cash-parts",
+        "src/trader_domain/paper_financial.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_guard.py"
+      ],
+      "exit": 1,
+      "stdout": "tests\\unit\\paper\\test_financial_guard.py:328: error: No overload variant of \"Fraction\" matches argument type \"PaperCashAmount\"  [call-overload]\ntests\\unit\\paper\\test_financial_guard.py:328: note: Possible overload variants:\ntests\\unit\\paper\\test_financial_guard.py:328: note:     def Fraction(numerator: int | Rational = ..., denominator: int | Rational | None = ...) -> Fraction\ntests\\unit\\paper\\test_financial_guard.py:328: note:     def Fraction(numerator: float | Decimal | str) -> Fraction\ntests\\unit\\paper\\test_financial_guard.py:358: error: No overload variant of \"Fraction\" matches argument type \"PaperCashAmount\"  [call-overload]\ntests\\unit\\paper\\test_financial_guard.py:358: note: Possible overload variants:\ntests\\unit\\paper\\test_financial_guard.py:358: note:     def Fraction(numerator: int | Rational = ..., denominator: int | Rational | None = ...) -> Fraction\ntests\\unit\\paper\\test_financial_guard.py:358: note:     def Fraction(numerator: float | Decimal | str) -> Fraction\nFound 2 errors in 1 file (checked 3 source files)\n",
+      "stderr": ""
+    }
+  ],
+  "explicit_open": "general pooledwallet/margin403 and exact ratios/GR1 reader require further explicitsharedlease; no completefinancial/phaseclaim"
+}

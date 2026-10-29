@@ -955,6 +955,9 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_positions'"),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'original_challenge'"),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'signed_challenge'"),
+        ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -2893,9 +2896,9 @@ def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
         ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'PUT'", 1),
         ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'listenKey'", 2),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKey", 4),
-        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKeys", 2),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKeys", 3),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier _listen_keys", 8),
-        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier listen_keys", 3),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier listen_keys", 4),
         (
             "src/trader_safebox/gate/websock.py",
             "SCOPE-STREAM",

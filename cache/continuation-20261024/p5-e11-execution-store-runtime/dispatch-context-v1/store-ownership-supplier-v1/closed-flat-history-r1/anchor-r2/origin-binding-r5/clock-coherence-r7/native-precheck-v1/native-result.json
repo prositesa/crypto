@@ -6,7 +6,7 @@
   "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "image_tag": "trader-linux-test:c4c2f8cdce5c",
   "image_key": "c4c2f8cdce5c",
-  "status": "RUNNING",
+  "status": "BOUNDED_LINUX_OWNERSHIP_CLOCK_R7_A1_B61_GREEN",
   "legs": {
     "A": {
       "exit": 0,
@@ -47,6 +47,48 @@
         }
       },
       "log_sha256": "550abe3859425cb8ed6992705ce827b20465a84f4e24603a828d05a43b8818fe"
+    },
+    "B": {
+      "exit": 0,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-29T09:43:49.724313+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 144032,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 15.8,
+            "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}",
+            "files": 1705,
+            "directories": 168,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.2,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 846.6,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 61
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "1b8f016d7911fa5400a0e8d4b0ef7e5c3066cfbc163d42667b0adbfc24186f6d"
     }
-  }
+  },
+  "issues": [],
+  "all_source_ZIP_manifest_image_before_after_exact": true
 }

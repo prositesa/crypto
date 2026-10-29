@@ -1,0 +1,34 @@
+{
+  "status": "GREEN_EXACT_CHANGED_TEST_INPUT_PROJECTIONS_FOR_RETAINED_ALL_CODE_RULES",
+  "source_head": "78cc880528bad0ffae06383e46334fe2d1978bc2",
+  "rules": {
+    "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "actual_rule_inputs": "CODE_ROOTS=(src,tests,scripts,tools); only these two test files changed. Clock/encoding scan both changed files; original and current projected violations empty. All other CODE_ROOTS bytes/inventory, rule code and exemptions held. Other retained money/hygiene/scope rules use SRC_CODE, whose entire bytes are held.",
+  "results": {
+    "tests/architecture/test_tripwires.py": {
+      "scan_host_clock": {
+        "old": [],
+        "current": []
+      },
+      "scan_encodings": {
+        "old": [],
+        "current": []
+      }
+    },
+    "tests/unit/paper/test_financial_root.py": {
+      "scan_host_clock": {
+        "old": [],
+        "current": []
+      },
+      "scan_encodings": {
+        "old": [],
+        "current": []
+      }
+    }
+  },
+  "real_rule_functions_with_only_PROJECT_ROOT_DATA_stub": true,
+  "pytest_Store_Docker_or_full_whole_tree_runs": 0
+}

@@ -1,0 +1,528 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_live_watch.py
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+.................................FF...F................................. [ 73%]
+.FF.......................................................FF............ [ 85%]
+...........................................FF........................... [ 97%]
+.FF.F..........                                                          [100%]
+=================================== FAILURES ===================================
+_ test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[tool-use] _
+
+fut = <coroutine object drain_owned_pipes at 0x7ce332cd4ee0>, timeout = 5.0
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stdout_fd = 11, stderr_fd = 13
+limits = DrainLimits(stdout_cap=4194304, stderr_cap=262144, read_chunk=65536)
+watch = LiveWatch(sign_in_prompts=(), lockdown=True)
+
+    async def drain_owned_pipes(
+        stdout_fd: int, stderr_fd: int, *, limits: DrainLimits, watch: LiveWatch
+    ) -> Drained:
+        """Read both transferred pipes to EOF, to the first cap breach or to the first live stop of
+        ``watch`` (``live_watch.watch_for`` of the bound call); always close both."""
+        descriptors = (stdout_fd, stderr_fd)
+        if any(type(value) is not int or value < 0 for value in descriptors) or stdout_fd == stderr_fd:
+            raise DrainError("invalid transferred descriptors")
+        scan = _take(descriptors, limits, watch)
+        loop = asyncio.get_running_loop()
+        pair = _PipePair(loop, descriptors, limits, scan)
+        try:
+            for descriptor in descriptors:
+                loop.add_reader(descriptor, pair.ready, descriptor)
+>           await pair.finished
+E           asyncio.exceptions.CancelledError
+
+src/trader_safebox/attestd/drain.py:224: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+detail = 'tool_use:Bash'
+
+    @pytest.mark.parametrize(
+        ("text", "detail"),
+        [
+            (claude_stream(used="Bash"), "tool_use:Bash"),
+            (claude_stream(used="mcp__fs__read"), "tool_use:mcp__fs__read"),
+            (claude_stream(tools=None), "init_unreported:tools"),
+            (claude_stream(servers=({"name": "fs"},)), "mcp_server:fs"),
+        ],
+        ids=["tool-use", "mcp-tool-use", "init-unreported", "mcp-server"],
+    )
+    def test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown(
+        text: str, detail: str
+    ) -> None:
+>       result, holding, _ = drain_live(held(stdout=text.encode()), CLAUDE_WATCH)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_live_watch.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/attestd/test_live_watch.py:92: in drain_live
+    result, holding = asyncio.run(run())
+                      ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_live_watch.py:85: in run
+    result = await asyncio.wait_for(
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7ce33335fa00>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[mcp-tool-use] _
+
+fut = <coroutine object drain_owned_pipes at 0x7ce332cd5fc0>, timeout = 5.0
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stdout_fd = 11, stderr_fd = 13
+limits = DrainLimits(stdout_cap=4194304, stderr_cap=262144, read_chunk=65536)
+watch = LiveWatch(sign_in_prompts=(), lockdown=True)
+
+    async def drain_owned_pipes(
+        stdout_fd: int, stderr_fd: int, *, limits: DrainLimits, watch: LiveWatch
+    ) -> Drained:
+        """Read both transferred pipes to EOF, to the first cap breach or to the first live stop of
+        ``watch`` (``live_watch.watch_for`` of the bound call); always close both."""
+        descriptors = (stdout_fd, stderr_fd)
+        if any(type(value) is not int or value < 0 for value in descriptors) or stdout_fd == stderr_fd:
+            raise DrainError("invalid transferred descriptors")
+        scan = _take(descriptors, limits, watch)
+        loop = asyncio.get_running_loop()
+        pair = _PipePair(loop, descriptors, limits, scan)
+        try:
+            for descriptor in descriptors:
+                loop.add_reader(descriptor, pair.ready, descriptor)
+>           await pair.finished
+E           asyncio.exceptions.CancelledError
+
+src/trader_safebox/attestd/drain.py:224: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+detail = 'tool_use:mcp__fs__read'
+
+    @pytest.mark.parametrize(
+        ("text", "detail"),
+        [
+            (claude_stream(used="Bash"), "tool_use:Bash"),
+            (claude_stream(used="mcp__fs__read"), "tool_use:mcp__fs__read"),
+            (claude_stream(tools=None), "init_unreported:tools"),
+            (claude_stream(servers=({"name": "fs"},)), "mcp_server:fs"),
+        ],
+        ids=["tool-use", "mcp-tool-use", "init-unreported", "mcp-server"],
+    )
+    def test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown(
+        text: str, detail: str
+    ) -> None:
+>       result, holding, _ = drain_live(held(stdout=text.encode()), CLAUDE_WATCH)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_live_watch.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/attestd/test_live_watch.py:92: in drain_live
+    result, holding = asyncio.run(run())
+                      ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_live_watch.py:85: in run
+    result = await asyncio.wait_for(
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7ce3315d3080>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+__________ test_a_breaching_last_line_without_a_line_end_stops_at_eof __________
+
+    def test_a_breaching_last_line_without_a_line_end_stops_at_eof() -> None:
+        text = claude_stream(used="Bash").rstrip("\n")
+        result, _, _ = drain_live(Child(stdout=text.encode()), CLAUDE_WATCH)
+>       assert result.lockdown
+E       assert False
+E        +  where False = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["StructuredOutput"], "mcp_servers": [], "apiKeySource": "none", "claude_code_version": "2.1.292"}\n{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}\n{"type": "rate_limit_event", "rate_limit_info": {"status": "allowed"}}\n{"type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}', stderr=b'', stop=None, lockdown=False).lockdown
+
+tests/safebox/attestd/test_live_watch.py:307: AssertionError
+____ test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell5] ____
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+step = None
+
+    @pytest.mark.parametrize(("name", "text"), lockdown_texts(), ids=[n for n, _ in lockdown_texts()])
+    @pytest.mark.parametrize("step", [None, 1, 64], ids=["whole", "byte", "chunks"])
+    def test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault(
+        name: str, text: str, step: int | None
+    ) -> None:
+        del name
+        expected = lockdown_fault(CLAUDE_SPEC, parse_stdout(ProviderId.CLAUDE_CLI, text))
+        found = first_breach(text, step=step)
+>       assert (found is not None) is (expected is not None)
+E       AssertionError: assert (None is not None) is ('tool_use:Bash' is not None)
+
+tests/safebox/attestd/test_live_watch.py:334: AssertionError
+____ test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell6] ____
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+step = None
+
+    @pytest.mark.parametrize(("name", "text"), lockdown_texts(), ids=[n for n, _ in lockdown_texts()])
+    @pytest.mark.parametrize("step", [None, 1, 64], ids=["whole", "byte", "chunks"])
+    def test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault(
+        name: str, text: str, step: int | None
+    ) -> None:
+        del name
+        expected = lockdown_fault(CLAUDE_SPEC, parse_stdout(ProviderId.CLAUDE_CLI, text))
+        found = first_breach(text, step=step)
+>       assert (found is not None) is (expected is not None)
+E       AssertionError: assert (None is not None) is ('tool_use:mcp__fs__read' is not None)
+
+tests/safebox/attestd/test_live_watch.py:334: AssertionError
+____ test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell5] _____
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+step = 1
+
+    @pytest.mark.parametrize(("name", "text"), lockdown_texts(), ids=[n for n, _ in lockdown_texts()])
+    @pytest.mark.parametrize("step", [None, 1, 64], ids=["whole", "byte", "chunks"])
+    def test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault(
+        name: str, text: str, step: int | None
+    ) -> None:
+        del name
+        expected = lockdown_fault(CLAUDE_SPEC, parse_stdout(ProviderId.CLAUDE_CLI, text))
+        found = first_breach(text, step=step)
+>       assert (found is not None) is (expected is not None)
+E       AssertionError: assert (None is not None) is ('tool_use:Bash' is not None)
+
+tests/safebox/attestd/test_live_watch.py:334: AssertionError
+____ test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell6] _____
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+step = 1
+
+    @pytest.mark.parametrize(("name", "text"), lockdown_texts(), ids=[n for n, _ in lockdown_texts()])
+    @pytest.mark.parametrize("step", [None, 1, 64], ids=["whole", "byte", "chunks"])
+    def test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault(
+        name: str, text: str, step: int | None
+    ) -> None:
+        del name
+        expected = lockdown_fault(CLAUDE_SPEC, parse_stdout(ProviderId.CLAUDE_CLI, text))
+        found = first_breach(text, step=step)
+>       assert (found is not None) is (expected is not None)
+E       AssertionError: assert (None is not None) is ('tool_use:mcp__fs__read' is not None)
+
+tests/safebox/attestd/test_live_watch.py:334: AssertionError
+___ test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell5] ____
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+step = 64
+
+    @pytest.mark.parametrize(("name", "text"), lockdown_texts(), ids=[n for n, _ in lockdown_texts()])
+    @pytest.mark.parametrize("step", [None, 1, 64], ids=["whole", "byte", "chunks"])
+    def test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault(
+        name: str, text: str, step: int | None
+    ) -> None:
+        del name
+        expected = lockdown_fault(CLAUDE_SPEC, parse_stdout(ProviderId.CLAUDE_CLI, text))
+        found = first_breach(text, step=step)
+>       assert (found is not None) is (expected is not None)
+E       AssertionError: assert (None is not None) is ('tool_use:Bash' is not None)
+
+tests/safebox/attestd/test_live_watch.py:334: AssertionError
+___ test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell6] ____
+
+text = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+step = 64
+
+    @pytest.mark.parametrize(("name", "text"), lockdown_texts(), ids=[n for n, _ in lockdown_texts()])
+    @pytest.mark.parametrize("step", [None, 1, 64], ids=["whole", "byte", "chunks"])
+    def test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault(
+        name: str, text: str, step: int | None
+    ) -> None:
+        del name
+        expected = lockdown_fault(CLAUDE_SPEC, parse_stdout(ProviderId.CLAUDE_CLI, text))
+        found = first_breach(text, step=step)
+>       assert (found is not None) is (expected is not None)
+E       AssertionError: assert (None is not None) is ('tool_use:mcp__fs__read' is not None)
+
+tests/safebox/attestd/test_live_watch.py:334: AssertionError
+___ test_a_lockdown_record_hands_over_the_bytes_up_to_the_breach_unattested ____
+
+    def test_a_lockdown_record_hands_over_the_bytes_up_to_the_breach_unattested() -> None:
+        text = claude_stream(used="Bash")
+        end = first_breach(text)
+>       assert end is not None
+E       assert None is not None
+
+tests/safebox/attestd/test_live_watch.py:421: AssertionError
+_ test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof] _
+
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+stop = None
+
+    @pytest.mark.parametrize(
+        ("stdout", "stop"),
+        [
+            (claude_stream(used="Bash"), None),
+            (claude_stream(tools=("StructuredOutput", "Bash")), None),
+            (claude_stream(used="Bash"), OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["tool-use-at-eof", "init-at-eof", "tool-use-at-cap"],
+    )
+    def test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused(
+        stdout: str, stop: OutputStop | None
+    ) -> None:
+>       refused(CLAUDE, request(), Drained(stdout.encode(), b"", stop))
+
+tests/safebox/attestd/test_live_watch.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne..."is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=None, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+_ test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap] _
+
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+stop = <OutputStop.OUTPUT_LIMIT: 'OUTPUT_LIMIT'>
+
+    @pytest.mark.parametrize(
+        ("stdout", "stop"),
+        [
+            (claude_stream(used="Bash"), None),
+            (claude_stream(tools=("StructuredOutput", "Bash")), None),
+            (claude_stream(used="Bash"), OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["tool-use-at-eof", "init-at-eof", "tool-use-at-cap"],
+    )
+    def test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused(
+        stdout: str, stop: OutputStop | None
+    ) -> None:
+>       refused(CLAUDE, request(), Drained(stdout.encode(), b"", stop))
+
+tests/safebox/attestd/test_live_watch.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne...": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=<OutputStop.OUTPUT_LIMIT: 'OUTPUT_LIMIT'>, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_live_watch.py::test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[tool-use]
+FAILED tests/safebox/attestd/test_live_watch.py::test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[mcp-tool-use]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_breaching_last_line_without_a_line_end_stops_at_eof
+FAILED tests/safebox/attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell5]
+FAILED tests/safebox/attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell6]
+FAILED tests/safebox/attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell5]
+FAILED tests/safebox/attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell6]
+FAILED tests/safebox/attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell5]
+FAILED tests/safebox/attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell6]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_lockdown_record_hands_over_the_bytes_up_to_the_breach_unattested
+FAILED tests/safebox/attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof]
+FAILED tests/safebox/attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap]
+12 failed, 579 passed in 12.80s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:47:05.593744+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87404, "steps": {"snapshot": {"exit": 0, "seconds": 19.5, "tail": "{\"files\": 1577, \"directories\": 161, \"skipped\": 0}", "files": 1577, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 13.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 579}, "deselected": 0, "failures": [{"id": "attestd/test_live_watch.py::test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[tool-use]", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "attestd/test_live_watch.py::test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[mcp-tool-use]", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "attestd/test_live_watch.py::test_a_breaching_last_line_without_a_line_end_stops_at_eof", "kind": "failed", "fingerprint": "7d7e70d664a0b906f0e86466a0ab5b97392611276e3ebdea163312762566205b", "lines": ["E       assert False", "E        +  where False = Drained(stdout=b'{\"type\": \"system\", \"subtype\": \"ui_invalidate\"}\\n{\"type\": \"system\", \"subtype\": \"init\", \"model\": \"sonnet\", \"tools\": [\"StructuredOutput\"], \"mcp_servers\": [], \"apiKeySource\": \"none\", \"claude_code_version\": \"2.1.292\"}\\n{\"type\": \"assistant\", \"message\": {\"content\": [{\"type\": \"tool_use\", \"name\": \"Bash\", \"input\": {}}]}}\\n{\"type\": \"rate_limit_event\", \"rate_limit_in"]}, {"id": "attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell5]", "kind": "failed", "fingerprint": "5a3aae7d0f596f5e72a2d1d77f98b823bae4d1f98b6f645c4f61a0a23ecfc2a4", "lines": ["E       AssertionError: assert (None is not None) is ('tool_use:Bash' is not None)"]}, {"id": "attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell6]", "kind": "failed", "fingerprint": "c658f3cfe86448e3a502bebad0acfa0b0fe150acdb8df7ac9aacd335daa0ef58", "lines": ["E       AssertionError: assert (None is not None) is ('tool_use:mcp__fs__read' is not None)"]}, {"id": "attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell5]", "kind": "failed", "fingerprint": "5a3aae7d0f596f5e72a2d1d77f98b823bae4d1f98b6f645c4f61a0a23ecfc2a4", "lines": ["E       AssertionError: assert (None is not None) is ('tool_use:Bash' is not None)"]}, {"id": "attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell6]", "kind": "failed", "fingerprint": "c658f3cfe86448e3a502bebad0acfa0b0fe150acdb8df7ac9aacd335daa0ef58", "lines": ["E       AssertionError: assert (None is not None) is ('tool_use:mcp__fs__read' is not None)"]}, {"id": "attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell5]", "kind": "failed", "fingerprint": "5a3aae7d0f596f5e72a2d1d77f98b823bae4d1f98b6f645c4f61a0a23ecfc2a4", "lines": ["E       AssertionError: assert (None is not None) is ('tool_use:Bash' is not None)"]}, {"id": "attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell6]", "kind": "failed", "fingerprint": "c658f3cfe86448e3a502bebad0acfa0b0fe150acdb8df7ac9aacd335daa0ef58", "lines": ["E       AssertionError: assert (None is not None) is ('tool_use:mcp__fs__read' is not None)"]}, {"id": "attestd/test_live_watch.py::test_a_lockdown_record_hands_over_the_bytes_up_to_the_breach_unattested", "kind": "failed", "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736", "lines": ["E       assert None is not None"]}, {"id": "attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: attestd/test_live_watch.py::test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[tool-use]
+  - failed: attestd/test_live_watch.py::test_m23_a_breach_stops_the_drain_and_the_kept_bytes_classify_as_lockdown[mcp-tool-use]
+  - failed: attestd/test_live_watch.py::test_a_breaching_last_line_without_a_line_end_stops_at_eof
+  - failed: attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell5]
+  - failed: attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[whole-cell6]
+  - failed: attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell5]
+  - failed: attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[byte-cell6]
+  - failed: attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell5]
+  - failed: attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell6]
+  - failed: attestd/test_live_watch.py::test_a_lockdown_record_hands_over_the_bytes_up_to_the_breach_unattested
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof]
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap]
+RED adhoc: pytest-A: 13 finding(s)

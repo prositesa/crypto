@@ -1,0 +1,21 @@
+===== mutant m23-init-ignored
+gate exit 1
+  - failed: attestd/test_live_watch.py::test_the_live_lockdown_stop_agrees_with_l0_lockdown_fault[chunks-cell4]
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[init-at-eof]
+===== mutant tool-use-ignored
+gate exit 1
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof]
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap]
+===== mutant partial-line-unread
+gate exit 1
+  - step pytest-A failed with exit 1
+  - failed: attestd/test_live_watch.py::test_the_paste_prompt_with_no_line_end_stops_while_the_cli_waits
+===== mutant server-check-skipped
+gate exit 1
+  - failed: attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-prompt]
+  - failed: attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-pinned-prompts]
+===== mutant stdout-not-truncated
+gate exit 1
+  - step pytest-A failed with exit 1
+  - failed: attestd/test_live_watch.py::test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line
+all done

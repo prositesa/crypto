@@ -771,3 +771,9 @@ Claude (session 85437152) owns EVERY phase 5-20 and every open PR; ROOT Codex 01
 then trading (GO LIVE and exchange keys stay the user's acts). Work through without hand-over questions («بدون ماترجعلي»).
 Phases close as soon as they do not REALLY depend on an open phase; a real dependency waits only for the named component.
 Maps: .cache/claude-85437152/p7-p10/, p11-p19/, p5-p20/. Current task state stays in docs/HANDOFF.md.
+
+## 2026-10-29 ~22:10 update (user)
+Phases are closed one after another (5 fully, then the next). Kimi Code takes Phase 6 («كمل الخامسه ووقف كيمي بياخذ ٦»);
+Claude 85437152 does Phase 5 only until it closes; who does 7-10 is asked then. All target-hardware tests run on the router
+(trader-vps), never emulated arm64 on the laptop (readme-answers "Tests on the router itself, never emulated").
+Handover row for Kimi: HANDOFF board "Phase 6 full closure".

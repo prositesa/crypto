@@ -1,0 +1,361 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_live_watch.py
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 73%]
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+..FFFFFF.FFF...                                                          [100%]
+=================================== FAILURES ===================================
+_ test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof] _
+
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+stop = None
+
+    @pytest.mark.parametrize(
+        ("stdout", "stop"),
+        [
+            (claude_stream(used="Bash"), None),
+            (claude_stream(tools=("StructuredOutput", "Bash")), None),
+            (claude_stream(used="Bash"), OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["tool-use-at-eof", "init-at-eof", "tool-use-at-cap"],
+    )
+    def test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused(
+        stdout: str, stop: OutputStop | None
+    ) -> None:
+>       refused(CLAUDE, request(), Drained(stdout.encode(), b"", stop))
+
+tests/safebox/attestd/test_live_watch.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne..."is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=None, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+_ test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[init-at-eof] _
+
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+stop = None
+
+    @pytest.mark.parametrize(
+        ("stdout", "stop"),
+        [
+            (claude_stream(used="Bash"), None),
+            (claude_stream(tools=("StructuredOutput", "Bash")), None),
+            (claude_stream(used="Bash"), OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["tool-use-at-eof", "init-at-eof", "tool-use-at-cap"],
+    )
+    def test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused(
+        stdout: str, stop: OutputStop | None
+    ) -> None:
+>       refused(CLAUDE, request(), Drained(stdout.encode(), b"", stop))
+
+tests/safebox/attestd/test_live_watch.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne..."is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=None, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+_ test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap] _
+
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+stop = <OutputStop.OUTPUT_LIMIT: 'OUTPUT_LIMIT'>
+
+    @pytest.mark.parametrize(
+        ("stdout", "stop"),
+        [
+            (claude_stream(used="Bash"), None),
+            (claude_stream(tools=("StructuredOutput", "Bash")), None),
+            (claude_stream(used="Bash"), OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["tool-use-at-eof", "init-at-eof", "tool-use-at-cap"],
+    )
+    def test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused(
+        stdout: str, stop: OutputStop | None
+    ) -> None:
+>       refused(CLAUDE, request(), Drained(stdout.encode(), b"", stop))
+
+tests/safebox/attestd/test_live_watch.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne...": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=<OutputStop.OUTPUT_LIMIT: 'OUTPUT_LIMIT'>, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+_ test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[bytes-past-the-breach] _
+
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+
+    @pytest.mark.parametrize(
+        ("call", "stdout"),
+        [
+            (request(), claude_stream(used="Bash")),
+            (request(), claude_stream()),
+            (request(RunKind.STATUS), claude_stream(used="Bash")),
+        ],
+        ids=["bytes-past-the-breach", "no-breach", "frozen-row"],
+    )
+    def test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused(call: CallRun, stdout: str) -> None:
+>       refused(CLAUDE, call, Drained(stdout.encode(), b"", None, lockdown=True))
+
+tests/safebox/attestd/test_live_watch.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne... "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=None, lockdown=True)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+____ test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[no-breach] _____
+
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+
+    @pytest.mark.parametrize(
+        ("call", "stdout"),
+        [
+            (request(), claude_stream(used="Bash")),
+            (request(), claude_stream()),
+            (request(RunKind.STATUS), claude_stream(used="Bash")),
+        ],
+        ids=["bytes-past-the-breach", "no-breach", "frozen-row"],
+    )
+    def test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused(call: CallRun, stdout: str) -> None:
+>       refused(CLAUDE, call, Drained(stdout.encode(), b"", None, lockdown=True))
+
+tests/safebox/attestd/test_live_watch.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne... "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=None, lockdown=True)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+____ test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[frozen-row] ____
+
+call = CallRun(call_id='call1', episode_id='episode1', kind=<RunKind.STATUS: 'STATUS'>, role='FINAL', model='sonnet', body=CallBody(system_text='', user_text='status', schema_id=None, schema_json=None))
+stdout = '{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonnet", "tools": ["S..."type": "result", "subtype": "success", "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n'
+
+    @pytest.mark.parametrize(
+        ("call", "stdout"),
+        [
+            (request(), claude_stream(used="Bash")),
+            (request(), claude_stream()),
+            (request(RunKind.STATUS), claude_stream(used="Bash")),
+        ],
+        ids=["bytes-past-the-breach", "no-breach", "frozen-row"],
+    )
+    def test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused(call: CallRun, stdout: str) -> None:
+>       refused(CLAUDE, call, Drained(stdout.encode(), b"", None, lockdown=True))
+
+tests/safebox/attestd/test_live_watch.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<RunKind.STATUS: 'STATUS'>, role='FINAL', model='sonnet', body=CallBody(system_text='', user_text='status', schema_id=None, schema_json=None))
+drained = Drained(stdout=b'{"type": "system", "subtype": "ui_invalidate"}\n{"type": "system", "subtype": "init", "model": "sonne... "is_error": false, "structured_output": {"side": "HOLD", "confidence": 0.5}}\n', stderr=b'', stop=None, lockdown=True)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+_ test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[prompt-at-eof] __
+
+profile = LaunchProfile(provider='agy_cli', runner_uid=1132, cli_uid=1102, binary='/data/bin/agy_cli/1.3.5/bin/agy', version='1....ign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'))
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='gemini-2.5-pro', ...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+stderr = 'Authentication required. Please visit the URL to log in:\n  https://accounts.google.com/o/oauth2/auth?access_type=<re...horization code here and press Enter:\nError: authentication interrupted.\nerror: authentication failed or timed out\n'
+drain_stop = None, owner_stop = None
+
+    @pytest.mark.parametrize(
+        ("profile", "call", "stderr", "drain_stop", "owner_stop"),
+        [
+            (AGY, AGY_CALL, S11_STDERR, None, None),
+            (AGY, AGY_CALL, "warning: slow\n", OutputStop.SIGN_IN_PROMPT, None),
+            (CLAUDE, request(), S11_STDERR, OutputStop.SIGN_IN_PROMPT, None),
+            (AGY, AGY_CALL, "", None, OutputStop.SIGN_IN_PROMPT),
+            (AGY, AGY_CALL, "", None, OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["prompt-at-eof", "no-prompt", "no-pinned-prompts", "owner-sign-in", "owner-cap"],
+    )
+    def test_a_sign_in_record_the_watch_does_not_bear_out_is_refused(
+        profile: LaunchProfile,
+        call: CallRun,
+        stderr: str,
+        drain_stop: OutputStop | None,
+        owner_stop: OutputStop | None,
+    ) -> None:
+>       refused(profile, call, Drained(b"", stderr.encode(), drain_stop), owner_stop)
+
+tests/safebox/attestd/test_live_watch.py:489: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='agy_cli', runner_uid=1132, cli_uid=1102, binary='/data/bin/agy_cli/1.3.5/bin/agy', version='1....ign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'))
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='gemini-2.5-pro', ...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'', stderr=b'Authentication required. Please visit the URL to log in:\n  https://accounts.google.com/o...ss Enter:\nError: authentication interrupted.\nerror: authentication failed or timed out\n', stop=None, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+___ test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-prompt] ____
+
+profile = LaunchProfile(provider='agy_cli', runner_uid=1132, cli_uid=1102, binary='/data/bin/agy_cli/1.3.5/bin/agy', version='1....ign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'))
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='gemini-2.5-pro', ...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+stderr = 'warning: slow\n'
+drain_stop = <OutputStop.SIGN_IN_PROMPT: 'SIGN_IN_PROMPT'>, owner_stop = None
+
+    @pytest.mark.parametrize(
+        ("profile", "call", "stderr", "drain_stop", "owner_stop"),
+        [
+            (AGY, AGY_CALL, S11_STDERR, None, None),
+            (AGY, AGY_CALL, "warning: slow\n", OutputStop.SIGN_IN_PROMPT, None),
+            (CLAUDE, request(), S11_STDERR, OutputStop.SIGN_IN_PROMPT, None),
+            (AGY, AGY_CALL, "", None, OutputStop.SIGN_IN_PROMPT),
+            (AGY, AGY_CALL, "", None, OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["prompt-at-eof", "no-prompt", "no-pinned-prompts", "owner-sign-in", "owner-cap"],
+    )
+    def test_a_sign_in_record_the_watch_does_not_bear_out_is_refused(
+        profile: LaunchProfile,
+        call: CallRun,
+        stderr: str,
+        drain_stop: OutputStop | None,
+        owner_stop: OutputStop | None,
+    ) -> None:
+>       refused(profile, call, Drained(b"", stderr.encode(), drain_stop), owner_stop)
+
+tests/safebox/attestd/test_live_watch.py:489: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='agy_cli', runner_uid=1132, cli_uid=1102, binary='/data/bin/agy_cli/1.3.5/bin/agy', version='1....ign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'))
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='gemini-2.5-pro', ...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'', stderr=b'warning: slow\n', stop=<OutputStop.SIGN_IN_PROMPT: 'SIGN_IN_PROMPT'>, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+_ test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-pinned-prompts] _
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+stderr = 'Authentication required. Please visit the URL to log in:\n  https://accounts.google.com/o/oauth2/auth?access_type=<re...horization code here and press Enter:\nError: authentication interrupted.\nerror: authentication failed or timed out\n'
+drain_stop = <OutputStop.SIGN_IN_PROMPT: 'SIGN_IN_PROMPT'>, owner_stop = None
+
+    @pytest.mark.parametrize(
+        ("profile", "call", "stderr", "drain_stop", "owner_stop"),
+        [
+            (AGY, AGY_CALL, S11_STDERR, None, None),
+            (AGY, AGY_CALL, "warning: slow\n", OutputStop.SIGN_IN_PROMPT, None),
+            (CLAUDE, request(), S11_STDERR, OutputStop.SIGN_IN_PROMPT, None),
+            (AGY, AGY_CALL, "", None, OutputStop.SIGN_IN_PROMPT),
+            (AGY, AGY_CALL, "", None, OutputStop.OUTPUT_LIMIT),
+        ],
+        ids=["prompt-at-eof", "no-prompt", "no-pinned-prompts", "owner-sign-in", "owner-cap"],
+    )
+    def test_a_sign_in_record_the_watch_does_not_bear_out_is_refused(
+        profile: LaunchProfile,
+        call: CallRun,
+        stderr: str,
+        drain_stop: OutputStop | None,
+        owner_stop: OutputStop | None,
+    ) -> None:
+>       refused(profile, call, Drained(b"", stderr.encode(), drain_stop), owner_stop)
+
+tests/safebox/attestd/test_live_watch.py:489: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+profile = LaunchProfile(provider='claude_cli', runner_uid=1131, cli_uid=1101, binary='/data/bin/claude_cli/2.1.292/bin/claude', ...,), success_detector='Login successful'), logout=LogoutRow(argv=('auth', 'logout'), menu_key=None), sign_in_prompts=())
+call = CallRun(call_id='call1', episode_id='episode1', kind=<CallKind.FINAL: 'FINAL'>, role='FINAL', model='sonnet', body=Cal...r_text='user', schema_id='brain.decision.v1', schema_json='{"type":"object","properties":{"side":{"type":"string"}}}'))
+drained = Drained(stdout=b'', stderr=b'Authentication required. Please visit the URL to log in:\n  https://accounts.google.com/o...ted.\nerror: authentication failed or timed out\n', stop=<OutputStop.SIGN_IN_PROMPT: 'SIGN_IN_PROMPT'>, lockdown=False)
+stop = None
+
+    def refused(profile: LaunchProfile, call: CallRun, drained: Drained, stop: object = None) -> None:
+        data, fds, error, events = serve(profile, call, drained, cast("OutputStop | None", stop))
+>       assert isinstance(error, ServiceRefusedError)
+E       assert False
+E        +  where False = isinstance(None, ServiceRefusedError)
+
+tests/safebox/attestd/test_live_watch.py:413: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof]
+FAILED tests/safebox/attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[init-at-eof]
+FAILED tests/safebox/attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[bytes-past-the-breach]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[no-breach]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[frozen-row]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[prompt-at-eof]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-prompt]
+FAILED tests/safebox/attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-pinned-prompts]
+9 failed, 582 passed in 3.14s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:48:17.248643+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87700, "steps": {"snapshot": {"exit": 0, "seconds": 21.2, "tail": "{\"files\": 1577, \"directories\": 161, \"skipped\": 0}", "files": 1577, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 582}, "deselected": 0, "failures": [{"id": "attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[init-at-eof]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[bytes-past-the-breach]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[no-breach]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[frozen-row]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[prompt-at-eof]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-prompt]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}, {"id": "attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-pinned-prompts]", "kind": "failed", "fingerprint": "3377979974ab63ade74b547cd22ce86a3bb2d25ab1d87698cc7223a139791089", "lines": ["E       assert False", "E        +  where False = isinstance(None, ServiceRefusedError)"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-eof]
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[init-at-eof]
+  - failed: attestd/test_live_watch.py::test_m23_a_record_whose_drain_skipped_the_lockdown_watch_is_refused[tool-use-at-cap]
+  - failed: attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[bytes-past-the-breach]
+  - failed: attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[no-breach]
+  - failed: attestd/test_live_watch.py::test_a_lockdown_claim_the_bytes_do_not_bear_out_is_refused[frozen-row]
+  - failed: attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[prompt-at-eof]
+  - failed: attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-prompt]
+  - failed: attestd/test_live_watch.py::test_a_sign_in_record_the_watch_does_not_bear_out_is_refused[no-pinned-prompts]
+RED adhoc: pytest-A: 10 finding(s)

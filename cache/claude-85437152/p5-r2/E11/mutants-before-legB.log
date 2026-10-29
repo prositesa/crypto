@@ -1,0 +1,51 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q -s -p no:cacheprovider .tmp-e11/mut/test_e11_mutation_driver.py
+E11MUT {"file": "src/trader/execution/dispatch.py", "id": "M01", "label": "dispatch: handoff exactly at the send cutoff is allowed", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_handoff_at_or_after_the_send_cutoff_is_not_sent_without_tx2[0]"], "paths": ["tests/unit/execution/test_dispatch_runtime.py::test_handoff_at_or_after_the_send_cutoff_is_not_sent_without_tx2"], "seconds": 5.3, "tail": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_handoff_at_or_after_the_send_cutoff_is_not_sent_without_tx2[0]", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed in 3.41s"], "timed_out": false}], "verdict": "KILLED"}
+E11MUT {"file": "src/trader/execution/dispatch.py", "id": "M02", "label": "dispatch: no cutoff re-check after the tx2 claim", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_claim_that_ends_at_the_cutoff_offers_no_byte"], "paths": ["tests/unit/execution/test_dispatch_runtime.py::test_claim_that_ends_at_the_cutoff_offers_no_byte"], "seconds": 5.4, "tail": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_claim_that_ends_at_the_cutoff_offers_no_byte", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed in 3.50s"], "timed_out": false}], "verdict": "KILLED"}
+E11MUT {"file": "src/trader/execution/dispatch.py", "id": "M03", "label": "dispatch: write deadline runs to the stored horizon", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_handoff_before_the_cutoff_writes_with_a_deadline_inside_the_signing_window"], "paths": ["tests/unit/execution/test_dispatch_runtime.py::test_handoff_before_the_cutoff_writes_with_a_deadline_inside_the_signing_window"], "seconds": 5.4, "tail": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_handoff_before_the_cutoff_writes_with_a_deadline_inside_the_signing_window", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed in 3.46s"], "timed_out": false}], "verdict": "KILLED"}
+E11MUT {"file": "src/trader/execution/dispatch.py", "id": "M04", "label": "dispatch: order quantity binding dropped", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1, "passed": 8}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_native_binding_faults_refuse_before_actual_tx2[quantity]"], "paths": ["tests/unit/execution/test_dispatch_runtime.py", "tests/unit/execution/test_dispatch.py"], "seconds": 6.6, "tail": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_native_binding_faults_refuse_before_actual_tx2[quantity]", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed, 8 passed in 4.63s"], "timed_out": false}], "verdict": "KILLED"}
+E11MUT {"file": "src/trader/execution/dispatch.py", "id": "M05", "label": "dispatch: an unclassified write failure is called NOT_SENT", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1, "passed": 20}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_lost_reply_never_retries_or_returns_verified_state"], "paths": ["tests/unit/execution/test_dispatch_runtime.py", "tests/unit/execution/test_dispatch.py"], "seconds": 8.4, "tail": ["FAILED tests/unit/execution/test_dispatch_runtime.py::test_lost_reply_never_retries_or_returns_verified_state", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed, 20 passed in 6.48s"], "timed_out": false}], "verdict": "KILLED"}
+E11MUT {"file": "src/trader/execution/oms.py", "id": "M06", "label": "oms: an UNKNOWN outcome closes the SENT dispatch", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1, "passed": 2}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[INDETERMINATE-UNKNOWN-dispatch2]"], "paths": ["tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open"], "seconds": 57.6, "tail": ["FAILED tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[INDETERMINATE-UNKNOWN-dispatch2]", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed, 2 passed in 55.66s"], "timed_out": false}], "verdict": "KILLED"}
+E11MUT {"file": "src/trader/execution/oms.py", "id": "M07", "label": "oms: never-sent fact accepted on a non-CREATED order", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_native_oms_outcome.py::test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate"], "paths": ["tests/unit/execution/test_native_oms_outcome.py::test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate"], "seconds": 15.4, "tail": ["FAILED tests/unit/execution/test_native_oms_outcome.py::test_never_sent_fact_cannot_reject_an_order_already_handed_to_the_gate", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed in 13.53s"], "timed_out": false}], "verdict": "KILLED"}
+Timeout (0:02:00)!
+Thread 0x00007f4941c50380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/.tmp-e11/mut/test_e11_mutation_driver.py", line 48 in child
+  File "/work/.tmp-e11/mut/test_e11_mutation_driver.py", line 117 in test_e11_mutation_campaign
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+E11MUT {"file": "src/trader/execution/oms.py", "id": "M08", "label": "oms: a partial fill closes the dispatch", "restored_byte_exact": true, "stages": [{"counts": {"failed": 1}, "exit": 1, "failed": ["FAILED tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[False]"], "paths": ["tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id"], "seconds": 22.3, "tail": ["FAILED tests/unit/execution/test_native_oms_outcome.py::test_final_fill_closes_the_dispatch_with_the_exchange_order_id[False]", "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!", "1 failed in 20.38s"], "timed_out": false}], "verdict": "KILLED"}

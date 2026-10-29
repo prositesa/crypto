@@ -1,0 +1,9 @@
+E11 fix, Linux leg A run 1 (label e11-legA), tree = local commit da3339378 (5 finding fixes + tests)
+paths: .tmp-e11/paths.txt (17 files: E11 execution, face, parse, ratelimit, trade_rates, e4_journal, architecture exec_static + import_contracts, security write_path_confinement)
+result: 763 passed, 2 failed in 1278 s
+failed (pre-existing RED, not caused by this change):
+  tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8
+  tests/security/test_write_path_confinement.py::test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets
+  cause: core_builder_pairs() ast.literal_eval()s WRITE_TABLE, which on origin/codex/p5-e2-order-state is already a
+  tuple of WriteRow(...) calls; the original file fails the same way (ValueError malformed node, line 14). Kept RED.
+log: legA-1.log

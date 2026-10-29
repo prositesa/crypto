@@ -1,0 +1,155 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_live_watch.py
+...........F............................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 73%]
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_______ test_the_paste_prompt_with_no_line_end_stops_while_the_cli_waits _______
+
+fut = <coroutine object drain_owned_pipes at 0x76adb5c4d360>, timeout = 5.0
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stdout_fd = 11, stderr_fd = 13
+limits = DrainLimits(stdout_cap=4194304, stderr_cap=262144, read_chunk=65536)
+watch = LiveWatch(sign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'), lockdown=False)
+
+    async def drain_owned_pipes(
+        stdout_fd: int, stderr_fd: int, *, limits: DrainLimits, watch: LiveWatch
+    ) -> Drained:
+        """Read both transferred pipes to EOF, to the first cap breach or to the first live stop of
+        ``watch`` (``live_watch.watch_for`` of the bound call); always close both."""
+        descriptors = (stdout_fd, stderr_fd)
+        if any(type(value) is not int or value < 0 for value in descriptors) or stdout_fd == stderr_fd:
+            raise DrainError("invalid transferred descriptors")
+        scan = _take(descriptors, limits, watch)
+        loop = asyncio.get_running_loop()
+        pair = _PipePair(loop, descriptors, limits, scan)
+        try:
+            for descriptor in descriptors:
+                loop.add_reader(descriptor, pair.ready, descriptor)
+>           await pair.finished
+E           asyncio.exceptions.CancelledError
+
+src/trader_safebox/attestd/drain.py:224: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+    def test_the_paste_prompt_with_no_line_end_stops_while_the_cli_waits() -> None:
+        child = held(stderr=f"\x1b[1m  {PASTE}\x1b[0m".encode())
+>       result, holding, _ = drain_live(child, AGY_WATCH)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_live_watch.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/attestd/test_live_watch.py:92: in drain_live
+    result, holding = asyncio.run(run())
+                      ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_live_watch.py:85: in run
+    result = await asyncio.wait_for(
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x76adb6147200>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_live_watch.py::test_the_paste_prompt_with_no_line_end_stops_while_the_cli_waits
+1 failed, 590 passed in 7.74s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:47:44.178950+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88200, "steps": {"snapshot": {"exit": 0, "seconds": 18.3, "tail": "{\"files\": 1577, \"directories\": 161, \"skipped\": 0}", "files": 1577, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 8.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 590}, "deselected": 0, "failures": [{"id": "attestd/test_live_watch.py::test_the_paste_prompt_with_no_line_end_stops_while_the_cli_waits", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: attestd/test_live_watch.py::test_the_paste_prompt_with_no_line_end_stops_while_the_cli_waits
+RED adhoc: pytest-A: 2 finding(s)

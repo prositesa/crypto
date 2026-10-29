@@ -1,0 +1,118 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q -p no:cacheprovider tests/unit/execution/test_dispatch.py tests/unit/execution/test_dispatch_runtime.py tests/unit/execution/test_intake.py tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_ownership_supplier.py tests/unit/execution/test_rate_governor.py tests/unit/execution/test_oms.py tests/unit/execution/test_oms_fills.py tests/unit/execution/test_oms_properties.py tests/unit/adapters/binance/test_trade_face.py tests/unit/adapters/binance/test_parse_trade.py tests/unit/transport/test_ratelimit_headers.py tests/unit/service/test_trade_rates.py tests/unit/store/test_e4_journal.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/security/test_write_path_confinement.py
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 94%]
+.......F...............................F.....                            [100%]
+=================================== FAILURES ===================================
+_____________ test_the_core_write_builder_table_is_empty_before_e8 _____________
+
+    def test_the_core_write_builder_table_is_empty_before_e8() -> None:
+        paths = python_files("src")
+        assert paths
+        actual = {
+>           label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            for path in paths
+            if "WRITE_TABLE" in path.read_text(encoding="utf-8")
+        }
+
+tests/security/test_write_path_confinement.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/security/test_write_path_confinement.py:74: in core_builder_pairs
+    value = ast.literal_eval(declarations[0].value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:106: in literal_eval
+    return _convert(node_or_string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:84: in _convert
+    return tuple(map(_convert, node.elts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:105: in _convert
+    return _convert_signed_num(node)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:79: in _convert_signed_num
+    return _convert_num(node)
+           ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:70: in _convert_num
+    _raise_malformed_node(node)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+    def _raise_malformed_node(node):
+        msg = "malformed node or string"
+        if lno := getattr(node, 'lineno', None):
+            msg += f' on line {lno}'
+>       raise ValueError(msg + f': {node!r}')
+E       ValueError: malformed node or string on line 17: Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+/usr/local/lib/python3.14/ast.py:67: ValueError
+___ test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets ___
+
+    def test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets() -> None:
+        directory = PROJECT_ROOT / "src/trader_safebox/data/allowlist"
+        gate_files = sorted(directory.glob("*.json")) if directory.is_dir() else []
+        approved = frozenset(
+            pair
+            for path in gate_files
+            for pair in allowlist_pairs(json.loads(path.read_text(encoding="utf-8")))
+        )
+        assert not {(method, path) for method, path in approved if gate_pair_refused(method, path)}
+>       builders = frozenset(
+            pair
+            for path in python_files("src/trader")
+            for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+        )
+
+tests/security/test_write_path_confinement.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/security/test_write_path_confinement.py:256: in <genexpr>
+    for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/security/test_write_path_confinement.py:74: in core_builder_pairs
+    value = ast.literal_eval(declarations[0].value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:106: in literal_eval
+    return _convert(node_or_string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:84: in _convert
+    return tuple(map(_convert, node.elts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:105: in _convert
+    return _convert_signed_num(node)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:79: in _convert_signed_num
+    return _convert_num(node)
+           ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/ast.py:70: in _convert_num
+    _raise_malformed_node(node)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+    def _raise_malformed_node(node):
+        msg = "malformed node or string"
+        if lno := getattr(node, 'lineno', None):
+            msg += f' on line {lno}'
+>       raise ValueError(msg + f': {node!r}')
+E       ValueError: malformed node or string on line 17: Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+/usr/local/lib/python3.14/ast.py:67: ValueError
+=========================== short test summary info ============================
+FAILED tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8
+FAILED tests/security/test_write_path_confinement.py::test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T18:17:23.186830+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 161420, "steps": {"snapshot": {"exit": 0, "seconds": 27.7, "tail": "{\"files\": 1727, \"directories\": 169, \"skipped\": 0}", "files": 1727, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1278.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 763}, "deselected": 0, "failures": [{"id": "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8", "kind": "failed", "fingerprint": "9774636ae17629f6396da4229434d5dcd9c021f9ffa21db2daf2e9da6e35d169", "lines": ["E       ValueError: malformed node or string on line N: Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])"]}, {"id": "tests/security/test_write_path_confinement.py::test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets", "kind": "failed", "fingerprint": "9774636ae17629f6396da4229434d5dcd9c021f9ffa21db2daf2e9da6e35d169", "lines": ["E       ValueError: malformed node or string on line N: Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8
+  - failed: tests/security/test_write_path_confinement.py::test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets
+RED e11-legA: pytest-A: 3 finding(s)

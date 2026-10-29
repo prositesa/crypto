@@ -9,13 +9,18 @@ No clocks, entropy, numpy, float, I/O or trader imports.
 
 from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, InvalidOperation, localcontext
+from functools import lru_cache
 from typing import Final
 
 from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.learn_stats import LEARN_CTX, OUTPUT_QUANTUM, Bounds, native_decimal, quantize
 
 D = Decimal
+CUSUM_CLIP_RATIO: Final = D("0.5")
+"""inv.learn.cusum_clip_ratio (class C, PLAN section 7): one standardised increment is clipped
+to +/- h x this ratio, so with the FIR start h/2 one observation never reaches h (LE1)."""
 _SIEGMUND_CORRECTION: Final = D("1.166")
+_LEVEL_CACHE: Final = 64
 _ZERO: Final = D(0)
 _ONE: Final = D(1)
 _HALF: Final = D("0.5")
@@ -31,6 +36,14 @@ _OUTPUT_PLACES: Final = 12
 def _integer(value: int) -> None:
     if type(value) is not int or not 0 <= value <= INT64_MAX:
         raise ValueError("sequential observation count must be a nonnegative int64")
+
+
+@lru_cache(maxsize=_LEVEL_CACHE)
+def _ln_inverse(level: Decimal, numerator: int) -> Decimal:
+    """ln(numerator/level) in LEARN_CTX. Pure and correctly rounded, so memoising the few alpha
+    levels in use changes no bit; it only spares two Decimal logarithms per observation."""
+    with localcontext(LEARN_CTX):
+        return (D(numerator) / level).ln()
 
 
 def _expm1_minus_x(value: Decimal) -> Decimal:
@@ -102,10 +115,12 @@ class CusumState:
         with localcontext(LEARN_CTX):
             if self.observations == 0 and self.score not in (_ZERO, quantize(self.h / 2)):
                 raise ValueError("inconsistent zero-observation CUSUM state")
+            # FIR start (Lucas-Crosier h/2) plus at most one clipped increment per observation.
             maximum_score = (
                 self.h / 2
                 + OUTPUT_QUANTUM
-                + D(self.observations) * (max(_ZERO, self.h / 2 - self.k) + OUTPUT_QUANTUM)
+                + D(self.observations)
+                * (max(_ZERO, self.h * CUSUM_CLIP_RATIO - self.k) + OUTPUT_QUANTUM)
             )
             if self.score > maximum_score:
                 raise ValueError("CUSUM state exceeds its clipped-increment bound")
@@ -145,7 +160,7 @@ class CusumState:
         value = native_decimal(value)
         _integer(self.observations + 1)
         with localcontext(LEARN_CTX):
-            band = self.sigma_ref * self.h / 2
+            band = self.sigma_ref * self.h * CUSUM_CLIP_RATIO
             clipped_value = min(self.reference_mean + band, max(self.reference_mean - band, value))
             standardized = (clipped_value - self.reference_mean) / self.sigma_ref
             increment = standardized if self.upper else -standardized
@@ -246,7 +261,7 @@ class EbEProcess:
             old_variance = (_QUARTER + self.residual_square_sum) / D(t)
             lam = min(
                 self.lambda_cap,
-                (2 * (2 / self.alpha).ln() / (old_variance * D(t) * D(t + 1).ln())).sqrt(),
+                (2 * _ln_inverse(self.alpha, 2) / (old_variance * D(t) * D(t + 1).ln())).sqrt(),
             )
             psi = (-(1 - lam).ln() - lam) / 4
             variance_term = 4 * (x - old_mean) ** 2
@@ -256,7 +271,7 @@ class EbEProcess:
             total = self.sum_x + x
             new_mean = (_HALF + total) / D(t + 1)
             residual = self.residual_square_sum + (x - new_mean) ** 2
-            halfwidth = ((2 / self.alpha).ln() + penalty) / weight_sum
+            halfwidth = (_ln_inverse(self.alpha, 2) + penalty) / weight_sum
             center = weighted_x / weight_sum
             return replace(
                 self,
@@ -282,7 +297,7 @@ class EbEProcess:
         if not 0 < level < 1:
             raise ValueError("EB test level lies strictly between0and1")
         with localcontext(LEARN_CTX):
-            return quantize(self.log_e) >= quantize((1 / level).ln())
+            return quantize(self.log_e) >= quantize(_ln_inverse(level, 1))
 
     def e_value(self) -> Decimal | None:
         """Quantized display value, None outside representation; log_e remains usable."""

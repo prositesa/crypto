@@ -87,6 +87,18 @@ def test_online_long_medium_recent_windows_preserve_exact_half_life_and_boundari
     assert state.snapshot()[0].count == 2
 
 
+def test_every_observation_is_winsorised_at_3r_before_it_reaches_any_window() -> None:
+    state = DecayedMoments(half_life_ns=60 * DAY_NS, max_window_observations=10)
+    state.update(Observation(0, "a", D(100)))
+    state.update(Observation(1, "b", D(1)))
+    long, medium, recent = state.snapshot()
+    assert long.mean == D(2)
+    assert long.variance == D(2)
+    assert medium.mean is not None
+    assert recent.mean is not None
+    assert max(medium.mean, recent.mean) < D(3)
+
+
 def test_window_capacity_is_not_silent_pruning_or_a_partial_update() -> None:
     state = DecayedMoments(half_life_ns=DAY_NS, max_window_observations=1)
     state.update(Observation(0, "a", D(1)))

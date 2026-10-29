@@ -19,6 +19,7 @@ import pytest
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_native_oms_outcome import native_fill_rig
 from tests.unit.execution.test_oms_fills import fill_evidence
+from tests.unit.execution.test_order_table import native
 from tests.unit.execution.test_reservations_handoff import clock_config, live_world
 from tests.unit.risk.support import TRADE_ID, make_intent
 from trader.execution.intake import _ownership_refusal
@@ -35,6 +36,7 @@ from trader.sys.service.trade_wiring import OwnershipUnavailableError, StoreOccu
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_machine import OrderState
 from trader_domain.guard_wire import GateOrigin, WriteRequest
 from trader_domain.guard_wire import decode as decode_write
 from trader_domain.guard_wire import encode as encode_write
@@ -446,6 +448,7 @@ def _project_history(
     fault: str = "none",
     closed: bool = True,
     flat: bool = True,
+    preserve_terminal: bool = False,
 ) -> None:
     """Persist explicit synthetic exchange projections with the real audited repository."""
     assert record.client_id is not None
@@ -457,7 +460,10 @@ def _project_history(
     assert order is not None
     assert order.qty is not None
     quantity = order.qty
-    if order.state != "FILLED" or order.cum_qty != quantity or fault == "working":
+    if preserve_terminal:
+        assert order.state in {"CANCELED", "EXPIRED"}
+        quantity = order.cum_qty
+    elif order.state != "FILLED" or order.cum_qty != quantity or fault == "working":
         repository.replace(
             OrderRow.model_validate(
                 {
@@ -632,3 +638,102 @@ def test_consecutive_origins_preserve_prior_flat_proof_after_current_position_re
         occupied = rig.source.occupied(manual)
         assert occupied.owner(manual.instrument_key) is None
         assert _ownership_refusal(manual, occupied.owner(manual.instrument_key)) is None
+
+
+def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do(
+    tmp_path: Path,
+) -> None:
+    with native_fill_rig(tmp_path) as rig:
+        original = rig.risk.world.intents[0]
+        balance(rig.risk.runtime, original)
+        source = StoreOccupiedInstruments(
+            rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+        )
+        filled = rig.publisher.fill(
+            rig.fill.dispatch.key,
+            rig.fill.order,
+            fill_evidence(rig.fill, delta=rig.fill.order.quantity / 2),
+        )
+        canceled = rig.publisher.outcome(
+            rig.fill.dispatch.key,
+            filled.order,
+            native(
+                filled.order,
+                OrderStatus.CANCELED,
+                filled.order.cumulative_quantity,
+                exchange_ms=1200,
+            ),
+        )
+        assert canceled.order.state is OrderState.CANCELED
+        _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID, preserve_terminal=True)
+        candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+        assert source.occupied(candidate).owner(candidate.instrument_key) is None
+        rig.risk.runtime.intents.receive(candidate)
+        second = descriptor(candidate, seed=3)
+        rig.risk.runtime.journal.reserve(second)
+        _project_history(
+            rig.risk.runtime, second, TRADE_ID + "-metadata-next", closed=False, flat=False
+        )
+        assert source.occupied(candidate).owner(candidate.instrument_key) is IntentOrigin.AI
+        owner = rig.fill.journal.owner
+        repository = Repository(owner, AuditContext("SYSTEM", "ownership.metadata", RiskBook.LIVE))
+        before = repository.get(OrderRow, canceled.order.client_id)
+        assert before is not None
+        prior = rig.risk.runtime.intents.ownership_snapshot(
+            RiskBook.LIVE, rig.risk.durable.repository.financial_snapshot()
+        )
+        clock = owner.clock
+        assert isinstance(clock, ManualClock)
+        clock.advance_ns(1)
+        refreshed = rig.publisher.outcome(
+            rig.fill.dispatch.key,
+            canceled.order,
+            native(
+                canceled.order,
+                OrderStatus.CANCELED,
+                canceled.order.cumulative_quantity,
+                exchange_ms=1201,
+            ),
+        )
+        assert refreshed.duplicate is False
+        after = repository.get(OrderRow, canceled.order.client_id)
+        assert after is not None
+        changed = {
+            name for name in OrderRow.model_fields if getattr(before, name) != getattr(after, name)
+        }
+        assert changed == {"revision", "ts_utc_ns"}
+        current = rig.risk.runtime.intents.ownership_snapshot(
+            RiskBook.LIVE, rig.risk.durable.repository.financial_snapshot()
+        )
+        client = canceled.order.client_id
+        assert dict(current.order_sequences)[client] > dict(prior.order_sequences)[client]
+        assert (
+            dict(current.order_economic_sequences)[client]
+            == (dict(prior.order_economic_sequences)[client])
+        )
+        assert source.occupied(candidate).owner(candidate.instrument_key) is IntentOrigin.AI
+        # Each positive economic change resets its own anchor even if an earlier fault
+        # already invalidated the original flat proof; no extra native Risk setup is needed.
+        for field in ("cum_qty", "reservation_id"):
+            latest = repository.get(OrderRow, client)
+            assert latest is not None
+            changed_value = (
+                latest.cum_qty + Decimal(1) if field == "cum_qty" else "foreign-reservation"
+            )
+            repository.replace(
+                OrderRow.model_validate(
+                    {**vars(latest), field: changed_value, "revision": latest.revision + 1},
+                    strict=True,
+                ),
+                expected_revision=latest.revision,
+                event_kind=None,
+            )
+            observation = rig.risk.runtime.intents.ownership_snapshot(
+                RiskBook.LIVE, rig.risk.durable.repository.financial_snapshot()
+            )
+            assert (
+                dict(observation.order_economic_sequences)[client]
+                == (dict(observation.order_sequences)[client])
+            )
+            with pytest.raises(OwnershipUnavailableError):
+                source.occupied(candidate)

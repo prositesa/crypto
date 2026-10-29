@@ -1,0 +1,23 @@
+{
+  "source_head": "7920fae96423e4d736aaa566d1ae8283a8f7f1f0",
+  "source_count": 1700,
+  "source_manifest_sha256": "178a3f41ffadc7e7e9f6e462b71fbd78870b3f2b0cf264eaa6c734ab35c80799",
+  "source_zip_sha256": "c001f0abcdbb96bf39e84156e26fcaad8b71a6f42bcd64e34a5d184abc805e5e",
+  "gate_sha256": "d3db352491b5258363abb8ce94065f44fef1ad70527f3c870720ef23a9072687",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "selectors_A": [
+    "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+  ],
+  "selectors_B": [
+    "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+  ],
+  "expected_counts": {
+    "A": 1,
+    "B": 1
+  },
+  "source_only_expected_case_count": true,
+  "native": "NOTRUN_HOLD_ROOT_RELEASE",
+  "method": "SAMEoriginalfrozenleg_spec/UIDbootstrap/offlineimage/argv/profiles/judge/limits; ONLYoriginalfailedonefunctionafterliteralrepair; no36replay"
+}

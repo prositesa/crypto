@@ -1,0 +1,41 @@
+{
+  "status": "ROOT_ACCEPTED_BOUNDED_FINITE21_TWO_ROUNDS_GREEN",
+  "reviewer": "ROOT01a18144/win-naji",
+  "utc": "2026-10-29T01:01:02.567197+00:00",
+  "source_head": "64bb257d3ea32d244e86a3f21a1dc8c16d234d9c",
+  "source_files": 1560,
+  "ZIP": "5ebec03c97509971a09b3981c4818e92769bab303cd8a6c583262ca4262332f4",
+  "manifest": "d8b05e923fe6e8926f2141a0462fe5d28a9fe6be91a06d70563b100955ad1592",
+  "native_trials": 46,
+  "mutant_obligations": 42,
+  "faults": 21,
+  "fresh_pristine_restore_controls": 4,
+  "cases_per_control": 17,
+  "CALL_outcomes": {
+    "passed": 68,
+    "failed": 54
+  },
+  "three_phases": {
+    "setup:passed": 122,
+    "call:passed": 68,
+    "teardown:passed": 122,
+    "call:failed": 54
+  },
+  "exact_pinned_test_helper_kills": 8,
+  "independent_raw_review_sha256": "d881176a467f208fa7471214701e078b5b5f95f30b6d6cb7b6933dbccfa0a121",
+  "owner_raw_audit_sha256": "1a40f8ae2525991215d224603be2a40345c1130201c8c65f17abbca0122124d8",
+  "result_sha256": "5c8d4dabebed9a5d9fb687bd03eb1020840ac598f9875586b9e223027a50159f",
+  "bundle": {
+    "controller.py": "a6a5a2e301c402475afee2b8c42bfb1db27f2003594cb86c7694dc01dfe2deb4",
+    "common.py": "4714ecac9edf167b3f70d4b92a44d2a462a3d50f95ce2546a5c965a3426e3d59",
+    "observer.py": "9abc7e81dd7cba2da6f63f6c0b9146082b18ea366715b98496cd39bd6fa7dd50",
+    "catalog.json": "97c776c347e3f8c0fc98f18b62402a0b0998c2131dd9e2352d5324940e80d7ad",
+    "policy.json": "6385099a6156c3c6c064aa8e2bf949b63705e36f9a6cf4545272f41ebbd75406",
+    "baseline.json": "1b34fdb94853b6cc6948cd6603998ef9861b5abece47c897b83b60a87d30e709"
+  },
+  "release_sha256": "d46cca0e6b7165a9bbabbcbb6864faa99658633b5a5d2913357c5180bfce5526",
+  "basis": "Delegated independent phase reviewer requalified all46 actual reports/logs/observers and230pins, all3phases/nativeUID/runtime/sourceWORKZIPrestores; source4b728/tooling7ff9 reused. Root rebinds terminalcounts/release/bundle against exact CLOSED0 raw review, no repeated native.",
+  "Root_reader_refusal": "First Root reader expected abbreviated CLOSED0 instead of actual full CLOSED0_BOUNDED... status; refused before output, corrected to exact observed status, no source/native change.",
+  "remaining": "Currentactualmain dependency input qualification/focusedarchitecture+ARM asaffected, ONEoriginalfullstockgate andverifiedmerge; wholeSI4/P6 OPEN.",
+  "whole_phase_accepted": false
+}

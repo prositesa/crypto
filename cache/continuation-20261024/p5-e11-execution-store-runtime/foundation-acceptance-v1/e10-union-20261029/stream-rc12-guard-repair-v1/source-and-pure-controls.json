@@ -1,0 +1,108 @@
+{
+  "status": "NARROW_FULL_ACCEPTED_RC12_LITERAL_SOURCE_AND_PURE13_CONTROLS_GREEN",
+  "claim_sha256": "9aa92c45afccb9e98caa86e16d4d14e4eb3dfabc78a83f958f4d7720df43d91b",
+  "source_before_docclaim": "273373846b49b1894227411a9aa4ccb37a11eb67",
+  "product_recon_model_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+  "product_exact_9ca_and_e589": true,
+  "full_join_event_AST_sha256": "655b0fdd3e607de3108e257001076c8aef546b674de545abf6980c81c1a67527",
+  "old_expected_literal_sha256": "3eb8e8d7fca8c87487974854f838811c051d33d060a5c1fd81a6ba9b7132148c",
+  "new_expected_literal_sha256": "6ea3e6d2b886862d6c33b0f7606a0f771ef94e8fa94b20e19e8451d8f124d042",
+  "testfile_before_sha256": "86689be13cb31179f90c34cf929df94b7357b9481e1ca916006452407f8d9f42",
+  "testfile_after_sha256": "ef65bd4399d9ea6993b342579bc17a2c4a387c87064232c724ecb3922a0ae9ec",
+  "whole_testfile_byteinverse_only_literal": true,
+  "all_other_helper_AST_guard_asserts_andalltestdefs_exact": true,
+  "expected_template_full_function_AST_exact_native": true,
+  "old_guard_pristine_reproduced_refusal": "exact inert type or resync context",
+  "new_pristine_guard_passed": true,
+  "negative_controls": [
+    {
+      "fault": "constructor",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "exactly four native DATA uses",
+      "mutant_sha256": "91d4b9b2791930009b54e4f2c7a9e6bc6678f73b9d6c3bbf4d158e0b3cd5fc51"
+    },
+    {
+      "fault": "alias",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "exactly four native DATA uses",
+      "mutant_sha256": "b2132f6b12b5eb4ac65990a99498d8386f694c44c33abe8bc8debe5cda30d523"
+    },
+    {
+      "fault": "type-call",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "exact inert type or resync context",
+      "mutant_sha256": "3cbc73781240ddbd9c414b9bf44f81615cfacff42f7c95db45dcd031e334d960"
+    },
+    {
+      "fault": "tuple-call",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "exact inert type or resync context",
+      "mutant_sha256": "05b171fe5cbdfe2c2e875f19e6ac97f13ba379a4e9d6e2cacafd9fa0b694e754"
+    },
+    {
+      "fault": "import-alias",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "",
+      "mutant_sha256": "f44c9492ff204908c1094c617d90bea86cb6146a55064408c9bf40dd58439c54"
+    },
+    {
+      "fault": "foreign-owner",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "",
+      "mutant_sha256": "f96d4e57fe9181f25c849cc484fd7f7ad6b9a67b6fc6173a3983c29acbbaa7a1"
+    },
+    {
+      "fault": "rebind",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "exactly four native DATA uses",
+      "mutant_sha256": "77edfeab19534a6595b6bc0c0c19be5c44ad5a03c2167cdb77e9d6798c1b7cfe"
+    },
+    {
+      "fault": "builtin-shadow",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "",
+      "mutant_sha256": "0537f2385b50bdfea44c0525509d88e2f10e11a9c1fde233ea9056091ac9b645"
+    },
+    {
+      "fault": "extra-function",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "exactly four native DATA uses",
+      "mutant_sha256": "7a7ddeeb7212c33b3d73dfb8f50c9e6b594ed15edf5935957723f2d53c1c44f3"
+    },
+    {
+      "fault": "classification",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "exact inert type or resync context",
+      "mutant_sha256": "99f49306409f54503a7f601b7ec707850b58afc779008c8d19591e1c6e20a22d"
+    },
+    {
+      "fault": "qualified",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "no qualified extra notification use",
+      "mutant_sha256": "829c59165bf83db4d536b39d9de98cb9c06c9fce9655500c26c4a5865f6f8958"
+    },
+    {
+      "fault": "type-shadow",
+      "actual_source_changed": true,
+      "guard_rejected": true,
+      "reason": "no type parameter shadowing",
+      "mutant_sha256": "d370064b3abeb1772a7def8c0dd9c878b2e416652ac34100a7ccae2a7b9d38d1"
+    }
+  ],
+  "native_processes": 0,
+  "pytest_runs": 0,
+  "direct_native_successor_only_failed_selector": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+  "other36each_retention": "onlythisoneoriginalselectedfunctioncallschangedhelper; source/witness/config/ABI/guardsallothersunchanged",
+  "Root_reviewed_product_receipt": "9259134950a13d5ae22057b1392a9eb18bb83735fcf18160c3d8f9b4a400c49a"
+}

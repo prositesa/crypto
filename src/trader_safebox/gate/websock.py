@@ -14,7 +14,13 @@ send; ``bybit_auth``, ``okx_login``, ``kraken_challenge``, ``kraken_subscribe``,
 its user stream is authenticated by sbox's own listenKey in the URL path (listenkey.py), which is
 renewed by its keepalive and never leaves sbox; the WebSocket layer answers the venue's pings.
 Inbound text frames go to ``Relay.publish`` (relay.py), except the venues' own control answers
-(pongs, the auth answers and Kraken's challenge). When a session ends the relay gets a gap.
+(pongs, the auth answers, Kraken's challenge and its subscribe answers, which echo the API key,
+the challenge and the signed challenge) and Binance's listenKeyExpired, which carries the key and
+ends the session. No frame that holds one of the session's secrets (the listenKey, the Kraken API
+key, challenge or signed challenge) is ever relayed: such a frame is withheld and the relay gets a
+gap instead (PLAN.md SG1, law 4, ATK-21). When a session ends the relay gets a gap; while the
+Binance pool is in its after-429 hold the user stream waits for its end (no listenKey request
+leaves during a hold, listenkey.py).
 
 Connections go to the allow-listed stream host on port 443 (or its loopback rehearsal origin,
 http.py ``Origins``), with the system trust store, hostname checks and no proxy.
@@ -53,6 +59,7 @@ AUTH_EXPIRY_MS: Final = 10_000
 """Bybit's auth expires 10 s after it is made."""
 RECONNECT_S: Final = (1.0, 2.0, 5.0, 10.0, 30.0)
 _NS_PER_S: Final = 1_000_000_000
+_NS_PER_MS: Final = 1_000_000
 _MS_PER_S: Final = 1_000
 
 BYBIT_TOPICS: Final = ("order", "execution", "position", "wallet")
@@ -75,6 +82,12 @@ _KRAKEN_SUBSCRIBE_FIELDS: Final = frozenset(
     {"event", "feed", "api_key", "original_challenge", "signed_challenge"}
 )
 _CONTROL_OPS: Final = frozenset({"auth", "ping", "pong"})
+_KRAKEN_CONTROL_EVENTS: Final = frozenset(
+    {"challenge", "pong", "subscribed", "unsubscribed", "subscribed_failed", "unsubscribed_failed"}
+)
+_KRAKEN_SECRET_FIELDS: Final = frozenset({"api_key", "original_challenge", "signed_challenge"})
+_BINANCE_KEY_EXPIRED: Final = "listenKeyExpired"
+_BINANCE_KEY_FIELD: Final = "listenKey"
 
 _SILENT: Final = logging.getLogger("trader_safebox.gate.websock.silent")
 _SILENT.disabled = True
@@ -135,6 +148,10 @@ def kraken_challenge(key: HmacSigningKey) -> str:
 
 def kraken_subscribe(key: HmacSigningKey, *, challenge: str) -> tuple[str, ...]:
     api_key, signed = wsauth.kraken(key, challenge=challenge)
+    return _kraken_frames(api_key, challenge, signed)
+
+
+def _kraken_frames(api_key: str, challenge: str, signed: str) -> tuple[str, ...]:
     return tuple(
         _dump(
             {
@@ -251,17 +268,28 @@ def _document(text: str) -> dict[str, object] | None:
 
 
 def relayable(venue: Venue, text: str) -> bool:
-    """Every inbound text frame is relayed except the venue's own control answers."""
-    if venue is Venue.OKX and text == "pong":
-        return False
-    if venue in (Venue.BYBIT, Venue.KRAKEN):
-        document = _document(text)
-        if document is not None:
-            if venue is Venue.BYBIT and document.get("op") in _CONTROL_OPS:
-                return False
-            if venue is Venue.KRAKEN and document.get("event") in {"challenge", "pong"}:
-                return False
-    return True
+    """Every inbound text frame is relayed except the venue's own control answers.
+
+    Kraken's subscribe answers echo the API key, the challenge and the signed challenge, and
+    Binance's listenKeyExpired carries the listenKey: none of them is ever relayed.
+    """
+    if venue is Venue.OKX:
+        return text != "pong"
+    document = _document(text)
+    if document is None:
+        return True
+    if venue is Venue.BYBIT:
+        return document.get("op") not in _CONTROL_OPS
+    if venue is Venue.KRAKEN:
+        return document.get("event") not in _KRAKEN_CONTROL_EVENTS and not (
+            _KRAKEN_SECRET_FIELDS & document.keys()
+        )
+    return document.get("e") != _BINANCE_KEY_EXPIRED and _BINANCE_KEY_FIELD not in document
+
+
+def _key_expired(text: str) -> bool:
+    document = _document(text)
+    return document is not None and document.get("e") == _BINANCE_KEY_EXPIRED
 
 
 # ---------------------------------------------------------------------------------------------
@@ -305,6 +333,12 @@ class PrivateSession:
     def spec(self) -> StreamSpec:
         return self._spec
 
+    def hold_s(self) -> float:
+        """How long the next session must wait: the Binance pool's after-429 hold, else 0."""
+        if self._spec.venue is not Venue.BINANCE or self._listen_keys is None:
+            return 0.0
+        return self._listen_keys.held_ms() / _MS_PER_S
+
     def run(self, stop: threading.Event) -> None:
         """One session; returns when it ends, fails or ``stop`` is set (the relay gets a gap)."""
         try:
@@ -334,13 +368,26 @@ class PrivateSession:
                 raise SessionError("no listenKey")
             path = listen.stream_path()
         with self._open(path) as session:
-            self._logon(session, key)
+            secrets = self._logon(session, key)
             for frame in subscribe_frames(venue):
                 self._send(session, frame)
-            self._relay_until(session, stop, listen)
+            self._relay_until(session, stop, listen, secrets)
+
+    def _inbound(self, text: str, listen: ListenKey | None, secrets: tuple[str, ...]) -> None:
+        venue = self._spec.venue
+        if not relayable(venue, text):
+            return
+        if (listen is not None and listen.found_in(text)) or any(s in text for s in secrets):
+            self._relay.gap(venue)  # withheld: a secret of this session never reaches core
+            return
+        self._relay.publish(venue, text)
 
     def _relay_until(
-        self, session: ClientConnection, stop: threading.Event, listen: ListenKey | None
+        self,
+        session: ClientConnection,
+        stop: threading.Event,
+        listen: ListenKey | None,
+        secrets: tuple[str, ...],
     ) -> None:
         venue = self._spec.venue
         ping = ping_frame(venue)
@@ -352,16 +399,22 @@ class PrivateSession:
                 message = session.recv(timeout=RECV_POLL_S)
             except TimeoutError:
                 message = None
-            if isinstance(message, str) and relayable(venue, message):
-                self._relay.publish(venue, message)
+            if isinstance(message, str):
+                if listen is not None and _key_expired(message):
+                    return  # the venue ended the key: the next session creates a new one
+                self._inbound(message, listen, secrets)
             now = self._clock.monotonic_ns()
             if ping is not None and now >= next_ping:
                 self._send(session, ping)
                 next_ping = now + self._ping_ns
             if listen is not None and self._listen_keys is not None and now >= next_keep:
-                if not self._listen_keys.keepalive(listen):
+                if self._listen_keys.keepalive(listen):
+                    next_keep = now + KEEPALIVE_S * _NS_PER_S
+                    continue
+                held_ms = self._listen_keys.held_ms()
+                if held_ms <= 0:
                     return  # the key is gone: the next session creates a new one
-                next_keep = now + KEEPALIVE_S * _NS_PER_S
+                next_keep = now + held_ms * _NS_PER_MS  # a G18 hold: keep it alive after its end
 
     def _open(self, path: str) -> ClientConnection:
         host = self._spec.host
@@ -409,27 +462,31 @@ class PrivateSession:
             if accept(document):
                 return document
 
-    def _logon(self, session: ClientConnection, key: VenueKey) -> None:
+    def _logon(self, session: ClientConnection, key: VenueKey) -> tuple[str, ...]:
+        """Log on; returns the session's secrets an inbound frame may echo (never relayed)."""
         venue = self._spec.venue
         if venue is Venue.BYBIT:
             self._send(session, bybit_auth(key, expires_ms=self._stamp_ms() + AUTH_EXPIRY_MS))
             self._await(session, lambda doc: doc.get("op") == "auth" and doc.get("success") is True)
-            return
+            return ()
         if venue is Venue.BINANCE:
-            return  # the listenKey in the path is the authentication; nothing is sent
+            return ()  # the listenKey in the path is the authentication; nothing is sent
         if type(key) is not HmacSigningKey:
             raise SessionError("key refused")
         if venue is Venue.OKX:
             self._send(session, okx_login(key, timestamp_s=self._stamp_ms() // _MS_PER_S))
             self._await(session, lambda doc: doc.get("event") == "login" and doc.get("code") == "0")
-            return
+            return ()
         self._send(session, kraken_challenge(key))
         answer = self._await(
             session,
             lambda doc: doc.get("event") == "challenge" and type(doc.get("message")) is str,
         )
-        for frame in kraken_subscribe(key, challenge=cast("str", answer["message"])):
+        challenge = cast("str", answer["message"])
+        api_key, signed = wsauth.kraken(key, challenge=challenge)
+        for frame in _kraken_frames(api_key, challenge, signed):
             self._send(session, frame)
+        return tuple(secret for secret in (api_key, challenge, signed) if secret)
 
 
 class Streams:
@@ -457,7 +514,7 @@ class Streams:
             session.run(self._stop)
             pause = self._pauses[min(attempt, len(self._pauses) - 1)]
             attempt += 1
-            if self._stop.wait(pause):
+            if self._stop.wait(max(pause, session.hold_s())):  # never during a G18 hold
                 return
 
     def stop(self, join_s: float = 5.0) -> None:

@@ -474,6 +474,77 @@ def test_an_aged_spare_is_closed_and_never_used(certs: Certs, plain: HttpsFake) 
         spares.stop()
 
 
+def test_the_maintainer_replaces_aged_spares_without_a_write(
+    certs: Certs, plain: HttpsFake
+) -> None:
+    clock = FakeClock()
+    spares = Spares(
+        opener_for(certs, {FAPI: plain.port}, clock),
+        hosts=[(Venue.BINANCE, FAPI)],
+        clock=clock,
+        max_age_s=30,
+    )
+    spares.start()  # with its maintainer
+    try:
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        assert plain.connections == 2
+        clock.advance(31 * 1_000_000_000)
+        assert wait_until(lambda: plain.connections == 4)  # one pass replaced both
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        for protect in (False, True):
+            fresh = spares.take(FAPI, protect=protect)
+            assert fresh is not None
+            assert fresh.opened_ns == clock.monotonic_ns()
+            fresh.close()
+        assert plain.requests() == []
+    finally:
+        spares.stop()
+
+
+def test_a_maintainer_pass_never_closes_a_spare_a_write_took(
+    certs: Certs, plain: HttpsFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A write takes the GENERAL spare while a pass judges the spares; its exchange has begun
+    (the connection is carried) and no byte is written yet. The pass must not close it."""
+    spares = Spares(
+        opener_for(certs, {FAPI: plain.port}), hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock()
+    )
+    spares.start(maintain=False)
+    signed = sign_request(
+        Venue.BINANCE, write(Venue.BINANCE, FAPI), binance_key(), basis_ms=1, nonces=Nonces()
+    )
+    taken: list[Connection] = []
+    writers: list[threading.Thread] = []
+    judged = Spares._usable
+
+    def take_and_begin() -> None:
+        connection = spares.take(FAPI, protect=False)
+        assert connection is not None
+        with connection._lock:
+            connection._carried = True  # exchange()'s first step: the bytes follow
+        taken.append(connection)
+
+    def racing(self: Spares, connection: Connection) -> bool:
+        if not writers:
+            writers.append(threading.Thread(target=take_and_begin, daemon=True))
+            writers[0].start()
+            writers[0].join(0.5)  # the write runs while the pass judges (or waits for it)
+        return judged(self, connection)
+
+    try:
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        monkeypatch.setattr(Spares, "_usable", racing)
+        spares.refresh()  # one maintainer pass
+        writers[0].join(5)
+        (connection,) = taken
+        result = connection._exchange(signed, timeout_s=5, body_cap=65_536)  # the write goes on
+        assert isinstance(result, Delivered), result
+        assert len(plain.requests()) == 1
+        assert spares.ready(FAPI, SpareKind.PROTECT)
+    finally:
+        spares.stop()
+
+
 def test_a_protect_write_190_ms_after_an_entry_leaves_on_the_protect_spare(
     certs: Certs, plain: HttpsFake
 ) -> None:

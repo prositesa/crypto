@@ -342,15 +342,24 @@ class Spares:
         return age < self._max_age_ns and not connection.stale()
 
     def refresh(self) -> None:
-        """Close aged or stale spares and start a handshake for every missing one."""
+        """Close aged or stale spares and start a handshake for every missing one.
+
+        Each spare is judged and removed under the lock, one slot at a time, so a spare that a
+        write has taken (and may be writing on) is never judged or closed here: this pass closes
+        only the connections it removed itself.
+        """
         with self._lock:
-            ready = list(self._ready.items())
-        for slot, connection in ready:
-            if not self._usable(connection):
-                with self._lock:
-                    if self._ready.get(slot) is connection:
-                        del self._ready[slot]
-                connection.close()
+            slots = list(self._ready)
+        removed: list[Connection] = []
+        for slot in slots:
+            with self._lock:
+                connection = self._ready.get(slot)
+                if connection is None or self._usable(connection):
+                    continue
+                del self._ready[slot]
+            removed.append(connection)
+        for connection in removed:
+            connection.close()
         for host in self._venues:
             for kind in SpareKind:
                 self._refill(host, kind)

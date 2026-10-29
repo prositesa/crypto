@@ -265,6 +265,16 @@ class WeightBook:
             used = _sum_within(entries, now_ms, WINDOW_MS)
         return max(0, GUARD_LANE_MAX - used)
 
+    def hold_ms(self, venue: Venue, *, now_ms: int) -> int:
+        """What is left of ``venue``'s after-429 hold (0 when there is none).
+
+        During a hold the GUARD lane keeps only the guard's positionRisk and openAlgoOrders reads
+        of held symbols (G18); sbox's other own requests on that pool wait for its end.
+        """
+        with self._lock:
+            hold = self._pools[venue].hold_until_ms
+        return 0 if hold is None else max(0, hold - now_ms)
+
     def note_response(
         self, venue: Venue, *, status: int, headers: Mapping[str, str], now_ms: int
     ) -> tuple[WeightEvent, ...]:

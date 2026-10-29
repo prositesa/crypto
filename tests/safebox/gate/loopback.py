@@ -58,6 +58,7 @@ OKX_PHRASE = b"SI5-synthetic-phrase"
 KRAKEN_API = "SI5-SYNTHETIC-KRAKEN-KEY"
 KRAKEN_SECRET = b"SI5-synthetic-kraken-secret-0000"
 KRAKEN_CHALLENGE = "c94bb1f9-7a43-4e0b-a8e5-1fd5d3e3d0aa"
+KRAKEN_SUBSCRIBE_ECHO = ("feed", "api_key", "original_challenge", "signed_challenge")
 _SILENT = logging.getLogger("tests.safebox.gate.loopback.silent")
 _SILENT.disabled = True
 _SILENT.propagate = False
@@ -527,6 +528,10 @@ class WsFake:
         for _ in range(7):
             frame = self._recv(connection)
             ok = ok and bool(frame.get("signed_challenge") == signed.decode("ascii"))
+            # Kraken's documented answer to a private-feed subscribe echoes the API key, the
+            # challenge and the signed challenge (sbox must never relay it to core).
+            echo = {name: frame.get(name) for name in KRAKEN_SUBSCRIBE_ECHO}
+            connection.send(json.dumps({"event": "subscribed", **echo}))
         return ok
 
     def _handle(self, connection: ServerConnection) -> None:

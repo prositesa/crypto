@@ -17,6 +17,7 @@ import re
 import socket
 import stat
 import struct
+from contextlib import suppress
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -25,10 +26,13 @@ from weakref import WeakSet
 
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import AccountId
-from trader_domain.brain_wire import BrainCallRequest, CallPurpose
+from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, CallPurpose
+from trader_domain.clock import Clock
 from trader_harness.supervisor import attest_output
+from trader_harness.supervisor.attest_result import result_from_output
 
 CallKind = attest_output.CallKind
+RunKind = attest_output.RunKind
 
 MAX_CALL_BYTES: Final = 512 * 1024
 _MAX_SYSTEM_BYTES: Final = 32 * 1024
@@ -208,45 +212,65 @@ def _request_digest(request: BrainCallRequest) -> str:
 
 @dataclass(frozen=True, slots=True)
 class CallContext:
-    """Explicit upstream invocation identity; no episode/kind/PROBE guesses.
-
-    One context/client is for one request. The caller must allocate fresh call IDs;
-    this deny-only component does not replace the authority ledger's consumed IDs.
-    """
+    """Explicit upstream invocation identity; no episode/kind/PROBE guesses."""
 
     provider_id: ProviderId
     runner_uid: int
     call_id: str
     episode_id: str
-    kind: CallKind
+    kind: CallKind | RunKind
     request: BrainCallRequest = field(repr=False)
+    schema_json: str | None = field(default=None, repr=False)
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        if self.provider_id is not ProviderId.GROK_CLI or type(self.provider_id) is not ProviderId:
-            raise ClientHeldError("fault provider is not supported")
-        if _uid(self.runner_uid) not in _RUNNER_UIDS or type(self.kind) is not CallKind:
-            raise ClientHeldError("invalid explicit invocation context")
+        self._check_invocation()
         _token(self.call_id)
         _token(self.episode_id)
         snapshot = _request_digest(self.request)
-        if self.request.purpose is not CallPurpose.DECISION:
-            raise ClientHeldError("PROBE invocation mapping is not implemented")
         object.__setattr__(self, "_snapshot", snapshot)
         object.__setattr__(self, "_stamp", self._current_stamp())
 
+    def _check_invocation(self) -> None:
+        if type(self.provider_id) is not ProviderId or type(self.kind) not in (CallKind, RunKind):
+            raise ClientHeldError("invalid explicit invocation context")
+        if _uid(self.runner_uid) not in _RUNNER_UIDS:
+            raise ClientHeldError("invalid explicit invocation context")
+        if type(self.kind) is RunKind and self.kind in (RunKind.STATUS, RunKind.VERSION):
+            raise ClientHeldError("STATUS/VERSION result mapping is not installed")
+        decision_kind = type(self.kind) is CallKind or self.kind in (
+            RunKind.FORECASTER,
+            RunKind.ADVISOR,
+        )
+        expected = CallPurpose.DECISION if decision_kind else CallPurpose.PROBE
+        if self.request.purpose is not expected:
+            raise ClientHeldError("PROBE invocation mapping is not implemented")
+        if self.schema_json is not None:
+            text = _text(self.schema_json, 32 * 1024)
+            if not text.isascii():
+                raise ClientHeldError("schema text must be ASCII")
+            try:
+                schema: object = json.loads(
+                    text, object_pairs_hook=_pairs, parse_constant=_no_number
+                )
+            except (ValueError, RecursionError):
+                raise ClientHeldError("invalid schema JSON") from None
+            if type(schema) is not dict:
+                raise ClientHeldError("schema must be an object")
+
     def _current_stamp(self) -> tuple[object, ...]:
-        return (self.provider_id, self.runner_uid, self.call_id, self.episode_id, self.kind)
+        return (
+            self.provider_id,
+            self.runner_uid,
+            self.call_id,
+            self.episode_id,
+            self.kind,
+            self.schema_json,
+        )
 
     def require(self, request: BrainCallRequest) -> None:
-        if (
-            type(self.provider_id) is not ProviderId
-            or self.provider_id is not ProviderId.GROK_CLI
-            or type(self.kind) is not CallKind
-            or _uid(self.runner_uid) not in _RUNNER_UIDS
-        ):
-            raise ClientHeldError("invalid native context fields")
+        self._check_invocation()
         _token(self.call_id)
         _token(self.episode_id)
         if (
@@ -258,7 +282,7 @@ class CallContext:
 
     def require_fault(self, fault: FaultReply) -> None:
         self.require(self.request)
-        if type(fault) is not FaultReply or (
+        if type(self.kind) is not CallKind or type(fault) is not FaultReply or (
             fault.provider_id,
             fault.runner_uid,
             fault.call_id,
@@ -278,22 +302,75 @@ class CallContext:
             raise ClientHeldError("fault is not bound to this invocation")
         fault.__post_init__()
 
+    def require_output(self, output: attest_output.CallOutput) -> None:
+        self.require(self.request)
+        if type(output) is not attest_output.CallOutput or (
+            output.provider_id,
+            output.runner_uid,
+            output.call_id,
+            output.episode_id,
+            output.kind,
+            output.role,
+            output.model,
+        ) != (
+            self.provider_id.value,
+            self.runner_uid,
+            self.call_id,
+            self.episode_id,
+            self.kind,
+            self.request.role.value,
+            self.request.model_id,
+        ):
+            raise ClientHeldError("output is not bound to this invocation")
+
+    def require_prespawn(self, fault: attest_output.PreSpawnFault) -> None:
+        self.require(self.request)
+        if type(fault) is not attest_output.PreSpawnFault:
+            raise ClientHeldError("invalid pre-spawn refusal")
+        if (fault.provider_id, fault.runner_uid) != (self.provider_id.value, self.runner_uid):
+            raise ClientHeldError("pre-spawn refusal is not bound to this invocation")
+        if fault.code in attest_output.ADMISSION_CODES:
+            if any(
+                value is not None
+                for value in (fault.call_id, fault.episode_id, fault.kind, fault.role, fault.model)
+            ):
+                raise ClientHeldError("admission refusal carries a call identity")
+            return
+        if (
+            fault.call_id,
+            fault.episode_id,
+            fault.kind,
+            fault.role,
+            fault.model,
+        ) != (
+            self.call_id,
+            self.episode_id,
+            self.kind,
+            self.request.role.value,
+            self.request.model_id,
+        ):
+            raise ClientHeldError("pre-spawn refusal is not bound to this invocation")
+
 
 def encode_call_payload(context: CallContext, request: BrainCallRequest) -> bytes:
     """Mirror only the six SI6A request fields, not the brain.sock envelope."""
     if type(context) is not CallContext:
         raise ClientHeldError("native explicit context required")
     context.require(request)
+    body = {
+        "system_text": _text(request.system_text, _MAX_SYSTEM_BYTES, empty=True),
+        "user_text": _text(request.user_text, _MAX_USER_BYTES),
+    }
+    if context.schema_json is not None:
+        body["schema_id"] = request.output_schema_id
+        body["schema_json"] = context.schema_json
     value = {
         "call_id": context.call_id,
         "episode_id": context.episode_id,
         "kind": context.kind.value,
         "role": _text(request.role.value, _MAX_ROLE_BYTES),
         "model": _token(request.model_id),
-        "body": {
-            "system_text": _text(request.system_text, _MAX_SYSTEM_BYTES, empty=True),
-            "user_text": _text(request.user_text, _MAX_USER_BYTES),
-        },
+        "body": body,
     }
     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
@@ -409,7 +486,9 @@ class AttestFaultClient:
         self._used = False
         self._receipts: WeakSet[AuthenticatedCallFault] = WeakSet()
 
-    async def execute(self, request: BrainCallRequest) -> AuthenticatedCallFault:
+    async def execute(
+        self, request: BrainCallRequest
+    ) -> AuthenticatedCallFault | BrainCallResult | attest_output.PreSpawnFault:
         context = self._context
         context.require(request)
         if self._used:
@@ -436,20 +515,24 @@ class AttestFaultClient:
                 context.require_fault(fault)
                 if _peer_stamp(writer) != peer or await reader.read(1) != b"":
                     raise ClientHeldError("fault connection changed or has extra data")
-                # Sole mint: actual native pre/post peer checks and full binding precede it.
-                receipt = object.__new__(AuthenticatedCallFault)
-                object.__setattr__(receipt, "_context", context)
-                object.__setattr__(receipt, "_fault", fault)
-                object.__setattr__(receipt, "_peer", peer)
-                object.__setattr__(receipt, "_issuer", self)
-                object.__setattr__(receipt, "_consumed", False)
-                self._receipts.add(receipt)
-                return receipt
+                return self._mint_fault(fault, peer)
         except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
             raise ClientHeldError("authenticated fault exchange unavailable") from None
         finally:
             if writer is not None:
                 await _close_writer(writer, seconds)
+
+    def _mint_fault(
+        self, fault: FaultReply, peer: tuple[int, int, int, int, int]
+    ) -> AuthenticatedCallFault:
+        receipt = object.__new__(AuthenticatedCallFault)
+        object.__setattr__(receipt, "_context", self._context)
+        object.__setattr__(receipt, "_fault", fault)
+        object.__setattr__(receipt, "_peer", peer)
+        object.__setattr__(receipt, "_issuer", self)
+        object.__setattr__(receipt, "_consumed", False)
+        self._receipts.add(receipt)
+        return receipt
 
     def consume_fault(
         self,
@@ -499,3 +582,168 @@ class AttestFaultClient:
         receipts.remove(value)
         object.__setattr__(value, "_consumed", True)
         return fault
+
+
+def _reply_type(data: bytes) -> str:
+    try:
+        value: object = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_number,
+            parse_constant=_no_number,
+        )
+    except (UnicodeError, ValueError, RecursionError):
+        raise ClientHeldError("invalid reply JSON") from None
+    if type(value) is not dict or type(value.get("type")) is not str:
+        raise ClientHeldError("unknown reply type")
+    return cast("str", value["type"])
+
+
+async def _receive_first(
+    writer: asyncio.StreamWriter, seconds: float
+) -> tuple[bytes, list[int], int]:
+    raw = writer.get_extra_info("socket")
+    if raw is None:
+        raise ClientHeldError("local reply socket required")
+    try:
+        duplicate = socket.socket(fileno=os.dup(raw.fileno()))
+        duplicate.setblocking(flag=False)
+    except OSError:
+        raise ClientHeldError("reply descriptor duplication failed") from None
+    loop = asyncio.get_running_loop()
+    future: asyncio.Future[tuple[bytes, list[int], int]] = loop.create_future()
+
+    def ready() -> None:
+        if future.done():
+            return
+        try:
+            chunk, descriptors, flags, _ = socket.recv_fds(duplicate, 64 * 1024, 1)
+        except (BlockingIOError, InterruptedError):
+            return
+        except (OSError, AttributeError):
+            future.set_exception(ClientHeldError("descriptor receive failed"))
+            return
+        future.set_result((chunk, descriptors, flags))
+
+    try:
+        loop.add_reader(duplicate.fileno(), ready)
+    except (OSError, RuntimeError):
+        duplicate.close()
+        raise ClientHeldError("cannot watch the reply socket") from None
+    try:
+        async with asyncio.timeout(seconds):
+            chunk, descriptors, flags = await future
+    finally:
+        loop.remove_reader(duplicate.fileno())
+        duplicate.close()
+    if not chunk:
+        for descriptor in descriptors:
+            os.close(descriptor)
+        raise ClientHeldError("reply ended before its frame")
+    if flags & socket.MSG_CTRUNC:
+        for descriptor in descriptors:
+            os.close(descriptor)
+        raise ClientHeldError("reply descriptor control data was truncated")
+    return chunk, descriptors, flags
+
+
+async def _read_reply(
+    reader: asyncio.StreamReader, writer: asyncio.StreamWriter, seconds: float
+) -> tuple[bytes, list[int]]:
+    first, descriptors, _ = await _receive_first(writer, seconds)
+    frame = first
+    if len(frame) < _LENGTH_BYTES:
+        frame += await reader.readexactly(_LENGTH_BYTES - len(frame))
+    length = int.from_bytes(frame[:_LENGTH_BYTES], "big")
+    if not 0 < length <= MAX_CALL_BYTES:
+        for descriptor in descriptors:
+            os.close(descriptor)
+        raise ClientHeldError("invalid reply frame length")
+    if len(frame) > length + _LENGTH_BYTES:
+        for descriptor in descriptors:
+            os.close(descriptor)
+        raise ClientHeldError("reply has bytes beyond its frame")
+    body = frame[_LENGTH_BYTES:]
+    if len(body) < length:
+        body += await reader.readexactly(length - len(body))
+    return body, descriptors
+
+
+class AttestCallClient(AttestFaultClient):
+    """One authenticated CallOutput/CallFault/PreSpawn exchange, never a retry."""
+
+    def __init__(
+        self,
+        context: CallContext,
+        clock: Clock,
+        *,
+        endpoint: Path | None = None,
+        frame_timeout_ms: int | None = None,
+    ) -> None:
+        super().__init__(context, endpoint=endpoint, frame_timeout_ms=frame_timeout_ms)
+        self._clock = clock
+
+    async def execute(
+        self, request: BrainCallRequest
+    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault:
+        context = self._context
+        context.require(request)
+        if self._used:
+            raise ClientHeldError("call context already used")
+        if self._endpoint != _ATTESTD_PATH:
+            raise ClientHeldError("trusted attestd endpoint unavailable")
+        if os.geteuid() != context.runner_uid:
+            raise ClientHeldError("runner uid differs from explicit context")
+        seconds = _seconds(self._timeout_ms)
+        payload = encode_call_payload(context, request)
+        self._used = True
+        return await self._exchange(request, payload, seconds)
+
+    async def _exchange(
+        self, request: BrainCallRequest, payload: bytes, seconds: float
+    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault:
+        context = self._context
+        writer: asyncio.StreamWriter | None = None
+        descriptors: list[int] = []
+        try:
+            async with asyncio.timeout(seconds):
+                reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
+                peer = _peer_stamp(writer)
+                writer.write(len(payload).to_bytes(_LENGTH_BYTES, "big") + payload)
+                await writer.drain()
+                body, descriptors = await _read_reply(reader, writer, seconds)
+                if _peer_stamp(writer) != peer or await reader.read(1) != b"":
+                    raise ClientHeldError("reply connection changed or has extra data")
+                reply_type = _reply_type(body)
+                if reply_type == "call.output":
+                    if len(descriptors) != 1:
+                        raise ClientHeldError("CallOutput needs one sealed descriptor")
+                    output = attest_output.decode_output(body)
+                    context.require_output(output)
+                    try:
+                        stdout, stderr = attest_output.read_sealed(
+                            descriptors[0], output.stdout_bytes, output.stderr_bytes
+                        )
+                    finally:
+                        os.close(descriptors[0])
+                    descriptors.clear()
+                    return result_from_output(request, output, stdout, stderr, self._clock)
+                if descriptors:
+                    raise ClientHeldError("this reply must not carry a descriptor")
+                if reply_type == "call.refused":
+                    prespawn = attest_output.decode_prespawn(body)
+                    context.require_prespawn(prespawn)
+                    return prespawn
+                if reply_type == "call.fault":
+                    fault = decode_fault_payload(body)
+                    context.require_fault(fault)
+                    return self._mint_fault(fault, peer)
+                raise ClientHeldError("unknown reply type")
+        except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
+            for descriptor in descriptors:
+                with suppress(OSError):
+                    os.close(descriptor)
+            raise ClientHeldError("authenticated call exchange unavailable") from None
+        finally:
+            if writer is not None:
+                await _close_writer(writer, seconds)

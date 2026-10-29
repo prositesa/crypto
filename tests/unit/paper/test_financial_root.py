@@ -228,6 +228,7 @@ def configure_inverse_market(r: Rig, p: VenueProfile) -> None:
         quote_asset="USD",
         margin_asset="BTC",
         step_size=D(1),
+        contract_size=p.contract_value,
     )
     r.inputs.mark = D(20000)
     r.inputs.bids, r.inputs.asks = ((D(19999), D(100)),), ((D(20000), D(100)),)

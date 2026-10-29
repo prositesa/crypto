@@ -1,0 +1,173 @@
+{
+  "claim": "f91a9f6b",
+  "branch_before_edits": "1dae27dec9fc738b9fe1e72d7a4d4e94925bb172",
+  "qualification": "AUTHORING_AST_VALID_NOT_NATIVE_OR_READY",
+  "files": {
+    "src/trader/risk/settlement.py": {
+      "before": "89379e8c3bd136344443570b4a94989b74d617b8b0ab58c9356b8f9a44c8c718",
+      "after": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+      "insertions": [
+        {
+          "exact_balance_reader": "Fraction(wallet_balance) -> pool_fraction(pool,wallet_balance); originalsum/context400unchanged"
+        }
+      ]
+    },
+    "tests/unit/risk/test_verify_gates.py": {
+      "before": "e80d37e8fd26cedc01a6db0288d3ac37736510e1f405eb0643ecce4b1ce9ce38",
+      "after": "3564cba2b0621008de0d8972e861cbb7d84614bcab3ced5436097722317b2d38",
+      "insertions": [
+        {
+          "before_old_line": 314,
+          "insert": "assert type(guard) is GuardFacts"
+        }
+      ]
+    },
+    "tests/unit/risk/test_families.py": {
+      "before": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+      "after": "ed96e2d0e0f5c44eea31679accde8cc2939500e9104fd162615371e89345bac8",
+      "insertions": [
+        {
+          "before_old_line": 439,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 509,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 673,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        }
+      ]
+    },
+    "tests/unit/risk/test_engine_mutation_guards.py": {
+      "before": "c8afb0a858ac1cc7874f6f343361ba0005024a7c4e428039a64107fa3d2ebcd8",
+      "after": "f16f3ac136162e6e6e2f396c5bace349a9dedf5ee65c4ac0d02c782949029a92",
+      "insertions": [
+        {
+          "before_old_line": 72,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 384,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        }
+      ]
+    },
+    "tests/unit/risk/test_engine_final_controls.py": {
+      "before": "6ad6fbd2fc89fcbb95d15b8f99a8c4b5f1013d523792220cf9336eedb08bda0f",
+      "after": "847c0caf2cda2f93ecbc61e5a56292225e99a31a06a84dd8410fdbebb876da81",
+      "insertions": [
+        {
+          "before_old_line": 84,
+          "insert": "assert type(inputs.accounts[0]) is AccountState"
+        }
+      ]
+    },
+    "tests/unit/risk/test_engine_budget_controls.py": {
+      "before": "3d2e2c2197c9f11dc52822a359714745ff883438443ad6d5b77b769c8958df24",
+      "after": "20283eb245b24cc30965e17d93f2e27e223533aa63716d4422f189cf1b852d41",
+      "insertions": [
+        {
+          "before_old_line": 61,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        }
+      ]
+    },
+    "tests/unit/risk/test_engine_boundaries.py": {
+      "before": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186",
+      "after": "f5ea61492c98683d072ee88ae8158edc90865642531b35ead8fda7f5a48d2c3a",
+      "insertions": [
+        {
+          "before_old_line": 390,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        }
+      ]
+    },
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "before": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+      "after": "3ddb7e20b4bf26dff6283d5a87c54d87dca5c535282c1b8ca3458e59746db1cf",
+      "insertions": [
+        {
+          "before_old_line": 396,
+          "insert": "assert type(policy.guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 1125,
+          "insert": "assert type(guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 156,
+          "insert": "assert type(inputs.accounts[0]) is AccountState"
+        },
+        {
+          "before_old_line": 465,
+          "insert": "assert type(inputs.accounts[0]) is AccountState"
+        },
+        {
+          "before_old_line": 770,
+          "insert": "assert type(inputs.accounts[0]) is AccountState"
+        },
+        {
+          "before_old_line": 1233,
+          "insert": "assert type(account) is AccountState"
+        }
+      ]
+    },
+    "tests/unit/risk/test_r10_gate_contracts.py": {
+      "before": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "after": "54bba92c8c9ae6c0933333db48418c702c17799d8484cc033f578c563ce81d78",
+      "insertions": [
+        {
+          "before_old_line": 152,
+          "insert": "assert type(account) is AccountState"
+        },
+        {
+          "before_old_line": 212,
+          "insert": "assert type(own) is AccountState"
+        }
+      ]
+    },
+    "tests/unit/risk/test_hardening_arithmetic.py": {
+      "before": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "after": "41fa437cc411af4b0c24ae409490c06a85ea38cae3e53e39a0ccf2d37a9c3cf6",
+      "insertions": [
+        {
+          "before_old_line": 277,
+          "insert": "assert type(pool) is PoolBalance"
+        }
+      ]
+    },
+    "tests/unit/risk/test_engine_recheck.py": {
+      "before": "89f4416d4303fde76c9fad16e9f4f626b2e388f1362187a91a38acbaba6479d4",
+      "after": "dbcd38a6451e2ec42acdad92d27be48ef93eb82fe58f5b7aa13f8535f7071537",
+      "insertions": [
+        {
+          "before_old_line": 208,
+          "insert": "assert type(guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 215,
+          "insert": "assert type(guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 368,
+          "insert": "assert type(guard) is GuardFacts"
+        },
+        {
+          "before_old_line": 618,
+          "insert": "assert type(guard) is GuardFacts"
+        }
+      ]
+    },
+    "tests/unit/ctl/test_risk_command.py": {
+      "before": "55a76692854c47c916753daaec94f5bfc3bcc5161fa4238e04724fbe7268a82c",
+      "after": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+      "insertions": [
+        {
+          "callback_type_only": "MemoryRiskRepository -> actual NativeRiskRepository; body held"
+        }
+      ]
+    }
+  }
+}

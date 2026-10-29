@@ -1,0 +1,46 @@
+{
+  "slice": "P9-0-merge",
+  "branch": "codex/p9-ensemble",
+  "pr": 31,
+  "pr_state_after_push": {"head": "3b8b5c24a739f86e3a84079f0b9d9d7a4e885674", "isDraft": true, "mergeable": "MERGEABLE", "state": "OPEN"},
+  "commits": [
+    {"sha": "8f240a39db12e395fe19dfea06670bbf954fa62b", "what": "ordinary merge of origin/main 449b605f0 into PR31 head a4d5d5b07 (base 282b758e1); only conflict docs/HANDOFF.md, resolved to main's version"},
+    {"sha": "282cf18fd", "what": "test_records legacy-corpus assertion + 7 whole-tree mypy --strict test typing errors (test-only)"},
+    {"sha": "57385e2fddd36fdd30339229c5d4727e98d20c32", "what": "defaults.export.toml regenerated (+176 lines, 0 removed); BRAIN_DEFAULTS(63)/BRAIN_UNSET(22) decision rows; test_defaults pins"},
+    {"sha": "3b8b5c24a739f86e3a84079f0b9d9d7a4e885674", "what": "merge of HANDOFF-only origin/main 08b9fcd36 (main moved during qualification); no code input changed"}
+  ],
+  "no_rebase_no_force": true,
+  "dependency_qualification": "dependency-qualification.json (at 8f240a39d): main changed 101 paths since 282b758e1; overlap with PR31 = docs/HANDOFF.md only; 0 main-changed paths inside PR31's 339-file static import closure; affected inputs = pyproject.toml (package-data + TID251 ignore, no new dependency/lock), tests/architecture/test_tripwires.py + rules/scope_sb.py (scan all src incl. PR31), scripts/linux_gate.py + linux_uid_peer_fixture.py (leg now runs as native uid1000 under a root broker), docs/spec/readme-answers.md (read by tests/unit/config/test_deferred_keys.py); doc mentions in PR31 closure are docstrings only",
+  "runs": {
+    "linux_focused_pr31_tests_at_8f240a39d": {"log": "focused-linux.log", "passed": 1012, "failed": 1, "failed_ids": ["tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis"]},
+    "windows_pre_merge_a4d5d5b07_test_records": {"log": "pre-merge-test_records-windows.log", "passed": 92, "failed": 1, "note": "same failure exists before the merge"},
+    "windows_mypy_strict_whole_tree_before_fix": {"log": "mypy-full-before-fix.log", "errors": 7, "files": 4, "checked": 1183},
+    "windows_mypy_strict_whole_tree_final": {"log": "mypy-full-final.log", "errors": 0, "checked": 1183},
+    "windows_ruff_check_and_format_whole_tree": {"logs": ["ruff-check.log", "ruff-format.log"], "result": "All checks passed; 1208 files already formatted (re-run GREEN after each commit)"},
+    "windows_focused_after_fix_282cf18fd": {"log": "focused-windows-fixed.log", "tests": "test_records, test_calibration_cohort, test_brain_keys", "passed": 192, "note": "test_journal/test_admin import Linux-only os flags; verified on Linux"},
+    "linux_broad_at_282cf18fd": {"log": "broad-linux.log", "paths": "tests/unit/brain tests/unit/config tests/unit/ctl tests/unit/service tests/architecture", "passed": 10864, "failed": 5, "verdict": "RED", "failed_ids": [
+      "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings",
+      "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+      "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+      "tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default",
+      "tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source"]},
+    "windows_pre_merge_a4d5d5b07_config": {"log": "pre-merge-config-defaults-windows.log", "passed": 238, "failed": 5, "note": "the same 5 fail before the merge"},
+    "windows_origin_main_449b605f0_same_files": {"log": "main-same-tests-windows.log", "passed": 323, "failed": 0, "note": "these failures come from PR31, not from main"},
+    "windows_tests_unit_config_at_fix": {"log": "config-windows-fixed.log", "passed": 3134, "failed": 1, "failed_ids": ["tests/unit/config/test_bootstrap.py::test_the_running_kernel_is_read_and_parsed"], "note": "reads /proc (Linux-only host fact); passes on Linux"},
+    "linux_tests_unit_config_at_57385e2fd": {"log": "config-linux-fixed.log", "passed": 3135, "failed": 0, "verdict": "GREEN"}
+  },
+  "original_red_aeffd5ad": {
+    "record": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/parallel-phases-7-10/group6-runtime/pool-runtime-v1/native-first.json (untouched)",
+    "failed_ids": ["tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]", "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"],
+    "status_now": "both PASS on Linux leg B in focused (1012/1) and broad (10864/5) runs after the merge; no further repair needed (repaired earlier in 937a7dfd2)"
+  },
+  "mutations": {
+    "files": ["mutations.json", "mutations-config.json"],
+    "result": "7 mutants, all KILLED, each restored byte-exact on a scratch copy (never in the worktree): M1/M2 verify_chain drop/reorder, M3 corpus gains AI_DISPATCH, M4 pack bar default drift, M5 local weekly cap gains a value, M6 model key gains a seed value, M7 brain key loses its decision row"
+  },
+  "not_done_here": [
+    "No linux_gate.py gate run (the lead runs gates); whole-gate verdict for PR31 remains UNVERIFIED",
+    "Broad Linux run was RED at 282cf18fd (5 config failures); after the fix only tests/unit/config was re-run on Linux (GREEN 3135); the remaining broad folders were not re-run because 57385e2fd changes only tests/unit/config files and config/settings/defaults.export.toml",
+    "PR31 body/title not edited; HANDOFF and readme-answers not edited (branch carries main's versions)"
+  ]
+}

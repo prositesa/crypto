@@ -21,6 +21,7 @@ from tests.unit.execution.test_native_oms_outcome import native_fill_rig
 from tests.unit.execution.test_oms_fills import fill_evidence
 from tests.unit.execution.test_reservations_handoff import clock_config, live_world
 from tests.unit.risk.support import TRADE_ID, make_intent
+from trader.execution.intake import _ownership_refusal
 from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext
@@ -37,6 +38,7 @@ from trader_domain.exchange_models import OrderStatus
 from trader_domain.guard_wire import GateOrigin, WriteRequest
 from trader_domain.guard_wire import decode as decode_write
 from trader_domain.guard_wire import encode as encode_write
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.risk_state import establish_restored, transition_records
@@ -434,3 +436,199 @@ def test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe(tmp_pat
             is IntentOrigin.MANUAL
         )
         assert store_counts(reopened) == before
+
+
+def _project_history(
+    runtime: ExecutionStoreRuntime,
+    record: DispatchRecord,
+    trade_id: str,
+    *,
+    fault: str = "none",
+    closed: bool = True,
+    flat: bool = True,
+) -> None:
+    """Persist explicit synthetic exchange projections with the real audited repository."""
+    assert record.client_id is not None
+    repository = Repository(
+        runtime.journal.owner,
+        AuditContext(record.origin.value, "ownership.history", record.scope.book),
+    )
+    order = repository.get(OrderRow, record.client_id)
+    assert order is not None
+    assert order.qty is not None
+    quantity = order.qty
+    if order.state != "FILLED" or order.cum_qty != quantity or fault == "working":
+        repository.replace(
+            OrderRow.model_validate(
+                {
+                    **vars(order),
+                    "state": "ACKED" if fault == "working" else "FILLED",
+                    "cum_qty": quantity,
+                    "revision": order.revision + 1,
+                },
+                strict=True,
+            ),
+            expected_revision=order.revision,
+            event_kind=None,
+        )
+    stamp = runtime.journal.owner.clock.now_utc_ns()
+
+    def position() -> None:
+        prior = repository.get(
+            PositionRow,
+            record.scope.book.value,
+            record.scope.venue_id.value,
+            record.scope.segment.value,
+            record.instrument.symbol,
+        )
+        value = PositionRow(
+            book=record.scope.book,
+            venue_id=record.scope.venue_id,
+            venue=record.scope.segment,
+            symbol=record.instrument.symbol,
+            family=record.family,
+            signed_qty=Decimal(0) if flat else quantity,
+            qty_unit="BASE",
+            margin_type="ISOLATED",
+            margin_asset="USDT",
+            owned_trade_id=None if flat else trade_id,
+            revision=1 if prior is None else prior.revision + 1,
+            ts_utc_ns=stamp,
+        )
+        if prior is None:
+            repository.insert(value, event_kind=None)
+        else:
+            repository.replace(value, expected_revision=prior.revision, event_kind=None)
+
+    if fault == "stale-flat":
+        position()  # Same native timestamp; its earlier audit sequence must still refuse.
+    prior_trade = repository.get(TradeRow, trade_id)
+    trade = TradeRow(
+        trade_id=trade_id,
+        book=record.scope.book,
+        venue_id=record.scope.venue_id,
+        venue=record.scope.segment,
+        symbol=record.instrument.symbol,
+        side="LONG",
+        family=record.family,
+        opened_qty=quantity,
+        closed_qty=quantity if closed and fault != "incomplete" else Decimal(0),
+        entry_price=order.avg_price or order.price,
+        margin_asset="USDT",
+        state="CLOSED" if closed else "OPEN_PROTECTED",
+        opened_utc_ns=stamp,
+        closed_utc_ns=stamp if closed and fault != "missing-close-time" else None,
+        revision=1 if prior_trade is None else prior_trade.revision + 1,
+        ts_utc_ns=stamp,
+    )
+    if prior_trade is None:
+        repository.insert(trade, event_kind=None)
+    else:
+        repository.replace(trade, expected_revision=prior_trade.revision, event_kind=None)
+    leg_id = "ownership-history-entry-" + trade_id
+    prior_leg = repository.get(TradeLegRow, leg_id)
+    if prior_leg is None:
+        repository.insert(
+            TradeLegRow(
+                leg_id=leg_id,
+                trade_id=trade_id,
+                book=record.scope.book,
+                venue_id=record.scope.venue_id,
+                venue=record.scope.segment,
+                symbol=record.instrument.symbol,
+                client_id=record.client_id,
+                kind="ENTRY",
+                qty=quantity,
+                price=order.avg_price or order.price,
+                ts_utc_ns=stamp,
+            ),
+            event_kind=None,
+        )
+    else:
+        assert prior_leg.client_id == record.client_id
+        assert prior_leg.qty == quantity
+    if fault not in {"missing-flat", "stale-flat"}:
+        position()
+
+
+def test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat(
+    tmp_path: Path,
+) -> None:
+    with native_fill_rig(tmp_path) as rig:
+        intent = rig.risk.world.intents[0]
+        balance(rig.risk.runtime, intent)
+        source = StoreOccupiedInstruments(
+            rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+        )
+        event = fill_evidence(rig.fill, OrderStatus.FILLED, rig.fill.order.quantity)
+        rig.publisher.fill(rig.fill.dispatch.key, rig.fill.order, event)
+        assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
+        _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID)
+        financial_before = rig.risk.durable.repository.financial_snapshot()
+        count_before = rig.fill.journal.owner.call(
+            lambda writer: writer.query("SELECT count(*) FROM audit_log")
+        )
+        replacement = make_intent(
+            book=RiskBook.LIVE, origin=IntentOrigin.AI, created_utc_ns=intent.created_utc_ns - 1
+        )
+        assert replacement.intent_id != intent.intent_id
+        occupied = source.occupied(replacement)
+        assert occupied.owner(replacement.instrument_key) is None
+        # This is the actual intake ownership predicate only; risk/admission is still required.
+        assert _ownership_refusal(replacement, occupied.owner(replacement.instrument_key)) is None
+        assert rig.risk.durable.repository.financial_snapshot() == financial_before
+        assert (
+            rig.fill.journal.owner.call(
+                lambda writer: writer.query("SELECT count(*) FROM audit_log")
+            )
+            == count_before
+        )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["missing-flat", "stale-flat", "nonflat", "incomplete", "missing-close-time", "working"],
+)
+def test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary(
+    tmp_path: Path,
+    fault: str,
+) -> None:
+    with ownership_rig(tmp_path) as rig:
+        record = working(rig, origin=IntentOrigin.MANUAL)
+        _project_history(rig.runtime, record, TRADE_ID, fault=fault, flat=fault != "nonflat")
+        candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+        occupied = rig.source.occupied(candidate)
+        assert occupied.owner(candidate.instrument_key) is IntentOrigin.MANUAL
+        assert _ownership_refusal(candidate, occupied.owner(candidate.instrument_key)) is (
+            RiskCode.SYMBOL_LOCKED_MANUAL
+        )
+
+
+def test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement(
+    tmp_path: Path,
+) -> None:
+    with ownership_rig(tmp_path) as rig:
+        first = working(rig, origin=IntentOrigin.MANUAL)
+        _project_history(rig.runtime, first, TRADE_ID)
+        candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+        assert rig.source.occupied(candidate).owner(candidate.instrument_key) is None
+        rig.runtime.intents.receive(candidate)
+        second = descriptor(candidate, seed=2)
+        rig.runtime.journal.reserve(second)
+        second_trade = TRADE_ID + "-second"
+        _project_history(rig.runtime, second, second_trade, closed=False, flat=False)
+        # The latest position is now nonflat AI; old MANUAL history must not conflict again.
+        occupied = rig.source.occupied(candidate)
+        assert occupied.owner(candidate.instrument_key) is IntentOrigin.AI
+        manual = make_intent(
+            book=RiskBook.LIVE,
+            origin=IntentOrigin.MANUAL,
+            created_utc_ns=candidate.created_utc_ns - 1,
+        )
+        assert _ownership_refusal(manual, occupied.owner(manual.instrument_key)) is (
+            RiskCode.POSITION_CONFLICT
+        )
+        _project_history(rig.runtime, second, second_trade)
+        occupied = rig.source.occupied(manual)
+        assert occupied.owner(manual.instrument_key) is None
+        assert _ownership_refusal(manual, occupied.owner(manual.instrument_key)) is None

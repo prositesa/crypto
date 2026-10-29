@@ -1,0 +1,39 @@
+[
+  {
+    "container": "trader-linux-slot-5",
+    "diagnostic_lines": [
+      "Timeout (0:02:00)!",
+      "Thread 0x00007f808de21380 [python] (most recent call first):"
+    ]
+  },
+  {
+    "container": "trader-linux-slot-1",
+    "diagnostic_lines": [
+      "Timeout (0:02:00)!",
+      "Thread 0x00007d0aee5ea380 [python] (most recent call first):",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 115 in _plain_object",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 107 in plain",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 118 in _plain_object",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 107 in plain",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 118 in _plain_object",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 107 in plain",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 109 in plain",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 118 in _plain_object",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 107 in plain",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 118 in _plain_object",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 107 in plain",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 105 in plain",
+      "  File \"/work/src/trader_domain/risk_records.py\", line 154 in content_hash",
+      "  File \"/work/src/trader_domain/risk_replay.py\", line 472 in _hash_matches",
+      "  File \"/work/src/trader_domain/risk_replay.py\", line 510 in capture",
+      "  File \"/work/src/trader_domain/risk_replay.py\", line 733 in capture",
+      "  File \"/work/src/trader/risk/engine.py\", line 1367 in _record_of",
+      "  File \"/work/src/trader/risk/engine.py\", line 1322 in _unit",
+      "  File \"/work/src/trader/risk/engine.py\", line 1278 in _judge",
+      "  File \"/work/src/trader/risk/engine.py\", line 1229 in _decide",
+      "  File \"/work/src/trader/risk/engine.py\", line 1146 in _increase",
+      "  File \"/work/src/trader/risk/engine.py\", line 898 in evaluate",
+      "  File \"/work/tests/unit/risk/test_engine_evaluate.py\", line 801 in test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time"
+    ]
+  }
+]

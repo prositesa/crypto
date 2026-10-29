@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_senders.py -q -x -p no:randomly
+......F
+=================================== FAILURES ===================================
+____ test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect ____
+
+    def test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect() -> None:
+        pool = SenderPool("unit", threads=12, per_host=3, reserved=2)
+        release = threading.Event()
+        started: list[str] = []
+        lock = threading.Lock()
+    
+        def job(tag: str) -> Callable[[], str]:
+            def work() -> str:
+                with lock:
+                    started.append(tag)
+                release.wait(10)
+                return tag
+    
+            return work
+    
+        def submit(host: str, tag: str, *, protect: bool = False) -> threading.Thread:
+            options = {"protect": protect, "work": job(tag)}
+            thread = threading.Thread(target=pool.run, args=(host,), kwargs=options, daemon=True)
+            thread.start()
+            return thread
+    
+        threads = [submit("A", f"a{index}") for index in range(4)]
+>       assert wait_until(lambda: pool.in_flight("A") == 3)
+E       assert False
+E        +  where False = wait_until(<function test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect.<locals>.<lambda> at 0x7d526a5bc3b0>)
+
+tests/safebox/gate/test_senders.py:379: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_senders.py::test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:43:22.000186+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95884, "steps": {"snapshot": {"exit": 0, "seconds": 17.7, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 6}, "deselected": 0, "failures": [{"id": "gate/test_senders.py::test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect", "kind": "failed", "fingerprint": "17dd4ef1405483a5d7f58b1509d895e2ae16340b206d0a9425c94a4789a5896e", "lines": ["E       assert False", "E        +  where False = wait_until(<function test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect.<locals>.<lambda> at 0x?>)"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_senders.py::test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect
+RED adhoc: pytest-B: 2 finding(s)

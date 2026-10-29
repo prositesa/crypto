@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_listenkey.py -q -x -p no:randomly
+..F
+=================================== FAILURES ===================================
+______________________ test_a_lapsed_key_is_reported_gone ______________________
+
+world = World(venue=FakeBinance(symbols=3,orders=0,algos=0), server=<tests.safebox.gate.loopback.HttpsFake object at 0x76230ee...istenkey.ListenKeys object at 0x76230ee00b90>, clock=<tests.safebox.gate.loopback.VenueClock object at 0x76230f1374d0>)
+
+    def test_a_lapsed_key_is_reported_gone(world: World) -> None:
+        key = world.keys.create("USD_M")
+        assert key is not None
+        world.clock.advance(61 * MINUTE_NS)
+>       assert not world.keys.keepalive(key)
+E       assert not True
+E        +  where True = keepalive(ListenKey(***))
+E        +    where keepalive = <trader_safebox.gate.listenkey.ListenKeys object at 0x76230ee00b90>.keepalive
+E        +      where <trader_safebox.gate.listenkey.ListenKeys object at 0x76230ee00b90> = World(venue=FakeBinance(symbols=3,orders=0,algos=0), server=<tests.safebox.gate.loopback.HttpsFake object at 0x76230ee00410>, keys=<trader_safebox.gate.listenkey.ListenKeys object at 0x76230ee00b90>, clock=<tests.safebox.gate.loopback.VenueClock object at 0x76230f1374d0>).keys
+
+tests/safebox/gate/test_listenkey.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_listenkey.py::test_a_lapsed_key_is_reported_gone
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:46:01.290790+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93476, "steps": {"snapshot": {"exit": 0, "seconds": 15.3, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "gate/test_listenkey.py::test_a_lapsed_key_is_reported_gone", "kind": "failed", "fingerprint": "d4d5d0e6c648758cd894194f0fa1d60941cd633da27c6d249161f66ad19ea459", "lines": ["E       assert not True", "E        +  where True = keepalive(ListenKey(***))", "E        +    where keepalive = <trader_safebox.gate.listenkey.ListenKeys object at 0x?>.keepalive", "E        +      where <trader_safebox.gate.listenkey.ListenKeys object at 0x?> = World(venue=FakeBinance(symbols=3,orders=0,algos=0), server=<tests.safebox.gate.loopback.HttpsFake object at 0x?>, keys=<trader_safebox.gate.listenkey.ListenKeys object at 0x?>, clock=<tests.safebox.gate.loopback.VenueClock object at 0x?>).keys"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_listenkey.py::test_a_lapsed_key_is_reported_gone
+RED adhoc: pytest-B: 2 finding(s)

@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_http.py -q -x -p no:randomly
+...........F
+=================================== FAILURES ===================================
+___________________ test_a_body_over_the_cap_is_a_read_fault ___________________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs0/leaf.key'))
+
+    def test_a_body_over_the_cap_is_a_read_fault(certs: Certs) -> None:
+        server = HttpsFake(certs, lambda _seen: (200, [], b"x" * 2_049))
+        try:
+            connection = connector(certs, server.port).open(Venue.BINANCE, HOST)
+            result = connection.exchange(signed(), timeout_s=5, body_cap=2_048)
+>           assert result == Undelivered(FaultPhase.READ)
+E           AssertionError: assert Delivered(status=200, headers={'server': 'BaseHTTP/0.6 Python/3.14.8', 'date': 'Thu, 29 Oct 2026 21:39:52 GMT', 'content-length': '2049'}, body=b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', sample=None) == Undelivered(phase=<FaultPhase.READ: 'READ'>)
+E            +  where Undelivered(phase=<FaultPhase.READ: 'READ'>) = Undelivered(<FaultPhase.READ: 'READ'>)
+E            +    where <FaultPhase.READ: 'READ'> = FaultPhase.READ
+
+tests/safebox/gate/test_http.py:247: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_http.py::test_a_body_over_the_cap_is_a_read_fault
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:39:25.135666+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91824, "steps": {"snapshot": {"exit": 0, "seconds": 19.7, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 11}, "deselected": 0, "failures": [{"id": "gate/test_http.py::test_a_body_over_the_cap_is_a_read_fault", "kind": "failed", "fingerprint": "315c0be756d252e59eb9e8dcd6acd56af26101528c5011f620bc5b0fa6171064", "lines": ["E           AssertionError: assert Delivered(status=200, headers={'server': 'BaseHTTP/0.6 Python/3.14.8', 'date': 'Thu, 29 Oct 2026 21:39:52 GMT', 'content-length': '2049'}, body=b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "E            +  where Undelivered(phase=<FaultPhase.READ: 'READ'>) = Undelivered(<FaultPhase.READ: 'READ'>)", "E            +    where <FaultPhase.READ: 'READ'> = FaultPhase.READ"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_http.py::test_a_body_over_the_cap_is_a_read_fault
+RED adhoc: pytest-B: 2 finding(s)

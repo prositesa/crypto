@@ -1,0 +1,40 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_senders.py -q -x -p no:randomly
+..F
+=================================== FAILURES ===================================
+______________________ test_a_read_fault_is_never_retried ______________________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs0/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7442c0e09450>
+
+    def test_a_read_fault_is_never_retried(certs: Certs, plain: HttpsFake) -> None:
+        plain.no_answer = True
+        pool = write_pool()
+        try:
+            dispatcher = GateDispatcher(
+                keys=keys(),
+                opener=opener_for(certs, {FAPI: plain.port}),
+                spares=None,
+                pool=pool,
+                nonces=Nonces(),
+            )
+            result = dispatcher.send(
+                Venue.BINANCE, write(Venue.BINANCE, FAPI), sign_basis_ms=1, protect=True
+            )
+            assert result == Undelivered(FaultPhase.READ)
+>           assert len(plain.requests()) == 1
+E           AssertionError: assert 2 == 1
+E            +  where 2 = len([Seen(method='POST', path='/fapi/v1/order', query='', body=b'symbol=BTCUSDT&recvWindow=5000&timestamp=1&signature=8a0d5c4a29bda1fd2a7939596a26094fdfbe49a6f8a6af3abc293e2410b7036c', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('Content-Type', 'application/x-www-form-urlencoded'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '117')), at_ns=13861349344585), Seen(method='POST', path='/fapi/v1/order', query='', body=b'symbol=BTCUSDT&recvWindow=5000&timestamp=1&signature=8a0d5c4a29bda1fd2a7939596a26094fdfbe49a6f8a6af3abc293e2410b7036c', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('Content-Type', 'application/x-www-form-urlencoded'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '117')), at_ns=13861352774043)])
+E            +    where [Seen(method='POST', path='/fapi/v1/order', query='', body=b'symbol=BTCUSDT&recvWindow=5000&timestamp=1&signature=8a0d5c4a29bda1fd2a7939596a26094fdfbe49a6f8a6af3abc293e2410b7036c', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('Content-Type', 'application/x-www-form-urlencoded'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '117')), at_ns=13861349344585), Seen(method='POST', path='/fapi/v1/order', query='', body=b'symbol=BTCUSDT&recvWindow=5000&timestamp=1&signature=8a0d5c4a29bda1fd2a7939596a26094fdfbe49a6f8a6af3abc293e2410b7036c', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('Content-Type', 'application/x-www-form-urlencoded'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'close'), ('Content-Length', '117')), at_ns=13861352774043)] = requests()
+E            +      where requests = <tests.safebox.gate.loopback.HttpsFake object at 0x7442c0e09450>.requests
+
+tests/safebox/gate/test_senders.py:282: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_senders.py::test_a_read_fault_is_never_retried
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:43:55.373875+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96192, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "gate/test_senders.py::test_a_read_fault_is_never_retried", "kind": "failed", "fingerprint": "81f48984ca2ac5e2d638e95bbd99a30724a08857193b8fec62e6ec45ff418241", "lines": ["E           AssertionError: assert 2 == 1", "E            +  where 2 = len([Seen(method='POST', path='/fapi/v1/order', query='', body=b'symbol=BTCUSDT&recvWindow=5000&timestamp=1&signature=8a0d5c4a29bda1fd2a7939596a26094fdfbe49a6f8a6af3abc293e2410b7036c', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('Content-Type', 'application/x-www-form-urlencoded'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connectio", "E            +    where [Seen(method='POST', path='/fapi/v1/order', query='', body=b'symbol=BTCUSDT&recvWindow=5000&timestamp=1&signature=8a0d5c4a29bda1fd2a7939596a26094fdfbe49a6f8a6af3abc293e2410b7036c', headers=(('Host', 'fapi.binance.com'), ('Accept-Encoding', 'identity'), ('Content-Type', 'application/x-www-form-urlencoded'), ('X-MBX-APIKEY', 'SYNTHETIC_E6_ONLY_API_FIXTURE'), ('Connection', 'c", "E            +      where requests = <tests.safebox.gate.loopback.HttpsFake object at 0x?>.requests"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_senders.py::test_a_read_fault_is_never_retried
+RED adhoc: pytest-B: 2 finding(s)

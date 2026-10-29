@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_http.py tests/safebox/gate/test_senders.py -q -x -p no:randomly
+..............F
+=================================== FAILURES ===================================
+__________________ test_a_connection_the_peer_closed_is_stale __________________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs0/leaf.key'))
+
+    def test_a_connection_the_peer_closed_is_stale(certs: Certs) -> None:
+        context = certs.server()
+        listener = socket.socket()
+        listener.bind((LOOPBACK, 0))
+        listener.listen(1)
+        done = threading.Event()
+    
+        def accept_then_close() -> None:
+            raw, _ = listener.accept()
+            with context.wrap_socket(raw, server_side=True) as tls:
+                done.wait(5)
+                tls.close()
+    
+        thread = threading.Thread(target=accept_then_close, daemon=True)
+        thread.start()
+        try:
+            connection = connector(certs, listener.getsockname()[1]).open(Venue.BINANCE, HOST)
+            assert isinstance(connection, Connection)
+            assert not connection.stale()
+            done.set()
+            thread.join(5)
+>           assert wait_until(connection.stale)
+E           assert False
+E            +  where False = wait_until(stale)
+E            +    where stale = Connection(BINANCE,fapi.binance.com).stale
+
+tests/safebox/gate/test_http.py:293: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_http.py::test_a_connection_the_peer_closed_is_stale
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:39:57.733744+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94568, "steps": {"snapshot": {"exit": 0, "seconds": 19.9, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 14}, "deselected": 0, "failures": [{"id": "gate/test_http.py::test_a_connection_the_peer_closed_is_stale", "kind": "failed", "fingerprint": "c44c7abfc773812594f39ef547b0de28bc34a715417e6b66ce44ca7c8f18c81b", "lines": ["E           assert False", "E            +  where False = wait_until(stale)", "E            +    where stale = Connection(BINANCE,fapi.binance.com).stale"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_http.py::test_a_connection_the_peer_closed_is_stale
+RED adhoc: pytest-B: 2 finding(s)

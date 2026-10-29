@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_senders.py -q -x -p no:randomly
+...............F
+=================================== FAILURES ===================================
+_______________________ test_kraken_nonces_only_increase _______________________
+
+    def test_kraken_nonces_only_increase() -> None:
+        nonces = Nonces()
+>       assert [nonces.next(basis) for basis in (100, 100, 50, 300)] == [100, 101, 102, 300]
+E       assert [100, 100, 50, 300] == [100, 101, 102, 300]
+E         
+E         At index 1 diff: 100 != 101
+E         
+E         Full diff:
+E           [
+E               100,
+E         -     101,
+E         ?       ^
+E         +     100,
+E         ?       ^
+E         -     102,
+E         ?     ^ -
+E         +     50,
+E         ?     ^
+E               300,
+E           ]
+
+tests/safebox/gate/test_senders.py:639: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_senders.py::test_kraken_nonces_only_increase
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:44:56.356241+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 99216, "steps": {"snapshot": {"exit": 0, "seconds": 16.2, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 15}, "deselected": 0, "failures": [{"id": "gate/test_senders.py::test_kraken_nonces_only_increase", "kind": "failed", "fingerprint": "5b2761d9f5313b7ad870b0af76f3deb765b3c570d35fa0242fa0a895aaa606e9", "lines": ["E       assert [100, 100, 50, 300] == [100, 101, 102, 300]", "E", "E         At index 1 diff: 100 != 101", "E", "E         Full diff:", "E           [", "E               100,", "E         -     101,", "E         ?       ^", "E         +     100,", "E         ?       ^", "E         -     102,", "E         ?     ^ -", "E         +     50,", "E         ?     ^", "E               300,", "E           ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_senders.py::test_kraken_nonces_only_increase
+RED adhoc: pytest-B: 2 finding(s)

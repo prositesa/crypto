@@ -1,0 +1,41 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_senders.py -q -x -p no:randomly
+................F
+=================================== FAILURES ===================================
+__________ test_every_dispatcher_and_reader_refusal_sends_zero_bytes ___________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs0/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7a83b9acedd0>
+
+    def test_every_dispatcher_and_reader_refusal_sends_zero_bytes(
+        certs: Certs, plain: HttpsFake
+    ) -> None:
+        closed = Connector(
+            context=certs.client(),
+            origins=rehearsal_origins({"api.bybit.com": (LOOPBACK, 1)}),
+            clock=FakeClock(),
+        )
+        writes, reads = write_pool(), read_pool()
+        try:
+            opener = opener_for(certs, {FAPI: plain.port})
+            dispatcher = GateDispatcher(
+                keys=keys(), opener=opener, spares=None, pool=writes, nonces=Nonces()
+            )
+            connect = Undelivered(FaultPhase.CONNECT)
+            read_row = venues.build_read(Venue.BINANCE, "USD_M", "/fapi/v3/account", {})
+>           assert dispatcher.send(Venue.BINANCE, read_row, sign_basis_ms=1, protect=False) == connect
+E           AssertionError: assert Delivered(status=200, headers={'server': 'BaseHTTP/0.6 Python/3.14.8', 'date': 'Thu, 29 Oct 2026 21:44:52 GMT', 'content-type': 'application/json', 'content-length': '2'}, body=b'{}', sample=None) == Undelivered(phase=<FaultPhase.CONNECT: 'CONNECT'>)
+E            +  where Delivered(status=200, headers={'server': 'BaseHTTP/0.6 Python/3.14.8', 'date': 'Thu, 29 Oct 2026 21:44:52 GMT', 'content-type': 'application/json', 'content-length': '2'}, body=b'{}', sample=None) = send(<Venue.BINANCE: 'BINANCE'>, CanonicalRequest(method='GET', host='fapi.binance.com', path='/fapi/v3/account', query='', body=b'', nonsecret_headers=(), row_id='BN-UM-R-ACCOUNT', segment='USD_M', kind=<Kind.READ: 'READ'>, pool='IP', weight=5), sign_basis_ms=1, protect=False)
+E            +    where send = <trader_safebox.gate.senders.GateDispatcher object at 0x7a83bc5b3b50>.send
+E            +    and   <Venue.BINANCE: 'BINANCE'> = Venue.BINANCE
+
+tests/safebox/gate/test_senders.py:658: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_senders.py::test_every_dispatcher_and_reader_refusal_sends_zero_bytes
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:44:23.539254+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 99876, "steps": {"snapshot": {"exit": 0, "seconds": 17.2, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 16}, "deselected": 0, "failures": [{"id": "gate/test_senders.py::test_every_dispatcher_and_reader_refusal_sends_zero_bytes", "kind": "failed", "fingerprint": "018113244fa4e811b74547d0f6cc22e4169674eb7536b5596091f2be5cebcd6b", "lines": ["E           AssertionError: assert Delivered(status=200, headers={'server': 'BaseHTTP/0.6 Python/3.14.8', 'date': 'Thu, 29 Oct 2026 21:44:52 GMT', 'content-type': 'application/json', 'content-length': '2'}, body=b'{}', sample=None) == Undelivered(phase=<FaultPhase.CONNECT: 'CONNECT'>)", "E            +  where Delivered(status=200, headers={'server': 'BaseHTTP/0.6 Python/3.14.8', 'date': 'Thu, 29 Oct 2026 21:44:52 GMT', 'content-type': 'application/json', 'content-length': '2'}, body=b'{}', sample=None) = send(<Venue.BINANCE: 'BINANCE'>, CanonicalRequest(method='GET', host='fapi.binance.com', path='/fapi/v3/account', query='', body=b'', nonsecret_headers=(), row_id='BN-UM-R-ACCOUNT", "E            +    where send = <trader_safebox.gate.senders.GateDispatcher object at 0x?>.send", "E            +    and   <Venue.BINANCE: 'BINANCE'> = Venue.BINANCE"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_senders.py::test_every_dispatcher_and_reader_refusal_sends_zero_bytes
+RED adhoc: pytest-B: 2 finding(s)

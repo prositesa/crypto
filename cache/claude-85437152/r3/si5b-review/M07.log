@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_senders.py -q -x -p no:randomly
+........F
+=================================== FAILURES ===================================
+___________ test_a_taken_spare_is_replaced_at_once_before_its_write ____________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs0/leaf.key'))
+plain = <tests.safebox.gate.loopback.HttpsFake object at 0x7edc796bf790>
+
+    def test_a_taken_spare_is_replaced_at_once_before_its_write(certs: Certs, plain: HttpsFake) -> None:
+        spares = Spares(
+            opener_for(certs, {FAPI: plain.port}), hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock()
+        )
+        spares.start(maintain=False)
+        try:
+            assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+            taken = spares.take(FAPI, protect=False)
+            assert taken is not None
+            assert not taken.carried
+>           assert wait_until(lambda: spares.ready(FAPI, SpareKind.GENERAL))
+E           assert False
+E            +  where False = wait_until(<function test_a_taken_spare_is_replaced_at_once_before_its_write.<locals>.<lambda> at 0x7edc78c192d0>)
+
+tests/safebox/gate/test_senders.py:426: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_senders.py::test_a_taken_spare_is_replaced_at_once_before_its_write
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:41:38.586937+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96408, "steps": {"snapshot": {"exit": 0, "seconds": 18.5, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 8}, "deselected": 0, "failures": [{"id": "gate/test_senders.py::test_a_taken_spare_is_replaced_at_once_before_its_write", "kind": "failed", "fingerprint": "9de208b12c2ac0f570c3170f6f17474bfbba860e06b9c07b72b403721a8a3b2f", "lines": ["E           assert False", "E            +  where False = wait_until(<function test_a_taken_spare_is_replaced_at_once_before_its_write.<locals>.<lambda> at 0x?>)"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: gate/test_senders.py::test_a_taken_spare_is_replaced_at_once_before_its_write
+RED adhoc: pytest-B: 2 finding(s)

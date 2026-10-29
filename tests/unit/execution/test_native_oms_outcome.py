@@ -50,7 +50,7 @@ class NativeFillRig:
 
 @contextmanager
 def native_fill_rig(tmp_path: Path) -> Iterator[NativeFillRig]:
-    with handoff_rig(tmp_path) as risk:
+    with handoff_rig(tmp_path, requested_leverage=1) as risk:
         entry = publication(risk)
 
         async def commit() -> EntryCommitted:
@@ -428,7 +428,7 @@ def test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_at
 @contextmanager
 def native_sent_rig(tmp_path: Path) -> Iterator[NativeFillRig]:
     """Real native TX1/SENT with no fabricated ACK or exchange observation."""
-    with handoff_rig(tmp_path) as risk:
+    with handoff_rig(tmp_path, requested_leverage=1) as risk:
         entry = publication(risk)
 
         async def commit() -> EntryCommitted:

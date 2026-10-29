@@ -11,10 +11,11 @@ from collections import Counter
 from collections.abc import Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from pathlib import Path
 from threading import Event, get_ident
+from typing import Literal
 
 import pytest
 from pydantic import ValidationError
@@ -122,8 +123,17 @@ class HandoffRig:
 
 
 @contextmanager
-def handoff_rig(tmp_path: Path) -> Iterator[HandoffRig]:
+def handoff_rig(
+    tmp_path: Path, *, requested_leverage: Literal[1] | None = None
+) -> Iterator[HandoffRig]:
     world = live_world()
+    if requested_leverage is not None:
+        if type(requested_leverage) is not int or requested_leverage != 1:
+            raise ValueError("fixture request is exactly leverage one")
+        original = world.intents[0]
+        document = {name: getattr(original, name) for name in TradeIntent.model_fields}
+        document["leverage_request"] = requested_leverage
+        world = replace(world, intents=(TradeIntent.model_validate(document, strict=True),))
     runtime = ExecutionStoreRuntime(ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=500)
     try:
         runtime.open_writer(

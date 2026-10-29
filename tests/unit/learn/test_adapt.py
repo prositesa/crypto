@@ -236,7 +236,7 @@ def test_tighten_candidate_journal_bindings_and_input_immutability() -> None:
 
 @pytest.mark.parametrize("mode", [None, FreezeMode.FULL, FreezeMode.REVERT_TO_BASELINE])
 def test_unreadable_full_and_restore_freeze_refuse_changes(mode: FreezeMode | None) -> None:
-    with pytest.raises(ValueError, match="freeze"):
+    with pytest.raises(ValueError, match="freeze state refuses the candidate"):
         apply_change(
             manifest(),
             proposal(state_change(), LearnLayer.RULE_STATE, Direction.TIGHTEN, freeze=mode),
@@ -249,7 +249,7 @@ def test_hold_allows_tighten_but_blocks_neutral() -> None:
         proposal(state_change(), LearnLayer.RULE_STATE, Direction.TIGHTEN, freeze=FreezeMode.HOLD),
     ).manifest.cells[0].m_state == D("0.5")
     route = RefChange(slot="ROUTING", lineage_id=None, old="routing-1", new="routing-2")
-    with pytest.raises(ValueError, match="freeze"):
+    with pytest.raises(ValueError, match="freeze state refuses the candidate"):
         apply_change(
             manifest(),
             proposal(route, LearnLayer.ROUTING, Direction.NEUTRAL, freeze=FreezeMode.HOLD),

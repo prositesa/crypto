@@ -1,0 +1,3 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q -p no:randomly tests/unit/risk/test_paper_native_inputs.py tests/unit/risk/test_paper_native_context.py tests/unit/risk/test_paper_native_boundaries.py tests/unit/risk/test_paper_native_engine_context.py tests/unit/risk/test_r11_context_v2.py tests/unit/risk/test_memory_store.py tests/unit/paper tests/unit/sim tests/contract/venue

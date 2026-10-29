@@ -1,0 +1,133 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -q -p no:randomly tests/unit/paper tests/contract/venue/test_paper_venue.py
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+..............EEEEEEEEEEEE.                                              [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of TestPaperVenue.test_contract_working_client_id_is_a_4116_state_conflict _
+file /work/tests/contract/venue/suite.py, line 160
+      def test_contract_working_client_id_is_a_4116_state_conflict(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:160
+_ ERROR at setup of TestPaperVenue.test_contract_terminal_client_id_reuse_follows_the_switch _
+file /work/tests/contract/venue/suite.py, line 168
+      def test_contract_terminal_client_id_reuse_follows_the_switch(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:168
+_ ERROR at setup of TestPaperVenue.test_contract_unknown_client_id_is_a_2013_not_found _
+file /work/tests/contract/venue/suite.py, line 187
+      def test_contract_unknown_client_id_is_a_2013_not_found(self, make_venue: VenueFactory) -> None:
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:187
+_ ERROR at setup of TestPaperVenue.test_contract_query_lag_is_a_not_found_before_the_order _
+file /work/tests/contract/venue/suite.py, line 192
+      def test_contract_query_lag_is_a_not_found_before_the_order(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:192
+_ ERROR at setup of TestPaperVenue.test_contract_cancel_of_a_terminal_order_is_a_2011_state_conflict _
+file /work/tests/contract/venue/suite.py, line 201
+      def test_contract_cancel_of_a_terminal_order_is_a_2011_state_conflict(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:201
+_ ERROR at setup of TestPaperVenue.test_contract_amend_unchanged_moved_crossing_and_terminal _
+file /work/tests/contract/venue/suite.py, line 210
+      def test_contract_amend_unchanged_moved_crossing_and_terminal(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:210
+_ ERROR at setup of TestPaperVenue.test_contract_new_crossing_post_only_is_a_5022_refusal _
+file /work/tests/contract/venue/suite.py, line 222
+      def test_contract_new_crossing_post_only_is_a_5022_refusal(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:222
+_ ERROR at setup of TestPaperVenue.test_contract_reduce_only_without_a_position _
+file /work/tests/contract/venue/suite.py, line 234
+      def test_contract_reduce_only_without_a_position(self, make_venue: VenueFactory) -> None:
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:234
+_ ERROR at setup of TestPaperVenue.test_contract_unsent_faults_leave_no_order __
+file /work/tests/contract/venue/suite.py, line 242
+      def test_contract_unsent_faults_leave_no_order(self, make_venue: VenueFactory) -> None:
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:242
+_ ERROR at setup of TestPaperVenue.test_contract_unknown_outcome_faults_keep_the_executed_order _
+file /work/tests/contract/venue/suite.py, line 254
+      def test_contract_unknown_outcome_faults_keep_the_executed_order(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:254
+_ ERROR at setup of TestPaperVenue.test_contract_conditional_reject_happens_at_its_trigger _
+file /work/tests/contract/venue/suite.py, line 268
+      def test_contract_conditional_reject_happens_at_its_trigger(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:268
+_ ERROR at setup of TestPaperVenue.test_contract_adl_row_never_answers_an_own_client_id _
+file /work/tests/contract/venue/suite.py, line 279
+      def test_contract_adl_row_never_answers_an_own_client_id(
+E       fixture 'make_venue' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/contract/venue/suite.py:279
+=========================== short test summary info ============================
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_working_client_id_is_a_4116_state_conflict
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_terminal_client_id_reuse_follows_the_switch
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unknown_client_id_is_a_2013_not_found
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_query_lag_is_a_not_found_before_the_order
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_cancel_of_a_terminal_order_is_a_2011_state_conflict
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_amend_unchanged_moved_crossing_and_terminal
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_new_crossing_post_only_is_a_5022_refusal
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_reduce_only_without_a_position
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unsent_faults_leave_no_order
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unknown_outcome_faults_keep_the_executed_order
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_conditional_reject_happens_at_its_trigger
+ERROR tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_adl_row_never_answers_an_own_client_id
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T21:03:47.965095+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 136236, "steps": {"snapshot": {"exit": 0, "seconds": 40.7, "tail": "{\"files\": 1753, \"directories\": 169, \"skipped\": 0}", "files": 1753, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 442.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 12, "passed": 159}, "deselected": 0, "failures": [{"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_working_client_id_is_a_4116_state_conflict", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_terminal_client_id_reuse_follows_the_switch", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unknown_client_id_is_a_2013_not_found", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_query_lag_is_a_not_found_before_the_order", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_cancel_of_a_terminal_order_is_a_2011_state_conflict", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_amend_unchanged_moved_crossing_and_terminal", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_new_crossing_post_only_is_a_5022_refusal", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_reduce_only_without_a_position", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unsent_faults_leave_no_order", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unknown_outcome_faults_keep_the_executed_order", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_conditional_reject_happens_at_its_trigger", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}, {"id": "tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_adl_row_never_answers_an_own_client_id", "kind": "error", "fingerprint": "0e43ecd58717ffa42336a8626c48ba48f5557afabc262551a331d2e48ee42303", "lines": ["E       fixture 'make_venue' not found"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_working_client_id_is_a_4116_state_conflict
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_terminal_client_id_reuse_follows_the_switch
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unknown_client_id_is_a_2013_not_found
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_query_lag_is_a_not_found_before_the_order
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_cancel_of_a_terminal_order_is_a_2011_state_conflict
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_amend_unchanged_moved_crossing_and_terminal
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_new_crossing_post_only_is_a_5022_refusal
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_reduce_only_without_a_position
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unsent_faults_leave_no_order
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_unknown_outcome_faults_keep_the_executed_order
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_conditional_reject_happens_at_its_trigger
+  - error: tests/contract/venue/test_paper_venue.py::TestPaperVenue::test_contract_adl_row_never_answers_an_own_client_id
+RED pr41-sync-base: pytest-A: 13 finding(s)

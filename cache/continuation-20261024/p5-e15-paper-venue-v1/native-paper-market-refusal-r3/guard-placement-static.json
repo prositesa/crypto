@@ -1,0 +1,24 @@
+{
+  "status": "R3_GUARD_PLACEMENT_STATIC_GREEN",
+  "logs": [
+    {
+      "kind": "ruff_R3_guard_placement",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_R3_guard_placement",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "pins": {
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_book.py": "93ad964798785d09cd38336c525f9d6bf2db55dfa504902eb56b541945655068"
+  },
+  "functional": false,
+  "native": false
+}

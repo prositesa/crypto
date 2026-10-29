@@ -1,0 +1,38 @@
+{
+  "status": "R3_SCOPED_SOURCE_INVERSE_GREEN",
+  "functional": false,
+  "native": false,
+  "pins": {
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_book.py": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_verify.py": "183d15905c8671d02ac32c48391804d9ad947fa3b7345f74fd1bc9105c09b584"
+  },
+  "before_pins": {
+    "src/trader_domain/risk_inputs.py": "83b004827470075e4789ea524d50db70f43188664794a13a7f72de6daf0ca82c",
+    "src/trader_domain/paper_financial.py": "6ed2e214b59254bb138dc5503e581e69e0092302871485a0caa9dd09d4f95429",
+    "src/trader_domain/risk_book.py": "adda06edb8a09ab369864034b9df6b954e8dc28ea845d09dfabc8a56e652f131",
+    "src/trader_domain/risk_evaluate.py": "81b97b13482353811f9dc5d1ddfeb941ada1ef7c9fbb8ea92b34dd7b965cdcd4",
+    "src/trader_domain/risk_verify.py": "b678ef28f86fead6f83f48e224b8af83408cd72f154db3f66e0e341d27b10480"
+  },
+  "checks": {
+    "risk_inputs_whole_inverse_native_field_and_closed_price_helper": true,
+    "financial_whole_inverse_one_keyword": true,
+    "risk_book_whole_inverse_scoped_native_branch_only": true,
+    "guard_precedes_matched_and_original_entry_row_exact": true,
+    "evaluate_whole_inverse_scope_local_and_two_operands_only": true,
+    "original_classify_effect_AST_held": true,
+    "original_reduce_only_valid_AST_held": true,
+    "original_evaluate_AST_held": true,
+    "verify_whole_inverse_actual_scope_pre_duplicates_only": true
+  },
+  "scope_policy": "Native MARKET refusal is applied before matching within actual state scope, or all venues when aggregate is active. Only unrelated native MARKET valuation is skipped; original source/accounts/context remain complete. Legacy rows and math retain original path.",
+  "historical_partial_receipts": [
+    "static.json",
+    "guard-placement-static.json",
+    "source-delta-proof.json"
+  ],
+  "current_static_receipt": "scope-routing-static.json",
+  "native_cancel_parser_boundary": "Actual exec_ids native client_id has no hyphen, original TradeIntent.target_ref accepts threeletters-ULID. No fake alternate ID, parser edit, or native L0 cancellation acceptance is claimed."
+}

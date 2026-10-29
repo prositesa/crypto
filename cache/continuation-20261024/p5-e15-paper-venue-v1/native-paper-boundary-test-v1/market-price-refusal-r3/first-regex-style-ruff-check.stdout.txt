@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\risk\test_paper_native_boundaries.py:615:15
+    |
+613 |     with pytest.raises(
+614 |         ValueError,
+615 |         match="^native PAPER MARKET has no original price for risk-increasing calculation$",
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+616 |     ):
+617 |         working_price(working)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

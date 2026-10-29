@@ -1,0 +1,10 @@
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\risk\test_paper_native_boundaries.py:583:5
+    |
+583 | def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+584 |     monkeypatch: pytest.MonkeyPatch,
+585 | ) -> None:
+    |
+
+Found 1 error.

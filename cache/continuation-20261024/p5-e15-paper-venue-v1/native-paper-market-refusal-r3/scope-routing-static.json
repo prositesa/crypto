@@ -1,0 +1,24 @@
+{
+  "status": "R3_SCOPE_STATIC_GREEN",
+  "logs": [
+    {
+      "kind": "ruff_R3_scope_routing",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_R3_scope_routing",
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "pins": {
+    "src/trader_domain/risk_book.py": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_verify.py": "183d15905c8671d02ac32c48391804d9ad947fa3b7345f74fd1bc9105c09b584"
+  },
+  "functional": false,
+  "native": false
+}

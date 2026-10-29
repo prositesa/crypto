@@ -1,0 +1,66 @@
+{
+  "status": "AUTHOR_STATIC_GREEN_FUNCTIONAL_UNRUN",
+  "source_sha256": "6fa341f834effa1e8b72a42ebf9870abfeaab73294cd351ae5d7542d91393088",
+  "preimage_sha256": "ae30a7a5531e4bf60f93f6894a52208ce431ff68c94cc2c59e1e2b1ea6ce5200",
+  "sole_test_delta": "test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference",
+  "whole_module_ast_inverse": true,
+  "selectors": [
+    "test_priced_inverse_pending_preserves_exact403_available_cash_and_working_identity",
+    "test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3",
+    "test_original_flow_retains_nonterminating_nav_without_scalar_proxy_in_gr1_and_v3",
+    "test_original_healthy_negative_collateral_and_complete_position_survive_native_v3",
+    "test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced",
+    "test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference"
+  ],
+  "checks": [
+    {
+      "name": "ruff-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-format-binary-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy-own",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-boundary-test-v1\\market-price-refusal-r3\\mypy-cache",
+        "tests/unit/risk/test_paper_native_boundaries.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "matcher_spy": "Typed pass-through original _matched; direct BookError/CALC_FAILURE and full refused V3 require zero matcher calls.",
+  "cancel_boundary": "Actual Core.cancel only; native CID/protected target_ref mismatch remains Root separate lease, no L0 CANCEL_ENTRY claim.",
+  "native_runs": 0,
+  "functional_runs": 0,
+  "source_quiet": true
+}

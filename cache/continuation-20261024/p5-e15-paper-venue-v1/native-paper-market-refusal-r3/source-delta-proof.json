@@ -1,0 +1,40 @@
+{
+  "status": "R3_SOURCE_INVERSE_GREEN",
+  "functional": false,
+  "native": false,
+  "checks": {
+    "risk_inputs_whole_module_inverse_exact": true,
+    "working_price_legacy_tail_exact": true,
+    "financial_whole_module_one_keyword_inverse_exact": true,
+    "risk_book_whole_module_inverse_exact": true,
+    "original_entry_row_exact": true,
+    "market_guard_precedes_original_matched": true
+  },
+  "pins": {
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_book.py": "93ad964798785d09cd38336c525f9d6bf2db55dfa504902eb56b541945655068"
+  },
+  "before_pins": {
+    "src/trader_domain/risk_inputs.py": "83b004827470075e4789ea524d50db70f43188664794a13a7f72de6daf0ca82c",
+    "src/trader_domain/paper_financial.py": "6ed2e214b59254bb138dc5503e581e69e0092302871485a0caa9dd09d4f95429",
+    "src/trader_domain/risk_book.py": "adda06edb8a09ab369864034b9df6b954e8dc28ea845d09dfabc8a56e652f131"
+  },
+  "non_increasing_source_only": {
+    "path": "src/trader_domain/risk_evaluate.py",
+    "sha256": "81b97b13482353811f9dc5d1ddfeb941ada1ef7c9fbb8ea92b34dd7b965cdcd4",
+    "route": "evaluate classifies and returns RISK_REDUCING at lines993-999 before increasing canonical_snapshot/book routes; classify_effect/reduce_only_valid/evaluate untouched by R3",
+    "native_cancellation_limit": "Actual exec_ids ID format versus original TradeIntent.target_ref parser mismatch is separately reported to Root; no invented ID or native cancellation acceptance is claimed.",
+    "execution_credit": false
+  },
+  "independent_verify_source_only": {
+    "path": "src/trader_domain/risk_verify.py",
+    "sha256": "b678ef28f86fead6f83f48e224b8af83408cd72f154db3f66e0e341d27b10480",
+    "R3_changed": false,
+    "valuation_route": "existing working_price extraction now refuses original MARKET price absence; no native bound is used as an execution/exposure price"
+  },
+  "static_receipts": {
+    "previous_three_source": "static.json",
+    "current_changed_guard": "guard-placement-static.json"
+  }
+}

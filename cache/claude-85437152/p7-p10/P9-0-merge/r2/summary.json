@@ -1,0 +1,91 @@
+{
+  "slice": "P9-0-merge round 2 (review findings)",
+  "branch": "codex/p9-ensemble",
+  "head": "3abde9de4e30fd693f6984264c83e0eb1fde541d",
+  "windows_focused": "286 passed in 30.82s",
+  "windows_mypy_strict_whole_tree": "\ufeffSuccess: no issues found in 1186 source files\nexit=0",
+  "linux_focused": {
+    "log": "focused-linux.log",
+    "label": "P9-0-merge-r2-focused:",
+    "verdict": "GREEN",
+    "outcomes": {
+      "passed": 1079
+    },
+    "failed_ids": [],
+    "seconds": 158.0,
+    "snapshot_files": 1596
+  },
+  "linux_broad": {
+    "log": "broad-linux.log",
+    "label": "P9-0-merge-r2-broad:",
+    "verdict": "GREEN",
+    "outcomes": {
+      "passed": 27879
+    },
+    "failed_ids": [],
+    "seconds": 4276.3,
+    "snapshot_files": 1596
+  },
+  "mutations": {
+    "script": "r2/mutate.py (old/new text per mutant; scratch trees from git archive of the head)",
+    "tables": [
+      "r2/results-rec.jsonl",
+      "r2/results-cfg.jsonl",
+      "r2/results-moj.jsonl"
+    ],
+    "baselines": {
+      "BASELINE-rec": "96 passed in 4.06s",
+      "BASELINE-cfg": "712 passed in 96.72s (0:01:36)",
+      "BASELINE-moj": "41 passed in 21.91s"
+    },
+    "total": 25,
+    "killed": 25,
+    "survived": [],
+    "not_applied": [],
+    "rows": {
+      "M1-verify-drops-last": "KILLED: 3 failed, 93 passed in 1.73s",
+      "M2-verify-reorders": "KILLED: 3 failed, 93 passed in 1.73s",
+      "M3-corpus-gains-ai-dispatch": "KILLED: 3 failed, 93 passed in 1.75s",
+      "R20-verify-skips-replayed-line": "KILLED: 3 failed, 93 passed in 1.81s",
+      "M4-pack-1h-48-to-47": "KILLED: 4 failed, 708 passed in 110.65s (0:01:50)",
+      "M5-ollama-week-none-to-0": "KILLED: 7 failed, 706 passed in 90.40s (0:01:30)",
+      "M6-model-key-seeded": "KILLED: 7 failed, 706 passed in 93.32s (0:01:33)",
+      "M7-pool-min-ok-row-dropped": "KILLED: 2 failed, 710 passed in 101.24s (0:01:41)",
+      "B01-max-concurrent-high-6-to-7": "KILLED: 1 failed, 711 passed in 96.33s (0:01:36)",
+      "B02-retention-low-30-to-1": "KILLED: 1 failed, 711 passed in 91.12s (0:01:31)",
+      "B03-min-gap-high-3600-to-7200": "KILLED: 7 failed, 705 passed in 94.08s (0:01:34)",
+      "B04-max-parallel-high-1-to-2": "KILLED: 7 failed, 705 passed in 91.88s (0:01:31)",
+      "B05-cadence-low-300-to-60": "KILLED: 1 failed, 711 passed in 92.68s (0:01:32)",
+      "B06-call-cap-low-0-to-1": "KILLED: 28 failed, 684 passed in 104.86s (0:01:44)",
+      "E01-model-annotation-plain-str": "KILLED: 5 failed, 707 passed in 91.04s (0:01:31)",
+      "E02-symbols-max-8-to-9": "KILLED: 1 failed, 711 passed in 91.35s (0:01:31)",
+      "E03-symbol-pattern-min-2-to-1": "KILLED: 1 failed, 711 passed in 94.02s (0:01:34)",
+      "E04-horizons-max-3-to-2": "KILLED: 1 failed, 711 passed in 94.70s (0:01:34)",
+      "K1-keys-citation-damaged-again": "KILLED: 1 failed, 40 passed in 0.68s",
+      "K2-context-suffixes-damaged-again": "KILLED: 1 failed, 40 passed in 0.71s",
+      "J1-cp1256-dropped": "KILLED: 2 failed, 25 passed in 0.73s",
+      "J2-line-numbers-from-zero": "KILLED: 2 failed, 39 passed in 0.78s",
+      "J3-only-first-codepage-kept": "KILLED: 8 failed, 33 passed in 0.74s",
+      "J4-section-sign-unguarded": "KILLED: 4 failed, 35 passed in 0.78s",
+      "J5-form-only-at-line-start": "KILLED: 29 failed, 12 passed in 1.00s"
+    }
+  },
+  "run_heads": {
+    "windows_focused_and_mypy": "working tree of f7250106c (before the HANDOFF-only merge)",
+    "linux_focused": "33a35b8a2 (unpushed first merge of 9cadb8267; replaced by 3abde9de4, which differs from it only in docs/HANDOFF.md)",
+    "mutation_scratch_trees": "git archive of 33a35b8a2 (code identical to 3abde9de4)",
+    "linux_broad": "3abde9de4 (pushed head)"
+  },
+  "broad_paths": "r2/broad_paths.txt (251 paths): whole tests/unit/{brain,config,ctl,service}, tests/architecture, tests/integration/{brain,service}, tests/unit/{marketcheck,boundary,scaffold}, plus 241 other test files in the transitive import closure of the 53 Python modules changed by origin/main..HEAD (r2/closure.py, r2/closure.out)",
+  "findings": {
+    "1 summary wording": "FIXED in ../summary.json (first wording kept as status_now_as_first_written; byte copy ../summary.round1-as-written.json). Round 2 focused Linux ran both original-RED tests (test_pool_runtime [account] and the HYG tripwire): GREEN",
+    "2 uncovered folders": "ACCEPTED: ../reviewer-uncovered-linux.log is slice evidence; round 2 broad set derived from the import closure and is GREEN",
+    "3 no broad GREEN at final head": "FIXED: r2/broad-linux.log GREEN at 3abde9de4; round 1's broad stays RED as recorded",
+    "4 keys.py mojibake": "FIXED bf567a7c8 (4 lines restored byte-exact from origin/main; keys.py diff vs main now only the brain_keys import and *BRAIN_KEYS); tripwire MOJ-1 bcf104514; it also found tests/unit/brain/test_brain_context.py:275 damaged on main since 8d1de9f64, repaired",
+    "5 R20": "FIXED 611ee23dc: test_a_replayed_line_breaks_the_chain_at_the_replay (3 positions); R20 KILLED 3 failed",
+    "6 E01": "FIXED f7250106c: test_every_model_row_must_match_the_model_id_pattern (5 refusals x 21 keys, 128 accepted); E01 KILLED",
+    "7 B01-B06": "FIXED f7250106c: PLAN_RANGES typed from brain PLAN.md 466-500, completeness test and per-key range test (54 keys); all KILLED",
+    "8 E02-E04": "FIXED f7250106c: symbols 1..8 of 2..32 chars, full horizon set; all KILLED",
+    "9 mutation replayability": "FIXED: r2/mutate.py holds exact old/new for M1-M7 and all new mutants; every row stores old/new; each mutant ran against whole test files"
+  }
+}

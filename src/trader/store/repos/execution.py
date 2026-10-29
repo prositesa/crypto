@@ -213,23 +213,41 @@ def _ownership_sequences(
 
 def _ownership_order_projection(
     payload: JsonObject,
+    action: str,
     book: RiskBook,
     sequence: int,
     previous: dict[str, tuple[OrderRow, int, int]],
 ) -> None:
+    if action not in {
+        "ORDER_CREATED", "ROW_INSERT", "ROW_REPLACE", "OMS_ORDER_ACKNOWLEDGED",
+        "OMS_ORDER_FILLED", "OMS_ORDER_OUTCOME_STATE",
+    }:
+        raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED")
     after = payload.get("after")
     if type(after) is not dict:
         raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
     row = OrderRow.model_validate_json(canonical_json(after), strict=True)
     if (
         row.book is not book
+        or not row.client_id
+        or payload.get("table") != "order"
         or plain_object(row) != after
         or payload.get("effect_hash") != effect_hash(row)
-        or payload.get("key") != [row.client_id]
     ):
         raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
-    anchor = sequence
     prior = previous.get(row.client_id)
+    if action == "ORDER_CREATED":
+        # The original DbJournal producer has exactly these three fields and no
+        # explicit key. Its strict full after-image/effect supplies the native ID.
+        if (
+            set(payload) != {"table", "after", "effect_hash"}
+            or row.revision != 1
+            or prior is not None
+        ):
+            raise RepositoryConflictError("OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED")
+    elif payload.get("key") != [row.client_id]:
+        raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_KEY_CHANGED")
+    anchor = sequence
     if prior is not None:
         old, old_sequence, old_anchor = prior
         row_values = plain_object(row)
@@ -266,7 +284,7 @@ def _ownership_history(
             raise RepositoryConflictError("OWNERSHIP_HISTORY_SEQUENCE_REFUSED")
         payload = audit.payload(sequence)
         if payload.get("table") == "order":
-            _ownership_order_projection(payload, book, sequence, projections)
+            _ownership_order_projection(payload, action, book, sequence, projections)
         elif payload.get("table") == "position" and action in {"ROW_INSERT", "ROW_REPLACE"}:
             after = payload.get("after")
             if type(after) is not dict:

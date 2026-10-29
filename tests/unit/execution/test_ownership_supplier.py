@@ -82,6 +82,7 @@ def balance(runtime: ExecutionStoreRuntime, intent: TradeIntent) -> None:
 def ownership_rig(
     directory: Path, *, restore: bool = True, observe: bool = True, probe: bool = True
 ) -> Iterator[OwnershipRig]:
+    directory.mkdir(parents=True, exist_ok=True)
     world = live_world()
     clock = ManualClock(world.inputs.now_utc_ns)
     runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)

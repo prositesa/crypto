@@ -273,6 +273,7 @@ def test_rows_with_two_faults_pin_the_order_of_each_judges_checks(provider: Prov
         ("auth", "file", "0644", "root"): "auth_mode",
     }
     for entry in dirs:
+        needed[(entry, "file", "0644", "account")] = "account_dir_not_dir"
         needed[(entry, "dir", "0750", "root")] = "account_dir_mode"
         needed[(entry, "dir", "0755", "other")] = "account_dir_mode"
     found = {}

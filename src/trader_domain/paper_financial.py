@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, localcontext
+from enum import StrEnum
 from fractions import Fraction
 from hashlib import sha256
 from types import MappingProxyType
@@ -471,10 +472,64 @@ def _numbers(value: object) -> None:
             _numbers(item)
 
 
-def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
+def _codec_key(value: object) -> str:
+    name = value.value if isinstance(value, StrEnum) else value
+    if type(name) is not str:
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_TEXT_CODEC_KEY_REQUIRED")
+    return name
+
+
+def _codec_mapping(value: Mapping[object, object]) -> dict[str, object]:
+    result = {}
+    for key, item in value.items():
+        name = _codec_key(key)
+        if name in result:
+            raise FinancialError("PAPER_FINANCIAL_CODEC_KEY_COLLISION")
+        result[name] = _codec_value(item)
+    return result
+
+
+def _codec_leaf(value: object) -> object:
+    if value is None or type(value) in (str, int, bool):
+        return value
+    if isinstance(value, StrEnum):
+        return value.value
+    if type(value) in (Decimal, Fraction):
+        # Preserve both native typed leaf contracts. Fractions occur only in the
+        # ORIGINAL reservation ledger; derived cash is always original Decimal DAG nodes.
+        result = TypeAdapter(type(value)).dump_python(value, mode="json", warnings="error")
+        if type(result) is not str:
+            raise FinancialError("PAPER_FINANCIAL_NATIVE_TYPED_NUMBER_CODEC_REQUIRED")
+        return result
+    raise FinancialError("PAPER_FINANCIAL_UNSUPPORTED_CODEC_VALUE")
+
+
+def _codec_value(value: object) -> object:
+    """Complete current typed PAPER schema, including immutable maps; never repr/drop/Any."""
+    if isinstance(value, BaseModel):
+        return {name: _codec_value(getattr(value, name)) for name in type(value).model_fields}
+    if is_dataclass(value) and not isinstance(value, type):
+        return {item.name: _codec_value(getattr(value, item.name)) for item in fields(value)}
+    if isinstance(value, Mapping):
+        if type(value) not in (dict, MappingProxyType):
+            raise FinancialError("PAPER_FINANCIAL_UNSUPPORTED_CODEC_VALUE")
+        return _codec_mapping(value)
+    if isinstance(value, tuple):
+        return tuple(_codec_value(item) for item in value)
+    return _codec_leaf(value)
+
+
+def _codec_data(value: object) -> bytes:
     _numbers(value)
-    data = TypeAdapter(type(value)).dump_json(value, warnings="error")
-    return canonical_bytes(loads_strict(data))
+    return canonical_bytes(_codec_value(value))
+
+
+def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
+    if type(value) not in (PaperFinancialCut, PaperFinancialPolicy):
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
+    data = _codec_data(value)
+    TypeAdapter(type(value)).validate_json(data, strict=True)
+    return data
 
 
 def decode_financial(data: bytes) -> PaperFinancialCut:
@@ -1703,8 +1758,10 @@ def derive_financial(
     transition: PaperTransition,
     inputs: PaperFinancialInputs,
 ) -> PaperFinancialCut:
-    policy = PaperFinancialPolicy.model_validate(policy, strict=True)
-    inputs = PaperFinancialInputs.model_validate(inputs, strict=True)
+    policy = PaperFinancialPolicy.model_validate_json(encode_financial(policy), strict=True)
+    if type(inputs) is not PaperFinancialInputs:
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_INPUT_ROOT_REQUIRED")
+    inputs = PaperFinancialInputs.model_validate_json(_codec_data(inputs), strict=True)
     transition = decode_transition(encode_transition(transition))
     _numbers(inputs)
     _genesis_exact(policy, transition)
@@ -1769,44 +1826,57 @@ def derive_financial(
         total_latch=facts.total_latch,
         fast_latch_total=facts.fast_latch_total,
     )
-    cut = PaperFinancialCut(
-        version=1,
-        revision=account.facts_seq,
-        previous_sha256="0" * 64
-        if previous is None
-        else sha256(encode_financial(previous)).hexdigest(),
-        policy_sha256=policy_hash(policy),
-        transition_sha256=sha256(encode_transition(transition)).hexdigest(),
-        inputs=inputs,
-        states=states,
-        account_graph=account,
-        genesis_utc_ns=genesis,
-        pools=ledgers,
-        instruments=tuple(
-            PaperInstrumentLedger(
-                key=key,
-                signed_collateral=core.collateral,
-                posted_collateral=core.collateral
-                if core.quantity and core.collateral > 0
-                else Decimal(0),
-                isolated_debt=core.collateral.copy_negate() if core.collateral < 0 else Decimal(0),
+    cut = PaperFinancialCut.model_validate_json(
+        _codec_data(
+            dict(
+                version=1,
+                revision=account.facts_seq,
+                previous_sha256="0" * 64
+                if previous is None
+                else sha256(encode_financial(previous)).hexdigest(),
+                policy_sha256=policy_hash(policy),
+                transition_sha256=sha256(encode_transition(transition)).hexdigest(),
+                inputs=inputs,
+                states=states,
+                account_graph=account,
+                genesis_utc_ns=genesis,
+                pools=ledgers,
+                instruments=tuple(
+                    (
+                        PaperInstrumentLedger(
+                            key=key,
+                            signed_collateral=core.collateral,
+                            posted_collateral=core.collateral
+                            if core.quantity and core.collateral > 0
+                            else Decimal(0),
+                            isolated_debt=core.collateral.copy_negate()
+                            if core.collateral < 0
+                            else Decimal(0),
+                        )
+                        for key, core in cores.items()
+                    )
+                ),
+                settlements=_settlements(states, inputs),
+                fill_ids=tuple(
+                    (
+                        f"PAPERF-{key.text}-{i}"
+                        for key, c in cores.items()
+                        for i, _ in enumerate(c.fills, 1)
+                    )
+                ),
+                income_ids=tuple(
+                    (f"{key.text}:{r.transaction_id}" for key, c in cores.items() for r in c.income)
+                ),
+                unpublished_scopes=tuple(
+                    sorted(
+                        _scope_set(policy) - {s.scope for s in states},
+                        key=lambda s: (s.venue_id.value, s.segment.value),
+                    )
+                ),
+                day_start_utc_ns=day,
             )
-            for key, core in cores.items()
         ),
-        settlements=_settlements(states, inputs),
-        fill_ids=tuple(
-            f"PAPERF-{key.text}-{i}" for key, c in cores.items() for i, _ in enumerate(c.fills, 1)
-        ),
-        income_ids=tuple(
-            f"{key.text}:{r.transaction_id}" for key, c in cores.items() for r in c.income
-        ),
-        unpublished_scopes=tuple(
-            sorted(
-                _scope_set(policy) - {s.scope for s in states},
-                key=lambda s: (s.venue_id.value, s.segment.value),
-            )
-        ),
-        day_start_utc_ns=day,
+        strict=True,
     )
     if len(set(cut.fill_ids)) != len(cut.fill_ids) or len(set(cut.income_ids)) != len(
         cut.income_ids

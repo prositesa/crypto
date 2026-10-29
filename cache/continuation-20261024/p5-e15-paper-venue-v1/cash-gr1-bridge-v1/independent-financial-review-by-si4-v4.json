@@ -1,0 +1,91 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "/root/si4_acceptance_audit",
+  "findings": [],
+  "scope": "Same integrated review continuation: actual failed39 codec/inverse fixture repair only. Source review, not native or phase acceptance.",
+  "source_head": "4fdbcd6af96abb6d67c29813309e9f0a3763c728",
+  "source_file_count": 1715,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-TYPED-CODEC-INVERSE-REPAIR-SOURCE-20261029\\source",
+  "source_zip_sha256": "73a4f55cb3ab09d8334e2afa0f8e2057626a3f0f5832c04942d3473ed3a2dcb6",
+  "source_manifest_sha256": "0371e9260fde7043b843822ebc17d78382df36a709ca940b5037b897758d8131",
+  "owned_pins": {
+    "src/trader_domain/paper_financial.py": "c24156d44ffe4dfdae9afbb68d46b6c28e5e2bd371cac41f825d6de032762c9f",
+    "tests/unit/paper/test_financial_root.py": "742ae9a9660f70e47a2d6be9c25028bc7c369470965690ce6873e0910518ed71"
+  },
+  "base_head": "eb2a8fd5a2e9d594772952e87b3b6206f11eb0ae",
+  "actual_git_changes": [
+    "docs/HANDOFF.md",
+    "src/trader_domain/paper_financial.py",
+    "tests/unit/paper/test_financial_root.py"
+  ],
+  "unchanged_other_git_blobs_modes_types": 1712,
+  "independent_identity": {
+    "unique_ZIP_file_members_and_every_member_SHA_matches_manifest": 1715,
+    "explicit_ZIP_directory_entries": 167,
+    "source_root_regular_directory_non_symlink": true,
+    "two_source_files_equal_candidate_Git_ZIP_manifest": true,
+    "changed_file_modes_types_held": true
+  },
+  "independent_AST_proof": {
+    "old_classes_and_functions_unchanged": 61,
+    "added_functions": [
+      "_codec_data",
+      "_codec_model",
+      "_codec_typed",
+      "_has_proxy"
+    ],
+    "changed_old_functions": [
+      "encode_financial",
+      "derive_financial"
+    ],
+    "all_16_original_Cut_field_expressions_exact": true,
+    "remaining_derive_math_logic_AST_exact": true,
+    "whole_financial_module_inverse_exact_after_only_4_helpers_2_imports_encode_and_typed_JSON_boundaries": true,
+    "whole_test_module_inverse_exact_after_one_keyword": true,
+    "inverse_keyword": "contract_size=p.contract_value"
+  },
+  "review": {
+    "native_types": "Proxy-free subtrees retain DECLARED TypeAdapter.validate_python(strict=True) and dump_python(mode=json,warnings=error). Known exact-proxy composites recurse declared field schemas; exact roots/complete fields checked; unsupported shape explicitly refused.",
+    "restore": "Original canonical strict decoder/model validators retained; Policy/Input/Cut JSON boundaries avoid the actual proxy Python-revalidation failure.",
+    "math": "No ledger/FX/flow/day-opening/bankruptcy/H1 formula change. Original Cut values and reviewed R1/R2 logic retained.",
+    "leaf_wire": "Original native Decimal/Fraction serializers delegated. No manual leaf casts, serialize_as_any, relaxed warnings, global limits/schema or authority change.",
+    "fixture": "Only actual inverse ContractRecord size from existing profile100. All original test payload/assertion/parameter/function ASTs retained."
+  },
+  "evidence": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\candidate-bound.json": "260f4b34cd7693849785b605289d5a8b284e89545a293efa8aa4ac0d8b70181f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\source-static-qualified.json": "21e4c768969912c7cdf9a6274c99ed8df5eea20f47f9857a65fe00ed85acfb64",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\static-final.json": "59848a0d3ed1b5ea45791d5b25dd95ed9f28d3e351d85080c757949e06d1d5d4",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\pure_codec_market.py": "9bd2e8aa0b1174de0b8494620d306fbf81679681bea821272358f931bc3c5cc9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\pure-codec-market-qualified.json": "d06d0d397c66c6c360a857be2d0717eea9a16fd25291ecbd05612554b5c391fa",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\codec-inverse-repair-v1\\pure-probe-result.json": "e5155bef018f53cfc15cdc58ebac16bbfe0b8a00d5d1870de511610ced68a18a"
+  },
+  "pure_actual_evidence_read": {
+    "Policy_Cut_graph400_roundtrip": true,
+    "signed_negative_flow": true,
+    "scalar403_refused": true,
+    "source_UTC_and_root_provenance": true,
+    "H1_Fraction_native_wire_parity": true,
+    "inverse_MarketContext_size100": true,
+    "negative_refusals": 8,
+    "Python_string_Decimal_refused_before_JSON": true,
+    "author_exit": 0,
+    "author_stderr_empty": true,
+    "reviewer_reruns": 0
+  },
+  "static_actual_evidence_read": {
+    "ruff_check": 0,
+    "ruff_format_check": 0,
+    "mypy_two_sources": 0,
+    "reviewer_reruns": 0
+  },
+  "retained_review_chain": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4.json",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4-v2.json",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4-v3.json"
+  ],
+  "reviewer_preparation_note": "First receipt construction stopped before writing because it assumed ZIP has file entries only. Read-only inventory established1715files+167directoryentries; corrected only that evidence-entry accounting. No source defect, source mutation, test or native run.",
+  "native_runs_by_reviewer": 0,
+  "product_test_Git_mutations_by_reviewer": 0,
+  "preserved_history": "Original eb2 A65PASS39FAIL and all earlier host/pure refusals remain immutable. No passed cohort replay.",
+  "next": "Root binds final effective inputs and releases only failed39A plus concretely affected architecture, then firstB110. Native Engine/AccountReader/GuardOrigin/H1/S9 bridge, historicalFX/partial gap/fullphase acceptance remain OPEN."
+}

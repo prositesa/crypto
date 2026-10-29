@@ -1,0 +1,41 @@
+{
+  "status": "ORDINARY_MAIN40_UNION_DOC_CONFLICTS_RESOLVED_PRODUCT_PROTECTED",
+  "parents": [
+    "268e8e9dc2bfcd809f20b64902f24651ee6a4fa7",
+    "8cdd9236c6e8cf44ec062eb7608edaf381ab9959"
+  ],
+  "pre_source_supplier_fixture_sha256": {
+    "src/trader/store/repos/execution.py": "4fcf4266ff9713b78feec503474ad482ab7953c5149e3d982e7808bbf5d0ae70",
+    "src/trader/sys/service/trade_wiring.py": "fc264c0b8bf64b87f75a29e02f9ee33616acd2925706adfd8f2f5dc6ba973a90",
+    "tests/unit/execution/test_ownership_supplier.py": "1321b75b2e8c31481f4c40dca1da08f1b02bcff9bb09bff12b32729878cbb3ae",
+    "tests/unit/execution/test_reservations_handoff.py": "7f93d9202e58aaaad8ee3b4d8254fdd043e2ad6f3748f93946f3931d44b52242",
+    "tests/unit/execution/test_native_oms_outcome.py": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a"
+  },
+  "protected5rawpins_held": true,
+  "old10execution_functionAST_held": [
+    "IntentRepository.__init__",
+    "IntentRepository.receive",
+    "IntentRepository.receive_pending",
+    "IntentRepository.record_verdict",
+    "IntentRepository.tx1",
+    "IntentRepository.tx1_pending",
+    "IntentRepository.verdict_pending",
+    "_duplicate_ledger",
+    "_money",
+    "intent_row"
+  ],
+  "answers_result_sha256": "9e23c79043ef9d5e38bac7ddc7c19ff3672c3cdaa3078b22316d70cae986980a",
+  "answers_equals_actual_main_byteexact": true,
+  "approved31tail_equals_old_branch_byteexact": true,
+  "HANDOFF_resolution": "Actualmain8cdd allotherNow/rows/P41financialR1R2/Gap34 preserved; onlycurrentP20Now/row/Arabicdiagnosticmilestone updated fromownsource. Bothoriginalstates preserved inthisevidence.",
+  "changed_vs_ours": [
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/spec/readme-answers.md",
+    "A\tsrc/trader_safebox/approve/__init__.py",
+    "A\tsrc/trader_safebox/approve/keys.py",
+    "M\tsrc/trader_safebox/data/MANIFEST.toml",
+    "A\ttests/safebox/vault/test_approval_keys.py"
+  ],
+  "diagnostic_frames_qualified_sha256": "727f50449f125915042c6af9350712b5cc97e67a369e003ad1ba6ade41db75cf",
+  "no_native_replay_or_phase_credit": true
+}

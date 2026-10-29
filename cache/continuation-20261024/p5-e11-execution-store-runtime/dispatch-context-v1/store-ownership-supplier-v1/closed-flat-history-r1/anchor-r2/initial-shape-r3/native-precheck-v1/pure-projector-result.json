@@ -1,0 +1,87 @@
+{
+  "status": "PURE_ACTUAL_TYPED_PROJECTOR_PRODUCER_REPLAY_PASS",
+  "source_pins": {
+    "src\\trader\\store\\repos\\models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src\\trader\\store\\repos\\base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+    "src\\trader\\store\\journal_db.py": "1f203b3ec23c212509bcf61f60a6dd11c6a8201da39fe0550199d91076f6bbeb",
+    "src\\trader\\store\\repos\\execution.py": "85178141a2155ea794118f9419bdc57bfa44e5c085c619bfa35cab9a4bdc3b6a"
+  },
+  "actual_projector_AST_sha256": "6bf5c3ef3a8b2b46a059377a3649a246ea5e720ec6049075ebd881d839d2778d",
+  "actual_producer_payload_AST_sha256": "a7a4d919d61c40639b066d05b1c6f2c30a1493ef3761a7c67501998112ee1809",
+  "cases": [
+    {
+      "case": "actual_native_keyless_ORDER_CREATED_shape",
+      "accepted": true
+    },
+    {
+      "case": "actual_before_projector_reproduces_missing_key_refusal",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "case": "present_wrong_key",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    },
+    {
+      "case": "present_correct_key_wrong_creation_shape",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    },
+    {
+      "case": "book",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "case": "effect",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "case": "unknown_action_keyless",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED"
+    },
+    {
+      "case": "unknown_action_keyed",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_ACTION_REFUSED"
+    },
+    {
+      "case": "keyless_noncreation",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "wrong_key_keyed",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_KEY_CHANGED"
+    },
+    {
+      "case": "extra_shape",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    },
+    {
+      "case": "revision",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED"
+    },
+    {
+      "case": "empty_client",
+      "accepted": false,
+      "reason": "OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED"
+    },
+    {
+      "case": "exact_metadata_carry_economic_and_ambiguous_change_reset",
+      "accepted": true
+    }
+  ],
+  "native_runs": 0,
+  "Store_runtime_imported": false,
+  "Store_databases_opened": 0,
+  "pytest_Docker_Risk_calls": 0,
+  "platform_shim_or_source_modification": false,
+  "typed_model_loading": "Actual unmodified models.py loaded by file; its actual ROW_TABLES/native/effect_hash code used. Store package/Linux writer runtime never imported."
+}

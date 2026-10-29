@@ -1,0 +1,60 @@
+{
+  "status": "EXACT_FAILED_CAUSE_SOURCE_STATIC_PURE_READY_NATIVE0",
+  "claim_sha256": "9bc32772c2023e686895714b5bab14eb185ca2e11dca326eb52207e1c096178e",
+  "actual_A39_RED_result_sha256": "551968690fae05035bd76313d5668ad056c6c7fa9a265485bf714ccb33ab90b2",
+  "actual_A39_raw_sha256": "44dbe28ebd12a3bbb04e565589c27eaddfdbd0d85de498593a2b2c882d0f48cb",
+  "failure_disposition_sha256": "bfa25a72c850abe340d26ddb85f0880bcbdd8b5b1517de244c227cb8849d0ff1",
+  "source_pins": {
+    "src/trader/store/repos/execution.py": "85178141a2155ea794118f9419bdc57bfa44e5c085c619bfa35cab9a4bdc3b6a",
+    "tests/unit/execution/test_ownership_supplier.py": "41cb57e0a94153204eff3a517cd577a0169fe9ad0d85090fe1a7cf974b7bbb55"
+  },
+  "protected_service_byteexact_sha256": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b",
+  "changed_Store_functions_only": [
+    "_ownership_order_projection",
+    "_ownership_history"
+  ],
+  "all_other_Store_function_AST_held_including_original10": true,
+  "all17testfunctions29case_and_other_helpers_AST_held": true,
+  "ownership_rig_AST_inverse_remove_only_mkdir_exact": true,
+  "payload_assertions_decision_math_limits_profiles_unchanged": true,
+  "exact_creation_exception": "actionORDER_CREATED ONLYexactpayloadkeys(table,after,effect_hash), nativefulltypedafter/canonicalparity/book/client/effect, revision1/priorabsent. Knownkeyedactionsmusthaveexactclientkey. Wrongpresentkey, unknownaction, malformedshape/book/effect remainreject. Anchors/latestSQLprojectionbindingsunchanged.",
+  "known_actual_order_actions": [
+    "ORDER_CREATED",
+    "ROW_INSERT",
+    "ROW_REPLACE",
+    "OMS_ORDER_ACKNOWLEDGED",
+    "OMS_ORDER_FILLED",
+    "OMS_ORDER_OUTCOME_STATE"
+  ],
+  "pure_actual_replay_sha256": "0ddc6fe36900c426cfc8ae264fe478fd0fcab6d97242e1bf1edecd4b057f6cf3",
+  "pure_actual_replay": "ActualtypedOrderRow/unmodifiedmodels+native/effect_hash+originalreserve_pending payloadAST+currentprojectorAST, noStore runtime/platformshim/db/pytest/Docker. Samepayloadfailsoldprojectorandpassesnew;11tampercontrols+metadata/economicreset. ASTbuilderfirstrefusalpreserved.",
+  "static": "Ruffcheck/format/mypy2GREEN; SQLactiontypeannotation firstrefusalpreserved thennativeactionstrguard withinorderbranch corrected.",
+  "first_A_repair_scope": {
+    "selectors": [
+      "tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner",
+      "tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied",
+      "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder",
+      "tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner",
+      "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner",
+      "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+      "tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+      "tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe",
+      "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+      "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+      "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+      "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do"
+    ],
+    "cases": 22,
+    "literal_function_count": 12
+  },
+  "first_B_scope": {
+    "all_supplier_cases": 29,
+    "never_run": true
+  },
+  "retained_A17_basis": {
+    "architecture10": "ActualoriginalA39passedwithallinputsheld; no imports/capabilities/hostclock/float/encoding/global-state changes; onlyfunction-localdata validation atsameownedpath. No scanner/grant changes.",
+    "supplier7": "All7containnoorderprojections, so changedprojector/callactionguard unreachable. Fixturemkdir existingpytestroot isno-op; no payload/model/clock/sql/financialsource change. Source7AST exact; actual17complete-count+22namedfailureIDs retained, notfresh17."
+  },
+  "next": "Commit+sameHANDOFF result/repair;freezeactualGit+literal12selectorA22/B29 data successor; Rootexactreviewrelease beforeexecution; no17/31/ARM/full/diagreplay.",
+  "native_runs": 0
+}

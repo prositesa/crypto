@@ -1281,6 +1281,14 @@ def _algo_position(
     return replace(record, position=position, position_observed_mono_ns=read.observed_mono_ns)
 
 
+def _algo_replace_or_close(record: AlgoRecord, now: int) -> AlgoEffectKind:
+    return (
+        AlgoEffectKind.REPLACE_PROTECTION
+        if now < record.protection_deadline_mono_ns
+        else AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET
+    )
+
+
 def _algo_expiry(record: AlgoRecord, now: int) -> tuple[AlgoEffect, ...]:
     position = record.position
     if (
@@ -1289,15 +1297,31 @@ def _algo_expiry(record: AlgoRecord, now: int) -> tuple[AlgoEffect, ...]:
         or record.expired_observed_mono_ns is None
         or record.position_observed_mono_ns < record.expired_observed_mono_ns
     ):
-        return _algo_effect(AlgoEffectKind.VERIFY_POSITION)
+        if record.child_order_id is None:
+            return _algo_effect(AlgoEffectKind.VERIFY_POSITION)
+        # A triggered stop whose engine order ended short of its cover no longer
+        # protects; it is never the benign GTE-after-flat expiry (RC-P05, RC-D08, N5).
+        return _algo_effect(
+            AlgoEffectKind.PROTECTION_MISSING,
+            AlgoEffectKind.VERIFY_POSITION,
+            _algo_replace_or_close(record, now),
+        )
     if position.signed_quantity == 0:
         return ()
-    action = (
-        AlgoEffectKind.REPLACE_PROTECTION
-        if now < record.protection_deadline_mono_ns
-        else AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET
+    return _algo_effect(AlgoEffectKind.PROTECTION_MISSING, _algo_replace_or_close(record, now))
+
+
+def _algo_lost(record: AlgoRecord) -> bool:
+    """A terminal algo whose protection ended without a cover fill or our own cancel.
+
+    A7 marks a native algo expiry with its observation time; an engine order that ended
+    short of its cover (A4) does the same. An engine expiry during our own cancel does not.
+    """
+    if record.state not in {AlgoState.EXPIRED, AlgoState.CANCELED}:
+        return False
+    return record.expired_observed_mono_ns is not None or (
+        record.state is AlgoState.EXPIRED and record.child_order_id is None
     )
-    return _algo_effect(AlgoEffectKind.PROTECTION_MISSING, action)
 
 
 def _algo_cover_quantity(record: AlgoRecord, evidence: AlgoEvidence) -> Decimal | None:
@@ -1681,13 +1705,25 @@ def _algo_engine(
     }.get(native.status)
     if state is None:
         return updated, follow
-    return replace(
+    cover = original if original is not None else record.request.quantity
+    lost = (
+        state is not AlgoState.FILLED
+        and record.pending_op is not PendingOp.CANCEL
+        and (cover is None or cumulative < cover)
+    )
+    finished = replace(
         updated,
         state=state,
         pending_op=PendingOp.NONE,
         cancel_read_due_mono_ns=None,
         last_observed_mono_ns=_algo_seen(record, evidence.observed_mono_ns),
-    ), ()
+        expired_observed_mono_ns=evidence.observed_mono_ns
+        if lost
+        else record.expired_observed_mono_ns,
+    )
+    # A4/RC-P05: an engine order that ended short of its cover, without our own cancel,
+    # leaves the position unprotected; only a later fresh flat read clears the alarm.
+    return finished, _algo_expiry(finished, evidence.observed_mono_ns) if lost else ()
 
 
 def _algo_local(
@@ -1702,8 +1738,12 @@ def _algo_local(
         evidence.action in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
         and record.state is AlgoState.CREATED
     ):
+        # The conditional never left, so its cover is missing just as after a REST
+        # rejection: re-place inside the original deadline, else close (RC-P01, N5).
         return replace(record, state=AlgoState.REJECTED), _algo_effect(
-            EffectKind.RELEASE_RESERVATION
+            EffectKind.RELEASE_RESERVATION,
+            AlgoEffectKind.PROTECTION_MISSING,
+            _algo_replace_or_close(record, evidence.observed_mono_ns),
         )
     if evidence.action is LocalAction.TX2_COMMITTED and record.state is AlgoState.CREATED:
         return replace(record, state=AlgoState.SENT, sent_mono_ns=evidence.observed_mono_ns), ()
@@ -1736,17 +1776,15 @@ def _algo_timer(
     _time(now)
     if record.cancel_read_due_mono_ns is not None:
         return _algo_cancel_timer(record, now)
-    if record.state is AlgoState.EXPIRED:
+    if _algo_lost(record):
         return record, _algo_expiry(record, now)
     if record.state is AlgoState.UNKNOWN and now >= record.protection_deadline_mono_ns:
         return record, _algo_effect(
             AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.REPLACE_PROTECTION
         )
-    if (
-        record.state is AlgoState.REJECTED
-        and record.request.close_position
-        and now >= record.protection_deadline_mono_ns
-    ):
+    if record.state is AlgoState.REJECTED and now >= record.protection_deadline_mono_ns:
+        # Whole-position and quantity covers alike: a refused cover still unverified at
+        # the original deadline is closed reduce-only (RC-P01).
         return record, _algo_effect(AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET)
     if (
         record.state not in _ALGO_TERMINAL
@@ -1761,7 +1799,7 @@ def _algo_position_evidence(
     record: AlgoRecord, evidence: AlgoPositionEvidence
 ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
     _time(evidence.observed_mono_ns)
-    if record.state is not AlgoState.EXPIRED or record.expired_observed_mono_ns is None:
+    if not _algo_lost(record) or record.expired_observed_mono_ns is None:
         raise ValueError("E2_POSITION_REQUIRES_EXPIRED_ALGO")
     updated = _algo_position(
         record, evidence.observation, record.expired_observed_mono_ns, evidence.observed_mono_ns
@@ -2289,8 +2327,13 @@ def intent_step(
     if type(evidence) is IntentDispatchEvidence:
         return _intent_dispatch(record, evidence)
     if type(evidence) is IntentTimeEvidence:
-        if record.state in {IntentState.RECEIVED, IntentState.APPROVED} and _intent_expired(
-            record, evidence.observed_utc_ns
+        # SYSTEM safety intents (cancel, protection, emergency) carry deterministic ids
+        # (PLAN 6), so a TTL expiry would refuse their only dispatch for good; as in
+        # _intent_dispatch, the Phase 4 TTL applies to gated intents only.
+        if (
+            record.origin is not GateOrigin.SYSTEM
+            and record.state in {IntentState.RECEIVED, IntentState.APPROVED}
+            and _intent_expired(record, evidence.observed_utc_ns)
         ):
             return replace(record, state=IntentState.EXPIRED), (
                 IntentEffectKind.RELEASE_RESERVATION,
@@ -3028,6 +3071,21 @@ def _trade_adjust(
     ), ()
 
 
+def _trade_emergency_allowed(record: TradeRecord, evidence: TradeCommandEvidence) -> bool:
+    """The reduce-only close the timer asks for must be recordable wherever it asks.
+
+    _trade_timer emits EMERGENCY_CLOSE in OPEN_UNPROTECTED and UNKNOWN at once, and in
+    OPENING/ADJUSTING once the unverified protection deadline has passed.
+    """
+    if record.state in {TradeState.OPEN_UNPROTECTED, TradeState.UNKNOWN}:
+        return True
+    return (
+        record.state in {TradeState.OPENING, TradeState.ADJUSTING}
+        and record.protection_verified_mono_ns is None
+        and evidence.observed_mono_ns >= record.protection_deadline_mono_ns
+    )
+
+
 def _trade_command(
     record: TradeRecord, evidence: TradeCommandEvidence
 ) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
@@ -3048,10 +3106,7 @@ def _trade_command(
         return _trade_adjust(record, evidence, request)
     if evidence.action in {TradeAction.CLOSE, TradeAction.EMERGENCY_CLOSE} and (
         record.state is TradeState.OPEN_PROTECTED
-        or (
-            record.state is TradeState.OPEN_UNPROTECTED
-            and evidence.action is TradeAction.EMERGENCY_CLOSE
-        )
+        or (evidence.action is TradeAction.EMERGENCY_CLOSE and _trade_emergency_allowed(record, evidence))
     ):
         if (
             not isinstance(request, OrderRequest)

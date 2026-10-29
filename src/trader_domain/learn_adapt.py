@@ -651,18 +651,32 @@ def _exec_update(current: AdaptationSet, payload: ExecChange) -> tuple[ExecBindi
     return tuple(changed if x == found else x for x in current.m_exec)
 
 
+def _symbol_in_force(throttle: SymbolThrottle | None, now_ns: int) -> Decimal:
+    """PLAN3.1 L7: the map lists throttles only; absent or expired means no throttle (one)."""
+    if throttle is None or now_ns >= throttle.until_ns:
+        return D(1)
+    return throttle.m
+
+
 def _symbol_update(
     current: AdaptationSet, p: Proposal, payload: SymbolChange
 ) -> tuple[SymbolThrottle, ...]:
     found = next((x for x in current.symbol_throttles if x.symbol == payload.symbol), None)
-    if found is None or found.m != payload.old:
-        raise ValueError("symbol old value is absent; genesis factors must be explicit")
-    if classify_change(payload) is Direction.LOOSEN or payload.until_ns < found.until_ns:
+    in_force = _symbol_in_force(found, p.effect_ns)
+    if payload.old != in_force:
+        raise ValueError("symbol old value is stale; an absent or expired throttle is one")
+    shortened = (
+        found is not None and p.effect_ns < found.until_ns and payload.until_ns < found.until_ns
+    )
+    if classify_change(payload) is Direction.LOOSEN or shortened:
         raise ValueError("per-symbol learned LOOSEN or shortened throttle is forbidden")
+    if in_force == 1 and payload.new == 1:
+        raise ValueError("an unthrottled symbol changes only by adding a throttle")
     if payload.until_ns <= p.effect_ns or payload.until_ns - p.effect_ns > SYMBOL_MAX_NS:
         raise ValueError("symbol throttle must expire within 14 days")
     changed = SymbolThrottle(symbol=payload.symbol, m=payload.new, until_ns=payload.until_ns)
-    return tuple(changed if x == found else x for x in current.symbol_throttles)
+    others = tuple(x for x in current.symbol_throttles if x.symbol != payload.symbol)
+    return tuple(sorted((*others, changed), key=lambda x: x.symbol))
 
 
 def _version_updates(current: AdaptationSet, lineage: str, old: str, new: str) -> dict[str, object]:
@@ -824,7 +838,9 @@ def m_learn_of(
     *,
     now_ns: int,
 ) -> Decimal | None:
-    """Missing scope is UNKNOWN, never a manufactured multiplier one. Explicit expiry only."""
+    """PLAN3.1: m_learn = L5 x L6 x L8 x L7. A missing cell or execution scope is UNKNOWN,
+    never a manufactured one; the L7 map lists throttles only, so an absent or expired symbol
+    throttle is factor one (expiry only, no learned release)."""
     current = AdaptationSet.model_validate(manifest)
     query = MultiplierQuery(cell=cell, symbol=symbol, family=family, tercile=tercile, now_ns=now_ns)
     if query.cell.family is not query.family:
@@ -833,10 +849,10 @@ def m_learn_of(
     execution = next(
         (x for x in current.m_exec if (x.family, x.tercile) == (query.family, query.tercile)), None
     )
-    throttle = next((x for x in current.symbol_throttles if x.symbol == query.symbol), None)
-    if bound is None or execution is None or throttle is None:
+    if bound is None or execution is None:
         return None
-    symbol_m = D(1) if query.now_ns >= throttle.until_ns else throttle.m
+    throttle = next((x for x in current.symbol_throttles if x.symbol == query.symbol), None)
+    symbol_m = _symbol_in_force(throttle, query.now_ns)
     result = (
         Fraction(bound.m_state)
         * Fraction(bound.m_regime)

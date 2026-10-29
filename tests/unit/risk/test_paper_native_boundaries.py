@@ -47,12 +47,14 @@ from trader_domain.risk_ceilings import (
     native_guard_from_record,
     native_guard_record,
 )
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import (
     NativePaperSource,
     PaperAccountState,
     PaperWorkingEntry,
     RiskInputs,
+    working_price,
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, canonical_json
@@ -601,12 +603,24 @@ def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_
     assert working.native_order_kind == "MARKET"
     assert working.price is None
     assert working.price_basis == "NATIVE_MARKET_BOUND"
-    assert working.exposure_price == 21000
+    assert working.native_price_bound == 21000
+    # For inverse q=1, CS=100, I=20000, HIGH is not an upper delta bound.
+    high_delta = Fraction(2_000_000, 21000)
+    low_delta = Fraction(2_000_000, 19000)
+    assert high_delta == Fraction(2000, 21)
+    assert low_delta == Fraction(2000, 19)
+    assert high_delta < low_delta
+    with pytest.raises(ValueError, match="MARKET"):
+        working_price(working)
     assert projection.cut.pools[0].pending_margin == Context(prec=400).divide(D(1), D(1900))
     restored = _roundtrip(source)
+    answer = restored.payload.expected_answer
+    assert RiskCode.CALC_FAILURE in answer.verdict.reason_codes
+    assert answer.approval is None
+    assert answer.protection_approval is None
     assert restored.payload.decision.inputs.accounts[0].working_entries == (working,)
     changed = PaperWorkingEntry.model_validate(
-        {**dict(working), "exposure_price": D(21001)}, strict=True
+        {**dict(working), "native_price_bound": D(21001)}, strict=True
     )
     altered_account = PaperAccountState.model_validate(
         {**dict(account), "working_entries": (changed,)}, strict=True
@@ -614,3 +628,11 @@ def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_
     inputs = restored.payload.decision.inputs
     with pytest.raises(ValueError, match="native PAPER accounts/reservations differ"):
         RiskInputs.model_validate({**dict(inputs), "accounts": (altered_account,)}, strict=True)
+
+    # Refusing an increasing calculation does not prevent the actual cancellation.
+    cancelled = core.cancel(pending.order_id)
+    assert cancelled.status is OrderStatus.CANCELED
+    assert cancelled.executed_quantity == 0
+    assert core.fills == []
+    after_cancel = scenario.capture("CANCEL_ORDER")
+    assert native_paper_projection(after_cancel).accounts[0].working_entries == ()

@@ -108,6 +108,7 @@ from trader_domain.risk_inputs import (
     NativeAccountState,
     NativeWorkingEntry,
     PaperPoolBalance,
+    PaperWorkingEntry,
     PoolBalance,
     ReservationView,
     RiskInputs,
@@ -848,6 +849,8 @@ def _position_row(inputs: RiskInputs, position: HeldPosition, terms: BookTerms) 
 
 
 def _entry_row(inputs: RiskInputs, entry: NativeWorkingEntry) -> _Row:
+    if type(entry) is PaperWorkingEntry and entry.native_order_kind == "MARKET":
+        raise _failure("native PAPER MARKET has no original price for risk-increasing calculation")
     spec = _spec_of(inputs, entry.key)
     size = _size_usd(spec, Fraction(entry.quantity), Fraction(working_price(entry)))
     return _Row(

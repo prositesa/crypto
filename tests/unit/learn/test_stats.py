@@ -17,6 +17,7 @@ from trader_domain.learn_stats import (
     hac_factor,
     n_eff,
     n_required_fixed,
+    normal_cdf,
     normal_quantile,
     shrink,
     wilson,
@@ -195,6 +196,102 @@ def test_fixed_n_rounds_up_and_is_not_an_anytime_or_calendar_gate() -> None:
     assert n_required_fixed(D("0.2"), D(0), D("0.05"), D("0.8")) is None
     with pytest.raises(ValueError, match="domain"):
         normal_quantile(D("1e-100"))
+
+
+def test_design_effect_and_hac_factor_are_floored_at_one() -> None:
+    # PLAN 5.2: DEFF_hat floored at 1. Cluster sums cancel to 0 here, so the raw ratio is 0.
+    assert design_effect((D(-1), D(1), D(-1), D(1)), ("a", "a", "b", "b")) == D(1)
+    # Alternating values: negative lag-1 autocovariance gives a raw HAC ratio below one.
+    assert hac_factor((D(1), D(-1), D(1), D(-1)), lags=1) == D(1)
+    assert design_effect((D(1), D(1)), ("a", "b")) == D(1)
+    with pytest.raises(ValueError, match="cluster identities"):
+        design_effect((D(1), D(2)), ("a",))
+
+
+def _dl(within: str, variances: tuple[Decimal, ...] = (D(1),) * 3) -> Decimal:
+    return dersimonian_laird_n0(
+        tuple(D(2 * index) for index in range(len(variances))),
+        variances,
+        within_variance=D(within),
+        minimum=D(50),
+        maximum=D(1000),
+        fallback=D(180),
+    ).n0
+
+
+def test_dersimonian_laird_prior_is_clamped_to_its_explicit_bounds() -> None:
+    # Means 0, 2, 4 with unit variances: tau^2 = 3, so n0 = within/3 before the clamp.
+    assert _dl("600") == D(200)
+    assert _dl("30") == D(50)
+    assert _dl("6000") == D(1000)
+
+
+def test_a_nonpositive_cell_variance_falls_back_to_the_explicit_default() -> None:
+    result = dersimonian_laird_n0(
+        (D(0), D(2)),
+        (D(1), D(0)),
+        within_variance=D(100),
+        minimum=D(50),
+        maximum=D(1000),
+        fallback=D(180),
+    )
+    assert (result.n0, result.tau_squared, result.used_default) == (D(180), None, True)
+    with pytest.raises(ValueError, match="explicit prior bounds"):
+        dersimonian_laird_n0(
+            (D(0),), (D(1),), within_variance=D(1), minimum=D(50), maximum=D(40), fallback=D(45)
+        )
+
+
+def test_window_capacity_counts_an_item_exactly_at_the_window_edge() -> None:
+    # The medium window is 90 days: an item at 0 is still inside it at exactly 90 days.
+    state = DecayedMoments(half_life_ns=DAY_NS, max_window_observations=1)
+    state.update(Observation(0, "a", D(1)))
+    with pytest.raises(ValueError, match="capacity"):
+        state.update(Observation(90 * DAY_NS, "b", D(2)))
+    state.update(Observation(90 * DAY_NS + 1, "b", D(2)))
+    assert state.snapshot()[1].count == 1
+
+
+def test_exchange_time_cannot_regress() -> None:
+    state = DecayedMoments(half_life_ns=DAY_NS, max_window_observations=10)
+    state.update(Observation(10, "a", D(1)))
+    before = state.snapshot()
+    with pytest.raises(ValueError, match="regressed"):
+        state.advance(5)
+    assert state.snapshot() == before
+    state.advance(10)
+    assert state.snapshot() == before
+
+
+def test_negative_kish_weights_and_impossible_wilson_counts_are_refused() -> None:
+    with pytest.raises(ValueError, match="negative"):
+        n_eff((D(1), D(-1), D(2)), deff=D(1), hac=D(1))
+    with pytest.raises(ValueError, match="Wilson"):
+        wilson(3, 2)
+    with pytest.raises(ValueError, match="Wilson"):
+        wilson(1, 2, z=D(0))
+    interval = wilson(2, 2)
+    assert interval is not None
+    assert interval.upper == D(1)
+
+
+@pytest.mark.parametrize(
+    ("z", "expected"),
+    [
+        (D(0), D("0.5")),
+        (D(1), D("0.841344746069")),
+        (D(-1), D("0.158655253931")),
+        (D("1.959963984540"), D("0.975")),
+        (D("-1.644853626951"), D("0.05")),
+        (D(4), D("0.999968328758")),
+        (D(16), D(1)),
+        (D(-16), D(0)),
+        (D("1e1000"), D(1)),
+    ],
+)
+def test_normal_cdf_matches_independent_published_values(z: Decimal, expected: Decimal) -> None:
+    # Published standard-normal values (Abramowitz and Stegun 26.2; Phi(4) = 0.99996832875817).
+    assert abs(normal_cdf(z) - expected) <= D("1e-12")
 
 
 def test_ambient_decimal_precision_cannot_change_product_statistics() -> None:

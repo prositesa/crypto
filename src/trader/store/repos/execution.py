@@ -211,6 +211,31 @@ def _ownership_sequences(
     return tuple(result)
 
 
+def _ownership_sent_projection(
+    payload: JsonObject,
+    row: OrderRow,
+    sequence: int,
+    prior: tuple[OrderRow, int, int] | None,
+) -> None:
+    # The original TX2 producer omits the key and before_hash. Bind its exact
+    # transition to the verified prior row; it cannot carry a prior anchor.
+    if set(payload) != {"table", "after", "effect_hash"} or prior is None:
+        raise RepositoryConflictError("OWNERSHIP_ORDER_SENT_SHAPE_CHANGED")
+    old, old_sequence, _ = prior
+    row_values = plain_object(row)
+    old_values = plain_object(old)
+    for field in ("state", "revision", "ts_utc_ns"):
+        del row_values[field]
+        del old_values[field]
+    if (
+        sequence <= old_sequence
+        or row.revision != old.revision + 1
+        or row.state != "SENT"
+        or row_values != old_values
+    ):
+        raise RepositoryConflictError("OWNERSHIP_ORDER_SENT_TRANSITION_CHANGED")
+
+
 def _ownership_order_projection(
     payload: JsonObject,
     action: str,
@@ -220,6 +245,7 @@ def _ownership_order_projection(
 ) -> None:
     if action not in {
         "ORDER_CREATED",
+        "ORDER_SENT_TO_GATE",
         "ROW_INSERT",
         "ROW_REPLACE",
         "OMS_ORDER_ACKNOWLEDGED",
@@ -249,6 +275,8 @@ def _ownership_order_projection(
             or prior is not None
         ):
             raise RepositoryConflictError("OWNERSHIP_ORDER_CREATION_SHAPE_CHANGED")
+    elif action == "ORDER_SENT_TO_GATE":
+        _ownership_sent_projection(payload, row, sequence, prior)
     elif payload.get("key") != [row.client_id]:
         raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_KEY_CHANGED")
     anchor = sequence

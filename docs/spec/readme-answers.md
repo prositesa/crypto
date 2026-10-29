@@ -1458,3 +1458,19 @@ closure (scope, gates on the router per the previous section, reviews, merges, d
 Phase 6 work; Kimi Code takes Phase 6. Claude hands Kimi its Phase 6 state in HANDOFF (board row "Phase 6 full
 closure"). Who continues phases 7 to 10 after that is asked when Phase 5 closes. The earlier rows that gave
 Claude phases 5-20 stay in force for every phase not named here.
+
+
+## 2026-10-29 — Codex takes Phase 7; independent work may start before Phases 5 and 6 finish
+
+The user asked Codex (session 01a187fc): «والمرحله ٧ مين يستلمها لين ينهيها كامل انت ؟؟ تقدر الان ثبل نهايه ٥ و ٦».
+Codex takes responsibility for Phase 7 (Claude provider) through complete closure, including qualified release and
+required router deployment. Independent Phase 7 work starts now; this narrowly supersedes the earlier stop and
+sequential-work instruction for Phase 7. Claude continues Phase 5, Kimi Code Phase 6. Existing P7 work, PR42/PR46,
+qualified evidence, reviews and failures are preserved. This does not transfer Phase 8 or other phases, nor permit
+concurrent edits to another owner's files. The shared P7/P8 payload is reused under an explicit file lease.
+
+Starting early does not establish independence of final acceptance. The actual P6 runner/attestd/helper/B10 runtime,
+PR31 B7/B8/B9 integration and L12/B11 portal pieces required by B12 remain named dependencies. Full scope,
+authoritative gates and target-hardware acceptance on the router, mutations, integrated independent review,
+verified merges, required deployment, current HANDOFF/shared memory and the existing user acceptance requirements
+remain in force. No new LIVE, payment, secret access or user-only sign-in/RouterOS authorization is added.

@@ -1,0 +1,35 @@
+{
+  "status": "ACTUAL_A59PASS2FAIL_B_NOTRUN_SOURCE_AND_EFFECTIVE_INPUTS_HELD",
+  "source_head": "b54452fe21b4d6d2d02866ceb1d66220d6d4a5ed",
+  "native_result_sha256": "68dc4d25dbc8d0e83a79598c78fcf95b28c0b7390893adbb38d2887dd9a03a60",
+  "raw_A_sha256": "ddc985ef2a6a86d0311e9896c5bb223e29d85dd5bd091f62328f2be44296e569",
+  "Root_effective_before_after_sha256": "29161e62ae2cf7a27171967297a8be0fcf0dfc57dbcc66787f6f4d53883efbf1",
+  "actual_outcomes": {
+    "failed": 2,
+    "passed": 59
+  },
+  "failures": [
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+      "kind": "failed",
+      "fingerprint": "f59d04153d70b59c3c249ddf72ef075d0c223d2b92b15bbcf87c380fc54ee388",
+      "lines": [
+        "E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+      "kind": "failed",
+      "fingerprint": "3d5908f81a1ee3b7b556df6000eb375ca267ee61d3faff476cde5144cb2f8ce3",
+      "lines": [
+        "E           AssertionError: assert 'ti_21CNG6TWEPVSY8HKW443R09SSR' != 'ti_21CNG6TWEPVSY8HKW443R09SSR'",
+        "E            +  where 'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>",
+        "E            +  and   'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTE"
+      ]
+    }
+  ],
+  "all_source_ZIP_manifest_image_controls_and_effective_scope_held": true,
+  "original_attempt_remains_RED": true,
+  "disposition": "Two remaining synthetic intent witness identities assume origin/time creates a different native intent id. Product stays unchanged; exact two inline valid opportunity/trigger fixture fixes under agent1 before failedA2/FIRSTB61 only. Old59 preserved only by exact disjoint fixture input qualification; no native replay yet.",
+  "full_phase_acceptance": false
+}

@@ -1,0 +1,44 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "/root/si4_acceptance_audit",
+  "findings": [],
+  "scope": "Independent Root-authored funding-time2file source review only; exact hash-bound candidate. No native acceptance, source/Git edits or pure replay.",
+  "claim_sha256": "98e32ac2eee4330cf67f44b335bd098da349dd0e10f53983794b9689e9deab68",
+  "candidate_base_union": "38ca8a9738ef0254f89df83613deb80677cd533f",
+  "candidate_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO",
+  "candidate_pins": {
+    "src/trader_domain/venue_core.py": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4",
+    "tests/unit/sim/test_venue_core.py": "50131aad5e048a718feb581c685c490d7cc112c63b275a78fcbc5d74f1865fbf"
+  },
+  "immutable_source_bridge": "Combined final source head/ZIP/manifest will be bound by author/Root only if these exact2pins remain unchanged. This receipt is source-byte specific and must not be rewritten to relabel another candidate.",
+  "independent_inverse": {
+    "whole_production_text_equals_a1d7_after_only2guard_lines_and1transaction_assignment_removed": true,
+    "all_original_funding_money_math_snapshot_validation_and_other_functions_held": true,
+    "all_old_test_module_AST_prefix_exact": true,
+    "new_test_defs": 3,
+    "new_literal_cases": 4,
+    "no_reserved_request_param": true
+  },
+  "review": {
+    "forward_time": "funding already requires explicit UTC equal actual injected clock. New guard rejects utc before native last_time before booking or mutation. last_time advances to the same funding UTC inside the original funding_transaction before income/liquidation fills are recorded.",
+    "atomicity": "Original funding_transaction already snapshots/restores quantity,entry,wallet,collateral,serial,last_time,orders,algos,fills,income,funding_ids,budget. The assignment is inside it, so funding failure or outer caller failure restores time and same transactionID can retry.",
+    "no_advance": "No advance/observe call, order expiry/latency processing or frame clock restamp introduced; existing frame may remain earlier than state time, as original snapshot contract permits.",
+    "no_relaxation": "Existing time/nativebool/rate/id/dedup/frame and all snapshot validators remain byteexact; Core400/math/fees/liquidation/limits and scope unchanged.",
+    "witnesses": "New actual native tests cover linear+inverse income/forward export+restore with unchanged frame, regressed clock refusal before money change, nested full-state rollback and sameID retry. Native tests still await release/execution."
+  },
+  "saved_evidence_read": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\funding-clock-state-root-v1\\source-static-proof.json": "0efc4f7159bf5a01e53b7f0df9f561eba1a8e60d841f55878339866d0e1726e7",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\funding-clock-state-root-v1\\static-second.json": "f068693e23d1441d985c5658b3e35f2bc158188a76b6e433f6ce1a361cae5965",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\funding-clock-state-root-v1\\original-preimage-causal-result.json": "ab325b0bf927d8d0441843fbe5705e2ad185373be125abee3026ad4da924400f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\funding-clock-state-root-v1\\repaired-pure-first-four-and-fifth-fixture-refusal.json": "1da8ef31d7933e07c0f8c5e705c59fbea1987d8f0f9ae9b704b96b7434100038",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\funding-clock-state-root-v1\\repaired-pure-liquidation-only-result.json": "f95092dfedca8095c2230b710d4981e17c4dacdcb34ba05f7617233f8b506abf"
+  },
+  "pure_scope": "Read retained actual original forward snapshot failures/backward mutation, four repaired causal controls completed before separate fifth fixture refusal, and only previously unexecuted inverse400liquidation control PASS. Original new-style and MARKET-price pre-product refusals preserved; no replays or native pytest credit.",
+  "static_scope": {
+    "ruff_check": 0,
+    "mypy2files": 0,
+    "reviewer_rerun": false
+  },
+  "reviewer_source_Git_native_test_import_pure_runs": 0,
+  "remaining": "Bind unchanged2pins to final combined archive and effective inputs, then Root exact native release. Original pooled403 tail/native9 remains unexecuted and must not be upgraded by this source review."
+}

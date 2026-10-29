@@ -1,0 +1,15 @@
+{
+  "status": "FIRST_FOUR_PURE_CONTROLS_PASS_FIFTH_REFUSED_BEFORE_PRODUCT_CALL",
+  "source_sha256": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4",
+  "recipe_sha256": "4b3439568cf6bd3094d504d927bc86b0019eac51083d102dda19db04942283c6",
+  "passed_before_line25": [
+    "linear forward snapshot and restore",
+    "inverse forward snapshot and restore",
+    "whole transaction time rollback and same-id retry",
+    "regressed clock refusal before money change"
+  ],
+  "fifth_failure": "Pydantic OrderRequest LIMIT needs price and TIF; MARKET has neither. Extra liquidation control passed price=20000 into unchanged default MARKET fixture; no funding/product call for this control.",
+  "original_new_test_source_unaffected": true,
+  "next": "Only previously unexecuted fifth liquidation control, omit inappropriate price argument; no firstfour replay.",
+  "native": 0
+}

@@ -2568,3 +2568,263 @@ REAL corrections:
 REJECTED findings: none (all 8 findings of the review were confirmed on the official sources above).
 Verdict counts after this correction (both plans, INDEX.md): CONTRADICTED 2, NOT WEB-VERIFIABLE 26, STILL UNVERIFIED 8,
 UPDATE 1, VERIFIED 10. F30 concerns only the P12 plan; see the same subsection there.
+
+========================================================================
+AMENDMENT 2026-10-29 (Claude, lead readings)
+========================================================================
+Author and authority: Claude (session 85437152), lead of phases 7-10 at the user's word (docs/spec/readme-answers.md,
+the two 2026-10-29 rows: build now, the formal phase exit after phases 5 and 6). Scope: the readings the Lane E reports
+of 2026-10-23 left open for the lead (.cache/claude-85437152/laneC/OPE-6.json: impl.open_issues 1-9 and
+fix.open_issues (a)-(e); OPE-7.json: fix.deviations_from_plan (a)-(f)) and item R0 / step 2 of
+.cache/claude-85437152/p7-p10/p9p10_map.md. The Lane E modules are on main since PR24 (f49240632): src/trader_domain/
+plan_vocab.py, arming.py, plan_eval.py, scan_vocab.py, scan_features.py, btc_state.py, surge.py, regime_v1.py,
+scan_rank.py, tests/unit/trigger/ and tests/unit/scanner/. Every code fact below was read on origin/main 449b605f0.
+No earlier line is rewritten; where this amendment differs from an earlier line of this file, this amendment wins.
+Each decision gives its reason, the task that implements it, the test that must fail without it (L9) and the
+mutation to kill (L12). No decision raises a limit, loosens a guard or waives a gate, and none needs the user (V10's
+approval stays his). "OP6-R" and "OP7-R" below name one small new task: this amendment's decisions put into the
+merged Lane E code (see the order in .cache/claude-85437152/p7-p10/P10-1-readings/op-order.md).
+
+LR-1 V1 VOLUME_RATIO BASELINE (OPE-6 open issue (a); review findings 0.9 and 1.6; the B2_SEMANTICS refusal)
+- Facts: 6.6 lists V1 without a baseline; the trigger oracle README (.cache/p10-design/oracles/README.md:42-49) names
+  the gap and reads "60 bars, median". B2 says "recent mean" only in two docstrings of src/trader_domain/
+  brain_outputs.py (line 143, MIN/MAX_VOLUME_RATIO; line 382, VolumeFrame). The brain.decision.v1 schema, the brain
+  prompts on main (src/trader/agent/brain/) and PR #31's agent files carry no VOLUME_RATIO wording. Until now
+  plan_vocab._b2_volume refuses every B2 VOLUME_RATIO with FaultCode.B2_SEMANTICS (fail closed).
+- DECISION: V1's baseline is the MEDIAN quote volume of the 60 closed bars of the same tf immediately before the
+  evaluated window (plan_eval.BASELINE_BARS = 60, as built). One meaning for every user of the word: TV v1 V1, B2's
+  VOLUME_RATIO, OP7's VR_60 and the hot V1 form (LR-7 item 5). B2's mean wording is corrected, never forked (HB-01).
+- Reasons: (1) the plan's only explicit 1m volume baseline is OP7's "VR_60 = vol(60 s) / the median 1m vol of the
+  last 60 bars" (line 1242), and the architecture's feature MI-F02 is "ratio to rolling median"
+  (docs/MARKET_INTELLIGENCE.md:215); K21 makes TV v1 the one vocabulary, so a trigger may not mean something other
+  than the scanner feature that nominated the pair. (2) Bar volume is right-skewed: a mean baseline is inflated by the
+  very spikes the ratio is meant to find (after one pump the next is masked); the median is not. (3) It costs no
+  schema bump: only two docstrings say mean, and B2's 1..50 bound is unchanged.
+- OP6-R: restore the B2 migration VOLUME_RATIO -> V1 GE ratio_min, tf = the B2 timeframe, window_s = one bar of it;
+  remove FaultCode.B2_SEMANTICS (L16: nothing produces it any more; no refusal carrying it was ever persisted); the two
+  brain_outputs.py docstrings say "the median quote volume of the 60 closed bars before it" (a Phase 9 file that no
+  open PR touches; same PR); any later B8 prompt text about VOLUME_RATIO says median. Tests:
+  test_b2_volume_ratio_is_refused_until_the_lead_settles_v1s_baseline becomes a migration golden for the B2 frames, and
+  test_v1s_median_baseline_and_b2s_mean_answer_differently_on_skewed_volume becomes "a migrated B2 trigger and V1
+  decide alike on the skewed series". Mutations: the migration refusal kept; a mean baseline.
+
+LR-2 STATE REF ENUMS: S4, S6, S8, C6 AND S5'S REF (OPE-6 open issue (b); finding 0.3; UNPINNED_REF_KINDS)
+- Facts: KindRule.refs is closed for S1 {SHOCK_UP, SHOCK_DOWN} and S3 (the K13 groups without UNKNOWN).
+  plan_vocab.UNPINNED_REF_KINDS = {S4, S6, S8, C6}: every ref of them, and S5's optional ref, is refused
+  (REF_NOT_FOR_KIND). A ref-less S5 is accepted as a boolean token, although nothing produces it.
+- RULE: a ref kind is admissible only when (1) its token enum is pinned here and (2) the L0 function that defines
+  those tokens is on main. It enters KindRule.refs in the change that lands (2), with the kind-table digest
+  (tests/unit/trigger/test_plan_vocab.py KIND_TABLE_SHA256) re-pinned and HB-01 re-sent to the Phase 9 owner.
+  Reason: a ref without a closed enum fails open under NOT and in an INVALIDATION (finding 0.3), and a word without a
+  producer lets a brain write plans that silently never fire; a refusal at admission tells the brain at once.
+- C6 SESSION_STATE: PINNED NOW. refs = the Phase 3 enum market_models.SessionType without UNKNOWN: {PRE_MARKET,
+  REGULAR, AFTER_MARKET, OVERNIGHT, NO_TRADING}. Token: the session type of the symbol's SessionGroup at the evaluated
+  time (Phase 3 SessionState); a published UNKNOWN, or a symbol without a session group (crypto), reads UNKNOWN.
+  Admissible from OP6-R. Publisher (OP9 / the OP11 tape wiring): at every session change and at least once an hour,
+  inside the 2 h state age.
+- S5 DONCHIAN_BREAK: ref becomes REQUIRED with refs {UP, DOWN}, and tf becomes REQUIRED. Tokens per closed bar of tf:
+  UP when the bar's close is above the highest high of the 20 closed bars before it, DOWN when below their lowest
+  low, INSIDE otherwise (close-based, never wick-based: CANON E3 and MI-DET02; 20 = regime_v1.DONCHIAN_BARS; the
+  baseline excludes the evaluated bar, 6.6). INSIDE is a token, never a ref. Reason: S5 is one of the four DATA price
+  predicates that satisfy a TRIGGER's mandatory strict price condition, and a directionless break would let a
+  downside break satisfy a LONG plan. The defining function lands with OP7's completion (OP7-C); until then S5, with
+  or without ref, is REFUSED (a change from today's accepted, never-produced ref-less S5).
+- S4 TREND_STATE, S6 RANGE_STATE, S8 VOL_REGIME: stay REFUSED through Phase 10; no Phase 10 task produces them. S4's
+  production state is chosen by the Phase 12 Lab (CANON E4 "LAB DECIDES (which state)", T016 / CIQ-REG-02) and takes
+  its tokens from the MI section 6 trend-axis codes; S8 takes the MI section 6 volatility-axis codes plus one code for
+  "neither", fixed by its producer; S6 comes from the CANON range box. Each is pinned by the task that builds its
+  producer, in a reviewed code release (CANON E13). Phase 10 plans use S3 REGIME_IS (TREND_UP, TREND_DOWN, RANGE,
+  EXPANSION, STRESS), P5 RANGE_POSITION, S7 COMPRESSION and P3 RETURN in SIGMA instead.
+- Tests: S4/S6/S8 keep their refusal tests. New (OP6-R): C6 accepts each of the five refs and refuses UNKNOWN and an
+  invented token; a crypto symbol's C6 reads UNKNOWN; S5 without ref is refused (REF_REQUIRED). With OP7-C: S5 IS UP
+  and IS DOWN accepted; token INSIDE reads FALSE for both refs; token UNKNOWN reads UNKNOWN. Mutations: UNKNOWN among
+  C6's refs; S5's ref optional again; INSIDE read as TRUE.
+
+LR-3 READINGS R-1, R-2, R-5, R-7 (OPE-6 open issue (c); findings 0.0, 0.1, 0.2, 0.5, 1.1, 1.4)
+- R-1 edge seed: CONFIRMED as built (plan_eval docstring R-1: at the start of a judged stretch the TRIGGER counts as
+  FALSE when a cross of its ALL part, or an ANY group made only of crosses, was FALSE at the previous evaluation), with
+  one change from LR-5: at activation the side must be known and not followed by a gap; "fresh" is dropped. Reason:
+  6.6 "CROSS_* are relative to the side at activation" and "firing ... on the FALSE-to-TRUE transition ... after
+  activation": a cross plan is FALSE at activation, so the first crossing trade is an edge whatever came before it.
+- R-2 gaps judged by E: CONFIRMED. A gap whose E is at or after the E of the observation that gave the side at
+  activation forgets that side, whenever the gap event arrived; a late observation never counts as a cross; two gaps
+  in a row keep the side from before the first. Reason: 6.6, time is E, never arrival.
+- R-5 suspension: CONFIRMED. Every block, ARM included, is read at every evaluation; an UNKNOWN INVALIDATION suspends
+  the event, the edge memory becomes UNKNOWN and the ARM's value is not used. Reason: an INVALIDATION may only kill
+  (TP-6 "adding an invalidation never creates a fire"); an ARM cross seen while suspended must never open a window
+  minutes later (finding 1.1).
+- R-7 reduces: CONFIRMED. A REDUCE or CLOSE passes only the receipt clock (CLOCK_UNKNOWN) and G4. Reason: L3 (REDUCE,
+  CLOSE, tightening and CANCEL_ENTRY never wait for a brain, data, a trip or an arming); EXEC_OK's reduce-only and
+  delivery-cutoff states are exactly when a reduce must go. G4 stays because it is the plan's own validity and needs
+  the clock; protective stops live on the exchange (P5) and never wait for a trigger plan.
+- No code change beyond LR-5; the pinning tests of OPE-6 fix.tests_added stay.
+
+LR-4 S1/S2 AGE 70 S AND THE REPUBLISH CONTRACT (OPE-6 open issue (c); findings 1.0 and 1.5)
+- CONFIRMED: TriggerParams.btc_state_max_age_ms = 70,000 (one 1m bar plus bar_grace_ms 10 s) for S1, S2 and G6; a
+  later binding may only lower it (upper bound 70,000). The S1 token is OP7's BtcState, or SHOCK_BOTH while both
+  latches hold (plan_eval.btc_shock_token); BTC_LATCHES is the closed list; UNKNOWN or any other token reads UNKNOWN
+  and G6 skips entries (G6_BTC_UNKNOWN).
+- TAPE CONTRACT, binding on OP9 (BtcWatch) and the OP11 wiring: the GLOBAL S1 token and the GLOBAL S2 boolean are
+  published at every BtcState change and at every BTCUSDT 1m bar close. S2 is TRUE iff BtcState is CALM, FALSE for
+  NORMAL, SHOCK_UP, SHOCK_DOWN and SHOCK_BOTH, and the token UNKNOWN when BtcState is UNKNOWN. A healthy publisher so
+  never lets S1/S2 pass 70 s; a stopped one blinds G6 within 70 s (fail closed). BtcState itself turns UNKNOWN when
+  the BTC mid is older than 5 s, so the 70 s age matters only when the publisher stops.
+- Reason: 6.6 says states change at a bar close and OP7 evaluates the BTC state at every mid; the generic 2 h state
+  age let G6 trust a stopped publisher for two hours (finding 1.5). Tests (OP11): the publisher emits at each change
+  and each bar close; S2 follows the mapping for all five values. Mutations: S2 TRUE for NORMAL; the bar-close publish
+  removed.
+
+LR-5 STALE-SYMBOL CROSS CADENCE (OPE-6 fix open issue (d))
+- Facts: plan_eval._Pass.advance gives UNKNOWN for a cross slot whenever its price stream is older than the source's
+  max age (fresh_last; LAST 5 s), and first_memory wants a fresh side. An evaluation during more than 5 s of silence
+  (a ClockTick, a GLOBAL state, the S1/S2 republish of LR-4) therefore breaks the edge, and the next real cross on an
+  illiquid symbol never fires, while the same cross fires when nothing was evaluated in between: the decision
+  depends on the evaluation cadence, not on the market.
+- DECISION (the report's second proposal): a known side on a continuous stream stays known whatever its age. A cross
+  slot is UNKNOWN only when no side is known (no observation yet, or a gap at or after the observation that gave it);
+  otherwise it is TRUE at its own crossing observation and FALSE at every other evaluation. The source max ages keep
+  applying to every level read (P2, P3's endpoints, V4, the marks, the facts), never to a cross. first_memory drops
+  "fresh" (LR-3 R-1).
+- The first proposal (the first observation after a stale stretch counts as after a gap) is REJECTED: 6.6 makes only
+  a (re)subscribe or a gap a source of an unknown side, and silence on a continuous stream is the market's silence;
+  that proposal would make the first trade after 5 s of silence on an illiquid pair a MISSED_GAP, which is exactly the
+  pump start the hunter exists for.
+- CONTINUITY RULE, binding on OP4 and OP11: a StreamGap is published at the E of every loss of continuity of a source:
+  disconnect, resubscribe, demotion out of the hot tier, a decoder drop, and an aggTrade id jump where ids exist.
+  Without it this decision would trust a side from before an unobserved stretch. A silent symbol's health is G1's
+  (Phase 3 SymbolVerdict: silence timeout, REST proof, QUIET), judged at the fire, and the crossing observation itself
+  is always fresh.
+- Tests (OP6-R, product and oracle, the oracle changed independently): a named golden on an illiquid symbol whose
+  crossing trade comes 10 s after the last one, with 0, 1 and 5 ClockTicks and an S1/S2 republish in between: FIRE in
+  every case, MISSED_GAP when a gap lies in the silence; test_r1_a_stale_side_at_activation_is_no_known_false is
+  reversed (a stale side with no gap is a known FALSE); the product-equals-oracle property of property file 1 draws
+  optional ClockTicks (no new property: L8 budget). OP11: a symbol leaving the hot tier gets a gap. Mutations: the age
+  check restored in advance(); the age check restored in first_memory(); a demotion without a gap.
+
+LR-6 AN ARM HOLDING ONLY S11 (OPE-6 fix open issue (e))
+- Facts: plan_vocab._only_labelled counts as market conditions the PRICE, FLOW and DERIVATIVES groups and the DATA
+  price kinds. S11 LIQ_CLUSTER_DIST (MODEL ESTIMATE, STATE group) is the only SAMPLE or ESTIMATE kind outside them, so
+  an ARM of S11 alone, or of S11 with clock, BTC or regime states, is accepted while an ARM of V3 alone is refused.
+- DECISION: every SAMPLE or ESTIMATE kind counts as a market condition whatever its group, so S11 falls under 6.6's
+  "SAMPLE and ESTIMATE kinds are never the only market condition", judged per block as built (ARM and TRIGGER apart).
+  An ARM of S11 alone, or with only non-market kinds, is refused with ONLY_SAMPLE_OR_ESTIMATE. S11 stays "context and
+  invalidation only" (ARM and INVALIDATION). S12 SURGE_ALARM (grade SCAN, ARM only) is unchanged: 6.6 permits it in
+  ARM by name.
+- Reason: S11 is a model estimate of where leveraged positions get liquidated, a market condition by its content
+  (L15 labels it MODEL ESTIMATE); as context it may narrow an ARM beside a strict condition, never open the window
+  alone. Tests (OP6-R): an S11-only ARM and an S11 + S3 ARM refused; S11 + P1 accepted. Mutation: S11 dropped from the
+  market conditions.
+
+LR-7 OPE-6 OPEN ISSUES 1-9 (impl report)
+1. C5 EVENT_WINDOW "IS 0" (outside every window): CONFIRMED, with a coverage rule. C5 is a clock condition over a
+   code-owned calendar, not the negation of a fallible state, so NOT's restriction (S1, S3, S9) does not apply. But
+   plan_eval._Pass.event_window reads an empty calendar (PlanContext.calendar defaults to ()) as "outside every
+   window", which fails open. DECISION: the calendar carries the end of its coverage (covered_until_ms); C5 reads
+   UNKNOWN for both values at or after it and when no calendar is given. Test and mutation (an empty calendar read as
+   outside) in OP6-R.
+2. S9 CHANGE_ALARM: positive form only in INVALIDATION, NOT form anywhere; S11: ARM and INVALIDATION only: CONFIRMED.
+   "Gate only" means a change alarm may stop or narrow a plan, never be its reason to act; "context and invalidation"
+   means never in TRIGGER. Plus LR-6.
+3. S1 needs ref SHOCK_UP or SHOCK_DOWN, and G6 reads the same GLOBAL S1 token (OP7's BtcState): CONFIRMED, with LR-4.
+4. Units and bounds of the input-fact kinds: CONFIRMED as pinned in KIND_RULES (engineering bounds, no document id):
+   P4 HOUR_TO_DATE BPS; P5 RANGE_POSITION FRACTION [0, 1]; V3 BOOK_IMBALANCE RATIO [-1, 1] (ESTIMATE); V5 DEPTH USD
+   >= 0; V6 LIQ_FLOW USD >= 0 (SAMPLE); V7 OI_CHANGE BPS or FRACTION; D4 BASIS BPS; S10 BREADTH FRACTION [0, 1]; S11
+   LIQ_CLUSTER_DIST BPS >= 0 (ESTIMATE). Each producer publishes exactly these units and coordinates; any change is a
+   kind-table revision (new digest). Two additions for OP6-R: (a) a fact published in FRACTION is read by a BPS
+   predicate, and back, through the exact factor 10,000 (today only V7 takes both; otherwise a V7 plan in the other
+   unit silently never fires); every other unit mismatch stays UNKNOWN. (b) A LOWER-BOUND fact decides GE only: V6 is
+   always a lower bound (6.6 "SAMPLE, lower bound"), so V6 LE is refused at validation (OP_NOT_FOR_KIND); a V5 fact is
+   a lower bound unless published exact (OP2's DepthFact.exact, carried by OP4), and a lower-bound V5 reads UNKNOWN for
+   LE and decides GE on the bound. Reason: a TRUE drawn from a lower bound is sound only for GE. Mutation: LE decided
+   on a lower bound.
+5. V1 and V2 closed-bar forms only: CONFIRMED for TV v1's first build. The hot forms come with OP6's completion
+   (OP6-C) after OP4's AggTradeEvent: tf NONE, window_s in {1, 5, 10, 30, 60, 300}; hot V1 = the window's aggTrade
+   quote volume / (window_s / 60 x the median quote volume of the 60 closed 1m bars before the current minute), which
+   equals VR_60 at 60 s (LR-1); hot V2 = (2Q - q) / q over the window. OP7's VR_5s (a mean baseline) stays a scanner
+   feature, never a trigger kind.
+6. coverage(): a DISARMED entry never lapses with its own validity; disarm_all is time-ordered; a DISARMED entry is
+   lifted only by a newer entry for the same lineage and scope: CONFIRMED. Reason: an ARMED lapse removes authority
+   (safe); a DISARMED lapse would silently restore a wider arming, which only the brains may do (L3, AMENDMENT 1).
+   OP11's ArmingBook keeps only the newest entry per (lineage, scope), so the table stays bounded.
+7. RULE and FAST plans carry authority ARMING, BRAIN_PLAN carries PLAN, LAB_ASSUMED_ARMED is refused: CONFIRMED for
+   phases 10-11. The Phase 12 Lab admits LAB_ASSUMED_ARMED only on its own path in BACKTEST and SIMULATION
+   (risk_intent.AuthorityKind docstring; P12-13 plan H-5 / C4), never through plan_vocab's production validator.
+8. Tape retention, a simple list of 4 h + 1 h (plan_eval.RETENTION_MS 18,000,000): CONFIRMED as the L0 bound. Memory
+   is measured in OP11 (inside trader-vps 5/6 GiB, K22) and latency in OP13 perf (p99 below 1 ms on the local fire
+   path, K6); if either fails, the structure changes inside plan_eval with every golden unchanged.
+9. Property file 1 above 3 s on the loaded laptop (4.0-4.3 s wall in review round 2): not a reading; L8's limit
+   stands. DECISION: L8 is judged on the Linux leg B at the dev profile with nothing else in the slot, and the measured
+   number goes in the hand-off. A file over 3 s there gets smaller generators (stream lengths, plan counts), never a
+   raised limit and never @settings(max_examples). OP6-C aims at 2 s or less for file 1 because OP11 adds properties
+   to it; the same rule holds for property file 2 (2.68 s on Windows; OP9 adds to it).
+
+LR-8 OPE-7 READINGS (a)-(f) (fix report, deviations_from_plan)
+(a) Flip budget and lock. Only exits of FLIP_GROUPS (STRESS, EXPANSION, TREND_DOWN, TREND_UP, RANGE) count as flips;
+    EVENT and THIN follow a schedule and never count: CONFIRMED (finding F1: a normal week of calendar events locked a
+    scope). The state PUBLISHED during a lock: CHANGED. OP7 says "more than 3 flips in 7 days locks the scope to
+    UNKNOWN for 7 days (REGIME_UNSTABLE)" (line 1281); LE8 says "locks to its conservative state"
+    (.cache/learning-design/PLAN.md:1260). For every
+    Phase 10 reader the token UNKNOWN is at least as restrictive as any group token (an S3 predicate on UNKNOWN never
+    fires and a NOT S3 never passes), whereas a STRESS, EVENT or THIN primary would let "REGIME_IS STRESS / EVENT /
+    THIN" plans fire on a classifier that has just shown itself unstable. DECISION: during a lock
+    RegimeReading.primary is UNKNOWN with reason REGIME_UNSTABLE; the conservative groups keep their hysteresis inside
+    the state, as built, and are reported in RegimeReading.active for packs and records (information, never a trigger
+    input), so the unlock resumes from the true state. The S3 token OP9 publishes is RegimeReading.primary, never a
+    member of active. FORMULA_TAG becomes regime_v1.labels.3 (a new classifier_version; stored states are never
+    relabelled). OP7-R: test_a_lock_resets_the_market_groups_and_keeps_a_running_stress_episode asserts primary
+    UNKNOWN with STRESS in active; SP-7 and the reference Machine follow. Mutation: a conservative primary during a
+    lock.
+(b) The exit-evidence rule instead of the literal F4 fix: CONFIRMED. A group exits only on evidence at least as
+    complete as what it entered and held on, so a missing input never ends an episode (fail closed for exits), while a
+    scope that never had an input is not frozen forever (the literal fix would freeze STRESS or EXPANSION on scopes
+    without 15m moves or a context fact).
+(c) BtcState warm-up: "at least 1440 bars" read as 1439 one-minute returns with gaps skipped (no return across a gap,
+    no restart) and late bars accepted within 2 x 1440 minutes: CONFIRMED. 1440 closed bars give 1439 returns;
+    skipping only the returns that span a gap keeps "no return across missing data" while one missing bar no longer
+    blinds G6 for a day (finding F3: UNKNOWN for 1439 minutes SKIPs every alt entry with G6_BTC_UNKNOWN). The 1439
+    returns lie within the retained 2 x 1440 minutes; fewer give UNKNOWN.
+(d) CandidateConfig.per_day defaults to 12 (K16 debate.max_per_day); SP-2's one-day starvation check runs at the
+    per-cycle quota, plus a 4-day capped check: CONFIRMED. OP9 binds per_day to the class H key debate.max_per_day,
+    and a composition test asserts it is never None (None is a test-only opt-out). Under a cap of 12 a 5% family is
+    owed 0.6 picks a day, so the one-day check is run without the cap and the capped check over 4 days.
+(e) Detection is the first alarming push of the move; SurgeRecord.detect_ms and detect_price may be None: CONFIRMED.
+    The catch-rate denominator is every qualifying move on any pair (OP7 SurgeDetector), so an undetected move is
+    recorded with no detection, never an invented time; its MissReason says why (OP14).
+(f) Readers clamp a skewed now (age 0, or a read at the newest row) instead of raising: CONFIRMED. A raise on data
+    would blind the scanner; a clamp never extrapolates; a real clock fault is judged by Phase 3's time verdict (G1)
+    and the receipt clock (CLOCK_UNKNOWN) before any fire.
+
+LR-9 ALSO RECORDED (asked by the same reports; no open choice)
+- Oracle readings of tests/unit/scanner/oracles/ranker.py against the P0-5 draft .cache/p10-design/oracles/ranker.py,
+  ACCEPTED: R3b (an unknown family never enters as a non-pin), R4b (the TradFi session judged after the entrant
+  qualified), R4c (out_since kept for members only), R5b (a member whose alarm is on is never a victim), R8b (BTC
+  UNKNOWN vetoes both sides), R8c (the per_day cap, see (d)), R8d (the largest deficit served first; a family's
+  deficit resets only when it has no admissible candidate at the cycle start). Each fails closed or ends a starvation.
+  The draft under .cache stays as written; the test copy is the reference (L10).
+- PLN-3: surge.py and scan_rank.py hold no float (OPE-7 (g)); the scan_features allow-list names (scan_decimal,
+  _share and the others) are already in tests/architecture/rules/plans_static.py on main. Nothing left.
+- docs/GLOSSARY.md 2.13 has pln_, srg_ and shl_ but not rgm_ (regime_v1's classifier_version prefix): OP7-C adds it.
+- ARM64_SPOT_TESTS (scripts/linux_gate.py, L14) holds no tests/unit/trigger or tests/unit/scanner entry yet:
+  test_plan_eval_goldens.py rides with OP6-C, test_scanner_goldens.py with OP7-C, each serialised by the lead.
+- NOT decided here: the form of DecisionV1's plan block (TV v1 predicate records in an append-only schema bump, or
+  conversion at admission through migrate_b2_triggers; OPE-6 needs_other_files 2). OP10 decides it with the Phase 9
+  owner (the same lead now); until then migrate_b2_triggers is the only path from B2 to TV v1.
+
+IMPLEMENTATION MAP (who carries what; the order and its preconditions are in op-order.md)
+| Task | From this amendment |
+|---|---|
+| OP6-R (plan_vocab, plan_eval, brain_outputs docstrings, tests/unit/trigger and its oracle; no open PR touches them) | LR-1; LR-2 C6 pinned, S5 refused until its producer; LR-3 R-1 without "fresh"; LR-5; LR-6; LR-7 items 1 and 4 |
+| OP7-R (regime_v1, tests/unit/scanner and its reference Machine) | LR-8 (a) |
+| OP7-C (after LE2; NIS-C09 and arm64 after OP4) | LR-2 S5 producer and S5 admissible; LR-9 rgm_ and ARM64 goldens |
+| OP6-C (after LE2 and OP2; hot forms after OP4) | LR-7 items 5 and 9; LR-9 ARM64 goldens |
+| OP4 | LR-5 continuity rule (gaps on every loss of continuity); LR-7 item 4 DepthFact.exact on V5 |
+| OP9 | LR-4 S1/S2 publication; LR-2 C6 publication; LR-8 (a) S3 = primary; LR-8 (d) per_day binding |
+| OP11 | LR-4 wiring tests; LR-5 demotion gap test; LR-7 items 6 and 8 |
+| OP13 | LR-7 item 8 (perf) |
+| OP10 | LR-9 the DecisionV1 plan-block form |
+
+LR-1 ADDENDUM (same day): the brain pack field vol_ratio is a VOLATILITY ratio (the root mean square of the last 24
+hourly returns over that of the last 168; src/trader_domain/brain_targets.py:16-19), while the docstring of
+src/trader_domain/brain_pack.py:17 calls it "the volume ratio". It is not V1 and never a trigger input. OP6-R corrects
+that docstring to "the volatility ratio" together with the LR-1 docstrings, so that neither a prompt author nor an
+engineer reads it as VOLUME_RATIO.

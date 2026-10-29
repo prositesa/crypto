@@ -1,0 +1,57 @@
+{
+  "status": "ALL_LITERAL_NATIVE_INTENT_MAKERS_IN_OWNED_FILE_READ_BEFORE_FIX",
+  "file_sha256": "dee76e141f1da55e2ed0199d9d1ed0a87e58e13b5bea3d823a3dbbf545bc72ef",
+  "calls": [
+    {
+      "function": "working",
+      "line": 163,
+      "actual_call_AST": "make_intent(book=RiskBook.LIVE, origin=origin)",
+      "classification": "fresh one-intent rig construction"
+    },
+    {
+      "function": "test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+      "line": 360,
+      "actual_call_AST": "make_intent(book=RiskBook.PAPER)",
+      "classification": "book-refusal fixture; no same-book new-identity claim"
+    },
+    {
+      "function": "test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+      "line": 374,
+      "actual_call_AST": "make_intent(book=RiskBook.PAPER)",
+      "classification": "book-refusal fixture; no same-book new-identity claim"
+    },
+    {
+      "function": "test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+      "line": 579,
+      "actual_call_AST": "make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI, created_utc_ns=intent.created_utc_ns - 1)",
+      "classification": "ONLY_AUTHORIZED_FAILED_INLINE_NEW_IDENTITY_FIX"
+    },
+    {
+      "function": "test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+      "line": 607,
+      "actual_call_AST": "make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)",
+      "classification": "query-only candidate, no second receive/new-ID assertion"
+    },
+    {
+      "function": "test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+      "line": 621,
+      "actual_call_AST": "make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI, opportunity_id=f'opp_{ULID_B}', trigger_ref=f'opp_{ULID_B}')",
+      "classification": "already distinct native trigger/leg0"
+    },
+    {
+      "function": "test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+      "line": 636,
+      "actual_call_AST": "make_intent(book=RiskBook.LIVE, origin=IntentOrigin.MANUAL, created_utc_ns=candidate.created_utc_ns - 1)",
+      "classification": "query-only candidate, no second receive/new-ID assertion"
+    },
+    {
+      "function": "test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+      "line": 676,
+      "actual_call_AST": "make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)",
+      "classification": "ONLY_AUTHORIZED_FAILED_INLINE_NEW_IDENTITY_FIX"
+    }
+  ],
+  "call_count": 8,
+  "identity_rule": "IntentKey excludes origin/time; ENTER needs leg0. Only two remaining functions both assert/use a new identity and still lack a new trigger. Other query-only candidates do not publish a second identity and do not prove full new-intent admission.",
+  "native_runs": 0
+}

@@ -1,0 +1,37 @@
+{
+  "status": "ORIGINAL_ACTUAL_A30PASS9FAIL_B_NOTRUN_WITH_SEPARATELY_QUALIFIED_EXTERNAL_DOC_DRIFT",
+  "source_head": "622e4683e9284df74fc5a63fa968065b5935c3e9",
+  "native_qualification_sha256": "2b2e2a351ac56e1bd4b0f3744c86bf2d7349fc4e1413ad7d38d927922de9ca10",
+  "native_summary_sha256": "275f71ecedc1e9f1a313d72ca12a89aec5b4743c63a448c42b5c183907b18d80",
+  "raw_A_sha256": "09a3ee0097760cf2fc738f43db8f15221fdbad30ec9979de858e091f52c64d9b",
+  "actual_outcomes": {
+    "failed": 9,
+    "passed": 30
+  },
+  "source_archive_controls_image_held": true,
+  "outer_wrapper_exit1_input_drift_preserved": {
+    "held": false,
+    "before": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "9e23c79043ef9d5e38bac7ddc7c19ff3672c3cdaa3078b22316d70cae986980a"
+    },
+    "after": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "783241bc8ea8dcdb2ef53ecbd93b32f388e2d6408122f3ffdef4aad27830ee8b"
+    },
+    "native_host_exit": 1
+  },
+  "external_doc_scope_qualification": "f5c24482df63b213eb9aaef06e2a22c94727193370d89a291ffee0f93cb869ce",
+  "actual_nine_disposition": {
+    "six_numeric_oracles": "Independent actual P4 Fraction proof73e788e5: .002 slip (not.001) and inverse long coinK2004; production formulas held. SecondaryBUYbaseline10.294, delta5.003 unchanged.",
+    "one_producer_time_bug": "Root claim98e32/time-only source f6fe. Oldsource actual funding now+1 leaveslast_time stale. Fixed inside existing transaction, original math/validation held; static/pure complete, native pending.",
+    "two_corruption_witnesses": "Original UPDATE stopped by append-only trigger before intended audited reader/reopen. Correct test-only fault setup preserves production guard and all assertions."
+  },
+  "original_native_attempt_remains_RED": true,
+  "no_passed_30_replay_without_new_input_cause": true,
+  "whole_phase_acceptance": false
+}

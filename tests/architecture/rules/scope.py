@@ -1031,6 +1031,83 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "Exact token-first native port call only after original FULL CREATED-only claim; "
         "existing exec_static keeps construction/calls in this sole home, no signing or HTTP.",
     ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-LATER",
+        "class SimExchange",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-STREAM",
+        "identifier LISTENKEY_EXPIRE",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-STREAM",
+        "literal 'listenKeyExpired'",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/exchange.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/scripts.py",
+        "SCOPE-STREAM",
+        "identifier LISTENKEY_EXPIRE",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/sim/scripts.py",
+        "SCOPE-STREAM",
+        "literal 'LISTENKEY_EXPIRE'",
+        _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
+        "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
 )
 
 

@@ -1,0 +1,228 @@
+{
+  "status": "PURE_TYPED_CONSTRUCTOR_PARITY_GREEN",
+  "rows": [
+    {
+      "label": "linear_capabilities",
+      "model": "VenueCapabilities",
+      "model_fields": 16,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": []
+    },
+    {
+      "label": "linear_profile",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": []
+    },
+    {
+      "label": "linear_engine_latency0",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "latency_ns"
+      ]
+    },
+    {
+      "label": "linear_traced_latency",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "latency_ns"
+      ]
+    },
+    {
+      "label": "linear_minimum_notional",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "minimum_notional"
+      ]
+    },
+    {
+      "label": "linear_FOK",
+      "model": "OrderRequest",
+      "model_fields": 14,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "tif"
+      ]
+    },
+    {
+      "label": "linear_GTD",
+      "model": "OrderRequest",
+      "model_fields": 14,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "tif",
+        "good_till_date_ms"
+      ]
+    },
+    {
+      "label": "inverse_capabilities",
+      "model": "VenueCapabilities",
+      "model_fields": 16,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "scope"
+      ]
+    },
+    {
+      "label": "inverse_profile",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "capabilities"
+      ]
+    },
+    {
+      "label": "inverse_engine_latency0",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "latency_ns"
+      ]
+    },
+    {
+      "label": "inverse_traced_latency",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "latency_ns"
+      ]
+    },
+    {
+      "label": "inverse_minimum_notional",
+      "model": "VenueProfile",
+      "model_fields": 25,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "minimum_notional"
+      ]
+    },
+    {
+      "label": "inverse_FOK",
+      "model": "OrderRequest",
+      "model_fields": 14,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "tif"
+      ]
+    },
+    {
+      "label": "inverse_GTD",
+      "model": "OrderRequest",
+      "model_fields": 14,
+      "all_raw_fields_same_typed_objects": true,
+      "all_other_validated_fields_equal": true,
+      "override_fields": [
+        "tif",
+        "good_till_date_ms"
+      ]
+    }
+  ],
+  "original_serialized_clone_refusals_reproduced": [
+    {
+      "label": "linear",
+      "model": "VenueProfile",
+      "errors": [
+        {
+          "type": "dataclass_exact_type",
+          "loc": [
+            "key"
+          ],
+          "msg": "Input should be an instance of InstrumentKey"
+        }
+      ]
+    },
+    {
+      "label": "linear",
+      "model": "OrderRequest",
+      "errors": [
+        {
+          "type": "dataclass_exact_type",
+          "loc": [
+            "key"
+          ],
+          "msg": "Input should be an instance of InstrumentKey"
+        },
+        {
+          "type": "dataclass_exact_type",
+          "loc": [
+            "dispatch_key"
+          ],
+          "msg": "Input should be an instance of DispatchKey"
+        }
+      ]
+    },
+    {
+      "label": "inverse",
+      "model": "VenueProfile",
+      "errors": [
+        {
+          "type": "dataclass_exact_type",
+          "loc": [
+            "key"
+          ],
+          "msg": "Input should be an instance of InstrumentKey"
+        }
+      ]
+    },
+    {
+      "label": "inverse",
+      "model": "OrderRequest",
+      "errors": [
+        {
+          "type": "dataclass_exact_type",
+          "loc": [
+            "key"
+          ],
+          "msg": "Input should be an instance of InstrumentKey"
+        },
+        {
+          "type": "dataclass_exact_type",
+          "loc": [
+            "dispatch_key"
+          ],
+          "msg": "Input should be an instance of DispatchKey"
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "pydantic": "2.13.5"
+  },
+  "source_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-GAP56-SOURCE-20261029\\source",
+  "source_gate_sha256": "014a7b4a0d6242f2734d38a3b52494b944384072650fb1c959698e74e855bb51",
+  "fixture_module_imports": [],
+  "fixture_function_AST_pins": {
+    "sim_profile": "b86dfdbb1ce07b2f37cea6d109fe35a7f0d0cc5f888ce7661fbb88e1e60bf48b",
+    "profile": "506028c13f27291a906ed458499430aab86b41e77b9dcd85df741186cffe8350",
+    "order": "5c2dcf25205856ba0c4da0612f79e5e1173bd0f4009a25b94090befb21608518"
+  },
+  "only_profile_order_fixture_constructors_executed": true,
+  "pytest_collection_or_testcases": 0,
+  "Docker_calls": 0,
+  "network_calls": 0,
+  "native_runs": 0
+}

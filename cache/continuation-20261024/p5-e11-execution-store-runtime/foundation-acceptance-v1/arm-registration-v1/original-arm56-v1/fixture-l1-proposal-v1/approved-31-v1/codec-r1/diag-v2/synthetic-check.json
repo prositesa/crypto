@@ -1,0 +1,27 @@
+{
+  "status": "SYNTHETIC_ACTUAL_LOOP_AST_PREWRITE_UTF8_BINARY_BYTECAP_PASS",
+  "plugin_sha256": "151fb4caf34b9f1d1905de90a0acd800bc41171b7c4def86b3d53b6ceb75bf13",
+  "cases": [
+    {
+      "byte_limit": 8192,
+      "bytes_written": 151,
+      "sample_count": 1,
+      "stop_reason": "sample-cap",
+      "oversize_refused_before_any_write": false
+    },
+    {
+      "byte_limit": 1,
+      "bytes_written": 0,
+      "sample_count": 0,
+      "stop_reason": "byte-cap",
+      "oversize_refused_before_any_write": true
+    }
+  ],
+  "real_sys_current_frames_calls": 0,
+  "real_threads_started": 0,
+  "locals_globals_traps_unread": true,
+  "only3framefields_UTF8_exact_NDJSON": true,
+  "native_runs": 0,
+  "not_hotCPUevidence": true,
+  "first_pure_refusal_preserved": "prewrite-first-refusal.json"
+}

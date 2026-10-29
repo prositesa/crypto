@@ -1,0 +1,43 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\R1R2-repair-v1\\mypy-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_guard.py",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "status": "ACTUAL_INSTALLED_PYTEST_HOOK_API_POSITIVE_AND_ORIGINAL_BAD_NEGATIVE_PASS",
+  "pytest_version": "9.1.1",
+  "pytest_init_sha256": "ee37885c9583f843390684dfb496907f87a0905128e7a3cf4ad227f49ff34c2d",
+  "hookspec_sha256": "12098571044671c24ed0011e2bb7d94976380265e5734c30f856479482e6f88d",
+  "pluginmanager_source_sha256": "98b05c2c37d09e1d5c05975efc2d9af98d4aff6ea47de410a8e93956420873c1",
+  "positive": {
+    "plugin_sha256": "803d9190cb4357d3c4a420a090c8b7601d20ba14e5294e96ec0212f71b211591",
+    "registered": true,
+    "check_pending": "PASS",
+    "error": null,
+    "hook_names": [
+      "pytest_configure",
+      "pytest_runtest_call",
+      "pytest_runtest_logfinish",
+      "pytest_runtest_setup",
+      "pytest_runtest_teardown",
+      "pytest_sessionfinish",
+      "pytest_sessionstart"
+    ],
+    "configure_collection_tests_or_hook_callbacks_invoked": false,
+    "forbidden_call_counts": {
+      "thread_start": 0,
+      "current_frames": 0
+    },
+    "thread_set_unchanged": true,
+    "optional_hook_waiver": false
+  },
+  "negative": {
+    "plugin_sha256": "151fb4caf34b9f1d1905de90a0acd800bc41171b7c4def86b3d53b6ceb75bf13",
+    "registered": true,
+    "check_pending": "REJECTED_ACTUAL_UNKNOWN_HOOK",
+    "error": "unknown hook 'pytest_collection_start' in plugin <module 'p5_diag_original_bad_api_only' from 'C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.cache\\\\continuation-20261024\\\\p5-e11-execution-store-runtime\\\\foundation-acceptance-v1\\\\arm-registration-v1\\\\original-arm56-v1\\\\fixture-l1-proposal-v1\\\\approved-31-v1\\\\codec-r1\\\\diag-v2\\\\preimage\\\\p5_diag_c5.py'>",
+    "hook_names": [
+      "pytest_collection_start",
+      "pytest_configure",
+      "pytest_runtest_call",
+      "pytest_runtest_logfinish",
+      "pytest_runtest_setup",
+      "pytest_runtest_teardown",
+      "pytest_sessionfinish"
+    ],
+    "configure_collection_tests_or_hook_callbacks_invoked": false,
+    "forbidden_call_counts": {
+      "thread_start": 0,
+      "current_frames": 0
+    },
+    "thread_set_unchanged": true,
+    "optional_hook_waiver": false
+  },
+  "native_runs": 0,
+  "real_frames_read": 0,
+  "real_threads_started": 0,
+  "no_test_collection_or_configure": true,
+  "acceptance_credit": false
+}

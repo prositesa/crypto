@@ -1,0 +1,80 @@
+diff --git a/tests/unit/paper/test_gap_matching.py b/tests/unit/paper/test_gap_matching.py
+index f502f0b9e..555c9c3f0 100644
+--- a/tests/unit/paper/test_gap_matching.py
++++ b/tests/unit/paper/test_gap_matching.py
+@@ -41,9 +41,7 @@ MINUTE = 60_000 * NS_PER_MS
+ 
+ 
+ def engine(*, collateral: str = "10000", latency_ns: int = 0) -> tuple[GapReplayCore, ManualClock]:
+-    p = VenueProfile.model_validate(
+-        {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+-    )
++    p = VenueProfile.model_validate({**dict(profile()), "latency_ns": latency_ns}, strict=True)
+     clock = ManualClock(NOW)
+     return (
+         GapReplayCore(p, clock, wallet=D(100000), isolated_collateral=D(collateral), leverage=10),
+@@ -268,9 +266,7 @@ def test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book() -> None:
+ def test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order() -> None:
+     core, clock = engine()
+     original = order(core.profile, price="100", quantity="2")
+-    fok = type(original).model_validate(
+-        {**original.model_dump(mode="python"), "tif": TimeInForce.FOK}, strict=True
+-    )
++    fok = type(original).model_validate({**dict(original), "tif": TimeInForce.FOK}, strict=True)
+     core.accept(fok)
+     core.accept(order(core.profile, serial=2, price="100"))
+     history = bars(core, volume="1")
+@@ -290,7 +286,7 @@ def test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill() -> Non
+     original = order(core.profile, serial=2, price="100")
+     gtd = type(original).model_validate(
+         {
+-            **original.model_dump(mode="python"),
++            **dict(original),
+             "tif": TimeInForce.GTD,
+             "good_till_date_ms": OPEN_MS + 500,
+         },
+@@ -514,11 +510,9 @@ def test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote
+         book=RiskBook.PAPER, venue_id=base.capabilities.scope.venue_id, segment=base.key.segment
+     )
+     caps = VenueCapabilities.model_validate(
+-        {**base.capabilities.model_dump(mode="python"), "scope": scope}, strict=True
+-    )
+-    p = VenueProfile.model_validate(
+-        {**base.model_dump(mode="python"), "capabilities": caps}, strict=True
++        {**dict(base.capabilities), "scope": scope}, strict=True
+     )
++    p = VenueProfile.model_validate({**dict(base), "capabilities": caps}, strict=True)
+     clock = ManualClock(NOW)
+     core = GapReplayCore(p, clock, wallet=D(100000), isolated_collateral=D(10000), leverage=10)
+     core.accept(order(p, quantity="3", price="100"))
+@@ -556,9 +550,7 @@ def test_short_position_takes_its_adverse_high_stop_before_the_favorable_low() -
+ def test_market_minimum_notional_uses_actual_ohlc_reference_including_equality(
+     quantity: str, status: OrderStatus, code: int | None, executed: str
+ ) -> None:
+-    p = VenueProfile.model_validate(
+-        {**profile().model_dump(mode="python"), "minimum_notional": D(10)}, strict=True
+-    )
++    p = VenueProfile.model_validate({**dict(profile()), "minimum_notional": D(10)}, strict=True)
+     clock = ManualClock(NOW)
+     core = GapReplayCore(p, clock, wallet=D(100000), isolated_collateral=D(10000), leverage=10)
+     core.accept(order(p, quantity=quantity))
+@@ -577,9 +569,7 @@ def test_market_minimum_notional_uses_actual_ohlc_reference_including_equality(
+ def traced_stop_and_profit(
+     *, latency_ns: int = 0, profit_ready_ns: int | None = None
+ ) -> tuple[GapReplayCore, ManualClock, str, str, PaperGapHistory]:
+-    p = VenueProfile.model_validate(
+-        {**profile().model_dump(mode="python"), "latency_ns": latency_ns}, strict=True
+-    )
++    p = VenueProfile.model_validate({**dict(profile()), "latency_ns": latency_ns}, strict=True)
+     clock = ManualClock(NOW - 1_000_000_000)
+     core = GapReplayCore(p, clock, wallet=D(100000), isolated_collateral=D(10000), leverage=10)
+     core.observe(frame(now=clock.now_utc_ns(), mark="104", contract="100", asks=(("100", "1"),)))
+@@ -637,7 +627,7 @@ def test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_f
+     original = order(core.profile, price="50")
+     pending = type(original).model_validate(
+         {
+-            **original.model_dump(mode="python"),
++            **dict(original),
+             "tif": TimeInForce.GTD,
+             "good_till_date_ms": OPEN_MS + 500,
+         },

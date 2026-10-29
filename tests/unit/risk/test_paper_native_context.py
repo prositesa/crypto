@@ -400,8 +400,8 @@ def pending_native_source(
                 now=clock.now_utc_ns(),
                 mark="100",
                 contract="100",
-                bids=(("99", "100"),),
-                asks=(("100", "0.5"),),
+                bids=(("98", "100"),),
+                asks=(("99", "0.5"),),
             )
         )
         assert core.fills[-1].quantity == D("0.5")

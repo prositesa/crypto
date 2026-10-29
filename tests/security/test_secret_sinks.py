@@ -84,6 +84,7 @@ def test_multiple_canaries_have_ordered_non_overlapping_findings() -> None:
         "pair_code=UNKNOWN",
         "portal is DISABLED",
         "token=not-set",
+        "Authorization: Bearer ***",
         "A" * 39,
     ],
 )
@@ -109,6 +110,32 @@ def test_named_bearer_signature_and_header_shapes() -> None:
     for kind, canary in cases:
         assert [finding.kind for finding in scan_text(canary)] == [kind]
         assert canary not in redact_text(canary)
+
+
+_SHORT = "aB1" * 6
+_BASIC = base64.b64encode(b"user:pass").decode("ascii")
+_TAIL = "xY9" * 8
+
+
+@pytest.mark.parametrize(
+    ("text", "secret"),
+    [
+        # The credential after an Authorization scheme word is the header value.
+        ("Authorization: Bearer " + _SHORT, _SHORT),
+        ("authorization=" + '"' + "Basic " + _BASIC + '"', _BASIC),
+        ("Authorization: Digest " + _SHORT, _SHORT),
+        # A 64-character key id that continues as a longer encoded run is merged, not cut.
+        (_KEY_ID + "+" + _TAIL, _TAIL),
+    ],
+)
+def test_no_part_of_a_detected_secret_survives_redaction(text: str, secret: str) -> None:
+    findings = scan_text(text)
+    assert len(findings) == 1
+    begin = text.index(secret)
+    assert findings[0].start <= begin
+    assert findings[0].end >= begin + len(secret)
+    assert secret not in redact_text(text)
+    assert secret not in repr(findings)
 
 
 def test_finding_record_refuses_invalid_bounds() -> None:

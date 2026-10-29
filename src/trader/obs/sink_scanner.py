@@ -152,7 +152,11 @@ _RULES: Final = (
     _Rule(SecretKind.SIGNATURE, re.compile(r"(?i)\bsignature=[^&\s\"']*"), 20),
     _Rule(
         SecretKind.KEY_HEADER,
-        re.compile(r"(?i)\b(?:x-mbx-apikey|authorization)\s*[:=]\s*" + _VALUE),
+        # An Authorization scheme word is consumed so the credential after it is the value.
+        re.compile(
+            r"(?i)\b(?:x-mbx-apikey|authorization)\s*[:=]\s*"
+            r"(?:\\*[\"']?(?:bearer|basic|digest|token|negotiate)\s+)?" + _VALUE
+        ),
         20,
         safe_placeholders=True,
     ),
@@ -189,7 +193,11 @@ def _placeholder_safe(match: re.Match[str]) -> bool:
 
 
 def scan_text(text: str) -> tuple[SecretFinding, ...]:
-    """Return ordered, non-overlapping secret-shaped spans in native text."""
+    """Return ordered, non-overlapping secret-shaped spans in native text.
+
+    Overlapping candidates are merged into the span of the first one (earliest start, then
+    rule priority), extended to the furthest end, so no matched character escapes redaction.
+    """
     source = _text(text)
     candidates: list[_Candidate] = []
     for rule in _RULES:
@@ -208,6 +216,9 @@ def scan_text(text: str) -> tuple[SecretFinding, ...]:
     findings: list[SecretFinding] = []
     for candidate in candidates:
         if findings and candidate.start < findings[-1].end:
+            last = findings[-1]
+            if candidate.end > last.end:
+                findings[-1] = SecretFinding(kind=last.kind, start=last.start, end=candidate.end)
             continue
         findings.append(
             SecretFinding(kind=candidate.kind, start=candidate.start, end=candidate.end)

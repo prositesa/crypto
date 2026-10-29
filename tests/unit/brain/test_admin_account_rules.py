@@ -26,12 +26,14 @@ from tests.unit.brain.test_admin_accounts import (
 )
 from tests.unit.brain.test_budget import DAY, P
 from tests.unit.brain.test_runtime import Channel, answer, connect, hello, probe
+from trader.agent.brain import accounts
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError, Session
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import TermsStatus, VendorPlan
 from trader_domain.brain_records import (
     AdminVerb,
+    BrainAdminRecordV2,
     DisabledReason,
     ProviderBookState,
     ProviderStateRecord,
@@ -161,6 +163,32 @@ def test_a_remove_record_carries_distinct_before_and_after_account_hashes(
         assert record.before_sha256 == before
         assert record.after_sha256 != record.before_sha256
         assert record.after_sha256 == reply.accounts_sha256 == book(journal).digest()
+
+
+def test_the_accounts_digest_covers_the_plan_of_each_account(tmp_path: Path) -> None:
+    with owners(tmp_path) as (_base, clock, journal, _runtime, _files, _controller):
+        empty = book(journal)
+        account = accounts.account_id_of(P, journal.tip)
+
+        def added(plan: VendorPlan) -> str:
+            record = BrainAdminRecordV2(
+                at_utc_ns=clock.now_utc_ns(),
+                verb=AdminVerb.ACCOUNT_ADD,
+                actor="HUMAN",
+                device_id="synthetic-portal-device",
+                provider_id=P,
+                account_id=account,
+                before_sha256=empty.digest(),
+                after_sha256="b" * 64,
+                terms_status=TermsStatus.ALLOWED,
+                switch_reason=None,
+                code_chars=None,
+                plan=plan,
+            )
+            return empty.with_record(record).digest()
+
+        # Same account, same chip: only the plan differs.
+        assert added(VendorPlan.CLAUDE_TEAM) != added(VendorPlan.CLAUDE_ENTERPRISE)
 
 
 # --- BrainAdmin prechecks: refused before any record ------------------------------------------

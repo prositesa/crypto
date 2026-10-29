@@ -1,0 +1,23 @@
+{
+  "status": "OPEN1_PRE_NATIVE_SOURCE_REVIEW_SUPPLIER_HELD",
+  "reviewer": "ROOT01a18144",
+  "source": "0f0a8a1ccc6e5326dd006f6d9c9f8d3142a05118",
+  "source_pins": {
+    "src/trader/sys/service/trade_wiring.py": "fc264c0b8bf64b87f75a29e02f9ee33616acd2925706adfd8f2f5dc6ba973a90",
+    "src/trader/store/repos/execution.py": "4fcf4266ff9713b78feec503474ad482ab7953c5149e3d982e7808bbf5d0ae70",
+    "src/trader/execution/intake.py": "c3a521050b8e1dd030400141a8589f91037cf7d5dbac0087abded00e40bee453"
+  },
+  "native_prepared": "041f5557767f23077917840f30cedefd5e61179d7f7f5936b61c1a8a8b178fde",
+  "native_runs": 0,
+  "release_issued": false,
+  "finding": {
+    "id": "R1",
+    "severity": "P1",
+    "trigger": "Audited entry historicalFILLED/cum_qty>0 persists after actual tradeCLOSED/fullyclosedqty and explicit currentflat.",
+    "source": "_owners trade_wiring258 retainsknown_filled tombstones and262 includesallorderscum_qty>0 regardlessclosedtrade; _ownership_refusal intake141 rejectsnewtrade if anyowner.",
+    "effect": "Closedhistory canpermanentlyoccupy symbol or conflict withsubsequentdifferentorigin; historicalquantity is notcurrentexposure.",
+    "spec": "P5E11 current trade/workingentry/reservation/currentmanualownership1484/1490; authorconfirmed.",
+    "required": "Do notdeleteledger/history or inferflat fromabsence. Ignorehistoricalfilled portions onlyafter actualauditedENTRY/parentlineage +terminalfullyknown/no-unfilled-reservation +completeCLOSEDtrade +causallycurrentexplicitflat proof; preserveauditflat evidence acrosslaterpositionrow replacement/consecutive origins. Unexplained/nonflat/working/retained exposure staysoccupied/failclosed."
+  },
+  "next": "Agent1 claims exact OWN3 audit-history read delta beforeedit, addsactualStore/admission closed\u2192newtrade and unresolved/nonflat/consecutiveorigin controls, static/sourcefreeze/review thenfirstnative; no Riskpatch."
+}

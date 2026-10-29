@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\closed-flat-history-r1\\mypy-cache",
+      "src/trader/store/repos/execution.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "tests/unit/execution/test_ownership_supplier.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+]

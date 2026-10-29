@@ -1,0 +1,161 @@
+[
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_restored_store_empty_observation_is_read_only",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "5805ed9b0f8eabca6f672f593122930ef4b65174a527f7ba1eb9b8b14362fbde"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_native_working_order_preserves_explicit_owner",
+    "cases": 2,
+    "params": [
+      {
+        "names": "origin",
+        "values": [
+          "IntentOrigin.AI",
+          "IntentOrigin.MANUAL"
+        ]
+      }
+    ],
+    "new": false,
+    "AST_sha256": "386958a7ed7acbef73ad74af04d798efa8ccba2687a9a019b462b8e8eb80c120"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_unknown_order_and_filled_quantity_cannot_become_unoccupied",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "15207d4b2db2fd2ff2f352d36f6f64c11133c3f6484f99f703958ae651d490ef"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "36c6912c8f914d7b53df2a921b97958f9f18904d2943f623298ecca4811b6a59"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner",
+    "cases": 2,
+    "params": [
+      {
+        "names": "owner_origin",
+        "values": [
+          "IntentOrigin.AI",
+          "IntentOrigin.MANUAL"
+        ]
+      }
+    ],
+    "new": false,
+    "AST_sha256": "f7fc8e1324a6f981724fde6edb8385f48653a5d4032383e976447471ca5b0e57"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_system_actor_or_unproven_lineage_never_supplies_an_owner",
+    "cases": 4,
+    "params": [
+      {
+        "names": "fault",
+        "values": [
+          "'missing-journal'",
+          "'missing-trade'",
+          "'wire-risk-increase'",
+          "'system-entry'"
+        ]
+      }
+    ],
+    "new": false,
+    "AST_sha256": "210111f17735329eb44fe45960e17880eb48f9a413321c4ee9a9541a7ec6ae86"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_missing_actual_state_account_or_clock_refuses_instead_of_empty",
+    "cases": 3,
+    "params": [
+      {
+        "names": "missing",
+        "values": [
+          "'restored'",
+          "'account'",
+          "'clock'"
+        ]
+      }
+    ],
+    "new": false,
+    "AST_sha256": "681308a295240663c48ac96a3a2b47799b881b912ce20b0bbcd16bdd0153acf9"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_age_policy_and_current_clock_are_read_afresh",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "d19036a1f3393bd2bf5108c6647c9de68b8aafd542a4b1d1b0c8b6e589719a3e"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "4d5b85950c0738c288c96a97396ddef789696c493f2adf7b88aa2551e5cefe42"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "8f4bfb2242cae1b90cf29959d0e9474d649e08f0b56cfbb045b47b544bd35758"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_nonflat_position_without_explicit_entry_lineage_is_not_assumed_manual",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "2056927c1cb5479d3192c169458a8ffd554d6b8408a00296a908a2c7df145c51"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_closed_writer_and_changed_financial_predecessor_never_return_empty",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "6930b2ccff78124dac9686c0d363c68f64ab3a5441918b286ff9d5cfc668e45b"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe",
+    "cases": 1,
+    "params": [],
+    "new": false,
+    "AST_sha256": "e01312adeb60e41acf919585d619393d9517e491e8b1dd66d87274fdd88a7c7e"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+    "cases": 1,
+    "params": [],
+    "new": true,
+    "AST_sha256": "1d2bab160f8441101a49d22aed6ce2a175891151b46022fd24e89ac4eff09323"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+    "cases": 6,
+    "params": [
+      {
+        "names": "fault",
+        "values": [
+          "'missing-flat'",
+          "'stale-flat'",
+          "'nonflat'",
+          "'incomplete'",
+          "'missing-close-time'",
+          "'working'"
+        ]
+      }
+    ],
+    "new": true,
+    "AST_sha256": "a9072ae9528c01e1575079b788c045fb3a85a0cb81b11e920e2b5a4c3d4647d6"
+  },
+  {
+    "selector": "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+    "cases": 1,
+    "params": [],
+    "new": true,
+    "AST_sha256": "b2a02d07e5b506c802d16b5aabc3569af32b9aeeda18c29618599e8e66eef390"
+  }
+]

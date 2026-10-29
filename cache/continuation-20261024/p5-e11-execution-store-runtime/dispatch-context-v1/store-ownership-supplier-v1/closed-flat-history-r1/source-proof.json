@@ -1,0 +1,41 @@
+{
+  "status": "SOURCE_STATIC_READY_NATIVE0_P1_HISTORICAL_FILLED_OWNERSHIP_REPAIR",
+  "owner": "ROOT/phase_closure_audit/win-naji SAMEPR20",
+  "claim_sha256": "39903a8a5617c62b74f887c1b665f173dda22ba848bbd2ab01f61883ee1d55d2",
+  "source_pins": {
+    "src/trader/store/repos/execution.py": "9a3a6d9cc428cd8161ade66d3838bf72c00a079e21e22925b4b20d99e42d5e0a",
+    "src/trader/sys/service/trade_wiring.py": "0b4b50ab5fa997d3f31214871064be7f6d328eac1cb92f56975a338aba24416d",
+    "tests/unit/execution/test_ownership_supplier.py": "8c0462f41e8cbd8e6f8d9d49277d37b2e960b5df697244b82153701aeba7d540"
+  },
+  "source_changed_only_owned3": [
+    "src/trader/store/repos/execution.py",
+    "src/trader/sys/service/trade_wiring.py",
+    "tests/unit/execution/test_ownership_supplier.py"
+  ],
+  "old_original10execution_functions_AST_held": true,
+  "changed_existing_Store_function": [
+    "IntentRepository.ownership_snapshot"
+  ],
+  "all_other_Store_function_AST_held": true,
+  "changed_existing_service_function": [
+    "_owners"
+  ],
+  "all_other_service_functions_including_StoreOccupied_class_AST_held": true,
+  "original13testdefinitions_and_all_original_helpers_AST_held": true,
+  "new_test_definitions": 3,
+  "new_test_cases": 8,
+  "total_first_native_supplier_cases": 28,
+  "native_runs": 0,
+  "reserved_request": false,
+  "strict_provenance": "Same FULL realStore read; Audit.verify completechain +strict PositionRow JSON/after/effect/key parity. Retainpastflat row+auditseq evenwhenlatestpositionoverwritten. CurrentOrder/Tradeauditsequences boundinsamesnapshot. NoSQLwrite/ledgerclear/reconciliation/authority reconstructed.",
+  "ignore_history_only": "FullyCLOSEDpositivecompleteqty+ENTRYlineage+realpastflatAFTERcurrentTrade/Orderauditseq; missing/currentrowabsent/future/stale/nonflat/working/unknown/unfilled/conflicts/unexplainedfill donotbecomeempty. Nativefilledreservationonlyterminalpending/noconflict/unfilled0/exactbinding+quantity; retainsfullledgerbytes.",
+  "regression_boundary": "Actual_ownership_refusal usedbyIntentIntake._decide; testsassertonlythisownershipguard, notRiskGate/Engine/tradingadmission. ConsecutiveMANUALclosed\u2192AIopen\u2192AIclosed\u2192newMANUAL usesactualauditedrowhistory, nooriginIDguess.",
+  "old041f_packet": "PreservedUNRUN_ROOT_SOURCE_REVIEW_REFUSAL; neverissuednative-release/neverlaunched.",
+  "static_checks": {
+    "ruff_check": "static-r1.json entry0 PASS; formatterlaterwhitespaceonly",
+    "format_check": "static-r2.json entry1 PASS3",
+    "mypy": "static-r2.json entry2 PASS3",
+    "prior_refusals": "static-first.json twoNEWtestcompositeassertions; static-r1 formatEOL aftersplitting; bothpreserved/noNative"
+  },
+  "remaining": "Commitactualsource+HANDOFF; immutableGitfreeze/newAST/sourceinput+controllerRootreviewrelease beforefirstA38=28+10architecture/B28. OldA/B31/diag35samples/finite14/ARMtimeoutsheld; noRiskpatch/ARM/fullreplay."
+}

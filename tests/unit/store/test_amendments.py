@@ -14,13 +14,14 @@ from trader.store.journal_db import DbJournal
 from trader.store.migrate import paper_database_settings
 from trader.store.repos import amendments
 from trader.store.repos.amendments import AmendmentRepository
-from trader.store.repos.base import Repository, insert_pending, load_row
+from trader.store.repos.base import effect_hash, insert_pending, load_row
 from trader.store.repos.models import OrderRow, Record
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import plain_object
 from trader_domain.venue_models import AmendRequest, VenueScope
 from trader_domain.venues import InstrumentKey
 
@@ -40,9 +41,23 @@ def observed(owner: WriterThread, **changes: object) -> OrderRow:
         },
         strict=True,
     )
-    return Repository(owner, AuditContext("SYSTEM", "synthetic.observation", RiskBook.LIVE)).insert(
-        row, event_kind=None
-    )
+    # Order rows keep their own writers; the generic Repository refuses them. This synthetic
+    # observation uses the same audited ROW_INSERT shape through the native row primitive.
+    context = AuditContext("SYSTEM", "synthetic.observation", RiskBook.LIVE)
+    payload = {
+        "table": "order",
+        "key": (row.client_id,),
+        "after": plain_object(row),
+        "effect_hash": effect_hash(row),
+    }
+
+    def write(writer: WriterConnection) -> None:
+        with writer.transaction():
+            audit = AuditLog(writer, owner.clock).append_pending("ROW_INSERT", payload, context)
+            insert_pending(writer, row, audit.sequence)
+
+    owner.call(write)
+    return row
 
 
 def change(row: OrderRow, **updates: object) -> AmendRequest:

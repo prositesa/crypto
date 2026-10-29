@@ -1,0 +1,171 @@
+{
+  "status": "OWN2_STATIC_GREEN_DEPENDENCY_RED",
+  "native": 0,
+  "source_imports": 0,
+  "product_scope": "2 NEWpaths only underRootpublishedclaim911a8595",
+  "records": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/paper/test_gap_matching.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir=nul",
+        "src/trader_domain/venue_gap.py",
+        "tests/unit/paper/test_gap_matching.py"
+      ],
+      "exit": 1,
+      "stdout": "src\\trader_domain\\venue_core.py:733: error: Left operand of \"or\" is always false  [redundant-expr]\r\nsrc\\trader_domain\\venue_core.py:1239: error: Left operand of \"or\" is always false  [redundant-expr]\r\nsrc\\trader_domain\\paper_ports.py:145: error: Statement is unreachable  [unreachable]\r\nsrc\\trader_domain\\paper_ports.py:227: error: Right operand of \"or\" is never evaluated  [unreachable]\r\nsrc\\trader_domain\\paper_ports.py:231: error: Statement is unreachable  [unreachable]\r\nFound 5 errors in 2 files (checked 2 source files)\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_ruff_reused": "actualc4ef5fcheck0 onunchangedbytes; subsequentbyteformatterconfirmedidentical",
+  "format_checks": "actualf0f322bytesstdincheck0BOTH; sourcebytesunchanged; earliertexttransportCRLFcheck1preservednotanativefailure",
+  "paths": {
+    "src/trader_domain/venue_gap.py": {
+      "sha256": "8cf90564b2f2cc89c7b10efa4af26a91eae205f99e5a9c934422064fc3c60413",
+      "lines": 419,
+      "tests": [],
+      "cases": 0,
+      "AST": "PASS",
+      "reserved_request": "ABSENT"
+    },
+    "tests/unit/paper/test_gap_matching.py": {
+      "sha256": "0de540e89a499d237cf0045921800e0b37f8e7678284bef6d722b34964cf2720",
+      "lines": 548,
+      "tests": [
+        {
+          "name": "test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book",
+          "cases": 1
+        },
+        {
+          "name": "test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first",
+          "cases": 1
+        },
+        {
+          "name": "test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar",
+          "cases": 1
+        },
+        {
+          "name": "test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book",
+          "cases": 1
+        },
+        {
+          "name": "test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first",
+          "cases": 2
+        },
+        {
+          "name": "test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases",
+          "cases": 1
+        },
+        {
+          "name": "test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book",
+          "cases": 1
+        },
+        {
+          "name": "test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order",
+          "cases": 1
+        },
+        {
+          "name": "test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill",
+          "cases": 1
+        },
+        {
+          "name": "test_original_order_readiness_is_respected_inside_the_source_bar",
+          "cases": 1
+        },
+        {
+          "name": "test_child_latency_is_not_collapsed_to_bar_open",
+          "cases": 1
+        },
+        {
+          "name": "test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes",
+          "cases": 1
+        },
+        {
+          "name": "test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math",
+          "cases": 1
+        },
+        {
+          "name": "test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable",
+          "cases": 2
+        },
+        {
+          "name": "test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot",
+          "cases": 1
+        },
+        {
+          "name": "test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock",
+          "cases": 1
+        },
+        {
+          "name": "test_unclosed_future_history_cannot_be_used_as_observed_source",
+          "cases": 1
+        },
+        {
+          "name": "test_nonpaper_book_is_refused_before_gap_matching",
+          "cases": 1
+        },
+        {
+          "name": "test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark",
+          "cases": 2
+        },
+        {
+          "name": "test_detached_result_preserves_the_original_fill_type_and_native_provenance",
+          "cases": 1
+        },
+        {
+          "name": "test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing",
+          "cases": 1
+        },
+        {
+          "name": "test_price_protect_still_refuses_an_actual_mark_contract_divergence",
+          "cases": 1
+        },
+        {
+          "name": "test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume",
+          "cases": 1
+        },
+        {
+          "name": "test_short_position_takes_its_adverse_high_stop_before_the_favorable_low",
+          "cases": 1
+        }
+      ],
+      "cases": 27,
+      "AST": "PASS",
+      "reserved_request": "ABSENT"
+    }
+  },
+  "dependency_pins": {
+    "src/trader_domain/venue_core.py": "71b2ba2251761abb0fbac3d6e63ac07cc76d32e3e8bbc7f32fe07e27445c6804",
+    "src/trader_domain/paper_ports.py": "61833a2cdb0a5488bce4561cdb2e88e6f2cf2555289cafdff2c08dbe60d9afba",
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+    "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "prior_static_evidence_sha256": "0a8d2dc1f1d20419a0ce3ae17a57d438bd3ea9840c9290e5ac31ab8cceb8d33d",
+  "scope_limits": [
+    "FMreport unavailable dd27536b",
+    "REQUESTED_WHOLE_BARS_ONLY plus actual_processed_cut_ns; no partialprefixcoverage",
+    "funding suppliedalignedprints only; intrabarambiguity refused",
+    "no historicalfinancialFX/S9 publication or readinessauthority",
+    "ordinaryfills sharecontractvolumebudget; originalforcedsyntheticliquidation retainsnativecomputedboundary/no capturedvolumeclaim"
+  ]
+}

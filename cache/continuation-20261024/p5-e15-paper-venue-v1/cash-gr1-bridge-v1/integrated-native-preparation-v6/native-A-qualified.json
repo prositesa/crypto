@@ -1,0 +1,37 @@
+{
+  "leg": "A",
+  "source_head": "78cc880528bad0ffae06383e46334fe2d1978bc2",
+  "source_files": 1739,
+  "ZIP": "7ae3326471db75841256c3675ec4034dc8874cc3c7db63817e9dc0e038cacd85",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_full_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "process_exit": 0,
+  "actual_passed": 2,
+  "outcomes": {
+    "passed": 2
+  },
+  "problems": [],
+  "source_archive_controls_before_after_held": true,
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-GENESIS-STREAM-REPAIR-SOURCE-20261029\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E15-PUBLIC-GENESIS-FAILED2-A-20261029",
+    "--",
+    "-c",
+    "pyproject.toml",
+    "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen"
+  ],
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-GENESIS-STREAM-REPAIR-SOURCE-20261029\\source\\.cache\\linux-gate\\P5-E15-PUBLIC-GENESIS-FAILED2-A-20261029\\run-0001\\summary.json",
+  "summary_sha256": "dab585caef42397aa862552543c6d487a702529a94cec03501db39dcbc2e61cd",
+  "raw_sha256": "c8d7eb66eb1e99a5df27004a4d93fd0d743da54b5733bcd38074a4dac3da8099",
+  "whole_E15_or_native_PAPER_financial_restored": false
+}

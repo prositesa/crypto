@@ -1,0 +1,339 @@
+--- pristine
++++ NEW-APK-01-FIXED-LABEL
+@@ -12,7 +12,7 @@
+ from trader_safebox.vault.errors import KeyMismatchError
+ from trader_safebox.vault.keys import GeneratedKey, KeyAlgorithm, KeyManager, SigningKey
+ 
+-_LABEL = "approval"
++_LABEL = "approval_other"
+ _REFUSED = "approval key refused"
+ _NO_EXPORT = "approval key producer cannot be copied or pickled"
+ 
+
+--- pristine
++++ NEW-APK-02-CREATE-ED25519
+@@ -29,7 +29,7 @@
+ 
+     def create(self) -> GeneratedKey:
+         """Explicitly create the fixed pair once; propagate existing/uncertain/CAS refusal."""
+-        return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        return self._manager.generate(_LABEL, KeyAlgorithm.RSA_2048)
+ 
+     def _signer(self) -> SigningKey:
+         key = self._manager.signer(_LABEL)
+
+--- pristine
++++ NEW-APK-03-CREATE-ACTIVE
+@@ -29,7 +29,7 @@
+ 
+     def create(self) -> GeneratedKey:
+         """Explicitly create the fixed pair once; propagate existing/uncertain/CAS refusal."""
+-        return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        return self._manager.generate(_LABEL, KeyAlgorithm.ED25519, staged=True)
+ 
+     def _signer(self) -> SigningKey:
+         key = self._manager.signer(_LABEL)
+
+--- pristine
++++ NEW-APK-04-IMPLICIT-RECOVERY
+@@ -9,7 +9,7 @@
+ 
+ from typing import NoReturn
+ 
+-from trader_safebox.vault.errors import KeyMismatchError
++from trader_safebox.vault.errors import KeyMismatchError, VaultError
+ from trader_safebox.vault.keys import GeneratedKey, KeyAlgorithm, KeyManager, SigningKey
+ 
+ _LABEL = "approval"
+@@ -32,7 +32,11 @@
+         return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
+ 
+     def _signer(self) -> SigningKey:
+-        key = self._manager.signer(_LABEL)
++        try:
++            key = self._manager.signer(_LABEL)
++        except VaultError:
++            self.create()
++            key = self._manager.signer(_LABEL)
+         accepted = False
+         try:
+             if key.algorithm is not KeyAlgorithm.ED25519:
+
+--- pristine
++++ NEW-APK-05-EXISTING-REPLACEMENT
+@@ -9,7 +9,7 @@
+ 
+ from typing import NoReturn
+ 
+-from trader_safebox.vault.errors import KeyMismatchError
++from trader_safebox.vault.errors import KeyMismatchError, KeyExistsError
+ from trader_safebox.vault.keys import GeneratedKey, KeyAlgorithm, KeyManager, SigningKey
+ 
+ _LABEL = "approval"
+@@ -28,8 +28,11 @@
+         self._manager = manager
+ 
+     def create(self) -> GeneratedKey:
+-        """Explicitly create the fixed pair once; propagate existing/uncertain/CAS refusal."""
+-        return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        try:
++            return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        except KeyExistsError:
++            candidate = self._manager.generate(_LABEL, KeyAlgorithm.ED25519, staged=True)
++            return self._manager.activate_next(_LABEL, expected_generation=candidate.generation)
+ 
+     def _signer(self) -> SigningKey:
+         key = self._manager.signer(_LABEL)
+
+--- pristine
++++ NEW-APK-06-CAS-RETRY
+@@ -9,7 +9,7 @@
+ 
+ from typing import NoReturn
+ 
+-from trader_safebox.vault.errors import KeyMismatchError
++from trader_safebox.vault.errors import KeyMismatchError, VaultGenerationChangedError
+ from trader_safebox.vault.keys import GeneratedKey, KeyAlgorithm, KeyManager, SigningKey
+ 
+ _LABEL = "approval"
+@@ -28,8 +28,10 @@
+         self._manager = manager
+ 
+     def create(self) -> GeneratedKey:
+-        """Explicitly create the fixed pair once; propagate existing/uncertain/CAS refusal."""
+-        return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        try:
++            return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        except VaultGenerationChangedError:
++            return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
+ 
+     def _signer(self) -> SigningKey:
+         key = self._manager.signer(_LABEL)
+
+--- pristine
++++ NEW-APK-07-UNCERTAIN-RETRY
+@@ -9,7 +9,7 @@
+ 
+ from typing import NoReturn
+ 
+-from trader_safebox.vault.errors import KeyMismatchError
++from trader_safebox.vault.errors import KeyMismatchError, VaultCommitUncertainError
+ from trader_safebox.vault.keys import GeneratedKey, KeyAlgorithm, KeyManager, SigningKey
+ 
+ _LABEL = "approval"
+@@ -28,8 +28,10 @@
+         self._manager = manager
+ 
+     def create(self) -> GeneratedKey:
+-        """Explicitly create the fixed pair once; propagate existing/uncertain/CAS refusal."""
+-        return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        try:
++            return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
++        except VaultCommitUncertainError:
++            return self._manager.generate(_LABEL, KeyAlgorithm.ED25519)
+ 
+     def _signer(self) -> SigningKey:
+         key = self._manager.signer(_LABEL)
+
+--- pristine
++++ NEW-APK-08-REAL-PAIR-READ
+@@ -44,18 +44,7 @@
+                 key.close()
+ 
+     def public_key(self) -> GeneratedKey:
+-        """Read a real private/public pair and bind the separately read public identity."""
+-        key = self._signer()
+-        try:
+-            public = self._manager.public_key(_LABEL)
+-            if (
+-                public.algorithm is not KeyAlgorithm.ED25519
+-                or public.fingerprint_sha256 != key.fingerprint_sha256
+-            ):
+-                raise KeyMismatchError(_REFUSED)
+-            return public
+-        finally:
+-            key.close()
++        return self._manager.public_key(_LABEL)
+ 
+     def sign(self, canonical: bytes) -> bytes:
+         """Sign caller-owned canonical bytes; the caller supplies its authorization policy."""
+
+--- pristine
++++ NEW-APK-09-ROLE-ALGORITHM
+@@ -35,8 +35,6 @@
+         key = self._manager.signer(_LABEL)
+         accepted = False
+         try:
+-            if key.algorithm is not KeyAlgorithm.ED25519:
+-                raise KeyMismatchError(_REFUSED)
+             accepted = True
+             return key
+         finally:
+
+--- pristine
++++ NEW-APK-10-PUBLIC-IDENTITY-BINDING
+@@ -50,7 +50,6 @@
+             public = self._manager.public_key(_LABEL)
+             if (
+                 public.algorithm is not KeyAlgorithm.ED25519
+-                or public.fingerprint_sha256 != key.fingerprint_sha256
+             ):
+                 raise KeyMismatchError(_REFUSED)
+             return public
+
+--- pristine
++++ NEW-APK-11-EXACT-MESSAGE
+@@ -63,7 +63,7 @@
+             raise KeyMismatchError(_REFUSED)
+         key = self._signer()
+         try:
+-            return key.sign(canonical)
++            return key.sign(b"PUBLIC-SUBSTITUTE")
+         finally:
+             key.close()
+ 
+
+--- pristine
++++ NEW-APK-12-SIGN-CLOSE
+@@ -65,7 +65,7 @@
+         try:
+             return key.sign(canonical)
+         finally:
+-            key.close()
++            pass
+ 
+     def __repr__(self) -> str:
+         return "***"
+
+--- pristine
++++ NEW-APK-13-EXCEPTION-CLOSE
+@@ -58,14 +58,12 @@
+             key.close()
+ 
+     def sign(self, canonical: bytes) -> bytes:
+-        """Sign caller-owned canonical bytes; the caller supplies its authorization policy."""
+         if type(canonical) is not bytes:
+             raise KeyMismatchError(_REFUSED)
+         key = self._signer()
+-        try:
+-            return key.sign(canonical)
+-        finally:
+-            key.close()
++        result = key.sign(canonical)
++        key.close()
++        return result
+ 
+     def __repr__(self) -> str:
+         return "***"
+
+--- pristine
++++ NEW-APK-14-PUBLIC_KEY-CLOSE
+@@ -55,7 +55,7 @@
+                 raise KeyMismatchError(_REFUSED)
+             return public
+         finally:
+-            key.close()
++            pass
+ 
+     def sign(self, canonical: bytes) -> bytes:
+         """Sign caller-owned canonical bytes; the caller supplies its authorization policy."""
+
+--- pristine
++++ NEW-APK-15-REFUSED-ROLE-CLOSE
+@@ -41,7 +41,7 @@
+             return key
+         finally:
+             if not accepted:
+-                key.close()
++                pass
+ 
+     def public_key(self) -> GeneratedKey:
+         """Read a real private/public pair and bind the separately read public identity."""
+
+--- pristine
++++ NEW-APK-16-COPY-REFUSED
+@@ -78,7 +78,7 @@
+         return "***"
+ 
+     def __copy__(self) -> NoReturn:
+-        raise TypeError(_NO_EXPORT)
++        return self
+ 
+     def __deepcopy__(self, memo: dict[int, object]) -> NoReturn:
+         del memo
+
+--- pristine
++++ NEW-APK-17-DEEPCOPY-REFUSED
+@@ -81,8 +81,7 @@
+         raise TypeError(_NO_EXPORT)
+ 
+     def __deepcopy__(self, memo: dict[int, object]) -> NoReturn:
+-        del memo
+-        raise TypeError(_NO_EXPORT)
++        return self
+ 
+     def __reduce__(self) -> NoReturn:
+         raise TypeError(_NO_EXPORT)
+
+--- pristine
++++ NEW-APK-18-REPR-NO-EXPORT
+@@ -68,7 +68,11 @@
+             key.close()
+ 
+     def __repr__(self) -> str:
+-        return "***"
++        key = self._manager.signer(_LABEL)
++        try:
++            return key._private.reveal().hex()
++        finally:
++            key.close()
+ 
+     def __str__(self) -> str:
+         return "***"
+
+--- pristine
++++ NEW-APK-19-STR-NO-EXPORT
+@@ -71,7 +71,11 @@
+         return "***"
+ 
+     def __str__(self) -> str:
+-        return "***"
++        key = self._manager.signer(_LABEL)
++        try:
++            return key._private.reveal().hex()
++        finally:
++            key.close()
+ 
+     def __format__(self, format_spec: str) -> str:
+         del format_spec
+
+--- pristine
++++ NEW-APK-20-FORMAT-NO-EXPORT
+@@ -74,8 +74,11 @@
+         return "***"
+ 
+     def __format__(self, format_spec: str) -> str:
+-        del format_spec
+-        return "***"
++        key = self._manager.signer(_LABEL)
++        try:
++            return key._private.reveal().hex()
++        finally:
++            key.close()
+ 
+     def __copy__(self) -> NoReturn:
+         raise TypeError(_NO_EXPORT)
+
+--- pristine
++++ NEW-APK-21-PICKLE-NO-EXPORT
+@@ -88,5 +88,8 @@
+         raise TypeError(_NO_EXPORT)
+ 
+     def __reduce_ex__(self, protocol: object) -> NoReturn:
+-        del protocol
+-        raise TypeError(_NO_EXPORT)
++        key = self._manager.signer(_LABEL)
++        try:
++            return (bytes, (key._private.reveal(),))
++        finally:
++            key.close()

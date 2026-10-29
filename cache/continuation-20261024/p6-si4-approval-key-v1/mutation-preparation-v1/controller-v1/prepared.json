@@ -1,0 +1,88 @@
+{
+  "status": "PREPARED_APPROVAL_KEY_FINITE21_ROOT_INTEGRATED_REVIEW_RELEASE_PENDING",
+  "source_head": "64bb257d3ea32d244e86a3f21a1dc8c16d234d9c",
+  "source_files": 1560,
+  "source_zip_sha256": "5ebec03c97509971a09b3981c4818e92769bab303cd8a6c583262ca4262332f4",
+  "source_manifest_sha256": "d8b05e923fe6e8926f2141a0462fe5d28a9fe6be91a06d70563b100955ad1592",
+  "catalog_sha256": "97c776c347e3f8c0fc98f18b62402a0b0998c2131dd9e2352d5324940e80d7ad",
+  "bundle": {
+    "controller.py": "a6a5a2e301c402475afee2b8c42bfb1db27f2003594cb86c7694dc01dfe2deb4",
+    "common.py": "4714ecac9edf167b3f70d4b92a44d2a462a3d50f95ce2546a5c965a3426e3d59",
+    "observer.py": "9abc7e81dd7cba2da6f63f6c0b9146082b18ea366715b98496cd39bd6fa7dd50",
+    "catalog.json": "97c776c347e3f8c0fc98f18b62402a0b0998c2131dd9e2352d5324940e80d7ad",
+    "policy.json": "6385099a6156c3c6c064aa8e2bf949b63705e36f9a6cf4545272f41ebbd75406",
+    "baseline.json": "1b34fdb94853b6cc6948cd6603998ef9861b5abece47c897b83b60a87d30e709"
+  },
+  "bundle_sha256": "3b876dfed23af3694f3b5a0eba4d46a937a3bf5c3c29ee2546f8ca3fbc9efcc2",
+  "baseline": {
+    "baseline_sha256": "1b34fdb94853b6cc6948cd6603998ef9861b5abece47c897b83b60a87d30e709",
+    "entry_count": 17,
+    "actual_focused_each": {
+      "A": 21,
+      "B": 21,
+      "ARM": 21
+    },
+    "distinct_component": 17,
+    "affected_registration": 4,
+    "source_head": "64bb257d3ea32d244e86a3f21a1dc8c16d234d9c",
+    "independent_source_review_sha256": "4b728cb0a5441dc7d812b816ecd9b40a26ff30d3c1ec47df68d7f9549e9f9cd0",
+    "current_answers_append_qualification_sha256": "090655fc08bba1b078bec5c87850c7afc2c61541bced64920f1affa5a28fe25a",
+    "full_gate_pending_root_queue": true
+  },
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "candidate_count": 21,
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "expected_mutant_trials": 42,
+  "expected_union_controls": 4,
+  "expected_pytest_trials": 46,
+  "selectors": [
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+  ],
+  "native_trials": 0,
+  "all_whole_SI4_obligations_closed": false,
+  "source_review_sha256": "4b728cb0a5441dc7d812b816ecd9b40a26ff30d3c1ec47df68d7f9549e9f9cd0",
+  "known_limits": "Only fixed approval producer; no upstream signer/vault/mutation replay and no CA/backup/activation/trust policy",
+  "equivalent_not_counted": [
+    {
+      "fault": "Remove early canonical bytes type check",
+      "reason": "Frozen SigningKey.sign repeats exact bytes validation; no independent material bypass."
+    },
+    {
+      "fault": "Remove public.algorithm check alone while opened Ed signer and actual fingerprint binding remain",
+      "reason": "Native public-record loader and matching SPKI fingerprint hold the same algorithm; redundant standalone fault."
+    },
+    {
+      "fault": "Remove __reduce__ alone while __reduce_ex__ remains refusing",
+      "reason": "Ordinary pickle chooses __reduce_ex__; no separate kill credit for equivalent nonexecuted path."
+    },
+    {
+      "fault": "Mutate KeyManager/FileVault/SDK primitives or their CAS/private-pair checks",
+      "reason": "Upstream frozen goal/source and accepted evidence reused; not this producer source obligation."
+    }
+  ]
+}

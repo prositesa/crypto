@@ -1,0 +1,57 @@
+{
+  "source_head": "64bb257d3ea32d244e86a3f21a1dc8c16d234d9c",
+  "source_files": 1560,
+  "source_zip_sha256": "5ebec03c97509971a09b3981c4818e92769bab303cd8a6c583262ca4262332f4",
+  "source_manifest_sha256": "d8b05e923fe6e8926f2141a0462fe5d28a9fe6be91a06d70563b100955ad1592",
+  "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SI4-APPROVAL-KEY-SOURCE-20261029",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "rounds": [
+    "A",
+    "B"
+  ],
+  "candidate_count": 21,
+  "expected_trials": 46,
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "consumed_SOURCE_controls": [
+    "scripts/linux_gate.py",
+    "src/trader_domain/clock.py",
+    "scripts/linux_uid_peer_fixture.py"
+  ],
+  "union_ids": [
+    "tests/safebox/vault/test_approval_keys.py::test_explicit_create_persists_fixed_ed25519_identity_across_reopen",
+    "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[read]",
+    "tests/safebox/vault/test_approval_keys.py::test_missing_identity_read_or_sign_never_generates[sign]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[both]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_existing_or_partial_identity_refuses_create_without_overwrite[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[private]",
+    "tests/safebox/vault/test_approval_keys.py::test_partial_identity_read_and_sign_refuse_without_regeneration[meta]",
+    "tests/safebox/vault/test_approval_keys.py::test_corrupt_identity_is_refused_without_repair_or_regeneration",
+    "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+    "tests/safebox/vault/test_approval_keys.py::test_create_cas_race_never_retries_or_publishes_an_approval_pair",
+    "tests/safebox/vault/test_approval_keys.py::test_uncertain_publication_is_not_retried_or_compensating_deleted",
+    "tests/safebox/vault/test_approval_keys.py::test_public_identity_race_is_bound_to_the_actual_opened_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_successful_read_and_sign_wipe_each_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_signing_interruption_still_wipes_actual_borrowed_signer",
+    "tests/safebox/vault/test_approval_keys.py::test_rendering_copy_and_pickle_never_export_public_fixture_material"
+  ],
+  "source_review_sha256": "4b728cb0a5441dc7d812b816ecd9b40a26ff30d3c1ec47df68d7f9549e9f9cd0",
+  "current_answers_append_qualification_sha256": "090655fc08bba1b078bec5c87850c7afc2c61541bced64920f1affa5a28fe25a",
+  "native_policy": "Unchanged original frozen gate.leg_spec A/B, same image/profile/limits/scheduler/argv/UID bootstrap. Only exact pytest selectors and read-only finite-control/archive/release mounts plus evidence mount. Permanent pytest UID/GID1000/groups empty verified.",
+  "source_policy": "Accepted finite fast policy: full unused SOURCE endpoints; actual consumed SOURCE controls and exact target pins before gate import/edit and each trial. Full executed mirror/WORK files/types/dirs, captured ZIP/allmembers, six controls/release exact before/after and finally restores every trial. Unused mirror transient scan detection is endpoints-only, not claimed identical to old full per-trial mirror policy.",
+  "semantic_exception_allowlist": [],
+  "collection_fixture_error_credit": false,
+  "phase_scope": "Bounded fixed durable approval-key producer only. No trust/schema/approval authority/activation/CA/backup/network. Full SI4/P6 and actual main integration/full gate/merge remain pending Root queue."
+}

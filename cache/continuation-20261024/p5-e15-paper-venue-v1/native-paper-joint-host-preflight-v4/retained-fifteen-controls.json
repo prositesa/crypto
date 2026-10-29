@@ -1,0 +1,106 @@
+{
+  "status": "RETAINED15_FULL_FUNCTION_CONTROLS_NO_NATIVE_OR_PHASE_ACCEPTANCE",
+  "source_qualified_from": [
+    "v2",
+    "v3",
+    "v4"
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "2"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "0"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "4"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "True"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "'3'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'context'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'release'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'record'"
+      },
+      "status": "PASS"
+    }
+  ],
+  "rule": "Do not replay except a concrete changed dependency invalidates their inputs; pending-helper-only delta does not affect these fifteen."
+}

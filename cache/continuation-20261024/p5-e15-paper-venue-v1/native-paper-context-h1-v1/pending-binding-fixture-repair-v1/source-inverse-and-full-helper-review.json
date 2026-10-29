@@ -1,0 +1,22 @@
+{
+  "status": "ONE_HELPER_ARGUMENT_REPAIR_SOURCE_ONLY",
+  "before_sha256": "35a04ee84a7891fed22034851007158079645f5ae0780fd98fd2492616551bab",
+  "after_sha256": "b86ec22ed052d44bb6fb44a2ac9e05c4f7d9a6e965ba64eba6567cfad8aeb3ed",
+  "cause": "OrderBinding third field is original program trade_ref, not native exchange order_id; _same_identity requires equality to original spec, including NEW None",
+  "exact_delta": "OrderBinding arg3 accepted.order_id -> spec.original.trade_ref",
+  "all11_test_bodies_params_assertions_20cases_held": true,
+  "full_module_inverse_exact": true,
+  "native_OrderRequest_accept_client_id_state_transition_and_financial_inputs_AST_held": true,
+  "reviewed_remaining_setup": {
+    "partial": "actualCorefill0.5/publicapply_fill; fullretained1,pending0.5 same binding",
+    "unknown": "publicmark_unknown retains whole hold and exact original phase",
+    "foreign": "context reservation_idNone produces no matched settlement; native debit retained",
+    "epoch": "actualclock advance/core.advance; explicit current financial FX/funding facts satisfy existing samecut timestamp contract",
+    "owner": "existing original public Memory commit/receipt/context indexes+publicDispatch; no invented native publisher",
+    "corruption": "original ambiguous settlement payload remains, first existing boundary must refuse"
+  },
+  "retained15pass_qualification": "changed helper is not referenced by retained Basic4 or first four passing new context test groups (canonical,legacy,dispatcher,externalanchors); all their definitions and callees retained",
+  "product_edits": 0,
+  "functional": 0,
+  "native": 0
+}

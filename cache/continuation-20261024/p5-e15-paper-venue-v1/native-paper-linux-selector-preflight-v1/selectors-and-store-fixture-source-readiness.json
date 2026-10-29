@@ -1,0 +1,449 @@
+{
+  "status": "AST37_SOURCE_ONLY_PRE_NATIVE_NO_EXECUTION_RELEASE",
+  "source_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO",
+  "frozen": false,
+  "selected_files": [
+    {
+      "path": "tests/unit/risk/test_paper_native_inputs.py",
+      "sha256": "fd8daf42d7944d2b9cab5807e860f2081a6ba25bf83545dc635d28ace387e88f",
+      "selected_functions": 5,
+      "literal_cases": 5,
+      "tests": [
+        {
+          "selector": "tests/unit/risk/test_paper_native_inputs.py::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+          "line": 291,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_inputs.py::test_original_calculation_and_independent_verify_use_native_originals",
+          "line": 312,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_inputs.py::test_native_source_and_other_book_or_changed_account_are_refused",
+          "line": 319,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_inputs.py::test_cash_import_edge_preserves_strict_text_and_json_schema",
+          "line": 331,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_inputs.py::test_actual_reader_captures_one_native_full_store_cut",
+          "line": 349,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [
+            "tmp_path",
+            "monkeypatch"
+          ],
+          "other_decorators": []
+        }
+      ],
+      "local_fixtures": {}
+    },
+    {
+      "path": "tests/unit/risk/test_paper_native_context.py",
+      "sha256": "35a04ee84a7891fed22034851007158079645f5ae0780fd98fd2492616551bab",
+      "selected_functions": 11,
+      "literal_cases": 20,
+      "tests": [
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+          "line": 306,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_direct_legacy_readers_and_captures_refuse_native_data",
+          "line": 383,
+          "case_count": 2,
+          "literal_parameters": [
+            {
+              "version": "1"
+            },
+            {
+              "version": "2"
+            }
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+          "line": 426,
+          "case_count": 5,
+          "literal_parameters": [
+            {
+              "version": "0"
+            },
+            {
+              "version": "1"
+            },
+            {
+              "version": "4"
+            },
+            {
+              "version": "True"
+            },
+            {
+              "version": "'3'"
+            }
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+          "line": 439,
+          "case_count": 3,
+          "literal_parameters": [
+            {
+              "anchor": "'context'"
+            },
+            {
+              "anchor": "'release'"
+            },
+            {
+              "anchor": "'record'"
+            }
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+          "line": 453,
+          "case_count": 3,
+          "literal_parameters": [
+            {
+              "mode": "'pending'"
+            },
+            {
+              "mode": "'partial'"
+            },
+            {
+              "mode": "'unknown'"
+            }
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_foreign_native_order_remains_charged_without_any_h1_addback",
+          "line": 483,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_h1_overlap_refuses_changed_original_ledger_and_keeps_other_pool_debit",
+          "line": 498,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_valid_later_cut_rederives_h_without_lowering_original_requirement",
+          "line": 516,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_v3_positive_cannot_publish_without_native_paper_owner_or_mutate_memory",
+          "line": 534,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish",
+          "line": 571,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_context.py::test_ambiguous_native_pending_settlement_refuses_at_first_original_boundary",
+          "line": 675,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        }
+      ],
+      "local_fixtures": {}
+    },
+    {
+      "path": "tests/unit/risk/test_paper_native_boundaries.py",
+      "sha256": "fff9e2eaf852aa354fc28ebefaa37e413be9bfaf90ab0e2ee0c31bdff4860caa",
+      "selected_functions": 7,
+      "literal_cases": 7,
+      "tests": [
+        {
+          "selector": "tests/unit/risk/test_paper_native_boundaries.py::test_priced_inverse_pending_preserves_exact403_available_cash_and_working_identity",
+          "line": 347,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_boundaries.py::test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3",
+          "line": 407,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_boundaries.py::test_original_flow_retains_nonterminating_nav_without_scalar_proxy_in_gr1_and_v3",
+          "line": 465,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_boundaries.py::test_original_healthy_negative_collateral_and_complete_position_survive_native_v3",
+          "line": 496,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_boundaries.py::test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced",
+          "line": 536,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_boundaries.py::test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference",
+          "line": 606,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [
+            "monkeypatch"
+          ],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_boundaries.py::test_unpriced_native_market_refusal_is_limited_to_actual_calculation_scope",
+          "line": 675,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        }
+      ],
+      "local_fixtures": {}
+    },
+    {
+      "path": "tests/unit/risk/test_paper_native_engine_context.py",
+      "sha256": "5e7d6cbfd08f3cb5b18cdda9d0537de01879ddfbb2662f1f076c24637f1b2382",
+      "selected_functions": 2,
+      "literal_cases": 3,
+      "tests": [
+        {
+          "selector": "tests/unit/risk/test_paper_native_engine_context.py::test_context_decoder_does_not_extend_live_native_publication",
+          "line": 40,
+          "case_count": 2,
+          "literal_parameters": [
+            {
+              "book": "RiskBook.PAPER"
+            },
+            {
+              "book": "RiskBook.SIMULATION"
+            }
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_paper_native_engine_context.py::test_native_engine_record_and_stage_a_bind_same_cut_without_publication",
+          "line": 185,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [
+            "native_case"
+          ],
+          "other_decorators": []
+        }
+      ],
+      "local_fixtures": {
+        "native_case": {
+          "line": 87,
+          "arguments": [
+            "tmp_path"
+          ],
+          "source": "def native_case(tmp_path: Path) -> EngineCase:\n    \"\"\"Read a committed native cut once; keep the calculation owner unpublished.\"\"\"\n    from tests.unit.paper import DEADLINE  # noqa: PLC0415 - Linux-only Store fixture\n    from tests.unit.paper.test_financial_root import (  # noqa: PLC0415 - Linux-only Store fixture\n        financial_rig,\n    )\n    from tests.unit.risk.test_paper_native_inputs import (  # noqa: PLC0415 - shared case at use\n        paper_native_case,\n    )\n    from trader.risk.paper_financial import (  # noqa: PLC0415 - native reader at fixture use\n        PaperNativeAccountReader,\n    )\n\n    async def capture() -> EngineCase:\n        with financial_rig(tmp_path / \"native-calculation\") as current:\n            await current.r.venue.balances(deadline_ns=DEADLINE)\n            current.r.inputs.publish()\n            await current.r.venue.refresh()\n            source = PaperNativeAccountReader(current.account()).capture().source\n            return paper_native_case(source)\n\n    return asyncio.run(capture())"
+        }
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_r11_context_v2.py",
+      "sha256": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db",
+      "selected_functions": 2,
+      "literal_cases": 2,
+      "tests": [
+        {
+          "selector": "tests/unit/risk/test_r11_context_v2.py::test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline",
+          "line": 119,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        },
+        {
+          "selector": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+          "line": 686,
+          "case_count": 1,
+          "literal_parameters": [
+            {}
+          ],
+          "fixtures": [],
+          "other_decorators": []
+        }
+      ],
+      "local_fixtures": {}
+    }
+  ],
+  "selected_test_functions": 27,
+  "literal_cases": 37,
+  "literal_selectors": [
+    "tests/unit/risk/test_paper_native_inputs.py::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+    "tests/unit/risk/test_paper_native_inputs.py::test_original_calculation_and_independent_verify_use_native_originals",
+    "tests/unit/risk/test_paper_native_inputs.py::test_native_source_and_other_book_or_changed_account_are_refused",
+    "tests/unit/risk/test_paper_native_inputs.py::test_cash_import_edge_preserves_strict_text_and_json_schema",
+    "tests/unit/risk/test_paper_native_inputs.py::test_actual_reader_captures_one_native_full_store_cut",
+    "tests/unit/risk/test_paper_native_context.py::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+    "tests/unit/risk/test_paper_native_context.py::test_direct_legacy_readers_and_captures_refuse_native_data",
+    "tests/unit/risk/test_paper_native_context.py::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+    "tests/unit/risk/test_paper_native_context.py::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+    "tests/unit/risk/test_paper_native_context.py::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+    "tests/unit/risk/test_paper_native_context.py::test_foreign_native_order_remains_charged_without_any_h1_addback",
+    "tests/unit/risk/test_paper_native_context.py::test_h1_overlap_refuses_changed_original_ledger_and_keeps_other_pool_debit",
+    "tests/unit/risk/test_paper_native_context.py::test_valid_later_cut_rederives_h_without_lowering_original_requirement",
+    "tests/unit/risk/test_paper_native_context.py::test_v3_positive_cannot_publish_without_native_paper_owner_or_mutate_memory",
+    "tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish",
+    "tests/unit/risk/test_paper_native_context.py::test_ambiguous_native_pending_settlement_refuses_at_first_original_boundary",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_priced_inverse_pending_preserves_exact403_available_cash_and_working_identity",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_original_flow_retains_nonterminating_nav_without_scalar_proxy_in_gr1_and_v3",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_original_healthy_negative_collateral_and_complete_position_survive_native_v3",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference",
+    "tests/unit/risk/test_paper_native_boundaries.py::test_unpriced_native_market_refusal_is_limited_to_actual_calculation_scope",
+    "tests/unit/risk/test_paper_native_engine_context.py::test_context_decoder_does_not_extend_live_native_publication",
+    "tests/unit/risk/test_paper_native_engine_context.py::test_native_engine_record_and_stage_a_bind_same_cut_without_publication",
+    "tests/unit/risk/test_r11_context_v2.py::test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline",
+    "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes"
+  ],
+  "reserved_request_absent": true,
+  "unresolved_selected_fixtures": [],
+  "fixture_input_pins": {
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/unit/paper/__init__.py": "7b13fa4761ce063b4bdadd0c59bbc692f5bc0dc1d57531c37688db2b21dfe143",
+    "tests/unit/paper/test_financial_root.py": "22a74975c587c13f1659cbe99fa9567e07581f570dcb91314bea31e8291f2efb",
+    "tests/unit/risk/test_collector.py": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+    "tests/unit/risk/gate_support.py": "a34a909ab4076d13ece80f209017659e7dbc8079327cc041bf6a5566456ea151",
+    "tests/unit/risk/test_engine_evaluate.py": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader/risk/inputs.py": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/__init__.py": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/writer_lock.py": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+    "src/trader/store/repos/paper.py": "6f8ec01c5dec9493d0e5f26d5620c343259e0c0218c6f967722ae41ae51b83bf",
+    "src/trader/store/repos/paper_financial.py": "e830b803407e23a71bc17a61be26d75c543ddfd451eb74ededebc6956b79b22a"
+  },
+  "actual_store_review": {
+    "host_substitution": "v3 run_preflight.py skipped actual_reader and supplied pure paper_native_case() to Root native_case argument. It did not execute either real Store setup.",
+    "reader_actual": "test_actual_reader_captures_one_native_full_store_cut -> financial_rig(tmp_path) -> rig -> WriterThread(paper_database_settings) + real PaperRepository. Public venue.balances commits native GENESIS; reader captures actual repo cut. Both collector routes count exactly one financial_cut call with same complete source/accounts/ledger.",
+    "engine_actual": "module-local pytest.fixture native_case(tmp_path) -> financial_rig(tmp_path/native-calculation); public balances, actual Inputs.publish, public venue.refresh, real PaperNativeAccountReader.capture().source -> pure shared paper_native_case(source). Source JSON is detached before WriterThread finally closes; test then original StageA/engine record/V3 calculation with nondurable Memory risk owner, no native ENTRY publication.",
+    "clock_and_input_scope": "Both real fixtures keep actual injected ManualClock/observations; no clock advance, fake UTC or invented probe in this preparation. Shared case retimes only its original flat synthetic risk metadata to actual cut UTC before native projection. Basic collector FixedClock matches that UTC. Complete declared empty PAPER reservation ledger matches fixture nondurable snapshot.",
+    "cleanup": "rig owns WriterThread and closes it in finally; each pytest tmp_path is private. No source editing or deletion needed for setup.",
+    "linux_import_boundary": "financial_rig imports are deliberately local to actual Store function/fixture. Source path WriterThread -> trader.store -> connection -> writer_lock imports real fcntl at line68. No fcntl shim or Windows test imports performed. Parent tests/conftest only profiles/markers, no additional autouse fixture requiring replacement.",
+    "concrete_source_blockers_found": [],
+    "limits": "Source inspection cannot prove SQLite/filesystem readiness, fixture execution, actual approval or PASS. Both real Store paths remain required in original governed Linux; no host result is upgraded."
+  },
+  "reused_host_driver": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-joint-host-preflight-v3\\run_preflight.py",
+    "sha256": "8a464c5d71d2d78411a039d76f255f7688e71e37fcfd7136e4e56d472768283c"
+  },
+  "actions": {
+    "AST_only": true,
+    "test_imports": 0,
+    "static_or_functional_checks": 0,
+    "native_or_Docker_runs": 0,
+    "source_or_git_or_handoff_edits": 0,
+    "archive_freeze": false
+  },
+  "independent_approval_of_own_boundary_tests": false
+}

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from dataclasses import replace
 from decimal import Context, Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -17,10 +18,18 @@ from tests.unit.paper.test_financial_root import (
     financial_rig,
     open_position,
 )
+from tests.unit.risk.test_ceilings import _ceiling, _paper, _steps
 from trader.store.audit_db import AuditLog
 from trader.store.repos.events import Outbox
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import Side
+from trader_domain.paper_cash import (
+    USD,
+    PaperCashAmount,
+    PaperCashError,
+    PaperCashPart,
+    nav_dimensions,
+)
 from trader_domain.paper_financial import (
     FinancialError,
     PaperCashScalarUnavailableError,
@@ -30,6 +39,8 @@ from trader_domain.paper_financial import (
     decode_financial,
     encode_financial,
 )
+from trader_domain.risk_ceilings import PaperAccount, paper_guard_facts
+from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import VenueId
 
@@ -377,3 +388,106 @@ def test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rou
             assert counts(f) == rows
 
     asyncio.run(scenario())
+
+
+def native_cash_component(amount: str, *, unit: str, identity: str) -> PaperCashAmount:
+    dimensions = USD if unit == "USD" else nav_dimensions(VenueId.BINANCE.value)
+    return PaperCashAmount.original(
+        PaperCashPart(
+            component_id=identity,
+            native_amount=D(amount),
+            sign=1,
+            unit=unit,
+            dimensions=dimensions,
+            source_id="PUBLIC-ORIGINAL-" + identity,
+            source_utc_ns=1,
+            prefix_sha256="a" * 64,
+        ),
+        root="b" * 64,
+        utc=1,
+    )
+
+
+def test_paper_exact_ratio_retains_originals_and_refuses_nonterminating_scalar() -> None:
+    numerator = native_cash_component("7", unit="USD", identity="ACTUAL-SEED")
+    denominator = native_cash_component("3", unit="NAV", identity="ACTUAL-UNITS")
+    ratio = numerator.combine(denominator, "DIV", unit="USD/NAV", root="b" * 64, utc=1)
+    assert ratio.fraction() == Fraction(7, 3)
+    assert len(ratio.parts) == 2
+    assert tuple(p.native_amount for p in ratio.parts) == (D(7), D(3))
+    encoded = ratio.model_dump_json().encode("utf-8")
+    assert PaperCashAmount.model_validate_json(encoded, strict=True) == ratio
+    with pytest.raises(
+        PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+    ):
+        ratio.scalar400_exact()
+    assert ratio.projection()["paper_cash_domain"] == "PAPER_EXACT_COMPONENTS_V1"
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "version_bool",
+        "book",
+        "operation",
+        "forward",
+        "unit",
+        "orphan",
+        "zero",
+        "future",
+        "sign_bool",
+        "coefficient401",
+    ],
+)
+def test_exact_cash_graph_refuses_foreign_operations_units_and_original_metadata(
+    fault: str,
+) -> None:
+    left = native_cash_component("7", unit="USD", identity="NUMERATOR")
+    right = native_cash_component("3", unit="NAV", identity="DENOMINATOR")
+    ratio = left.combine(right, "DIV", unit="USD/NAV", root="b" * 64, utc=1)
+    body = json.loads(ratio.model_dump_json())
+    if fault == "version_bool":
+        body["version"] = True
+    elif fault == "book":
+        body["book"] = RiskBook.SIMULATION.value
+    elif fault == "operation":
+        body["nodes"][-1]["kind"] = "EVAL"
+    elif fault == "forward":
+        body["nodes"][-1]["right"] = len(body["nodes"]) - 1
+    elif fault == "unit":
+        body["nodes"][-1]["kind"] = "ADD"
+    elif fault == "orphan":
+        body["nodes"].append(body["nodes"][0])
+        body["dimensions"] = body["nodes"][0]["part"]["dimensions"]
+    elif fault == "zero":
+        body["nodes"][1]["part"]["native_amount"] = "0"
+    elif fault == "future":
+        body["nodes"][0]["part"]["source_utc_ns"] = 2
+    elif fault=="sign_bool":
+        body["nodes"][0]["part"]["sign"] = True
+    else:
+        body["nodes"][0]["part"]["native_amount"] = "1"*401
+    with pytest.raises((ValidationError, PaperCashError)):
+        PaperCashAmount.model_validate_json(canonical_bytes(body), strict=True)
+
+
+@pytest.mark.parametrize("book", [RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.LIVE])
+def test_exact_paper_components_cannot_cross_native_book_boundary(book: RiskBook) -> None:
+    account = _paper()
+    venue = account.venues[0]
+    amount = native_cash_component("200", unit="USD", identity="PAPER-ONLY-POOL")
+    pool = replace(venue.pools[0], wallet_balance=amount, margin_balance=amount)
+    with pytest.raises(
+        ValueError,
+        match=(r"exact PAPER cash is refused outside the PAPER book|"
+               r"paper guard facts require a BACKTEST, SIMULATION or PAPER account"),
+    ):
+        PaperAccount(book=book, venues=(replace(venue, pools=(pool,)),), as_of_ns=1, facts_seq=1)
+    paper = replace(account, book=RiskBook.PAPER, venues=(replace(venue, pools=(pool,)),))
+    actual = paper_guard_facts(paper, _ceiling(), _steps(venue.venue), None)
+    legacy = paper_guard_facts(account, _ceiling(), _steps(venue.venue), None)
+    assert (
+        actual.venues[venue.venue].equity_guard_usd == legacy.venues[venue.venue].equity_guard_usd
+    )
+    assert actual.headroom_total_usd == legacy.headroom_total_usd
+    assert actual.total_latch == legacy.total_latch

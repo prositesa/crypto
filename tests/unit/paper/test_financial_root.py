@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -22,12 +23,15 @@ from trader.adapters.paper.state import capture_engine
 from trader.adapters.paper.venue import PaperVenue
 from trader.adapters.paper.wire import PaperWire
 from trader.risk.paper_financial import PaperFinancialAccount
+from trader.store.audit_db import AuditLog
+from trader.store.repos.events import Outbox
 from trader.store.repos.paper import PaperRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ClockOffsetEstimator, OffsetSample
 from trader_domain.contract_family import ContractVenue, QuantityUnit
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.market_quality import RestRttWindow
+from trader_domain.paper_cash import PaperCashScalarUnavailableError, cash_fraction
 from trader_domain.paper_financial import (
     FinancialError,
     PaperCashFlow,
@@ -667,5 +671,156 @@ def test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_sto
             saved = encode_financial(cut)
             restored = PaperRepository(r.owner, financial_policy=policy, financial_source=source)
             assert encode_financial(PaperFinancialAccount(restored, policy).capture()) == saved
+
+    asyncio.run(scenario())
+
+
+async def persist_pooled_cores(
+    f: FinancialRig,
+    cores: tuple[VenueCore, ...],
+    operation: Operation,
+    revision: int,
+    contexts: tuple[PaperIntentContext, ...],
+) -> None:
+    state = PaperState(
+        format_version=1,
+        fill_model_version=1,
+        calibration="UNCALIBRATED",
+        scope=f.r.settings.scope,
+        contexts=contexts,
+        wire_counter=revision,
+        engines=tuple(
+            capture_engine(
+                core,
+                book_update_id=None,
+                mark_event_ms=None,
+                captured_utc_ns=f.r.clock.now_utc_ns(),
+            )
+            for core in cores
+        ),
+    )
+    orders, fills = native_facts(state)
+    await f.r.repo.commit(
+        PaperTransition(
+            format_version=1,
+            scope=state.scope,
+            operation_id=f"PUBLIC-POOLED-EXACT-{revision}",
+            operation=operation,
+            input_digest="8" * 64,
+            expected_revision=revision,
+            utc_ns=f.r.clock.now_utc_ns(),
+            state=state,
+            orders=orders,
+            fills=fills,
+            events=(),
+            wire_fault="NONE",
+            reply_kind="NONE",
+            reply_json="null",
+        )
+    )
+
+
+def exact_coefficient_digits(value: Fraction) -> int:
+    denominator, twos, fives = value.denominator, 0, 0
+    while denominator % 2 == 0:
+        denominator //= 2
+        twos += 1
+    while denominator % 5 == 0:
+        denominator //= 5
+        fives += 1
+    assert denominator == 1
+    scale = max(twos, fives)
+    coefficient = value.numerator * 2 ** (scale - twos) * 5 ** (scale - fives)
+    while coefficient and coefficient % 10 == 0:
+        coefficient //= 10
+    return len(str(abs(coefficient)))
+
+
+def test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(
+            tmp_path / "pooled403",
+            wallet="0.01",
+            collateral="0.01",
+            inverse=True,
+            two_instruments=True,
+        ) as f:
+            cores = tuple(
+                VenueCore(
+                    p, f.r.clock, wallet=D("0.01"), isolated_collateral=D("0.01"), leverage=10
+                )
+                for p in f.r.settings.profiles
+            )
+            await persist_pooled_cores(f, cores, "GENESIS", 0, ())
+            contexts = []
+            for index, core in enumerate(cores, 1):
+                core.observe(
+                    frame(
+                        now=f.r.clock.now_utc_ns(),
+                        mark="20000",
+                        contract="20000",
+                        bids=(("19999", "100"),),
+                        asks=(("20000", "100"),),
+                    )
+                )
+                req = order(core.profile, serial=index)
+                f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                    dispatch_key=req.dispatch_key, is_fast=False, declared_stop=D(18000)
+                )
+                contexts.append(Intents().context(req.dispatch_key))
+                assert core.accept(req).executed_quantity == 1
+                await persist_pooled_cores(f, cores, "SUBMIT_ORDER", index, tuple(contexts))
+            for index, core in enumerate(cores, 1):
+                f.r.clock.advance_ns(1)
+                income = core.funding(
+                    "PUBLIC-POOLED-FUNDING-" + str(index),
+                    D("1.9995"),
+                    utc_ns=f.r.clock.now_utc_ns(),
+                )
+                assert income.amount == D("-0.0099975")
+                assert core.quantity == 0
+                assert core.fills[-1].liquidation
+                await persist_pooled_cores(f, cores, "FUNDING", 2 + index, tuple(contexts))
+            cut = f.account().capture()
+            expected = sum((Fraction(core.wallet) for core in cores), Fraction(0)) - Fraction(
+                "0.01"
+            )
+            assert exact_coefficient_digits(expected) == 403
+            assert all(len(core.wallet.as_tuple().digits) == 400 for core in cores)
+            pool = cut.pools[0]
+            assert pool.wallet_terms.fraction() == pool.margin_terms.fraction() == expected
+            assert cash_fraction(cut.account_graph.venues[0].pools[0].wallet_balance) == expected
+            assert pool.funding_terms.fraction() == Fraction("-0.019995")
+            assert (
+                sum(part.component_id.startswith("SEED:") for part in pool.wallet_terms.parts) == 1
+            )
+            assert all(
+                len(part.native_amount.as_tuple().digits) <= 400 for part in pool.wallet_terms.parts
+            )
+            assert cut.account_graph.total_latch
+            assert cut.account_graph.venues[0].daily_latch
+            with pytest.raises(
+                PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+            ):
+                _ = pool.wallet
+            saved = encode_financial(cut)
+            payloads = [
+                event.payload
+                for event in Outbox(f.r.owner).read(after=0, limit=256)
+                if event.kind == "PAPER_FINANCIAL_V1"
+            ]
+            assert payloads[-1]["cut_json"] == saved.decode("ascii")
+            f.r.owner.call(lambda w: AuditLog(w, f.r.clock).verify())
+            f.restart()
+            restored = f.account().capture()
+            assert encode_financial(restored) == saved
+            assert restored.pools[0].wallet_terms.fraction() == expected
+            assert restored.account_graph.total_latch
+            rows = counts(f)
+            with pytest.raises(PaperCashScalarUnavailableError):
+                await f.r.venue.balances(deadline_ns=DEADLINE)
+            assert counts(f) == rows
 
     asyncio.run(scenario())

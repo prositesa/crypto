@@ -161,6 +161,33 @@ def test_guard_sent_is_fully_scoped_and_tightest_stop_is_kept() -> None:
     )
 
 
+@pytest.mark.parametrize("guard_trigger", [D(85), D(88), D(89)])
+def test_looser_guard_backstop_is_never_a_core_duplicate_cancel(guard_trigger: Decimal) -> None:
+    """protection_join: Guard stops never receive a core cancellation, even when looser."""
+    guard = stop(client_id="gpsL00" + "1" * 26, algo_id="guard-stop", trigger_price=guard_trigger)
+    core = stop(algo_id="core-stop")
+    local = f.local(
+        positions=(f.held(),),
+        journal_clients=frozenset({f.binding(), f.binding(core.client_id or "")}),
+        stop_facts=(stop_fact(guard), stop_fact(core)),
+        trades=(replace(trade(), filled_quantity=D(1)),),
+    )
+    read = replace(
+        protected_read(core, guard), sbox_sent_cids=frozenset({f.binding(guard.client_id or "")})
+    )
+    joined = recon.protection_join(local, read, f.KEY)
+    assert joined.kind is recon.ProtectionKind.VERIFIED
+    assert joined.keep_id == "core-stop"
+    assert joined.guard_ids == ("guard-stop",)
+    assert "guard-stop" not in joined.duplicate_ids
+    assert all(a.target_id != "guard-stop" for a in joined.actions)
+    result = recon.compare(local, read)
+    assert not any(
+        a.kind is recon.RepairKind.CANCEL_BY_ID and a.target_id == "guard-stop"
+        for a in result.actions
+    )
+
+
 def test_guard_prefix_without_sent_remains_d14() -> None:
     row = stop(client_id="gpsL00" + "1" * 26)
     result = recon.compare(f.local(), protected_read(row))
@@ -198,6 +225,28 @@ def test_unknown_permissions_do_not_void_live_but_funds_access_does() -> None:
     assert result.halted
     assert result.void_live_authorization
     assert RiskCode.WITHDRAWAL_PERMISSION_DETECTED in result.ntc
+    # D13/EX-76: a transfer permission moves funds out just as a withdrawal does.
+    transfer = replace(
+        f.read(),
+        permissions=permissions(
+            venue=VenueId.BINANCE,
+            transfer=True,
+            verdict=KeyVerdict.FAIL,
+            reasons=(
+                finding(
+                    KeyReason.TRANSFER_ENABLED, KeyVerdict.FAIL, FindingScope.FUNDS, "transfer"
+                ),
+            ),
+        ),
+    )
+    result = recon.compare(f.local(), transfer)
+    assert result.halted
+    assert result.void_live_authorization
+    assert RiskCode.WITHDRAWAL_PERMISSION_DETECTED in result.ntc
+    assert any(
+        v.rule is recon.DriftRule.D13 and v.table_row == "D13:funds-access" and v.incident
+        for v in result.verdicts
+    )
 
 
 def projection_fact() -> recon.PositionRiskFact:

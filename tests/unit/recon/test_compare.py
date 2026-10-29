@@ -185,6 +185,7 @@ def test_missing_reads_do_not_claim_consistent_or_place_orders(missing: str) -> 
     )
     # Missing order stores must remain unknown even while a position happens to be flat.
     assert not result.consistent
+    assert RiskCode.RECONCILIATION_PENDING in result.ntc
     assert all(
         a.kind
         not in {
@@ -196,11 +197,65 @@ def test_missing_reads_do_not_claim_consistent_or_place_orders(missing: str) -> 
     )
 
 
+@pytest.mark.parametrize("missing", ["orders", "algos", "positions"])
+def test_missing_required_read_is_unknown_on_an_account_without_tracked_keys(missing: str) -> None:
+    """RP-4: no tracked key hides a failed required store read behind an empty loop."""
+    p = without(packet(), missing)
+    result = recon.compare(
+        local(), read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M))))
+    )
+    assert not result.consistent
+    assert RiskCode.RECONCILIATION_PENDING in result.ntc
+    assert result.account_entry_hold
+    unknown = [v for v in result.verdicts if v.kind is recon.ReconKind.UNKNOWN]
+    assert [v.table_row for v in unknown] == ["RC-02:required-read"]
+    assert unknown[0].scope == native.scope()
+    assert unknown[0].key is None
+    assert result.actions == ()
+
+
 def test_a_missing_listing_segment_is_unknown_even_on_an_empty_account() -> None:
     result = recon.compare(local(), read(segments=(packet(),)))
     assert not result.consistent
     assert result.account_entry_hold
+    assert result.ntc == (RiskCode.RECONCILIATION_PENDING,)
     assert result.actions == ()
+
+
+def _unresolved(elapsed_ns: int) -> recon.ReconVerdicts:
+    policy = recon.ReconPolicy()
+    at = 200 * NS
+    since = at - elapsed_ns
+    # One listing segment is missing, so the account hold is still unresolved.
+    return recon.compare(
+        local(unresolved_since_mono_ns=since), read(at, segments=(packet(at),)), policy
+    )
+
+
+@pytest.mark.parametrize("extra_ns", [0, 1, 80 * NS])
+def test_unresolved_drift_at_or_beyond_max_resolve_halts_and_fails(extra_ns: int) -> None:
+    result = _unresolved(recon.ReconPolicy().max_resolve_ns + extra_ns)
+    assert result.halted
+    assert result.ntc == (RiskCode.RECONCILIATION_PENDING, RiskCode.RECONCILIATION_FAILED)
+    assert not result.consistent
+
+
+@pytest.mark.parametrize("short_ns", [1, 60 * NS])
+def test_unresolved_drift_inside_max_resolve_is_pending_not_halted(short_ns: int) -> None:
+    result = _unresolved(recon.ReconPolicy().max_resolve_ns - short_ns)
+    assert not result.halted
+    assert result.ntc == (RiskCode.RECONCILIATION_PENDING,)
+    assert result.account_entry_hold
+
+
+def test_resolved_account_never_halts_however_old_the_unresolved_mark() -> None:
+    at = 200 * NS
+    result = recon.compare(local(unresolved_since_mono_ns=0), read(at))
+    assert result.consistent
+    assert not result.halted
+    assert result.ntc == ()
+    with pytest.raises(ValueError, match="RECON_RESOLVE_WINDOW"):
+        recon.compare(local(unresolved_since_mono_ns=at + 1), read(at, segments=(packet(at),)))
 
 
 def test_open_order_absence_never_rewrites_e2_as_absent() -> None:

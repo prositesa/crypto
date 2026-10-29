@@ -95,6 +95,54 @@ def test_unknown_preserves_alarm_and_deadline_and_does_not_become_missing_on_rea
     assert effects == (m.TradeEffectKind.VERIFY,)
 
 
+def test_unknown_timer_emergency_close_is_recordable_and_moves_to_closing() -> None:
+    own = trade(m.TradeState.OPEN_UNPROTECTED)
+    unknown, _ = m.trade_step(own, m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW, None))
+    assert unknown.state is m.TradeState.UNKNOWN
+    _, effects = m.trade_step(unknown, m.TimerEvidence(DEADLINE))
+    assert effects == (m.TradeEffectKind.PROTECTION_MISSING, m.TradeEffectKind.EMERGENCY_CLOSE)
+    request = close_request(own)
+    closing, effects = m.trade_step(
+        unknown, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE, None)
+    )
+    assert closing.state is m.TradeState.CLOSING
+    assert closing.closing_client_id == request.client_id
+    assert closing.protection_deadline_mono_ns == DEADLINE
+    assert effects == ()
+    for action in (m.TradeAction.CLOSE, m.TradeAction.ADJUST):
+        with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
+            m.trade_step(unknown, m.TradeCommandEvidence(action, request, DEADLINE, None))
+    increasing = request.model_copy(update={"reduce_only": False})
+    with pytest.raises(ValueError, match="E2_CLOSE_REQUIRES_REDUCE_ONLY"):
+        m.trade_step(
+            unknown,
+            m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, increasing, DEADLINE, None),
+        )
+
+
+@pytest.mark.parametrize("state", [m.TradeState.OPENING, m.TradeState.ADJUSTING])
+def test_unverified_opening_emergency_close_is_recordable_only_after_its_deadline(
+    state: m.TradeState,
+) -> None:
+    own = trade(state)
+    request = close_request(own)
+    with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
+        m.trade_step(
+            own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE - 1, None)
+        )
+    _, effects = m.trade_step(own, m.TimerEvidence(DEADLINE))
+    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects
+    closing, _ = m.trade_step(
+        own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE, None)
+    )
+    assert closing.state is m.TradeState.CLOSING
+    verified = replace(own, protection_verified_mono_ns=NOW)
+    with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
+        m.trade_step(
+            verified, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE, None)
+        )
+
+
 def test_real_flat_and_ledger_and_cleanup_are_all_needed_for_closed() -> None:
     own = trade(m.TradeState.CLOSING)
     facts = proof(own, flat=True)
